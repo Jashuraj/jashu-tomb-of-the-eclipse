@@ -70,4 +70,18 @@
   - Wired real `jashu_sheet.png` metadata frames into `scenes/player/Jashu.gd` (`ALPHA_CUT_DISCARD`, `SHADOW_CASTING_SETTING_ON`, `pixel_size = 0.008`), retaining combat state fallbacks (`dodge`, `slash`, `parry`, `shoot`) until Batch 2B arrives.
   - Verified: `test_step1.tscn`, `test_step2a.tscn`, `test_step2b.tscn`, `test_step2c.tscn`, and Title boot check all passed under `gl_compatibility` with zero errors.
 
-- **Next Step:** Batch 2B combat strips (`dodge`, `shoot_aim`, `slash_combo`, `parry`, `hurt`, `death`) run through `tools/pack_jashu_sprites.py` into reserved Rows 4–5 of `jashu_sheet.png`, plus optional 1920x1080/256x256 export-size optimization of the 7–8 MB Batch 1 source PNGs if Web `.pck` download size matters.
+- **Milestone 1, Step 2D — Batch 2B Combat Sprites + Wall-Run Upgrade + Interior Hole Fix (DONE)**
+  - Upgraded `tools/pack_jashu_sprites.py`:
+    - Retained outer-border flood-fill for exterior background removal.
+    - Added enclosed pure-white hole removal (`R>=245, G>=245, B>=245, area>=12 px`) strictly below the top `28%` of each character bbox (keeps eyes/face highlights intact, punched `114` interior arm-waist/leg/strap holes cleanly for `ALPHA_CUT_DISCARD`).
+    - Locked uniform per-strip scale to an upright standing reference frame (`215.0 px` inside `256x256` cells, `y = 248` ground baseline, zero scale caps triggered).
+    - Packed power-of-two `2048x2048` (`8x8`) atlas `assets/sprites/player/jashu_sheet.png` (`1.65 MB`) + `jashu_sheet_meta.json`:
+      - `idle` (4f), `run` (6f), `jump` (4f), `wall_run` (6f from `strip_wall_run2.png`, all frames kept)
+      - `dodge` (4f, ref 3), `shoot_aim` (4f, ref 0), `slash_combo` (6f, ref 0)
+      - `parry` (2f), `stone_recall_kneel` (1f), `mind_cast` (1f)
+      - `hurt` (2f), `death` (4f, non-looping)
+  - Visually verified `raw_art/batch_2b_pack_preview.png` (`idle_h=215`, `roll_h=148`, `flat_h=63`).
+  - Wired all animations cleanly into `scenes/player/Jashu.gd` (`slash_1/2/3`, `shoot_aim`, `stone_recall_kneel`, `mind_cast`, `hurt`, `death`, `wall_run` 6f, `dodge`, `parry`) with zero placeholder frames remaining on the player.
+  - Verified: `test_step1`, `test_step2a`, `test_step2b`, `test_step2c`, `test_step2d`, and Title boot check all passed under `gl_compatibility` with zero errors.
+
+- **Next Step:** Batch 3 NPC/Enemy/Boss/VFX art swaps (`smuggler_sheet.png`, `ironwing_rifle_sheet.png`, `tariq_khaled_sheet.png`) + dock environment textures & audio integration for Milestone 1 vertical slice polish, followed by Milestone 2 (Stone Recall, Mind Room, Levels 2–4).

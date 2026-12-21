@@ -1,8 +1,9 @@
 {
   "cell_size": 256,
   "sheet_cols": 8,
-  "sheet_rows": 6,
+  "sheet_rows": 8,
   "baseline_y": 248,
+  "target_ref_height": 215.0,
   "animations": {
     "idle": {
       "row": 0,
@@ -24,7 +25,8 @@
           0
         ]
       ],
-      "kept_source_indices": [
+      "source_strip": "strip_idle.png",
+      "source_indices": [
         0,
         1,
         2,
@@ -59,7 +61,8 @@
           1
         ]
       ],
-      "kept_source_indices": [
+      "source_strip": "strip_run.png",
+      "source_indices": [
         0,
         1,
         2,
@@ -88,7 +91,8 @@
           2
         ]
       ],
-      "kept_source_indices": [
+      "source_strip": "strip_jump.png",
+      "source_indices": [
         0,
         1,
         2,
@@ -117,12 +121,202 @@
         [
           4,
           3
+        ],
+        [
+          5,
+          3
         ]
       ],
-      "kept_source_indices": [
+      "source_strip": "strip_wall_run2.png",
+      "source_indices": [
         0,
         1,
         2,
+        3,
+        4,
+        5
+      ]
+    },
+    "dodge": {
+      "row": 4,
+      "frames": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "source_strip": "strip_dodge.png",
+      "source_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "shoot_aim": {
+      "row": 4,
+      "frames": [
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          7,
+          4
+        ]
+      ],
+      "source_strip": "strip_shoot.png",
+      "source_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "slash_combo": {
+      "row": 5,
+      "frames": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "source_strip": "strip_slash.png",
+      "source_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "parry": {
+      "row": 6,
+      "frames": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ]
+      ],
+      "source_strip": "strip_parry_mind.png",
+      "source_indices": [
+        0,
+        1
+      ]
+    },
+    "stone_recall_kneel": {
+      "row": 6,
+      "frames": [
+        [
+          2,
+          6
+        ]
+      ],
+      "source_strip": "strip_parry_mind.png",
+      "source_indices": [
+        2
+      ]
+    },
+    "mind_cast": {
+      "row": 6,
+      "frames": [
+        [
+          3,
+          6
+        ]
+      ],
+      "source_strip": "strip_parry_mind.png",
+      "source_indices": [
+        3
+      ]
+    },
+    "hurt": {
+      "row": 7,
+      "frames": [
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          7
+        ]
+      ],
+      "source_strip": "strip_hurt_death.png",
+      "source_indices": [
+        0,
+        1
+      ]
+    },
+    "death": {
+      "row": 7,
+      "frames": [
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "source_strip": "strip_hurt_death.png",
+      "source_indices": [
+        2,
+        3,
         4,
         5
       ]

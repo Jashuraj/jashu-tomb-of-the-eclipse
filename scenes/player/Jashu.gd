@@ -75,6 +75,11 @@ var _combo_reset_timer: float = 0.0
 var _parry_timer: float = 0.0
 var _parry_cooldown: float = 0.0
 
+var _shoot_anim_timer: float = 0.0
+var _hurt_anim_timer: float = 0.0
+var _power_anim_timer: float = 0.0
+var _power_anim_name: StringName = &"mind_cast"
+
 var _fire_cooldown: float = 0.0
 var _reload_timer: float = 0.0
 var _is_reloading: bool = false
@@ -133,8 +138,7 @@ func _configure_sprite() -> void:
 	sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	if ResourceLoader.exists(SPRITE_SHEET_PATH) and FileAccess.file_exists(SPRITE_META_PATH):
 		var sheet: Texture2D = load(SPRITE_SHEET_PATH)
-		var fallback: Texture2D = load(FALLBACK_SHEET_PATH) if ResourceLoader.exists(FALLBACK_SHEET_PATH) else null
-		sprite.sprite_frames = _build_packed_frames(sheet, fallback)
+		sprite.sprite_frames = _build_packed_frames(sheet)
 		sprite.play(&"idle")
 	elif ResourceLoader.exists(FALLBACK_SHEET_PATH):
 		var fb_sheet: Texture2D = load(FALLBACK_SHEET_PATH)
@@ -144,7 +148,7 @@ func _configure_sprite() -> void:
 		push_warning("JashuPlayer: missing sprite sheets at '%s' and '%s'" % [SPRITE_SHEET_PATH, FALLBACK_SHEET_PATH])
 
 
-func _build_packed_frames(sheet: Texture2D, fallback: Texture2D) -> SpriteFrames:
+func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 	var sf := SpriteFrames.new()
 	if sf.has_animation(&"default"):
 		sf.remove_animation(&"default")
@@ -184,27 +188,27 @@ func _build_packed_frames(sheet: Texture2D, fallback: Texture2D) -> SpriteFrames
 			add_cells.call(&"lane_hop", [j_frames[1], j_frames[2]], 8.0, false)
 	if anims.has("wall_run"):
 		add_cells.call(&"wall_run", anims["wall_run"]["frames"], 11.0, true)
-
-	# Combat states auto-load from metadata once Batch 2B adds them, else fallback cleanly.
-	var fallback_map: Dictionary = {
-		&"dodge": Vector2i(0, 1),
-		&"slash": Vector2i(1, 1),
-		&"parry": Vector2i(2, 1),
-		&"shoot": Vector2i(3, 1),
-	}
-	for cname: StringName in fallback_map.keys():
-		var key_str: String = String(cname)
-		if anims.has(key_str):
-			add_cells.call(cname, anims[key_str]["frames"], 12.0, false)
-		elif fallback != null:
-			sf.add_animation(cname)
-			sf.set_animation_speed(cname, 10.0)
-			sf.set_animation_loop(cname, false)
-			var cell: Vector2i = fallback_map[cname]
-			var atlas := AtlasTexture.new()
-			atlas.atlas = fallback
-			atlas.region = Rect2(cell.x * FRAME_SIZE, cell.y * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
-			sf.add_frame(cname, atlas)
+	if anims.has("dodge"):
+		add_cells.call(&"dodge", anims["dodge"]["frames"], 12.0, false)
+	if anims.has("shoot_aim"):
+		add_cells.call(&"shoot_aim", anims["shoot_aim"]["frames"], 14.0, false)
+	if anims.has("slash_combo"):
+		var s_frames: Array = anims["slash_combo"]["frames"]
+		add_cells.call(&"slash_combo", s_frames, 12.0, false)
+		if s_frames.size() >= 6:
+			add_cells.call(&"slash_1", [s_frames[0], s_frames[1]], 12.0, false)
+			add_cells.call(&"slash_2", [s_frames[2], s_frames[3]], 12.0, false)
+			add_cells.call(&"slash_3", [s_frames[4], s_frames[5]], 12.0, false)
+	if anims.has("parry"):
+		add_cells.call(&"parry", anims["parry"]["frames"], 10.0, false)
+	if anims.has("stone_recall_kneel"):
+		add_cells.call(&"stone_recall_kneel", anims["stone_recall_kneel"]["frames"], 6.0, false)
+	if anims.has("mind_cast"):
+		add_cells.call(&"mind_cast", anims["mind_cast"]["frames"], 6.0, false)
+	if anims.has("hurt"):
+		add_cells.call(&"hurt", anims["hurt"]["frames"], 10.0, false)
+	if anims.has("death"):
+		add_cells.call(&"death", anims["death"]["frames"], 6.0, false)
 	return sf
 
 
@@ -324,8 +328,12 @@ func apply_damage(amount: int, killer_tip: String = "") -> void:
 	health_changed.emit(hp, max_hp)
 	if hp <= 0:
 		_is_dead = true
+		_set_state(&"death")
 		GameManager.last_death_tip = _last_killer_tip
 		died.emit(_last_killer_tip)
+	else:
+		_hurt_anim_timer = 0.24
+		_set_state(&"hurt")
 
 
 func heal(amount: int) -> void:
@@ -394,14 +402,26 @@ func trigger_power_action() -> void:
 	match GameManager.active_power:
 		&"weight_shift":
 			_weight_shift_active = not _weight_shift_active
+			_power_anim_name = &"mind_cast"
+			_power_anim_timer = 0.35
+			_set_state(_power_anim_name)
 			_set_context_prompt("WEIGHT SHIFT ACTIVE" if _weight_shift_active else "")
 		&"self_blind":
 			if lucidity >= tuning.self_blind_lucidity_cost:
 				adjust_lucidity(-tuning.self_blind_lucidity_cost)
+				_power_anim_name = &"mind_cast"
+				_power_anim_timer = 0.35
+				_set_state(_power_anim_name)
 				_set_context_prompt("SELF-BLIND PULSE (-%d LUCIDITY)" % tuning.self_blind_lucidity_cost)
 		&"stone_recall":
+			_power_anim_name = &"stone_recall_kneel"
+			_power_anim_timer = 0.40
+			_set_state(_power_anim_name)
 			_set_context_prompt("STONE RECALL PULSE (14m QUARTZ)")
 		&"cold_weld":
+			_power_anim_name = &"stone_recall_kneel"
+			_power_anim_timer = 0.35
+			_set_state(_power_anim_name)
 			_set_context_prompt("COLD WELD READY (2m CONTACT)")
 
 
@@ -471,7 +491,7 @@ func request_slash() -> void:
 		_combo_step = 1
 	_combo_reset_timer = tuning.slash_combo_reset
 	_slash_timer = tuning.slash_duration
-	_set_state(&"slash")
+	_set_state(StringName("slash_%d" % _combo_step))
 	_perform_slash_hit()
 
 
@@ -492,6 +512,8 @@ func request_shoot() -> void:
 		return
 	ammo_mag -= 1
 	_fire_cooldown = tuning.pistol_fire_interval
+	_shoot_anim_timer = 0.28
+	_set_state(&"shoot_aim")
 	ammo_changed.emit(ammo_mag, ammo_reserve, _is_reloading)
 	_fire_pistol_ray()
 	if ammo_mag == 0 and ammo_reserve > 0:
@@ -537,6 +559,16 @@ func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
 	_update_aim_direction()
 	_update_tracers(delta)
+
+	if _is_dead:
+		velocity.x = 0.0
+		if not is_on_floor():
+			velocity.y = maxf(velocity.y - tuning.gravity * delta, -tuning.max_fall_speed)
+		move_and_slide()
+		global_position.z = get_active_lane_z()
+		_set_state(&"death")
+		_update_camera(delta)
+		return
 
 	if _is_lane_hopping:
 		_process_lane_hop(delta)
@@ -590,6 +622,9 @@ func _tick_timers(delta: float) -> void:
 	_combo_reset_timer = maxf(0.0, _combo_reset_timer - delta)
 	_parry_timer = maxf(0.0, _parry_timer - delta)
 	_parry_cooldown = maxf(0.0, _parry_cooldown - delta)
+	_shoot_anim_timer = maxf(0.0, _shoot_anim_timer - delta)
+	_hurt_anim_timer = maxf(0.0, _hurt_anim_timer - delta)
+	_power_anim_timer = maxf(0.0, _power_anim_timer - delta)
 	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
 	_trauma = maxf(0.0, _trauma - delta / maxf(tuning.shake_decay_duration, 0.05))
 
@@ -904,12 +939,20 @@ func _update_camera(delta: float) -> void:
 
 
 func _update_animation_state(input_axis: float) -> void:
-	if _dodge_timer > 0.0:
+	if _is_dead:
+		_set_state(&"death")
+	elif _hurt_anim_timer > 0.0:
+		_set_state(&"hurt")
+	elif _dodge_timer > 0.0:
 		_set_state(&"dodge")
 	elif _parry_timer > 0.0:
 		_set_state(&"parry")
 	elif _slash_timer > 0.0:
-		_set_state(&"slash")
+		_set_state(StringName("slash_%d" % clampi(_combo_step, 1, 3)))
+	elif _shoot_anim_timer > 0.0:
+		_set_state(&"shoot_aim")
+	elif _power_anim_timer > 0.0:
+		_set_state(_power_anim_name)
 	elif _is_wall_running:
 		_set_state(&"wall_run")
 	elif not is_on_floor():
