@@ -33,6 +33,22 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_circle"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.08, 0.08, 0.1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.74, 0.3, 1)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_right = 34
+corner_radius_bottom_left = 34
+
 [node name="HudMain" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_hud")
@@ -68,12 +84,18 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Portrait" type="TextureRect" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox"]
+[node name="PortraitFrame" type="PanelContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox"]
+clip_children = 2
 custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait_circle")
+
+[node name="Portrait" type="TextureRect" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/PortraitFrame"]
+layout_mode = 2
+mouse_filter = 2
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
 
 [node name="BarsVBox" type="VBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox"]
 layout_mode = 2

@@ -21,6 +21,7 @@ export_presets.cfg
 Thumbs.db
 desktop.ini
 Uploads/
+raw_art/
 *.tmp
 *.swp
 *~

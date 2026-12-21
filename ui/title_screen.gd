@@ -3,6 +3,7 @@ extends Node3D
 ## Boot and Title Screen with slow-panning Compatibility 2.5D doorway and spoiler-free menus.
 
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
+const TITLE_BG_PATH: String = "res://assets/sprites/ui/title_bg.png"
 
 var _time: float = 0.0
 var _motes: Array[MeshInstance3D] = []
@@ -11,6 +12,7 @@ var _settings_overlay: SettingsMenu = null
 
 @onready var cam: Camera3D = $Backdrop/Camera3D
 @onready var torch: OmniLight3D = $Backdrop/TorchLight
+@onready var bg_art: TextureRect = $CanvasLayer/BgClip/BgArt
 @onready var safe_area: MarginContainer = $CanvasLayer/SafeArea
 @onready var btn_continue: Button = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox/ContinueBtn
 @onready var btn_new_game: Button = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox/NewGameBtn
@@ -36,6 +38,11 @@ func _ready() -> void:
 
 	title_label.text = GameManager.GAME_TITLE
 	tagline_label.text = GameManager.TAGLINE
+	if ResourceLoader.exists(TITLE_BG_PATH):
+		bg_art.texture = load(TITLE_BG_PATH)
+		bg_art.offset_transform_enabled = true
+		bg_art.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+		bg_art.offset_transform_scale = Vector2(1.06, 1.06)
 	s1_label.text = "Season 1: %s" % GameManager.get_season_public_title(1)
 	s2_label.text = "Season 2: %s" % GameManager.get_season_public_title(2)
 	s3_label.text = "Season 3: %s" % GameManager.get_season_public_title(3)
@@ -70,6 +77,9 @@ func _process(delta: float) -> void:
 	cam.position.y = 2.05 + cos(_time * 0.11) * 0.18
 	cam.look_at(Vector3(0.0, 2.0, -3.5), Vector3.UP)
 	torch.light_energy = 2.2 + sin(_time * 9.3) * 0.28 + cos(_time * 15.1) * 0.14
+	if bg_art.texture != null:
+		bg_art.offset_transform_scale = Vector2(1.06 + sin(_time * 0.12) * 0.02 + 0.02, 1.06 + sin(_time * 0.12) * 0.02 + 0.02)
+		bg_art.offset_transform_position = Vector2(sin(_time * 0.16) * 18.0, cos(_time * 0.11) * 8.0)
 	for i: int in _motes.size():
 		var base: Vector3 = _mote_base_pos[i]
 		var phase: float = float(i) * 1.37

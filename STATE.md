@@ -59,4 +59,15 @@
   - Built `scenes/levels/s1_l01_pier_nine.tscn/.gd` covering Zones 1–5 (`X = 0..230 m`, `<= 4` active lights via 10 Hz culling, 40-streak `MultiMeshInstance3D` rain, opening Khaled & Tariq dialogue, padlock gate, Zone 2 wall-run + `+150 Gold` hidden roof locker + Manifest Note, Checkpoint #1, Zone 3 ambush + `1.0 s` slow-mo combat tutorials with `ignore_time_scale = true`, Zone 4 Sky-Iron Dagger flashback dropping Lucidity `100 -> 78` + 2 clues, Zone 5 `45 s` harbor alarm escape + swinging cargo beam + Tariq's van -> `level_complete.tscn`).
   - Verified: `test_step1.tscn`, `test_step2a.tscn`, `test_step2b.tscn` (spoiler scan across `ui/` + `scenes/`), and Title boot check all passed under `gl_compatibility`.
 
-- **Milestone 1, Step 2C (Next):** Wire Batch 1 generated art (`title_bg.png`, `slide_01..04.png` with `1.06x` minimum Ken Burns base scale, `jashu_portrait_normal.png`, `jashu_portrait_low.png`) into Title, Intro, and circular Top-Left HUD portrait slot.
+- **Milestone 1, Step 2C — Batch 1 + Batch 2A Art Integration (DONE)**
+  - Added `raw_art/` to `.gitignore` and created `raw_art/.gdignore` (alongside `Uploads/`).
+  - Copied ONLY the 7 clean Batch 1 PNGs into `res://assets/sprites/`: `ui/title_bg.png`, `intro/slide_01..04.png`, `ui/jashu_portrait_normal.png`, `ui/jashu_portrait_low.png`.
+  - Wired `title_bg.png` into `ui/title_screen.tscn/.gd` with `1.06x` minimum base scale (`offset_transform_*`), preventing edge gaps during pan.
+  - Updated `ui/intro_sequence.gd` Ken Burns zooms to `1.06x` minimum across all 4 slides.
+  - Updated `ui/hud_main.tscn/.gd` with a clipped circular Top-Left portrait (`corner_radius = 34`, zero content margin) swapping to `jashu_portrait_low.png` when `HP <= 35` or `Lucidity <= 35`.
+  - Built reusable connected-component sprite packer `tools/pack_jashu_sprites.py` (outer-border flood-fill background removal, hard `ALPHA_CUT_DISCARD` alpha threshold, uniform per-strip scaling, `y = 248` bottom boot baseline in `256x256` cells, modular `8x6` grid reserving Rows 4–5 for Batch 2B).
+  - Packed `assets/sprites/player/jashu_sheet.png` (`2048x1536`, `781 KB`) + `jashu_sheet_meta.json`: `idle` (4f), `run` (6f), `jump` (4f), `wall_run` (5f, skipped reversed index 3). Visually verified on dark preview; note one small enclosed bright-white gap between arm/waist remains untouched by strict outer-border flood-fill.
+  - Wired real `jashu_sheet.png` metadata frames into `scenes/player/Jashu.gd` (`ALPHA_CUT_DISCARD`, `SHADOW_CASTING_SETTING_ON`, `pixel_size = 0.008`), retaining combat state fallbacks (`dodge`, `slash`, `parry`, `shoot`) until Batch 2B arrives.
+  - Verified: `test_step1.tscn`, `test_step2a.tscn`, `test_step2b.tscn`, `test_step2c.tscn`, and Title boot check all passed under `gl_compatibility` with zero errors.
+
+- **Next Step:** Batch 2B combat strips (`dodge`, `shoot_aim`, `slash_combo`, `parry`, `hurt`, `death`) run through `tools/pack_jashu_sprites.py` into reserved Rows 4–5 of `jashu_sheet.png`, plus optional 1920x1080/256x256 export-size optimization of the 7–8 MB Batch 1 source PNGs if Web `.pck` download size matters.

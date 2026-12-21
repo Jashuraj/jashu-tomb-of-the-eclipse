@@ -16,7 +16,9 @@ signal active_state_changed(state_name: StringName)
 signal weapon_changed(weapon_name: String)
 signal died(killer_tip: String)
 
-const SPRITE_SHEET_PATH: String = "res://assets/sprites/player/jashu_placeholder_sheet.png"
+const SPRITE_SHEET_PATH: String = "res://assets/sprites/player/jashu_sheet.png"
+const SPRITE_META_PATH: String = "res://assets/sprites/player/jashu_sheet_meta.json"
+const FALLBACK_SHEET_PATH: String = "res://assets/sprites/player/jashu_placeholder_sheet.png"
 const FRAME_SIZE: int = 256
 const TOTAL_SHARDS: int = 4
 const TRACER_POOL_SIZE: int = 8
@@ -129,12 +131,81 @@ func _configure_sprite() -> void:
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.shaded = true
 	sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	if ResourceLoader.exists(SPRITE_SHEET_PATH):
+	if ResourceLoader.exists(SPRITE_SHEET_PATH) and FileAccess.file_exists(SPRITE_META_PATH):
 		var sheet: Texture2D = load(SPRITE_SHEET_PATH)
-		sprite.sprite_frames = _build_placeholder_frames(sheet)
+		var fallback: Texture2D = load(FALLBACK_SHEET_PATH) if ResourceLoader.exists(FALLBACK_SHEET_PATH) else null
+		sprite.sprite_frames = _build_packed_frames(sheet, fallback)
+		sprite.play(&"idle")
+	elif ResourceLoader.exists(FALLBACK_SHEET_PATH):
+		var fb_sheet: Texture2D = load(FALLBACK_SHEET_PATH)
+		sprite.sprite_frames = _build_placeholder_frames(fb_sheet)
 		sprite.play(&"idle")
 	else:
-		push_warning("JashuPlayer: missing sprite sheet at '%s'" % [SPRITE_SHEET_PATH])
+		push_warning("JashuPlayer: missing sprite sheets at '%s' and '%s'" % [SPRITE_SHEET_PATH, FALLBACK_SHEET_PATH])
+
+
+func _build_packed_frames(sheet: Texture2D, fallback: Texture2D) -> SpriteFrames:
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	var meta: Dictionary = {}
+	var mf: FileAccess = FileAccess.open(SPRITE_META_PATH, FileAccess.READ)
+	if mf != null:
+		var parsed: Variant = JSON.parse_string(mf.get_as_text())
+		mf.close()
+		if typeof(parsed) == TYPE_DICTIONARY:
+			meta = parsed
+	var anims: Dictionary = meta.get("animations", {})
+
+	var add_cells := func(anim_name: StringName, cells: Array, fps: float, loop_flag: bool) -> void:
+		if sf.has_animation(anim_name):
+			sf.remove_animation(anim_name)
+		sf.add_animation(anim_name)
+		sf.set_animation_speed(anim_name, fps)
+		sf.set_animation_loop(anim_name, loop_flag)
+		for pair: Variant in cells:
+			var col_i: int = int(pair[0])
+			var row_i: int = int(pair[1])
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet
+			atlas.region = Rect2(col_i * FRAME_SIZE, row_i * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+			sf.add_frame(anim_name, atlas)
+
+	if anims.has("idle"):
+		add_cells.call(&"idle", anims["idle"]["frames"], 6.0, true)
+	if anims.has("run"):
+		add_cells.call(&"walk", anims["run"]["frames"], 8.0, true)
+		add_cells.call(&"run", anims["run"]["frames"], 12.0, true)
+	if anims.has("jump"):
+		var j_frames: Array = anims["jump"]["frames"]
+		if j_frames.size() >= 4:
+			add_cells.call(&"jump", [j_frames[0], j_frames[1]], 10.0, false)
+			add_cells.call(&"fall", [j_frames[2], j_frames[3]], 10.0, false)
+			add_cells.call(&"lane_hop", [j_frames[1], j_frames[2]], 8.0, false)
+	if anims.has("wall_run"):
+		add_cells.call(&"wall_run", anims["wall_run"]["frames"], 11.0, true)
+
+	# Combat states auto-load from metadata once Batch 2B adds them, else fallback cleanly.
+	var fallback_map: Dictionary = {
+		&"dodge": Vector2i(0, 1),
+		&"slash": Vector2i(1, 1),
+		&"parry": Vector2i(2, 1),
+		&"shoot": Vector2i(3, 1),
+	}
+	for cname: StringName in fallback_map.keys():
+		var key_str: String = String(cname)
+		if anims.has(key_str):
+			add_cells.call(cname, anims[key_str]["frames"], 12.0, false)
+		elif fallback != null:
+			sf.add_animation(cname)
+			sf.set_animation_speed(cname, 10.0)
+			sf.set_animation_loop(cname, false)
+			var cell: Vector2i = fallback_map[cname]
+			var atlas := AtlasTexture.new()
+			atlas.atlas = fallback
+			atlas.region = Rect2(cell.x * FRAME_SIZE, cell.y * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+			sf.add_frame(cname, atlas)
+	return sf
 
 
 func _build_placeholder_frames(sheet: Texture2D) -> SpriteFrames:

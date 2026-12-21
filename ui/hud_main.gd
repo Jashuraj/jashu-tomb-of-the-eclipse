@@ -9,7 +9,10 @@ signal craft_requested()
 
 const PAUSE_SCENE: PackedScene = preload("res://ui/pause_menu.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
-const PORTRAIT_PATH: String = "res://assets/sprites/ui/jashu_portrait_placeholder.png"
+const PORTRAIT_NORMAL_PATH: String = "res://assets/sprites/ui/jashu_portrait_normal.png"
+const PORTRAIT_LOW_PATH: String = "res://assets/sprites/ui/jashu_portrait_low.png"
+const PORTRAIT_FALLBACK_PATH: String = "res://assets/sprites/ui/jashu_portrait_placeholder.png"
+const LOW_PORTRAIT_THRESHOLD: int = 35
 const POWER_LABELS: Dictionary = {
 	&"stone_recall": "RECALL",
 	&"weight_shift": "WEIGHT",
@@ -23,9 +26,14 @@ var _banner_tween: Tween = null
 var _debug_visible: bool = false
 var _pause_overlay: PauseMenu = null
 var _settings_overlay: SettingsMenu = null
+var _portrait_normal: Texture2D = null
+var _portrait_low: Texture2D = null
+var _current_hp: int = 100
+var _current_lucidity: int = 100
+var _is_low_portrait: bool = false
 
 @onready var safe_area_hud: MarginContainer = $SafeAreaHUD
-@onready var portrait_rect: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/Portrait
+@onready var portrait_rect: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/PortraitFrame/Portrait
 @onready var hp_bar: ProgressBar = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/HealthBar
 @onready var lucidity_bar: ProgressBar = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityBar
 @onready var gold_label: Label = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldLabel
@@ -55,8 +63,15 @@ var _settings_overlay: SettingsMenu = null
 
 func _ready() -> void:
 	layer = 10
-	if ResourceLoader.exists(PORTRAIT_PATH):
-		portrait_rect.texture = load(PORTRAIT_PATH)
+	if ResourceLoader.exists(PORTRAIT_NORMAL_PATH):
+		_portrait_normal = load(PORTRAIT_NORMAL_PATH)
+	elif ResourceLoader.exists(PORTRAIT_FALLBACK_PATH):
+		_portrait_normal = load(PORTRAIT_FALLBACK_PATH)
+	if ResourceLoader.exists(PORTRAIT_LOW_PATH):
+		_portrait_low = load(PORTRAIT_LOW_PATH)
+	else:
+		_portrait_low = _portrait_normal
+	_refresh_portrait_texture()
 	_enforce_mouse_filter_ignore(safe_area_hud)
 	_restore_interactive_filters()
 	_apply_safe_area_margins()
@@ -236,14 +251,24 @@ func _refresh_touch_visibility() -> void:
 
 
 func _on_health_changed(current: int, max_val: int) -> void:
+	_current_hp = current
 	hp_bar.max_value = maxi(1, max_val)
 	hp_bar.value = current
-	portrait_rect.modulate = Color(1.0, 0.55, 0.55, 1.0) if current <= 30 else Color.WHITE
+	_refresh_portrait_texture()
 
 
 func _on_lucidity_changed(current: int, max_val: int) -> void:
+	_current_lucidity = current
 	lucidity_bar.max_value = maxi(1, max_val)
 	lucidity_bar.value = current
+	_refresh_portrait_texture()
+
+
+func _refresh_portrait_texture() -> void:
+	var low_state: bool = (_current_hp <= LOW_PORTRAIT_THRESHOLD or _current_lucidity <= LOW_PORTRAIT_THRESHOLD)
+	_is_low_portrait = low_state
+	portrait_rect.texture = _portrait_low if low_state else _portrait_normal
+	portrait_rect.modulate = Color(1.0, 0.72, 0.72, 1.0) if (_current_hp <= LOW_PORTRAIT_THRESHOLD and _portrait_low == _portrait_normal) else Color.WHITE
 
 
 func _on_gold_changed(amount: int) -> void:
