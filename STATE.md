@@ -84,4 +84,13 @@
   - Wired all animations cleanly into `scenes/player/Jashu.gd` (`slash_1/2/3`, `shoot_aim`, `stone_recall_kneel`, `mind_cast`, `hurt`, `death`, `wall_run` 6f, `dodge`, `parry`) with zero placeholder frames remaining on the player.
   - Verified: `test_step1`, `test_step2a`, `test_step2b`, `test_step2c`, `test_step2d`, and Title boot check all passed under `gl_compatibility` with zero errors.
 
+- **Milestone 1, Step 2D Polish — Jashu Cutout & White-Halo Defringe Fix (DONE)**
+  - Upgraded `tools/pack_jashu_sprites.py`:
+    - Exterior flood-fill removes neutral near-white pixels (`min(R,G,B) >= 215` and `max-min <= 20`) connected to outer border.
+    - All-body enclosed neutral hole cleanup (`min(R,G,B) >= 212`, `max-min <= 22`, `area >= 4 px`) runs across full character bbox, skipping only tiny eye spots (`area < 90 px`) in center-head eye band (`6%-19%` height, `35%-65%` width) on upright frames.
+    - 2-pass border white-halo defringe (`min(R,G,B) >= 185`, `max-min <= 24`) plus 1 final pass post-resize for clean `ALPHA_CUT_DISCARD` silhouettes.
+  - Repacked `assets/sprites/player/jashu_sheet.png` (`1.62 MB`, `2048x2048`): `828` interior holes cleared, `34,586` fringe pixels removed.
+  - Generated dark-navy (`#10141F`) visual proof `raw_art/jashu_cutout_check.png` and verified clean armpits, shoulders, backpack straps, legs, and eyes.
+  - Verified: headless import, `test_step1`, `test_step2a`, `test_step2b`, `test_step2c`, `test_step2d` (`idle_h=215 roll_h=148 flat_h=63`), and Title boot check all passed under `gl_compatibility`.
+
 - **Next Step:** Batch 3 NPC/Enemy/Boss/VFX art swaps (`smuggler_sheet.png`, `ironwing_rifle_sheet.png`, `tariq_khaled_sheet.png`) + dock environment textures & audio integration for Milestone 1 vertical slice polish, followed by Milestone 2 (Stone Recall, Mind Room, Levels 2–4).
