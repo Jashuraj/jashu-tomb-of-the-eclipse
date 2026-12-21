@@ -13,6 +13,8 @@ signal gun_parry_fired(target_name: String)
 signal wall_run_state_changed(active: bool)
 signal lane_changed(lane_index: int, lane_z: float)
 signal active_state_changed(state_name: StringName)
+signal weapon_changed(weapon_name: String)
+signal died(killer_tip: String)
 
 const SPRITE_SHEET_PATH: String = "res://assets/sprites/player/jashu_placeholder_sheet.png"
 const FRAME_SIZE: int = 256
@@ -36,6 +38,10 @@ var shards: int = 0
 var stone_recall_energy: float = 0.0
 var ammo_mag: int = 12
 var ammo_reserve: int = 36
+var melee_weapon_name: String = "Rusted Knife"
+var has_sky_iron_dagger: bool = false
+var _is_dead: bool = false
+var _last_killer_tip: String = "Tip: Fire your pistol when a foe flashes red."
 
 var active_lane: int = 0
 var facing: int = 1
@@ -92,6 +98,7 @@ var _tracer_cursor: int = 0
 
 
 func _ready() -> void:
+	add_to_group(&"player")
 	if tuning == null:
 		tuning = TuningConfig.new()
 	max_hp = tuning.max_hp
@@ -235,13 +242,57 @@ func unregister_lane_portal(portal: Node) -> void:
 	_refresh_context_prompt()
 
 
-func apply_damage(amount: int) -> void:
-	if _iframe_timer > 0.0 or amount <= 0:
+func apply_damage(amount: int, killer_tip: String = "") -> void:
+	if _is_dead or _iframe_timer > 0.0 or amount <= 0:
 		return
+	if not killer_tip.is_empty():
+		_last_killer_tip = killer_tip
 	hp = clampi(hp - amount, 0, max_hp)
 	_hit_flash_timer = tuning.hit_flash_duration
 	add_trauma(0.45)
 	health_changed.emit(hp, max_hp)
+	if hp <= 0:
+		_is_dead = true
+		GameManager.last_death_tip = _last_killer_tip
+		died.emit(_last_killer_tip)
+
+
+func heal(amount: int) -> void:
+	if amount <= 0:
+		return
+	hp = clampi(hp + amount, 0, max_hp)
+	health_changed.emit(hp, max_hp)
+
+
+func add_ammo(reserve_delta: int) -> void:
+	if reserve_delta == 0:
+		return
+	ammo_reserve = clampi(ammo_reserve + reserve_delta, 0, tuning.pistol_max_reserve)
+	ammo_changed.emit(ammo_mag, ammo_reserve, _is_reloading)
+
+
+func unlock_sky_iron_dagger() -> void:
+	has_sky_iron_dagger = true
+	melee_weapon_name = "Sky-Iron Dagger"
+	weapon_changed.emit(melee_weapon_name)
+
+
+func respawn_at(pos: Vector3, new_hp: int, new_lucidity: int) -> void:
+	_is_dead = false
+	global_position = pos
+	velocity = Vector3.ZERO
+	active_lane = 1 if absf(pos.z - tuning.lane_back_z) < absf(pos.z - tuning.lane_front_z) else 0
+	global_position.z = get_active_lane_z()
+	hp = clampi(new_hp, 1, max_hp)
+	lucidity = clampi(new_lucidity, 0, max_lucidity)
+	_iframe_timer = 0.6
+	_is_lane_hopping = false
+	_end_wall_run()
+	emit_all_hud_signals()
+
+
+func set_external_prompt(text: String) -> void:
+	_set_context_prompt(text)
 
 
 func adjust_lucidity(delta_val: int) -> void:

@@ -49,4 +49,14 @@
   - Set `run/main_scene = "res://ui/title_screen.tscn"`; kept `scenes/levels/test_room.tscn` intact.
   - Verified: `test_step1.tscn`, `test_step2a.tscn` (includes UI scan asserting zero `"substitute"` strings), and Title boot check all passed under `gl_compatibility`.
 
-- **Milestone 1, Step 2B (Next, Awaiting Review):** Enemies (`smuggler_melee`, `ironwing_rifle`), Dialogue bubbles, Checkpoint & Loot interactables, and playable Level 1 (`res://scenes/levels/s1_l01_pier_nine.tscn`, Zones 1–5) wired into `Title -> Intro -> Level 1 -> Level Complete -> Title`.
+- **Milestone 1, Step 2B — Enemies & Level 1 "Rain on Pier Nine" (DONE)**
+  - Added `Uploads/` to `.gitignore` and created `Uploads/.gdignore` so Godot ignores raw/personal reference files.
+  - Added placeholder transparent RGBA sprite sheets (`smuggler_sheet.png`, `ironwing_rifle_sheet.png`, `tariq_khaled_sheet.png`).
+  - Extended `Jashu.gd` (`player` group, `died`, `weapon_changed`, `heal()`, `add_ammo()`, `unlock_sky_iron_dagger()`, `respawn_at()`).
+  - Built `ui/dialogue_overlay.tscn/.gd` connected to `DialogueManager` (honors `subtitle_size`, `MOUSE_FILTER_IGNORE` backdrop).
+  - Built `scenes/enemies/smuggler_melee.tscn/.gd` (Layer 1, `45 HP / 40 Posture / 4.2 m/s / 12 dmg`, deflectable combo + Red Unblockable Gun Parry stun) and `scenes/enemies/ironwing_rifle.tscn/.gd` (Layer 2, `40 HP / 30 Posture / 16 dmg`, `0.6 s` solid red laser telegraph).
+  - Built interactables: `breakable_lock.gd`, `checkpoint_lamp.gd`, `loot_chest.gd`, `level_exit_van.gd`.
+  - Built `scenes/levels/s1_l01_pier_nine.tscn/.gd` covering Zones 1–5 (`X = 0..230 m`, `<= 4` active lights via 10 Hz culling, 40-streak `MultiMeshInstance3D` rain, opening Khaled & Tariq dialogue, padlock gate, Zone 2 wall-run + `+150 Gold` hidden roof locker + Manifest Note, Checkpoint #1, Zone 3 ambush + `1.0 s` slow-mo combat tutorials with `ignore_time_scale = true`, Zone 4 Sky-Iron Dagger flashback dropping Lucidity `100 -> 78` + 2 clues, Zone 5 `45 s` harbor alarm escape + swinging cargo beam + Tariq's van -> `level_complete.tscn`).
+  - Verified: `test_step1.tscn`, `test_step2a.tscn`, `test_step2b.tscn` (spoiler scan across `ui/` + `scenes/`), and Title boot check all passed under `gl_compatibility`.
+
+- **Milestone 1, Step 2C (Next):** Wire Batch 1 generated art (`title_bg.png`, `slide_01..04.png` with `1.06x` minimum Ken Burns base scale, `jashu_portrait_normal.png`, `jashu_portrait_low.png`) into Title, Intro, and circular Top-Left HUD portrait slot.

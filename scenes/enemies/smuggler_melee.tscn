@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/smuggler_melee.gd" id="1_sm"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_sm"]
+radius = 0.38
+height = 1.9
+
+[node name="SmugglerMelee" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_sm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("Shape_sm")
+
+[node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.024, 0)
+cast_shadow = 1
+pixel_size = 0.008
+alpha_cut = 1
+texture_filter = 3

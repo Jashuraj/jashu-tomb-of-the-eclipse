@@ -1,0 +1,67 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/s1_l01_pier_nine.gd" id="1_l1"]
+[ext_resource type="PackedScene" path="res://scenes/player/Jashu.tscn" id="2_jashu"]
+[ext_resource type="PackedScene" path="res://ui/hud_main.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_overlay.tscn" id="4_dlg"]
+
+[sub_resource type="Environment" id="Env_harbor"]
+background_mode = 1
+background_color = Color(0.03, 0.05, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.24, 0.28, 0.34, 1)
+ambient_light_energy = 1.1
+
+[node name="S1L01PierNine" type="Node3D"]
+script = ExtResource("1_l1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_harbor")
+
+[node name="MoonKeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 12, 8)
+light_color = Color(0.76, 0.84, 0.98, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_mode = 0
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Jashu" parent="." instance=ExtResource("2_jashu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, 0)
+
+[node name="HudMain" parent="." instance=ExtResource("3_hud")]
+
+[node name="DialogueOverlay" parent="." instance=ExtResource("4_dlg")]
+
+[node name="FlashLayer" type="CanvasLayer" parent="."]
+layer = 12
+
+[node name="FlashRect" type="ColorRect" parent="FlashLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.75, 0.2, 0)
+
+[node name="AlarmLabel" type="Label" parent="FlashLayer"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 86.0
+offset_right = 200.0
+offset_bottom = 114.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.25, 0.25, 1)
+theme_override_font_sizes/font_size = 18
+text = "HARBOR ALARM — ESCAPE: 45s"
+horizontal_alignment = 1

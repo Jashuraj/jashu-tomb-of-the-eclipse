@@ -1,0 +1,571 @@
+class_name LevelPierNine
+extends Node3D
+## Season 1 Level 1: Rain on Pier Nine (Zones 1-5, X = 0..230 m) per GDD Section 12.
+
+const SMUGGLER_SCENE: PackedScene = preload("res://scenes/enemies/smuggler_melee.tscn")
+const RIFLE_SCENE: PackedScene = preload("res://scenes/enemies/ironwing_rifle.tscn")
+const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
+const NPC_SHEET_PATH: String = "res://assets/sprites/npcs/tariq_khaled_sheet.png"
+const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
+
+var _elapsed_sec: float = 0.0
+var _flashback_triggered: bool = false
+var _clues_inspected: int = 0
+var _alarm_active: bool = false
+var _alarm_remaining: float = 45.0
+var _level_done: bool = false
+var _death_shown: bool = false
+var _tut_deflect_shown: bool = false
+var _tut_gun_parry_shown: bool = false
+var _tut_bg_shown: bool = false
+var _light_check_timer: float = 0.0
+var _tut_token: int = 0
+var _clue_nodes: Array[Area3D] = []
+var _zone_lights: Array[OmniLight3D] = []
+var _rain_mm: MultiMeshInstance3D = null
+var _swing_beam: StaticBody3D = null
+var _swing_base_x: float = 212.0
+var _swing_time: float = 0.0
+var _alarm_light: OmniLight3D = null
+
+@onready var player: JashuPlayer = $Jashu
+@onready var hud: HudMain = $HudMain
+@onready var dialogue: DialogueOverlay = $DialogueOverlay
+@onready var flash_rect: ColorRect = $FlashLayer/FlashRect
+@onready var alarm_label: Label = $FlashLayer/AlarmLabel
+@onready var world_root: Node3D = $Geometry
+@onready var enemies_root: Node3D = $Enemies
+@onready var interactables_root: Node3D = $Interactables
+
+
+func _ready() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	var current_path: String = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_1_SCENE_PATH
+	var is_retry: bool = (GameManager.checkpoint_scene_path == current_path and GameManager.checkpoint_position.x > 1.0)
+	if not is_retry:
+		GameManager.set_checkpoint(current_path, Vector3(2.0, 0.5, 0.0))
+
+	GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "REACH PIER NINE BARGE")
+	hud.bind_player(player)
+	if is_retry:
+		player.respawn_at(GameManager.checkpoint_position, 100, 70)
+	else:
+		player.global_position = Vector3(2.0, 0.5, 0.0)
+	player.died.connect(_on_player_died)
+	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
+	SaveManager.settings_changed.connect(func(s: Dictionary) -> void:
+		GameManager.apply_graphics_preset_to_lights(self, str(s.get("graphics_preset", "medium")))
+	)
+
+	_build_geometry()
+	_build_npcs()
+	_build_rain_multimesh()
+	_build_zone_lights()
+	_build_interactables_and_triggers()
+	_spawn_enemies()
+	_play_opening_dialogue()
+
+
+func _exit_tree() -> void:
+	_tut_token += 1
+	Engine.time_scale = 1.0
+
+
+func _physics_process(delta: float) -> void:
+	if _level_done:
+		return
+	_elapsed_sec += delta
+
+	# Keep lightweight rain MultiMesh centered on camera X (1 draw call).
+	if _rain_mm != null:
+		_rain_mm.global_position = Vector3(player.global_position.x, player.global_position.y + 4.5, 1.5)
+
+	# Swing cargo beam gently in Zone 5.
+	if _swing_beam != null:
+		_swing_time += delta
+		_swing_beam.position.x = _swing_base_x + sin(_swing_time * 1.4) * 2.2
+
+	# 10 Hz light budget cull: keep at most 3 active OmniLights near player (+1 Directional = <=4 total).
+	_light_check_timer += delta
+	if _light_check_timer >= 0.10:
+		_light_check_timer = 0.0
+		_update_active_lights()
+
+	if _alarm_active:
+		_alarm_remaining -= delta
+		alarm_label.visible = true
+		alarm_label.text = "HARBOR ALARM — ESCAPE: %02ds" % maxi(0, int(ceilf(_alarm_remaining)))
+		if _alarm_light != null:
+			_alarm_light.visible = true
+			_alarm_light.light_energy = 2.6 if fmod(_alarm_remaining * 3.0, 1.0) > 0.45 else 0.4
+			_alarm_light.global_position = Vector3(player.global_position.x + 2.0, 4.2, 2.0)
+		if _alarm_remaining <= 0.0:
+			_on_player_died("Tip: Chain wall-runs and dodge-roll under sniper shots to beat the alarm.")
+
+	if player.global_position.y < -10.0 and not _death_shown:
+		player.apply_damage(999, "Tip: Sprint into dark teal dock walls to wall-run across gaps.")
+
+
+func _update_active_lights() -> void:
+	var px: float = player.global_position.x
+	var ranked: Array[Dictionary] = []
+	for l: OmniLight3D in _zone_lights:
+		ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
+	var cap: int = 2 if _alarm_active else 3
+	for i: int in ranked.size():
+		(ranked[i]["light"] as OmniLight3D).visible = (i < cap)
+
+
+func _add_box_body(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, col: Color, layer: int = 1) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.collision_layer = layer
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = sz
+	cs.shape = shape
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = sz
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mi.mesh = mesh
+	mi.material_override = mat
+	body.add_child(mi)
+	parent.add_child(body)
+	return body
+
+
+func _build_geometry() -> void:
+	var concrete := Color(0.24, 0.25, 0.27, 1.0)
+	var wood := Color(0.36, 0.25, 0.16, 1.0)
+	var crate := Color(0.30, 0.34, 0.30, 1.0)
+	var wall_run := Color(0.18, 0.44, 0.48, 1.0)
+	var catwalk := Color(0.26, 0.28, 0.33, 1.0)
+
+	# Zone 1: Pier Start (X = -4..24) + gap (24..28) + Dock Gate apron (28..48)
+	_add_box_body(world_root, "PierStart", Vector3(10.0, -0.5, 0.0), Vector3(28.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "ShippingCrates", Vector3(15.0, 0.65, 0.0), Vector3(3.2, 1.3, 2.4), crate)
+	_add_box_body(world_root, "PierApron", Vector3(38.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.2), concrete)
+
+	# Zone 2: Warehouse gap (48..55) + WallRun + Roof (55..85)
+	_add_box_body(world_root, "WallRunZ2", Vector3(51.5, 2.1, -1.2), Vector3(8.5, 4.4, 0.4), wall_run, 32)
+	_add_box_body(world_root, "WarehouseRoof", Vector3(70.0, -0.5, 0.0), Vector3(30.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "SkylightLedge", Vector3(64.0, 3.1, 0.0), Vector3(5.0, 0.5, 2.6), crate)
+
+	# Zone 3: Crane Yard (85..135) + Layer 2 sniper catwalk
+	_add_box_body(world_root, "CraneYard", Vector3(110.0, -0.5, 0.0), Vector3(50.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "CatwalkL2", Vector3(122.0, 2.1, -4.0), Vector3(10.0, 0.6, 2.8), catwalk)
+
+	# Zone 4: Smuggler Barge (136..170)
+	_add_box_body(world_root, "BargeDeck", Vector3(153.0, -0.4, 0.0), Vector3(34.0, 1.0, 3.6), wood)
+
+	# Zone 5: Harbor Alarm Escape (170..236)
+	_add_box_body(world_root, "EscapeA", Vector3(173.0, -0.5, 0.0), Vector3(6.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "WallRunZ5A", Vector3(179.0, 2.1, -1.2), Vector3(8.5, 4.4, 0.4), wall_run, 32)
+	_add_box_body(world_root, "EscapeB", Vector3(188.0, -0.5, 0.0), Vector3(11.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "CatwalkZ5A", Vector3(186.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk)
+	_add_box_body(world_root, "WallRunZ5B", Vector3(197.0, 2.1, -1.2), Vector3(8.5, 4.4, 0.4), wall_run, 32)
+	_add_box_body(world_root, "EscapeC", Vector3(205.0, -0.5, 0.0), Vector3(9.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "CatwalkZ5B", Vector3(204.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk)
+	_swing_beam = _add_box_body(world_root, "SwingingCargoBeam", Vector3(_swing_base_x, 0.2, 0.0), Vector3(4.2, 0.6, 2.4), wood)
+	_add_box_body(world_root, "EscapeEnd", Vector3(226.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.4), concrete)
+
+
+func _build_npcs() -> void:
+	if not ResourceLoader.exists(NPC_SHEET_PATH):
+		return
+	var sheet: Texture2D = load(NPC_SHEET_PATH)
+	_spawn_npc_sprite("DrTariq", sheet, Vector2i(0, 0), Vector3(6.0, 1.024, -0.7))
+	_spawn_npc_sprite("OldKhaled", sheet, Vector2i(0, 1), Vector3(11.0, 1.024, -0.7))
+
+
+func _spawn_npc_sprite(npc_name: String, sheet: Texture2D, cell: Vector2i, pos: Vector3) -> void:
+	var s := Sprite3D.new()
+	s.name = npc_name
+	var atlas := AtlasTexture.new()
+	atlas.atlas = sheet
+	atlas.region = Rect2(cell.x * 256, cell.y * 256, 256, 256)
+	s.texture = atlas
+	s.position = pos
+	s.pixel_size = 0.008
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.shaded = true
+	world_root.add_child(s)
+
+
+func _build_rain_multimesh() -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.instance_count = 40
+	var streak := BoxMesh.new()
+	streak.size = Vector3(0.025, 0.95, 0.025)
+	mm.mesh = streak
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.65, 0.78, 0.92, 0.38)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for i: int in 40:
+		var t := Transform3D(Basis(Vector3.FORWARD, 0.22), Vector3(-11.0 + float(i) * 0.58, float(i % 7) * 1.1 - 3.0, -float(i % 3)))
+		mm.set_instance_transform(i, t)
+	_rain_mm = MultiMeshInstance3D.new()
+	_rain_mm.name = "RainMultiMesh"
+	_rain_mm.multimesh = mm
+	_rain_mm.material_override = mat
+	_rain_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_rain_mm)
+
+
+func _build_zone_lights() -> void:
+	var positions: Array[Vector3] = [
+		Vector3(8.0, 4.2, 2.0),
+		Vector3(38.0, 4.2, 2.0),
+		Vector3(68.0, 4.5, 2.0),
+		Vector3(108.0, 4.5, 2.0),
+		Vector3(156.0, 4.2, 2.0),
+		Vector3(198.0, 4.5, 2.0),
+		Vector3(226.0, 4.2, 2.0),
+	]
+	for i: int in positions.size():
+		var l := OmniLight3D.new()
+		l.name = "DockLamp_%d" % i
+		l.position = positions[i]
+		l.light_color = Color(1.0, 0.68, 0.32, 1.0)
+		l.light_energy = 2.0
+		l.omni_range = 18.0
+		l.shadow_enabled = false
+		add_child(l)
+		_zone_lights.append(l)
+
+	_alarm_light = OmniLight3D.new()
+	_alarm_light.name = "HarborAlarmLight"
+	_alarm_light.light_color = Color(1.0, 0.14, 0.14, 1.0)
+	_alarm_light.light_energy = 2.4
+	_alarm_light.omni_range = 18.0
+	_alarm_light.shadow_enabled = false
+	_alarm_light.visible = false
+	add_child(_alarm_light)
+	_update_active_lights()
+
+
+func _build_interactables_and_triggers() -> void:
+	# Dock Gate + Breakable padlock at X = 33
+	var gate: StaticBody3D = _add_box_body(world_root, "DockGate", Vector3(33.8, 1.8, 0.0), Vector3(0.6, 3.6, 2.8), Color(0.28, 0.24, 0.2, 1.0))
+	var lock := BreakableLock.new()
+	lock.name = "PadlockZ1"
+	lock.position = Vector3(33.0, 1.1, 0.0)
+	lock.gate_to_open = gate
+	var lock_cs := CollisionShape3D.new()
+	var lock_shape := BoxShape3D.new()
+	lock_shape.size = Vector3(0.8, 1.2, 1.0)
+	lock_cs.shape = lock_shape
+	lock.add_child(lock_cs)
+	var lock_mi := MeshInstance3D.new()
+	var lock_bm := BoxMesh.new()
+	lock_bm.size = Vector3(0.5, 0.6, 0.5)
+	var lock_mat := StandardMaterial3D.new()
+	lock_mat.albedo_color = Color(0.95, 0.72, 0.22, 1.0)
+	lock_mi.mesh = lock_bm
+	lock_mi.material_override = lock_mat
+	lock.add_child(lock_mi)
+	interactables_root.add_child(lock)
+
+	# Hidden roof locker (+150 Gold + 38-word Dock Manifest Note)
+	_spawn_loot(
+		"HiddenRoofLocker",
+		Vector3(64.0, 3.9, 0.0),
+		150,
+		0,
+		0,
+		"DOCK MANIFEST",
+		"Crate #09 — King Senet Dig, Dahshur. Keep sealed. Do not touch the iron inside bare-handed. Two dockhands quit after hearing knocking from inside."
+	)
+
+	# Checkpoint #1 at X = 82
+	var cp := CheckpointLamp.new()
+	cp.name = "Checkpoint1"
+	cp.checkpoint_id = "cp_pier_82"
+	cp.position = Vector3(82.0, 1.2, 0.0)
+	var cp_cs := CollisionShape3D.new()
+	var cp_shape := BoxShape3D.new()
+	cp_shape.size = Vector3(1.8, 2.8, 2.4)
+	cp_cs.shape = cp_shape
+	cp.add_child(cp_cs)
+	interactables_root.add_child(cp)
+
+	# Zone 3 Supply Chest (+100 Gold, +12 Ammo, Med-Kit)
+	_spawn_loot("SupplyChestZ3", Vector3(130.0, 0.6, 0.0), 100, 12, 35, "", "")
+
+	# Zone 4 Glowing Barge Crate -> triggers Sky-Iron Dagger Flashback
+	var crate_area := Area3D.new()
+	crate_area.name = "BargeCrateTrigger"
+	crate_area.position = Vector3(160.0, 1.0, 0.0)
+	crate_area.collision_layer = 16
+	crate_area.collision_mask = 2
+	var c_cs := CollisionShape3D.new()
+	var c_shape := BoxShape3D.new()
+	c_shape.size = Vector3(2.4, 2.4, 2.6)
+	c_cs.shape = c_shape
+	crate_area.add_child(c_cs)
+	var c_mi := MeshInstance3D.new()
+	var c_bm := BoxMesh.new()
+	c_bm.size = Vector3(1.4, 1.1, 1.4)
+	var c_mat := StandardMaterial3D.new()
+	c_mat.albedo_color = Color(0.95, 0.72, 0.25, 1.0)
+	c_mat.emission_enabled = true
+	c_mat.emission = Color(0.23, 0.91, 1.0, 1.0)
+	c_mi.mesh = c_bm
+	c_mi.material_override = c_mat
+	crate_area.add_child(c_mi)
+	crate_area.body_entered.connect(func(b: Node3D) -> void:
+		if b is JashuPlayer:
+			trigger_barge_flashback()
+	)
+	interactables_root.add_child(crate_area)
+
+	# Zone 5 Van Exit at X = 228
+	var van := LevelExitVan.new()
+	van.name = "TariqEscapeVan"
+	van.position = Vector3(228.0, 1.2, 0.0)
+	var v_cs := CollisionShape3D.new()
+	var v_shape := BoxShape3D.new()
+	v_shape.size = Vector3(3.0, 2.6, 2.8)
+	v_cs.shape = v_shape
+	van.add_child(v_cs)
+	var v_mi := MeshInstance3D.new()
+	var v_bm := BoxMesh.new()
+	v_bm.size = Vector3(3.2, 1.9, 1.8)
+	var v_mat := StandardMaterial3D.new()
+	v_mat.albedo_color = Color(0.18, 0.22, 0.26, 1.0)
+	v_mi.mesh = v_bm
+	v_mi.material_override = v_mat
+	van.add_child(v_mi)
+	van.exit_reached.connect(func(_p: JashuPlayer) -> void: complete_level_1())
+	interactables_root.add_child(van)
+
+
+func _spawn_loot(n: String, pos: Vector3, g: int, a: int, h: int, spk: String, txt: String) -> void:
+	var c := LootChest.new()
+	c.name = n
+	c.position = pos
+	c.gold_reward = g
+	c.ammo_reward = a
+	c.heal_reward = h
+	c.note_speaker = spk
+	c.note_text = txt
+	var cs := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = Vector3(1.2, 1.2, 1.6)
+	cs.shape = s
+	c.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.9, 0.7, 0.9)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.96, 0.74, 0.24, 1.0)
+	mi.mesh = bm
+	mi.material_override = mat
+	c.add_child(mi)
+	interactables_root.add_child(c)
+
+
+func _spawn_enemies() -> void:
+	var s1 := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+	s1.name = "Smuggler_Z3_1"
+	s1.position = Vector3(96.0, 0.3, 0.0)
+	s1.attack_telegraphed.connect(_on_smuggler_telegraph)
+	s1.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(s1)
+	s1.set_player_ref(player)
+
+	var s2 := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+	s2.name = "Smuggler_Z3_2"
+	s2.position = Vector3(108.0, 0.3, 0.0)
+	s2.force_red_first = true
+	s2.attack_telegraphed.connect(_on_smuggler_telegraph)
+	s2.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(s2)
+	s2.set_player_ref(player)
+
+	var r1 := RIFLE_SCENE.instantiate() as IronWingRifle
+	r1.name = "Rifle_Z3_1"
+	r1.position = Vector3(122.0, 2.7, -4.0)
+	r1.laser_locked.connect(_on_rifle_laser_locked)
+	r1.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(r1)
+	r1.set_player_ref(player)
+
+	var s3 := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+	s3.name = "Smuggler_Z4_Barge"
+	s3.position = Vector3(148.0, 0.4, 0.0)
+	s3.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(s3)
+	s3.set_player_ref(player)
+
+	var r2 := RIFLE_SCENE.instantiate() as IronWingRifle
+	r2.name = "Rifle_Z5_1"
+	r2.position = Vector3(186.0, 2.4, -4.0)
+	r2.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(r2)
+	r2.set_player_ref(player)
+
+	var r3 := RIFLE_SCENE.instantiate() as IronWingRifle
+	r3.name = "Rifle_Z5_2"
+	r3.position = Vector3(204.0, 2.4, -4.0)
+	r3.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(r3)
+	r3.set_player_ref(player)
+
+	var s4 := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+	s4.name = "Smuggler_Z5_Block"
+	s4.position = Vector3(220.0, 0.3, 0.0)
+	s4.force_red_first = true
+	s4.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(s4)
+	s4.set_player_ref(player)
+
+
+func _on_enemy_defeated(gold_drop: int, ammo_drop: int) -> void:
+	player.add_gold(gold_drop)
+	player.add_ammo(ammo_drop)
+
+
+func _on_smuggler_telegraph(is_red: bool, _enemy: SmugglerMelee) -> void:
+	if is_red and not _tut_gun_parry_shown:
+		_tut_gun_parry_shown = true
+		_show_slow_mo_tutorial("RED FLASH! TAP [SHOOT] TO GUN-PARRY")
+	elif not is_red and not _tut_deflect_shown:
+		_tut_deflect_shown = true
+		_show_slow_mo_tutorial("TAP [SWORD / PARRY] RIGHT BEFORE IMPACT TO DEFLECT")
+
+
+func _on_rifle_laser_locked(_enemy: IronWingRifle) -> void:
+	if not _tut_bg_shown:
+		_tut_bg_shown = true
+		player.set_external_prompt("DRAG [SHOOT] OR AIM TO HIT BACKGROUND FOES")
+
+
+func _show_slow_mo_tutorial(msg: String) -> void:
+	_tut_token += 1
+	var my_token: int = _tut_token
+	player.set_external_prompt(msg)
+	Engine.time_scale = 0.25
+	var timer: SceneTreeTimer = get_tree().create_timer(1.0, true, false, true)
+	await timer.timeout
+	if my_token == _tut_token:
+		Engine.time_scale = 1.0
+
+
+func _play_opening_dialogue() -> void:
+	var lines: Array[Dictionary] = [
+		{
+			"speaker": "Old Khaled",
+			"line": "Drink it while it is hot, boy. Crowns are heavy. A smart man stays in the kitchen and lets someone else wear the gold.",
+		},
+		{
+			"speaker": "Dr. Tariq",
+			"line": "Ignore him, Jashu. Kareem's crew unloaded a sealed box from Dahshur ten minutes ago. Get inside the barge, grab the relic, and don't let them see you.",
+		},
+		{
+			"speaker": "Jashu",
+			"line": "Easy job. Keep the engine warm.",
+		},
+	]
+	dialogue.show_sequence(lines)
+
+
+func trigger_barge_flashback() -> void:
+	if _flashback_triggered:
+		return
+	_flashback_triggered = true
+	player.unlock_sky_iron_dagger()
+	player.adjust_lucidity(-22)
+	player.add_trauma(0.6)
+	DialogueManager.show_line("MEMORY FLASH", "Nesu-Nakht... forty-seven days...")
+	flash_rect.color = Color(0.95, 0.72, 0.22, 0.75)
+	var tw: Tween = create_tween()
+	tw.set_ignore_time_scale(true)
+	tw.tween_property(flash_rect, "color", Color(0.05, 0.22, 0.28, 0.35), 0.7)
+	tw.tween_property(flash_rect, "color:a", 0.0, 1.8)
+	_spawn_flashback_clues()
+
+
+func _spawn_flashback_clues() -> void:
+	var clue_defs: Array[Dictionary] = [
+		{"name": "ClueSeal", "pos": Vector3(158.0, 1.0, 0.0), "text": "Chipped royal seal stamped on the lid."},
+		{"name": "ClueShard", "pos": Vector3(162.5, 1.0, 0.0), "text": "Strange Egyptian clay shard etched with a broken crown."},
+	]
+	for d: Dictionary in clue_defs:
+		var a := Area3D.new()
+		a.name = str(d["name"])
+		a.position = d["pos"]
+		a.collision_layer = 16
+		a.collision_mask = 2
+		var cs := CollisionShape3D.new()
+		var s := BoxShape3D.new()
+		s.size = Vector3(1.1, 1.8, 2.2)
+		cs.shape = s
+		a.add_child(cs)
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.45, 0.45, 0.45)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(0.23, 0.91, 1.0, 0.9)
+		mi.mesh = bm
+		mi.material_override = mat
+		a.add_child(mi)
+		var note: String = str(d["text"])
+		a.body_entered.connect(func(b: Node3D) -> void:
+			if b is JashuPlayer and a.visible:
+				inspect_clue(a, note)
+		)
+		interactables_root.add_child(a)
+		_clue_nodes.append(a)
+
+
+func inspect_clue(clue_node: Area3D, text: String) -> void:
+	if not clue_node.visible:
+		return
+	clue_node.visible = false
+	clue_node.collision_layer = 0
+	clue_node.collision_mask = 0
+	_clues_inspected += 1
+	DialogueManager.show_line("CLUE %d/2" % _clues_inspected, text)
+	if _clues_inspected >= 2 and not _alarm_active:
+		start_escape_alarm()
+
+
+func start_escape_alarm() -> void:
+	_alarm_active = true
+	_alarm_remaining = 45.0
+	GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "ESCAPE PIER NINE!")
+
+
+func complete_level_1() -> void:
+	if _level_done:
+		return
+	_level_done = true
+	_alarm_active = false
+	DialogueManager.show_line(
+		"Dr. Tariq",
+		"God in heaven... Jashu, that iron isn't from this earth. And you just heard a name nobody has spoken in three thousand years. Get in—we're going to the Cairo Museum."
+	)
+	GameManager.prepare_level_complete(1, 1, "Rain on Pier Nine", _elapsed_sec, player.gold, player.shards, 0, 0)
+	GameManager.load_scene(LEVEL_COMPLETE_PATH)
+
+
+func _on_player_died(killer_tip: String) -> void:
+	if _death_shown or _level_done:
+		return
+	_death_shown = true
+	GameManager.last_death_tip = killer_tip
+	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
+	add_child(ds)

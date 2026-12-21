@@ -1,0 +1,188 @@
+class_name IronWingRifle
+extends CharacterBody3D
+## Layer 2 background sniper (40 HP / 30 Posture / 16 dmg) with 0.6 s solid red laser telegraph.
+
+signal defeated(gold_drop: int, ammo_drop: int)
+signal laser_locked(enemy: IronWingRifle)
+signal shot_fired(enemy: IronWingRifle)
+
+const SHEET_PATH: String = "res://assets/sprites/enemies/ironwing_rifle_sheet.png"
+const FRAME_SIZE: int = 256
+const LASER_LOCK_DURATION: float = 0.6
+
+@export var max_hp: int = 40
+@export var max_posture: int = 30
+@export var move_speed: float = 3.5
+@export var shot_damage: int = 16
+@export var aggro_range: float = 22.0
+@export var fire_cooldown_sec: float = 2.4
+@export var gold_drop: int = 40
+@export var ammo_drop: int = 6
+
+var hp: int = 40
+var posture: int = 0
+var is_dead: bool = false
+var _player: JashuPlayer = null
+var _state: StringName = &"idle"
+var _lock_timer: float = 0.0
+var _cooldown_timer: float = 0.9
+var _hit_flash_timer: float = 0.0
+var _laser_mat: StandardMaterial3D
+
+@onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
+@onready var laser_beam: MeshInstance3D = $LaserBeam
+
+
+func _ready() -> void:
+	collision_layer = 8
+	collision_mask = 1
+	hp = max_hp
+	global_position.z = -4.0
+	_configure_sprite()
+	_configure_laser()
+	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
+
+
+func _configure_sprite() -> void:
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	sprite.pixel_size = 0.008
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.shaded = true
+	if ResourceLoader.exists(SHEET_PATH):
+		var sheet: Texture2D = load(SHEET_PATH)
+		var sf := SpriteFrames.new()
+		if sf.has_animation(&"default"):
+			sf.remove_animation(&"default")
+		var map: Dictionary = {
+			&"idle": Vector2i(0, 0),
+			&"aim": Vector2i(1, 0),
+			&"fire": Vector2i(2, 0),
+			&"hurt": Vector2i(3, 0),
+			&"death": Vector2i(0, 1),
+		}
+		for k: StringName in map.keys():
+			sf.add_animation(k)
+			var cell: Vector2i = map[k]
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet
+			atlas.region = Rect2(cell.x * FRAME_SIZE, cell.y * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+			sf.add_frame(k, atlas)
+		sprite.sprite_frames = sf
+		sprite.play(&"idle")
+
+
+func _configure_laser() -> void:
+	_laser_mat = StandardMaterial3D.new()
+	_laser_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_laser_mat.albedo_color = Color(1.0, 0.14, 0.14, 0.65)
+	_laser_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var box := BoxMesh.new()
+	box.size = Vector3(1.0, 0.03, 0.03)
+	laser_beam.mesh = box
+	laser_beam.material_override = _laser_mat
+	laser_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	laser_beam.top_level = true
+	laser_beam.visible = false
+
+
+func set_player_ref(p: JashuPlayer) -> void:
+	_player = p
+
+
+func is_red_unblockable_active() -> bool:
+	return false
+
+
+func is_laser_locking() -> bool:
+	return not is_dead and _state == &"locking"
+
+
+func get_lock_duration() -> float:
+	return LASER_LOCK_DURATION
+
+
+func take_melee_hit(dmg: int, posture_dmg: int) -> void:
+	if is_dead:
+		return
+	hp -= dmg
+	posture = mini(max_posture, posture + posture_dmg)
+	_hit_flash_timer = 0.08
+	if hp <= 0:
+		_die()
+
+
+func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
+	if is_dead:
+		return
+	hp -= dmg
+	_hit_flash_timer = 0.08
+	sprite.play(&"hurt")
+	if hp <= 0:
+		_die()
+
+
+func _die() -> void:
+	if is_dead:
+		return
+	is_dead = true
+	_state = &"death"
+	collision_layer = 0
+	laser_beam.visible = false
+	sprite.play(&"death")
+	defeated.emit(gold_drop, ammo_drop)
+
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+	sprite.modulate = Color.WHITE if _hit_flash_timer <= 0.0 else Color(1.0, 0.65, 0.65, 1.0)
+	_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
+
+	if _player == null or not is_instance_valid(_player):
+		laser_beam.visible = false
+		return
+
+	var dist_sq: float = global_position.distance_squared_to(_player.global_position)
+	var dx: float = _player.global_position.x - global_position.x
+	sprite.flip_h = dx < 0.0
+
+	if _state == &"locking":
+		_lock_timer += delta
+		_update_laser(true)
+		if _lock_timer >= LASER_LOCK_DURATION:
+			_fire_shot()
+	elif dist_sq <= aggro_range * aggro_range and _cooldown_timer <= 0.0:
+		_state = &"locking"
+		_lock_timer = 0.0
+		sprite.play(&"aim")
+		_update_laser(false)
+		laser_locked.emit(self)
+	else:
+		laser_beam.visible = false
+
+
+func _update_laser(solid_bright: bool) -> void:
+	var start: Vector3 = global_position + Vector3(0.0, 1.25, 0.1)
+	var end_pos: Vector3 = _player.global_position + Vector3(0.0, 1.1, 0.0)
+	var diff: Vector3 = end_pos - start
+	var dist: float = maxf(diff.length(), 0.5)
+	laser_beam.global_position = start + diff * 0.5
+	laser_beam.scale = Vector3(dist, 1.5 if solid_bright else 0.7, 1.0)
+	laser_beam.look_at(end_pos, Vector3.UP)
+	laser_beam.rotate_object_local(Vector3.UP, PI * 0.5)
+	_laser_mat.albedo_color = Color(1.0, 0.08, 0.08, 0.95) if solid_bright else Color(1.0, 0.25, 0.25, 0.45)
+	laser_beam.visible = true
+
+
+func _fire_shot() -> void:
+	_state = &"idle"
+	_cooldown_timer = fire_cooldown_sec
+	laser_beam.visible = false
+	sprite.play(&"fire")
+	shot_fired.emit(self)
+	if _player != null and is_instance_valid(_player):
+		var dist_sq: float = global_position.distance_squared_to(_player.global_position)
+		if dist_sq <= (aggro_range + 2.0) * (aggro_range + 2.0):
+			_player.apply_damage(shot_damage, "Tip: Dodge-roll or aim into the background lane against red lasers.")
