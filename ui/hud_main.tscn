@@ -1,0 +1,343 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/hud_main.gd" id="1_hud"]
+[ext_resource type="Script" path="res://ui/components/touch_action_button.gd" id="2_btn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.05, 0.06, 0.08, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.68, 0.28, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
+bg_color = Color(0.82, 0.19, 0.19, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lucidity"]
+bg_color = Color(0.23, 0.72, 0.92, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="HudMain" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="SafeAreaHUD" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="RootVBox" type="VBoxContainer" parent="SafeAreaHUD"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopRow" type="HBoxContainer" parent="SafeAreaHUD/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TopLeft" type="PanelContainer" parent="SafeAreaHUD/RootVBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="HBox" type="HBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Portrait" type="TextureRect" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BarsVBox" type="VBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="HealthBar" type="ProgressBar" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox"]
+custom_minimum_size = Vector2(180, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
+value = 100.0
+show_percentage = false
+
+[node name="LucidityBar" type="ProgressBar" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox"]
+custom_minimum_size = Vector2(160, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_lucidity")
+value = 100.0
+show_percentage = false
+
+[node name="CountersRow" type="HBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="GoldLabel" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow"]
+layout_mode = 2
+mouse_filter = 2
+text = "GOLD: 0"
+
+[node name="ShardsLabel" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow"]
+layout_mode = 2
+mouse_filter = 2
+text = "SHARDS: 0/4"
+
+[node name="SpacerLeft" type="Control" parent="SafeAreaHUD/RootVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TopCenterBanner" type="PanelContainer" parent="SafeAreaHUD/RootVBox/TopRow"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="BannerVBox" type="VBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopCenterBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="BannerTitle" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopCenterBanner/BannerVBox"]
+layout_mode = 2
+mouse_filter = 2
+text = "S1 THE SECOND CROWN | TEST ROOM"
+horizontal_alignment = 1
+
+[node name="BannerObjective" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopCenterBanner/BannerVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = "OBJECTIVE: TEST MOVEMENT, WALL-RUN, LANE HOP, AND PARRY"
+horizontal_alignment = 1
+
+[node name="SpacerRight" type="Control" parent="SafeAreaHUD/RootVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TopRight" type="PanelContainer" parent="SafeAreaHUD/RootVBox/TopRow"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="RightVBox" type="VBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopRight"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="BtnRow" type="HBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+theme_override_constants/separation = 6
+
+[node name="SettingsBtn" type="Button" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow"]
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 2
+text = "OPT"
+
+[node name="PauseBtn" type="Button" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow"]
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 2
+text = "||"
+
+[node name="MapBtn" type="Button" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow"]
+custom_minimum_size = Vector2(44, 30)
+layout_mode = 2
+text = "MAP"
+
+[node name="AmmoLabel" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox"]
+layout_mode = 2
+mouse_filter = 2
+text = "12/36  [CRAFTED PISTOL]"
+horizontal_alignment = 2
+
+[node name="PowerBadge" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.23, 0.91, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "POWER: RECALL"
+horizontal_alignment = 2
+
+[node name="DebugLabel" type="Label" parent="SafeAreaHUD/RootVBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.35, 1)
+theme_override_font_sizes/font_size = 12
+text = "DEBUG"
+
+[node name="MidSpacer" type="Control" parent="SafeAreaHUD/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomArea" type="Control" parent="SafeAreaHUD/RootVBox"]
+custom_minimum_size = Vector2(0, 256)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TouchControls" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="JoystickAnchor" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -152.0
+offset_right = 152.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="VirtualJoystick" type="VirtualJoystick" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/JoystickAnchor"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+joystick_size = 132.0
+tip_size = 56.0
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_up"
+action_down = &"move_down"
+
+[node name="ActionArc" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -256.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="BtnJump" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 8.0
+offset_right = 298.0
+offset_bottom = 68.0
+script = ExtResource("2_btn")
+label_text = "JUMP"
+
+[node name="BtnSword" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 162.0
+offset_top = 20.0
+offset_right = 222.0
+offset_bottom = 80.0
+script = ExtResource("2_btn")
+label_text = "SWORD"
+
+[node name="BtnShoot" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 82.0
+offset_right = 298.0
+offset_bottom = 142.0
+script = ExtResource("2_btn")
+label_text = "SHOOT"
+enable_aim_drag = true
+
+[node name="BtnDodge" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 96.0
+offset_right = 210.0
+offset_bottom = 156.0
+script = ExtResource("2_btn")
+label_text = "DODGE"
+
+[node name="BtnCraft" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 72.0
+offset_top = 168.0
+offset_right = 132.0
+offset_bottom = 228.0
+script = ExtResource("2_btn")
+label_text = "CRAFT"
+
+[node name="BtnPower" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 214.0
+offset_top = 166.0
+offset_right = 290.0
+offset_bottom = 242.0
+script = ExtResource("2_btn")
+label_text = "RECALL"
+button_color = Color(0.08, 0.25, 0.34, 0.85)
+border_color = Color(0.23, 0.91, 1, 1)
+active_color = Color(0.23, 0.91, 1, 0.92)
+long_press_sec = 0.3
+
+[node name="ContextPill" type="PanelContainer" parent="SafeAreaHUD/RootVBox/BottomArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -42.0
+offset_right = 190.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="ContextLabel" type="Label" parent="SafeAreaHUD/RootVBox/BottomArea/ContextPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = ""
+horizontal_alignment = 1

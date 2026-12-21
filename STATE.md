@@ -1,0 +1,40 @@
+# STATE.md — Jashu: Tomb of the Eclipse
+
+## Locked Metadata
+
+- **Main Game Title:** `JASHU: TOMB OF THE ECLIPSE`
+- **Public Season Titles:** S1 `The Second Crown` | S2 `Forty-Seven Days` | S3 `Twelve Hours of Silence`
+- **Godot Project Name:** `Jashu: Tomb of the Eclipse`
+- **Android Package ID:** `com.jashuraj.tomboftheeclipse`
+- **Web Export Title:** `Jashu: Tomb of the Eclipse — Play Free`
+- **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` at `D:\tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe`
+- **Renderer:** `gl_compatibility` (desktop, mobile, web) + `import_etc2_astc = true`
+
+## Completed
+
+### Milestone 1, Step 1 — Project Foundation & Greybox Test Room
+- Extracted Godot 4.7.2 outside repo to `D:\tools\godot-4.7.2\`.
+- Initialized Git repo with `.gitignore` ignoring `.godot/`, `exports/`, `*.keystore`, `*.jks`, and `export_presets.cfg`, while tracking `*.uid`.
+- Locked public branding in `GDD_MASTER.md` (source bible preserved at `docs/jashu-design-bible.md`).
+- Added workspace rules skill at `.agents/skills/godot-jashu-rules/SKILL.md`.
+- Created autoload stubs: `GameManager`, `SaveManager`, `AudioManager`, `DialogueManager`, `CraftingDB`.
+  - `GameManager.trigger_hit_stop()` uses `ignore_time_scale = true` and restores `Engine.time_scale = 1.0` on exit.
+- Created `resources/tuning_config.gd` and `resources/tuning_config.tres` with Section 11 values.
+- Built `scenes/player/Jashu.tscn` and `Jashu.gd`:
+  - Z-lanes locked to `Z = 0.0` (Layer 1) and `Z = -4.0` (Layer 2) with raycast-checked `LanePortal` hops.
+  - `AnimatedSprite3D` configured with `ALPHA_CUT_DISCARD`, `SHADOW_CASTING_SETTING_ON`, `pixel_size = 0.008`, `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`.
+  - Placeholder transparent RGBA sprite sheet (`jashu_placeholder_sheet.png`) and portrait (`jashu_portrait_placeholder.png`).
+  - Perspective `Camera3D` (`FOV 42°`, `Z +11.5 m`, `+13.0 m` wall-run, `Y +2.2 m`, `-7°` pitch, `2.2 m` look-ahead, trauma shake).
+  - Run, variable Jump (`0.10 s` coyote + `0.10 s` buffer + `0.15 m` corner nudge), Wall-Run + Wall-Kick, Dodge Roll (`0.22 s` i-frames), 3-hit Slash, Frame-1 Parry (`0.20 s`), 360° Aim + Pistol (`12/36`), Gun Parry hook, pooled tracer meshes.
+- Built `ui/hud_main.tscn`, `ui/hud_main.gd`, and `ui/components/touch_action_button.gd`:
+  - `SafeAreaHUD` querying `DisplayServer.get_display_safe_area()`.
+  - Non-interactive containers/labels/bars/spacers set to `MOUSE_FILTER_IGNORE`.
+  - Signal-driven HUD updates (zero `_process()` polling of gameplay stats).
+  - `VirtualJoystick` (`JOYSTICK_FIXED`) + multi-touch pointer-index `TouchActionButton`s (`>= 56 dp`, non-overlapping, `SHOOT` drag-to-aim, `MIND/POWER` `0.30 s` hold-to-cycle).
+  - `F4` toggles Touch HUD on PC; `F3` toggles debug telemetry.
+- Built `scenes/levels/test_room.tscn` with gap, low ledge, `WallRunPanel`, `LanePortal`, Layer 1 dummy, Layer 2 red-flash dummy, and 3 Compatibility lights.
+- Verified with `tests/test_step1.tscn`: import, contract tests, and main scene boot passed with zero errors.
+
+## Next Step
+
+- **Milestone 1, Step 2:** Title Screen (`res://ui/title_screen.tscn`), 4-slide Opening Intro (`res://ui/intro_sequence.tscn`), Pause / Death / Level Complete / Settings UI screens, and playable Level 1 (`res://scenes/levels/s1_l01_pier_nine.tscn`) per GDD Sections 8 and 12.

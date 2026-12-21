@@ -1,0 +1,202 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/test_room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/player/Jashu.tscn" id="2_jashu"]
+[ext_resource type="PackedScene" path="res://ui/hud_main.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scenes/interactables/lane_portal.gd" id="4_portal"]
+[ext_resource type="Script" path="res://scenes/interactables/target_dummy.gd" id="5_dummy"]
+
+[sub_resource type="Environment" id="Environment_compat"]
+background_mode = 1
+background_color = Color(0.05, 0.06, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.28, 0.24, 1)
+ambient_light_energy = 1.1
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.43, 0.34, 0.25, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall_run"]
+albedo_color = Color(0.28, 0.44, 0.48, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_back_floor"]
+albedo_color = Color(0.28, 0.24, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_portal"]
+albedo_color = Color(0.23, 0.91, 1, 0.35)
+transparency = 1
+shading_mode = 0
+
+[sub_resource type="BoxShape3D" id="Shape_floor_a"]
+size = Vector3(14, 1, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_floor_a"]
+size = Vector3(14, 1, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_floor_b"]
+size = Vector3(18, 1, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_floor_b"]
+size = Vector3(18, 1, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_panel"]
+size = Vector3(7, 4.2, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_panel"]
+size = Vector3(7, 4.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_low_ledge"]
+size = Vector3(3.2, 0.5, 2.2)
+
+[sub_resource type="BoxMesh" id="Mesh_low_ledge"]
+size = Vector3(3.2, 0.5, 2.2)
+
+[sub_resource type="BoxShape3D" id="Shape_portal"]
+size = Vector3(2.2, 3.0, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_portal"]
+size = Vector3(2.2, 3.0, 0.2)
+
+[sub_resource type="CapsuleShape3D" id="Shape_dummy"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="Mesh_dummy"]
+radius = 0.4
+height = 1.8
+
+[node name="TestRoom" type="Node3D"]
+script = ExtResource("1_room")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_compat")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 6)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_mode = 0
+
+[node name="TorchLeft" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.2, 1.5)
+light_color = Color(1, 0.62, 0.24, 1)
+light_energy = 2.2
+omni_range = 10.0
+
+[node name="TorchFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3.5, -2.0)
+light_color = Color(0.55, 0.85, 1, 1)
+light_energy = 1.6
+omni_range = 14.0
+
+[node name="FloorA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.5, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorA"]
+shape = SubResource("Shape_floor_a")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FloorA"]
+mesh = SubResource("Mesh_floor_a")
+material_override = SubResource("Mat_stone")
+
+[node name="FloorB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -0.5, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorB"]
+shape = SubResource("Shape_floor_b")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FloorB"]
+mesh = SubResource("Mesh_floor_b")
+material_override = SubResource("Mat_stone")
+
+[node name="BackLaneFloor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.5, -4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BackLaneFloor"]
+shape = SubResource("Shape_floor_b")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BackLaneFloor"]
+mesh = SubResource("Mesh_floor_b")
+material_override = SubResource("Mat_back_floor")
+
+[node name="WallRunPanel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 2.2, -1.2)
+collision_layer = 32
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallRunPanel"]
+shape = SubResource("Shape_wall_panel")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallRunPanel"]
+mesh = SubResource("Mesh_wall_panel")
+material_override = SubResource("Mat_wall_run")
+
+[node name="LowLedge" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.5, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LowLedge"]
+shape = SubResource("Shape_low_ledge")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LowLedge"]
+mesh = SubResource("Mesh_low_ledge")
+material_override = SubResource("Mat_stone")
+
+[node name="LanePortalFront" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 1.5, 0)
+script = ExtResource("4_portal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LanePortalFront"]
+shape = SubResource("Shape_portal")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LanePortalFront"]
+mesh = SubResource("Mesh_portal")
+material_override = SubResource("Mat_portal")
+
+[node name="LanePortalBack" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 1.5, -4)
+script = ExtResource("4_portal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LanePortalBack"]
+shape = SubResource("Shape_portal")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LanePortalBack"]
+mesh = SubResource("Mesh_portal")
+material_override = SubResource("Mat_portal")
+
+[node name="FrontDummy" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.9, 0)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_dummy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FrontDummy"]
+shape = SubResource("Shape_dummy")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FrontDummy"]
+mesh = SubResource("Mesh_dummy")
+
+[node name="BackLaneDummy" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0.9, -4)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("5_dummy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BackLaneDummy"]
+shape = SubResource("Shape_dummy")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BackLaneDummy"]
+mesh = SubResource("Mesh_dummy")
+
+[node name="Jashu" parent="." instance=ExtResource("2_jashu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="HudMain" parent="." instance=ExtResource("3_hud")]

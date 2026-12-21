@@ -1,0 +1,28 @@
+# Godot 4.7+
+.godot/
+.nomedia
+
+# Exports & builds
+exports/
+*.apk
+*.aab
+*.pck
+*.wasm
+*.exe
+*.zip
+
+# Android signing secrets
+*.keystore
+*.jks
+export_presets.cfg
+
+# OS & editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+*~
+
+# Keep *.uid files tracked (Godot 4.4+ script/resource identity)
+!*.uid
