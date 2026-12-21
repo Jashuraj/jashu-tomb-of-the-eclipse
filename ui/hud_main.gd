@@ -7,6 +7,8 @@ signal settings_requested()
 signal map_requested()
 signal craft_requested()
 
+const PAUSE_SCENE: PackedScene = preload("res://ui/pause_menu.tscn")
+const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const PORTRAIT_PATH: String = "res://assets/sprites/ui/jashu_portrait_placeholder.png"
 const POWER_LABELS: Dictionary = {
 	&"stone_recall": "RECALL",
@@ -19,6 +21,8 @@ var _player: JashuPlayer = null
 var _touch_detected: bool = false
 var _banner_tween: Tween = null
 var _debug_visible: bool = false
+var _pause_overlay: PauseMenu = null
+var _settings_overlay: SettingsMenu = null
 
 @onready var safe_area_hud: MarginContainer = $SafeAreaHUD
 @onready var portrait_rect: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/Portrait
@@ -35,7 +39,9 @@ var _debug_visible: bool = false
 @onready var pause_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/PauseBtn
 @onready var map_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/MapBtn
 @onready var touch_root: Control = $SafeAreaHUD/RootVBox/BottomArea/TouchControls
+@onready var joystick_anchor: Control = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/JoystickAnchor
 @onready var joystick: VirtualJoystick = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/JoystickAnchor/VirtualJoystick
+@onready var action_arc: Control = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc
 @onready var btn_jump: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnJump
 @onready var btn_shoot: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnShoot
 @onready var btn_sword: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnSword
@@ -56,9 +62,12 @@ func _ready() -> void:
 	_apply_safe_area_margins()
 	get_viewport().size_changed.connect(_apply_safe_area_margins)
 
-	settings_btn.pressed.connect(func() -> void: settings_requested.emit())
+	settings_btn.pressed.connect(func() -> void:
+		open_settings()
+		settings_requested.emit()
+	)
 	pause_btn.pressed.connect(func() -> void:
-		GameManager.toggle_pause()
+		open_pause()
 		pause_requested.emit()
 	)
 	map_btn.pressed.connect(func() -> void: map_requested.emit())
@@ -66,6 +75,8 @@ func _ready() -> void:
 	_setup_touch_controls()
 	_touch_detected = OS.has_feature("mobile")
 	_refresh_touch_visibility()
+	_apply_hud_settings(SaveManager.get_settings())
+	SaveManager.settings_changed.connect(_apply_hud_settings)
 
 	GameManager.level_changed.connect(_on_level_changed)
 	GameManager.active_power_changed.connect(_on_active_power_changed)
@@ -93,6 +104,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_debug_visible = not _debug_visible
 		debug_label.visible = _debug_visible
 		set_process(_debug_visible)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"pause"):
+		open_pause()
 		get_viewport().set_input_as_handled()
 
 
@@ -186,24 +200,35 @@ func _restore_interactive_filters() -> void:
 
 
 func _apply_safe_area_margins() -> void:
-	var vp_size: Vector2 = get_viewport().get_visible_rect().size
-	var win_size: Vector2i = DisplayServer.window_get_size()
-	var safe: Rect2i = DisplayServer.get_display_safe_area()
-	var left_px: float = 16.0
-	var top_px: float = 12.0
-	var right_px: float = 16.0
-	var bottom_px: float = 12.0
-	if win_size.x > 0 and win_size.y > 0 and safe.size.x > 0 and safe.size.y > 0:
-		var sx: float = vp_size.x / float(win_size.x)
-		var sy: float = vp_size.y / float(win_size.y)
-		left_px = maxf(16.0, float(safe.position.x) * sx)
-		top_px = maxf(12.0, float(safe.position.y) * sy)
-		right_px = maxf(16.0, float(win_size.x - (safe.position.x + safe.size.x)) * sx)
-		bottom_px = maxf(12.0, float(win_size.y - (safe.position.y + safe.size.y)) * sy)
-	safe_area_hud.add_theme_constant_override("margin_left", int(roundf(left_px)))
-	safe_area_hud.add_theme_constant_override("margin_top", int(roundf(top_px)))
-	safe_area_hud.add_theme_constant_override("margin_right", int(roundf(right_px)))
-	safe_area_hud.add_theme_constant_override("margin_bottom", int(roundf(bottom_px)))
+	SafeAreaHelper.apply_margins(safe_area_hud, get_viewport(), 16.0, 12.0, 16.0, 12.0)
+
+
+func _apply_hud_settings(settings: Dictionary) -> void:
+	var op: float = clampf(float(settings.get("touch_opacity", 0.78)), 0.30, 1.0)
+	var sc: float = clampf(float(settings.get("touch_scale", 1.0)), 0.75, 1.35)
+	touch_root.modulate.a = op
+	joystick_anchor.offset_transform_enabled = true
+	joystick_anchor.offset_transform_pivot_ratio = Vector2(0.0, 1.0)
+	joystick_anchor.offset_transform_scale = Vector2(sc, sc)
+	action_arc.offset_transform_enabled = true
+	action_arc.offset_transform_pivot_ratio = Vector2(1.0, 1.0)
+	action_arc.offset_transform_scale = Vector2(sc, sc)
+
+
+func open_pause() -> void:
+	if _pause_overlay != null and is_instance_valid(_pause_overlay):
+		return
+	_pause_overlay = PAUSE_SCENE.instantiate() as PauseMenu
+	add_child(_pause_overlay)
+	_pause_overlay.resumed.connect(func() -> void: _pause_overlay = null)
+
+
+func open_settings() -> void:
+	if _settings_overlay != null and is_instance_valid(_settings_overlay):
+		return
+	_settings_overlay = SETTINGS_SCENE.instantiate() as SettingsMenu
+	add_child(_settings_overlay)
+	_settings_overlay.closed.connect(func() -> void: _settings_overlay = null)
 
 
 func _refresh_touch_visibility() -> void:

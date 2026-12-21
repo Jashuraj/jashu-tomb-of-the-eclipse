@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Jashu: Tomb of the Eclipse"
 config/description="Jashu: Tomb of the Eclipse - 2.5D Action-Horror Treasure Hunt"
-run/main_scene="res://scenes/levels/test_room.tscn"
+run/main_scene="res://ui/title_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]

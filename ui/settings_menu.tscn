@@ -1,0 +1,181 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/settings_menu.gd" id="1_set"]
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.05, 0.06, 0.09, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.68, 0.28, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+
+[node name="SettingsMenu" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_set")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.82)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Center" type="CenterContainer" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="SafeArea/Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.34, 1)
+theme_override_font_sizes/font_size = 24
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="MasterLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "Master Volume"
+
+[node name="MasterSlider" type="HSlider" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MusicLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "Music Volume"
+
+[node name="MusicSlider" type="HSlider" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="SfxLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "SFX Volume"
+
+[node name="SfxSlider" type="HSlider" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="GraphicsLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "Graphics Preset"
+
+[node name="GraphicsOption" type="OptionButton" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TouchOpLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "Touch Controls Opacity"
+
+[node name="TouchOpacitySlider" type="HSlider" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.3
+max_value = 1.0
+step = 0.05
+value = 0.78
+
+[node name="TouchScLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "Touch Controls Scale"
+
+[node name="TouchScaleSlider" type="HSlider" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.75
+max_value = 1.35
+step = 0.05
+value = 1.0
+
+[node name="SubtitleLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "Subtitle Size"
+
+[node name="SubtitleOption" type="OptionButton" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="SaveBtn" type="Button" parent="SafeArea/Center/Panel/VBox/BtnRow"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SAVE & CLOSE"
+
+[node name="BackBtn" type="Button" parent="SafeArea/Center/Panel/VBox/BtnRow"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CANCEL"

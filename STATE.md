@@ -37,4 +37,16 @@
 
 ## Next Step
 
-- **Milestone 1, Step 2:** Title Screen (`res://ui/title_screen.tscn`), 4-slide Opening Intro (`res://ui/intro_sequence.tscn`), Pause / Death / Level Complete / Settings UI screens, and playable Level 1 (`res://scenes/levels/s1_l01_pier_nine.tscn`) per GDD Sections 8 and 12.
+- **Milestone 1, Step 2A — Menus, Intro & Settings Persistence (DONE)**
+  - Upgraded `SaveManager.gd` (`user://save_slot_1.json`, `settings_changed`, `has_campaign_progress()`, `reset_for_new_game()` preserving settings, `record_level_complete()`).
+  - Upgraded `AudioManager.gd` (`apply_volume_settings()` safely adjusting `Master`, `Music`, `SFX` buses).
+  - Upgraded `GameManager.gd` (campaign routing, spoiler-free season titles, `compute_rank()`, `prepare_level_complete()`, `apply_graphics_preset_to_lights()`, `cancel_time_scale_effects()`).
+  - Added shared `ui/components/safe_area_helper.gd` and 4 placeholder `1920x1080` intro slides (`assets/sprites/intro/slide_01.png` .. `slide_04.png`).
+  - Built `ui/title_screen.tscn/.gd` (slow-panning Compatibility 3D doorway, `Continue` hidden without campaign save, `New Game`, spoiler-free `Level Select` with L1 + Test Room debug, `Settings`, `Exit` hidden on Web).
+  - Built `ui/intro_sequence.tscn/.gd` (4 slides, Ken Burns pan/zoom via `offset_transform_*`, `75 s` total, Section 8.2 subtitles honoring `subtitle_size`, `SKIP` -> Level 1).
+  - Built `ui/settings_menu.tscn/.gd`, `ui/pause_menu.tscn/.gd`, `ui/death_screen.tscn/.gd` (`1.2 s` slow-mo with `ignore_time_scale = true`), and `ui/level_complete.tscn/.gd` (auto-save + Rank `S/A/B/C`).
+  - Wired `ui/hud_main.gd` to live `touch_opacity`/`touch_scale`, Pause (`Esc` / `||`), and Settings (`OPT`).
+  - Set `run/main_scene = "res://ui/title_screen.tscn"`; kept `scenes/levels/test_room.tscn` intact.
+  - Verified: `test_step1.tscn`, `test_step2a.tscn` (includes UI scan asserting zero `"substitute"` strings), and Title boot check all passed under `gl_compatibility`.
+
+- **Milestone 1, Step 2B (Next, Awaiting Review):** Enemies (`smuggler_melee`, `ironwing_rifle`), Dialogue bubbles, Checkpoint & Loot interactables, and playable Level 1 (`res://scenes/levels/s1_l01_pier_nine.tscn`, Zones 1–5) wired into `Title -> Intro -> Level 1 -> Level Complete -> Title`.

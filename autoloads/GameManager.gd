@@ -1,5 +1,5 @@
 extends Node
-## Global game state, season public titles (spoiler-free), pause, and scene routing.
+## Global game state, spoiler-free public titles, pause, scene routing, and level stats.
 
 signal pause_changed(is_paused: bool)
 signal level_changed(season: int, level: int, title: String, objective: String)
@@ -11,11 +11,20 @@ const TAGLINE: String = "Forty-seven days to break the curse."
 const ANDROID_PACKAGE_ID: String = "com.jashuraj.tomboftheeclipse"
 const WEB_EXPORT_TITLE: String = "Jashu: Tomb of the Eclipse — Play Free"
 
-## Public spoiler-free season titles ONLY. Never put dev twist titles here.
+const TITLE_SCENE_PATH: String = "res://ui/title_screen.tscn"
+const INTRO_SCENE_PATH: String = "res://ui/intro_sequence.tscn"
+const TEST_ROOM_SCENE_PATH: String = "res://scenes/levels/test_room.tscn"
+const LEVEL_1_SCENE_PATH: String = "res://scenes/levels/s1_l01_pier_nine.tscn"
+
+## Public spoiler-free season titles ONLY.
 const SEASON_TITLES: Dictionary = {
 	1: "The Second Crown",
 	2: "Forty-Seven Days",
 	3: "Twelve Hours of Silence",
+}
+
+const LEVEL_SCENES: Dictionary = {
+	1: LEVEL_1_SCENE_PATH,
 }
 
 const POWER_ORDER: Array[StringName] = [
@@ -31,6 +40,10 @@ var current_level_title: String = "TEST ROOM"
 var current_objective: String = "TEST MOVEMENT, WALL-RUN, LANE HOP, AND PARRY"
 var active_power: StringName = &"stone_recall"
 var touch_hud_forced: bool = false
+var checkpoint_scene_path: String = TEST_ROOM_SCENE_PATH
+var checkpoint_position: Vector3 = Vector3(0.0, 0.5, 0.0)
+var last_death_tip: String = "Tip: Fire your pistol when a foe flashes red."
+var pending_level_summary: Dictionary = {}
 var _hit_stop_token: int = 0
 
 
@@ -45,6 +58,18 @@ func _exit_tree() -> void:
 
 func get_season_public_title(season: int) -> String:
 	return str(SEASON_TITLES.get(season, "Unknown Season"))
+
+
+func get_season_for_level(level_num: int) -> int:
+	if level_num <= 20:
+		return 1
+	if level_num <= 40:
+		return 2
+	return 3
+
+
+func should_show_exit_button() -> bool:
+	return not OS.has_feature("web")
 
 
 func set_paused(paused: bool) -> void:
@@ -89,6 +114,104 @@ func set_level_info(season: int, level: int, title: String, objective: String) -
 	level_changed.emit(season, level, title, objective)
 
 
+func set_checkpoint(scene_path: String, spawn_pos: Vector3) -> void:
+	checkpoint_scene_path = scene_path
+	checkpoint_position = spawn_pos
+
+
+func start_new_game() -> Error:
+	SaveManager.reset_for_new_game()
+	return load_scene(INTRO_SCENE_PATH)
+
+
+func continue_game() -> Error:
+	var lvl: int = int(SaveManager.current_data.get("current_level", 1))
+	return start_level(lvl)
+
+
+func start_level(level_num: int) -> Error:
+	var target: String = str(LEVEL_SCENES.get(level_num, ""))
+	if target.is_empty() or not ResourceLoader.exists(target):
+		# Clean fallback until Step 2B builds s1_l01_pier_nine.tscn.
+		push_warning("GameManager: level %d scene not built yet; loading Test Room fallback" % level_num)
+		set_level_info(
+			get_season_for_level(level_num),
+			0,
+			"TEST ROOM",
+			"LEVEL %d ARRIVES IN STEP 2B - EXPLORE TEST ROOM" % level_num
+		)
+		return load_scene(TEST_ROOM_SCENE_PATH)
+	checkpoint_scene_path = target
+	return load_scene(target)
+
+
+func start_test_room() -> Error:
+	checkpoint_scene_path = TEST_ROOM_SCENE_PATH
+	return load_scene(TEST_ROOM_SCENE_PATH)
+
+
+func restart_checkpoint() -> Error:
+	var target: String = checkpoint_scene_path if ResourceLoader.exists(checkpoint_scene_path) else TEST_ROOM_SCENE_PATH
+	return load_scene(target)
+
+
+func compute_rank(time_sec: float, gold_earned: int, mind_lies_broken: int, mind_lies_total: int) -> String:
+	var score: int = 0
+	if time_sec <= 360.0:
+		score += 2
+	elif time_sec <= 540.0:
+		score += 1
+	if gold_earned >= 300:
+		score += 2
+	elif gold_earned >= 150:
+		score += 1
+	if mind_lies_total > 0 and mind_lies_broken >= mind_lies_total:
+		score += 2
+	elif mind_lies_total == 0:
+		score += 1
+	if score >= 5:
+		return "S"
+	if score >= 4:
+		return "A"
+	if score >= 2:
+		return "B"
+	return "C"
+
+
+func prepare_level_complete(
+	season: int,
+	level_num: int,
+	title: String,
+	time_sec: float,
+	gold_earned: int,
+	shards_count: int,
+	mind_lies_broken: int,
+	mind_lies_total: int,
+	mind_lie_ids: Array = []
+) -> Dictionary:
+	var rank: String = compute_rank(time_sec, gold_earned, mind_lies_broken, mind_lies_total)
+	pending_level_summary = {
+		"season": season,
+		"level": level_num,
+		"title": title,
+		"time_sec": time_sec,
+		"gold": gold_earned,
+		"shards": shards_count,
+		"mind_lies_broken": mind_lies_broken,
+		"mind_lies_total": mind_lies_total,
+		"rank": rank,
+	}
+	if level_num > 0:
+		SaveManager.record_level_complete(season, level_num, gold_earned, shards_count, mind_lie_ids, rank)
+	return pending_level_summary
+
+
+func apply_graphics_preset_to_lights(root_node: Node, preset: String) -> void:
+	var enable_shadows: bool = (preset != "low")
+	for child: Node in root_node.find_children("*", "DirectionalLight3D", true, false):
+		(child as DirectionalLight3D).shadow_enabled = enable_shadows
+
+
 ## Brief impact freeze using ignore_time_scale = true so Engine.time_scale can never get stuck.
 func trigger_hit_stop(duration_sec: float, scale: float = 0.05) -> void:
 	if duration_sec <= 0.0:
@@ -102,11 +225,16 @@ func trigger_hit_stop(duration_sec: float, scale: float = 0.05) -> void:
 		Engine.time_scale = 1.0
 
 
+func cancel_time_scale_effects() -> void:
+	_hit_stop_token += 1
+	Engine.time_scale = 1.0
+
+
 func load_scene(path: String) -> Error:
 	if path.is_empty():
 		push_error("GameManager.load_scene: empty scene path")
 		return ERR_INVALID_PARAMETER
-	Engine.time_scale = 1.0
+	cancel_time_scale_effects()
 	get_tree().paused = false
 	var err: Error = get_tree().change_scene_to_file(path)
 	if err != OK:

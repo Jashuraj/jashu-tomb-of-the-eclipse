@@ -1,0 +1,270 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://ui/title_screen.gd" id="1_title"]
+
+[sub_resource type="Environment" id="Env_title"]
+background_mode = 1
+background_color = Color(0.04, 0.05, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.24, 0.21, 0.18, 1)
+ambient_light_energy = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_sand"]
+albedo_color = Color(0.42, 0.32, 0.21, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pillar"]
+albedo_color = Color(0.32, 0.26, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_void"]
+albedo_color = Color(0.02, 0.02, 0.03, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="Mesh_sand"]
+size = Vector3(24, 0.8, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_pillar"]
+size = Vector3(1.5, 6.2, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_lintel"]
+size = Vector3(7.2, 1.4, 1.6)
+
+[sub_resource type="BoxMesh" id="Mesh_void"]
+size = Vector3(4.0, 5.2, 0.3)
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.05, 0.06, 0.09, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.68, 0.28, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+
+[node name="TitleScreen" type="Node3D"]
+script = ExtResource("1_title")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_title")
+
+[node name="Backdrop" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 6.8)
+fov = 44.0
+
+[node name="KeyLight" type="DirectionalLight3D" parent="Backdrop"]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 5)
+light_color = Color(0.75, 0.8, 0.95, 1)
+light_energy = 0.7
+shadow_enabled = true
+directional_shadow_mode = 0
+
+[node name="TorchLight" type="OmniLight3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2.8, -1.6)
+light_color = Color(1, 0.62, 0.24, 1)
+light_energy = 2.2
+omni_range = 12.0
+
+[node name="SandFloor" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -2.5)
+mesh = SubResource("Mesh_sand")
+material_override = SubResource("Mat_sand")
+
+[node name="LeftPillar" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.7, -3.5)
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_pillar")
+
+[node name="RightPillar" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.7, -3.5)
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_pillar")
+
+[node name="Lintel" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7, -3.5)
+mesh = SubResource("Mesh_lintel")
+material_override = SubResource("Mat_pillar")
+
+[node name="DoorVoid" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -4.1)
+mesh = SubResource("Mesh_void")
+material_override = SubResource("Mat_void")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="SafeArea" type="MarginContainer" parent="CanvasLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LayoutHBox" type="HBoxContainer" parent="CanvasLayer/SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MenuPanel" type="PanelContainer" parent="CanvasLayer/SafeArea/LayoutHBox"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="MenuVBox" type="VBoxContainer" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.34, 1)
+theme_override_font_sizes/font_size = 30
+text = "JASHU: TOMB OF THE ECLIPSE"
+
+[node name="TaglineLabel" type="Label" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.8, 0.72, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "Forty-seven days to break the curse."
+
+[node name="Spacer" type="Control" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="ContinueBtn" type="Button" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "CONTINUE"
+
+[node name="NewGameBtn" type="Button" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "NEW GAME"
+
+[node name="LevelSelectBtn" type="Button" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "LEVEL SELECT"
+
+[node name="SettingsBtn" type="Button" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "SETTINGS"
+
+[node name="ExitBtn" type="Button" parent="CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "EXIT"
+
+[node name="RightSpacer" type="Control" parent="CanvasLayer/SafeArea/LayoutHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="LevelSelectOverlay" type="ColorRect" parent="CanvasLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.84)
+
+[node name="SafeArea" type="MarginContainer" parent="CanvasLayer/LevelSelectOverlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Center" type="CenterContainer" parent="CanvasLayer/LevelSelectOverlay/SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.34, 1)
+theme_override_font_sizes/font_size = 24
+text = "LEVEL SELECT"
+horizontal_alignment = 1
+
+[node name="S1Label" type="Label" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.84, 0.56, 1)
+text = "Season 1: The Second Crown"
+
+[node name="S1Row" type="HBoxContainer" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Level1Btn" type="Button" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "L1: Rain on Pier Nine"
+
+[node name="Level2Btn" type="Button" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "L2: LOCKED"
+
+[node name="S2Label" type="Label" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.66, 0.72, 0.78, 1)
+text = "Season 2: Forty-Seven Days (Locked)"
+
+[node name="S3Label" type="Label" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.66, 0.72, 0.78, 1)
+text = "Season 3: Twelve Hours of Silence (Locked)"
+
+[node name="DebugRow" type="HBoxContainer" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TestRoomBtn" type="Button" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/DebugRow"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "DEBUG: TEST ROOM"
+
+[node name="BackBtn" type="Button" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "BACK"
