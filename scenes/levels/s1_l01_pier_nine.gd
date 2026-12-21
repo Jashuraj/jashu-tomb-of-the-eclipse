@@ -6,6 +6,7 @@ const SMUGGLER_SCENE: PackedScene = preload("res://scenes/enemies/smuggler_melee
 const RIFLE_SCENE: PackedScene = preload("res://scenes/enemies/ironwing_rifle.tscn")
 const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
 const NPC_SHEET_PATH: String = "res://assets/sprites/npcs/tariq_khaled_sheet.png"
+const NPC_META_PATH: String = "res://assets/sprites/npcs/tariq_khaled_sheet_meta.json"
 const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
 
 var _elapsed_sec: float = 0.0
@@ -27,6 +28,8 @@ var _swing_beam: StaticBody3D = null
 var _swing_base_x: float = 212.0
 var _swing_time: float = 0.0
 var _alarm_light: OmniLight3D = null
+var _tariq_sprite: AnimatedSprite3D = null
+var _khaled_sprite: AnimatedSprite3D = null
 
 @onready var player: JashuPlayer = $Jashu
 @onready var hud: HudMain = $HudMain
@@ -70,6 +73,10 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_tut_token += 1
 	Engine.time_scale = 1.0
+	if DialogueManager.dialogue_started.is_connected(_on_dialogue_speaker_changed):
+		DialogueManager.dialogue_started.disconnect(_on_dialogue_speaker_changed)
+	if DialogueManager.dialogue_ended.is_connected(_on_dialogue_ended_npcs):
+		DialogueManager.dialogue_ended.disconnect(_on_dialogue_ended_npcs)
 
 
 func _physics_process(delta: float) -> void:
@@ -178,27 +185,75 @@ func _build_geometry() -> void:
 
 
 func _build_npcs() -> void:
-	if not ResourceLoader.exists(NPC_SHEET_PATH):
+	if not ResourceLoader.exists(NPC_SHEET_PATH) or not FileAccess.file_exists(NPC_META_PATH):
 		return
 	var sheet: Texture2D = load(NPC_SHEET_PATH)
-	_spawn_npc_sprite("DrTariq", sheet, Vector2i(0, 0), Vector3(6.0, 1.024, -0.7))
-	_spawn_npc_sprite("OldKhaled", sheet, Vector2i(0, 1), Vector3(11.0, 1.024, -0.7))
+	var mf: FileAccess = FileAccess.open(NPC_META_PATH, FileAccess.READ)
+	if mf == null:
+		return
+	var parsed: Variant = JSON.parse_string(mf.get_as_text())
+	mf.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var anims: Dictionary = (parsed as Dictionary).get("animations", {})
+	_tariq_sprite = _spawn_npc_animated("DrTariq", sheet, anims, "tariq_idle", "tariq_talk", Vector3(6.0, 1.024, -0.7))
+	_khaled_sprite = _spawn_npc_animated("OldKhaled", sheet, anims, "khaled_idle", "khaled_talk", Vector3(11.0, 1.024, -0.7))
+	DialogueManager.dialogue_started.connect(_on_dialogue_speaker_changed)
+	DialogueManager.dialogue_ended.connect(_on_dialogue_ended_npcs)
 
 
-func _spawn_npc_sprite(npc_name: String, sheet: Texture2D, cell: Vector2i, pos: Vector3) -> void:
-	var s := Sprite3D.new()
+func _spawn_npc_animated(
+	npc_name: String,
+	sheet: Texture2D,
+	anims: Dictionary,
+	idle_key: String,
+	talk_key: String,
+	pos: Vector3
+) -> AnimatedSprite3D:
+	var s := AnimatedSprite3D.new()
 	s.name = npc_name
-	var atlas := AtlasTexture.new()
-	atlas.atlas = sheet
-	atlas.region = Rect2(cell.x * 256, cell.y * 256, 256, 256)
-	s.texture = atlas
 	s.position = pos
 	s.pixel_size = 0.008
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.shaded = true
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	for pair_def: Array in [[&"idle", idle_key, 4.0], [&"talk", talk_key, 5.0]]:
+		var target_name: StringName = pair_def[0]
+		var meta_key: String = pair_def[1]
+		var fps: float = float(pair_def[2])
+		if not anims.has(meta_key):
+			continue
+		sf.add_animation(target_name)
+		sf.set_animation_speed(target_name, fps)
+		sf.set_animation_loop(target_name, true)
+		for cell: Variant in anims[meta_key]["frames"]:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet
+			atlas.region = Rect2(int(cell[0]) * 256, int(cell[1]) * 256, 256, 256)
+			sf.add_frame(target_name, atlas)
+	s.sprite_frames = sf
+	if sf.has_animation(&"idle"):
+		s.play(&"idle")
 	world_root.add_child(s)
+	return s
+
+
+func _on_dialogue_speaker_changed(speaker: String, _line: String) -> void:
+	if _tariq_sprite != null and is_instance_valid(_tariq_sprite):
+		_tariq_sprite.play(&"talk" if speaker.to_lower().contains("tariq") else &"idle")
+	if _khaled_sprite != null and is_instance_valid(_khaled_sprite):
+		_khaled_sprite.play(&"talk" if speaker.to_lower().contains("khaled") else &"idle")
+
+
+func _on_dialogue_ended_npcs() -> void:
+	if _tariq_sprite != null and is_instance_valid(_tariq_sprite):
+		_tariq_sprite.play(&"idle")
+	if _khaled_sprite != null and is_instance_valid(_khaled_sprite):
+		_khaled_sprite.play(&"idle")
 
 
 func _build_rain_multimesh() -> void:

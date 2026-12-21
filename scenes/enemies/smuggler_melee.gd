@@ -7,6 +7,7 @@ signal attack_telegraphed(is_red_unblockable: bool, enemy: SmugglerMelee)
 signal posture_broken(enemy: SmugglerMelee)
 
 const SHEET_PATH: String = "res://assets/sprites/enemies/smuggler_sheet.png"
+const META_PATH: String = "res://assets/sprites/enemies/smuggler_sheet_meta.json"
 const FRAME_SIZE: int = 256
 const GRAVITY: float = 24.0
 
@@ -56,29 +57,59 @@ func _configure_sprite() -> void:
 	sprite.pixel_size = 0.008
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.shaded = true
-	if ResourceLoader.exists(SHEET_PATH):
+	if ResourceLoader.exists(SHEET_PATH) and FileAccess.file_exists(META_PATH):
 		var sheet: Texture2D = load(SHEET_PATH)
-		var sf := SpriteFrames.new()
-		if sf.has_animation(&"default"):
-			sf.remove_animation(&"default")
-		var map: Dictionary = {
-			&"idle": Vector2i(0, 0),
-			&"walk": Vector2i(1, 0),
-			&"windup": Vector2i(2, 0),
-			&"hit": Vector2i(3, 0),
-			&"red": Vector2i(0, 1),
-			&"stagger": Vector2i(1, 1),
-			&"death": Vector2i(2, 1),
-		}
-		for k: StringName in map.keys():
-			sf.add_animation(k)
-			var cell: Vector2i = map[k]
+		sprite.sprite_frames = _build_packed_frames(sheet)
+		sprite.play(&"idle")
+	elif ResourceLoader.exists(SHEET_PATH):
+		push_warning("SmugglerMelee: missing metadata at '%s'" % [META_PATH])
+
+
+func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	var meta: Dictionary = {}
+	var mf: FileAccess = FileAccess.open(META_PATH, FileAccess.READ)
+	if mf != null:
+		var parsed: Variant = JSON.parse_string(mf.get_as_text())
+		mf.close()
+		if typeof(parsed) == TYPE_DICTIONARY:
+			meta = parsed
+	var anims: Dictionary = meta.get("animations", {})
+
+	var add_cells := func(anim_name: StringName, cells: Array, fps: float, loop_flag: bool) -> void:
+		if sf.has_animation(anim_name):
+			sf.remove_animation(anim_name)
+		sf.add_animation(anim_name)
+		sf.set_animation_speed(anim_name, fps)
+		sf.set_animation_loop(anim_name, loop_flag)
+		for pair: Variant in cells:
+			var col_i: int = int(pair[0])
+			var row_i: int = int(pair[1])
 			var atlas := AtlasTexture.new()
 			atlas.atlas = sheet
-			atlas.region = Rect2(cell.x * FRAME_SIZE, cell.y * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
-			sf.add_frame(k, atlas)
-		sprite.sprite_frames = sf
-		sprite.play(&"idle")
+			atlas.region = Rect2(col_i * FRAME_SIZE, row_i * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+			sf.add_frame(anim_name, atlas)
+
+	if anims.has("idle"):
+		add_cells.call(&"idle", anims["idle"]["frames"], 6.0, true)
+	if anims.has("walk"):
+		add_cells.call(&"walk", anims["walk"]["frames"], 10.0, true)
+	if anims.has("attack"):
+		var a_frames: Array = anims["attack"]["frames"]
+		add_cells.call(&"attack", a_frames, 12.0, false)
+		if a_frames.size() >= 5:
+			add_cells.call(&"windup", [a_frames[0], a_frames[1]], 8.0, false)
+			add_cells.call(&"hit", [a_frames[2], a_frames[3], a_frames[4]], 14.0, false)
+	if anims.has("red_attack"):
+		add_cells.call(&"red", anims["red_attack"]["frames"], 8.0, false)
+		add_cells.call(&"red_attack", anims["red_attack"]["frames"], 8.0, false)
+	if anims.has("stagger"):
+		add_cells.call(&"stagger", anims["stagger"]["frames"], 6.0, false)
+	if anims.has("death"):
+		add_cells.call(&"death", anims["death"]["frames"], 6.0, false)
+	return sf
 
 
 func set_player_ref(p: JashuPlayer) -> void:

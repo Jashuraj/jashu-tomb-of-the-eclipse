@@ -7,6 +7,7 @@ signal laser_locked(enemy: IronWingRifle)
 signal shot_fired(enemy: IronWingRifle)
 
 const SHEET_PATH: String = "res://assets/sprites/enemies/ironwing_rifle_sheet.png"
+const META_PATH: String = "res://assets/sprites/enemies/ironwing_rifle_sheet_meta.json"
 const FRAME_SIZE: int = 256
 const LASER_LOCK_DURATION: float = 0.6
 
@@ -49,27 +50,53 @@ func _configure_sprite() -> void:
 	sprite.pixel_size = 0.008
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.shaded = true
-	if ResourceLoader.exists(SHEET_PATH):
+	if ResourceLoader.exists(SHEET_PATH) and FileAccess.file_exists(META_PATH):
 		var sheet: Texture2D = load(SHEET_PATH)
-		var sf := SpriteFrames.new()
-		if sf.has_animation(&"default"):
-			sf.remove_animation(&"default")
-		var map: Dictionary = {
-			&"idle": Vector2i(0, 0),
-			&"aim": Vector2i(1, 0),
-			&"fire": Vector2i(2, 0),
-			&"hurt": Vector2i(3, 0),
-			&"death": Vector2i(0, 1),
-		}
-		for k: StringName in map.keys():
-			sf.add_animation(k)
-			var cell: Vector2i = map[k]
+		sprite.sprite_frames = _build_packed_frames(sheet)
+		sprite.play(&"idle")
+	elif ResourceLoader.exists(SHEET_PATH):
+		push_warning("IronWingRifle: missing metadata at '%s'" % [META_PATH])
+
+
+func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	var meta: Dictionary = {}
+	var mf: FileAccess = FileAccess.open(META_PATH, FileAccess.READ)
+	if mf != null:
+		var parsed: Variant = JSON.parse_string(mf.get_as_text())
+		mf.close()
+		if typeof(parsed) == TYPE_DICTIONARY:
+			meta = parsed
+	var anims: Dictionary = meta.get("animations", {})
+
+	var add_cells := func(anim_name: StringName, cells: Array, fps: float, loop_flag: bool) -> void:
+		if sf.has_animation(anim_name):
+			sf.remove_animation(anim_name)
+		sf.add_animation(anim_name)
+		sf.set_animation_speed(anim_name, fps)
+		sf.set_animation_loop(anim_name, loop_flag)
+		for pair: Variant in cells:
+			var col_i: int = int(pair[0])
+			var row_i: int = int(pair[1])
 			var atlas := AtlasTexture.new()
 			atlas.atlas = sheet
-			atlas.region = Rect2(cell.x * FRAME_SIZE, cell.y * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
-			sf.add_frame(k, atlas)
-		sprite.sprite_frames = sf
-		sprite.play(&"idle")
+			atlas.region = Rect2(col_i * FRAME_SIZE, row_i * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+			sf.add_frame(anim_name, atlas)
+
+	if anims.has("idle_cover"):
+		add_cells.call(&"idle", anims["idle_cover"]["frames"], 4.0, true)
+		add_cells.call(&"idle_cover", anims["idle_cover"]["frames"], 4.0, true)
+	if anims.has("aim"):
+		add_cells.call(&"aim", anims["aim"]["frames"], 6.0, false)
+	if anims.has("fire"):
+		add_cells.call(&"fire", anims["fire"]["frames"], 12.0, false)
+	if anims.has("hurt"):
+		add_cells.call(&"hurt", anims["hurt"]["frames"], 10.0, false)
+	if anims.has("death"):
+		add_cells.call(&"death", anims["death"]["frames"], 6.0, false)
+	return sf
 
 
 func _configure_laser() -> void:

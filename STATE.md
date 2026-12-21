@@ -93,4 +93,18 @@
   - Generated dark-navy (`#10141F`) visual proof `raw_art/jashu_cutout_check.png` and verified clean armpits, shoulders, backpack straps, legs, and eyes.
   - Verified: headless import, `test_step1`, `test_step2a`, `test_step2b`, `test_step2c`, `test_step2d` (`idle_h=215 roll_h=148 flat_h=63`), and Title boot check all passed under `gl_compatibility`.
 
-- **Next Step:** Batch 3 NPC/Enemy/Boss/VFX art swaps (`smuggler_sheet.png`, `ironwing_rifle_sheet.png`, `tariq_khaled_sheet.png`) + dock environment textures & audio integration for Milestone 1 vertical slice polish, followed by Milestone 2 (Stone Recall, Mind Room, Levels 2–4).
+- **Milestone 1, Step 2E — Batch 3B Chroma-Key NPC & Enemy Packing + Live Prototype Launch (DONE)**
+  - Built reusable chroma-key green-screen packer `tools/pack_chroma_sprites.py`:
+    - Green-dominance key (`G >= 140` and `G - max(R, B) >= 45`), isolated noise and Flow watermark cleanup, 2-pass border defringe and green-despill (`G <= max(R, B)`, keeping orange muzzle fire intact).
+    - Connected-component isolation with minimum-distance prop attachment (keeps Khaled's cane, Smuggler's dropped crowbars in frames 4–5, and Rifleman's muzzle flash intact) plus contour-following seam split on Tariq frames 4–5 (`x=2299` sleeve edge).
+    - Uniform standing reference scale locked to `215.0 px` inside `256x256` cells (`y = 248` ground baseline).
+  - Packed 3 power-of-two atlases + JSON metadata (zero neon-green leaks verified by `test_step2e.gd`):
+    - `assets/sprites/npcs/tariq_khaled_sheet.png` (`2048x512`, `331 KB`): `tariq_idle` (4f), `tariq_talk` (2f), `khaled_idle` (4f), `khaled_talk` (2f).
+    - `assets/sprites/enemies/smuggler_sheet.png` (`2048x2048`, `813 KB`): `idle` (4f), `walk` (6f), `attack` (5f), `red_attack` (4f), `stagger` (2f), `death` (4f).
+    - `assets/sprites/enemies/ironwing_rifle_sheet.png` (`2048x512`, `353 KB`): `idle_cover` (2f), `aim` (2f), `fire` (2f), `hurt` (2f), `death` (4f).
+  - Saved dark-navy (`#10141F`) proof sheet at `raw_art/batch3_cutout_check.png`.
+  - Wired packed `AnimatedSprite3D` atlases (`ALPHA_CUT_DISCARD`, `SHADOW_CASTING_SETTING_ON`, `pixel_size = 0.008`) into `smuggler_melee.gd`, `ironwing_rifle.gd`, and `s1_l01_pier_nine.gd` (Dr. Tariq and Old Khaled animate `talk` during their active dialogue lines and cleanly disconnect `DialogueManager` signals in `_exit_tree()`).
+  - Created 1-click launcher `PLAY_PROTOTYPE.bat` stripping trailing backslash safely for spaces in path and running Godot 4.7.2 with `--rendering-method gl_compatibility`.
+  - Verified: `test_step1`, `test_step2a`, `test_step2b`, `test_step2c`, `test_step2d` (`idle_h=215 roll_h=148 flat_h=63`), `test_step2e` (`sm=215/85 rw=215/78`, 0 green leaks), and Title boot check all passed under `gl_compatibility`.
+
+- **Next Step:** Playtest Title -> Intro -> Level 1 live via `PLAY_PROTOTYPE.bat`, swap dock environment textures and OGG/WAV audio for Milestone 1 polish, then begin Milestone 2 (Stone Recall, Mind Room, Levels 2–4).

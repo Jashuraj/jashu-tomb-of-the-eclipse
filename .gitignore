@@ -22,6 +22,8 @@ Thumbs.db
 desktop.ini
 Uploads/
 raw_art/
+__pycache__/
+*.pyc
 *.tmp
 *.swp
 *~

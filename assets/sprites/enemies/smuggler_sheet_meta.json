@@ -1,0 +1,182 @@
+{
+  "cell_size": 256,
+  "sheet_cols": 8,
+  "sheet_rows": 8,
+  "baseline_y": 248,
+  "target_ref_height": 215.0,
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "source_strip": "strip_smuggler_idle.png",
+      "source_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "walk": {
+      "row": 1,
+      "frames": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "source_strip": "strip_smuggler_walk.png",
+      "source_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "attack": {
+      "row": 2,
+      "frames": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "source_strip": "strip_smuggler_attack.png",
+      "source_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "red_attack": {
+      "row": 3,
+      "frames": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "source_strip": "strip_smuggler_red_attack.png",
+      "source_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "stagger": {
+      "row": 4,
+      "frames": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "source_strip": "strip_smuggler_stagger_death.png",
+      "source_indices": [
+        0,
+        1
+      ]
+    },
+    "death": {
+      "row": 4,
+      "frames": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "source_strip": "strip_smuggler_stagger_death.png",
+      "source_indices": [
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  }
+}
