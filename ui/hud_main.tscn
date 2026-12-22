@@ -34,6 +34,20 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_weight"]
+bg_color = Color(0.95, 0.82, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_posture"]
+bg_color = Color(0.95, 0.62, 0.14, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tutorial_pill"]
 bg_color = Color(0.04, 0.05, 0.08, 0.92)
 border_width_left = 2
@@ -273,6 +287,53 @@ theme_override_font_sizes/font_size = 12
 text = "POWER: RECALL"
 horizontal_alignment = 2
 
+[node name="WeightStaminaBar" type="ProgressBar" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox"]
+visible = false
+custom_minimum_size = Vector2(140, 8)
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_weight")
+value = 100.0
+show_percentage = false
+
+[node name="BossBarPanel" type="PanelContainer" parent="SafeAreaHUD/RootVBox"]
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="BossVBox" type="VBoxContainer" parent="SafeAreaHUD/RootVBox/BossBarPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="BossNameLabel" type="Label" parent="SafeAreaHUD/RootVBox/BossBarPanel/BossVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+text = "THE SAND WARDEN"
+horizontal_alignment = 1
+
+[node name="BossHpBar" type="ProgressBar" parent="SafeAreaHUD/RootVBox/BossBarPanel/BossVBox"]
+custom_minimum_size = Vector2(436, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
+value = 100.0
+show_percentage = false
+
+[node name="BossPostureBar" type="ProgressBar" parent="SafeAreaHUD/RootVBox/BossBarPanel/BossVBox"]
+custom_minimum_size = Vector2(436, 7)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_posture")
+value = 0.0
+show_percentage = false
+
 [node name="DebugLabel" type="Label" parent="SafeAreaHUD/RootVBox"]
 visible = false
 layout_mode = 2
@@ -420,6 +481,18 @@ offset_right = 144.0
 offset_bottom = 234.0
 script = ExtResource("2_btn")
 label_text = "CRAFT"
+
+[node name="BtnCyclePower" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 162.0
+offset_top = 174.0
+offset_right = 224.0
+offset_bottom = 236.0
+script = ExtResource("2_btn")
+label_text = "CYCLE"
+button_color = Color(0.14, 0.16, 0.22, 0.84)
+border_color = Color(0.95, 0.82, 0.34, 0.95)
+active_color = Color(0.95, 0.72, 0.20, 0.92)
 
 [node name="BtnPower" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0

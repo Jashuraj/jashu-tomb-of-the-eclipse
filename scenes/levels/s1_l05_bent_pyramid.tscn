@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/s1_l05_bent_pyramid.gd" id="1_lvl"]
+[ext_resource type="PackedScene" path="res://scenes/player/Jashu.tscn" id="2_jashu"]
+[ext_resource type="PackedScene" path="res://ui/hud_main.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_overlay.tscn" id="4_dlg"]
+
+[sub_resource type="Environment" id="Env_desert"]
+background_mode = 1
+background_color = Color(0.08, 0.05, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.68, 0.48, 0.34, 1)
+ambient_light_energy = 0.56
+tonemap_mode = 0
+
+[node name="S1L05BentPyramid" type="Node3D"]
+script = ExtResource("1_lvl")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_desert")
+
+[node name="DuskSunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.32, 0.383, 0, 0.766, 0.643, -0.5, -0.557, 0.663, 0, 14, 10)
+light_color = Color(1, 0.76, 0.46, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Jashu" parent="." instance=ExtResource("2_jashu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, 0)
+
+[node name="HudMain" parent="." instance=ExtResource("3_hud")]
+
+[node name="DialogueOverlay" parent="." instance=ExtResource("4_dlg")]

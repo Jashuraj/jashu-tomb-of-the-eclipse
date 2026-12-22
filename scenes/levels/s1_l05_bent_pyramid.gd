@@ -1,0 +1,453 @@
+class_name LevelBentPyramid
+extends Node3D
+## Season 1 Level 5: Fifty-Four Degrees (Dahshur Bent Pyramid, X = 0..192 m).
+## Unlocks Weight Shift wall-run traversal across the 54° smooth limestone casing
+## and culminates in Boss 1: The Sand Warden before the lower corbelled chamber.
+
+const BOSS_SCENE: PackedScene = preload("res://scenes/enemies/boss_sand_warden.tscn")
+const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
+const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
+const NOUR_SHEET_PATH: String = "res://assets/sprites/npcs/nour_sheet.png"
+const NOUR_META_PATH: String = "res://assets/sprites/npcs/nour_sheet_meta.json"
+
+const TEX_LIMESTONE_PATH: String = "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png"
+const TEX_SAND_PATH: String = "res://assets/textures/bent_pyramid/tex_desert_sand.png"
+const TEX_CORBELLED_PATH: String = "res://assets/textures/bent_pyramid/tex_corbelled_stone.png"
+const BG_DESERT_PATH: String = "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png"
+const VO_DIR: String = "res://assets/audio/vo/"
+
+const SPAWN_POS: Vector3 = Vector3(2.0, 0.5, 0.0)
+const NPC_IDLE_FPS: float = 4.5
+const NPC_TALK_FPS: float = 5.5
+const NPC_FLIP_DEADZONE: float = 0.6
+
+const TUT_WEIGHT_PC: String = "WEIGHT SHIFT: PRESS [2] OR [X] -> [Q] TO RUN ACROSS THE 54° WALL"
+const TUT_WEIGHT_TOUCH: String = "WEIGHT SHIFT: TAP [CYCLE] -> [POWER] TO RUN ACROSS 54° WALL"
+
+var _elapsed_sec: float = 0.0
+var _level_done: bool = false
+var _death_shown: bool = false
+var _light_check_timer: float = 0.0
+var _boss_music_active: bool = false
+var _tut_weight_shown: bool = false
+var _tut_weight_done: bool = false
+var _arena_locked: bool = false
+var _boss_defeated: bool = false
+
+var _zone_lights: Array[OmniLight3D] = []
+var _nour_sprite: AnimatedSprite3D = null
+var _arena_door_back: StaticBody3D = null
+var _chamber_door_front: StaticBody3D = null
+var _boss: BossSandWarden = null
+
+var _mat_sand: StandardMaterial3D = null
+var _mat_limestone: StandardMaterial3D = null
+var _mat_corbelled: StandardMaterial3D = null
+
+@onready var player: JashuPlayer = $Jashu
+@onready var hud: HudMain = $HudMain
+@onready var dialogue: DialogueOverlay = $DialogueOverlay
+@onready var world_root: Node3D = $Geometry
+@onready var interactables_root: Node3D = $Interactables
+@onready var enemies_root: Node3D = $Enemies
+
+
+func _ready() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	GameManager.clear_level_run_state()
+	var current_path: String = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_5_SCENE_PATH
+	GameManager.checkpoint_scene_path = current_path
+
+	GameManager.set_level_info(1, 5, "FIFTY-FOUR DEGREES", "CROSS THE 54° CASING & DEFEAT THE SAND WARDEN")
+	hud.bind_player(player)
+	hud.hide_boss_bar()
+	player.global_position = SPAWN_POS
+	player.died.connect(_on_player_died)
+	player.weight_shift_changed.connect(_on_weight_shift_changed)
+	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
+	SaveManager.settings_changed.connect(_on_settings_changed)
+
+	_init_materials()
+	_build_backdrop()
+	_build_geometry()
+	_build_nour()
+	_build_zone_lights()
+	_build_boss()
+	_build_exit()
+	_play_opening_dialogue()
+	AudioManager.stop_all_ambience()
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L5_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	AudioManager.stop_vo()
+	if hud != null and is_instance_valid(hud):
+		hud.hide_boss_bar()
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
+	if DialogueManager.dialogue_started.is_connected(_on_dialogue_speaker_changed):
+		DialogueManager.dialogue_started.disconnect(_on_dialogue_speaker_changed)
+	if DialogueManager.dialogue_ended.is_connected(_on_dialogue_ended_npcs):
+		DialogueManager.dialogue_ended.disconnect(_on_dialogue_ended_npcs)
+
+
+func _on_settings_changed(s: Dictionary) -> void:
+	GameManager.apply_graphics_preset_to_lights(self, str(s.get("graphics_preset", "medium")))
+
+
+func _on_weight_shift_changed(active: bool, _stamina: float, _max_s: float) -> void:
+	if active and _tut_weight_shown and not _tut_weight_done:
+		_tut_weight_done = true
+		hud.clear_tutorial_prompt(&"l5_weight_shift")
+
+
+func _physics_process(delta: float) -> void:
+	if _level_done:
+		return
+	_elapsed_sec += delta
+	_light_check_timer += delta
+	if _light_check_timer >= 0.10:
+		_light_check_timer = 0.0
+		_update_active_lights()
+
+	_update_nour_facing()
+	_update_zone_triggers()
+
+	if player.global_position.y < -10.0 and not _death_shown:
+		player.apply_damage(999, "Tip: Use Weight Shift [2 / X -> Q] to hold the 54° limestone wall.")
+
+
+func _update_active_lights() -> void:
+	var px: float = player.global_position.x
+	var ranked: Array[Dictionary] = []
+	for l: OmniLight3D in _zone_lights:
+		ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
+	for i: int in ranked.size():
+		(ranked[i]["light"] as OmniLight3D).visible = (i < 3)
+
+
+func _make_material(tex_path: String, fallback_col: Color, tile_m: float, rough: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.roughness = rough
+	mat.metallic = 0.05
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if ResourceLoader.exists(tex_path):
+		mat.albedo_texture = load(tex_path)
+		mat.albedo_color = Color.WHITE
+		mat.uv1_triplanar = true
+		var inv: float = 1.0 / maxf(tile_m, 0.25)
+		mat.uv1_scale = Vector3(inv, inv, inv)
+	else:
+		mat.albedo_color = fallback_col
+	return mat
+
+
+func _init_materials() -> void:
+	_mat_sand = _make_material(TEX_SAND_PATH, Color(0.68, 0.50, 0.30, 1.0), 4.0, 0.90)
+	_mat_limestone = _make_material(TEX_LIMESTONE_PATH, Color(0.76, 0.64, 0.44, 1.0), 3.6, 0.72)
+	_mat_corbelled = _make_material(TEX_CORBELLED_PATH, Color(0.32, 0.27, 0.23, 1.0), 3.2, 0.85)
+
+
+func _build_backdrop() -> void:
+	var bg := BackdropLayer.new()
+	bg.name = "BackdropLayer"
+	add_child(bg)
+	bg.setup(&"desert", player, BG_DESERT_PATH)
+
+
+func _add_solid_box(name_str: String, pos: Vector3, sz: Vector3, mat: StandardMaterial3D) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = name_str
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.position = pos
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = sz
+	cs.shape = bs
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	body.add_child(mi)
+	world_root.add_child(body)
+	return body
+
+
+func _add_wall_run_zone(name_str: String, center: Vector3, sz: Vector3) -> WallRunZone:
+	var wz := WallRunZone.new()
+	wz.name = name_str
+	wz.position = center
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = sz
+	cs.shape = bs
+	wz.add_child(cs)
+	var stripe := MeshInstance3D.new()
+	var sm := BoxMesh.new()
+	sm.size = Vector3(sz.x, 0.24, 0.08)
+	stripe.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.95, 0.80, 0.28, 0.82)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	stripe.material_override = mat
+	stripe.position = Vector3(0.0, 0.0, -0.05)
+	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wz.add_child(stripe)
+	interactables_root.add_child(wz)
+	return wz
+
+
+func _build_geometry() -> void:
+	# Zone 1: Desert camp approach & dune ramp (X = -6..42)
+	_add_solid_box("DesertApproachFloor", Vector3(18.0, -0.5, 0.0), Vector3(48.0, 1.0, 4.4), _mat_sand)
+	_add_solid_box("ApproachBoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.5, 8.0, 4.4), _mat_limestone)
+
+	# Zone 2: Wide 24 m chasm with steep 54° smooth limestone casing (X = 42..86)
+	_add_solid_box("CasingWall54", Vector3(64.0, 2.8, -1.6), Vector3(44.0, 9.0, 2.0), _mat_limestone)
+	_add_wall_run_zone("WallRunCasing54", Vector3(64.0, 2.2, -0.5), Vector3(36.0, 3.0, 1.4))
+	_add_solid_box("MidStepLedge", Vector3(64.0, -0.4, 0.0), Vector3(3.4, 0.8, 3.4), _mat_limestone)
+
+	# Zone 3: North Entrance Boss Arena (X = 86..148)
+	_add_solid_box("BossArenaFloor", Vector3(117.0, -0.5, 0.0), Vector3(62.0, 1.0, 4.8), _mat_limestone)
+	_add_solid_box("BossArenaBackWall", Vector3(117.0, 4.8, -2.6), Vector3(62.0, 10.6, 1.6), _mat_limestone)
+	# Side 54° casing wall-run panels to evade Boss Phase 2 falling sand waves
+	_add_wall_run_zone("ArenaWallRunLeft", Vector3(104.0, 2.3, -0.6), Vector3(12.0, 3.2, 1.4))
+	_add_wall_run_zone("ArenaWallRunRight", Vector3(132.0, 2.3, -0.6), Vector3(12.0, 3.2, 1.4))
+
+	_arena_door_back = _add_solid_box("ArenaDoorBack", Vector3(92.0, 2.6, 0.0), Vector3(1.2, 6.2, 4.2), _mat_corbelled)
+	_arena_door_back.visible = false
+	_arena_door_back.collision_layer = 0
+
+	_chamber_door_front = _add_solid_box("ChamberDoorFront", Vector3(145.0, 2.6, 0.0), Vector3(1.2, 6.2, 4.2), _mat_corbelled)
+
+	# Zone 4: Lower Corbelled Chamber Entry (X = 148..194)
+	_add_solid_box("CorbelledFloor", Vector3(171.0, -0.5, 0.0), Vector3(46.0, 1.0, 4.6), _mat_corbelled)
+	_add_solid_box("CorbelledCeiling", Vector3(171.0, 6.2, 0.0), Vector3(46.0, 1.2, 4.8), _mat_corbelled)
+	_add_solid_box("CorbelledBack", Vector3(171.0, 2.8, -2.2), Vector3(46.0, 6.8, 1.2), _mat_corbelled)
+
+
+func _build_nour() -> void:
+	if not (ResourceLoader.exists(NOUR_SHEET_PATH) and FileAccess.file_exists(NOUR_META_PATH)):
+		return
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	var sheet: Texture2D = load(NOUR_SHEET_PATH)
+	var meta: Dictionary = {}
+	var mf: FileAccess = FileAccess.open(NOUR_META_PATH, FileAccess.READ)
+	if mf != null:
+		var parsed: Variant = JSON.parse_string(mf.get_as_text())
+		mf.close()
+		if typeof(parsed) == TYPE_DICTIONARY:
+			meta = parsed
+	var anims: Dictionary = meta.get("animations", {})
+	for pair_cfg: Array in [[&"idle", "nour_idle", NPC_IDLE_FPS], [&"talk", "nour_talk", NPC_TALK_FPS]]:
+		var aname: StringName = pair_cfg[0]
+		var mkey: String = str(pair_cfg[1])
+		sf.add_animation(aname)
+		sf.set_animation_speed(aname, float(pair_cfg[2]))
+		sf.set_animation_loop(aname, true)
+		var cells: Array = anims.get(mkey, {}).get("frames", [])
+		for c: Variant in cells:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet
+			atlas.region = Rect2(int(c[0]) * 256, int(c[1]) * 256, 256, 256)
+			sf.add_frame(aname, atlas)
+	_nour_sprite = AnimatedSprite3D.new()
+	_nour_sprite.name = "Nour"
+	_nour_sprite.sprite_frames = sf
+	_nour_sprite.pixel_size = 0.008
+	_nour_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_nour_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_nour_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_nour_sprite.shaded = true
+	_nour_sprite.position = Vector3(5.6, 1.02, -0.3)
+	_nour_sprite.flip_h = true
+	_nour_sprite.play(&"idle")
+	world_root.add_child(_nour_sprite)
+	DialogueManager.dialogue_started.connect(_on_dialogue_speaker_changed)
+	DialogueManager.dialogue_ended.connect(_on_dialogue_ended_npcs)
+
+
+func _on_dialogue_speaker_changed(speaker: String, _line: String) -> void:
+	if _nour_sprite == null:
+		return
+	_nour_sprite.play(&"talk" if speaker.to_lower().contains("nour") else &"idle")
+
+
+func _on_dialogue_ended_npcs() -> void:
+	if _nour_sprite != null:
+		_nour_sprite.play(&"idle")
+
+
+func _update_nour_facing() -> void:
+	if _nour_sprite == null:
+		return
+	var dx: float = player.global_position.x - _nour_sprite.global_position.x
+	if dx > NPC_FLIP_DEADZONE:
+		_nour_sprite.flip_h = false
+	elif dx < -NPC_FLIP_DEADZONE:
+		_nour_sprite.flip_h = true
+
+
+func _build_zone_lights() -> void:
+	var specs: Array = [
+		[Vector3(8.0, 4.2, 2.2), Color(1.0, 0.78, 0.44, 1.0), 2.8, 18.0],
+		[Vector3(64.0, 4.4, 2.0), Color(0.95, 0.74, 0.40, 1.0), 2.4, 20.0],
+		[Vector3(117.0, 5.2, 2.5), Color(1.0, 0.66, 0.28, 1.0), 3.0, 22.0],
+		[Vector3(168.0, 4.2, 1.8), Color(0.32, 0.85, 0.96, 1.0), 2.5, 18.0],
+	]
+	for sp: Array in specs:
+		var l := OmniLight3D.new()
+		l.position = sp[0]
+		l.light_color = sp[1]
+		l.light_energy = float(sp[2])
+		l.omni_range = float(sp[3])
+		l.shadow_enabled = false
+		add_child(l)
+		_zone_lights.append(l)
+	_update_active_lights()
+
+
+func _build_boss() -> void:
+	_boss = BOSS_SCENE.instantiate() as BossSandWarden
+	_boss.name = "BossSandWarden"
+	_boss.position = Vector3(126.0, 0.2, 0.0)
+	_boss.arena_min_x = 95.0
+	_boss.arena_max_x = 141.0
+	enemies_root.add_child(_boss)
+	_boss.engaged.connect(_on_boss_engaged)
+	_boss.stats_changed.connect(_on_boss_stats_changed)
+	_boss.defeated.connect(_on_boss_defeated)
+
+
+func _on_boss_engaged() -> void:
+	if not _arena_locked:
+		_arena_locked = true
+		_arena_door_back.visible = true
+		_arena_door_back.collision_layer = 1
+	if not _boss_music_active:
+		_boss_music_active = true
+		AudioManager.play_music_with_fallback(AudioManager.MUSIC_BOSS_SAND_WARDEN, AudioManager.MUSIC_L4_COMBAT, 0.9)
+	hud.show_boss_bar("THE SAND WARDEN", 1.0, 0.0, false)
+
+
+func _on_boss_stats_changed(hp_ratio: float, posture_ratio: float, staggered: bool) -> void:
+	if _boss_defeated:
+		hud.hide_boss_bar()
+		return
+	hud.show_boss_bar("THE SAND WARDEN", hp_ratio, posture_ratio, staggered)
+
+
+func _on_boss_defeated(gold_drop: int) -> void:
+	_boss_defeated = true
+	hud.hide_boss_bar()
+	player.add_gold(gold_drop)
+	_arena_door_back.visible = false
+	_arena_door_back.collision_layer = 0
+	_chamber_door_front.visible = false
+	_chamber_door_front.collision_layer = 0
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L5_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.2)
+	DialogueManager.show_line(
+		"Nour",
+		"The north shaft is open. Step down into the corbelled chamber, and watch for double doors.",
+		VO_DIR + "l5_nour_exit.wav"
+	)
+	GameManager.set_level_info(1, 5, "FIFTY-FOUR DEGREES", "DESCEND INTO THE CORBELLED CHAMBER")
+
+
+func _build_exit() -> void:
+	var exit_area := Area3D.new()
+	exit_area.name = "ChamberExit"
+	exit_area.position = Vector3(184.0, 1.4, 0.0)
+	exit_area.collision_layer = 0
+	exit_area.collision_mask = 2
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(4.0, 4.0, 3.0)
+	cs.shape = bs
+	exit_area.add_child(cs)
+	var beacon := MeshInstance3D.new()
+	var qm := BoxMesh.new()
+	qm.size = Vector3(2.4, 3.6, 0.4)
+	beacon.mesh = qm
+	var bm := StandardMaterial3D.new()
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.albedo_color = Color(0.24, 0.88, 1.0, 0.55)
+	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beacon.material_override = bm
+	beacon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	exit_area.add_child(beacon)
+	exit_area.body_entered.connect(func(body: Node3D) -> void:
+		if body == player and _boss_defeated:
+			complete_level_5()
+	)
+	interactables_root.add_child(exit_area)
+
+
+func _update_zone_triggers() -> void:
+	var px: float = player.global_position.x
+	if not _tut_weight_shown and px >= 32.0 and px < 84.0:
+		_tut_weight_shown = true
+		hud.set_tutorial_prompt(&"l5_weight_shift", TUT_WEIGHT_PC, TUT_WEIGHT_TOUCH)
+		DialogueManager.show_line(
+			"Nour",
+			"Cycle to Weight Shift and trigger it mid-leap. It holds your boots on that steep fifty-four degree casing.",
+			VO_DIR + "l5_nour_weight_hint.wav"
+		)
+	elif not _tut_weight_done and px >= 84.0:
+		_tut_weight_done = true
+		hud.clear_tutorial_prompt(&"l5_weight_shift")
+
+	if _boss != null and not _boss.is_engaged and not _boss.is_dead and px >= 96.0:
+		_boss.engage()
+
+
+func _play_opening_dialogue() -> void:
+	var lines: Array[Dictionary] = [
+		{
+			"speaker": "Jashu",
+			"line": "Fifty-four degrees of sheer casing stone. No wonder the ancients built it bent halfway up.",
+			"vo": VO_DIR + "l5_jashu_brief.wav",
+		},
+		{
+			"speaker": "Nour",
+			"line": "Thermal scan shows a sealed north chamber past that broken ramp. You will need Weight Shift to cross the slick limestone wall.",
+			"vo": VO_DIR + "l5_nour_brief.wav",
+		},
+	]
+	dialogue.show_sequence(lines)
+
+
+func complete_level_5() -> void:
+	if _level_done:
+		return
+	_level_done = true
+	GameManager.prepare_level_complete(
+		1,
+		5,
+		"Fifty-Four Degrees",
+		_elapsed_sec,
+		player.gold,
+		player.shards,
+		GameManager.current_mind_lies_broken,
+		0,
+		GameManager.current_mind_lie_ids
+	)
+	GameManager.load_scene(LEVEL_COMPLETE_PATH)
+
+
+func _on_player_died(killer_tip: String) -> void:
+	if _death_shown or _level_done:
+		return
+	_death_shown = true
+	GameManager.last_death_tip = killer_tip
+	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
+	add_child(ds)

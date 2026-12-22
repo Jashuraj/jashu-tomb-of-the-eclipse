@@ -36,6 +36,9 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 			if not _has_panorama:
 				_build_cairo_skyline()
 			_build_water_plane(-2.4, Color(0.02, 0.05, 0.10, 1.0))
+		&"desert":
+			if not _has_panorama:
+				_build_desert_pyramids()
 	_sync_parallax()
 
 
@@ -108,6 +111,11 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 				sm.set_shader_parameter("top_color", Color(0.02, 0.03, 0.08, 1.0))
 				sm.set_shader_parameter("mid_color", Color(0.05, 0.09, 0.16, 1.0))
 				sm.set_shader_parameter("horizon_color", Color(0.26, 0.15, 0.12, 1.0))
+				sm.set_shader_parameter("show_moon", 1.0)
+			&"desert":
+				sm.set_shader_parameter("top_color", Color(0.06, 0.05, 0.12, 1.0))
+				sm.set_shader_parameter("mid_color", Color(0.28, 0.16, 0.12, 1.0))
+				sm.set_shader_parameter("horizon_color", Color(0.62, 0.36, 0.16, 1.0))
 				sm.set_shader_parameter("show_moon", 1.0)
 		_sky_quad.material_override = sm
 	_sky_quad.mesh = qm
@@ -200,3 +208,60 @@ func _build_cairo_skyline() -> void:
 		_add_silhouette("WinB_%d" % i, Vector3(tx + 2.1, th * 0.35, -18.8), Vector3(0.55, 0.45, 0.2), win_cyan if i % 3 == 0 else win_amber)
 		if _mode == &"viaduct":
 			_add_silhouette("ViaductPier_%d" % i, Vector3(tx + 4.0, -4.5, -12.0), Vector3(2.4, 8.0, 2.2), tower_dark)
+
+
+func _build_desert_pyramids() -> void:
+	_skyline_root = Node3D.new()
+	_skyline_root.name = "DesertPyramids"
+	add_child(_skyline_root)
+
+	var dune_mat := _make_unshaded_mat(Color(0.26, 0.15, 0.08, 1.0))
+	var pyr_far_mat := _make_unshaded_mat(Color(0.20, 0.12, 0.09, 1.0))
+	var pyr_bent_mat := _make_unshaded_mat(Color(0.32, 0.19, 0.10, 1.0))
+
+	# Rolling dune horizon ridge
+	_add_silhouette("DuneHorizon", Vector3(36.0, -3.5, -20.5), Vector3(240.0, 7.0, 3.0), dune_mat)
+
+	# Distant Red Pyramid silhouette (4-sided cone)
+	var red_pyr := MeshInstance3D.new()
+	red_pyr.name = "RedPyramidSilhouette"
+	var red_mesh := CylinderMesh.new()
+	red_mesh.top_radius = 0.0
+	red_mesh.bottom_radius = 18.0
+	red_mesh.height = 19.0
+	red_mesh.radial_segments = 4
+	red_pyr.mesh = red_mesh
+	red_pyr.rotation_degrees = Vector3(0.0, 45.0, 0.0)
+	red_pyr.position = Vector3(-12.0, 8.5, -23.0)
+	red_pyr.material_override = pyr_far_mat
+	red_pyr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_skyline_root.add_child(red_pyr)
+
+	# Iconic Bent Pyramid silhouette (steep 54 deg lower base + gentler 43 deg upper cap)
+	var bent_base := MeshInstance3D.new()
+	bent_base.name = "BentPyramidBase"
+	var bb_mesh := CylinderMesh.new()
+	bb_mesh.top_radius = 12.0
+	bb_mesh.bottom_radius = 22.0
+	bb_mesh.height = 14.0
+	bb_mesh.radial_segments = 4
+	bent_base.mesh = bb_mesh
+	bent_base.rotation_degrees = Vector3(0.0, 45.0, 0.0)
+	bent_base.position = Vector3(44.0, 5.5, -22.0)
+	bent_base.material_override = pyr_bent_mat
+	bent_base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_skyline_root.add_child(bent_base)
+
+	var bent_cap := MeshInstance3D.new()
+	bent_cap.name = "BentPyramidCap"
+	var bc_mesh := CylinderMesh.new()
+	bc_mesh.top_radius = 0.0
+	bc_mesh.bottom_radius = 12.0
+	bc_mesh.height = 11.0
+	bc_mesh.radial_segments = 4
+	bent_cap.mesh = bc_mesh
+	bent_cap.rotation_degrees = Vector3(0.0, 45.0, 0.0)
+	bent_cap.position = Vector3(44.0, 18.0, -22.0)
+	bent_cap.material_override = pyr_bent_mat
+	bent_cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_skyline_root.add_child(bent_cap)

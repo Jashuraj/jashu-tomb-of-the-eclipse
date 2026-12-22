@@ -1,0 +1,547 @@
+class_name BossSandWarden
+extends CharacterBody3D
+## Boss 1: The Sand Warden (240 HP / 100 Posture, 2 phases).
+## Phase 1: Pillar Thrust (Sword Parry) & Red Sweeping Sand Slam (Gun-Parry).
+## Phase 2 (<= 50% HP): Roar transition + telegraphed vertical falling sand-wave hazard lanes.
+
+signal engaged()
+signal stats_changed(hp_ratio: float, posture_ratio: float, staggered: bool)
+signal phase_changed(new_phase: int)
+signal sand_slam_telegraphed(is_red: bool)
+signal defeated(gold_drop: int)
+
+const SHEET_PATH: String = "res://assets/sprites/enemies/boss_sand_warden_sheet.png"
+const META_PATH: String = "res://assets/sprites/enemies/boss_sand_warden_sheet_meta.json"
+const ROAR_VO_PATH: String = "res://assets/audio/vo/l5_warden_roar.wav"
+const FRAME_SIZE: int = 256
+const GRAVITY: float = 24.0
+
+@export var max_hp: int = 240
+@export var max_posture: int = 100
+@export var move_speed: float = 3.0
+@export var attack_damage: int = 20
+@export var gold_drop: int = 300
+@export var arena_min_x: float = 96.0
+@export var arena_max_x: float = 140.0
+
+var hp: int = 240
+var posture: int = 0
+var phase: int = 1
+var is_engaged: bool = false
+var is_dead: bool = false
+
+var _facing: int = -1
+var _player: JashuPlayer = null
+var _state: StringName = &"idle"
+var _state_timer: float = 0.0
+var _attack_cooldown: float = 1.2
+var _attack_count: int = 0
+var _current_attack_is_red: bool = false
+var _deflect_window_open: bool = false
+var _red_window_open: bool = false
+var _has_dealt_hit: bool = false
+var _hit_flash_timer: float = 0.0
+var _sand_wave_cooldown: float = 3.6
+var _spawn_pos: Vector3 = Vector3.ZERO
+var _hazards: Array[Dictionary] = []
+var _hazard_root: Node3D = null
+var _red_ring_mesh: MeshInstance3D = null
+
+@onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
+
+
+func _ready() -> void:
+	add_to_group(&"enemy")
+	collision_layer = 4
+	collision_mask = 1
+	_spawn_pos = global_position
+	hp = max_hp
+	_configure_sprite()
+	_build_telegraph_ring()
+	_hazard_root = Node3D.new()
+	_hazard_root.name = "SandWaveHazards"
+	_hazard_root.top_level = true
+	add_child(_hazard_root)
+	_hazard_root.global_transform = Transform3D.IDENTITY
+	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
+
+
+func _exit_tree() -> void:
+	_clear_hazards()
+
+
+func _build_telegraph_ring() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.16, 0.12, 0.72)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var qm := QuadMesh.new()
+	qm.size = Vector2(3.0, 3.0)
+	_red_ring_mesh = MeshInstance3D.new()
+	_red_ring_mesh.name = "RedTelegraphAura"
+	_red_ring_mesh.mesh = qm
+	_red_ring_mesh.position = Vector3(0.0, 1.45, -0.10)
+	_red_ring_mesh.material_override = mat
+	_red_ring_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_red_ring_mesh.visible = false
+	add_child(_red_ring_mesh)
+
+
+func _configure_sprite() -> void:
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	sprite.pixel_size = 0.008
+	sprite.scale = Vector3(1.42, 1.42, 1.42)
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.shaded = true
+	if ResourceLoader.exists(SHEET_PATH) and FileAccess.file_exists(META_PATH):
+		var sheet: Texture2D = load(SHEET_PATH)
+		sprite.sprite_frames = _build_packed_frames(sheet)
+	else:
+		sprite.sprite_frames = _build_procedural_frames()
+	sprite.play(&"idle")
+
+
+func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	var meta: Dictionary = {}
+	var mf: FileAccess = FileAccess.open(META_PATH, FileAccess.READ)
+	if mf != null:
+		var parsed: Variant = JSON.parse_string(mf.get_as_text())
+		mf.close()
+		if typeof(parsed) == TYPE_DICTIONARY:
+			meta = parsed
+	var anims: Dictionary = meta.get("animations", {})
+	for anim_name_var: Variant in ["idle", "thrust", "red_slam", "stagger", "roar", "death"]:
+		var anim_key: String = str(anim_name_var)
+		sf.add_animation(StringName(anim_key))
+		sf.set_animation_speed(StringName(anim_key), 6.0)
+		sf.set_animation_loop(StringName(anim_key), anim_key == "idle")
+		var cells: Array = anims.get(anim_key, {}).get("frames", [[0, 0]])
+		for pair: Variant in cells:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet
+			atlas.region = Rect2(int(pair[0]) * FRAME_SIZE, int(pair[1]) * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+			sf.add_frame(StringName(anim_key), atlas)
+	return sf
+
+
+func _paint_rect(img: Image, x0: int, y0: int, x1: int, y1: int, col: Color) -> void:
+	for y: int in range(maxi(0, y0), mini(FRAME_SIZE, y1)):
+		for x: int in range(maxi(0, x0), mini(FRAME_SIZE, x1)):
+			img.set_pixel(x, y, col)
+
+
+func _make_pose_tex(eye_col: Color, body_col: Color, trim_col: Color, pose: StringName) -> ImageTexture:
+	var img: Image = Image.create(FRAME_SIZE, FRAME_SIZE, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	if pose == &"death":
+		_paint_rect(img, 36, 204, 220, 248, body_col.darkened(0.35))
+		_paint_rect(img, 58, 194, 196, 206, trim_col.darkened(0.25))
+		return ImageTexture.create_from_image(img)
+	var crouch: int = 20 if pose == &"stagger" else (0 if pose != &"roar" else -8)
+	# Legs & sandstone plinth boots
+	_paint_rect(img, 86, 178 + crouch, 118, 248, body_col.darkened(0.18))
+	_paint_rect(img, 138, 178 + crouch, 170, 248, body_col.darkened(0.18))
+	# Heavy armored kilt & torso
+	_paint_rect(img, 76, 118 + crouch, 180, 186 + crouch, body_col)
+	_paint_rect(img, 72, 112 + crouch, 184, 126 + crouch, trim_col)
+	_paint_rect(img, 62, 62 + crouch, 194, 118 + crouch, body_col.lightened(0.06))
+	# Broad sculpted shoulders
+	_paint_rect(img, 42, 66 + crouch, 76, 108 + crouch, trim_col)
+	_paint_rect(img, 180, 66 + crouch, 214, 108 + crouch, trim_col)
+	# Nemes jackal/warden crown & head
+	_paint_rect(img, 96, 22 + crouch, 160, 68 + crouch, trim_col.lightened(0.08))
+	_paint_rect(img, 106, 32 + crouch, 150, 64 + crouch, body_col.darkened(0.28))
+	_paint_rect(img, 112, 42 + crouch, 126, 50 + crouch, eye_col)
+	_paint_rect(img, 132, 42 + crouch, 146, 50 + crouch, eye_col)
+	# Chest scarab core
+	_paint_rect(img, 116, 80 + crouch, 140, 104 + crouch, eye_col)
+	# Weapon / sand gauntlet pose
+	if pose == &"thrust":
+		_paint_rect(img, 18, 86, 92, 108, trim_col.lightened(0.12))
+		_paint_rect(img, 6, 82, 24, 112, Color(0.95, 0.85, 0.50, 1.0))
+	elif pose == &"red_slam":
+		_paint_rect(img, 24, 24, 70, 96, Color(1.0, 0.22, 0.16, 1.0))
+		_paint_rect(img, 182, 28, 226, 98, Color(1.0, 0.22, 0.16, 1.0))
+	elif pose == &"roar":
+		_paint_rect(img, 36, 18, 66, 78, trim_col)
+		_paint_rect(img, 190, 18, 220, 78, trim_col)
+	else:
+		_paint_rect(img, 42, 104 + crouch, 64, 166 + crouch, body_col.darkened(0.1))
+		_paint_rect(img, 192, 104 + crouch, 214, 166 + crouch, body_col.darkened(0.1))
+	return ImageTexture.create_from_image(img)
+
+
+func _build_procedural_frames() -> SpriteFrames:
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	var sand_body := Color(0.66, 0.50, 0.30, 1.0)
+	var bronze_trim := Color(0.84, 0.65, 0.26, 1.0)
+	var defs: Dictionary = {
+		&"idle": _make_pose_tex(Color(0.28, 0.90, 1.0, 1.0), sand_body, bronze_trim, &"idle"),
+		&"thrust": _make_pose_tex(Color(1.0, 0.82, 0.28, 1.0), sand_body, bronze_trim, &"thrust"),
+		&"red_slam": _make_pose_tex(Color(1.0, 0.18, 0.14, 1.0), sand_body.lerp(Color(0.75, 0.18, 0.12, 1.0), 0.35), bronze_trim, &"red_slam"),
+		&"stagger": _make_pose_tex(Color(0.95, 0.92, 0.35, 1.0), sand_body.darkened(0.15), Color(0.42, 0.90, 1.0, 1.0), &"stagger"),
+		&"roar": _make_pose_tex(Color(1.0, 0.45, 0.12, 1.0), sand_body.lightened(0.08), bronze_trim, &"roar"),
+		&"death": _make_pose_tex(Color(0.2, 0.2, 0.2, 1.0), sand_body, bronze_trim, &"death"),
+	}
+	for k: StringName in defs.keys():
+		sf.add_animation(k)
+		sf.set_animation_speed(k, 4.0)
+		sf.set_animation_loop(k, k == &"idle")
+		sf.add_frame(k, defs[k] as Texture2D)
+	return sf
+
+
+func engage() -> void:
+	if is_engaged or is_dead:
+		return
+	is_engaged = true
+	_state = &"idle"
+	_attack_cooldown = 1.0
+	engaged.emit()
+	_emit_stats()
+
+
+func reset_boss(spawn_pos: Vector3) -> void:
+	_clear_hazards()
+	global_position = spawn_pos
+	_spawn_pos = spawn_pos
+	velocity = Vector3.ZERO
+	hp = max_hp
+	posture = 0
+	phase = 1
+	is_engaged = false
+	is_dead = false
+	collision_layer = 4
+	_state = &"idle"
+	_state_timer = 0.0
+	_attack_cooldown = 1.2
+	_attack_count = 0
+	_deflect_window_open = false
+	_red_window_open = false
+	_has_dealt_hit = false
+	_sand_wave_cooldown = 3.6
+	if _red_ring_mesh != null:
+		_red_ring_mesh.visible = false
+	sprite.modulate = Color.WHITE
+	sprite.play(&"idle")
+	_emit_stats()
+
+
+func is_red_unblockable_active() -> bool:
+	return (not is_dead) and _red_window_open
+
+
+func force_attack(is_red: bool) -> void:
+	if is_dead:
+		return
+	is_engaged = true
+	_start_attack(is_red)
+
+
+func try_sword_deflect() -> bool:
+	if is_dead or not _deflect_window_open or _current_attack_is_red:
+		return false
+	_deflect_window_open = false
+	_add_posture(38)
+	_enter_stagger(1.3)
+	return true
+
+
+func apply_gun_parry(stun_duration: float) -> void:
+	if is_dead:
+		return
+	_red_window_open = false
+	_deflect_window_open = false
+	if _red_ring_mesh != null:
+		_red_ring_mesh.visible = false
+	_add_posture(60)
+	_enter_stagger(maxf(stun_duration, 2.2))
+
+
+func take_melee_hit(amount: int, posture_gain: int = 12) -> void:
+	if is_dead or amount <= 0:
+		return
+	is_engaged = true
+	var mult: float = 1.6 if _state == &"stagger" else 1.0
+	hp = maxi(0, hp - int(round(float(amount) * mult)))
+	_hit_flash_timer = 0.10
+	_add_posture(posture_gain)
+	_check_phase_or_death()
+
+
+func take_bullet_hit(amount: int, _is_headshot: bool = false) -> void:
+	if is_dead or amount <= 0:
+		return
+	is_engaged = true
+	var mult: float = 1.4 if _state == &"stagger" else 1.0
+	hp = maxi(0, hp - int(round(float(amount) * mult)))
+	_hit_flash_timer = 0.08
+	_add_posture(10)
+	_check_phase_or_death()
+
+
+func _add_posture(amount: int) -> void:
+	if is_dead or _state == &"stagger" or amount <= 0:
+		return
+	posture = mini(max_posture, posture + amount)
+	if posture >= max_posture:
+		_enter_stagger(2.2)
+
+
+func _enter_stagger(duration: float) -> void:
+	_state = &"stagger"
+	_state_timer = duration
+	_deflect_window_open = false
+	_red_window_open = false
+	if _red_ring_mesh != null:
+		_red_ring_mesh.visible = false
+	posture = max_posture
+	sprite.play(&"stagger")
+	_emit_stats()
+
+
+func _check_phase_or_death() -> void:
+	if hp <= 0:
+		_die()
+		return
+	if phase == 1 and hp <= int(max_hp * 0.5):
+		_trigger_phase_2()
+	_emit_stats()
+
+
+func _trigger_phase_2() -> void:
+	phase = 2
+	_state = &"roar"
+	_state_timer = 0.90
+	_deflect_window_open = false
+	_red_window_open = false
+	if _red_ring_mesh != null:
+		_red_ring_mesh.visible = false
+	sprite.play(&"roar")
+	if _player != null:
+		_player.add_trauma(0.55)
+	DialogueManager.show_line("The Sand Warden", "Trespasser of Dahshur! Kneel beneath the weight of sand!", ROAR_VO_PATH)
+	AudioManager.play_sfx(&"gun_parry_boom", 0.08, -2.0)
+	phase_changed.emit(2)
+	spawn_sand_wave_now([arena_min_x + 8.0, arena_min_x + 22.0, arena_min_x + 36.0])
+
+
+func _die() -> void:
+	is_dead = true
+	hp = 0
+	collision_layer = 0
+	_deflect_window_open = false
+	_red_window_open = false
+	if _red_ring_mesh != null:
+		_red_ring_mesh.visible = false
+	_clear_hazards()
+	_state = &"death"
+	sprite.play(&"death")
+	AudioManager.play_sfx(&"mind_lie_shatter", 0.05, -2.0)
+	_emit_stats()
+	defeated.emit(gold_drop)
+
+
+func spawn_sand_wave_now(x_positions: Array) -> void:
+	for x_val: Variant in x_positions:
+		var wx: float = float(x_val)
+		var warn := MeshInstance3D.new()
+		var wm := BoxMesh.new()
+		wm.size = Vector3(4.2, 0.14, 2.2)
+		warn.mesh = wm
+		var wmat := StandardMaterial3D.new()
+		wmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		wmat.albedo_color = Color(1.0, 0.34, 0.12, 0.80)
+		wmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		warn.material_override = wmat
+		warn.position = Vector3(wx, 0.08, 0.0)
+		warn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_hazard_root.add_child(warn)
+
+		var col := MeshInstance3D.new()
+		var cm := BoxMesh.new()
+		cm.size = Vector3(3.8, 12.0, 1.8)
+		col.mesh = cm
+		var cmat := StandardMaterial3D.new()
+		cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		cmat.albedo_color = Color(0.88, 0.66, 0.32, 0.86)
+		cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		col.material_override = cmat
+		col.position = Vector3(wx, 6.0, 0.0)
+		col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		col.visible = false
+		_hazard_root.add_child(col)
+
+		_hazards.append({
+			"x": wx,
+			"timer": 1.35,
+			"active": false,
+			"damaged": false,
+			"warn": warn,
+			"col": col,
+		})
+
+
+func _clear_hazards() -> void:
+	for h: Dictionary in _hazards:
+		for k: String in ["warn", "col"]:
+			var n: Node = h.get(k) as Node
+			if n != null and is_instance_valid(n):
+				n.queue_free()
+	_hazards.clear()
+
+
+func _update_hazards(delta: float) -> void:
+	var kept: Array[Dictionary] = []
+	for h: Dictionary in _hazards:
+		var t: float = float(h["timer"]) - delta
+		h["timer"] = t
+		var warn: MeshInstance3D = h["warn"] as MeshInstance3D
+		var col: MeshInstance3D = h["col"] as MeshInstance3D
+		if t > 0.35:
+			# Telegraph warning phase (1.0 s)
+			if warn != null and is_instance_valid(warn):
+				var blink: bool = int(Time.get_ticks_msec() / 110) % 2 == 0
+				warn.visible = blink
+			kept.append(h)
+		elif t > 0.0:
+			# Active falling sand-wave column impact (0.35 s)
+			if warn != null and is_instance_valid(warn):
+				warn.visible = true
+			if col != null and is_instance_valid(col):
+				col.visible = true
+			if not bool(h["damaged"]) and _player != null and is_instance_valid(_player):
+				var wx: float = float(h["x"])
+				if absf(_player.global_position.x - wx) <= 2.1 and _player.global_position.y < 3.2 and absf(_player.global_position.z) < 1.2:
+					h["damaged"] = true
+					_player.apply_damage(18, "Tip: Use Weight Shift wall-runs or Dodge Roll to evade falling sand waves.")
+			kept.append(h)
+		else:
+			if warn != null and is_instance_valid(warn):
+				warn.queue_free()
+			if col != null and is_instance_valid(col):
+				col.queue_free()
+	_hazards = kept
+
+
+func _start_attack(is_red: bool) -> void:
+	_current_attack_is_red = is_red
+	_state = &"windup"
+	_state_timer = 0.72 if is_red else 0.50
+	_has_dealt_hit = false
+	_red_window_open = is_red
+	_deflect_window_open = not is_red
+	if _red_ring_mesh != null:
+		_red_ring_mesh.visible = is_red
+	sprite.play(&"red_slam" if is_red else &"thrust")
+	AudioManager.play_sfx(&"crowbar_swing", 0.08, -2.0)
+	sand_slam_telegraphed.emit(is_red)
+
+
+func _emit_stats() -> void:
+	stats_changed.emit(
+		float(hp) / float(maxi(1, max_hp)),
+		float(posture) / float(maxi(1, max_posture)),
+		_state == &"stagger"
+	)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y = maxf(velocity.y - GRAVITY * delta, -22.0)
+
+	_update_hazards(delta)
+
+	if _hit_flash_timer > 0.0:
+		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+		sprite.modulate = Color(1.0, 0.55, 0.55, 1.0)
+	elif _red_window_open:
+		sprite.modulate = Color(1.0, 0.45, 0.40, 1.0)
+	elif _state == &"stagger":
+		sprite.modulate = Color(0.85, 1.0, 1.0, 1.0)
+	else:
+		sprite.modulate = Color.WHITE
+
+	if is_dead:
+		velocity.x = 0.0
+		move_and_slide()
+		return
+
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
+	if not is_engaged or _player == null:
+		velocity.x = 0.0
+		move_and_slide()
+		return
+
+	var dx: float = _player.global_position.x - global_position.x
+	if _state == &"idle" and absf(dx) > 0.6:
+		_facing = 1 if dx > 0.0 else -1
+	sprite.flip_h = _facing > 0
+
+	if phase == 2 and _state != &"roar":
+		_sand_wave_cooldown -= delta
+		if _sand_wave_cooldown <= 0.0:
+			_sand_wave_cooldown = 4.2
+			var px: float = clampf(_player.global_position.x, arena_min_x + 4.0, arena_max_x - 4.0)
+			spawn_sand_wave_now([px, clampf(px - 10.0, arena_min_x + 3.0, arena_max_x - 3.0), clampf(px + 10.0, arena_min_x + 3.0, arena_max_x - 3.0)])
+
+	if _state == &"stagger":
+		_state_timer -= delta
+		velocity.x = 0.0
+		if _state_timer <= 0.0:
+			posture = 0
+			_state = &"idle"
+			_attack_cooldown = 0.8
+			sprite.play(&"idle")
+			_emit_stats()
+	elif _state == &"roar":
+		_state_timer -= delta
+		velocity.x = 0.0
+		if _state_timer <= 0.0:
+			_state = &"idle"
+			_attack_cooldown = 0.7
+			sprite.play(&"idle")
+	elif _state == &"windup":
+		_state_timer -= delta
+		velocity.x = 0.0
+		if _state_timer <= 0.0:
+			_state = &"strike"
+			_state_timer = 0.25
+			if not _has_dealt_hit and absf(dx) <= 3.1 and _player.global_position.y < 2.5 and absf(_player.global_position.z) < 1.2:
+				_has_dealt_hit = true
+				_player.apply_damage(
+					attack_damage + (6 if _current_attack_is_red else 0),
+					"Tip: Gun-Parry [F] the Warden's red slam or Parry [Right Click] his thrust."
+				)
+			_red_window_open = false
+			_deflect_window_open = false
+			if _red_ring_mesh != null:
+				_red_ring_mesh.visible = false
+	elif _state == &"strike":
+		_state_timer -= delta
+		velocity.x = 0.0
+		if _state_timer <= 0.0:
+			_state = &"idle"
+			_attack_cooldown = 1.05 if phase == 1 else 0.82
+			sprite.play(&"idle")
+	else:
+		_attack_cooldown -= delta
+		if absf(dx) > 2.6:
+			velocity.x = signf(dx) * (move_speed if phase == 1 else move_speed * 1.2)
+		else:
+			velocity.x = 0.0
+		if absf(dx) <= 3.2 and _attack_cooldown <= 0.0:
+			_attack_count += 1
+			_start_attack(_attack_count % 2 == 0)
+
+	move_and_slide()
+	global_position.z = 0.0
+	global_position.x = clampf(global_position.x, arena_min_x, arena_max_x)

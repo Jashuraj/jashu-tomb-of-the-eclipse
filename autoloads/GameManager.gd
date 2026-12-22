@@ -19,6 +19,7 @@ const LEVEL_1_SCENE_PATH: String = "res://scenes/levels/s1_l01_pier_nine.tscn"
 const LEVEL_2_SCENE_PATH: String = "res://scenes/levels/s1_l02_cairo_museum.tscn"
 const LEVEL_3_SCENE_PATH: String = "res://scenes/levels/s1_l03_viaduct_chase.tscn"
 const LEVEL_4_SCENE_PATH: String = "res://scenes/levels/s1_l04_auction_ship.tscn"
+const LEVEL_5_SCENE_PATH: String = "res://scenes/levels/s1_l05_bent_pyramid.tscn"
 
 ## Public spoiler-free season titles ONLY.
 const SEASON_TITLES: Dictionary = {
@@ -32,6 +33,7 @@ const LEVEL_SCENES: Dictionary = {
 	2: LEVEL_2_SCENE_PATH,
 	3: LEVEL_3_SCENE_PATH,
 	4: LEVEL_4_SCENE_PATH,
+	5: LEVEL_5_SCENE_PATH,
 }
 
 const POWER_ORDER: Array[StringName] = [

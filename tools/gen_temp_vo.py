@@ -103,6 +103,31 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "Zodiac engine is hot at the stern! Next stop: Dahshur and the Bent Pyramid.",
     ),
+    (
+        "l5_jashu_brief",
+        "jashu",
+        "Fifty-four degrees of sheer casing stone. No wonder the ancients built it bent halfway up.",
+    ),
+    (
+        "l5_nour_brief",
+        "nour",
+        "Thermal scan shows a sealed north chamber past that broken ramp. You will need Weight Shift to cross the slick limestone wall.",
+    ),
+    (
+        "l5_nour_weight_hint",
+        "nour",
+        "Cycle to Weight Shift and trigger it mid-leap. It holds your boots on that steep fifty-four degree casing.",
+    ),
+    (
+        "l5_warden_roar",
+        "warden",
+        "Trespasser of Dahshur! Kneel beneath the weight of sand!",
+    ),
+    (
+        "l5_nour_exit",
+        "nour",
+        "The north shaft is open. Step down into the corbelled chamber, and watch for double doors.",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {
@@ -112,6 +137,7 @@ PROFILES: dict[str, tuple[str, int, str]] = {
     "nour": ("Microsoft Zira Desktop", 1, "highpass=f=120,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "shield": ("Microsoft David Desktop", -2, "asetrate=22050*0.78,atempo=1.22,bandpass=f=1100:width_type=h:w=1400,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "kareem": ("Microsoft David Desktop", -1, "asetrate=22050*0.90,atempo=1.08,bandpass=f=1450:width_type=h:w=2200,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
+    "warden": ("Microsoft David Desktop", -3, "asetrate=22050*0.64,atempo=1.32,lowpass=f=1600,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
 }
 
 

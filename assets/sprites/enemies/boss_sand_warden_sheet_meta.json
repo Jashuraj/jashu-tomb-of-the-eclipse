@@ -1,0 +1,53 @@
+{
+  "frame_size": 256,
+  "animations": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "thrust": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "red_slam": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "roar": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "death": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}

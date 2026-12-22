@@ -41,10 +41,17 @@ CANONICAL_BG_PREFIXES: dict[str, str] = {
     "bg_l2": "bg_l2_cairo_museum.png",
     "bg_l3": "bg_l3_viaduct_chase.png",
     "bg_l4": "bg_l4_auction_ship.png",
+    "bg_l5": "bg_l5_bent_pyramid.png",
+}
+
+KNOWN_TEX_SUBDIRS: dict[str, str] = {
+    "tex_pyramid_limestone.png": "bent_pyramid",
+    "tex_desert_sand.png": "bent_pyramid",
+    "tex_corbelled_stone.png": "bent_pyramid",
 }
 
 BG_RE = re.compile(r"^(bg_l\d+)", re.IGNORECASE)
-AUDIO_RE = re.compile(r"^(l\d+_|theme_)", re.IGNORECASE)
+AUDIO_RE = re.compile(r"^(l\d+_|theme_|boss_)", re.IGNORECASE)
 PROOF_BG_PATH = RAW_ROOT / "batch6_bg_check.png"
 
 
@@ -149,6 +156,9 @@ def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
         # Crop bottom 19% (removes painted steel deck bollards + watermark).
         y1 = int(round(h * 0.81))
         crop = _crop_to_16_9(rgb, (0, 0, w, y1))
+    elif canon == "bg_l5_bent_pyramid.png":
+        # Strip bottom & right 10% (keeps crisp 16:9 with zero Gemini sparkle).
+        crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.90)), int(round(h * 0.90))))
     else:
         if w >= 1024 and h >= 576:
             bx0, bx1 = int(w * 0.875), int(w * 0.945)
@@ -162,9 +172,51 @@ def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
     print(f"[OK] BG: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (1920x1080, src_crop={crop.shape[1]}x{crop.shape[0]})")
 
 
+def _build_boss_ref_sheet(src: Path) -> None:
+    """Cut sand_warden_ref_right.png into a clean 256x256 single-frame boss atlas."""
+    out_sheet = ROOT / "assets" / "sprites" / "enemies" / "boss_sand_warden_sheet.png"
+    out_meta = ROOT / "assets" / "sprites" / "enemies" / "boss_sand_warden_sheet_meta.json"
+    out_sheet.parent.mkdir(parents=True, exist_ok=True)
+    raw = np.array(Image.open(src).convert("RGBA"))
+    r = raw[:, :, 0].astype(np.int16)
+    g = raw[:, :, 1].astype(np.int16)
+    b = raw[:, :, 2].astype(np.int16)
+    is_green = (g >= 145) & (g - np.maximum(r, b) >= 48)
+    cleaned = raw.copy()
+    if int(is_green.sum()) > raw.shape[0] * raw.shape[1] * 0.12:
+        cleaned[:, :, 3] = np.where(is_green, 0, 255).astype(np.uint8)
+    else:
+        cleaned = remove_outer_bg_safe(raw)
+    ys, xs = np.where(cleaned[:, :, 3] > 0)
+    if len(xs) == 0:
+        return
+    crop = Image.fromarray(cleaned[int(ys.min()):int(ys.max()) + 1, int(xs.min()):int(xs.max()) + 1], mode="RGBA")
+    scale = 232.0 / max(1.0, float(crop.height))
+    nw = max(1, min(248, int(round(crop.width * scale))))
+    nh = max(1, min(240, int(round(crop.height * scale))))
+    resized = crop.resize((nw, nh), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    canvas.paste(resized, ((256 - nw) // 2, 248 - nh), resized)
+    canvas.save(out_sheet, "PNG")
+    import json
+    meta = {
+        "frame_size": 256,
+        "animations": {
+            "idle": {"frames": [[0, 0]]},
+            "thrust": {"frames": [[0, 0]]},
+            "red_slam": {"frames": [[0, 0]]},
+            "stagger": {"frames": [[0, 0]]},
+            "roar": {"frames": [[0, 0]]},
+            "death": {"frames": [[0, 0]]},
+        },
+    }
+    out_meta.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    print(f"[OK] BOSS REF: {src.relative_to(RAW_ROOT)} -> {out_sheet.relative_to(ROOT)}")
+
+
 def _write_bg_proof_sheet() -> None:
     """Save dark-navy contact sheet showing L1-L4 cropped panoramas and kareem_portrait.png."""
-    bg_names = list(CANONICAL_BG_PREFIXES.values())
+    bg_names = ["bg_l1_pier_nine.png", "bg_l2_cairo_museum.png", "bg_l3_viaduct_chase.png", "bg_l4_auction_ship.png"]
     existing = [OUT_BG / n for n in bg_names if (OUT_BG / n).exists()]
     kareem_path = OUT_UI / "kareem_portrait.png"
     if not existing and not kareem_path.exists():
@@ -321,12 +373,30 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
                 _process_bg(src, dst, dry_run)
                 stats["updated"] += 1
         elif fname_l.startswith("tex_"):
-            dst = tex_map.get(fname_l, OUT_TEX_ROOT / fname_l)
+            if fname_l in tex_map:
+                dst = tex_map[fname_l]
+            elif fname_l in KNOWN_TEX_SUBDIRS:
+                dst = OUT_TEX_ROOT / KNOWN_TEX_SUBDIRS[fname_l] / fname_l
+            else:
+                dst = OUT_TEX_ROOT / fname_l
             if _is_up_to_date(src, dst, force):
                 stats["up_to_date"] += 1
             else:
                 _process_texture(src, dst, dry_run)
                 stats["updated"] += 1
+        elif fname_l == "sand_warden_ref_right.png":
+            dst_boss = ROOT / "assets" / "sprites" / "enemies" / "boss_sand_warden_sheet.png"
+            if _is_up_to_date(src, dst_boss, force):
+                stats["up_to_date"] += 1
+            elif not dry_run:
+                _build_boss_ref_sheet(src)
+                stats["updated"] += 1
+            else:
+                print(f"[DRY] BOSS REF: {src.relative_to(RAW_ROOT)} -> {dst_boss.relative_to(ROOT)}")
+                stats["updated"] += 1
+        elif fname_l.startswith("strip_sand_warden_"):
+            print(f"[INFO] Detected Boss 1 animation strip: {src.relative_to(RAW_ROOT)} (ready for multi-frame pack)")
+            stats["skipped"] += 1
         elif fname_l.endswith("_ref_right.png"):
             char_name = fname_l[:-len("_ref_right.png")].strip()
             if not char_name or char_name in SKIP_PORTRAIT_STEMS:

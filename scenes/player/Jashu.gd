@@ -18,6 +18,7 @@ signal died(killer_tip: String)
 signal reticle_updated(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: bool, is_red: bool)
 signal stone_recall_requested(zone: Node)
 signal mind_lie_broken_changed(total_broken: int)
+signal weight_shift_changed(active: bool, stamina: float, max_stamina: float)
 
 const SPRITE_SHEET_PATH: String = "res://assets/sprites/player/jashu_sheet.png"
 const SPRITE_META_PATH: String = "res://assets/sprites/player/jashu_sheet_meta.json"
@@ -65,6 +66,9 @@ var _is_wall_running: bool = false
 var _wall_run_cooldown: float = 0.0
 var _wall_run_surface_available: bool = false
 var _weight_shift_active: bool = false
+var weight_stamina: float = 100.0
+var _weight_aura_mesh: MeshInstance3D = null
+var _weight_aura_mat: StandardMaterial3D = null
 
 var _dodge_timer: float = 0.0
 var _dodge_cooldown: float = 0.0
@@ -145,6 +149,7 @@ func _ready() -> void:
 	hp = max_hp
 	max_lucidity = tuning.max_lucidity
 	lucidity = max_lucidity
+	weight_stamina = tuning.weight_stamina_max
 	ammo_mag = tuning.pistol_mag_size
 	ammo_reserve = tuning.pistol_max_reserve
 	active_lane = 0
@@ -431,6 +436,23 @@ func _init_vfx_pools() -> void:
 	_recall_ripple_mesh.visible = false
 	add_child(_recall_ripple_mesh)
 
+	# Lightweight unshaded golden-cyan Weight Shift rim aura (shown ONLY while active).
+	_weight_aura_mat = StandardMaterial3D.new()
+	_weight_aura_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_weight_aura_mat.albedo_color = Color(0.95, 0.84, 0.34, 0.36)
+	_weight_aura_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_weight_aura_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var aura_quad := QuadMesh.new()
+	aura_quad.size = Vector2(1.45, 2.05)
+	_weight_aura_mesh = MeshInstance3D.new()
+	_weight_aura_mesh.name = "WeightShiftAura"
+	_weight_aura_mesh.mesh = aura_quad
+	_weight_aura_mesh.position = Vector3(0.0, 1.02, -0.06)
+	_weight_aura_mesh.material_override = _weight_aura_mat
+	_weight_aura_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_weight_aura_mesh.visible = false
+	add_child(_weight_aura_mesh)
+
 
 func register_stone_recall_zone(zone: Node) -> void:
 	if not _overlapping_recall_zones.has(zone):
@@ -528,7 +550,12 @@ func respawn_at(pos: Vector3, new_hp: int, new_lucidity: int) -> void:
 	lucidity = clampi(new_lucidity, 0, max_lucidity)
 	_iframe_timer = 0.6
 	_is_lane_hopping = false
+	_weight_shift_active = false
+	weight_stamina = tuning.weight_stamina_max
+	if _weight_aura_mesh != null:
+		_weight_aura_mesh.visible = false
 	_end_wall_run()
+	weight_shift_changed.emit(false, weight_stamina, tuning.weight_stamina_max)
 	emit_all_hud_signals()
 
 
@@ -560,16 +587,38 @@ func add_trauma(amount: float) -> void:
 	_trauma = clampf(_trauma + amount, 0.0, 1.0)
 
 
+func is_weight_shift_active() -> bool:
+	return _weight_shift_active
+
+
+func set_weight_shift_active(enable: bool) -> void:
+	if enable:
+		if weight_stamina < 10.0:
+			_set_context_prompt("WEIGHT SHIFT STAMINA LOW")
+			return
+		_weight_shift_active = true
+		if _is_wall_running:
+			_wall_run_timer = maxf(_wall_run_timer, tuning.wall_run_duration_weight_shift)
+		_power_anim_name = &"mind_cast"
+		_power_anim_timer = 0.30
+		_set_state(_power_anim_name)
+		AudioManager.play_sfx(&"stone_recall_chime", 0.08, -7.0)
+		_set_context_prompt("WEIGHT SHIFT ACTIVE")
+	else:
+		_weight_shift_active = false
+		if _context_prompt == "WEIGHT SHIFT ACTIVE":
+			_set_context_prompt("")
+	if _weight_aura_mesh != null:
+		_weight_aura_mesh.visible = _weight_shift_active
+	weight_shift_changed.emit(_weight_shift_active, weight_stamina, tuning.weight_stamina_max)
+
+
 func trigger_power_action() -> void:
 	if _in_mind_room:
 		return
 	match GameManager.active_power:
 		&"weight_shift":
-			_weight_shift_active = not _weight_shift_active
-			_power_anim_name = &"mind_cast"
-			_power_anim_timer = 0.35
-			_set_state(_power_anim_name)
-			_set_context_prompt("WEIGHT SHIFT ACTIVE" if _weight_shift_active else "")
+			set_weight_shift_active(not _weight_shift_active)
 		&"self_blind":
 			if lucidity >= tuning.self_blind_lucidity_cost:
 				adjust_lucidity(-tuning.self_blind_lucidity_cost)
@@ -871,6 +920,23 @@ func _tick_timers(delta: float) -> void:
 	_power_anim_timer = maxf(0.0, _power_anim_timer - delta)
 	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
 	_trauma = maxf(0.0, _trauma - delta / maxf(tuning.shake_decay_duration, 0.05))
+
+	if _weight_shift_active:
+		weight_stamina = maxf(0.0, weight_stamina - tuning.weight_stamina_drain_per_sec * delta)
+		if _weight_aura_mesh != null:
+			_weight_aura_mesh.visible = true
+			var pulse: float = 0.28 + 0.14 * sin(float(Time.get_ticks_msec()) * 0.012)
+			_weight_aura_mat.albedo_color = Color(0.95, 0.84, 0.34, pulse) if int(Time.get_ticks_msec() / 180) % 2 == 0 else Color(0.28, 0.92, 1.0, pulse)
+		if weight_stamina <= 0.0:
+			_weight_shift_active = false
+			if _weight_aura_mesh != null:
+				_weight_aura_mesh.visible = false
+			if _context_prompt == "WEIGHT SHIFT ACTIVE":
+				_set_context_prompt("")
+		weight_shift_changed.emit(_weight_shift_active, weight_stamina, tuning.weight_stamina_max)
+	elif weight_stamina < tuning.weight_stamina_max:
+		weight_stamina = minf(tuning.weight_stamina_max, weight_stamina + tuning.weight_stamina_regen_per_sec * delta)
+		weight_shift_changed.emit(false, weight_stamina, tuning.weight_stamina_max)
 
 	if _is_reloading:
 		_reload_timer -= delta

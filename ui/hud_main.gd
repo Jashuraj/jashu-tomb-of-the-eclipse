@@ -64,6 +64,11 @@ var _aim_reticle: AimReticle = null
 @onready var banner_objective: Label = $SafeAreaHUD/RootVBox/TopRow/TopCenterBanner/BannerVBox/BannerObjective
 @onready var ammo_label: Label = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/AmmoLabel
 @onready var power_badge: Label = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/PowerBadge
+@onready var weight_stamina_bar: ProgressBar = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/WeightStaminaBar
+@onready var boss_bar_panel: PanelContainer = $SafeAreaHUD/RootVBox/BossBarPanel
+@onready var boss_name_label: Label = $SafeAreaHUD/RootVBox/BossBarPanel/BossVBox/BossNameLabel
+@onready var boss_hp_bar: ProgressBar = $SafeAreaHUD/RootVBox/BossBarPanel/BossVBox/BossHpBar
+@onready var boss_posture_bar: ProgressBar = $SafeAreaHUD/RootVBox/BossBarPanel/BossVBox/BossPostureBar
 @onready var settings_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/SettingsBtn
 @onready var pause_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/PauseBtn
 @onready var map_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/MapBtn
@@ -77,6 +82,7 @@ var _aim_reticle: AimReticle = null
 @onready var btn_parry: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnParry
 @onready var btn_dodge: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnDodge
 @onready var btn_craft: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnCraft
+@onready var btn_cycle_power: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnCyclePower
 @onready var btn_power: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnPower
 @onready var context_pill: PanelContainer = $SafeAreaHUD/RootVBox/BottomArea/ContextPill
 @onready var context_label: Label = $SafeAreaHUD/RootVBox/BottomArea/ContextPill/ContextLabel
@@ -190,7 +196,27 @@ func bind_player(player: JashuPlayer) -> void:
 	_player.ammo_changed.connect(_on_ammo_changed)
 	_player.context_prompt_changed.connect(_on_context_prompt_changed)
 	_player.reticle_updated.connect(_on_reticle_updated)
+	_player.weight_shift_changed.connect(_on_weight_shift_changed)
 	_player.emit_all_hud_signals()
+
+
+func _on_weight_shift_changed(active: bool, stamina: float, max_stamina: float) -> void:
+	weight_stamina_bar.max_value = maxf(1.0, max_stamina)
+	weight_stamina_bar.value = clampf(stamina, 0.0, max_stamina)
+	weight_stamina_bar.visible = active
+
+
+func show_boss_bar(boss_name: String, hp_ratio: float, posture_ratio: float, staggered: bool = false) -> void:
+	boss_name_label.text = boss_name + ("  [STAGGERED!]" if staggered else "")
+	boss_hp_bar.max_value = 100.0
+	boss_hp_bar.value = clampf(hp_ratio * 100.0, 0.0, 100.0)
+	boss_posture_bar.max_value = 100.0
+	boss_posture_bar.value = clampf(posture_ratio * 100.0, 0.0, 100.0)
+	boss_bar_panel.visible = true
+
+
+func hide_boss_bar() -> void:
+	boss_bar_panel.visible = false
 
 
 func _on_reticle_updated(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: bool, is_red: bool) -> void:
@@ -227,6 +253,10 @@ func _setup_touch_controls() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		craft_requested.emit()
 	)
+	btn_cycle_power.action_pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.cycle_power()
+	)
 	btn_power.long_press_sec = 0.30
 	btn_power.action_pressed.connect(func() -> void:
 		if _player != null:
@@ -249,7 +279,7 @@ func _restore_interactive_filters() -> void:
 	pause_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	direction_pad.mouse_filter = Control.MOUSE_FILTER_STOP
-	for btn: TouchActionButton in [btn_jump, btn_shoot, btn_sword, btn_parry, btn_dodge, btn_craft, btn_power]:
+	for btn: TouchActionButton in [btn_jump, btn_shoot, btn_sword, btn_parry, btn_dodge, btn_craft, btn_cycle_power, btn_power]:
 		btn.mouse_filter = Control.MOUSE_FILTER_STOP
 
 

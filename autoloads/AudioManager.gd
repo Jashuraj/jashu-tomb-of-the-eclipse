@@ -16,6 +16,8 @@ const MUSIC_L2_COMBAT: String = "res://assets/audio/music/l2_museum_combat.ogg"
 const MUSIC_L3_CHASE: String = "res://assets/audio/music/l3_viaduct_chase.ogg"
 const MUSIC_L4_EXPLORE: String = "res://assets/audio/music/l4_auction_explore.ogg"
 const MUSIC_L4_COMBAT: String = "res://assets/audio/music/l4_auction_combat.ogg"
+const MUSIC_L5_EXPLORE: String = "res://assets/audio/music/l5_pyramid_explore.ogg"
+const MUSIC_BOSS_SAND_WARDEN: String = "res://assets/audio/music/boss_sand_warden.ogg"
 
 const SFX_PATHS: Dictionary = {
 	&"pistol_shot": SFX_DIR + "pistol_shot.wav",
@@ -171,6 +173,11 @@ func _load_music_stream(track_path: String) -> AudioStream:
 		(stream as AudioStreamMP3).loop = true
 	_music_cache[track_path] = stream
 	return stream
+
+
+func play_music_with_fallback(primary_path: String, fallback_path: String, fade_sec: float = 1.0) -> void:
+	var chosen: String = primary_path if ResourceLoader.exists(primary_path) else fallback_path
+	play_music(chosen, fade_sec)
 
 
 func play_music(track_path: String, fade_sec: float = 1.0) -> void:

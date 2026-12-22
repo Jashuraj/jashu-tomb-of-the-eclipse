@@ -208,7 +208,15 @@
   - Updated `tests/test_m2_step4.gd` asserting `BackdropPlane` + `_has_panorama` on all 4 levels and zero legacy box silhouettes behind painted vistas.
   - Verified: `IMPORT_EXIT=0`, all 12 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
 
-- **Next Step:** Review Milestone 3, Step 1 plan (`Fifty-Four Degrees`, Dahshur Bent Pyramid + Weight Shift + Boss 1: The Sand Warden).
+- **Milestone 3, Step 1 — Level 5: Fifty-Four Degrees + Weight Shift Power + Boss 1: The Sand Warden (DONE)**
+  - **Weight Shift Power & Direct-Action Touch HUD:** Implemented full `weight_shift` power inside `scenes/player/Jashu.gd` (cycles via `[X]` / `[2]`, toggled via `[Q]` / Mind Power button, `4.5 s` wall-run duration boost vs `1.8 s` base, golden-cyan rim aura, `22/s` stamina drain, `30/s` regen, active-only `WeightStaminaBar` in `ui/hud_main.tscn/.gd`). Added single-tap `BtnCyclePower` (`CYCLE`) beside `BtnPower` (`76x76` dp, zero overlap, zero `VirtualJoystick`). Updated `ui/components/controls_panel.gd`.
+  - **Single-Folder Auto-Detect & Desert Backdrop:** Extended `tools/sync_raw_art.py` to auto-route `bg_l5_bent_pyramid.png`, `tex_pyramid_limestone.png`, `tex_desert_sand.png`, `tex_corbelled_stone.png`, `boss_*` audio, `sand_warden_ref_right.png`, and detect `strip_sand_warden_*.png`. First scan auto-detected and packed `raw_art/sand_warden_ref_right.png` into `assets/sprites/enemies/boss_sand_warden_sheet.png` (`256x256`, `45,036` transparent px, crisp bronze jackal guardian) + metadata JSON. Added `&"desert"` dusk mode (distant Red & Bent Pyramid silhouettes fallback) to `systems/backdrop_layer.gd` and `play_music_with_fallback()` to `autoloads/AudioManager.gd`.
+  - **Boss 1 — The Sand Warden:** Built `scenes/enemies/boss_sand_warden.tscn/.gd` (`240 HP / 100 Posture`, dedicated centered top SafeArea Boss Bar in `HudMain`, Phase 1 Pillar Thrust Sword Parry deflect + Red Sweeping Sand Slam Gun-Parry posture break, Phase 2 `<=50%` HP roar/shake transition + 3 telegraphed vertical falling sand-wave hazard lanes, procedural multi-pose fallback when sheet absent).
+  - **Level 5 Flow & VO:** Extended `tools/gen_temp_vo.py` (`warden` deep voice profile) generating 5 spoken clips (`l5_jashu_brief`, `l5_nour_brief`, `l5_nour_weight_hint`, `l5_warden_roar`, `l5_nour_exit`). Built `scenes/levels/s1_l05_bent_pyramid.tscn/.gd` (`X=0..192 m`, max `4` active lights, Zone 1 camp briefing, Zone 2 54° limestone casing `WallRunCasing54` + progression-gated Weight Shift tutorial, Zone 3 locked Boss Arena + side 54° evasion walls, Zone 4 corbelled chamber shaft unlocking **Level 6**). Registered `LEVEL_SCENES[5]` and added `Level5Btn` in `ui/title_screen.tscn/.gd`.
+  - Added `tests/test_m3_step1.tscn/.gd` verifying Weight Shift stamina/duration boost, `BtnCyclePower`, Boss Phase 1->2 transition, sand waves, Boss defeat, door unlock, Retry reset (Boss HP=240, Phase=1, Zone 1 spawn), Level 4->5 handoff, and Level 6 unlock.
+  - Verified: `IMPORT_EXIT=0`, all 13 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..4`, `test_m3_step1`), and boot check passed (`FAILED_SUITES=0`, `BOOT_EXIT=0`) under `gl_compatibility`.
+
+- **Next Step:** Review Milestone 3, Step 2 plan (`Two Doors, One Grave`, Bent Pyramid twin-door crypt + Mind Room #2 + Level 7 unlock).
 
 ## Web Deployment Notes
 
