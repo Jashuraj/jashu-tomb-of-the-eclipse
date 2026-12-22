@@ -291,6 +291,17 @@
   - Expanded `tests/test_aaa_pass1.gd` covering L2 headroom scale, boot shadow/ripple, wide word spacing, flush sniper/locker/chest/crate grounding, aim-line hidden, non-cyan barge crate, and Level Complete debrief backdrop/medallion (preserving real save file).
   - Verified: `IMPORT_EXIT=0`, all 19 suites passed (`FAILED_SUITES=0`, `LEAK_SUITES=0`), and `BOOT_EXIT=0` under `gl_compatibility`.
 
+- **AAA Overhaul — Pass 1.6: Full-Frustum Backdrops, Grounded Viaduct/Train & Unified Title Master Art (DONE)**
+  - Extended `tools/sync_raw_art.py` to auto-pack `title_master_keyart.png` (watermark deblended + 8% trim -> `2112x1188` in `assets/textures/title_parallax/`) and `prop_metro_train.png` (chroma-keyed + green headlight flare removed + despilled -> `1536x399` in `assets/sprites/props/`, only `2` residual flare px).
+  - Upgraded `ui/title_screen.gd` and `shaders/title_water_ripple.gdshader`: renders `title_master_keyart.png` as ONE unified grounded scene (zero detached cutout levitation), subtle 2.5D pan/zoom (`±18 px / ±8 px`, `1.06x` base overscan), live water ripple strictly on `UV.y > 0.80`, cursor warm relic-light over shadowed left stone wall, and pulsing cyan fracture veins on `CHAPTERS` hover; fallback 3-layer mode also floor-locks Layer 2 within `±6 px`.
+  - Rebuilt `systems/backdrop_layer.gd` `BackdropPlane` to an enormous `120 m x 68 m` camera-tracking plane at `Z = -28.0` covering 100% of every camera frustum (eliminating all black horizon/under-pier voids) + scrolling UV rain-shimmer water texture at `Y = -1.6 m`.
+  - Grounded `SkylightLedge` in `s1_l01_pier_nine.gd` with `SkylightSupportContainer` and steel girder legs to `Y = 0.0`, and extended pier pilings down to `Y = -7.0`.
+  - Overhauled `s1_l03_viaduct_chase.gd`: added concrete viaduct support piers, arched cross-beam caps, steel rear safety parapet, grounded `SniperCatwalkV3`, steel rails, wall foundations, distressed chalk/ochre scuff marks, and real 2-car `prop_metro_train.png` `Sprite3D` train (`ALPHA_CUT_DISCARD`, gangway connector, warm headlight cone, red tail lamp, rail sparks).
+  - Purged remaining neon-cyan horizontal laser wall-run bars from `s1_l02_cairo_museum.gd`, `s1_l04_auction_ship.gd`, and `s1_l10_aswan_quarry.gd`.
+  - Shortened `Jashu.gd` momentary bullet tracer to `0.08 s` (`aim_line` permanently hidden) and added `4.5 s` / `> 4.5 m` auto-dismiss in `ui/dialogue_overlay.gd` for lore notes and standalone ambient lines.
+  - Expanded `tests/test_aaa_pass1.gd` covering unified master keyart, `120x68` backdrops on L1 & L3, `SkylightSupportContainer`, zero neon-cyan wall bars in L3, engineered viaduct piers, `MetroTrain` headlight/sparks/sprites, hidden aim ray in L3, and lore-note auto-dismiss on movement.
+  - Verified: `IMPORT_EXIT=0`, all 19 suites passed (`FAILED_SUITES=0`, `LEAK_SUITES=0`), and `BOOT_EXIT=0` under `gl_compatibility`.
+
 - **Next Step:** AAA Overhaul Pass 2 across Levels 1–10 (still stopped before Level 11).
 
 ## Web Deployment Notes

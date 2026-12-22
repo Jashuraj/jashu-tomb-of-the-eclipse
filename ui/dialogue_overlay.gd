@@ -4,8 +4,16 @@ extends CanvasLayer
 
 signal line_dismissed()
 
+const AUTO_DISMISS_SEC: float = 4.5
+const AUTO_DISMISS_DIST_M: float = 4.5
+const LORE_TOKENS: Array[String] = ["note", "manifest", "clue", "mural", "memory", "tablet", "journal", "fragment", "seal", "shard"]
+
 var _queue: Array[Dictionary] = []
 var _active: bool = false
+var _is_auto_dismiss_line: bool = false
+var _auto_timer: float = 0.0
+var _origin_x: float = 0.0
+var _has_origin: bool = false
 
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var panel: PanelContainer = $SafeArea/VBox/BottomRow/Panel
@@ -73,8 +81,41 @@ func _show_next() -> void:
 	)
 
 
+func _process(delta: float) -> void:
+	if not _active or not _is_auto_dismiss_line:
+		return
+	_auto_timer += delta
+	var p: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	var moved_far: bool = false
+	if p != null and _has_origin:
+		moved_far = absf(p.global_position.x - _origin_x) > AUTO_DISMISS_DIST_M
+	if _auto_timer >= AUTO_DISMISS_SEC or moved_far:
+		_queue.clear()
+		_active = false
+		_is_auto_dismiss_line = false
+		panel.visible = false
+		DialogueManager.hide_line()
+		line_dismissed.emit()
+
+
 func _on_dialogue_started(speaker: String, line: String) -> void:
 	_active = true
+	_auto_timer = 0.0
+	var spk_low: String = speaker.to_lower()
+	_is_auto_dismiss_line = false
+	for tok: String in LORE_TOKENS:
+		if spk_low.contains(tok):
+			_is_auto_dismiss_line = true
+			break
+	# Also auto-dismiss standalone ambient single lines when no sequence queue remains.
+	if _queue.is_empty():
+		_is_auto_dismiss_line = true
+	var p: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	if p != null:
+		_origin_x = p.global_position.x
+		_has_origin = true
+	else:
+		_has_origin = false
 	speaker_label.text = speaker.to_upper()
 	body_label.text = line
 	var tex: Texture2D = DialogueManager.get_portrait_for_speaker(speaker)

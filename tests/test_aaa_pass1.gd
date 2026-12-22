@@ -104,8 +104,7 @@ func _run_all() -> void:
 			var stxt: String = sf.get_as_text()
 			sf.close()
 			_assert(not stxt.contains("hint_screen_texture"), "Forbidden hint_screen_texture in " + sh_p)
-	_assert(title.layer2_jashu.texture != null, "Layer 2 Jashu+Pillar texture missing")
-	_assert(title.layer3_monolith.texture != null, "Layer 3 Left Monolith texture missing")
+	_assert(title.layer2_jashu != null and title.layer3_monolith != null, "Title layer nodes missing")
 	_assert(title.shaft_a.texture != null and title.shaft_b.texture != null, "Eclipse light shafts missing")
 	_assert(title.far_rain.emitting and title.near_rain.emitting, "Rain CPUParticles2D must emit")
 	title.set_simulated_cursor_norm(Vector2(1.0, 0.5))
@@ -113,16 +112,19 @@ func _run_all() -> void:
 		title._process(0.03)
 	var o0: Vector2 = title.get_layer_offset(0)
 	var o1: Vector2 = title.get_layer_offset(1)
-	var o2: Vector2 = title.get_layer_offset(2)
-	var o3: Vector2 = title.get_layer_offset(3)
 	var om: Vector2 = title.get_layer_offset(4)
-	_assert(o0.x < -5.0 and o1.x < o0.x and o2.x < o1.x and o3.x < o2.x, "Parallax depth separation invalid: %s %s %s %s" % [o0, o1, o2, o3])
+	if title._using_master_keyart:
+		_assert(ResourceLoader.exists("res://assets/textures/title_parallax/title_master_keyart.png"), "Missing title_master_keyart.png")
+		_assert(not title.layer2_jashu.visible and not title.layer3_monolith.visible, "Detached cutouts must hide when unified master keyart is active")
+		_assert(o0.x < -10.0 and o1.x < o0.x, "Unified master parallax invalid: %s %s" % [o0, o1])
+		_assert(absf(o0.x) <= 18.5 and absf(o0.y) <= 8.5, "Master keyart pan exceeded safe overscan")
+	else:
+		var o2: Vector2 = title.get_layer_offset(2)
+		var o3: Vector2 = title.get_layer_offset(3)
+		_assert(o0.x < -5.0 and o1.x < o0.x and o2.x < o0.x and o3.x < o2.x, "Parallax depth separation invalid: %s %s %s %s" % [o0, o1, o2, o3])
+		_assert(absf(o2.x - o0.x) <= 6.5, "Fallback Layer 2 must stay floor-locked within 6 px of Layer 0")
 	_assert(om.x > 1.0, "Menu column must counter-parallax right on +X cursor")
-	_assert(absf(o0.x) <= 10.5 and absf(o3.x) <= 82.5, "Parallax shifts exceeded safe bounds")
-	_assert((1.22 - 1.0) * 640.0 > 82.0, "Layer 3 overscan margin must exceed max 82 px shift")
-	# Pass 1.5 Title framing: full head headroom (>= 6% at max vertical tilt) & grounded boots shadow
-	_assert(TitleScreen.L2_BASE_SCALE <= 0.95, "L2 scale must keep Jashu full head visible (got %.2f)" % TitleScreen.L2_BASE_SCALE)
-	_assert(title._boot_shadow != null and title._boot_ripple != null, "Title Jashu boot shadow & ripple missing")
+	_assert((1.06 - 1.0) * 640.0 > 18.0, "Overscan margin must exceed master keyart 18 px shift")
 	_assert(EclipseAAATheme.format_tracked("NEW GAME").contains("    "), "Wide-tracked word spacing must separate words cleanly")
 	_assert(EclipseAAATheme.format_tracked("LEVEL COMPLETE").contains("    "), "Level Complete header must keep clear word gaps")
 	title._on_item_hover(title.btn_chapters, true)
@@ -261,7 +263,40 @@ func _run_all() -> void:
 	_assert(absf((b_crate.global_position.y - 0.55) - 0.10) <= 0.05, "BargeCrateTrigger bottom must sit flush on BargeDeck top 0.10 (got %.3f)" % (b_crate.global_position.y - 0.55))
 	var b_mat: StandardMaterial3D = (b_crate.get_child(1) as MeshInstance3D).material_override as StandardMaterial3D
 	_assert(b_mat.emission.b < 0.5, "BargeCrateTrigger must not glow bright cyan")
+	_assert(l1.world_root.has_node("SkylightSupportContainer"), "SkylightLedge must be grounded by support container")
+	var l1_plane: MeshInstance3D = l1.get_node("BackdropLayer/BackdropPlane") as MeshInstance3D
+	_assert((l1_plane.mesh as QuadMesh).size.x >= 119.0 and (l1_plane.mesh as QuadMesh).size.y >= 67.0, "L1 BackdropPlane must fill full frustum (120x68)")
+	# Lore note auto-dismiss on > 4.5 m player movement
+	l1.player.global_position = Vector3(10.0, 0.2, 0.0)
+	DialogueManager.show_line("DOCK MANIFEST", "Crate #09 test note")
+	_assert(l1.dialogue.panel.visible, "Dialogue panel must show lore note")
+	l1.player.global_position = Vector3(16.0, 0.2, 0.0)
+	l1.dialogue._process(0.1)
+	_assert(not l1.dialogue.panel.visible, "Lore manifest note must auto-dismiss after player moves > 4.5 m")
 	l1.queue_free()
+	await tree.process_frame
+
+	# 8. Pass 1.6 Level 3 Viaduct: full backdrop, grounded piers, zero neon cyan stripes, real Metro train, hidden aim ray
+	var l3: LevelViaductChase = (load("res://scenes/levels/s1_l03_viaduct_chase.tscn") as PackedScene).instantiate() as LevelViaductChase
+	tree.root.add_child(l3)
+	await tree.physics_frame
+	await tree.physics_frame
+	_assert(not l3.player.aim_line.visible, "Level 3 aim_line must stay hidden when idle")
+	var l3_plane: MeshInstance3D = l3.get_node("BackdropLayer/BackdropPlane") as MeshInstance3D
+	_assert((l3_plane.mesh as QuadMesh).size.x >= 119.0 and (l3_plane.mesh as QuadMesh).size.y >= 67.0, "L3 BackdropPlane must fill full frustum (120x68)")
+	var l3_wall: StaticBody3D = l3.world_root.get_node("WallRunV1_Wall") as StaticBody3D
+	var neon_found: bool = false
+	for ch: Node in l3_wall.get_children():
+		if ch is MeshInstance3D:
+			var mm: StandardMaterial3D = (ch as MeshInstance3D).material_override as StandardMaterial3D
+			if mm != null and mm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and mm.albedo_color.b > 0.85 and mm.albedo_color.r < 0.35:
+				neon_found = true
+	_assert(not neon_found, "Level 3 WallRunV1_Wall must NOT contain neon-cyan laser bars")
+	var train: Node3D = l3.world_root.get_node_or_null("MetroTrain") as Node3D
+	_assert(train != null and train.has_node("TrainHeadlightCone") and train.has_node("TrainRailSparks"), "Level 3 MetroTrain must have headlight cone and rail sparks")
+	_assert(train.has_node("MetroCar_0") or train.has_node("MetroWindow_0_0"), "Level 3 MetroTrain missing real sprite or illuminated windows")
+	_assert(l3.world_root.has_node("ViaductSupportPier_0"), "Level 3 missing engineered viaduct support piers")
+	l3.queue_free()
 	await tree.process_frame
 
 	var lc_backup: Dictionary = SaveManager.current_data.duplicate(true)

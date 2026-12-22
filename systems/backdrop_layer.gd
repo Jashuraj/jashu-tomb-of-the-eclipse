@@ -4,9 +4,9 @@ extends Node3D
 ## Supports painted 1920x1080 panoramas via auto-swap plus rich 3D atmospheric fallback layers.
 
 const SKY_SHADER: Shader = preload("res://shaders/sky_gradient.gdshader")
-const PANORAMA_Z: float = -24.0
-const PARALLAX_RATE: float = 0.25
-const PARALLAX_MAX_SHIFT: float = 9.0
+const PANORAMA_Z: float = -28.0
+const PARALLAX_RATE: float = 0.14
+const PARALLAX_MAX_SHIFT: float = 12.0
 const LEVEL_MID_X: float = 96.0
 
 var _mode: StringName = &"harbor"
@@ -14,6 +14,8 @@ var _target: Node3D = null
 var _sky_quad: MeshInstance3D = null
 var _skyline_root: Node3D = null
 var _water_plane: MeshInstance3D = null
+var _water_mat: StandardMaterial3D = null
+var _water_time: float = 0.0
 var _has_panorama: bool = false
 
 
@@ -45,25 +47,30 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 	_sync_parallax()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_water_time += delta
 	_sync_parallax()
+	if _water_mat != null:
+		_water_mat.uv1_offset = Vector3(_water_time * 0.04, sin(_water_time * 0.7) * 0.03, 0.0)
 
 
 func _sync_parallax() -> void:
 	if _target == null or not is_instance_valid(_target):
 		return
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var cx: float = cam.global_position.x if cam != null else _target.global_position.x
+	var cy: float = cam.global_position.y if cam != null else (_target.global_position.y + 2.2)
 	var px: float = _target.global_position.x
-	var py: float = _target.global_position.y
 	if _sky_quad != null:
-		# Subtle 0.25x relative horizontal parallax drift bounded inside quad width slack (zero edge gaps).
-		var drift_x: float = clampf((px - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
-		_sky_quad.position.x = px - drift_x
-		# Lower panorama slightly so painted harbor horizon meets rear concrete pier edge cleanly.
-		_sky_quad.position.y = (py + 1.4) if _has_panorama else 9.0
+		# Enormous 120x68 camera-tracking vista guarantees 100% viewport fill (zero black voids top/bottom/behind).
+		var drift_x: float = clampf((cx - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
+		var y_bias: float = -2.2 if (_mode == &"harbor" or _mode == &"ship") else -1.2
+		_sky_quad.position.x = cx - drift_x
+		_sky_quad.position.y = cy + y_bias
 	if _skyline_root != null:
 		_skyline_root.position.x = px * 0.55
 	if _water_plane != null:
-		_water_plane.position.x = px
+		_water_plane.position.x = cx
 
 
 func _make_unshaded_mat(col: Color) -> StandardMaterial3D:
@@ -81,8 +88,8 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 
 	if not panorama_path.is_empty() and ResourceLoader.exists(panorama_path):
 		_has_panorama = true
-		qm.size = Vector2(76.0, 44.0)
-		_sky_quad.position = Vector3(0.0, 1.4, PANORAMA_Z)
+		qm.size = Vector2(120.0, 68.0)
+		_sky_quad.position = Vector3(0.0, 0.0, PANORAMA_Z)
 		var pm := StandardMaterial3D.new()
 		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		pm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
@@ -91,8 +98,8 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 		_sky_quad.material_override = pm
 	else:
 		_has_panorama = false
-		qm.size = Vector2(92.0, 44.0)
-		_sky_quad.position = Vector3(0.0, 10.5, -28.0)
+		qm.size = Vector2(120.0, 68.0)
+		_sky_quad.position = Vector3(0.0, 2.0, -28.0)
 		var sm := ShaderMaterial.new()
 		sm.shader = SKY_SHADER
 		match _mode:
@@ -135,14 +142,24 @@ func _build_water_plane(y_level: float, water_col: Color) -> void:
 	_water_plane = MeshInstance3D.new()
 	_water_plane.name = "HarborWaterPlane"
 	var bm := BoxMesh.new()
-	bm.size = Vector3(160.0, 0.30, 44.0)
+	bm.size = Vector3(180.0, 0.30, 52.0)
 	_water_plane.mesh = bm
-	_water_plane.position = Vector3(0.0, y_level, -13.0)
+	_water_plane.position = Vector3(0.0, y_level, -14.0)
 	_water_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var wm := StandardMaterial3D.new()
 	wm.albedo_color = water_col
-	wm.roughness = 0.16
-	wm.metallic = 0.48
+	wm.roughness = 0.14
+	wm.metallic = 0.52
+	# Subtle procedural sheen texture for scrolling rain-rippled night water shimmer.
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for py: int in 64:
+		for px: int in 64:
+			var wv: float = 0.5 + 0.5 * sin(float(py) * 0.42 + float(px) * 0.20)
+			var c: float = 0.72 + wv * 0.28
+			img.set_pixel(px, py, Color(c * 0.55, c * 0.78, c * 1.0, 1.0))
+	wm.albedo_texture = ImageTexture.create_from_image(img)
+	wm.uv1_scale = Vector3(14.0, 6.0, 1.0)
+	_water_mat = wm
 	_water_plane.material_override = wm
 	add_child(_water_plane)
 

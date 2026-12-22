@@ -8,6 +8,7 @@ const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const CHAPTER_SELECT_SCENE: PackedScene = preload("res://ui/components/chapter_select_overlay.tscn")
 const TITLE_LOGO_PATH: String = "res://assets/sprites/ui/title_logo.png"
 
+const MASTER_KEYART_PATH: String = "res://assets/textures/title_parallax/title_master_keyart.png"
 const LAYER0_PATH: String = "res://assets/textures/title_parallax/title_layer0_sanctuary.png"
 const LAYER0_FALLBACKS: Array[String] = [
 	"res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
@@ -17,9 +18,11 @@ const LAYER2_PATH: String = "res://assets/textures/title_parallax/title_layer2_j
 const LAYER3_PATH: String = "res://assets/textures/title_parallax/title_layer3_left_monolith.png"
 
 const L0_BASE_SCALE: float = 1.06
-const L2_BASE_SCALE: float = 0.94
-const L2_BASE_OFFSET_Y: float = 14.0
+const L2_BASE_SCALE: float = 1.04
+const L2_BASE_OFFSET_Y: float = 0.0
 const L3_BASE_SCALE: float = 1.22
+
+var _using_master_keyart: bool = false
 
 var _time: float = 0.0
 var _mx: float = 0.0
@@ -216,33 +219,37 @@ func _process(delta: float) -> void:
 
 func _apply_parallax_transforms() -> void:
 	var z: float = _hover_zoom_boost
-	# Layer 0: Flooded Sanctuary backdrop (10 px / 6 px, base scale >= 1.06).
+	if _using_master_keyart:
+		# Unified grounded master keyart: zero detached floating cutout, subtle 2.5D pan/zoom (±18 px / ±8 px).
+		var sm: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.008
+		bg_art.offset_transform_scale = Vector2(sm, sm)
+		bg_art.offset_transform_position = Vector2(-_mx * 18.0, -_my * 8.0)
+		layer1_atmo.offset_transform_scale = Vector2(1.04 + z, 1.04 + z)
+		layer1_atmo.offset_transform_position = Vector2(-_mx * 24.0, -_my * 12.0)
+		menu_column.offset_transform_position = Vector2(_mx * 4.0, _my * 2.0)
+		return
+
+	# Fallback 3-layer mode: lock Layer 2 strictly within ±6 px of Layer 0 on shared floor plane.
 	var s0: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.008
 	bg_art.offset_transform_scale = Vector2(s0, s0)
 	bg_art.offset_transform_position = Vector2(-_mx * 10.0, -_my * 6.0)
 
-	# Layer 1: Eclipse light shafts + far rain (24 px / 12 px).
 	layer1_atmo.offset_transform_scale = Vector2(1.04 + z, 1.04 + z)
 	layer1_atmo.offset_transform_position = Vector2(-_mx * 24.0, -_my * 12.0)
 
-	# Layer 2: Jashu & cracked pillar (46 px / 18 px + subtle bottom-anchored chest breath).
-	# Scale 0.94 + +14 px base Y keeps FULL head/hair inside viewport with ~8-10% headroom
-	# and plants boots squarely inside the flooded sanctuary floor.
-	var breath: float = 0.006 * sin(_time * 2.1)
+	var breath: float = 0.004 * sin(_time * 2.1)
 	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE + z - breath * 0.35, L2_BASE_SCALE + z + breath)
-	layer2_jashu.offset_transform_position = Vector2(-_mx * 46.0, L2_BASE_OFFSET_Y - _my * 18.0)
+	layer2_jashu.offset_transform_position = Vector2(-_mx * 14.0, L2_BASE_OFFSET_Y - _my * 6.0)
 	if _boot_ripple != null:
 		_boot_ripple.pivot_offset = _boot_ripple.size * 0.5
 		var rp: float = 0.92 + 0.08 * sin(_time * 1.8)
 		_boot_ripple.scale = Vector2(rp, 1.0)
 		_boot_ripple.modulate.a = 0.24 + 0.10 * sin(_time * 1.8 + 0.7)
 
-	# Layer 3: Foreground Left Monolith + near rain (82 px / 28 px).
 	var s3: float = L3_BASE_SCALE + z * 1.25
 	layer3_monolith.offset_transform_scale = Vector2(s3, s3)
 	layer3_monolith.offset_transform_position = Vector2(-_mx * 82.0, -_my * 28.0)
 
-	# Menu UI subtle counter-parallax so typography floats above the monolith.
 	menu_column.offset_transform_position = Vector2(_mx * 4.0, _my * 2.0)
 
 
@@ -256,6 +263,16 @@ func _update_shader_uniforms() -> void:
 	var l0_mat: ShaderMaterial = bg_art.material as ShaderMaterial
 	if l0_mat != null:
 		l0_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.28 - _hover_settle_dim * 0.35)
+		l0_mat.set_shader_parameter("cyan_pulse", _hover_cyan_pulse)
+		l0_mat.set_shader_parameter("settle_dim", _hover_settle_dim)
+		l0_mat.set_shader_parameter("relic_light_enabled", 1.0 if _using_master_keyart else 0.0)
+		var bsize: Vector2 = bg_art.size
+		if _using_master_keyart and bsize.x > 1.0 and bsize.y > 1.0:
+			var s0: float = maxf(0.1, bg_art.offset_transform_scale.x)
+			var p0: Vector2 = bg_art.offset_transform_position
+			var lpx: Vector2 = (_smooth_cursor - (bsize * 0.5 + p0)) / s0 + bsize * 0.5
+			l0_mat.set_shader_parameter("cursor_uv", Vector2(lpx.x / bsize.x, lpx.y / bsize.y))
+			l0_mat.set_shader_parameter("layer_size_px", bsize * s0)
 
 	var l2_mat: ShaderMaterial = layer2_jashu.material as ShaderMaterial
 	if l2_mat != null:
@@ -278,7 +295,24 @@ func _update_shader_uniforms() -> void:
 
 
 func _setup_diorama_layers() -> void:
-	# Layer 0: Flooded Sanctuary (or fallback vista).
+	# Priority 1: Unified Master Key Art (eliminates any cutout levitation completely).
+	if ResourceLoader.exists(MASTER_KEYART_PATH):
+		_using_master_keyart = true
+		bg_art.texture = load(MASTER_KEYART_PATH) as Texture2D
+		bg_art.offset_transform_enabled = true
+		bg_art.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+		bg_art.offset_transform_scale = Vector2(L0_BASE_SCALE, L0_BASE_SCALE)
+		layer1_atmo.offset_transform_enabled = true
+		layer1_atmo.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+		layer1_atmo.offset_transform_scale = Vector2(1.04, 1.04)
+		layer2_jashu.visible = false
+		layer3_monolith.visible = false
+		near_rain.reparent(layer1_atmo)
+		near_rain.emitting = true
+		return
+
+	_using_master_keyart = false
+	# Fallback 3-layer mode: load sanctuary vista, floor-locked Jashu+Pillar, and left monolith.
 	if ResourceLoader.exists(LAYER0_PATH):
 		bg_art.texture = load(LAYER0_PATH) as Texture2D
 	else:
@@ -294,7 +328,6 @@ func _setup_diorama_layers() -> void:
 	layer1_atmo.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	layer1_atmo.offset_transform_scale = Vector2(1.04, 1.04)
 
-	# Layer 2: Jashu touching cracked hieroglyph pillar (full head headroom + grounded boots).
 	if ResourceLoader.exists(LAYER2_PATH):
 		layer2_jashu.texture = load(LAYER2_PATH) as Texture2D
 	else:

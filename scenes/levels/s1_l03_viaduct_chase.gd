@@ -15,6 +15,7 @@ const NOUR_META_PATH: String = "res://assets/sprites/npcs/nour_sheet_meta.json"
 const TEX_CONCRETE_PATH: String = "res://assets/textures/viaduct/tex_metro_concrete.png"
 const TEX_PILLAR_PATH: String = "res://assets/textures/viaduct/tex_metro_pillar.png"
 const TEX_TRAIN_PATH: String = "res://assets/textures/viaduct/tex_metro_train.png"
+const PROP_TRAIN_PATH: String = "res://assets/sprites/props/prop_metro_train.png"
 const FALLBACK_CONCRETE_PATH: String = "res://assets/textures/pier_nine/tex_dock_concrete.png"
 const FALLBACK_CONTAINER_PATH: String = "res://assets/textures/pier_nine/tex_container_rust.png"
 const VO_DIR: String = "res://assets/audio/vo/"
@@ -44,6 +45,8 @@ var _tut_sniper_done: bool = false
 var _mat_concrete: StandardMaterial3D = null
 var _mat_pillar: StandardMaterial3D = null
 var _mat_train: StandardMaterial3D = null
+var _mat_steel: StandardMaterial3D = null
+var _mat_iron: StandardMaterial3D = null
 
 @onready var player: JashuPlayer = $Jashu
 @onready var hud: HudMain = $HudMain
@@ -166,6 +169,14 @@ func _init_materials() -> void:
 	_mat_concrete = _make_material(TEX_CONCRETE_PATH, FALLBACK_CONCRETE_PATH, Color(0.28, 0.30, 0.32, 1.0), 3.6, 0.34)
 	_mat_pillar = _make_material(TEX_PILLAR_PATH, FALLBACK_CONTAINER_PATH, Color(0.36, 0.34, 0.28, 1.0), 3.2, 0.68)
 	_mat_train = _make_material(TEX_TRAIN_PATH, FALLBACK_CONTAINER_PATH, Color(0.25, 0.28, 0.34, 1.0), 3.2, 0.42)
+	_mat_steel = StandardMaterial3D.new()
+	_mat_steel.albedo_color = Color(0.14, 0.16, 0.19, 1.0)
+	_mat_steel.metallic = 0.65
+	_mat_steel.roughness = 0.42
+	_mat_iron = StandardMaterial3D.new()
+	_mat_iron.albedo_color = Color(0.09, 0.10, 0.12, 1.0)
+	_mat_iron.metallic = 0.78
+	_mat_iron.roughness = 0.50
 
 
 func _add_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, layer: int, mat: StandardMaterial3D) -> StaticBody3D:
@@ -191,18 +202,38 @@ func _add_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, laye
 
 func _add_wall_run_panel(node_name: String, center_x: float, span_w: float) -> void:
 	var wall := _add_box(world_root, node_name + "_Wall", Vector3(center_x, 2.3, -0.95), Vector3(span_w, 3.4, 0.4), 32, _mat_pillar)
-	var strip_mat := StandardMaterial3D.new()
-	strip_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	strip_mat.albedo_color = Color(0.23, 0.91, 1.0, 0.90)
-	for by: float in [-0.75, 0.15, 0.85]:
-		var s := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(span_w - 0.6, 0.12 if by == 0.15 else 0.06, 0.05)
-		s.mesh = bm
-		s.material_override = strip_mat
-		s.position = Vector3(0.0, by, 0.22)
-		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		wall.add_child(s)
+	# Solid concrete foundation reaching down off screen so wall never floats over empty void.
+	for px_off: float in [-span_w * 0.42, 0.0, span_w * 0.42]:
+		var fnd := MeshInstance3D.new()
+		var fm := BoxMesh.new()
+		fm.size = Vector3(1.25, 7.6, 0.62)
+		fnd.mesh = fm
+		fnd.material_override = _mat_concrete
+		fnd.position = Vector3(px_off, -5.2, -0.04)
+		wall.add_child(fnd)
+
+	# Subtle distressed pale-chalk grip marks & ochre scuff streaks (ZERO neon cyan laser bars).
+	var chalk_mat := StandardMaterial3D.new()
+	chalk_mat.albedo_color = Color(0.84, 0.81, 0.74, 0.44)
+	chalk_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	chalk_mat.roughness = 0.95
+	var ochre_mat := StandardMaterial3D.new()
+	ochre_mat.albedo_color = Color(0.76, 0.68, 0.52, 0.32)
+	ochre_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ochre_mat.roughness = 0.96
+	var marks: int = maxi(4, int(span_w / 1.8))
+	for i: int in marks:
+		var t: float = float(i) / float(maxi(1, marks - 1)) - 0.5
+		var is_long: bool = (i % 2 == 0)
+		var mark := MeshInstance3D.new()
+		var mb := BoxMesh.new()
+		mb.size = Vector3(0.92 if is_long else 0.52, 0.055 if is_long else 0.04, 0.025)
+		mark.mesh = mb
+		mark.material_override = chalk_mat if is_long else ochre_mat
+		mark.position = Vector3(t * (span_w - 1.6), -0.15 + float((i * 3) % 5) * 0.24 - 0.32, 0.22)
+		mark.rotation_degrees = Vector3(0.0, 0.0, -4.0 if is_long else 3.5)
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wall.add_child(mark)
 	var z := WallRunZone.new()
 	z.name = node_name
 	z.position = Vector3(center_x, 2.3, -0.45)
@@ -214,43 +245,243 @@ func _add_wall_run_panel(node_name: String, center_x: float, span_w: float) -> v
 	interactables_root.add_child(z)
 
 
+func _add_viaduct_supports(x_start: float, x_end: float, step_m: float, deck_z: float) -> void:
+	var x: float = x_start
+	while x <= x_end + 0.1:
+		var pier := MeshInstance3D.new()
+		pier.name = "ViaductSupportPier_%d" % int(x)
+		var pm := BoxMesh.new()
+		pm.size = Vector3(1.8, 8.6, 2.8)
+		pier.mesh = pm
+		pier.material_override = _mat_concrete
+		pier.position = Vector3(x, -5.2, deck_z)
+		pier.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world_root.add_child(pier)
+		# Arched underside cross-beam cap.
+		var cap := MeshInstance3D.new()
+		var cm := BoxMesh.new()
+		cm.size = Vector3(step_m * 0.65, 0.65, 3.0)
+		cap.mesh = cm
+		cap.material_override = _mat_pillar
+		cap.position = Vector3(x, -1.25, deck_z)
+		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world_root.add_child(cap)
+		x += step_m
+
+
+func _add_deck_parapet(x_center: float, length_m: float, deck_z: float) -> void:
+	var rail_z: float = deck_z - 1.55
+	var top_rail := MeshInstance3D.new()
+	var trm := BoxMesh.new()
+	trm.size = Vector3(length_m, 0.06, 0.08)
+	top_rail.mesh = trm
+	top_rail.material_override = _mat_iron
+	top_rail.position = Vector3(x_center, 0.92, rail_z)
+	top_rail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world_root.add_child(top_rail)
+	var mid_rail := MeshInstance3D.new()
+	var mrm := BoxMesh.new()
+	mrm.size = Vector3(length_m, 0.045, 0.06)
+	mid_rail.mesh = mrm
+	mid_rail.material_override = _mat_iron
+	mid_rail.position = Vector3(x_center, 0.48, rail_z)
+	mid_rail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world_root.add_child(mid_rail)
+	var post_cnt: int = maxi(2, int(length_m / 4.0))
+	for i: int in post_cnt:
+		var t: float = float(i) / float(maxi(1, post_cnt - 1)) - 0.5
+		var post := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(0.08, 0.96, 0.08)
+		post.mesh = pm
+		post.material_override = _mat_iron
+		post.position = Vector3(x_center + t * (length_m - 0.6), 0.48, rail_z)
+		post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world_root.add_child(post)
+
+
+func _build_industrial_catwalk(node_name: String, center_x: float, top_y: float, span_w: float, depth_z: float) -> StaticBody3D:
+	var deck_h: float = 0.24
+	var deck_center_y: float = top_y - deck_h * 0.5
+	var body := _add_box(world_root, node_name, Vector3(center_x, deck_center_y, -4.0), Vector3(span_w, deck_h, depth_z), 1, _mat_steel)
+	var pillar_h: float = (deck_center_y - deck_h * 0.5) - (-3.0)
+	for px_off: float in [-span_w * 0.44, 0.0, span_w * 0.44]:
+		for pz_off: float in [-depth_z * 0.42, depth_z * 0.42]:
+			var pil := MeshInstance3D.new()
+			var pm := BoxMesh.new()
+			pm.size = Vector3(0.24, pillar_h, 0.24)
+			pil.mesh = pm
+			pil.material_override = _mat_iron
+			pil.position = Vector3(px_off, -deck_h * 0.5 - pillar_h * 0.5, pz_off)
+			body.add_child(pil)
+	var rail_z: float = -depth_z * 0.5 + 0.08
+	for ry: float in [0.46, 0.92]:
+		var rail := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		rm.size = Vector3(span_w - 0.1, 0.045, 0.045)
+		rail.mesh = rm
+		rail.material_override = _mat_iron
+		rail.position = Vector3(0.0, deck_h * 0.5 + ry, rail_z)
+		body.add_child(rail)
+	return body
+
+
 func _build_geometry() -> void:
-	# Zone 1: Rooftop Entry (X = -4..40)
+	# Zone 1: Rooftop Entry (X = -4..40) with engineered piers & steel parapet
 	_add_box(world_root, "ViaductDeckA", Vector3(18.0, -0.5, 0.0), Vector3(44.0, 1.0, 3.4), 1, _mat_concrete)
+	_add_viaduct_supports(0.0, 36.0, 12.0, 0.0)
+	_add_deck_parapet(18.0, 44.0, 0.0)
 
 	# Zone 2: Wall-Run Gauntlet (40..92) with two 10 m gaps
 	_add_wall_run_panel("WallRunV1", 45.5, 11.2)
 	_add_box(world_root, "ViaductDeckB", Vector3(60.5, -0.5, 0.0), Vector3(19.0, 1.0, 3.4), 1, _mat_concrete)
+	_add_viaduct_supports(54.0, 68.0, 14.0, 0.0)
+	_add_deck_parapet(60.5, 19.0, 0.0)
 	_add_wall_run_panel("WallRunV2", 75.5, 11.2)
 
 	# Zone 3 & 4: Shield Ambush + Pier Exit (81..196)
 	_add_box(world_root, "ViaductDeckC", Vector3(138.5, -0.5, 0.0), Vector3(115.0, 1.0, 3.6), 1, _mat_concrete)
-	_add_box(world_root, "SniperCatwalkV3", Vector3(136.0, 2.1, -4.0), Vector3(10.0, 0.6, 2.6), 1, _mat_pillar)
+	_add_viaduct_supports(88.0, 188.0, 16.0, 0.0)
+	_add_deck_parapet(138.5, 115.0, 0.0)
+	_build_industrial_catwalk("SniperCatwalkV3", 136.0, 2.4, 10.0, 2.6)
 
-	# Distant viaduct track bed (visual only)
+	# Distant viaduct track bed + steel rails + massive concrete viaduct piers
 	var track_mi := MeshInstance3D.new()
 	track_mi.name = "BackgroundTrack"
 	var tm := BoxMesh.new()
-	tm.size = Vector3(200.0, 0.7, 2.2)
+	tm.size = Vector3(205.0, 0.7, 2.4)
 	track_mi.mesh = tm
-	track_mi.material_override = _mat_pillar
+	track_mi.material_override = _mat_concrete
 	track_mi.position = Vector3(95.0, -0.9, -6.4)
 	world_root.add_child(track_mi)
+	_add_viaduct_supports(10.0, 182.0, 22.0, -6.4)
+	for rz: float in [-5.85, -6.95]:
+		var rail := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		rm.size = Vector3(205.0, 0.12, 0.12)
+		rail.mesh = rm
+		rail.material_override = _mat_steel
+		rail.position = Vector3(95.0, -0.50, rz)
+		rail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world_root.add_child(rail)
 
 
 func _build_metro_train() -> void:
 	_train_group = Node3D.new()
 	_train_group.name = "MetroTrain"
-	_train_group.position = Vector3(_train_x, 1.35, -6.4)
-	for car_i: int in 3:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(11.0, 2.9, 2.0)
-		mi.mesh = bm
-		mi.material_override = _mat_train
-		mi.position = Vector3(float(car_i) * 11.8, 0.0, 0.0)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_train_group.add_child(mi)
+	_train_group.position = Vector3(_train_x, -0.44, -6.4)
+
+	var window_mat := StandardMaterial3D.new()
+	window_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	window_mat.albedo_color = Color(1.0, 0.80, 0.36, 1.0)
+	var head_mat := StandardMaterial3D.new()
+	head_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	head_mat.albedo_color = Color(1.0, 0.90, 0.56, 0.34)
+	head_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	head_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	head_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var tail_mat := StandardMaterial3D.new()
+	tail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tail_mat.albedo_color = Color(1.0, 0.16, 0.14, 0.95)
+
+	if ResourceLoader.exists(PROP_TRAIN_PATH):
+		var train_tex: Texture2D = load(PROP_TRAIN_PATH) as Texture2D
+		var car_w: float = 1536.0 * 0.0085 # ~13.05 m
+		var car_h: float = 390.0 * 0.0085  # ~3.31 m
+		for car_i: int in 2:
+			var sp := Sprite3D.new()
+			sp.name = "MetroCar_%d" % car_i
+			sp.texture = train_tex
+			sp.pixel_size = 0.0085
+			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			sp.shaded = false
+			sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			sp.flip_h = (car_i == 0)
+			sp.position = Vector3(float(car_i) * (car_w + 0.35), car_h * 0.5, 0.0)
+			_train_group.add_child(sp)
+			# Dark recessed rubber gangway connector between cars.
+			if car_i == 0:
+				var gw := MeshInstance3D.new()
+				var gbm := BoxMesh.new()
+				gbm.size = Vector3(0.55, car_h * 0.66, 1.4)
+				gw.mesh = gbm
+				gw.material_override = _mat_iron
+				gw.position = Vector3(car_w * 0.5 + 0.18, car_h * 0.44, -0.05)
+				gw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_train_group.add_child(gw)
+		# Forward warm headlight beam + red rear tail lamps.
+		var beam := MeshInstance3D.new()
+		beam.name = "TrainHeadlightCone"
+		var bqm := QuadMesh.new()
+		bqm.size = Vector2(7.5, 2.2)
+		beam.mesh = bqm
+		beam.material_override = head_mat
+		beam.position = Vector3(car_w * 1.5 + 3.7, 1.05, 0.08)
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_train_group.add_child(beam)
+
+		var tail := MeshInstance3D.new()
+		tail.name = "TrainTailLamp"
+		var tbm := BoxMesh.new()
+		tbm.size = Vector3(0.28, 0.28, 0.3)
+		tail.mesh = tbm
+		tail.material_override = tail_mat
+		tail.position = Vector3(-car_w * 0.5 - 0.1, 1.05, 0.15)
+		tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_train_group.add_child(tail)
+	else:
+		# Detailed multi-part Cairo Metro Train fallback (zero flat bare boxes).
+		for car_i: int in 2:
+			var cx: float = float(car_i) * 12.6
+			var body := MeshInstance3D.new()
+			body.name = "MetroBody_%d" % car_i
+			var bm := BoxMesh.new()
+			bm.size = Vector3(11.8, 2.75, 2.0)
+			body.mesh = bm
+			body.material_override = _mat_train
+			body.position = Vector3(cx, 1.75, 0.0)
+			body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_train_group.add_child(body)
+			# Illuminated passenger windows.
+			for wi: int in 5:
+				var win := MeshInstance3D.new()
+				win.name = "MetroWindow_%d_%d" % [car_i, wi]
+				var wm := BoxMesh.new()
+				wm.size = Vector3(1.65, 0.92, 0.08)
+				win.mesh = wm
+				win.material_override = window_mat
+				win.position = Vector3(cx - 4.2 + float(wi) * 2.1, 1.95, 1.02)
+				win.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_train_group.add_child(win)
+			# Bogie wheels on steel rails.
+			for wx: float in [-3.8, 3.8]:
+				var bogie := MeshInstance3D.new()
+				var bgm := BoxMesh.new()
+				bgm.size = Vector3(2.2, 0.48, 1.5)
+				bogie.mesh = bgm
+				bogie.material_override = _mat_iron
+				bogie.position = Vector3(cx + wx, 0.24, 0.0)
+				_train_group.add_child(bogie)
+
+	# Subtle rail-spark MultiMesh under bogies.
+	var spark_mm := MultiMesh.new()
+	spark_mm.transform_format = MultiMesh.TRANSFORM_3D
+	spark_mm.instance_count = 10
+	var spk := BoxMesh.new()
+	spk.size = Vector3(0.24, 0.05, 0.05)
+	spark_mm.mesh = spk
+	var spk_mat := StandardMaterial3D.new()
+	spk_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spk_mat.albedo_color = Color(1.0, 0.78, 0.28, 0.9)
+	for si: int in 10:
+		spark_mm.set_instance_transform(si, Transform3D(Basis.IDENTITY, Vector3(-4.0 + float(si) * 2.2, 0.08 + float(si % 3) * 0.07, 0.55)))
+	var sparks := MultiMeshInstance3D.new()
+	sparks.name = "TrainRailSparks"
+	sparks.multimesh = spark_mm
+	sparks.material_override = spk_mat
+	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_train_group.add_child(sparks)
 	world_root.add_child(_train_group)
 
 

@@ -1637,7 +1637,7 @@ func _spawn_tracer(from_pos: Vector3, to_pos: Vector3) -> void:
 		mesh_node.look_at(to_pos, Vector3.UP)
 		mesh_node.rotate_object_local(Vector3.UP, PI * 0.5)
 	mesh_node.visible = true
-	_tracer_timers[idx] = 0.11
+	_tracer_timers[idx] = 0.08
 
 
 func _spawn_hit_sparks(pos: Vector3) -> void:

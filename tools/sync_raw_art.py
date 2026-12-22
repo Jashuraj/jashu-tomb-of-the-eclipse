@@ -35,10 +35,12 @@ OUT_UI = ROOT / "assets" / "sprites" / "ui"
 OUT_MUSIC = ROOT / "assets" / "audio" / "music"
 
 TITLE_PARALLAX_NAMES = {
+    "title_master_keyart.png": "opaque",
     "title_layer0_sanctuary.png": "opaque",
     "title_layer2_jashu_pillar.png": "chroma",
     "title_layer3_left_monolith.png": "chroma",
 }
+OUT_PROPS = ROOT / "assets" / "sprites" / "props"
 TITLE_PARALLAX_SIZE = (2112, 1188)
 PROOF_TITLE_PARALLAX_PATH = RAW_ROOT / "title_parallax_check.png"
 
@@ -256,6 +258,72 @@ def _write_title_parallax_proof() -> None:
         draw.text((425, 420), "Composite Check (L0 + L2 + L3)", fill=(230, 200, 120, 255))
     canvas.save(PROOF_TITLE_PARALLAX_PATH, "PNG")
     print(f"[OK] TITLE PROOF: {PROOF_TITLE_PARALLAX_PATH.relative_to(ROOT)}")
+
+
+def _process_prop_chroma(src: Path, dst: Path, dry_run: bool) -> None:
+    if dry_run:
+        print(f"[DRY] PROP (chroma): {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)}")
+        return
+    import cv2
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    rgba = np.array(Image.open(src).convert("RGBA"), dtype=np.uint8)
+    h, w, _ = rgba.shape
+    cy0 = int(round(h * 0.92))
+    cx0 = int(round(w * 0.92))
+    rgba[cy0:h, cx0:w] = [0, 255, 0, 255]
+    r = rgba[:, :, 0].astype(np.int16)
+    g = rgba[:, :, 1].astype(np.int16)
+    b = rgba[:, :, 2].astype(np.int16)
+    mrb = np.maximum(r, b)
+    is_green = (g >= 155) & ((g - mrb) >= 62)
+    alpha = np.where(is_green, 0, 255).astype(np.uint8)
+    num_lbl, lbl_img, stats, _ = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8), connectivity=8)
+    clean_a = np.zeros((h, w), dtype=np.uint8)
+    for lbl in range(1, num_lbl):
+        if int(stats[lbl, cv2.CC_STAT_AREA]) >= 220:
+            clean_a[lbl_img == lbl] = 255
+    alpha = clean_a
+    kernel = np.ones((3, 3), dtype=np.uint8)
+    out = rgba.copy()
+    for _ in range(2):
+        touches = cv2.dilate((alpha == 0).astype(np.uint8), kernel, iterations=1) > 0
+        rr, gg, bb = out[:, :, 0].astype(np.int16), out[:, :, 1].astype(np.int16), out[:, :, 2].astype(np.int16)
+        mx = np.maximum(rr, bb)
+        alpha[(alpha > 0) & touches & (gg >= 130) & ((gg - mx) >= 38)] = 0
+        spill = (alpha > 0) & touches & (gg > mx)
+        out[:, :, 1][spill] = mx[spill].astype(np.uint8)
+    out[:, :, 3] = alpha
+    # Also kill bright yellow-green headlight flare bleed on prop edges (e.g., green lamp cone on train nose).
+    rr, gg, bb = out[:, :, 0].astype(np.int16), out[:, :, 1].astype(np.int16), out[:, :, 2].astype(np.int16)
+    green_flare = (alpha > 0) & (gg >= 150) & ((gg - bb) >= 65) & (gg > rr + 12)
+    alpha[green_flare] = 0
+    out[:, :, 3] = alpha
+    # Strip tiny isolated leftover debris after flare cleanup.
+    nl2, li2, st2, _ = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8), connectivity=8)
+    ca2 = np.zeros((h, w), dtype=np.uint8)
+    for lbl in range(1, nl2):
+        if int(st2[lbl, cv2.CC_STAT_AREA]) >= 400:
+            ca2[li2 == lbl] = 255
+    alpha = ca2
+    out[:, :, 3] = alpha
+    # Despill subtle green reflection left in tiny roof/bogie cracks.
+    rr, gg, bb = out[:, :, 0].astype(np.int16), out[:, :, 1].astype(np.int16), out[:, :, 2].astype(np.int16)
+    mx = np.maximum(rr, bb)
+    crack_spill = (alpha > 0) & (gg > mx) & ((gg - mx) >= 18)
+    out[:, :, 1][crack_spill] = mx[crack_spill].astype(np.uint8)
+    ys, xs = np.where(alpha > 0)
+    if ys.size == 0:
+        print(f"[SKIP] PROP empty after keying: {src.name}")
+        return
+    crop = out[int(ys.min()):int(ys.max()) + 1, int(xs.min()):int(xs.max()) + 1]
+    scale = min(1536.0 / max(1.0, float(crop.shape[1])), 768.0 / max(1.0, float(crop.shape[0])))
+    nw = max(1, int(round(crop.shape[1] * scale)))
+    nh = max(1, int(round(crop.shape[0] * scale)))
+    resized = np.array(Image.fromarray(crop, mode="RGBA").resize((nw, nh), Image.Resampling.LANCZOS), dtype=np.uint8)
+    resized[:, :, :3][resized[:, :, 3] <= 4] = 0
+    resized[:, :, 3][resized[:, :, 3] <= 4] = 0
+    Image.fromarray(resized, mode="RGBA").save(dst, "PNG")
+    print(f"[OK] PROP (chroma): {src.name} -> {dst.relative_to(ROOT)} ({nw}x{nh})")
 
 
 def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
@@ -494,6 +562,13 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
                 stats["up_to_date"] += 1
             else:
                 _process_title_parallax_plate(src, dst, TITLE_PARALLAX_NAMES[fname_l], dry_run)
+                stats["updated"] += 1
+        elif fname_l.startswith("prop_") and fname_l.endswith(".png"):
+            dst = OUT_PROPS / fname_l
+            if _is_up_to_date(src, dst, force):
+                stats["up_to_date"] += 1
+            else:
+                _process_prop_chroma(src, dst, dry_run)
                 stats["updated"] += 1
         elif fname_l.startswith("bg_l"):
             dst = _resolve_bg_dest(fname_l)

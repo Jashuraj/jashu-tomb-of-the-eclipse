@@ -357,12 +357,12 @@ func _add_pier_pilings(x_start: float, x_end: float, step_m: float, z_pos: float
 		p_node.name = "PierPiling_%d_%d" % [int(x), idx]
 		var cyl := CylinderMesh.new()
 		cyl.top_radius = 0.24
-		cyl.bottom_radius = 0.27
-		cyl.height = 2.0
+		cyl.bottom_radius = 0.28
+		cyl.height = 6.2
 		cyl.radial_segments = 8
 		p_node.mesh = cyl
 		p_node.material_override = _mat_concrete
-		p_node.position = Vector3(x, -1.5, z_pos)
+		p_node.position = Vector3(x, -3.9, z_pos)
 		p_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		world_root.add_child(p_node)
 		x += step_m
@@ -439,6 +439,17 @@ func _build_geometry() -> void:
 	_add_box_body(world_root, "WarehouseRoof", Vector3(71.75, -0.5, 0.0), Vector3(26.5, 1.0, 3.2), concrete, 1, _mat_concrete)
 	_add_pier_pilings(60.0, 83.0, 6.0, -1.2)
 	_add_box_body(world_root, "SkylightLedge", Vector3(64.0, 3.1, 0.0), Vector3(5.0, 0.5, 2.6), crate, 1, _mat_container)
+	# Ground the elevated container platform with support container & steel girder legs reaching Y = 0.0.
+	_add_box_body(world_root, "SkylightSupportContainer", Vector3(64.0, 1.425, -0.35), Vector3(4.2, 2.85, 1.85), crate, 1, _mat_container)
+	for lx: float in [61.75, 66.25]:
+		for lz: float in [-1.05, 1.05]:
+			var leg := MeshInstance3D.new()
+			var lm := BoxMesh.new()
+			lm.size = Vector3(0.22, 2.85, 0.22)
+			leg.mesh = lm
+			leg.material_override = _mat_iron
+			leg.position = Vector3(lx, 1.425, lz)
+			world_root.add_child(leg)
 
 	# Zone 3: Crane Yard (85..135) + grounded industrial steel sniper catwalk (top Y = 2.4)
 	_add_box_body(world_root, "CraneYard", Vector3(110.0, -0.5, 0.0), Vector3(50.0, 1.0, 3.2), concrete, 1, _mat_concrete)

@@ -221,15 +221,18 @@ func _build_geometry() -> void:
 	# Zone 2: 10 m sunken vault shaft (46..56) with carved sandstone wall-run panel
 	var wr_wall := _add_box_body(world_root, "WallRunM2_Wall", Vector3(51.0, 2.3, -0.95), Vector3(11.0, 3.4, 0.4), 32, _mat_pillar)
 	var chalk_mat := StandardMaterial3D.new()
-	chalk_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	chalk_mat.albedo_color = Color(0.23, 0.91, 1.0, 0.88)
-	for band_y: float in [-0.75, 0.15, 0.85]:
+	chalk_mat.albedo_color = Color(0.84, 0.81, 0.74, 0.44)
+	chalk_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	chalk_mat.roughness = 0.95
+	for i: int in 6:
+		var t: float = float(i) / 5.0 - 0.5
 		var strip := MeshInstance3D.new()
 		var sm := BoxMesh.new()
-		sm.size = Vector3(10.2, 0.12 if band_y == 0.15 else 0.06, 0.05)
+		sm.size = Vector3(0.9 if i % 2 == 0 else 0.52, 0.055, 0.025)
 		strip.mesh = sm
 		strip.material_override = chalk_mat
-		strip.position = Vector3(0.0, band_y, 0.22)
+		strip.position = Vector3(t * 9.0, -0.25 + float((i * 3) % 5) * 0.24 - 0.25, 0.22)
+		strip.rotation_degrees = Vector3(0.0, 0.0, -4.0 if i % 2 == 0 else 3.5)
 		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wr_wall.add_child(strip)
 	var wr_zone := WallRunZone.new()

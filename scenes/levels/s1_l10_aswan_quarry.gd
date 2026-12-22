@@ -174,9 +174,9 @@ func _add_wall_run_zone(name_str: String, center: Vector3, sz: Vector3) -> WallR
 	sm.size = Vector3(sz.x, 0.22, 0.08)
 	stripe.mesh = sm
 	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.28, 0.92, 1.0, 0.80)
+	mat.albedo_color = Color(0.84, 0.81, 0.74, 0.40)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.95
 	stripe.material_override = mat
 	stripe.position = Vector3(0.0, 0.0, -0.05)
 	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
