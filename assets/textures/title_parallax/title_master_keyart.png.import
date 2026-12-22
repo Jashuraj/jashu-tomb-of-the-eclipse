@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/title_master_keyart.png-49e76e90e4175ebf8d6ca
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.72
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

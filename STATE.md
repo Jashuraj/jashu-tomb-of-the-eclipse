@@ -390,6 +390,10 @@
   - Added `68x68` live `TextureRect` prop preview frame right beside the Prop Spawner dropdown updating immediately on selection.
   - Added reusable `systems/prop_behavior.gd` (`PropBehavior`: `static`, `bob_float`, `sway_hang`, `patrol_x`, `spin_y`, `flicker`, `hazard`, `breakable`, `solid` layer-1 body, `hidden_in_play`, `amp/speed/damage`), persisted in `"behavior"` JSON and active during gameplay.
   - Expanded `tests/test_live_level_editor.gd` verifying panel rect bounds, preview texture, `FRONT` `Z`/`render_priority`, `bob_float` + `solid`, `breakable` hit, and full JSON reload; verified `2/2` suites PASSED (`FAILED=0`) and `BOOT_EXIT=0`.
+- **Level 1 Custom Layout Fix & Web HTML5 Portal Deployment (IN PROGRESS -> LIVE):**
+  - Fixed `custom_layouts/s1_l01.json`: restored `WallRunZ2` to `Z = 0.0`, restored `SwingingCargoBeam` to `Y = 0.2`, restored `HiddenRoofLocker` flush on `SkylightLedge` (`64.0, 3.7, 0.0`), snapped `SupplyChestZ3` flush (`125.95, 0.35, 0.0`), and kept intentional deletes (`WallProp_28`, `WallProp_140`), cross-angled `TariqEscapeVan` (`-15°`), foreground bollards/lamps, and `CustomProp_3` workbench; `5/5` L1 suites PASSED (`L1_VERIFY_FAILED=0`).
+  - Converted `65` large `.import` files (`>= 180 KB` in `backgrounds`, `intro`, `ui`, `title_menu`, `title_parallax`, `props`) to lossy WebP (`compress/mode=1, quality=0.72`), reducing Web export `index.pck` to `86.48 MB` (`< 100 MB` GitHub Pages limit) + `index.wasm` `37.68 MB` (`thread_support = false`, `s1_l01.json` + `dialogue_s1.json` + `jashu_sheet_meta.json` packed, `EXPORT_EXIT=0`).
+  - Reorganized `jashuraj.github.io` into a two-game picker root (`Jashu Raj (The Game)` at `/the-game/` and `JASHU: Tomb of the Eclipse` at `/tomb-of-the-eclipse/`) while preserving root `index.png`, `about/`, `robots.txt`, SEO schemas, and `llms.txt`.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 
