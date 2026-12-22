@@ -38,17 +38,42 @@ var _deflect_window_open: bool = false
 var _red_window_open: bool = false
 var _current_attack_is_red: bool = false
 var _has_dealt_hit: bool = false
+var _bars: EnemyBars = null
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
 
 func _ready() -> void:
+	add_to_group(&"enemy")
 	collision_layer = 4
 	collision_mask = 1
 	hp = max_hp
 	_spawn_x = global_position.x
 	_configure_sprite()
+	_setup_overhead_bars()
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
+
+
+func _setup_overhead_bars() -> void:
+	_bars = EnemyBars.new()
+	_bars.name = "OverheadBars"
+	_bars.position = Vector3(0.0, 2.25, 0.15)
+	add_child(_bars)
+	_sync_bars()
+
+
+func _sync_bars() -> void:
+	if _bars == null:
+		return
+	if is_dead:
+		_bars.visible = false
+		return
+	_bars.visible = true
+	_bars.update_bars(
+		float(hp) / float(maxi(1, max_hp)),
+		float(posture) / float(maxi(1, max_posture)),
+		posture >= max_posture or _state == &"stagger"
+	)
 
 
 func _configure_sprite() -> void:
@@ -142,6 +167,7 @@ func try_sword_deflect() -> bool:
 	posture = mini(max_posture, posture + 20)
 	_hit_flash_timer = 0.12
 	sprite.play(&"stagger")
+	_sync_bars()
 	if posture >= max_posture:
 		posture_broken.emit(self)
 	return true
@@ -157,6 +183,7 @@ func apply_gun_parry(stun_duration: float) -> void:
 	posture = max_posture
 	_hit_flash_timer = 0.16
 	sprite.play(&"stagger")
+	_sync_bars()
 	posture_broken.emit(self)
 
 
@@ -164,9 +191,12 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if is_dead:
 		return
 	var final_dmg: int = dmg * 2 if posture >= max_posture else dmg
-	hp -= final_dmg
+	hp = maxi(0, hp - final_dmg)
 	posture = mini(max_posture, posture + posture_dmg)
-	_hit_flash_timer = 0.08
+	_hit_flash_timer = 0.09
+	if hp <= 0:
+		_die()
+		return
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
 		_state_timer = 1.0
@@ -174,27 +204,39 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 		_deflect_window_open = false
 		sprite.play(&"stagger")
 		posture_broken.emit(self)
-	if hp <= 0:
-		_die()
+	_sync_bars()
 
 
 func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if is_dead:
 		return
-	hp -= dmg
-	_hit_flash_timer = 0.08
+	hp = maxi(0, hp - dmg)
+	posture = mini(max_posture, posture + 8)
+	_hit_flash_timer = 0.09
 	if hp <= 0:
 		_die()
+		return
+	if posture >= max_posture and _state != &"stagger":
+		_state = &"stagger"
+		_state_timer = 0.9
+		_red_window_open = false
+		_deflect_window_open = false
+		sprite.play(&"stagger")
+		posture_broken.emit(self)
+	_sync_bars()
 
 
 func _die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	hp = 0
 	_state = &"death"
 	_red_window_open = false
 	_deflect_window_open = false
 	collision_layer = 0
+	collision_mask = 0
+	_sync_bars()
 	sprite.play(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 
@@ -222,6 +264,7 @@ func _physics_process(delta: float) -> void:
 		if _state_timer <= 0.0:
 			_state = &"patrol"
 			posture = maxi(0, posture - 20)
+			_sync_bars()
 			sprite.play(&"idle")
 	elif _state == &"windup":
 		velocity.x = 0.0

@@ -47,9 +47,9 @@ func _run_all() -> void:
 		&"wall_run": [6, true],
 		&"dodge": [4, false],
 		&"shoot_aim": [4, false],
-		&"slash_1": [2, false],
-		&"slash_2": [2, false],
-		&"slash_3": [2, false],
+		&"slash_1": [3, false],
+		&"slash_2": [3, false],
+		&"slash_3": [3, false],
 		&"parry": [2, false],
 		&"stone_recall_kneel": [1, false],
 		&"mind_cast": [1, false],
@@ -79,8 +79,10 @@ func _run_all() -> void:
 	# 3. Verify state machine triggers every combat/power/hurt/death animation cleanly
 	player.request_slash()
 	_assert(sprite.animation == &"slash_1", "slash combo 1 failed: " + String(sprite.animation))
+	player._slash_timer = 0.0
 	player.request_slash()
 	_assert(sprite.animation == &"slash_2", "slash combo 2 failed: " + String(sprite.animation))
+	player._slash_timer = 0.0
 	player.request_slash()
 	_assert(sprite.animation == &"slash_3", "slash combo 3 failed: " + String(sprite.animation))
 	player.request_shoot()

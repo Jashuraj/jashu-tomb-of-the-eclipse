@@ -148,11 +148,46 @@ func _add_box_body(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3,
 	return body
 
 
+func _add_wall_run_panel(node_name: String, center_x: float, span_width: float) -> WallRunZone:
+	# Dedicated runnable wall along Z = -0.6 m, bottom edge ~0.9 m above ledge (Y = 0.9..3.7, height 2.8 m).
+	var visual_wall := _add_box_body(
+		world_root,
+		node_name + "_Wall",
+		Vector3(center_x, 2.3, -0.95),
+		Vector3(span_width, 3.2, 0.35),
+		Color(0.16, 0.32, 0.38, 1.0),
+		32
+	)
+	# Painted bright teal scuff-strip & rail chevrons so runnable walls read unmistakably.
+	var strip_mat := StandardMaterial3D.new()
+	strip_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	strip_mat.albedo_color = Color(0.23, 0.91, 1.0, 0.92)
+	for band_y: float in [-0.75, 0.15, 0.85]:
+		var strip := MeshInstance3D.new()
+		var sm := BoxMesh.new()
+		sm.size = Vector3(span_width - 0.6, 0.14 if band_y == 0.15 else 0.07, 0.05)
+		strip.mesh = sm
+		strip.material_override = strip_mat
+		strip.position = Vector3(0.0, band_y, 0.20)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		visual_wall.add_child(strip)
+
+	var zone := WallRunZone.new()
+	zone.name = node_name
+	zone.position = Vector3(center_x, 2.3, -0.45)
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(span_width + 0.6, 2.8, 2.2)
+	cs.shape = box
+	zone.add_child(cs)
+	interactables_root.add_child(zone)
+	return zone
+
+
 func _build_geometry() -> void:
 	var concrete := Color(0.24, 0.25, 0.27, 1.0)
 	var wood := Color(0.36, 0.25, 0.16, 1.0)
 	var crate := Color(0.30, 0.34, 0.30, 1.0)
-	var wall_run := Color(0.18, 0.44, 0.48, 1.0)
 	var catwalk := Color(0.26, 0.28, 0.33, 1.0)
 
 	# Zone 1: Pier Start (X = -4..24) + gap (24..28) + Dock Gate apron (28..48)
@@ -160,9 +195,9 @@ func _build_geometry() -> void:
 	_add_box_body(world_root, "ShippingCrates", Vector3(15.0, 0.65, 0.0), Vector3(3.2, 1.3, 2.4), crate)
 	_add_box_body(world_root, "PierApron", Vector3(38.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.2), concrete)
 
-	# Zone 2: Warehouse gap (48..55) + WallRun + Roof (55..85)
-	_add_box_body(world_root, "WallRunZ2", Vector3(51.5, 2.1, -1.2), Vector3(8.5, 4.4, 0.4), wall_run, 32)
-	_add_box_body(world_root, "WarehouseRoof", Vector3(70.0, -0.5, 0.0), Vector3(30.0, 1.0, 3.2), concrete)
+	# Zone 2: 10.5 m gap (48..58.5) requiring forgiving WallRunZone + Warehouse Roof (58.5..85)
+	_add_wall_run_panel("WallRunZ2", 53.25, 11.4)
+	_add_box_body(world_root, "WarehouseRoof", Vector3(71.75, -0.5, 0.0), Vector3(26.5, 1.0, 3.2), concrete)
 	_add_box_body(world_root, "SkylightLedge", Vector3(64.0, 3.1, 0.0), Vector3(5.0, 0.5, 2.6), crate)
 
 	# Zone 3: Crane Yard (85..135) + Layer 2 sniper catwalk
@@ -172,14 +207,14 @@ func _build_geometry() -> void:
 	# Zone 4: Smuggler Barge (136..170)
 	_add_box_body(world_root, "BargeDeck", Vector3(153.0, -0.4, 0.0), Vector3(34.0, 1.0, 3.6), wood)
 
-	# Zone 5: Harbor Alarm Escape (170..236)
-	_add_box_body(world_root, "EscapeA", Vector3(173.0, -0.5, 0.0), Vector3(6.0, 1.0, 3.2), concrete)
-	_add_box_body(world_root, "WallRunZ5A", Vector3(179.0, 2.1, -1.2), Vector3(8.5, 4.4, 0.4), wall_run, 32)
-	_add_box_body(world_root, "EscapeB", Vector3(188.0, -0.5, 0.0), Vector3(11.0, 1.0, 3.2), concrete)
-	_add_box_body(world_root, "CatwalkZ5A", Vector3(186.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk)
-	_add_box_body(world_root, "WallRunZ5B", Vector3(197.0, 2.1, -1.2), Vector3(8.5, 4.4, 0.4), wall_run, 32)
-	_add_box_body(world_root, "EscapeC", Vector3(205.0, -0.5, 0.0), Vector3(9.0, 1.0, 3.2), concrete)
-	_add_box_body(world_root, "CatwalkZ5B", Vector3(204.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk)
+	# Zone 5: Harbor Alarm Escape (170..236) with 10 m WallRunZone gaps
+	_add_box_body(world_root, "EscapeA", Vector3(172.5, -0.5, 0.0), Vector3(5.0, 1.0, 3.2), concrete)
+	_add_wall_run_panel("WallRunZ5A", 180.0, 10.8)
+	_add_box_body(world_root, "EscapeB", Vector3(189.0, -0.5, 0.0), Vector3(8.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "CatwalkZ5A", Vector3(189.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk)
+	_add_wall_run_panel("WallRunZ5B", 198.0, 10.8)
+	_add_box_body(world_root, "EscapeC", Vector3(206.0, -0.5, 0.0), Vector3(6.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "CatwalkZ5B", Vector3(206.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk)
 	_swing_beam = _add_box_body(world_root, "SwingingCargoBeam", Vector3(_swing_base_x, 0.2, 0.0), Vector3(4.2, 0.6, 2.4), wood)
 	_add_box_body(world_root, "EscapeEnd", Vector3(226.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.4), concrete)
 
@@ -466,14 +501,14 @@ func _spawn_enemies() -> void:
 
 	var r2 := RIFLE_SCENE.instantiate() as IronWingRifle
 	r2.name = "Rifle_Z5_1"
-	r2.position = Vector3(186.0, 2.4, -4.0)
+	r2.position = Vector3(189.0, 2.4, -4.0)
 	r2.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(r2)
 	r2.set_player_ref(player)
 
 	var r3 := RIFLE_SCENE.instantiate() as IronWingRifle
 	r3.name = "Rifle_Z5_2"
-	r3.position = Vector3(204.0, 2.4, -4.0)
+	r3.position = Vector3(206.0, 2.4, -4.0)
 	r3.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(r3)
 	r3.set_player_ref(player)
@@ -504,7 +539,7 @@ func _on_smuggler_telegraph(is_red: bool, _enemy: SmugglerMelee) -> void:
 func _on_rifle_laser_locked(_enemy: IronWingRifle) -> void:
 	if not _tut_bg_shown:
 		_tut_bg_shown = true
-		player.set_external_prompt("DRAG [SHOOT] OR AIM TO HIT BACKGROUND FOES")
+		player.set_external_prompt("AIM AT BACKGROUND SNIPER & TAP [SHOOT] (F / RIGHT-HAND BUTTON)")
 
 
 func _show_slow_mo_tutorial(msg: String) -> void:

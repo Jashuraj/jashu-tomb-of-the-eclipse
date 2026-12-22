@@ -15,6 +15,7 @@ signal lane_changed(lane_index: int, lane_z: float)
 signal active_state_changed(state_name: StringName)
 signal weapon_changed(weapon_name: String)
 signal died(killer_tip: String)
+signal reticle_updated(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: bool, is_red: bool)
 
 const SPRITE_SHEET_PATH: String = "res://assets/sprites/player/jashu_sheet.png"
 const SPRITE_META_PATH: String = "res://assets/sprites/player/jashu_sheet_meta.json"
@@ -22,6 +23,11 @@ const FALLBACK_SHEET_PATH: String = "res://assets/sprites/player/jashu_placehold
 const FRAME_SIZE: int = 256
 const TOTAL_SHARDS: int = 4
 const TRACER_POOL_SIZE: int = 8
+const SPARK_POOL_SIZE: int = 8
+const DUST_POOL_SIZE: int = 6
+const AIM_SNAP_SCREEN_PX: float = 120.0
+const AUTO_TARGET_BG_RANGE: float = 22.0
+const POINT_BLANK_RANGE: float = 1.6
 
 const MASK_WORLD: int = 1
 const MASK_ENEMY_L1: int = 4
@@ -67,10 +73,15 @@ var _lane_hop_target_z: float = 0.0
 var _lane_hop_pending_lane: int = 0
 var _is_lane_hopping: bool = false
 var _overlapping_portals: Array[Node] = []
+var _overlapping_wall_zones: Array[Node] = []
 
 var _slash_timer: float = 0.0
+var _slash_buffer_timer: float = 0.0
 var _combo_step: int = 0
 var _combo_reset_timer: float = 0.0
+var _slash_arc_mesh: MeshInstance3D = null
+var _slash_arc_mat: StandardMaterial3D = null
+var _slash_arc_timer: float = 0.0
 
 var _parry_timer: float = 0.0
 var _parry_cooldown: float = 0.0
@@ -96,6 +107,21 @@ var _last_mouse_aim_world: Vector3 = Vector3.RIGHT
 var _tracers: Array[MeshInstance3D] = []
 var _tracer_timers: PackedFloat32Array = PackedFloat32Array()
 var _tracer_cursor: int = 0
+var _sparks: Array[MeshInstance3D] = []
+var _spark_timers: PackedFloat32Array = PackedFloat32Array()
+var _spark_vels: Array[Vector3] = []
+var _spark_cursor: int = 0
+var _dust_pool: Array[MeshInstance3D] = []
+var _dust_timers: PackedFloat32Array = PackedFloat32Array()
+var _dust_cursor: int = 0
+var _last_run_dust_frame: int = -1
+var _aim_snap_target: Node3D = null
+var _aim_mouse_active: bool = false
+var _last_mouse_pos: Vector2 = Vector2.ZERO
+var _reticle_screen_pos: Vector2 = Vector2.ZERO
+var _reticle_locked: bool = false
+var _reticle_is_bg: bool = false
+var _reticle_is_red: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 @onready var camera_rig: Node3D = $CameraRig
@@ -121,6 +147,7 @@ func _ready() -> void:
 	_configure_sprite()
 	_configure_camera()
 	_init_tracer_pool()
+	_init_vfx_pools()
 	_init_aim_line()
 	emit_all_hud_signals()
 
@@ -194,11 +221,12 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 		add_cells.call(&"shoot_aim", anims["shoot_aim"]["frames"], 14.0, false)
 	if anims.has("slash_combo"):
 		var s_frames: Array = anims["slash_combo"]["frames"]
-		add_cells.call(&"slash_combo", s_frames, 12.0, false)
+		add_cells.call(&"slash_combo", s_frames, 15.0, false)
 		if s_frames.size() >= 6:
-			add_cells.call(&"slash_1", [s_frames[0], s_frames[1]], 12.0, false)
-			add_cells.call(&"slash_2", [s_frames[2], s_frames[3]], 12.0, false)
-			add_cells.call(&"slash_3", [s_frames[4], s_frames[5]], 12.0, false)
+			# Overlapping 3-frame fluid arcs at 15 FPS for smooth punchy swings.
+			add_cells.call(&"slash_1", [s_frames[0], s_frames[1], s_frames[2]], 15.0, false)
+			add_cells.call(&"slash_2", [s_frames[2], s_frames[3], s_frames[4]], 15.0, false)
+			add_cells.call(&"slash_3", [s_frames[3], s_frames[4], s_frames[5]], 15.0, false)
 	if anims.has("parry"):
 		add_cells.call(&"parry", anims["parry"]["frames"], 10.0, false)
 	if anims.has("stone_recall_kneel"):
@@ -304,6 +332,92 @@ func set_touch_aim_vector(dir: Vector2, active: bool) -> void:
 	if active and dir.length_squared() > 0.04:
 		_touch_aim_dir = dir.normalized()
 		_aim_dir = _touch_aim_dir
+
+
+func _init_vfx_pools() -> void:
+	# Hit-spark burst pool (unshaded cubes, Compatibility-safe).
+	var spark_mat := StandardMaterial3D.new()
+	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_mat.albedo_color = Color(1.0, 0.90, 0.42, 1.0)
+	var spark_box := BoxMesh.new()
+	spark_box.size = Vector3(0.09, 0.09, 0.09)
+	_spark_timers.resize(SPARK_POOL_SIZE)
+	for i: int in SPARK_POOL_SIZE:
+		var sm := MeshInstance3D.new()
+		sm.mesh = spark_box
+		sm.material_override = spark_mat
+		sm.top_level = true
+		sm.visible = false
+		sm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sm)
+		_sparks.append(sm)
+		_spark_timers[i] = 0.0
+		_spark_vels.append(Vector3.ZERO)
+
+	# Boot-contact footstep dust/splash pool.
+	var dust_mat := StandardMaterial3D.new()
+	dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dust_mat.albedo_color = Color(0.72, 0.80, 0.88, 0.55)
+	dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var dust_quad := QuadMesh.new()
+	dust_quad.size = Vector2(0.28, 0.16)
+	_dust_timers.resize(DUST_POOL_SIZE)
+	for i: int in DUST_POOL_SIZE:
+		var dm := MeshInstance3D.new()
+		dm.mesh = dust_quad
+		dm.material_override = dust_mat
+		dm.top_level = true
+		dm.visible = false
+		dm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(dm)
+		_dust_pool.append(dm)
+		_dust_timers[i] = 0.0
+
+	# Curved silver-white steel slash-arc VFX (0.12 s fade).
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs: int = 8
+	for s: int in segs:
+		var t0: float = float(s) / float(segs)
+		var t1: float = float(s + 1) / float(segs)
+		var a0: float = lerpf(-1.05, 1.05, t0)
+		var a1: float = lerpf(-1.05, 1.05, t1)
+		var w0: float = sin(t0 * PI) * 0.34
+		var w1: float = sin(t1 * PI) * 0.34
+		var r_out: float = 1.48
+		var p0_o := Vector3(cos(a0) * r_out, sin(a0) * r_out * 0.92, 0.0)
+		var p0_i := Vector3(cos(a0) * (r_out - w0), sin(a0) * (r_out - w0) * 0.92, 0.0)
+		var p1_o := Vector3(cos(a1) * r_out, sin(a1) * r_out * 0.92, 0.0)
+		var p1_i := Vector3(cos(a1) * (r_out - w1), sin(a1) * (r_out - w1) * 0.92, 0.0)
+		st.add_vertex(p0_o)
+		st.add_vertex(p1_o)
+		st.add_vertex(p1_i)
+		st.add_vertex(p0_o)
+		st.add_vertex(p1_i)
+		st.add_vertex(p0_i)
+	_slash_arc_mat = StandardMaterial3D.new()
+	_slash_arc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_slash_arc_mat.albedo_color = Color(0.92, 0.96, 1.0, 0.92)
+	_slash_arc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_slash_arc_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_slash_arc_mesh = MeshInstance3D.new()
+	_slash_arc_mesh.name = "SlashArcVFX"
+	_slash_arc_mesh.mesh = st.commit()
+	_slash_arc_mesh.material_override = _slash_arc_mat
+	_slash_arc_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_slash_arc_mesh.visible = false
+	add_child(_slash_arc_mesh)
+
+
+func register_wall_run_zone(zone: Node) -> void:
+	if not _overlapping_wall_zones.has(zone):
+		_overlapping_wall_zones.append(zone)
+	_refresh_context_prompt()
+
+
+func unregister_wall_run_zone(zone: Node) -> void:
+	_overlapping_wall_zones.erase(zone)
+	_refresh_context_prompt()
 
 
 func register_lane_portal(portal: Node) -> void:
@@ -428,6 +542,9 @@ func trigger_power_action() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
+	if event is InputEventMouseMotion:
+		_aim_mouse_active = true
+		_last_mouse_pos = (event as InputEventMouseMotion).position
 	if event.is_action_pressed(&"slash"):
 		request_slash()
 	elif event.is_action_pressed(&"parry"):
@@ -483,16 +600,46 @@ func request_dodge() -> void:
 
 
 func request_slash() -> void:
-	if _is_lane_hopping or _dodge_timer > 0.0:
+	if _is_dead or _is_lane_hopping or _dodge_timer > 0.0:
 		return
+	# Smooth input buffering while mid-swing so tapping Slash chains seamlessly.
+	if _slash_timer > 0.04:
+		_slash_buffer_timer = 0.22
+		return
+	_execute_slash()
+
+
+func _execute_slash() -> void:
 	if _combo_reset_timer > 0.0:
 		_combo_step = (_combo_step % 3) + 1
 	else:
 		_combo_step = 1
 	_combo_reset_timer = tuning.slash_combo_reset
-	_slash_timer = tuning.slash_duration
-	_set_state(StringName("slash_%d" % _combo_step))
+	_slash_timer = 0.19
+	_slash_buffer_timer = 0.0
+	# Subtle forward micro-step lunge (collision-safe against walls/gates).
+	move_and_collide(Vector3(float(facing) * 0.30, 0.0, 0.0))
+	global_position.z = get_active_lane_z()
+	_spawn_slash_arc(_combo_step)
+	var anim: StringName = StringName("slash_%d" % _combo_step)
+	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim):
+		current_state = anim
+		sprite.speed_scale = 1.0
+		sprite.play(anim)
+		active_state_changed.emit(anim)
 	_perform_slash_hit()
+
+
+func _spawn_slash_arc(step: int) -> void:
+	if _slash_arc_mesh == null:
+		return
+	_slash_arc_mesh.position = Vector3(float(facing) * 0.28, 1.08, 0.18)
+	var tilt: float = -0.28 if step == 1 else (0.35 if step == 2 else -0.58)
+	_slash_arc_mesh.scale = Vector3(float(facing), 1.0 if step != 2 else -1.0, 1.0)
+	_slash_arc_mesh.rotation = Vector3(0.0, 0.0, tilt * float(facing))
+	_slash_arc_mat.albedo_color.a = 0.92
+	_slash_arc_mesh.visible = true
+	_slash_arc_timer = 0.12
 
 
 func request_parry() -> void:
@@ -559,6 +706,7 @@ func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
 	_update_aim_direction()
 	_update_tracers(delta)
+	_update_vfx(delta)
 
 	if _is_dead:
 		velocity.x = 0.0
@@ -574,6 +722,10 @@ func _physics_process(delta: float) -> void:
 		_process_lane_hop(delta)
 		_update_camera(delta)
 		return
+
+	# Fire buffered slash seamlessly once previous swing finishes.
+	if _slash_buffer_timer > 0.0 and _slash_timer <= 0.04 and _dodge_timer <= 0.0:
+		_execute_slash()
 
 	if is_on_floor():
 		_coyote_timer = tuning.coyote_time
@@ -619,6 +771,7 @@ func _tick_timers(delta: float) -> void:
 	_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
 	_iframe_timer = maxf(0.0, _iframe_timer - delta)
 	_slash_timer = maxf(0.0, _slash_timer - delta)
+	_slash_buffer_timer = maxf(0.0, _slash_buffer_timer - delta)
 	_combo_reset_timer = maxf(0.0, _combo_reset_timer - delta)
 	_parry_timer = maxf(0.0, _parry_timer - delta)
 	_parry_cooldown = maxf(0.0, _parry_cooldown - delta)
@@ -660,6 +813,8 @@ func _process_lane_hop(delta: float) -> void:
 
 
 func _detect_wall_run_panel() -> bool:
+	if not _overlapping_wall_zones.is_empty():
+		return true
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var origin := Vector3(global_position.x, global_position.y + 1.0, global_position.z + 0.2)
 	var target := Vector3(global_position.x, global_position.y + 1.0, global_position.z - 1.5)
@@ -672,7 +827,7 @@ func _process_horizontal_and_wall_run(delta: float, input_axis: float) -> void:
 	var wants_wall_run: bool = (
 		not is_on_floor()
 		and _wall_run_surface_available
-		and absf(input_axis) > 0.2
+		and absf(input_axis) > 0.15
 		and _wall_run_cooldown <= 0.0
 	)
 	if wants_wall_run and not _is_wall_running:
@@ -776,17 +931,41 @@ func _apply_ceiling_corner_nudge() -> void:
 
 
 func _update_aim_direction() -> void:
+	_aim_snap_target = null
+	_reticle_locked = false
+	_reticle_is_bg = false
+	_reticle_is_red = false
+
+	var chest_pos: Vector3 = global_position + Vector3(0.0, 1.15, 0.0)
 	if _touch_aim_active:
 		_aim_dir = _touch_aim_dir
+		_try_snap_target_by_ray_dir(chest_pos, _aim_dir)
+		_emit_reticle(chest_pos)
 		return
 	var rx: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var ry: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 	var stick := Vector2(rx, -ry)
 	if stick.length() > 0.25:
 		_aim_dir = stick.normalized()
+		_try_snap_target_by_ray_dir(chest_pos, _aim_dir)
+		_emit_reticle(chest_pos)
 		return
+
 	if camera != null:
 		var mpos: Vector2 = get_viewport().get_mouse_position()
+		var best_enemy: Node3D = _find_screen_snap_enemy(mpos)
+		if best_enemy != null:
+			_aim_snap_target = best_enemy
+			_reticle_locked = true
+			_reticle_is_bg = absf(best_enemy.global_position.z - tuning.lane_back_z) < 1.0
+			_reticle_is_red = best_enemy.has_method(&"is_red_unblockable_active") and bool(best_enemy.call(&"is_red_unblockable_active"))
+			var tp: Vector3 = best_enemy.global_position + Vector3(0.0, 1.15, 0.0)
+			var dv := Vector2(tp.x - chest_pos.x, tp.y - chest_pos.y)
+			if dv.length_squared() > 0.01:
+				_aim_dir = dv.normalized()
+			_reticle_screen_pos = camera.unproject_position(tp)
+			reticle_updated.emit(_reticle_screen_pos, true, true, _reticle_is_bg, _reticle_is_red)
+			return
 		var ray_origin: Vector3 = camera.project_ray_origin(mpos)
 		var ray_dir: Vector3 = camera.project_ray_normal(mpos)
 		if absf(ray_dir.z) > 0.0001:
@@ -794,10 +973,105 @@ func _update_aim_direction() -> void:
 			var t: float = (plane_z - ray_origin.z) / ray_dir.z
 			if t > 0.0:
 				_last_mouse_aim_world = ray_origin + ray_dir * t
-				var delta_v: Vector3 = _last_mouse_aim_world - muzzle_marker.global_position
+				var delta_v: Vector3 = _last_mouse_aim_world - chest_pos
 				var v2 := Vector2(delta_v.x, delta_v.y)
 				if v2.length_squared() > 0.01:
 					_aim_dir = v2.normalized()
+		_emit_reticle(chest_pos)
+
+
+func _find_screen_snap_enemy(screen_pt: Vector2) -> Node3D:
+	if camera == null:
+		return null
+	var best: Node3D = null
+	var best_d2: float = AIM_SNAP_SCREEN_PX * AIM_SNAP_SCREEN_PX
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en):
+			continue
+		if "is_dead" in en and bool(en.get("is_dead")):
+			continue
+		var target_pt: Vector3 = en.global_position + Vector3(0.0, 1.15, 0.0)
+		if camera.is_position_behind(target_pt):
+			continue
+		var sp: Vector2 = camera.unproject_position(target_pt)
+		var d2: float = sp.distance_squared_to(screen_pt)
+		if d2 < best_d2 and chest_distance_ok(en):
+			best_d2 = d2
+			best = en
+	return best
+
+
+func _try_snap_target_by_ray_dir(chest_pos: Vector3, dir_2d: Vector2) -> void:
+	var best: Node3D = null
+	var best_dot: float = 0.86 # ~30 degree forgiving cone
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+			continue
+		if not chest_distance_ok(en):
+			continue
+		var tp: Vector3 = en.global_position + Vector3(0.0, 1.15, 0.0)
+		var v2 := Vector2(tp.x - chest_pos.x, tp.y - chest_pos.y)
+		if v2.length_squared() < 0.04:
+			best = en
+			break
+		var dot_val: float = dir_2d.normalized().dot(v2.normalized())
+		if dot_val > best_dot:
+			best_dot = dot_val
+			best = en
+	if best != null:
+		_aim_snap_target = best
+		_reticle_locked = true
+		_reticle_is_bg = absf(best.global_position.z - tuning.lane_back_z) < 1.0
+		_reticle_is_red = best.has_method(&"is_red_unblockable_active") and bool(best.call(&"is_red_unblockable_active"))
+
+
+func chest_distance_ok(en: Node3D) -> bool:
+	return global_position.distance_squared_to(en.global_position) <= tuning.pistol_range * tuning.pistol_range
+
+
+func _emit_reticle(chest_pos: Vector3) -> void:
+	if camera == null:
+		return
+	if _aim_snap_target != null and is_instance_valid(_aim_snap_target):
+		var tp: Vector3 = _aim_snap_target.global_position + Vector3(0.0, 1.15, 0.0)
+		_reticle_screen_pos = camera.unproject_position(tp)
+		reticle_updated.emit(_reticle_screen_pos, true, true, _reticle_is_bg, _reticle_is_red)
+	elif _touch_aim_active:
+		var aim_pt: Vector3 = chest_pos + Vector3(_aim_dir.x, _aim_dir.y, 0.0) * 6.0
+		_reticle_screen_pos = camera.unproject_position(aim_pt)
+		reticle_updated.emit(_reticle_screen_pos, true, false, false, false)
+	else:
+		reticle_updated.emit(get_viewport().get_mouse_position(), true, false, false, false)
+
+
+func _find_quick_tap_bg_target() -> Node3D:
+	var my_z: float = get_active_lane_z()
+	# If a live Layer 1 enemy is directly ahead within 12 m, prefer foreground.
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+			continue
+		if absf(en.global_position.z - my_z) < 1.2:
+			var dx: float = en.global_position.x - global_position.x
+			if absf(dx) <= 12.0 and dx * float(facing) >= -0.45:
+				return null
+	# Otherwise pick nearest live Layer 2 background enemy in facing direction within 22 m.
+	var best: Node3D = null
+	var best_d2: float = AUTO_TARGET_BG_RANGE * AUTO_TARGET_BG_RANGE
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+			continue
+		if absf(en.global_position.z - tuning.lane_back_z) < 1.2:
+			var dx: float = en.global_position.x - global_position.x
+			if dx * float(facing) >= -0.5:
+				var d2: float = global_position.distance_squared_to(en.global_position)
+				if d2 < best_d2:
+					best_d2 = d2
+					best = en
+	return best
 
 
 func _perform_slash_hit() -> void:
@@ -809,78 +1083,139 @@ func _perform_slash_hit() -> void:
 	elif _combo_step == 3:
 		dmg = tuning.slash_damage_3
 		posture = tuning.slash_posture_3
+	# Torso-centered box hitbox from X = -0.45 m to +2.0 m in facing direction (hits point-blank overlap!).
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var origin: Vector3 = global_position + Vector3(0.0, 1.0, 0.0)
-	var target: Vector3 = origin + Vector3(float(facing) * tuning.slash_reach, 0.0, 0.0)
-	var query := PhysicsRayQueryParameters3D.create(
-		origin, target, MASK_ENEMY_L1 | MASK_ENEMY_L2 | MASK_INTERACTABLES
-	)
-	query.exclude = [get_rid()]
-	var hit: Dictionary = space.intersect_ray(query)
-	if not hit.is_empty():
-		var collider: Object = hit.get("collider")
-		if collider != null and collider.has_method(&"take_melee_hit"):
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.45, 2.10, 1.80)
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = box
+	params.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(float(facing) * 0.775, 1.05, 0.0))
+	params.collision_mask = MASK_ENEMY_L1 | MASK_ENEMY_L2 | MASK_INTERACTABLES
+	params.exclude = [get_rid()]
+	var hits: Array[Dictionary] = space.intersect_shape(params, 8)
+	var hit_ids: Dictionary = {}
+	var hit_any: bool = false
+	for h: Dictionary in hits:
+		var collider: Object = h.get("collider")
+		if collider == null or hit_ids.has(collider.get_instance_id()):
+			continue
+		hit_ids[collider.get_instance_id()] = true
+		if collider.has_method(&"take_melee_hit"):
 			collider.call(&"take_melee_hit", dmg, posture)
-		add_trauma(0.22 if _combo_step == 3 else 0.12)
+			hit_any = true
+			if collider is Node3D:
+				_spawn_hit_sparks((collider as Node3D).global_position + Vector3(0.0, 1.15, 0.1))
+	if hit_any:
+		add_trauma(0.24 if _combo_step == 3 else 0.13)
 		if _combo_step == 3:
 			GameManager.trigger_hit_stop(tuning.hit_stop_heavy)
 
 
 func _check_parry_deflect() -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var origin: Vector3 = global_position + Vector3(0.0, 1.0, 0.0)
-	var target: Vector3 = origin + Vector3(float(facing) * (tuning.slash_reach + 0.35), 0.0, 0.0)
-	var query := PhysicsRayQueryParameters3D.create(
-		origin, target, MASK_ENEMY_L1 | MASK_ENEMY_L2 | MASK_INTERACTABLES
-	)
-	query.exclude = [get_rid()]
-	var hit: Dictionary = space.intersect_ray(query)
-	if hit.is_empty():
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.75, 2.20, 1.90)
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = box
+	params.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(float(facing) * 0.85, 1.1, 0.0))
+	params.collision_mask = MASK_ENEMY_L1 | MASK_ENEMY_L2 | MASK_INTERACTABLES
+	params.exclude = [get_rid()]
+	for h: Dictionary in space.intersect_shape(params, 6):
+		var collider: Object = h.get("collider")
+		if collider != null and collider.has_method(&"try_sword_deflect"):
+			if bool(collider.call(&"try_sword_deflect")):
+				stone_recall_energy = minf(100.0, stone_recall_energy + tuning.parry_stone_recall_refill)
+				adjust_lucidity(tuning.parry_lucidity_finisher)
+				add_trauma(0.32)
+				if collider is Node3D:
+					_spawn_hit_sparks((collider as Node3D).global_position + Vector3(0.0, 1.15, 0.15))
+				parry_triggered.emit(true)
+				GameManager.trigger_hit_stop(tuning.hit_stop_heavy)
+				return
+
+
+func _find_point_blank_enemy() -> Node3D:
+	var my_z: float = get_active_lane_z()
+	var best: Node3D = null
+	var best_d2: float = POINT_BLANK_RANGE * POINT_BLANK_RANGE
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+			continue
+		if absf(en.global_position.z - my_z) > 1.2:
+			continue
+		var dx: float = en.global_position.x - global_position.x
+		if dx * float(facing) < -0.45:
+			continue
+		var d2: float = global_position.distance_squared_to(en.global_position)
+		if d2 <= best_d2:
+			best_d2 = d2
+			best = en
+	return best
+
+
+func _apply_pistol_hit_on_collider(collider: Object, hit_pos: Vector3, start_pos: Vector3) -> void:
+	if collider == null:
 		return
-	var collider: Object = hit.get("collider")
-	if collider != null and collider.has_method(&"try_sword_deflect"):
-		if bool(collider.call(&"try_sword_deflect")):
-			stone_recall_energy = minf(100.0, stone_recall_energy + tuning.parry_stone_recall_refill)
-			adjust_lucidity(tuning.parry_lucidity_finisher)
-			add_trauma(0.32)
-			parry_triggered.emit(true)
-			GameManager.trigger_hit_stop(tuning.hit_stop_heavy)
+	if collider.has_method(&"is_red_unblockable_active") and bool(collider.call(&"is_red_unblockable_active")):
+		if collider.has_method(&"apply_gun_parry"):
+			collider.call(&"apply_gun_parry", tuning.gun_parry_stun_duration)
+		gun_parry_fired.emit(str(collider.name))
+		add_trauma(0.40)
+		_spawn_hit_sparks(hit_pos)
+		GameManager.trigger_hit_stop(tuning.hit_stop_finisher)
+	elif collider.has_method(&"take_bullet_hit"):
+		var is_head: bool = (collider is Node3D) and (hit_pos.y > (collider as Node3D).global_position.y + 1.45)
+		var dmg: int = tuning.pistol_damage_headshot if is_head else tuning.pistol_damage_body
+		collider.call(&"take_bullet_hit", dmg, is_head)
+		_spawn_hit_sparks(hit_pos)
 
 
 func _fire_pistol_ray() -> void:
-	var start: Vector3 = muzzle_marker.global_position
-	var end_plane: Vector3 = start + Vector3(_aim_dir.x, _aim_dir.y, 0.0) * tuning.pistol_range
+	# Start pistol shot from chest center so point-blank enemies never slip behind the muzzle.
+	var start: Vector3 = global_position + Vector3(0.0, 1.15, 0.0)
+	var tracer_end: Vector3 = start + Vector3(_aim_dir.x, _aim_dir.y, 0.0) * tuning.pistol_range
+
+	# 1. Guaranteed point-blank check (< 1.6 m) for close-range Gun Parries & shots.
+	var pb_enemy: Node3D = _find_point_blank_enemy()
+	if pb_enemy != null:
+		var pb_hit_pos: Vector3 = pb_enemy.global_position + Vector3(0.0, 1.15, 0.0)
+		_apply_pistol_hit_on_collider(pb_enemy, pb_hit_pos, start)
+		_spawn_tracer(start, pb_hit_pos)
+		add_trauma(0.10)
+		return
+
+	# 2. Snapped Layer 1 / Layer 2 target or quick-tap auto-target for facing Layer 2 Rifleman.
+	var locked_target: Node3D = _aim_snap_target
+	if locked_target == null:
+		locked_target = _find_quick_tap_bg_target()
+	if locked_target != null and is_instance_valid(locked_target) and not ("is_dead" in locked_target and bool(locked_target.get("is_dead"))):
+		var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, 1.25, 0.0)
+		_apply_pistol_hit_on_collider(locked_target, target_pos, start)
+		_spawn_tracer(start, target_pos)
+		add_trauma(0.10)
+		return
+
+	# 3. Free-aim raycast with hit_from_inside = true + Layer 2 camera snap fallback.
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var hit: Dictionary = space.intersect_ray(
-		PhysicsRayQueryParameters3D.create(
-			start, end_plane, MASK_WORLD | MASK_ENEMY_L1 | MASK_ENEMY_L2 | MASK_INTERACTABLES
-		)
+	var q := PhysicsRayQueryParameters3D.create(
+		start, tracer_end, MASK_WORLD | MASK_ENEMY_L1 | MASK_ENEMY_L2 | MASK_INTERACTABLES
 	)
-	var tracer_end: Vector3 = end_plane
+	q.hit_from_inside = true
+	q.exclude = [get_rid()]
+	var hit: Dictionary = space.intersect_ray(q)
 	if hit.is_empty() and camera != null and not _touch_aim_active:
-		# Snap-aim check into Layer 2 background lane using camera ray.
 		var mpos: Vector2 = get_viewport().get_mouse_position()
 		var c_orig: Vector3 = camera.project_ray_origin(mpos)
-		var c_end: Vector3 = c_orig + camera.project_ray_normal(mpos) * 40.0
-		var bg_hit: Dictionary = space.intersect_ray(
-			PhysicsRayQueryParameters3D.create(c_orig, c_end, MASK_ENEMY_L2 | MASK_INTERACTABLES)
-		)
+		var c_end: Vector3 = c_orig + camera.project_ray_normal(mpos) * 45.0
+		var bg_q := PhysicsRayQueryParameters3D.create(c_orig, c_end, MASK_ENEMY_L2 | MASK_INTERACTABLES)
+		bg_q.hit_from_inside = true
+		var bg_hit: Dictionary = space.intersect_ray(bg_q)
 		if not bg_hit.is_empty():
 			hit = bg_hit
 	if not hit.is_empty():
-		tracer_end = hit.get("position", end_plane)
-		var collider: Object = hit.get("collider")
-		if collider != null:
-			if collider.has_method(&"is_red_unblockable_active") and bool(collider.call(&"is_red_unblockable_active")):
-				if collider.has_method(&"apply_gun_parry"):
-					collider.call(&"apply_gun_parry", tuning.gun_parry_stun_duration)
-				gun_parry_fired.emit(str(collider.name))
-				add_trauma(0.40)
-				GameManager.trigger_hit_stop(tuning.hit_stop_finisher)
-			elif collider.has_method(&"take_bullet_hit"):
-				var is_head: bool = (hit.get("position", start) as Vector3).y > (collider as Node3D).global_position.y + 1.45
-				var dmg: int = tuning.pistol_damage_headshot if is_head else tuning.pistol_damage_body
-				collider.call(&"take_bullet_hit", dmg, is_head)
+		tracer_end = hit.get("position", tracer_end)
+		_apply_pistol_hit_on_collider(hit.get("collider"), tracer_end, start)
 	_spawn_tracer(start, tracer_end)
 	add_trauma(0.10)
 
@@ -892,14 +1227,61 @@ func _spawn_tracer(from_pos: Vector3, to_pos: Vector3) -> void:
 	var diff: Vector3 = to_pos - from_pos
 	var dist: float = maxf(diff.length(), 0.25)
 	mesh_node.global_position = from_pos + diff * 0.5
-	mesh_node.scale = Vector3(dist, 1.0, 1.0)
+	mesh_node.scale = Vector3(dist, 1.35, 1.35)
 	if absf(diff.z) < 0.01:
 		mesh_node.rotation = Vector3(0.0, 0.0, atan2(diff.y, diff.x))
 	else:
 		mesh_node.look_at(to_pos, Vector3.UP)
 		mesh_node.rotate_object_local(Vector3.UP, PI * 0.5)
 	mesh_node.visible = true
-	_tracer_timers[idx] = 0.07
+	_tracer_timers[idx] = 0.11
+
+
+func _spawn_hit_sparks(pos: Vector3) -> void:
+	for k: int in 4:
+		var idx: int = _spark_cursor
+		_spark_cursor = (_spark_cursor + 1) % SPARK_POOL_SIZE
+		var m: MeshInstance3D = _sparks[idx]
+		m.global_position = pos
+		m.visible = true
+		var ang: float = float(k) * 1.57 + float(Time.get_ticks_msec() % 100) * 0.02
+		_spark_vels[idx] = Vector3(cos(ang) * 4.0, sin(ang) * 3.5 + 1.2, 0.4)
+		_spark_timers[idx] = 0.14
+
+
+func _spawn_foot_dust() -> void:
+	var idx: int = _dust_cursor
+	_dust_cursor = (_dust_cursor + 1) % DUST_POOL_SIZE
+	var m: MeshInstance3D = _dust_pool[idx]
+	m.global_position = Vector3(global_position.x - float(facing) * 0.18, global_position.y + 0.10, global_position.z + 0.12)
+	m.scale = Vector3(0.7, 0.7, 1.0)
+	m.visible = true
+	_dust_timers[idx] = 0.22
+
+
+func _update_vfx(delta: float) -> void:
+	for i: int in SPARK_POOL_SIZE:
+		if _spark_timers[i] > 0.0:
+			_spark_timers[i] -= delta
+			_sparks[i].global_position += _spark_vels[i] * delta
+			_spark_vels[i].y -= 10.0 * delta
+			if _spark_timers[i] <= 0.0:
+				_sparks[i].visible = false
+
+	for i: int in DUST_POOL_SIZE:
+		if _dust_timers[i] > 0.0:
+			_dust_timers[i] -= delta
+			var ratio: float = clampf(_dust_timers[i] / 0.22, 0.0, 1.0)
+			_dust_pool[i].scale = Vector3(1.5 - ratio * 0.8, 1.3 - ratio * 0.6, 1.0)
+			_dust_pool[i].global_position.y += 0.45 * delta
+			if _dust_timers[i] <= 0.0:
+				_dust_pool[i].visible = false
+
+	if _slash_arc_timer > 0.0 and _slash_arc_mesh != null:
+		_slash_arc_timer -= delta
+		_slash_arc_mat.albedo_color.a = clampf(_slash_arc_timer / 0.12, 0.0, 1.0) * 0.92
+		if _slash_arc_timer <= 0.0:
+			_slash_arc_mesh.visible = false
 
 
 func _update_tracers(delta: float) -> void:
@@ -961,6 +1343,27 @@ func _update_animation_state(input_axis: float) -> void:
 		_set_state(&"run" if absf(input_axis) >= 0.65 else &"walk")
 	else:
 		_set_state(&"idle")
+
+	# Velocity-synced playback speed and lightweight boot-contact dust puffs.
+	if current_state == &"run" or current_state == &"walk":
+		sprite.speed_scale = clampf(absf(velocity.x) / maxf(tuning.sprint_speed, 1.0), 0.55, 1.25)
+		var f: int = sprite.frame
+		if (f == 1 or f == 4) and f != _last_run_dust_frame and is_on_floor():
+			_last_run_dust_frame = f
+			_spawn_foot_dust()
+		elif f != 1 and f != 4:
+			_last_run_dust_frame = -1
+	elif current_state == &"wall_run":
+		sprite.speed_scale = 1.15
+		var wf: int = sprite.frame
+		if (wf == 1 or wf == 4) and wf != _last_run_dust_frame:
+			_last_run_dust_frame = wf
+			_spawn_foot_dust()
+		elif wf != 1 and wf != 4:
+			_last_run_dust_frame = -1
+	else:
+		sprite.speed_scale = 1.0
+		_last_run_dust_frame = -1
 
 
 func _set_state(next_state: StringName) -> void:

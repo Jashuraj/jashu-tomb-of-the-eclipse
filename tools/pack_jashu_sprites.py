@@ -241,7 +241,23 @@ def pack_strip(
             # Final 1-pass border defringe at target atlas resolution so Lanczos leaves zero bright crust.
             defringe_white_halo(resized, passes=1)
 
-            dest_x = out_col * CELL_SIZE + (CELL_SIZE - new_w) // 2
+            # Align upright frames horizontally by upper-torso/head center of mass (top 15%-50%)
+            # so stretched legs or swinging daggers never jitter Jashu's torso left/right.
+            is_upright = src_idx not in spec.non_upright_indices
+            if is_upright and new_h >= 24:
+                band_y0 = int(round(new_h * 0.15))
+                band_y1 = max(band_y0 + 1, int(round(new_h * 0.50)))
+                band_alpha = resized[band_y0:band_y1, :, 3] > 0
+                _bys, bxs = np.where(band_alpha)
+                if bxs.size > 0:
+                    torso_cx = float(bxs.mean())
+                else:
+                    torso_cx = new_w * 0.5
+                dest_x = out_col * CELL_SIZE + int(round(CELL_SIZE * 0.5 - torso_cx))
+                # Clamp safely inside the 256px cell so raised blades/boots never clip.
+                dest_x = max(out_col * CELL_SIZE + 1, min((out_col + 1) * CELL_SIZE - new_w - 1, dest_x))
+            else:
+                dest_x = out_col * CELL_SIZE + (CELL_SIZE - new_w) // 2
             lift = 0 if spec.ground_aligned else spec.y_offsets.get(src_idx, 0)
             dest_y = sl.out_row * CELL_SIZE + max(2, BASELINE_Y - new_h - lift)
 

@@ -29,19 +29,45 @@ var _lock_timer: float = 0.0
 var _cooldown_timer: float = 0.9
 var _hit_flash_timer: float = 0.0
 var _laser_mat: StandardMaterial3D
+var _bars: EnemyBars = null
+var _stagger_timer: float = 0.0
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 @onready var laser_beam: MeshInstance3D = $LaserBeam
 
 
 func _ready() -> void:
+	add_to_group(&"enemy")
 	collision_layer = 8
 	collision_mask = 1
 	hp = max_hp
 	global_position.z = -4.0
 	_configure_sprite()
 	_configure_laser()
+	_setup_overhead_bars()
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
+
+
+func _setup_overhead_bars() -> void:
+	_bars = EnemyBars.new()
+	_bars.name = "OverheadBars"
+	_bars.position = Vector3(0.0, 2.25, 0.15)
+	add_child(_bars)
+	_sync_bars()
+
+
+func _sync_bars() -> void:
+	if _bars == null:
+		return
+	if is_dead:
+		_bars.visible = false
+		return
+	_bars.visible = true
+	_bars.update_bars(
+		float(hp) / float(maxi(1, max_hp)),
+		float(posture) / float(maxi(1, max_posture)),
+		posture >= max_posture or _stagger_timer > 0.0
+	)
 
 
 func _configure_sprite() -> void:
@@ -132,30 +158,41 @@ func get_lock_duration() -> float:
 func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if is_dead:
 		return
-	hp -= dmg
+	hp = maxi(0, hp - dmg)
 	posture = mini(max_posture, posture + posture_dmg)
-	_hit_flash_timer = 0.08
+	_hit_flash_timer = 0.09
 	if hp <= 0:
 		_die()
+		return
+	_stagger_timer = 0.25
+	sprite.play(&"hurt")
+	_sync_bars()
 
 
 func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if is_dead:
 		return
-	hp -= dmg
-	_hit_flash_timer = 0.08
-	sprite.play(&"hurt")
+	hp = maxi(0, hp - dmg)
+	posture = mini(max_posture, posture + 10)
+	_hit_flash_timer = 0.09
 	if hp <= 0:
 		_die()
+		return
+	_stagger_timer = 0.22
+	sprite.play(&"hurt")
+	_sync_bars()
 
 
 func _die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	hp = 0
 	_state = &"death"
 	collision_layer = 0
+	collision_mask = 0
 	laser_beam.visible = false
+	_sync_bars()
 	sprite.play(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 
@@ -164,8 +201,13 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
-	sprite.modulate = Color.WHITE if _hit_flash_timer <= 0.0 else Color(1.0, 0.65, 0.65, 1.0)
+	sprite.modulate = Color.WHITE if _hit_flash_timer <= 0.0 else Color(1.0, 0.72, 0.45, 1.0)
 	_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
+	if _stagger_timer > 0.0:
+		_stagger_timer = maxf(0.0, _stagger_timer - delta)
+		laser_beam.visible = false
+		_state = &"idle"
+		return
 
 	if _player == null or not is_instance_valid(_player):
 		laser_beam.visible = false

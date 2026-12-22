@@ -31,6 +31,7 @@ var _portrait_low: Texture2D = null
 var _current_hp: int = 100
 var _current_lucidity: int = 100
 var _is_low_portrait: bool = false
+var _aim_reticle: AimReticle = null
 
 @onready var safe_area_hud: MarginContainer = $SafeAreaHUD
 @onready var portrait_rect: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/PortraitFrame/Portrait
@@ -104,6 +105,10 @@ func _ready() -> void:
 		GameManager.current_objective
 	)
 	_on_active_power_changed(GameManager.active_power)
+	_aim_reticle = AimReticle.new()
+	_aim_reticle.name = "AimReticle"
+	add_child(_aim_reticle)
+	move_child(_aim_reticle, 0)
 	debug_label.visible = false
 	set_process(false)
 
@@ -150,7 +155,13 @@ func bind_player(player: JashuPlayer) -> void:
 	_player.shards_changed.connect(_on_shards_changed)
 	_player.ammo_changed.connect(_on_ammo_changed)
 	_player.context_prompt_changed.connect(_on_context_prompt_changed)
+	_player.reticle_updated.connect(_on_reticle_updated)
 	_player.emit_all_hud_signals()
+
+
+func _on_reticle_updated(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: bool, is_red: bool) -> void:
+	if _aim_reticle != null:
+		_aim_reticle.update_reticle(screen_pos, is_visible, locked, is_bg, is_red)
 
 
 func _setup_touch_controls() -> void:
