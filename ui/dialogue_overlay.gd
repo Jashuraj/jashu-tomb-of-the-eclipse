@@ -9,8 +9,9 @@ signal line_dismissed()
 
 const AUTO_DISMISS_SEC: float = 4.5
 const AUTO_DISMISS_DIST_M: float = 4.5
-const PILL_VO_TAIL_SEC: float = 0.60
-const PILL_FALLBACK_SEC: float = 3.5
+const PILL_VO_TAIL_SEC: float = 0.85
+const PILL_FALLBACK_SEC: float = 3.8
+const CARD_VO_TAIL_SEC: float = 1.2
 
 var _queue: Array[Dictionary] = []
 var _dispatching_from_queue: bool = false
@@ -128,7 +129,8 @@ func _on_dialogue_started(speaker: String, line: String) -> void:
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	else:
 		_is_auto_dismiss_line = _queue.is_empty()
-		_auto_limit = AUTO_DISMISS_SEC
+		var card_vo_len: float = AudioManager.last_vo_duration_sec
+		_auto_limit = maxf(AUTO_DISMISS_SEC, card_vo_len + CARD_VO_TAIL_SEC) if card_vo_len > 0.1 else AUTO_DISMISS_SEC
 		next_btn.visible = true
 		next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 		panel.custom_minimum_size = Vector2(460, 88)

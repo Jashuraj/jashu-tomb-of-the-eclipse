@@ -1252,7 +1252,7 @@ func trigger_barge_flashback() -> void:
 	player.unlock_sky_iron_dagger()
 	player.adjust_lucidity(-22)
 	player.add_trauma(0.6)
-	DialogueManager.show_line("MEMORY FLASH", "Nesu-Nakht... forty-seven days...")
+	DialogueManager.show_line("MEMORY FLASH", "Nesu-Nakht. Forty-seven days left.")
 	flash_rect.color = Color(0.95, 0.72, 0.22, 0.75)
 	var tw: Tween = create_tween()
 	tw.set_ignore_time_scale(true)
@@ -1324,7 +1324,8 @@ func complete_level_1() -> void:
 	AudioManager.stop_all_ambience()
 	DialogueManager.show_line(
 		"Dr. Tariq",
-		"God in heaven... Jashu, that iron isn't from this earth. And you just heard a name nobody has spoken in three thousand years. Get in—we're going to the Cairo Museum."
+		"Run for the van! We are checking the Cairo Museum next.",
+		"res://assets/audio/vo/l1_exit_van.wav"
 	)
 	GameManager.prepare_level_complete(
 		1,

@@ -572,7 +572,7 @@ func inspect_clay_clue() -> void:
 		_clay_node.collision_mask = 0
 	DialogueManager.show_line(
 		"CLAY CURSE PIECE",
-		"Broken royal clay seal bearing the ancient nickname 'Nesu-Nakht'—etched beside forty-seven hash marks."
+		"Broken royal clay seal stamped Nesu-Nakht beside forty-seven hash marks."
 	)
 
 

@@ -94,18 +94,31 @@ func _run_all() -> void:
 	AudioManager.stop_vo()
 	_assert(not AudioManager.is_vo_ducking(), "AudioManager.stop_vo must release music ducking")
 
-	# 4. DialogueOverlay dual-mode (card vs pill)
+	# 4. DialogueOverlay dual-mode (card vs pill) + no premature VO cutoff
 	var ov: DialogueOverlay = (load("res://ui/dialogue_overlay.tscn") as PackedScene).instantiate() as DialogueOverlay
 	tree.root.add_child(ov)
 	await tree.process_frame
 	DialogueManager.play_clip("l1_khaled_tea", "card")
 	_assert(not ov.is_pill_mode() and ov.next_btn.visible, "Card mode must show NextBtn")
+	_assert(ov._auto_limit > 8.5, "Card mode must wait for full VO length (got %.2f s)" % ov._auto_limit)
 	DialogueManager.play_clip("l1_mid_crate", "pill")
 	_assert(ov.is_pill_mode() and not ov.next_btn.visible, "Pill mode must hide NextBtn")
 	_assert(ov.panel.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Pill panel must ignore mouse")
 	DialogueManager.hide_line()
 	ov.queue_free()
 	await tree.process_frame
+
+	# 4b. IntroSequence narrator VO, speaker label, NEXT button, and stop-on-exit
+	var intro: IntroSequence = (load("res://ui/intro_sequence.tscn") as PackedScene).instantiate() as IntroSequence
+	tree.root.add_child(intro)
+	await tree.process_frame
+	_assert(intro.speaker_label.text == "NARRATOR", "Intro must display NARRATOR header")
+	_assert(AudioManager.is_vo_ducking() and AudioManager.last_vo_duration_sec > 2.5, "Intro slide 1 must play narrator VO")
+	intro.advance_slide()
+	_assert(intro.get_current_slide_index() == 1 and AudioManager.is_vo_ducking(), "Intro NEXT must advance to slide 2 with VO")
+	intro.queue_free()
+	await tree.process_frame
+	_assert(not AudioManager.is_vo_ducking(), "Exiting Intro must stop narrator VO")
 
 	# 5. Beat deduplication + reset on GameManager.clear_level_run_state()
 	GameManager.clear_level_run_state()
