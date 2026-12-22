@@ -262,10 +262,12 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.84, 0.56, 1)
 text = "Season 1: The Second Crown"
 
-[node name="S1Row" type="HBoxContainer" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
+[node name="S1Row" type="GridContainer" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 5
 
 [node name="Level1Btn" type="Button" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row"]
 custom_minimum_size = Vector2(0, 48)
@@ -321,6 +323,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 disabled = true
 text = "L8: LOCKED"
+
+[node name="Level9Btn" type="Button" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "L9: LOCKED"
 
 [node name="S2Label" type="Label" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
 layout_mode = 2

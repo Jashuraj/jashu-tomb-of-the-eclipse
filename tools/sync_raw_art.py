@@ -55,6 +55,8 @@ CANONICAL_BG_PREFIXES: dict[str, str] = {
     "bg_l6": "bg_l6_two_doors.png",
     "bg_l7": "bg_l7_the_angle_breaks.png",
     "bg_l8": "bg_l8_red_dust_workbench.png",
+    "bg_l9": "bg_l9_red_pyramid.png",
+    "bg_l10": "bg_l10_aswan_quarry.png",
 }
 
 BG_RE = re.compile(r"^(bg_l\d+)", re.IGNORECASE)

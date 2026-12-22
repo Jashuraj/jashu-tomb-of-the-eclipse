@@ -21,6 +21,7 @@ const MUSIC_BOSS_SAND_WARDEN: String = "res://assets/audio/music/boss_sand_warde
 const MUSIC_L6_EXPLORE: String = "res://assets/audio/music/l6_crypt_explore.ogg"
 const MUSIC_L7_EXPLORE: String = "res://assets/audio/music/l7_angle_explore.ogg"
 const MUSIC_L8_CAMP: String = "res://assets/audio/music/l8_red_camp.ogg"
+const MUSIC_L9_EXPLORE: String = "res://assets/audio/music/l9_red_pyramid_explore.ogg"
 
 const SFX_PATHS: Dictionary = {
 	&"pistol_shot": SFX_DIR + "pistol_shot.wav",

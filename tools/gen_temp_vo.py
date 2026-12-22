@@ -193,6 +193,26 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "Red Pyramid entrance lies just east of the ridge. Time to find Shard number two.",
     ),
+    (
+        "l9_jashu_brief",
+        "jashu",
+        "Iron-red limestone soaring straight into the dark. Stay sharp for snipers in the upper corbel arches.",
+    ),
+    (
+        "l9_jashu_mural",
+        "jashu",
+        "A mural of a hooded scribe leading a chained youth up temple steps... and the face is scraped clean off.",
+    ),
+    (
+        "l9_jashu_shard2",
+        "jashu",
+        "Heart Scarab Shard number two! Two down, two left before the eclipse.",
+    ),
+    (
+        "l9_nour_exit",
+        "nour",
+        "I have a chopper bearing south toward Aswan. Kareem is moving heavy rigs into the rose granite quarry!",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {

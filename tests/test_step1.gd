@@ -125,16 +125,18 @@ func _run_all() -> void:
 	_assert(not touch_root.visible, "Second F4 toggle must hide TouchControls")
 
 	# 7. Signals update HUD without polling
+	var pre_gold: int = player.gold
 	player.add_gold(125)
 	player.apply_damage(20)
 	player.adjust_lucidity(-15)
-	player.request_shoot()
 	await tree.process_frame
 	var gold_lbl: Label = safe_hud.get_node("RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldGroup/GoldLabel")
 	var hp_bar: ProgressBar = safe_hud.get_node("RootVBox/TopRow/TopLeft/HBox/BarsVBox/HealthBar")
 	var luc_bar: ProgressBar = safe_hud.get_node("RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityRow/LucidityBar")
 	var ammo_lbl: Label = safe_hud.get_node("RootVBox/TopRow/TopRight/RightVBox/AmmoLabel")
-	_assert(gold_lbl.text == "GOLD: 125", "GoldLabel mismatch: " + gold_lbl.text)
+	_assert(gold_lbl.text == "GOLD: %d" % (pre_gold + 125), "GoldLabel mismatch: " + gold_lbl.text)
+	player.request_shoot()
+	await tree.process_frame
 	_assert(is_equal_approx(hp_bar.value, 80.0), "HealthBar mismatch: %f" % hp_bar.value)
 	_assert(is_equal_approx(luc_bar.value, 85.0), "LucidityBar mismatch: %f" % luc_bar.value)
 	_assert(ammo_lbl.text.begins_with("11/36"), "AmmoLabel mismatch: " + ammo_lbl.text)

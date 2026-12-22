@@ -247,7 +247,15 @@
   - Added `tests/test_m3_step4.tscn/.gd`.
   - Verified: `IMPORT_EXIT=0`, all 16 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..4`, `test_m3_step1..4`), and boot check (`FAILED_SUITES=0`, `BOOT_EXIT=0`) under `gl_compatibility`.
 
-- **Next Step:** Milestone 4 (`Levels 9–12`: Red Pyramid Corbel Halls + Shard #2, Aswan Rose Granite Quarry + Boss 2 Gunship & Crane Rig, Pink Stone Echo + Kareem reveal).
+- **Milestone 4, Step 1 — Level 9: Forty-Three Degrees + Heart Scarab Shard #2 (DONE)**
+  - Registered `LEVEL_SCENES[9]` in `autoloads/GameManager.gd`, added `MUSIC_L9_EXPLORE` in `autoloads/AudioManager.gd`, converted `S1Row` in `ui/title_screen.tscn` to a clean 5-column `GridContainer` and added `Level9Btn`, and added `bg_l9`/`bg_l10` hooks in `tools/sync_raw_art.py`.
+  - Generated 4 spoken L9 VO clips via `tools/gen_temp_vo.py` (`l9_jashu_brief`, `l9_jashu_mural`, `l9_jashu_shard2`, `l9_nour_exit`).
+  - Built `scenes/levels/s1_l09_red_pyramid.tscn/.gd` (`X=0..202 m`, max `4` active lights, iron-red corbelled walls, stepped `WallRunRedA/B`, `ScribeMuralClue`, `Shield_L9_1` + `Smuggler_L9_1` + Layer 2 `Rifle_L9_1` beacon, **Heart Scarab Shard #2** updating HUD `SHARDS: 2/4` + auto-saving `scarab_shards=2`, Aswan exit unlocking **Level 10**).
+  - Stabilized `tests/test_step1.gd` gold signal check before `request_shoot()` hits `test_room` dummy (`+22g`).
+  - Added `tests/test_m4_step1.tscn/.gd`.
+  - Verified: `IMPORT_EXIT=0`, all 17 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
+
+- **Next Step:** Milestone 4, Step 2 (`The Unfinished Giant`, Aswan Rose Granite Quarry + Boss 2: Iron Wing Gunship Rig + Level 11 unlock flag).
 
 ## Web Deployment Notes
 
