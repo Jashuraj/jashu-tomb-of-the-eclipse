@@ -1,10 +1,18 @@
 class_name CombatTelegraphFX
 extends RefCounted
-## Reusable gl_compatibility-safe 4-point parry/red glint stars, death dust puffs,
-## and pulsing gold "[E] / SLASH — EXECUTE" posture-break indicators (zero colored boxes!).
+## Reusable gl_compatibility-safe textured VFX helpers:
+## soft-alpha alert/parry star flares, billowing dust/gas clouds, explosion bursts,
+## glowing laser beams, and posture-break execute prompts (zero colored square boxes!).
+
+const TEX_ALERT_FLARE: String = "res://assets/sprites/vfx/vfx_alert_flare.png"
+const TEX_DUST_CLOUD: String = "res://assets/sprites/vfx/vfx_dust_cloud.png"
+const TEX_EXPLOSION: String = "res://assets/sprites/vfx/vfx_explosion_burst.png"
+const TEX_LASER_BEAM: String = "res://assets/sprites/vfx/vfx_laser_beam.png"
+const TEX_BLAST_RING: String = "res://assets/sprites/vfx/vfx_blast_ring.png"
+const TEX_SPARK: String = "res://assets/sprites/vfx/vfx_spark_streak.png"
 
 
-static func create_glint_star(node_name: String, col: Color, arm_len: float = 1.05, thickness: float = 0.10) -> Node3D:
+static func create_glint_star(node_name: String, col: Color, arm_len: float = 1.05, _thickness: float = 0.10) -> Node3D:
 	var root := Node3D.new()
 	root.name = node_name
 	root.visible = false
@@ -12,36 +20,21 @@ static func create_glint_star(node_name: String, col: Color, arm_len: float = 1.
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = col
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.no_depth_test = true
-	mat.set_meta(&"shared_glint_mat", true)
+	if ResourceLoader.exists(TEX_ALERT_FLARE):
+		mat.albedo_texture = load(TEX_ALERT_FLARE) as Texture2D
 
-	# Horizontal & vertical razor-sharp diamond flare beams.
-	var qh := QuadMesh.new()
-	qh.size = Vector2(arm_len, thickness)
-	var fh := MeshInstance3D.new()
-	fh.mesh = qh
-	fh.material_override = mat
-	fh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(fh)
-
-	var qv := QuadMesh.new()
-	qv.size = Vector2(thickness, arm_len * 0.92)
-	var fv := MeshInstance3D.new()
-	fv.mesh = qv
-	fv.material_override = mat
-	fv.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(fv)
-
-	var qc := QuadMesh.new()
-	qc.size = Vector2(thickness * 2.1, thickness * 2.1)
-	var fc := MeshInstance3D.new()
-	fc.mesh = qc
-	fc.rotation_degrees = Vector3(0.0, 0.0, 45.0)
-	fc.material_override = mat
-	fc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(fc)
-
+	var qm := QuadMesh.new()
+	qm.size = Vector2(arm_len * 1.45, arm_len * 1.45)
+	var flare := MeshInstance3D.new()
+	flare.name = "FlareSprite"
+	flare.mesh = qm
+	flare.material_override = mat
+	flare.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(flare)
 	root.set_meta(&"glint_mat", mat)
 	return root
 
@@ -50,12 +43,23 @@ static func pulse_glint(star: Node3D, base_col: Color, phase_sec: float, freq: f
 	if star == null or not star.visible:
 		return
 	var p: float = 0.5 + 0.5 * sin(phase_sec * freq)
-	var sc: float = lerpf(0.78, 1.32, p)
+	var sc: float = lerpf(0.82, 1.34, p)
 	star.scale = Vector3(sc, sc, 1.0)
-	star.rotation.z = sin(phase_sec * 6.0) * 0.14
 	var mat: StandardMaterial3D = star.get_meta(&"glint_mat", null) as StandardMaterial3D
 	if mat != null:
-		mat.albedo_color = Color(base_col.r, base_col.g, base_col.b, lerpf(0.62, 1.0, p))
+		mat.albedo_color = Color(base_col.r, base_col.g, base_col.b, lerpf(0.66, 1.0, p))
+
+
+static func create_laser_material(col: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = col
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if ResourceLoader.exists(TEX_LASER_BEAM):
+		mat.albedo_texture = load(TEX_LASER_BEAM) as Texture2D
+	return mat
 
 
 static func create_execute_label(height_y: float = 2.65) -> Label3D:
@@ -74,7 +78,21 @@ static func create_execute_label(height_y: float = 2.65) -> Label3D:
 	return lbl
 
 
-static func spawn_death_dust_puff(parent: Node, world_pos: Vector3, tint: Color = Color(0.68, 0.64, 0.56, 0.55)) -> void:
+static func make_cloud_material(tint: Color, additive: bool = false) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = tint
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if additive:
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	if ResourceLoader.exists(TEX_DUST_CLOUD):
+		mat.albedo_texture = load(TEX_DUST_CLOUD) as Texture2D
+	return mat
+
+
+static func spawn_death_dust_puff(parent: Node, world_pos: Vector3, tint: Color = Color(0.72, 0.67, 0.58, 0.68)) -> void:
 	if parent == null or not parent.is_inside_tree():
 		return
 	var root: Node = parent.get_tree().current_scene
@@ -83,31 +101,64 @@ static func spawn_death_dust_puff(parent: Node, world_pos: Vector3, tint: Color 
 	var p := CPUParticles3D.new()
 	p.one_shot = true
 	p.explosiveness = 0.9
-	p.amount = 14
-	p.lifetime = 0.55
+	p.amount = 10
+	p.lifetime = 0.72
 	p.top_level = true
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(0.65, 0.15, 0.25)
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.24, 0.20, 0.05)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = tint
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	bm.material = mat
-	p.mesh = bm
+	p.emission_box_extents = Vector3(0.55, 0.22, 0.20)
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.15, 1.15)
+	qm.material = make_cloud_material(tint, false)
+	p.mesh = qm
 	p.direction = Vector3(0.0, 1.0, 0.0)
-	p.spread = 58.0
-	p.gravity = Vector3(0.0, -0.8, 0.0)
-	p.initial_velocity_min = 0.9
-	p.initial_velocity_max = 2.6
+	p.spread = 60.0
+	p.gravity = Vector3(0.0, -0.3, 0.0)
+	p.initial_velocity_min = 0.7
+	p.initial_velocity_max = 2.0
+	p.scale_amount_min = 0.65
+	p.scale_amount_max = 1.45
 	root.add_child(p)
-	p.global_position = world_pos + Vector3(0.0, 0.25, 0.10)
+	p.global_position = world_pos + Vector3(0.0, 0.35, 0.14)
 	p.emitting = true
 	var tree: SceneTree = root.get_tree()
 	if tree != null:
-		var t: SceneTreeTimer = tree.create_timer(0.85, true, false, true)
+		var t: SceneTreeTimer = tree.create_timer(0.95, true, false, true)
 		t.timeout.connect(func() -> void:
 			if is_instance_valid(p):
 				p.queue_free()
 		)
+
+
+static func spawn_explosion_burst(parent: Node, world_pos: Vector3, blast_scale: float = 3.2) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var root: Node = parent.get_tree().current_scene
+	if root == null:
+		root = parent
+	var burst := MeshInstance3D.new()
+	burst.top_level = true
+	var qm := QuadMesh.new()
+	qm.size = Vector2(blast_scale, blast_scale)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if ResourceLoader.exists(TEX_EXPLOSION):
+		mat.albedo_texture = load(TEX_EXPLOSION) as Texture2D
+	mat.albedo_color = Color(1.0, 0.96, 0.88, 1.0)
+	burst.mesh = qm
+	burst.material_override = mat
+	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(burst)
+	burst.global_position = world_pos + Vector3(0.0, blast_scale * 0.34, 0.25)
+	var tw: Tween = root.create_tween()
+	tw.set_ignore_time_scale(true)
+	tw.set_parallel(true)
+	tw.tween_property(burst, "scale", Vector3(1.35, 1.35, 1.35), 0.32)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.42)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(burst):
+			burst.queue_free()
+	)
+	spawn_death_dust_puff(parent, world_pos, Color(0.28, 0.24, 0.22, 0.72))

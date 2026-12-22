@@ -88,16 +88,19 @@ func _setup_cone_fx() -> void:
 	add_child(_cone_mesh)
 
 	var bm := QuadMesh.new()
-	bm.size = Vector2(4.2, 0.65)
+	bm.size = Vector2(2.6, 2.2)
 	var bmat := StandardMaterial3D.new()
 	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bmat.albedo_color = Color(1.0, 0.88, 0.42, 0.88)
+	bmat.albedo_color = Color(1.0, 0.92, 0.74, 0.95)
 	bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	bmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if ResourceLoader.exists(CombatTelegraphFX.TEX_EXPLOSION):
+		bmat.albedo_texture = load(CombatTelegraphFX.TEX_EXPLOSION) as Texture2D
 	_blast_flash = MeshInstance3D.new()
 	_blast_flash.name = "BuckshotFlash"
 	_blast_flash.mesh = bm
-	_blast_flash.position = Vector3(float(_facing) * 2.6, 1.32, 0.16)
+	_blast_flash.position = Vector3(float(_facing) * 1.9, 1.32, 0.16)
 	_blast_flash.material_override = bmat
 	_blast_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_blast_flash.visible = false

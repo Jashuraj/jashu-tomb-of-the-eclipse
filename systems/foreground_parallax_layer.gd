@@ -127,10 +127,14 @@ func _build_biome_particles() -> void:
 
 	match _mode:
 		&"harbor", &"viaduct", &"ship":
-			mat.albedo_color = Color(0.68, 0.80, 0.94, 0.36)
-			bm.size = Vector3(0.025, 0.58, 0.025)
-			bm.material = mat
-			_ambient_particles.mesh = bm
+			mat.albedo_color = Color(0.68, 0.80, 0.94, 0.40)
+			var rain_q := QuadMesh.new()
+			rain_q.size = Vector2(0.05, 0.72)
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			if ResourceLoader.exists(CombatTelegraphFX.TEX_SPARK):
+				mat.albedo_texture = load(CombatTelegraphFX.TEX_SPARK) as Texture2D
+			rain_q.material = mat
+			_ambient_particles.mesh = rain_q
 			_ambient_particles.amount = 34
 			_ambient_particles.lifetime = 0.95
 			_ambient_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -140,70 +144,70 @@ func _build_biome_particles() -> void:
 			_ambient_particles.gravity = Vector3.ZERO
 			_ambient_particles.initial_velocity_min = 9.0
 			_ambient_particles.initial_velocity_max = 12.5
-			# Tiny floor raindrop splash ticks.
+			# Soft mist splash puffs along wet floor.
 			_splash_particles = CPUParticles3D.new()
 			_splash_particles.name = "RainSplashTicks"
 			_splash_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var sp_bm := BoxMesh.new()
-			sp_bm.size = Vector3(0.10, 0.03, 0.03)
-			var sp_mat := StandardMaterial3D.new()
-			sp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			sp_mat.albedo_color = Color(0.76, 0.88, 0.98, 0.42)
-			sp_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			sp_bm.material = sp_mat
-			_splash_particles.mesh = sp_bm
+			var sp_qm := QuadMesh.new()
+			sp_qm.size = Vector2(0.32, 0.16)
+			sp_qm.material = CombatTelegraphFX.make_cloud_material(Color(0.76, 0.88, 0.98, 0.34), false)
+			_splash_particles.mesh = sp_qm
 			_splash_particles.amount = 18
-			_splash_particles.lifetime = 0.24
+			_splash_particles.lifetime = 0.34
 			_splash_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 			_splash_particles.emission_box_extents = Vector3(12.0, 0.04, 0.9)
 			_splash_particles.direction = Vector3(0.0, 1.0, 0.0)
 			_splash_particles.spread = 55.0
-			_splash_particles.gravity = Vector3(0.0, -5.0, 0.0)
-			_splash_particles.initial_velocity_min = 0.6
-			_splash_particles.initial_velocity_max = 1.4
+			_splash_particles.gravity = Vector3(0.0, -2.5, 0.0)
+			_splash_particles.initial_velocity_min = 0.5
+			_splash_particles.initial_velocity_max = 1.2
 			_splash_particles.emitting = true
 			add_child(_splash_particles)
 		&"museum":
-			mat.albedo_color = Color(0.95, 0.82, 0.48, 0.44)
-			bm.size = Vector3(0.07, 0.07, 0.03)
-			bm.material = mat
-			_ambient_particles.mesh = bm
-			_ambient_particles.amount = 24
-			_ambient_particles.lifetime = 4.2
+			var dust_qm := QuadMesh.new()
+			dust_qm.size = Vector2(0.90, 0.90)
+			dust_qm.material = CombatTelegraphFX.make_cloud_material(Color(0.95, 0.82, 0.48, 0.18), true)
+			_ambient_particles.mesh = dust_qm
+			_ambient_particles.amount = 20
+			_ambient_particles.lifetime = 4.6
 			_ambient_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 			_ambient_particles.emission_box_extents = Vector3(12.0, 3.2, 1.2)
-			_ambient_particles.direction = Vector3(0.3, -0.25, 0.0)
+			_ambient_particles.direction = Vector3(0.3, -0.22, 0.0)
 			_ambient_particles.spread = 45.0
-			_ambient_particles.gravity = Vector3(0.0, -0.05, 0.0)
+			_ambient_particles.gravity = Vector3(0.0, -0.04, 0.0)
 			_ambient_particles.initial_velocity_min = 0.15
 			_ambient_particles.initial_velocity_max = 0.45
 		_:
-			# Desert / Tomb (L5-L10): low drifting sand wisps + sparse warm brazier embers.
-			mat.albedo_color = Color(0.88, 0.68, 0.40, 0.34)
-			bm.size = Vector3(0.22, 0.035, 0.03)
-			bm.material = mat
-			_ambient_particles.mesh = bm
-			_ambient_particles.amount = 26
-			_ambient_particles.lifetime = 2.6
+			# Desert / Tomb (L5-L20): billowing dust & gas cloud wisps + glowing amber embers.
+			var sand_qm := QuadMesh.new()
+			sand_qm.size = Vector2(2.6, 1.35)
+			sand_qm.material = CombatTelegraphFX.make_cloud_material(Color(0.86, 0.68, 0.44, 0.22), false)
+			_ambient_particles.mesh = sand_qm
+			_ambient_particles.amount = 18
+			_ambient_particles.lifetime = 3.2
 			_ambient_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 			_ambient_particles.emission_box_extents = Vector3(14.0, 1.8, 1.1)
 			_ambient_particles.direction = Vector3(-1.0, 0.08, 0.0)
-			_ambient_particles.spread = 12.0
+			_ambient_particles.spread = 14.0
 			_ambient_particles.gravity = Vector3.ZERO
-			_ambient_particles.initial_velocity_min = 1.6
-			_ambient_particles.initial_velocity_max = 3.2
+			_ambient_particles.initial_velocity_min = 1.4
+			_ambient_particles.initial_velocity_max = 2.8
 			_splash_particles = CPUParticles3D.new()
 			_splash_particles.name = "SparseWarmEmbers"
 			_splash_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var em_bm := BoxMesh.new()
-			em_bm.size = Vector3(0.06, 0.06, 0.03)
+			var em_qm := QuadMesh.new()
+			em_qm.size = Vector2(0.24, 0.24)
 			var em_mat := StandardMaterial3D.new()
 			em_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			em_mat.albedo_color = Color(1.0, 0.56, 0.16, 0.72)
+			em_mat.albedo_color = Color(1.0, 0.56, 0.16, 0.85)
 			em_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			em_bm.material = em_mat
-			_splash_particles.mesh = em_bm
-			_splash_particles.amount = 10
+			em_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			em_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			if ResourceLoader.exists(CombatTelegraphFX.TEX_ALERT_FLARE):
+				em_mat.albedo_texture = load(CombatTelegraphFX.TEX_ALERT_FLARE) as Texture2D
+			em_qm.material = em_mat
+			_splash_particles.mesh = em_qm
+			_splash_particles.amount = 12
 			_splash_particles.lifetime = 2.8
 			_splash_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 			_splash_particles.emission_box_extents = Vector3(12.0, 0.3, 0.8)

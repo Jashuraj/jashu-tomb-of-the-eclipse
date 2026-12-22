@@ -61,7 +61,16 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		_story_beats.name = "StoryBeatsDirector"
 		add_child(_story_beats)
 		_story_beats.setup(track_target, resolved_lvl)
+	call_deferred("_apply_world_sprite_dresser", resolved_lvl)
 	_sync_parallax()
+
+
+func _apply_world_sprite_dresser(resolved_lvl: int) -> void:
+	if not is_inside_tree():
+		return
+	var owner_node: Node = get_parent()
+	if owner_node != null and resolved_lvl >= 1 and resolved_lvl <= 20:
+		WorldSpriteDresser.dress_level(owner_node, _mode, resolved_lvl)
 
 
 func _infer_level_num() -> int:

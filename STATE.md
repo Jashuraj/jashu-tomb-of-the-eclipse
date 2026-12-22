@@ -365,6 +365,13 @@
   - Built `systems/enemy_audio.gd` (`EnemyAudioComponent`, `AudioStreamPlayer3D`, `±5%` pitch jitter, `>= 0.08 s` cooldown, `6`-voice non-boss cap) wired into all `12` enemy/boss scripts (`smuggler_melee`, `knife_flanker`, `ironwing_shield`, `ironwing_rifle`, `breacher_shotgun`, `saboteur_grenadier`, `cultist_brute`, `mummy_enemy`, `scarab_swarm`, `boss_sand_warden`, `boss_gunship_rig`, `boss_duelist`).
   - Added `tests/test_dialogue_and_audio.tscn/.gd`; updated `tests/test_m3_step3.gd:80` (case-insensitive speaker) and `tests/test_step2a.gd:91` (`"sky went black"`).
   - Verified: `34/34` test suites PASSED (`27/34` in pipeline + `7/7` step2 re-run after subtitle check, `FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `SPOILER_HITS=0`.
+- **Props, VFX, Doors, Exits, Wall Props & Jump/Wall Rebalance Pass (COMPLETE):**
+  - Generated & chroma-keyed `9` painted Nano Banana props (`green_leaks=0`) in `assets/sprites/props/`: `prop_escape_van`, `prop_exit_zodiac_boat`, `prop_tomb_arch_exit`, `prop_tomb_door`, `prop_iron_gate`, `prop_wall_sconce`, `prop_dock_lamp_wall`, `prop_loot_chest`, `prop_grenade_bomb` via `tools/pack_green_prop.py`.
+  - Synthesized `6` soft-alpha RGBA VFX textures in `assets/sprites/vfx/`: `vfx_dust_cloud`, `vfx_explosion_burst`, `vfx_alert_flare`, `vfx_laser_beam`, `vfx_blast_ring`, `vfx_spark_streak` via `tools/gen_vfx_textures.py`.
+  - Built `systems/world_sprite_dresser.gd` auto-run via `BackdropLayer` across L1–L20: replaces flat box exits (Van/Zodiac/Tomb Arch), solid doors/gates, and LootChests with painted `Sprite3D`s, raises `WallRun*_Wall` panels to `5.0 m`, and populates wall sconces/lamps periodically.
+  - Tuned `resources/tuning_config.gd`: `jump_height = 2.35 m` (down from `3.2 m`), `wall_kick_up_speed = 10.4`.
+  - Upgraded `CombatTelegraphFX`, `ForegroundParallaxLayer`, `S1LevelKit`, `ironwing_rifle.gd`, `saboteur_grenadier.gd`, `breacher_shotgun.gd`, and `s1_l01_pier_nine.gd` clues to use textured VFX sprites (zero colored square boxes).
+  - Added `tests/test_props_vfx_and_jump.tscn/.gd`; verified `35/35` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

@@ -155,26 +155,28 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 
 
 func _configure_laser() -> void:
-	_laser_mat = StandardMaterial3D.new()
-	_laser_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_laser_mat.albedo_color = Color(1.0, 0.72, 0.22, 0.58)
-	_laser_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var box := BoxMesh.new()
-	box.size = Vector3(1.0, 0.018, 0.018)
-	laser_beam.mesh = box
+	_laser_mat = CombatTelegraphFX.create_laser_material(Color(1.0, 0.72, 0.22, 0.78))
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.0, 0.24)
+	laser_beam.mesh = quad
 	laser_beam.material_override = _laser_mat
 	laser_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	laser_beam.top_level = true
 	laser_beam.visible = false
+	var cross_beam := MeshInstance3D.new()
+	cross_beam.name = "LaserCrossRibbon"
+	cross_beam.mesh = quad
+	cross_beam.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	cross_beam.material_override = _laser_mat
+	cross_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	laser_beam.add_child(cross_beam)
 
 	_bullet_tracer = MeshInstance3D.new()
 	_bullet_tracer.name = "SniperBulletTracer"
-	var tb := BoxMesh.new()
-	tb.size = Vector3(1.0, 0.05, 0.05)
-	_bullet_tracer.mesh = tb
-	var tm := StandardMaterial3D.new()
-	tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tm.albedo_color = Color(1.0, 0.88, 0.45, 0.98)
+	var tq := QuadMesh.new()
+	tq.size = Vector2(1.0, 0.18)
+	_bullet_tracer.mesh = tq
+	var tm := CombatTelegraphFX.create_laser_material(Color(1.0, 0.90, 0.48, 0.98))
 	_bullet_tracer.material_override = tm
 	_bullet_tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bullet_tracer.top_level = true

@@ -1277,15 +1277,9 @@ func _spawn_flashback_clues() -> void:
 		s.size = Vector3(1.1, 1.8, 2.2)
 		cs.shape = s
 		a.add_child(cs)
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.45, 0.45, 0.45)
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(0.23, 0.91, 1.0, 0.9)
-		mi.mesh = bm
-		mi.material_override = mat
-		a.add_child(mi)
+		var flare: Node3D = CombatTelegraphFX.create_glint_star("ClueFlare", Color(1.0, 0.84, 0.32, 0.95), 0.78)
+		flare.visible = true
+		a.add_child(flare)
 		var note: String = str(d["text"])
 		a.body_entered.connect(func(b: Node3D) -> void:
 			if b is JashuPlayer and a.visible:

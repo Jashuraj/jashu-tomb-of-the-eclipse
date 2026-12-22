@@ -222,16 +222,13 @@ static func add_brazier(parent: Node3D, node_name: String, x: float, floor_top_y
 	stand.position = Vector3(0.0, 0.45, 0.0)
 	root.add_child(stand)
 	var flame := CPUParticles3D.new()
-	flame.amount = 12
-	flame.lifetime = 0.7
+	flame.amount = 10
+	flame.lifetime = 0.72
 	flame.position = Vector3(0.0, 1.05, 0.0)
-	var fb := BoxMesh.new()
-	fb.size = Vector3(0.09, 0.09, 0.09)
-	var fm := StandardMaterial3D.new()
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fm.albedo_color = Color(1.0, 0.56, 0.14, 0.92)
-	fb.material = fm
-	flame.mesh = fb
+	var fqm := QuadMesh.new()
+	fqm.size = Vector2(0.75, 0.75)
+	fqm.material = CombatTelegraphFX.make_cloud_material(Color(1.0, 0.56, 0.16, 0.88), true)
+	flame.mesh = fqm
 	flame.direction = Vector3(0.0, 1.0, 0.0)
 	flame.spread = 20.0
 	flame.gravity = Vector3(0.0, 2.0, 0.0)
@@ -372,17 +369,10 @@ static func add_lane_portal(interact_root: Node3D, node_name: String, pos: Vecto
 	sh.size = Vector3(2.4, 3.2, 1.8)
 	cs.shape = sh
 	p.add_child(cs)
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(2.2, 3.0, 0.18)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.24, 0.88, 1.0, 0.34)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mi.mesh = bm
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.add_child(mi)
+	var flare: Node3D = CombatTelegraphFX.create_glint_star("PortalGlow", Color(0.28, 0.90, 1.0, 0.88), 1.45)
+	flare.visible = true
+	flare.position = Vector3(0.0, 0.0, 0.08)
+	p.add_child(flare)
 	interact_root.add_child(p)
 	return p
 

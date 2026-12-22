@@ -279,49 +279,46 @@ func _spawn_canister(target_x: float, self_drop: bool) -> void:
 	root.top_level = true
 	host.add_child(root)
 
-	# Glowing canister body
-	var can := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.14
-	cm.bottom_radius = 0.14
-	cm.height = 0.36
-	cm.radial_segments = 8
-	can.mesh = cm
-	var cmat := StandardMaterial3D.new()
-	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cmat.albedo_color = Color(1.0, 0.38, 0.14, 1.0)
-	can.material_override = cmat
-	can.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(can)
+	# Painted demolition grenade canister sprite
+	var can_sp := Sprite3D.new()
+	can_sp.name = "GrenadeSprite"
+	const GRENADE_TEX := "res://assets/sprites/props/prop_grenade_bomb.png"
+	if ResourceLoader.exists(GRENADE_TEX):
+		var gtex: Texture2D = load(GRENADE_TEX) as Texture2D
+		can_sp.texture = gtex
+		can_sp.pixel_size = 0.56 / maxf(float(gtex.get_height()), 1.0)
+	can_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	can_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(can_sp)
 
-	# Ground warning blast ring (flush on floor, zero solid box!)
+	# Textured ground warning blast ring (flush on floor, zero solid boxes!)
 	var ring := MeshInstance3D.new()
-	var rm := TorusMesh.new()
-	rm.inner_radius = BLAST_RADIUS_M - 0.16
-	rm.outer_radius = BLAST_RADIUS_M
-	rm.rings = 16
-	rm.ring_segments = 6
+	var rm := PlaneMesh.new()
+	rm.size = Vector2(BLAST_RADIUS_M * 2.1, BLAST_RADIUS_M * 2.1)
 	ring.mesh = rm
 	var rmat := StandardMaterial3D.new()
 	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rmat.albedo_color = Color(1.0, 0.28, 0.12, 0.85)
+	rmat.albedo_color = Color(1.0, 0.36, 0.16, 0.88)
 	rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if ResourceLoader.exists(CombatTelegraphFX.TEX_BLAST_RING):
+		rmat.albedo_texture = load(CombatTelegraphFX.TEX_BLAST_RING) as Texture2D
 	ring.material_override = rmat
-	ring.position = Vector3(0.0, 0.06, 0.0)
+	ring.position = Vector3(0.0, 0.05, 0.0)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(ring)
 
 	var inner := MeshInstance3D.new()
-	var im := CylinderMesh.new()
-	im.top_radius = 0.25
-	im.bottom_radius = 0.25
-	im.height = 0.03
-	im.radial_segments = 16
+	var im := PlaneMesh.new()
+	im.size = Vector2(0.52, 0.52)
 	inner.mesh = im
 	var imat := StandardMaterial3D.new()
 	imat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	imat.albedo_color = Color(1.0, 0.45, 0.16, 0.32)
+	imat.albedo_color = Color(1.0, 0.45, 0.18, 0.34)
 	imat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	imat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if ResourceLoader.exists(CombatTelegraphFX.TEX_DUST_CLOUD):
+		imat.albedo_texture = load(CombatTelegraphFX.TEX_DUST_CLOUD) as Texture2D
 	inner.material_override = imat
 	inner.position = Vector3(0.0, 0.04, 0.0)
 	inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -331,7 +328,7 @@ func _spawn_canister(target_x: float, self_drop: bool) -> void:
 	root.global_position = Vector3(target_x, floor_y, 0.0)
 	_active_canisters.append({
 		"node": root,
-		"can": can,
+		"can": can_sp,
 		"inner": inner,
 		"rmat": rmat,
 		"start_x": global_position.x,
@@ -356,16 +353,18 @@ func _update_canisters(delta: float) -> void:
 		var fuse: float = float(c["fuse"])
 		c["age"] = age
 		var t: float = clampf(age / fuse, 0.0, 1.0)
-		var can: MeshInstance3D = c["can"] as MeshInstance3D
+		var can: Node3D = c["can"] as Node3D
 		var inner: MeshInstance3D = c["inner"] as MeshInstance3D
 		var rmat: StandardMaterial3D = c["rmat"] as StandardMaterial3D
 		if bool(c["self_drop"]):
-			can.position = Vector3(0.0, 0.22, 0.0)
+			can.position = Vector3(0.0, 0.28, 0.0)
+			can.rotation.z = sin(age * 20.0) * 0.18
 		else:
 			var flight_t: float = clampf(age / 0.45, 0.0, 1.0)
 			var cur_x: float = lerpf(float(c["start_x"]), float(c["target_x"]), flight_t)
-			var arc_y: float = sin(flight_t * PI) * 2.8 + 0.22
+			var arc_y: float = sin(flight_t * PI) * 2.8 + 0.28
 			can.position = Vector3(cur_x - float(c["target_x"]), arc_y, 0.0)
+			can.rotation.z = -flight_t * TAU * 1.4
 		var expand: float = lerpf(1.0, BLAST_RADIUS_M / 0.25, t)
 		inner.scale = Vector3(expand, 1.0, expand)
 		rmat.albedo_color.a = lerpf(0.55, 0.98, 0.5 + 0.5 * sin(age * 24.0))
@@ -384,7 +383,7 @@ func _detonate_canister(c: Dictionary) -> void:
 	AudioManager.play_sfx(&"gun_parry_boom", -0.1, 2.0)
 	if _audio != null:
 		_audio.play_event(&"blast")
-	CombatTelegraphFX.spawn_death_dust_puff(self, blast_pos, Color(1.0, 0.54, 0.20, 0.72))
+	CombatTelegraphFX.spawn_explosion_burst(self, blast_pos, 3.8)
 	if _player != null and is_instance_valid(_player) and _player.active_lane == 0:
 		if absf(_player.global_position.x - tx) <= BLAST_RADIUS_M and absf(_player.global_position.y - fy) <= 2.2:
 			_player.apply_damage(blast_damage, "Tip: Shoot the Saboteur mid-throw to drop the canister at his feet.")
