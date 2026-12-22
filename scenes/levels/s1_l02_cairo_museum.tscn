@@ -26,6 +26,8 @@ corner_radius_bottom_left = 6
 
 [node name="HallOfErasedFaces" type="Node3D"]
 script = ExtResource("1_l2")
+metadata/level_json_path = "res://data/levels/s1_l02.json"
+metadata/level_json_sha256 = "fa1e851af87ee1d9"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_museum")
@@ -44,7 +46,7 @@ directional_shadow_mode = 0
 [node name="Enemies" type="Node3D" parent="."]
 
 [node name="Jashu" parent="." instance=ExtResource("2_jashu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.307, 0.0)
 
 [node name="HudMain" parent="." instance=ExtResource("3_hud")]
 

@@ -15,6 +15,8 @@ tonemap_mode = 0
 
 [node name="S1L08RedDustWorkbench" type="Node3D"]
 script = ExtResource("1_lvl")
+metadata/level_json_path = "res://data/levels/s1_l08.json"
+metadata/level_json_sha256 = "f571fd1e7f658961"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_camp")
@@ -32,7 +34,7 @@ shadow_enabled = true
 [node name="Enemies" type="Node3D" parent="."]
 
 [node name="Jashu" parent="." instance=ExtResource("2_jashu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.307, 0.0)
 
 [node name="HudMain" parent="." instance=ExtResource("3_hud")]
 

@@ -394,6 +394,14 @@
   - Fixed `custom_layouts/s1_l01.json`: restored `WallRunZ2` to `Z = 0.0`, restored `SwingingCargoBeam` to `Y = 0.2`, restored `HiddenRoofLocker` flush on `SkylightLedge` (`64.0, 3.7, 0.0`), snapped `SupplyChestZ3` flush (`125.95, 0.35, 0.0`), and kept intentional deletes (`WallProp_28`, `WallProp_140`), cross-angled `TariqEscapeVan` (`-15°`), foreground bollards/lamps, and `CustomProp_3` workbench; `5/5` L1 suites PASSED (`L1_VERIFY_FAILED=0`).
   - Converted `65` large `.import` files (`>= 180 KB` in `backgrounds`, `intro`, `ui`, `title_menu`, `title_parallax`, `props`) to lossy WebP (`compress/mode=1, quality=0.72`), reducing Web export `index.pck` to `86.48 MB` (`< 100 MB` GitHub Pages limit) + `index.wasm` `37.68 MB` (`thread_support = false`, `s1_l01.json` + `dialogue_s1.json` + `jashu_sheet_meta.json` packed, `EXPORT_EXIT=0`).
   - Reorganized `jashuraj.github.io` into a two-game picker root (`Jashu Raj (The Game)` at `/the-game/` and `JASHU: Tomb of the Eclipse` at `/tomb-of-the-eclipse/`) while preserving root `index.png`, `about/`, `robots.txt`, SEO schemas, and `llms.txt`.
+- **Shared JSON Level Save/Import Workflow & Client-Side Web Editor Hook (COMPLETE):**
+  - Defined `data/levels/schema_v1.json` (JSON Schema Draft 2020-12: `meta`, `geometry`, `props`, `enemies`, `gates_and_switches`, `collectibles_and_story`).
+  - Added `tools/generate_asset_catalog.py` -> `data/levels/asset_catalog.json` (`31` props, `12` enemies, `20` backdrops, `23` biome textures, `19` BGM tracks, `98` dialogue IDs).
+  - Added `tools/export_levels_json.tscn/.gd` + `tools/export_level_json.py` exporting all 20 levels cleanly to `data/levels/s1_l01.json` .. `s1_l20.json` (`EXPORT_ALL_OK count=20`).
+  - Added `tools/apply_level_json.py` validating finite numbers, catalog IDs, `<= 0.05 m` prop grounding, `<= 6.2 m` uncovered gaps, and KillZone-safe spawns, patching only `.tscn` metadata + Jashu spawn origin non-destructively (`VALIDATE_ALL_FAILED=0` across L1–L20).
+  - Added `systems/level_json_applier.gd` (`LevelJsonApplier`, checks Web `localStorage` override `jashu_level_override_lXX` first) wired in `systems/backdrop_layer.gd`.
+  - Gated Web `EDIT` pill behind `?dev=1`/`?edit=1` in `autoloads/LiveLevelEditor.gd` with strictly client-side `EXPORT` (Blob download + localStorage), `IMPORT` (`<input type="file">`), and `CLR` buttons (zero server write endpoints).
+  - Verified full pipeline: `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

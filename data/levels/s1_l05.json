@@ -1,0 +1,537 @@
+{
+  "collectibles_and_story": {
+    "checkpoints": [],
+    "lane_portals": [],
+    "lore_notes": [],
+    "shards": [],
+    "story_beats": [
+      {
+        "beat_type": "mid",
+        "dialogue_id": "",
+        "id": "beat_l05_mid",
+        "x_trigger": 53.76
+      },
+      {
+        "beat_type": "action",
+        "dialogue_id": "",
+        "id": "beat_l05_action",
+        "x_trigger": 107.52
+      },
+      {
+        "beat_type": "exit",
+        "dialogue_id": "",
+        "id": "beat_l05_exit",
+        "x_trigger": 153.6
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "aggro_range": 14.0,
+      "archetype_id": "boss_sand_warden",
+      "facing": -1,
+      "id": "Enemies/BossSandWarden",
+      "is_boss": true,
+      "patrol_max_x": 130.0,
+      "patrol_min_x": 122.0,
+      "wave_id": "wave_2",
+      "x": 126.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "scarab_swarm",
+      "facing": -1,
+      "id": "Enemies/Scarab_L5_1",
+      "is_boss": false,
+      "patrol_max_x": 30.0,
+      "patrol_min_x": 22.0,
+      "wave_id": "wave_1",
+      "x": 26.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "knife_flanker",
+      "facing": -1,
+      "id": "Enemies/Flanker_L5_1",
+      "is_boss": false,
+      "patrol_max_x": 36.785,
+      "patrol_min_x": 28.785,
+      "wave_id": "wave_1",
+      "x": 32.785,
+      "y": 0.001,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "breacher_shotgun",
+      "facing": -1,
+      "id": "Enemies/Breacher_L5_1",
+      "is_boss": false,
+      "patrol_max_x": 78.0,
+      "patrol_min_x": 70.0,
+      "wave_id": "wave_2",
+      "x": 74.0,
+      "y": -0.088,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "saboteur_grenadier",
+      "facing": -1,
+      "id": "Enemies/Saboteur_L5_1",
+      "is_boss": false,
+      "patrol_max_x": 84.0,
+      "patrol_min_x": 76.0,
+      "wave_id": "wave_2",
+      "x": 80.0,
+      "y": -0.924,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "scarab_swarm",
+      "facing": -1,
+      "id": "Enemies/Scarab_L5_2",
+      "is_boss": false,
+      "patrol_max_x": 90.0,
+      "patrol_min_x": 82.0,
+      "wave_id": "wave_2",
+      "x": 86.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  ],
+  "gates_and_switches": [
+    {
+      "id": "Geometry/ArenaDoorBack",
+      "rule_label": "",
+      "target_count": 1,
+      "type": "gate",
+      "unlocks_gate_id": "",
+      "x": 92.0,
+      "y": 2.6,
+      "z": 0.0
+    },
+    {
+      "id": "Geometry/ChamberDoorFront",
+      "rule_label": "",
+      "target_count": 1,
+      "type": "gate",
+      "unlocks_gate_id": "",
+      "x": 145.0,
+      "y": 2.6,
+      "z": 0.0
+    }
+  ],
+  "geometry": {
+    "floors": [
+      {
+        "depth_z_max": 2.2,
+        "depth_z_min": -2.2,
+        "id": "Geometry/DesertApproachFloor",
+        "style": "tex_corbelled_stone",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 42.0,
+        "x_start": -6.0
+      },
+      {
+        "depth_z_max": 2.4,
+        "depth_z_min": -2.4,
+        "id": "Geometry/BossArenaFloor",
+        "style": "tex_corbelled_stone",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 148.0,
+        "x_start": 86.0
+      },
+      {
+        "depth_z_max": 2.3,
+        "depth_z_min": -2.3,
+        "id": "Geometry/CorbelledFloor",
+        "style": "tex_corbelled_stone",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 194.0,
+        "x_start": 148.0
+      }
+    ],
+    "kill_zones": [],
+    "platforms": [
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 8.0,
+        "id": "Geometry/ApproachBoundaryLeft",
+        "supported_by": "deck",
+        "width": 1.5,
+        "x": -6.0,
+        "y": 7.0
+      },
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 0.8,
+        "id": "Geometry/MidStepLedge",
+        "supported_by": "deck",
+        "width": 8.0,
+        "x": 64.0,
+        "y": 0.0
+      },
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 0.9,
+        "id": "Geometry/CasingStepWest",
+        "supported_by": "deck",
+        "width": 4.5,
+        "x": 51.5,
+        "y": 0.0
+      },
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 0.9,
+        "id": "Geometry/CasingStepEast",
+        "supported_by": "deck",
+        "width": 4.5,
+        "x": 76.5,
+        "y": 0.0
+      },
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 6.2,
+        "id": "Geometry/ArenaDoorBack",
+        "supported_by": "deck",
+        "width": 1.2,
+        "x": 92.0,
+        "y": 5.7
+      },
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 1.2,
+        "id": "Geometry/CorbelledCeiling",
+        "supported_by": "deck",
+        "width": 46.0,
+        "x": 171.0,
+        "y": 6.8
+      }
+    ],
+    "wall_runs": [
+      {
+        "base_y": 0.4,
+        "height": 3.6,
+        "id": "Interactables/WallRunCasing54",
+        "weight_shift_required": true,
+        "x_end": 58.0,
+        "x_start": 41.0
+      },
+      {
+        "base_y": 0.4,
+        "height": 3.6,
+        "id": "Interactables/WallRunCasing54B",
+        "weight_shift_required": true,
+        "x_end": 72.0,
+        "x_start": 56.0
+      },
+      {
+        "base_y": 0.4,
+        "height": 3.6,
+        "id": "Interactables/WallRunCasing54C",
+        "weight_shift_required": true,
+        "x_end": 87.0,
+        "x_start": 70.0
+      },
+      {
+        "base_y": 0.7,
+        "height": 3.2,
+        "id": "Interactables/ArenaWallRunLeft",
+        "weight_shift_required": false,
+        "x_end": 110.0,
+        "x_start": 98.0
+      },
+      {
+        "base_y": 0.7,
+        "height": 3.2,
+        "id": "Interactables/ArenaWallRunRight",
+        "weight_shift_required": false,
+        "x_end": 138.0,
+        "x_start": 126.0
+      }
+    ]
+  },
+  "meta": {
+    "backdrop_file": "bg_l5_bent_pyramid.png",
+    "bgm_track": "l5_pyramid_explore",
+    "biome_texture": "tex_corbelled_stone",
+    "floor_top_y": 0.0,
+    "length_m": 194.0,
+    "level_num": 5,
+    "slug": "s1_l05_bent_pyramid",
+    "spawn_point": [
+      2.0,
+      0.307,
+      0.0
+    ],
+    "title": "FIFTY-FOUR DEGREES"
+  },
+  "props": [
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_12",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 12.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_28",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 28.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_44",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 44.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_60",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 60.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_76",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 76.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_92",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 92.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_108",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 108.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_124",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 124.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_140",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 140.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_156",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 156.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_172",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 172.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/StonePillarProp_22",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_stone_pillar",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 2.2,
+      "tint_hex": "#FFFFFF",
+      "x": 22.0,
+      "y": 2.2,
+      "z": -1.7
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/StonePillarProp_56",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_stone_pillar",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 2.2,
+      "tint_hex": "#FFFFFF",
+      "x": 56.0,
+      "y": 2.2,
+      "z": -1.7
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/StonePillarProp_118",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_stone_pillar",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 2.2,
+      "tint_hex": "#FFFFFF",
+      "x": 118.0,
+      "y": 2.2,
+      "z": -1.7
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/BrazierProp_16",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_brazier",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.825,
+      "tint_hex": "#FFFFFF",
+      "x": 16.0,
+      "y": 0.825,
+      "z": -1.62
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/BrazierProp_52",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_brazier",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.825,
+      "tint_hex": "#FFFFFF",
+      "x": 52.0,
+      "y": 0.825,
+      "z": -1.62
+    }
+  ],
+  "schema_version": 1
+}

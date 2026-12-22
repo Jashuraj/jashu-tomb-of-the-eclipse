@@ -82,6 +82,112 @@ var _vp_connected: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_refresh_prop_catalog()
+	_maybe_mount_web_dev_button()
+
+
+func _maybe_mount_web_dev_button() -> void:
+	if not OS.has_feature("web"):
+		return
+	var qs: Variant = JavaScriptBridge.eval("window.location.search || ''")
+	var qstr: String = str(qs) if qs != null else ""
+	if not (qstr.contains("dev=1") or qstr.contains("edit=1")):
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "WebDevEditGate"
+	layer.layer = 39
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var btn := Button.new()
+	btn.text = "EDIT"
+	btn.anchor_left = 1.0
+	btn.anchor_right = 1.0
+	btn.anchor_top = 0.0
+	btn.anchor_bottom = 0.0
+	btn.offset_left = -74.0
+	btn.offset_right = -10.0
+	btn.offset_top = 48.0
+	btn.offset_bottom = 76.0
+	btn.add_theme_font_size_override("font_size", 11)
+	EclipseAAATheme.apply_to(btn)
+	btn.pressed.connect(toggle_editor)
+	layer.add_child(btn)
+	add_child(layer)
+
+
+func export_schema_json() -> bool:
+	if _bound_level == null or not is_instance_valid(_bound_level):
+		return false
+	var base: Dictionary = LevelJsonApplier.load_level_json(_bound_level_num)
+	if base.is_empty():
+		save_layout()
+		_set_status("NO BASE SCHEMA JSON")
+		return false
+	# Merge live overrides/spawns into schema v1 copy strictly client-side.
+	var props_arr: Array = (base.get("props", []) as Array).duplicate(true)
+	for rel_key: Variant in _overrides.keys():
+		var rel: String = str(rel_key)
+		var ov: Dictionary = _overrides[rel_key] as Dictionary
+		var pos: Array = ov.get("pos", [0.0, 0.0, 0.0]) as Array
+		var rot: Array = ov.get("rot_deg", [0.0, 0.0, 0.0]) as Array
+		var scl: Array = ov.get("scale", [1.0, 1.0, 1.0]) as Array
+		var matched: bool = false
+		for pi: int in props_arr.size():
+			if str((props_arr[pi] as Dictionary).get("id", "")) == rel:
+				var pd: Dictionary = props_arr[pi] as Dictionary
+				pd["x"] = float(pos[0]); pd["y"] = float(pos[1]); pd["z"] = float(pos[2])
+				pd["rot_y_deg"] = float(rot[1]); pd["scale"] = float(scl[0])
+				pd["flip_h"] = bool(ov.get("flip_h", false))
+				pd["priority"] = int(ov.get("priority", 0))
+				pd["behavior"] = ov.get("behavior", {})
+				matched = true
+				break
+		if not matched:
+			for en_item: Variant in (base.get("enemies", []) as Array):
+				if en_item is Dictionary and str((en_item as Dictionary).get("id", "")) == rel:
+					var ed: Dictionary = en_item as Dictionary
+					ed["x"] = float(pos[0]); ed["y"] = float(pos[1]); ed["z"] = float(pos[2])
+					break
+	for sp_d: Dictionary in _spawns:
+		var sp_pos: Array = sp_d.get("pos", [0.0, 0.0, -1.5]) as Array
+		var sp_rot: Array = sp_d.get("rot_deg", [0.0, 0.0, 0.0]) as Array
+		var sp_scl: Array = sp_d.get("scale", [1.0, 1.0, 1.0]) as Array
+		props_arr.append({
+			"id": "Geometry/CustomProps/" + str(sp_d.get("name", "CustomProp")),
+			"prop_id": str(sp_d.get("tex", "")).get_file().get_basename(),
+			"x": float(sp_pos[0]), "y": float(sp_pos[1]), "z": float(sp_pos[2]),
+			"rot_y_deg": float(sp_rot[1]), "priority": int(sp_d.get("priority", 0)),
+			"scale": float(sp_scl[0]), "flip_h": bool(sp_d.get("flip_h", false)),
+			"grounded_to_floor": false, "airborne": true, "tint_hex": "#FFFFFF",
+			"note": "Exported from live editor",
+			"behavior": sp_d.get("behavior", {}),
+		})
+	base["props"] = props_arr
+	var json_str: String = JSON.stringify(base, "  ") + "\n"
+	if OS.has_feature("web"):
+		var ls_key: String = "jashu_level_override_l%02d" % _bound_level_num
+		var fname: String = "s1_l%02d.json" % _bound_level_num
+		var safe_json: String = json_str.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
+		JavaScriptBridge.eval("window.localStorage.setItem('%s','%s');(function(){var b=new Blob(['%s'],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='%s';a.click();URL.revokeObjectURL(a.href);})();" % [ls_key, safe_json, safe_json, fname])
+		_set_status("EXPORTED " + fname + " (WEB)")
+		return true
+	var out_p: String = "res://data/levels/s1_l%02d.json" % _bound_level_num
+	var written: String = _write_json_safe(out_p, json_str)
+	_set_status("EXPORTED " + written.get_file() if not written.is_empty() else "EXPORT FAILED")
+	return not written.is_empty()
+
+
+func clear_web_local_override() -> void:
+	if OS.has_feature("web") and _bound_level_num > 0:
+		JavaScriptBridge.eval("window.localStorage.removeItem('jashu_level_override_l%02d');" % _bound_level_num)
+		_set_status("CLEARED LOCAL PREVIEW")
+
+
+func import_web_json() -> void:
+	if not OS.has_feature("web") or _bound_level_num <= 0:
+		load_layout()
+		return
+	var ls_key: String = "jashu_level_override_l%02d" % _bound_level_num
+	JavaScriptBridge.eval("(function(){var i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.schema_version===1){window.localStorage.setItem('%s',r.result);window.location.reload();}}catch(err){console.error(err);}};r.readAsText(f);};i.click();})();" % ls_key)
+	_set_status("PICK s1_l%02d.json" % _bound_level_num)
 
 
 func _exit_tree() -> void:
@@ -1435,6 +1541,20 @@ func _ensure_ui() -> void:
 	for bb: Button in [b_save, b_load, b_rst]:
 		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		io_row.add_child(bb)
+
+	var web_row := HBoxContainer.new()
+	web_row.add_theme_constant_override("separation", 3)
+	vb.add_child(web_row)
+	var b_exp: Button = _make_btn("EXPORT", func() -> void: export_schema_json())
+	b_exp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	web_row.add_child(b_exp)
+	if OS.has_feature("web"):
+		var b_imp: Button = _make_btn("IMPORT", import_web_json)
+		b_imp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		web_row.add_child(b_imp)
+		var b_clr: Button = _make_btn("CLR", clear_web_local_override, true)
+		b_clr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		web_row.add_child(b_clr)
 
 	_lbl_status = Label.new()
 	_lbl_status.text = "READY"

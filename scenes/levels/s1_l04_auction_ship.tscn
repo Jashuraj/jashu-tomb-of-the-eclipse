@@ -14,6 +14,8 @@ ambient_light_energy = 0.95
 
 [node name="TheAuctionShip" type="Node3D"]
 script = ExtResource("1_l4")
+metadata/level_json_path = "res://data/levels/s1_l04.json"
+metadata/level_json_sha256 = "ce6f4a80c24d9aff"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_ship")
@@ -32,7 +34,7 @@ directional_shadow_mode = 0
 [node name="Enemies" type="Node3D" parent="."]
 
 [node name="Jashu" parent="." instance=ExtResource("2_jashu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.307, 0.0)
 
 [node name="HudMain" parent="." instance=ExtResource("3_hud")]
 

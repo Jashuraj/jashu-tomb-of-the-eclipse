@@ -1,0 +1,474 @@
+{
+  "collectibles_and_story": {
+    "checkpoints": [],
+    "lane_portals": [],
+    "lore_notes": [],
+    "shards": [],
+    "story_beats": [
+      {
+        "beat_type": "mid",
+        "dialogue_id": "l15_mid_ledge",
+        "id": "beat_l15_mid",
+        "x_trigger": 53.76
+      },
+      {
+        "beat_type": "action",
+        "dialogue_id": "",
+        "id": "beat_l15_action",
+        "x_trigger": 107.52
+      },
+      {
+        "beat_type": "exit",
+        "dialogue_id": "",
+        "id": "beat_l15_exit",
+        "x_trigger": 153.6
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "aggro_range": 14.0,
+      "archetype_id": "boss_duelist",
+      "facing": -1,
+      "id": "Enemies/BossCaptainRashid",
+      "is_boss": true,
+      "patrol_max_x": 132.0,
+      "patrol_min_x": 124.0,
+      "wave_id": "wave_2",
+      "x": 128.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "smuggler_melee",
+      "facing": -1,
+      "id": "Enemies/Smuggler_L15_1",
+      "is_boss": false,
+      "patrol_max_x": 23.119,
+      "patrol_min_x": 15.119,
+      "wave_id": "wave_1",
+      "x": 19.119,
+      "y": 0.001,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "knife_flanker",
+      "facing": -1,
+      "id": "Enemies/Flanker_L15_1",
+      "is_boss": false,
+      "patrol_max_x": 31.784,
+      "patrol_min_x": 23.784,
+      "wave_id": "wave_1",
+      "x": 27.784,
+      "y": 0.001,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "ironwing_shield",
+      "facing": -1,
+      "id": "Enemies/Shield_L15_1",
+      "is_boss": false,
+      "patrol_max_x": 42.0,
+      "patrol_min_x": 34.0,
+      "wave_id": "wave_1",
+      "x": 38.0,
+      "y": -0.005,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "breacher_shotgun",
+      "facing": -1,
+      "id": "Enemies/Breacher_L15_1",
+      "is_boss": false,
+      "patrol_max_x": 72.0,
+      "patrol_min_x": 64.0,
+      "wave_id": "wave_2",
+      "x": 68.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "saboteur_grenadier",
+      "facing": -1,
+      "id": "Enemies/Saboteur_L15_1",
+      "is_boss": false,
+      "patrol_max_x": 80.0,
+      "patrol_min_x": 72.0,
+      "wave_id": "wave_2",
+      "x": 76.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "scarab_swarm",
+      "facing": -1,
+      "id": "Enemies/Scarab_L15_1",
+      "is_boss": false,
+      "patrol_max_x": 162.0,
+      "patrol_min_x": 154.0,
+      "wave_id": "wave_3",
+      "x": 158.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "cultist_brute",
+      "facing": -1,
+      "id": "Enemies/Brute_L15_1",
+      "is_boss": false,
+      "patrol_max_x": 170.0,
+      "patrol_min_x": 162.0,
+      "wave_id": "wave_3",
+      "x": 166.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  ],
+  "gates_and_switches": [
+    {
+      "id": "Geometry/ArenaDoorBack",
+      "rule_label": "",
+      "target_count": 1,
+      "type": "gate",
+      "unlocks_gate_id": "",
+      "x": 93.0,
+      "y": 2.8,
+      "z": 0.0
+    },
+    {
+      "id": "Geometry/ArenaDoorFront",
+      "rule_label": "",
+      "target_count": 1,
+      "type": "gate",
+      "unlocks_gate_id": "",
+      "x": 147.0,
+      "y": 2.8,
+      "z": 0.0
+    }
+  ],
+  "geometry": {
+    "floors": [
+      {
+        "depth_z_max": 2.3,
+        "depth_z_min": -2.3,
+        "id": "Geometry/CliffApproach",
+        "style": "tex_sinai_cliff",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 46.0,
+        "x_start": -6.0
+      },
+      {
+        "depth_z_max": 2.2,
+        "depth_z_min": -2.2,
+        "id": "Geometry/MidSlab",
+        "style": "tex_sinai_cliff",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 81.0,
+        "x_start": 63.0
+      },
+      {
+        "depth_z_max": 2.4,
+        "depth_z_min": -2.4,
+        "id": "Geometry/RashidArena",
+        "style": "tex_sinai_cliff",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 148.0,
+        "x_start": 92.0
+      },
+      {
+        "depth_z_max": 2.3,
+        "depth_z_min": -2.3,
+        "id": "Geometry/StelaeExitSlab",
+        "style": "tex_sinai_cliff",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 194.0,
+        "x_start": 148.0
+      }
+    ],
+    "kill_zones": [],
+    "platforms": [
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 1.0,
+        "id": "Geometry/CliffSafeStep",
+        "supported_by": "deck",
+        "width": 4.5,
+        "x": 54.5,
+        "y": 0.0
+      },
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 6.2,
+        "id": "Geometry/ArenaDoorBack",
+        "supported_by": "deck",
+        "width": 1.2,
+        "x": 93.0,
+        "y": 5.9
+      },
+      {
+        "breakaway_delay_s": 0.0,
+        "height": 6.2,
+        "id": "Geometry/ArenaDoorFront",
+        "supported_by": "deck",
+        "width": 1.2,
+        "x": 147.0,
+        "y": 5.9
+      }
+    ],
+    "wall_runs": [
+      {
+        "base_y": 0.6,
+        "height": 5.0,
+        "id": "Geometry/WallRunL15A_Wall",
+        "weight_shift_required": true,
+        "x_end": 64.0,
+        "x_start": 45.0
+      },
+      {
+        "base_y": 0.6,
+        "height": 5.0,
+        "id": "Geometry/WallRunL15B_Wall",
+        "weight_shift_required": true,
+        "x_end": 93.0,
+        "x_start": 80.0
+      }
+    ]
+  },
+  "meta": {
+    "backdrop_file": "bg_l15_climb_to_mefkat.png",
+    "bgm_track": "l15_sinai_cliff",
+    "biome_texture": "tex_sinai_cliff",
+    "floor_top_y": 0.0,
+    "length_m": 194.0,
+    "level_num": 15,
+    "slug": "s1_l15_climb_to_mefkat",
+    "spawn_point": [
+      2.0,
+      0.307,
+      0.0
+    ],
+    "title": "CLIMB TO MEFKAT"
+  },
+  "props": [
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/PropObelisk_L15",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_obelisk",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 1.9,
+      "tint_hex": "#FFFFFF",
+      "x": 14.0,
+      "y": 1.9,
+      "z": -1.9
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/PropBoulder_L15",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_boulder",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 1.0,
+      "tint_hex": "#FFFFFF",
+      "x": 108.0,
+      "y": 1.0,
+      "z": -1.9
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_12",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 12.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_28",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 28.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_44",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 44.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_60",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 60.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_76",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 76.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_92",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 92.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_108",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 108.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_124",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 124.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_140",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 140.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallRelief_156",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_relief",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.925,
+      "tint_hex": "#FFFFFF",
+      "x": 156.0,
+      "y": 2.55,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_172",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wall_sconce",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.475,
+      "tint_hex": "#FFFFFF",
+      "x": 172.0,
+      "y": 2.75,
+      "z": -1.78
+    }
+  ],
+  "schema_version": 1
+}

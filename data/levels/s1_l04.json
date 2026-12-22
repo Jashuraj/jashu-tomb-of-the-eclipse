@@ -1,0 +1,601 @@
+{
+  "collectibles_and_story": {
+    "checkpoints": [],
+    "lane_portals": [
+      {
+        "from_x": 22.0,
+        "from_z": 0.0,
+        "id": "Interactables/PortalFront_22",
+        "to_x": 22.0,
+        "to_z": 0.0
+      },
+      {
+        "from_x": 22.0,
+        "from_z": -4.0,
+        "id": "Interactables/PortalBack_22",
+        "to_x": 22.0,
+        "to_z": -4.0
+      },
+      {
+        "from_x": 96.0,
+        "from_z": 0.0,
+        "id": "Interactables/PortalFront_96",
+        "to_x": 96.0,
+        "to_z": 0.0
+      },
+      {
+        "from_x": 96.0,
+        "from_z": -4.0,
+        "id": "Interactables/PortalBack_96",
+        "to_x": 96.0,
+        "to_z": -4.0
+      }
+    ],
+    "lore_notes": [
+      {
+        "dialogue_id": "",
+        "id": "Interactables/HoldSupplyChest",
+        "x": 102.0,
+        "y": 0.35,
+        "z": 0.0
+      },
+      {
+        "dialogue_id": "",
+        "id": "Interactables/ClayCurseClue",
+        "x": 155.0,
+        "y": 0.9,
+        "z": 0.0
+      }
+    ],
+    "shards": [
+      {
+        "id": "Interactables/ScarabShard1",
+        "x": 149.0,
+        "y": 1.0,
+        "z": 0.0
+      }
+    ],
+    "story_beats": [
+      {
+        "beat_type": "mid",
+        "dialogue_id": "",
+        "id": "beat_l04_mid",
+        "x_trigger": 53.76
+      },
+      {
+        "beat_type": "action",
+        "dialogue_id": "",
+        "id": "beat_l04_action",
+        "x_trigger": 107.52
+      },
+      {
+        "beat_type": "exit",
+        "dialogue_id": "",
+        "id": "beat_l04_exit",
+        "x_trigger": 153.6
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "ironwing_shield",
+      "facing": -1,
+      "id": "Enemies/Shield_L4_1",
+      "is_boss": false,
+      "patrol_max_x": 76.0,
+      "patrol_min_x": 68.0,
+      "wave_id": "wave_2",
+      "x": 72.0,
+      "y": -0.005,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "smuggler_melee",
+      "facing": -1,
+      "id": "Enemies/Smuggler_L4_1",
+      "is_boss": false,
+      "patrol_max_x": 89.055,
+      "patrol_min_x": 81.055,
+      "wave_id": "wave_2",
+      "x": 85.055,
+      "y": 0.001,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "ironwing_rifle",
+      "facing": -1,
+      "id": "Enemies/Rifle_L4_1",
+      "is_boss": false,
+      "patrol_max_x": 98.0,
+      "patrol_min_x": 90.0,
+      "wave_id": "wave_2",
+      "x": 94.0,
+      "y": 2.086,
+      "z": -4.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "ironwing_shield",
+      "facing": -1,
+      "id": "Enemies/VaultCaptain",
+      "is_boss": false,
+      "patrol_max_x": 130.0,
+      "patrol_min_x": 122.0,
+      "wave_id": "wave_2",
+      "x": 126.0,
+      "y": -0.005,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "breacher_shotgun",
+      "facing": -1,
+      "id": "Enemies/Breacher_L4_1",
+      "is_boss": false,
+      "patrol_max_x": 68.0,
+      "patrol_min_x": 60.0,
+      "wave_id": "wave_1",
+      "x": 64.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "knife_flanker",
+      "facing": -1,
+      "id": "Enemies/Flanker_L4_1",
+      "is_boss": false,
+      "patrol_max_x": 110.698,
+      "patrol_min_x": 102.698,
+      "wave_id": "wave_2",
+      "x": 106.698,
+      "y": 0.001,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "saboteur_grenadier",
+      "facing": -1,
+      "id": "Enemies/Saboteur_L4_1",
+      "is_boss": false,
+      "patrol_max_x": 120.0,
+      "patrol_min_x": 112.0,
+      "wave_id": "wave_2",
+      "x": 116.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "aggro_range": 10.5,
+      "archetype_id": "smuggler_melee",
+      "facing": -1,
+      "id": "Enemies/Smuggler_L4_2",
+      "is_boss": false,
+      "patrol_max_x": 139.055,
+      "patrol_min_x": 131.055,
+      "wave_id": "wave_3",
+      "x": 135.055,
+      "y": 0.001,
+      "z": 0.0
+    }
+  ],
+  "gates_and_switches": [
+    {
+      "id": "Geometry/AuctionVaultGate",
+      "rule_label": "",
+      "target_count": 1,
+      "type": "gate",
+      "unlocks_gate_id": "",
+      "x": 141.0,
+      "y": 2.0,
+      "z": 0.0
+    },
+    {
+      "id": "Interactables/PadlockVault",
+      "rule_label": "",
+      "target_count": 1,
+      "type": "lock",
+      "unlocks_gate_id": "",
+      "x": 140.0,
+      "y": 1.1,
+      "z": 0.0
+    }
+  ],
+  "geometry": {
+    "floors": [
+      {
+        "depth_z_max": 1.8,
+        "depth_z_min": -1.8,
+        "id": "Geometry/BoardingDeck",
+        "style": "tex_ship_steel_deck",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 46.0,
+        "x_start": -4.0
+      },
+      {
+        "depth_z_max": 1.8,
+        "depth_z_min": -1.8,
+        "id": "Geometry/CargoHoldDeck",
+        "style": "tex_ship_steel_deck",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 108.0,
+        "x_start": 56.0
+      },
+      {
+        "depth_z_max": 1.9,
+        "depth_z_min": -1.9,
+        "id": "Geometry/AuctionCarpetFloor",
+        "style": "tex_ship_steel_deck",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 164.0,
+        "x_start": 108.0
+      },
+      {
+        "depth_z_max": 1.8,
+        "depth_z_min": -1.8,
+        "id": "Geometry/SternDeck",
+        "style": "tex_ship_steel_deck",
+        "thickness": 1.0,
+        "top_y": 0.0,
+        "x_end": 192.0,
+        "x_start": 164.0
+      }
+    ],
+    "kill_zones": [],
+    "platforms": [],
+    "wall_runs": [
+      {
+        "base_y": 0.6,
+        "height": 5.0,
+        "id": "Geometry/WallRunShip1_Wall",
+        "weight_shift_required": false,
+        "x_end": 56.5,
+        "x_start": 45.5
+      }
+    ]
+  },
+  "meta": {
+    "backdrop_file": "bg_l4_auction_ship.png",
+    "bgm_track": "l4_auction_explore",
+    "biome_texture": "tex_ship_steel_deck",
+    "floor_top_y": 0.0,
+    "length_m": 192.0,
+    "level_num": 4,
+    "slug": "s1_l04_auction_ship",
+    "spawn_point": [
+      2.0,
+      0.307,
+      0.0
+    ],
+    "title": "THE AUCTION SHIP"
+  },
+  "props": [
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_12",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 12.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_28",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 28.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_44",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 44.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_60",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 60.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_76",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 76.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_92",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 92.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_108",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 108.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_124",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 124.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_140",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 140.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_156",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 156.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": true,
+      "flip_h": false,
+      "grounded_to_floor": false,
+      "id": "Geometry/WallPropsLayer/WallProp_172",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_dock_lamp_wall",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.425,
+      "tint_hex": "#FFFFFF",
+      "x": 172.0,
+      "y": 2.75,
+      "z": -1.78
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/Barrels_14",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_shipping_barrels",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.775,
+      "tint_hex": "#FFFFFF",
+      "x": 14.0,
+      "y": 0.775,
+      "z": -1.62
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/Barrels_44",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_shipping_barrels",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.775,
+      "tint_hex": "#FFFFFF",
+      "x": 44.0,
+      "y": 0.775,
+      "z": -1.62
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/Barrels_126",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_shipping_barrels",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.775,
+      "tint_hex": "#FFFFFF",
+      "x": 126.0,
+      "y": 0.775,
+      "z": -1.62
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/Bollard_20",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_mooring_bollard",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.525,
+      "tint_hex": "#FFFFFF",
+      "x": 20.0,
+      "y": 0.525,
+      "z": -1.68
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/Bollard_88",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_mooring_bollard",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.525,
+      "tint_hex": "#FFFFFF",
+      "x": 88.0,
+      "y": 0.525,
+      "z": -1.68
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/Bollard_168",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_mooring_bollard",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.525,
+      "tint_hex": "#FFFFFF",
+      "x": 168.0,
+      "y": 0.525,
+      "z": -1.68
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/RelicCrateProp",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_ancient_crate",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.525,
+      "tint_hex": "#FFFFFF",
+      "x": 26.0,
+      "y": 0.525,
+      "z": -1.6
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/WoodSupport_28",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wood_support",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.55,
+      "tint_hex": "#FFFFFF",
+      "x": 28.0,
+      "y": 0.55,
+      "z": -1.65
+    },
+    {
+      "airborne": false,
+      "flip_h": false,
+      "grounded_to_floor": true,
+      "id": "Geometry/BiomeFloorProps/WoodSupport_96",
+      "note": "",
+      "priority": 0,
+      "prop_id": "prop_wood_support",
+      "rot_y_deg": 0.0,
+      "scale": 1.0,
+      "sprite_half_h": 0.55,
+      "tint_hex": "#FFFFFF",
+      "x": 96.0,
+      "y": 0.55,
+      "z": -1.65
+    }
+  ],
+  "schema_version": 1
+}
