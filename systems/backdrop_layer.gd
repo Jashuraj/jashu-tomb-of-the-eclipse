@@ -39,6 +39,9 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		&"desert":
 			if not _has_panorama:
 				_build_desert_pyramids()
+		&"tomb":
+			if not _has_panorama:
+				_build_tomb_vaults()
 	_sync_parallax()
 
 
@@ -117,6 +120,11 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 				sm.set_shader_parameter("mid_color", Color(0.28, 0.16, 0.12, 1.0))
 				sm.set_shader_parameter("horizon_color", Color(0.62, 0.36, 0.16, 1.0))
 				sm.set_shader_parameter("show_moon", 1.0)
+			&"tomb":
+				sm.set_shader_parameter("top_color", Color(0.02, 0.02, 0.04, 1.0))
+				sm.set_shader_parameter("mid_color", Color(0.07, 0.05, 0.05, 1.0))
+				sm.set_shader_parameter("horizon_color", Color(0.16, 0.11, 0.07, 1.0))
+				sm.set_shader_parameter("show_moon", 0.0)
 		_sky_quad.material_override = sm
 	_sky_quad.mesh = qm
 	add_child(_sky_quad)
@@ -265,3 +273,18 @@ func _build_desert_pyramids() -> void:
 	bent_cap.material_override = pyr_bent_mat
 	bent_cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_skyline_root.add_child(bent_cap)
+
+
+func _build_tomb_vaults() -> void:
+	_skyline_root = Node3D.new()
+	_skyline_root.name = "TombVaults"
+	add_child(_skyline_root)
+
+	var stone_dark := _make_unshaded_mat(Color(0.08, 0.07, 0.06, 1.0))
+	var torch_amber := _make_unshaded_mat(Color(0.95, 0.62, 0.22, 1.0))
+	for i: int in 9:
+		var tx: float = -24.0 + float(i) * 16.0
+		_add_silhouette("CorbelPillar_%d" % i, Vector3(tx, 4.8, -14.0), Vector3(2.4, 12.0, 1.8), stone_dark)
+		_add_silhouette("CorbelStep1_%d" % i, Vector3(tx + 8.0, 8.6, -14.0), Vector3(14.0, 1.8, 1.8), stone_dark)
+		_add_silhouette("CorbelStep2_%d" % i, Vector3(tx + 8.0, 10.6, -14.0), Vector3(10.0, 2.0, 1.8), stone_dark)
+		_add_silhouette("VaultSconce_%d" % i, Vector3(tx, 3.6, -13.0), Vector3(0.45, 0.60, 0.2), torch_amber)

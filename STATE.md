@@ -216,7 +216,14 @@
   - Added `tests/test_m3_step1.tscn/.gd` verifying Weight Shift stamina/duration boost, `BtnCyclePower`, Boss Phase 1->2 transition, sand waves, Boss defeat, door unlock, Retry reset (Boss HP=240, Phase=1, Zone 1 spawn), Level 4->5 handoff, and Level 6 unlock.
   - Verified: `IMPORT_EXIT=0`, all 13 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..4`, `test_m3_step1`), and boot check passed (`FAILED_SUITES=0`, `BOOT_EXIT=0`) under `gl_compatibility`.
 
-- **Next Step:** Review Milestone 3, Step 2 plan (`Two Doors, One Grave`, Bent Pyramid twin-door crypt + Mind Room #2 + Level 7 unlock).
+- **Milestone 3, Step 2 — Full 25-Frame Sand Warden + L5 Asset Sync + Level 6: Two Doors, One Grave (DONE)**
+  - **25-Frame Boss 1 Atlas:** Built `tools/pack_sand_warden.py` packing all 5 chroma-key strips (`idle` 4f, `walk` 6f, `thrust` 5f, `slam_red` 4f, `stagger` 2f, `death` 4f) into a `2048x2048` power-of-two atlas using oversized `320x320` cells (`270 px` towering height vs Jashu's `215 px`, `y = 310` boot baseline, upper-torso X alignment, vivid green key `G>=165` + `G-max(R,B)>=75`, exact contour cut on `thrust` bridge `y=570..672, x=1784..1798`). Proof verified clean at `raw_art/sand_warden_cutout_check.png`. Wired all real animations into `scenes/enemies/boss_sand_warden.tscn/.gd` (`scale=1.0`, `y=1.2`, `ALPHA_CUT_DISCARD`, `SHADOW_CASTING_SETTING_ON`).
+  - **L5 Asset Sync & L6 Auto-Detect:** Extended `tools/sync_raw_art.py` (`bg_l5_bent_pyramid.png` 12% crop -> `1920x1080`, `tex_pyramid_limestone.png`, `tex_corbelled_stone.png`, `boss_sand_warden.ogg`, `l5_pyramid_explore.ogg`, plus future L6 mappings) and added `&"tomb"` vaulted fallback mode to `systems/backdrop_layer.gd`.
+  - **Level 6 — Two Doors, One Grave:** Registered `LEVEL_SCENES[6]` in `autoloads/GameManager.gd`, added `MUSIC_L6_EXPLORE` in `autoloads/AudioManager.gd`, added `Level6Btn` in `ui/title_screen.tscn/.gd`, generated 4 spoken L6 VO clips via `tools/gen_temp_vo.py` (`l6_nour_brief`, `l6_jashu_brief`, `l6_jashu_lie_broken`, `l6_nour_exit`), and built `scenes/levels/s1_l06_two_doors.tscn/.gd` (`X=0..192 m`, max `4` active lights, Twin-Door Crypt with West Clay spike warning & sealed North Gold Door, Stone Recall Mind Room #2 `"The Sealed Burial"` upward-falling dust lie granting `+12 Lucidity` & unlocking North Door, chained Weight Shift pit `WallRunCryptA/B`, `Shield_L6_1` + `Smuggler_L6_1`, Burial Shaft exit recording `Mind Lies: 1/1` & unlocking **Level 7**).
+  - Added `tests/test_m3_step2.tscn/.gd` verifying 25-frame atlas counts, synced L5 assets, Mind Room #2 shatter (`+12 Lucidity`), North Door unlock, Retry reset, L5->L6 handoff, and Level 7 unlock.
+  - Verified: `IMPORT_EXIT=0`, all 14 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
+
+- **Next Step:** Review Milestone 3, Step 3 plan (`The Third Tomb`, Self-Blind power + Heart Scarab Shard #2 + Level 8 unlock).
 
 ## Web Deployment Notes
 

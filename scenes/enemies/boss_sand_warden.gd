@@ -13,7 +13,7 @@ signal defeated(gold_drop: int)
 const SHEET_PATH: String = "res://assets/sprites/enemies/boss_sand_warden_sheet.png"
 const META_PATH: String = "res://assets/sprites/enemies/boss_sand_warden_sheet_meta.json"
 const ROAR_VO_PATH: String = "res://assets/audio/vo/l5_warden_roar.wav"
-const FRAME_SIZE: int = 256
+const FRAME_SIZE: int = 320
 const GRAVITY: float = 24.0
 
 @export var max_hp: int = 240
@@ -92,7 +92,7 @@ func _configure_sprite() -> void:
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	sprite.pixel_size = 0.008
-	sprite.scale = Vector3(1.42, 1.42, 1.42)
+	sprite.scale = Vector3.ONE
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.shaded = true
 	if ResourceLoader.exists(SHEET_PATH) and FileAccess.file_exists(META_PATH):
@@ -114,18 +114,32 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 		mf.close()
 		if typeof(parsed) == TYPE_DICTIONARY:
 			meta = parsed
+	var cell_px: int = int(meta.get("frame_size", FRAME_SIZE))
 	var anims: Dictionary = meta.get("animations", {})
-	for anim_name_var: Variant in ["idle", "thrust", "red_slam", "stagger", "roar", "death"]:
-		var anim_key: String = str(anim_name_var)
-		sf.add_animation(StringName(anim_key))
-		sf.set_animation_speed(StringName(anim_key), 6.0)
-		sf.set_animation_loop(StringName(anim_key), anim_key == "idle")
-		var cells: Array = anims.get(anim_key, {}).get("frames", [[0, 0]])
+	var anim_defs: Array = [
+		["idle", "idle", 6.0, true],
+		["walk", "walk", 8.0, true],
+		["thrust", "thrust", 10.0, false],
+		["slam_red", "slam_red", 7.5, false],
+		["red_slam", "slam_red", 7.5, false],
+		["stagger", "stagger", 5.0, true],
+		["roar", "stagger", 4.0, false],
+		["death", "death", 6.0, false],
+	]
+	for entry: Array in anim_defs:
+		var anim_name: StringName = StringName(str(entry[0]))
+		var src_key: String = str(entry[1])
+		sf.add_animation(anim_name)
+		sf.set_animation_speed(anim_name, float(entry[2]))
+		sf.set_animation_loop(anim_name, bool(entry[3]))
+		var cells: Array = anims.get(src_key, {}).get("frames", [])
+		if cells.is_empty():
+			cells = anims.get("idle", {}).get("frames", [[0, 0]])
 		for pair: Variant in cells:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = sheet
-			atlas.region = Rect2(int(pair[0]) * FRAME_SIZE, int(pair[1]) * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
-			sf.add_frame(StringName(anim_key), atlas)
+			atlas.region = Rect2(int(pair[0]) * cell_px, int(pair[1]) * cell_px, cell_px, cell_px)
+			sf.add_frame(anim_name, atlas)
 	return sf
 
 
@@ -440,7 +454,7 @@ func _start_attack(is_red: bool) -> void:
 	_deflect_window_open = not is_red
 	if _red_ring_mesh != null:
 		_red_ring_mesh.visible = is_red
-	sprite.play(&"red_slam" if is_red else &"thrust")
+	sprite.play(&"slam_red" if is_red else &"thrust")
 	AudioManager.play_sfx(&"crowbar_swing", 0.08, -2.0)
 	sand_slam_telegraphed.emit(is_red)
 
@@ -536,8 +550,12 @@ func _physics_process(delta: float) -> void:
 		_attack_cooldown -= delta
 		if absf(dx) > 2.6:
 			velocity.x = signf(dx) * (move_speed if phase == 1 else move_speed * 1.2)
+			if sprite.animation != &"walk" and sprite.sprite_frames.has_animation(&"walk"):
+				sprite.play(&"walk")
 		else:
 			velocity.x = 0.0
+			if sprite.animation != &"idle":
+				sprite.play(&"idle")
 		if absf(dx) <= 3.2 and _attack_cooldown <= 0.0:
 			_attack_count += 1
 			_start_attack(_attack_count % 2 == 0)

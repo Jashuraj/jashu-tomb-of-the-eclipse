@@ -36,18 +36,21 @@ AUDIO_EXTS = {".mp3", ".ogg", ".wav"}
 SKIP_DIR_NAMES = {"fails", "__pycache__"}
 SKIP_PORTRAIT_STEMS = {"jashu", "smuggler", "rifleman", "ironwing_shield"}
 
+KNOWN_TEX_SUBDIRS: dict[str, str] = {
+    "tex_pyramid_limestone.png": "bent_pyramid",
+    "tex_desert_sand.png": "bent_pyramid",
+    "tex_corbelled_stone.png": "bent_pyramid",
+    "tex_crypt_floor.png": "two_doors",
+    "tex_twin_door.png": "two_doors",
+}
+
 CANONICAL_BG_PREFIXES: dict[str, str] = {
     "bg_l1": "bg_l1_pier_nine.png",
     "bg_l2": "bg_l2_cairo_museum.png",
     "bg_l3": "bg_l3_viaduct_chase.png",
     "bg_l4": "bg_l4_auction_ship.png",
     "bg_l5": "bg_l5_bent_pyramid.png",
-}
-
-KNOWN_TEX_SUBDIRS: dict[str, str] = {
-    "tex_pyramid_limestone.png": "bent_pyramid",
-    "tex_desert_sand.png": "bent_pyramid",
-    "tex_corbelled_stone.png": "bent_pyramid",
+    "bg_l6": "bg_l6_two_doors.png",
 }
 
 BG_RE = re.compile(r"^(bg_l\d+)", re.IGNORECASE)
@@ -157,7 +160,9 @@ def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
         y1 = int(round(h * 0.81))
         crop = _crop_to_16_9(rgb, (0, 0, w, y1))
     elif canon == "bg_l5_bent_pyramid.png":
-        # Strip bottom & right 10% (keeps crisp 16:9 with zero Gemini sparkle).
+        # Balanced 12% edge trim (strips watermark cleanly while keeping Bent Pyramid framing).
+        crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.88)), int(round(h * 0.88))))
+    elif canon == "bg_l6_two_doors.png":
         crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.90)), int(round(h * 0.90))))
     else:
         if w >= 1024 and h >= 576:
@@ -385,6 +390,11 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
                 _process_texture(src, dst, dry_run)
                 stats["updated"] += 1
         elif fname_l == "sand_warden_ref_right.png":
+            # Do not overwrite multi-frame packed boss atlas if strip_sand_warden_*.png exist.
+            has_strips = any(k.startswith("strip_sand_warden_") for k in images)
+            if has_strips:
+                stats["skipped"] += 1
+                continue
             dst_boss = ROOT / "assets" / "sprites" / "enemies" / "boss_sand_warden_sheet.png"
             if _is_up_to_date(src, dst_boss, force):
                 stats["up_to_date"] += 1

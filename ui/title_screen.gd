@@ -30,6 +30,7 @@ var _settings_overlay: SettingsMenu = null
 @onready var l3_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level3Btn
 @onready var l4_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level4Btn
 @onready var l5_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level5Btn
+@onready var l6_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level6Btn
 @onready var test_room_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/DebugRow/TestRoomBtn
 @onready var ls_back_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/BackBtn
 @onready var title_logo: TextureRect = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/TitleLogo
@@ -112,6 +113,10 @@ func _ready() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		GameManager.start_level(5)
 	)
+	l6_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.start_level(6)
+	)
 	test_room_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		GameManager.start_test_room()
@@ -155,6 +160,8 @@ func refresh_buttons() -> void:
 	l4_btn.text = "L4: The Auction Ship" if not l4_btn.disabled else "L4: LOCKED"
 	l5_btn.disabled = not SaveManager.is_level_unlocked(5)
 	l5_btn.text = "L5: Fifty-Four Degrees" if not l5_btn.disabled else "L5: LOCKED"
+	l6_btn.disabled = not SaveManager.is_level_unlocked(6)
+	l6_btn.text = "L6: Two Doors, One Grave" if not l6_btn.disabled else "L6: LOCKED"
 
 
 func _restore_title_buttons() -> void:

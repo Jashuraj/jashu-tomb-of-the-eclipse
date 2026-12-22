@@ -128,6 +128,26 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "The north shaft is open. Step down into the corbelled chamber, and watch for double doors.",
     ),
+    (
+        "l6_nour_brief",
+        "nour",
+        "Radio static is thick down there. Two sealed doors ahead: one carries fresh gold leaf, the other cracked dry clay.",
+    ),
+    (
+        "l6_jashu_brief",
+        "jashu",
+        "Two doors, one grave. Let me read the dust with Stone Recall before I pick the wrong seal.",
+    ),
+    (
+        "l6_jashu_lie_broken",
+        "jashu",
+        "That dust fell upward! The west door is a spike trap. The north seal opens clean.",
+    ),
+    (
+        "l6_nour_exit",
+        "nour",
+        "You cleared the crypt. Keep descending; thermal echoes point straight to the third tomb.",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {
