@@ -1,0 +1,313 @@
+class_name BossDuelist
+extends CharacterBody3D
+## Reusable fast sword-and-pistol Boss Duelist (Boss 3 Captain Rashid in L15 & Boss 4 Kareem in L20).
+## Active player-X facing tracking, 2 phases, zero red boxes, 4-point glints, Retry reset.
+
+signal engaged()
+signal stats_changed(hp_ratio: float, posture_ratio: float, staggered: bool)
+signal phase_changed(new_phase: int)
+signal defeated(gold_drop: int)
+
+const GRAVITY: float = 24.0
+const SHEET_SMUGGLER: String = "res://assets/sprites/enemies/smuggler_sheet.png"
+
+@export var boss_title: String = "CAPTAIN RASHID"
+@export var max_hp: int = 260
+@export var max_posture: int = 90
+@export var move_speed: float = 4.5
+@export var attack_damage: int = 18
+@export var gold_drop: int = 350
+@export var arena_min_x: float = 96.0
+@export var arena_max_x: float = 148.0
+@export var boss_tint: Color = Color(0.95, 0.82, 0.68, 1.0)
+@export var fallback_vo_path: String = ""
+
+var hp: int = 260
+var posture: int = 0
+var phase: int = 1
+var is_engaged: bool = false
+var is_dead: bool = false
+var _facing: int = -1
+var _player: JashuPlayer = null
+var _state: StringName = &"idle"
+var _state_timer: float = 0.0
+var _attack_cooldown: float = 1.0
+var _attack_count: int = 0
+var _current_attack_is_red: bool = false
+var _deflect_window_open: bool = false
+var _red_window_open: bool = false
+var _has_dealt_hit: bool = false
+var _hit_flash_timer: float = 0.0
+var _knockback_vx: float = 0.0
+var _glint_phase: float = 0.0
+var _steel_cue_played: bool = false
+var _amber_glint: Node3D = null
+var _crimson_glint: Node3D = null
+var _execute_label: Label3D = null
+
+@onready var sprite: Sprite3D = $Sprite3D
+
+
+func _ready() -> void:
+	add_to_group(&"enemy")
+	collision_layer = 4
+	collision_mask = 1
+	hp = max_hp
+	_configure_sprite()
+	_amber_glint = CombatTelegraphFX.create_glint_star("AmberParryGlint", Color(1.0, 0.82, 0.24, 0.96), 1.05, 0.10)
+	_amber_glint.position = Vector3(float(_facing) * 0.78, 1.55, 0.18)
+	add_child(_amber_glint)
+	_crimson_glint = CombatTelegraphFX.create_glint_star("CrimsonRedGlint", Color(1.0, 0.22, 0.14, 0.98), 1.32, 0.12)
+	_crimson_glint.position = Vector3(float(_facing) * 0.82, 1.62, 0.18)
+	add_child(_crimson_glint)
+	_execute_label = CombatTelegraphFX.create_execute_label(2.75)
+	add_child(_execute_label)
+	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
+
+
+func _configure_sprite() -> void:
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	sprite.pixel_size = 0.008
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.shaded = true
+	if ResourceLoader.exists(SHEET_SMUGGLER):
+		var at := AtlasTexture.new()
+		at.atlas = load(SHEET_SMUGGLER) as Texture2D
+		at.region = Rect2(0, 0, 256, 256)
+		sprite.texture = at
+	sprite.scale = Vector3(1.16, 1.16, 1.0)
+	sprite.modulate = boss_tint
+
+
+func engage() -> void:
+	if is_engaged or is_dead:
+		return
+	is_engaged = true
+	_state = &"idle"
+	_attack_cooldown = 0.9
+	engaged.emit()
+	_emit_stats()
+
+
+func reset_boss(spawn_pos: Vector3) -> void:
+	global_position = spawn_pos
+	velocity = Vector3.ZERO
+	hp = max_hp
+	posture = 0
+	phase = 1
+	is_engaged = false
+	is_dead = false
+	collision_layer = 4
+	_state = &"idle"
+	_state_timer = 0.0
+	_attack_cooldown = 1.0
+	_deflect_window_open = false
+	_red_window_open = false
+	_amber_glint.visible = false
+	_crimson_glint.visible = false
+	_execute_label.visible = false
+	sprite.modulate = boss_tint
+	_emit_stats()
+
+
+func is_red_unblockable_active() -> bool:
+	return (not is_dead) and _red_window_open
+
+
+func is_staggered_executable() -> bool:
+	return (not is_dead) and _state == &"stagger" and posture >= max_posture
+
+
+func execute_finisher() -> bool:
+	if not is_staggered_executable():
+		return false
+	posture = 0
+	take_melee_hit(85, 0)
+	if not is_dead:
+		_state = &"idle"
+		_attack_cooldown = 0.85
+	return true
+
+
+func force_attack(is_red: bool) -> void:
+	if is_dead:
+		return
+	is_engaged = true
+	if _player != null and is_instance_valid(_player):
+		var dx: float = _player.global_position.x - global_position.x
+		if absf(dx) > 0.1:
+			_facing = -1 if dx < 0.0 else 1
+			sprite.flip_h = (_facing < 0)
+	_current_attack_is_red = is_red
+	_state = &"windup"
+	_state_timer = 0.62 if is_red else 0.45
+	_red_window_open = is_red
+	_deflect_window_open = not is_red
+	_has_dealt_hit = false
+	_steel_cue_played = false
+	_crimson_glint.visible = is_red
+	_amber_glint.visible = false
+	if is_red:
+		AudioManager.play_sfx(&"gun_parry_boom", 0.05, -5.0)
+
+
+func try_sword_deflect() -> bool:
+	if is_dead or not _deflect_window_open or _current_attack_is_red:
+		return false
+	_deflect_window_open = false
+	_amber_glint.visible = false
+	_enter_stagger(2.4)
+	return true
+
+
+func apply_gun_parry(stun_duration: float) -> void:
+	if is_dead:
+		return
+	_red_window_open = false
+	_deflect_window_open = false
+	_crimson_glint.visible = false
+	_amber_glint.visible = false
+	_enter_stagger(maxf(stun_duration, 2.4))
+
+
+func take_melee_hit(dmg: int, posture_dmg: int = 14) -> void:
+	if is_dead or dmg <= 0:
+		return
+	is_engaged = true
+	var mult: float = 1.6 if _state == &"stagger" else 1.0
+	hp = maxi(0, hp - int(round(float(dmg) * mult)))
+	_hit_flash_timer = 0.08
+	if _player != null and is_instance_valid(_player):
+		_knockback_vx = signf(global_position.x - _player.global_position.x) * 2.8
+	posture = mini(max_posture, posture + posture_dmg)
+	_check_phase_or_death()
+
+
+func take_bullet_hit(dmg: int, _is_headshot: bool = false) -> void:
+	if is_dead or dmg <= 0:
+		return
+	is_engaged = true
+	var mult: float = 1.4 if _state == &"stagger" else 1.0
+	hp = maxi(0, hp - int(round(float(dmg) * mult)))
+	_hit_flash_timer = 0.08
+	posture = mini(max_posture, posture + 12)
+	_check_phase_or_death()
+
+
+func _enter_stagger(dur: float) -> void:
+	_state = &"stagger"
+	_state_timer = dur
+	posture = max_posture
+	_emit_stats()
+
+
+func _check_phase_or_death() -> void:
+	if hp <= 0:
+		_die()
+		return
+	if posture >= max_posture and _state != &"stagger":
+		_enter_stagger(2.4)
+		return
+	if phase == 1 and hp <= int(max_hp * 0.5):
+		phase = 2
+		AudioManager.play_sfx(&"gun_parry_boom", 0.06, -2.0)
+		phase_changed.emit(2)
+	_emit_stats()
+
+
+func _die() -> void:
+	is_dead = true
+	hp = 0
+	collision_layer = 0
+	_red_window_open = false
+	_deflect_window_open = false
+	_amber_glint.visible = false
+	_crimson_glint.visible = false
+	_execute_label.visible = false
+	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
+	AudioManager.play_sfx(&"mind_lie_shatter", 0.05, -2.0)
+	sprite.rotation_degrees = Vector3(0.0, 0.0, -84.0 if _facing > 0 else 84.0)
+	sprite.position.y = 0.36
+	_emit_stats()
+	defeated.emit(gold_drop)
+
+
+func _emit_stats() -> void:
+	stats_changed.emit(float(hp) / float(maxi(1, max_hp)), float(posture) / float(maxi(1, max_posture)), _state == &"stagger")
+
+
+func _physics_process(delta: float) -> void:
+	_glint_phase += delta
+	_knockback_vx = move_toward(_knockback_vx, 0.0, delta * 16.0)
+	if not is_on_floor():
+		velocity.y = maxf(velocity.y - GRAVITY * delta, -22.0)
+
+	if _hit_flash_timer > 0.0:
+		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+		sprite.modulate = Color(2.4, 2.4, 2.4, 1.0)
+	elif _red_window_open:
+		var rp: float = 0.5 + 0.5 * sin(_glint_phase * 22.0)
+		sprite.modulate = Color(1.0, lerpf(0.28, 0.54, rp), lerpf(0.24, 0.36, rp), 1.0)
+		CombatTelegraphFX.pulse_glint(_crimson_glint, Color(1.0, 0.24, 0.14, 1.0), _glint_phase, 22.0)
+	elif _deflect_window_open:
+		sprite.modulate = Color(1.0, 0.90, 0.58, 1.0)
+		CombatTelegraphFX.pulse_glint(_amber_glint, Color(1.0, 0.82, 0.24, 1.0), _glint_phase, 24.0)
+	else:
+		sprite.modulate = boss_tint
+	_execute_label.visible = is_staggered_executable()
+
+	if is_dead or not is_engaged or _player == null or not is_instance_valid(_player):
+		velocity.x = 0.0
+		move_and_slide()
+		return
+
+	var dx: float = _player.global_position.x - global_position.x
+	if _state != &"stagger" and _state != &"strike" and absf(dx) > 0.12:
+		_facing = -1 if dx < 0.0 else 1
+	sprite.flip_h = (_facing < 0)
+	_amber_glint.position.x = float(_facing) * 0.78
+	_crimson_glint.position.x = float(_facing) * 0.82
+
+	if _state == &"stagger":
+		velocity.x = _knockback_vx
+		_state_timer -= delta
+		if _state_timer <= 0.0:
+			posture = 0
+			_state = &"idle"
+			_attack_cooldown = 0.75
+			_emit_stats()
+	elif _state == &"windup":
+		velocity.x = _knockback_vx
+		_state_timer -= delta
+		if not _current_attack_is_red and _state_timer <= 0.28 and not _steel_cue_played:
+			_steel_cue_played = true
+			_amber_glint.visible = true
+			AudioManager.play_sfx(&"sword_parry_clang", 0.20, -9.0)
+		if _state_timer <= 0.0:
+			_amber_glint.visible = false
+			_crimson_glint.visible = false
+			_state = &"strike"
+			_state_timer = 0.22
+			var in_front: bool = (dx * float(_facing) >= -0.60) and absf(dx) <= 3.0
+			if not _has_dealt_hit and in_front and absf(_player.global_position.y - global_position.y) <= 2.2:
+				_has_dealt_hit = true
+				_player.apply_damage(attack_damage + (6 if _current_attack_is_red else 0), "Tip: Parry amber slashes [Right Click] or Gun-Parry [F] crimson shots!")
+			_red_window_open = false
+			_deflect_window_open = false
+	elif _state == &"strike":
+		velocity.x = 0.0
+		_state_timer -= delta
+		if _state_timer <= 0.0:
+			_state = &"idle"
+			_attack_cooldown = 0.90 if phase == 1 else 0.65
+	else:
+		_attack_cooldown -= delta
+		velocity.x = signf(dx) * (move_speed if phase == 1 else move_speed * 1.25) if absf(dx) > 2.2 else 0.0
+		if absf(dx) <= 2.8 and _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 15.0):
+			_attack_count += 1
+			force_attack(_attack_count % 2 == 0)
+
+	move_and_slide()
+	global_position.z = 0.0
+	global_position.x = clampf(global_position.x, arena_min_x, arena_max_x)
