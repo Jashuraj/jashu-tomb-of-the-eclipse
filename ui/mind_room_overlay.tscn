@@ -1,0 +1,253 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/mind_room_overlay.gd" id="1_mr"]
+[ext_resource type="Shader" path="res://shaders/mind_room_grade.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="Mat_grade"]
+shader = ExtResource("2_sh")
+shader_parameter/tint_color = Color(0.03, 0.06, 0.14, 0.54)
+shader_parameter/rim_color = Color(0.14, 0.85, 0.96, 0.30)
+shader_parameter/vignette_strength = 0.88
+shader_parameter/glitch_amount = 0.0
+shader_parameter/time_sec = 0.0
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.04, 0.06, 0.12, 0.90)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.23, 0.91, 1.0, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="Style_shatter"]
+bg_color = Color(0.56, 0.12, 0.14, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.78, 0.30, 1.0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[node name="MindRoomOverlay" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_mr")
+
+[node name="GradeRect" type="ColorRect" parent="."]
+material = SubResource("Mat_grade")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FlashRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.23, 0.91, 1.0, 0.0)
+
+[node name="HotspotLayer" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RootVBox" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="SafeArea/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderPanel" type="PanelContainer" parent="SafeArea/RootVBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="HeaderVBox" type="VBoxContainer" parent="SafeArea/RootVBox/TopRow/HeaderPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="SafeArea/RootVBox/TopRow/HeaderPanel/HeaderVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.23, 0.91, 1.0, 1)
+theme_override_font_sizes/font_size = 18
+text = "MIND ROOM"
+
+[node name="StatusLabel" type="Label" parent="SafeArea/RootVBox/TopRow/HeaderPanel/HeaderVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.56, 1)
+theme_override_font_sizes/font_size = 12
+text = "LUCIDITY: 100/100"
+
+[node name="GlitchWarn" type="Label" parent="SafeArea/RootVBox/TopRow/HeaderPanel/HeaderVBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.30, 0.32, 1)
+theme_override_font_sizes/font_size = 12
+text = "LOW LUCIDITY: MEMORY UNRELIABLE"
+
+[node name="TopSpacer" type="Control" parent="SafeArea/RootVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ExitBtn" type="Button" parent="SafeArea/RootVBox/TopRow"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+size_flags_vertical = 0
+text = "EXIT MIND ROOM [Q]"
+
+[node name="MidRow" type="HBoxContainer" parent="SafeArea/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="MidSpacer" type="Control" parent="SafeArea/RootVBox/MidRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CluePanel" type="PanelContainer" parent="SafeArea/RootVBox/MidRow"]
+visible = false
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="ClueVBox" type="VBoxContainer" parent="SafeArea/RootVBox/MidRow/CluePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ClueTag" type="Label" parent="SafeArea/RootVBox/MidRow/CluePanel/ClueVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.74, 0.28, 1)
+theme_override_font_sizes/font_size = 12
+text = "EVIDENCE CLUE"
+
+[node name="ClueTitle" type="Label" parent="SafeArea/RootVBox/MidRow/CluePanel/ClueVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.90, 1)
+theme_override_font_sizes/font_size = 16
+text = "CLUE"
+autowrap_mode = 2
+
+[node name="ClueBody" type="Label" parent="SafeArea/RootVBox/MidRow/CluePanel/ClueVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.92, 0.98, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+autowrap_mode = 2
+
+[node name="FeedbackLabel" type="Label" parent="SafeArea/RootVBox/MidRow/CluePanel/ClueVBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.56, 0.36, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+autowrap_mode = 2
+
+[node name="ShatterBtn" type="Button" parent="SafeArea/RootVBox/MidRow/CluePanel/ClueVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_styles/normal = SubResource("Style_shatter")
+text = "[E] SHATTER LIE"
+
+[node name="BottomPanel" type="PanelContainer" parent="SafeArea/RootVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="BottomVBox" type="VBoxContainer" parent="SafeArea/RootVBox/BottomPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="StepSummary" type="Label" parent="SafeArea/RootVBox/BottomPanel/BottomVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.93, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StepButtonsRow" type="HBoxContainer" parent="SafeArea/RootVBox/BottomPanel/BottomVBox"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Step0Btn" type="Button" parent="SafeArea/RootVBox/BottomPanel/BottomVBox/StepButtonsRow"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "1: BEFORE"
+
+[node name="Step1Btn" type="Button" parent="SafeArea/RootVBox/BottomPanel/BottomVBox/StepButtonsRow"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "2: EVENT"
+
+[node name="Step2Btn" type="Button" parent="SafeArea/RootVBox/BottomPanel/BottomVBox/StepButtonsRow"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "3: AFTER"
+
+[node name="TimelineSlider" type="HSlider" parent="SafeArea/RootVBox/BottomPanel/BottomVBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+max_value = 2.0
+step = 1.0
+tick_count = 3
+ticks_on_borders = true
+
+[node name="HintLabel" type="Label" parent="SafeArea/RootVBox/BottomPanel/BottomVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.84, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+text = "A / D OR DRAG SLIDER TO SCRUB  •  TAP CLUE DIAMOND  •  [E] SHATTER LIE  •  [ESC / Q] EXIT"
+horizontal_alignment = 1

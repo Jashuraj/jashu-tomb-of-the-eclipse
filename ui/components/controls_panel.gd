@@ -15,8 +15,9 @@ const ROWS: Array = [
 	["Shoot / Gun-Parry", "F  (Aim w/ Mouse)", "SHOOT (Tap / Drag)"],
 	["Reload Pistol", "R", "Auto on Empty"],
 	["Lane Hop", "V  or  S + SPACE", "Context Prompt"],
-	["Mind Power", "E  (Cycle: Q / 1-4)", "RECALL (Hold: Cycle)"],
-	["Advance Dialogue", "C  or  NEXT Button", "NEXT Button"],
+	["Stone Recall / Mind Room", "Q", "RECALL Button"],
+	["Cycle Power", "X  or  1-4", "Hold RECALL Button"],
+	["Inspect / Shatter Mind Lie", "E  or  C", "Tap Hotspot / Button"],
 	["Controls / Pause", "F1  /  Esc", "OPT / Pause Icon"],
 	["Toggle Touch HUD", "F4 (PC Preview)", "Auto on Mobile"],
 ]

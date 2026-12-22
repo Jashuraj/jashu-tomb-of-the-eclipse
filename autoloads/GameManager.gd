@@ -5,6 +5,7 @@ signal pause_changed(is_paused: bool)
 signal level_changed(season: int, level: int, title: String, objective: String)
 signal touch_hud_override_changed(forced_visible: bool)
 signal active_power_changed(power_id: StringName)
+signal mind_lie_broken(lie_id: String, total_broken: int)
 
 const GAME_TITLE: String = "JASHU: TOMB OF THE ECLIPSE"
 const TAGLINE: String = "Forty-seven days to break the curse."
@@ -44,6 +45,8 @@ var checkpoint_scene_path: String = TEST_ROOM_SCENE_PATH
 var checkpoint_position: Vector3 = Vector3(0.0, 0.5, 0.0)
 var last_death_tip: String = "Tip: Fire your pistol when a foe flashes red."
 var pending_level_summary: Dictionary = {}
+var current_mind_lies_broken: int = 0
+var current_mind_lie_ids: Array[String] = []
 var _hit_stop_token: int = 0
 
 
@@ -119,7 +122,22 @@ func set_checkpoint(scene_path: String, spawn_pos: Vector3) -> void:
 	checkpoint_position = spawn_pos
 
 
+func reset_level_mind_lies() -> void:
+	current_mind_lies_broken = 0
+	current_mind_lie_ids.clear()
+
+
+func record_mind_lie_broken(lie_id: String) -> bool:
+	if lie_id.is_empty() or current_mind_lie_ids.has(lie_id):
+		return false
+	current_mind_lie_ids.append(lie_id)
+	current_mind_lies_broken = current_mind_lie_ids.size()
+	mind_lie_broken.emit(lie_id, current_mind_lies_broken)
+	return true
+
+
 func start_new_game() -> Error:
+	reset_level_mind_lies()
 	SaveManager.reset_for_new_game()
 	return load_scene(INTRO_SCENE_PATH)
 
@@ -141,11 +159,13 @@ func start_level(level_num: int) -> Error:
 			"LEVEL %d ARRIVES IN STEP 2B - EXPLORE TEST ROOM" % level_num
 		)
 		return load_scene(TEST_ROOM_SCENE_PATH)
+	reset_level_mind_lies()
 	checkpoint_scene_path = target
 	return load_scene(target)
 
 
 func start_test_room() -> Error:
+	reset_level_mind_lies()
 	checkpoint_scene_path = TEST_ROOM_SCENE_PATH
 	return load_scene(TEST_ROOM_SCENE_PATH)
 

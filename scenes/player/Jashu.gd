@@ -16,6 +16,8 @@ signal active_state_changed(state_name: StringName)
 signal weapon_changed(weapon_name: String)
 signal died(killer_tip: String)
 signal reticle_updated(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: bool, is_red: bool)
+signal stone_recall_requested(zone: Node)
+signal mind_lie_broken_changed(total_broken: int)
 
 const SPRITE_SHEET_PATH: String = "res://assets/sprites/player/jashu_sheet.png"
 const SPRITE_META_PATH: String = "res://assets/sprites/player/jashu_sheet_meta.json"
@@ -43,6 +45,7 @@ var lucidity: int = 100
 var max_lucidity: int = 100
 var gold: int = 0
 var shards: int = 0
+var mind_lies_broken: int = 0
 var stone_recall_energy: float = 0.0
 var ammo_mag: int = 12
 var ammo_reserve: int = 36
@@ -74,6 +77,12 @@ var _lane_hop_pending_lane: int = 0
 var _is_lane_hopping: bool = false
 var _overlapping_portals: Array[Node] = []
 var _overlapping_wall_zones: Array[Node] = []
+var _overlapping_recall_zones: Array[Node] = []
+var _in_mind_room: bool = false
+var _recall_token: int = 0
+var _recall_ripple_mesh: MeshInstance3D = null
+var _recall_ripple_mat: StandardMaterial3D = null
+var _recall_ripple_timer: float = 0.0
 
 var _slash_timer: float = 0.0
 var _slash_buffer_timer: float = 0.0
@@ -153,6 +162,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_recall_token += 1
 	Engine.time_scale = 1.0
 
 
@@ -408,6 +418,49 @@ func _init_vfx_pools() -> void:
 	_slash_arc_mesh.visible = false
 	add_child(_slash_arc_mesh)
 
+	# Expanding cyan Stone Recall floor ripple ring (Compatibility-safe unshaded quad).
+	_recall_ripple_mat = StandardMaterial3D.new()
+	_recall_ripple_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_recall_ripple_mat.albedo_color = Color(0.23, 0.91, 1.0, 0.85)
+	_recall_ripple_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_recall_ripple_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var rq := QuadMesh.new()
+	rq.size = Vector2(1.0, 1.0)
+	_recall_ripple_mesh = MeshInstance3D.new()
+	_recall_ripple_mesh.name = "StoneRecallRipple"
+	_recall_ripple_mesh.mesh = rq
+	_recall_ripple_mesh.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	_recall_ripple_mesh.position = Vector3(0.0, 0.08, 0.0)
+	_recall_ripple_mesh.material_override = _recall_ripple_mat
+	_recall_ripple_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_recall_ripple_mesh.visible = false
+	add_child(_recall_ripple_mesh)
+
+
+func register_stone_recall_zone(zone: Node) -> void:
+	if not _overlapping_recall_zones.has(zone):
+		_overlapping_recall_zones.append(zone)
+	_refresh_context_prompt()
+
+
+func unregister_stone_recall_zone(zone: Node) -> void:
+	_overlapping_recall_zones.erase(zone)
+	_refresh_context_prompt()
+
+
+func set_mind_room_active(active: bool) -> void:
+	_in_mind_room = active
+	if active:
+		velocity.x = 0.0
+		_power_anim_name = &"mind_cast"
+		_power_anim_timer = 0.35
+		_set_state(&"mind_cast")
+
+
+func add_mind_lie_broken() -> void:
+	mind_lies_broken += 1
+	mind_lie_broken_changed.emit(mind_lies_broken)
+
 
 func register_wall_run_zone(zone: Node) -> void:
 	if not _overlapping_wall_zones.has(zone):
@@ -513,6 +566,8 @@ func add_trauma(amount: float) -> void:
 
 
 func trigger_power_action() -> void:
+	if _in_mind_room:
+		return
 	match GameManager.active_power:
 		&"weight_shift":
 			_weight_shift_active = not _weight_shift_active
@@ -528,10 +583,7 @@ func trigger_power_action() -> void:
 				_set_state(_power_anim_name)
 				_set_context_prompt("SELF-BLIND PULSE (-%d LUCIDITY)" % tuning.self_blind_lucidity_cost)
 		&"stone_recall":
-			_power_anim_name = &"stone_recall_kneel"
-			_power_anim_timer = 0.40
-			_set_state(_power_anim_name)
-			_set_context_prompt("STONE RECALL PULSE (14m QUARTZ)")
+			_trigger_stone_recall()
 		&"cold_weld":
 			_power_anim_name = &"stone_recall_kneel"
 			_power_anim_timer = 0.35
@@ -539,8 +591,48 @@ func trigger_power_action() -> void:
 			_set_context_prompt("COLD WELD READY (2m CONTACT)")
 
 
+func _trigger_stone_recall() -> void:
+	if _overlapping_recall_zones.is_empty():
+		_power_anim_name = &"stone_recall_kneel"
+		_power_anim_timer = 0.40
+		_set_state(_power_anim_name)
+		_spawn_recall_ripple()
+		AudioManager.play_sfx(&"stone_recall_chime", 0.04, -8.0)
+		_set_context_prompt("NO ECHO STONE NEARBY (STAND IN CYAN DUST)")
+		return
+	var zone: Node = _overlapping_recall_zones[0]
+	var cost: int = tuning.stone_recall_lucidity_cost
+	if "lucidity_cost" in zone:
+		cost = int(zone.get("lucidity_cost"))
+	adjust_lucidity(-cost)
+	_power_anim_name = &"stone_recall_kneel"
+	_power_anim_timer = 0.45
+	_set_state(&"stone_recall_kneel")
+	_spawn_recall_ripple()
+	AudioManager.play_sfx(&"stone_recall_chime", 0.03, -2.0)
+	_recall_token += 1
+	var my_token: int = _recall_token
+	var timer: SceneTreeTimer = get_tree().create_timer(0.28, true, false, true)
+	await timer.timeout
+	if my_token != _recall_token or not is_instance_valid(zone) or _is_dead:
+		return
+	_power_anim_name = &"mind_cast"
+	_power_anim_timer = 0.30
+	_set_state(&"mind_cast")
+	stone_recall_requested.emit(zone)
+
+
+func _spawn_recall_ripple() -> void:
+	if _recall_ripple_mesh == null:
+		return
+	_recall_ripple_mesh.scale = Vector3(0.5, 0.5, 1.0)
+	_recall_ripple_mat.albedo_color.a = 0.85
+	_recall_ripple_mesh.visible = true
+	_recall_ripple_timer = 0.45
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if get_tree().paused:
+	if get_tree().paused or _in_mind_room:
 		return
 	if event is InputEventMouseMotion:
 		_aim_mouse_active = true
@@ -1292,6 +1384,15 @@ func _update_vfx(delta: float) -> void:
 		if _slash_arc_timer <= 0.0:
 			_slash_arc_mesh.visible = false
 
+	if _recall_ripple_timer > 0.0 and _recall_ripple_mesh != null:
+		_recall_ripple_timer -= delta
+		var r_progress: float = 1.0 - clampf(_recall_ripple_timer / 0.45, 0.0, 1.0)
+		var r_scale: float = 0.5 + r_progress * 4.5
+		_recall_ripple_mesh.scale = Vector3(r_scale, r_scale, 1.0)
+		_recall_ripple_mat.albedo_color.a = (1.0 - r_progress) * 0.85
+		if _recall_ripple_timer <= 0.0:
+			_recall_ripple_mesh.visible = false
+
 
 func _update_tracers(delta: float) -> void:
 	for i: int in TRACER_POOL_SIZE:
@@ -1388,6 +1489,14 @@ func _refresh_context_prompt() -> void:
 	var next_prompt: String = ""
 	if _is_wall_running:
 		next_prompt = "WALL-RUNNING • TAP [JUMP] TO LEAP"
+	elif not _overlapping_recall_zones.is_empty():
+		var rz: Node = _overlapping_recall_zones[0]
+		var solved: bool = ("is_lie_broken" in rz) and bool(rz.get("is_lie_broken"))
+		next_prompt = (
+			"STONE RECALL • [Q] REVIEW MIND ROOM"
+			if solved
+			else "STONE RECALL • [Q] ENTER MIND ROOM (-6 LUCIDITY)"
+		)
 	elif not _overlapping_portals.is_empty():
 		var dest_label: String = "LAYER 2 (BACK)" if active_lane == 0 else "LAYER 1 (FRONT)"
 		next_prompt = "LANE PORTAL • [V / S+SPACE] TO %s" % dest_label

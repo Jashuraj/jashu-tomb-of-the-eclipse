@@ -26,6 +26,9 @@ const SFX_PATHS: Dictionary = {
 	&"ui_click": SFX_DIR + "ui_click.wav",
 	&"rain_ambience_loop": SFX_DIR + "rain_ambience_loop.wav",
 	&"harbor_alarm_loop": SFX_DIR + "harbor_alarm_loop.wav",
+	&"stone_recall_chime": SFX_DIR + "stone_recall_chime.wav",
+	&"mind_lie_shatter": SFX_DIR + "mind_lie_shatter.wav",
+	&"mind_lie_wrong": SFX_DIR + "mind_lie_wrong.wav",
 }
 
 var master_volume: float = 1.0

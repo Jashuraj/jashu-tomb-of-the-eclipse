@@ -144,4 +144,25 @@
   - Wired all 5 progression-gated Level 1 tutorials in `s1_l01_pier_nine.gd`: Zone 1 Move + Jump (after intro dialogue), Zone 2 Wall-Run (until completed), Zone 3 First Smuggler (until defeated), Zone 3 Red-Flash Gun Parry (`1.0 s` slow-mo), and Zone 3 Layer 2 Sniper (banner + pulsing beacon until killed).
   - Expanded `tests/test_step2g.gd` covering NPC torso spread, FPS, speaker-only talk, `0.6 m` deadzone, `F1`/`PauseMenu` ControlsPanel, `F4` live text swap, and all 5 progression-gated tutorials.
 
-- **Next Step:** Playtest full Milestone 1 prototype (art + audio + NPCs + tutorials + controls), then begin Milestone 2 (Stone Recall, Mind Room, Levels 2–4).
+- **Milestone 2, Step 1 — Stone Recall, 3-Step Mind Room & Mind Lie Breaker (DONE)**
+  - Updated `project.godot` input map: `power_activate` -> `Q`, `power_cycle` -> `X` (plus `1-4`), `interact` -> `E` and `C`.
+  - Added `tools/gen_m2_sfx.py` generating `stone_recall_chime.wav`, `mind_lie_shatter.wav`, and `mind_lie_wrong.wav`; registered in `autoloads/AudioManager.gd`.
+  - Extended `resources/tuning_config.gd` (`stone_recall_lucidity_cost=6`, `mind_lie_shatter_lucidity=12`, `mind_lie_wrong_lucidity=10`, `mind_low_lucidity_glitch=25`) and `autoloads/GameManager.gd` (`current_mind_lies_broken`, `current_mind_lie_ids`, `record_mind_lie_broken()`, `reset_level_mind_lies()`).
+  - Created `shaders/mind_room_grade.gdshader` (lightweight Compatibility obsidian-indigo overlay + cyan vignette + scanlines + `<=25` Lucidity glitch bands, zero `hint_screen_texture`).
+  - Built reusable `systems/stone_recall_zone.gd` (`Area3D`, pulsing cyan dust `MultiMeshInstance3D`, idempotent `is_lie_broken`, signals `recall_activated` and `mind_lie_broken`).
+  - Built `ui/mind_room_overlay.tscn/.gd` (pauses world AI cleanly, 3-step bottom timeline scrubber `BEFORE` / `EVENT` / `AFTER`, `A/D`/arrows/tap/drag, `ALPHA_CUT_DISCARD` glowing Echo `Sprite3D` silhouettes, projected `60x60` Clue Hotspot buttons, `SHATTER LIE` `[E]` / Tap with `+12` Lucidity & secret reveal or `-10` Lucidity whisper glitch, `EXIT MIND ROOM` `[ESC / Q]`).
+  - Wired `Jashu.gd` (`stone_recall_kneel` + cyan ripple + chime -> `mind_cast` -> open Mind Room, locks player movement while open), `s1_l01_pier_nine.gd` (`prepare_level_complete` mind lie stats), `ui/components/controls_panel.gd` (`[Q]` Recall, `[X]` Cycle, `[E]` Inspect/Shatter).
+  - Added sandbox echo `"The Smuggler's Drop"` + unlocking `SecretHatch` (`+200 Gold`) inside `scenes/levels/test_room.gd`.
+  - Added `tests/test_m2_step1.tscn/.gd` and relaxed `test_step2g.gd` SFX count check (`>= 14`).
+  - Verified: headless import completed all 3 WAVs (note sporadic Godot 4.7 editor teardown exit code `-1073741819` post-`loading_editor_layout`); all 9 suites (`test_step1`, `test_step2a..2g`, `test_m2_step1`) and boot check passed under `gl_compatibility`.
+
+- **Next Step:** Approve Milestone 2, Step 2 plan (`Hall of Erased Faces`, Cairo Museum Archive Vaults + Nour intro + Mind Room #1).
+
+## Web Deployment Notes
+
+- Existing game already lives on the user's GitHub Pages domain.
+- Never overwrite the existing hosted game at the root.
+- Build a game picker landing page titled `Jashu Raj (The Game)`.
+- Place `Jashu Raj (Tomb of the Eclipse)` as option one.
+- Route each option to its own subfolder build.
+- Confirm exact domain spelling and repo path before pushing.

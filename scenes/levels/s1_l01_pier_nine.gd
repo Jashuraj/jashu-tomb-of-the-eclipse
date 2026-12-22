@@ -899,7 +899,17 @@ func complete_level_1() -> void:
 		"Dr. Tariq",
 		"God in heaven... Jashu, that iron isn't from this earth. And you just heard a name nobody has spoken in three thousand years. Get in—we're going to the Cairo Museum."
 	)
-	GameManager.prepare_level_complete(1, 1, "Rain on Pier Nine", _elapsed_sec, player.gold, player.shards, 0, 0)
+	GameManager.prepare_level_complete(
+		1,
+		1,
+		"Rain on Pier Nine",
+		_elapsed_sec,
+		player.gold,
+		player.shards,
+		GameManager.current_mind_lies_broken,
+		0,
+		GameManager.current_mind_lie_ids
+	)
 	GameManager.load_scene(LEVEL_COMPLETE_PATH)
 
 
