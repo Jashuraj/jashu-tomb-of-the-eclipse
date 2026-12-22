@@ -26,6 +26,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from remove_gemini_wm import remove_gemini_watermark
+
 CELL_SIZE: int = 256
 BASELINE_Y: int = 248
 TARGET_REF_H: float = 215.0
@@ -65,8 +67,8 @@ class AtlasSpec:
 
 
 def chroma_key_and_despill(rgba: np.ndarray) -> np.ndarray:
-    """Remove #00FF00 background globally, strip isolated specks, and despill edges."""
-    out = rgba.copy()
+    """Deblend Gemini watermark first, then remove #00FF00 background and despill edges."""
+    out, _wm_hit = remove_gemini_watermark(rgba.copy(), corr_threshold=0.22)
     rgb = out[:, :, :3].astype(np.int16)
     r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
     max_rb = np.maximum(r, b)

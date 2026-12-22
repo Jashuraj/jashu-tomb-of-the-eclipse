@@ -223,6 +223,14 @@
   - Added `tests/test_m3_step2.tscn/.gd` verifying 25-frame atlas counts, synced L5 assets, Mind Room #2 shatter (`+12 Lucidity`), North Door unlock, Retry reset, L5->L6 handoff, and Level 7 unlock.
   - Verified: `IMPORT_EXIT=0`, all 14 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
 
+- **Milestone 3, Step 2-Polish — Exact Reverse-Alpha Gemini Watermark Removal + L6 Assets Sync (DONE)**
+  - Extracted the exact `102x102` float32 Gemini watermark alpha template (`tools/gemini_wm_alpha_102.npy`, `x=2414..2515, y=1224..1325`, `max_alpha=0.305`) inside `tools/remove_gemini_wm.py` using inverse alpha blending `(comp - alpha * 255) / (1 - alpha)` gated by high-pass correlation.
+  - Wired `remove_gemini_watermark()` permanently into `tools/sync_raw_art.py`, `tools/pack_sand_warden.py`, and `tools/pack_chroma_sprites.py` so future backgrounds and sprite strips automatically deblend the diamond logo before cropping or keying.
+  - Cleaned `title_bg.png`, `slide_01..04.png`, all 6 backgrounds (`bg_l1`..`bg_l6`, keeping L3 parapet and L4 bollard crops), and all 25 Sand Warden frames (restoring shin armor on `idle` F3 and obelisk runes on `slam_red` F3, plus keeping clean `thrust` F2/F3 split).
+  - Auto-synced newly dropped Level 6 assets: `bg_l6_two_doors.png`, `tex_crypt_floor.png`, `tex_twin_door.png`, and `l6_crypt_explore.ogg`.
+  - Visually verified zero marks and clean sprites across `raw_art/_diag_after_fix.png` (removed after check).
+  - Verified: `IMPORT_EXIT=0`, all 14 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
+
 - **Next Step:** Review Milestone 3, Step 3 plan (`The Third Tomb`, Self-Blind power + Heart Scarab Shard #2 + Level 8 unlock).
 
 ## Web Deployment Notes

@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw
 
 from make_npc_portraits import OUT_SIZE as PORTRAIT_SIZE, make_midnight_dock_backdrop, remove_outer_bg_safe
 from pack_batch4_assets import make_seamless_tile, patch_watermark_by_template
+from remove_gemini_wm import remove_gemini_watermark
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = ROOT / "raw_art"
@@ -142,39 +143,35 @@ def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
         return
     dst.parent.mkdir(parents=True, exist_ok=True)
     rgb = np.array(Image.open(src).convert("RGB"), dtype=np.uint8)
+    # Mathematically reverse-alpha-deblend Gemini's bottom-right diamond logo FIRST on every background.
+    rgb, wm_removed = remove_gemini_watermark(rgb, corr_threshold=0.25)
     h, w, _ = rgb.shape
     canon = dst.name.lower()
 
     if canon == "bg_l1_pier_nine.png":
-        # Strip bottom & right 10% (keeps crisp 16:9 with zero Gemini sparkle).
-        crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.90)), int(round(h * 0.90))))
+        crop = _crop_to_16_9(rgb, (0, 0, w, h))
     elif canon == "bg_l2_cairo_museum.png":
-        # Strip bottom & right 11% (removes entire diamond watermark + excess foreground floor edge).
-        crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.89)), int(round(h * 0.89))))
+        # Light 4% floor/edge trim after exact WM removal.
+        mx = int(round(w * 0.02))
+        my = int(round(h * 0.02))
+        crop = _crop_to_16_9(rgb, (mx, my, w - mx, h - my))
     elif canon == "bg_l3_viaduct_chase.png":
-        # Crop bottom 26% (removes full painted parapet/handrail top tube + watermark).
+        # Crop bottom 26% (removes full painted parapet/handrail top tube).
         y1 = int(round(h * 0.74))
         crop = _crop_to_16_9(rgb, (0, 0, w, y1))
     elif canon == "bg_l4_auction_ship.png":
-        # Crop bottom 19% (removes painted steel deck bollards + watermark).
+        # Crop bottom 19% (removes painted steel deck bollards).
         y1 = int(round(h * 0.81))
         crop = _crop_to_16_9(rgb, (0, 0, w, y1))
     elif canon == "bg_l5_bent_pyramid.png":
-        # Balanced 12% edge trim (strips watermark cleanly while keeping Bent Pyramid framing).
-        crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.88)), int(round(h * 0.88))))
+        crop = _crop_to_16_9(rgb, (0, 0, w, h))
     elif canon == "bg_l6_two_doors.png":
-        crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.90)), int(round(h * 0.90))))
+        crop = _crop_to_16_9(rgb, (0, 0, w, h))
     else:
-        if w >= 1024 and h >= 576:
-            bx0, bx1 = int(w * 0.875), int(w * 0.945)
-            by0, by1 = int(h * 0.815), int(h * 0.945)
-            rgb = patch_watermark_by_template(rgb, (bx0, by0, bx1, by1))
-        mx = int(round(w * 0.06))
-        my = int(round(h * 0.06))
-        crop = _crop_to_16_9(rgb, (mx, my, w - mx, h - my))
+        crop = _crop_to_16_9(rgb, (0, 0, w, h))
 
     Image.fromarray(crop, mode="RGB").resize((1920, 1080), Image.Resampling.LANCZOS).save(dst, "PNG")
-    print(f"[OK] BG: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (1920x1080, src_crop={crop.shape[1]}x{crop.shape[0]})")
+    print(f"[OK] BG: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (1920x1080, wm_deblended={wm_removed}, src_crop={crop.shape[1]}x{crop.shape[0]})")
 
 
 def _build_boss_ref_sheet(src: Path) -> None:

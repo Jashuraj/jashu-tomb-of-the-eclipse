@@ -18,6 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from pack_chroma_sprites import segment_characters
+from remove_gemini_wm import remove_gemini_watermark
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW_ROOT = ROOT / "raw_art"
@@ -77,8 +78,10 @@ def _find_strip(filename: str) -> pathlib.Path:
 
 
 def key_warden_green(rgba: np.ndarray) -> np.ndarray:
-    """Strict vivid neon green key (G>=165, G-max(R,B)>=75) preserving amber eyes & gold cracks."""
-    out = rgba.copy()
+    """Deblend Gemini watermark first, then vivid green key preserving amber eyes & gold cracks."""
+    out, wm_hit = remove_gemini_watermark(rgba.copy(), corr_threshold=0.22)
+    if wm_hit:
+        print("  [wm] reverse-alpha-deblended Gemini logo before chroma key")
     rgb = out[:, :, :3].astype(np.int16)
     r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
     max_rb = np.maximum(r, b)
