@@ -217,6 +217,8 @@ func _build_geometry() -> void:
 
 	# Zone 4: Daylight Ridge Exit (X = 158..194)
 	_add_solid_box("RidgeFloor", Vector3(176.0, -0.5, 0.0), Vector3(36.0, 1.0, 4.6), _mat_sand)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L7_1", S1LevelKit.PROP_SARCOPHAGUS, 34.0, 0.0, -1.6, 2.2)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L7_2", S1LevelKit.PROP_SARCOPHAGUS, 162.0, 0.0, -1.6, 2.2)
 
 
 func _build_zone_lights() -> void:

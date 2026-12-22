@@ -18,6 +18,39 @@ const TEX_SAND: String = "res://assets/textures/bent_pyramid/tex_corbelled_stone
 const TEX_CRYPT: String = "res://assets/textures/two_doors/tex_crypt_floor.png"
 const TEX_MUSEUM_PILLAR: String = "res://assets/textures/cairo_museum/tex_museum_pillar.png"
 const TEX_STEEL_DECK: String = "res://assets/textures/auction_ship/tex_ship_steel_deck.png"
+const TEX_RED_PYRAMID: String = "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png"
+const TEX_ASWAN_GRANITE: String = "res://assets/textures/aswan_quarry/tex_aswan_granite.png"
+const TEX_SINAI_CLIFF: String = "res://assets/textures/sinai_cliff/tex_sinai_cliff.png"
+const TEX_TURQUOISE_MINE: String = "res://assets/textures/turquoise_mine/tex_turquoise_mine.png"
+
+const PROP_STELA: String = "res://assets/sprites/props/prop_stela.png"
+const PROP_TURRET: String = "res://assets/sprites/props/prop_turret.png"
+const PROP_MINE_CART: String = "res://assets/sprites/props/prop_mine_cart.png"
+const PROP_SARCOPHAGUS: String = "res://assets/sprites/props/prop_sarcophagus.png"
+const PROP_LANTERN: String = "res://assets/sprites/props/prop_hanging_lantern.png"
+const PROP_BOULDER: String = "res://assets/sprites/props/prop_boulder.png"
+const PROP_OBELISK: String = "res://assets/sprites/props/prop_obelisk.png"
+
+
+static func add_prop_sprite(parent: Node3D, node_name: String, tex_path: String, x: float, floor_top_y: float, z: float, target_h: float, hang_from_top: bool = false) -> Sprite3D:
+	if not ResourceLoader.exists(tex_path):
+		return null
+	var tex: Texture2D = load(tex_path) as Texture2D
+	if tex == null or tex.get_height() <= 0:
+		return null
+	var sp := Sprite3D.new()
+	sp.name = node_name
+	sp.texture = tex
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sp.shaded = true
+	var psize: float = target_h / float(tex.get_height())
+	sp.pixel_size = psize
+	# Ground strictly flush to floor_top_y (or hang cleanly from ceiling top).
+	sp.position = Vector3(x, floor_top_y - target_h * 0.5 if hang_from_top else floor_top_y + target_h * 0.5, z)
+	parent.add_child(sp)
+	return sp
 
 
 static func make_mat(tex_path: String, tint: Color, tile_m: float = 3.6, rough: float = 0.80, metal: float = 0.08) -> StandardMaterial3D:

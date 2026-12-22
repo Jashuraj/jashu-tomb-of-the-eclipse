@@ -54,7 +54,7 @@ func _ready() -> void:
 		"vo": VO_DIR + "l13_jashu_brief.wav",
 	}])
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L8_CAMP, AudioManager.MUSIC_L5_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L9_EXPLORE, AudioManager.MUSIC_L5_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _build_geometry() -> void:
-	var stone := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.58, 0.36, 0.28, 1.0), 3.6, 0.80)
+	var stone := S1LevelKit.make_mat(S1LevelKit.TEX_RED_PYRAMID, Color(0.95, 0.78, 0.70, 1.0), 3.6, 0.80)
 	var steel := S1LevelKit.make_mat(S1LevelKit.TEX_CONTAINER, Color(0.32, 0.26, 0.24, 1.0), 3.2, 0.56, 0.55)
 
 	S1LevelKit.add_solid_box(world_root, "KilnEntry", Vector3(22.0, -0.5, 0.0), Vector3(56.0, 1.0, 4.6), stone)
@@ -91,6 +91,9 @@ func _build_geometry() -> void:
 	S1LevelKit.add_solid_box(world_root, "SmelterYard", Vector3(108.0, -0.5, 0.0), Vector3(80.0, 1.0, 4.8), steel)
 	S1LevelKit.add_catwalk(world_root, "KilnCatwalk", 112.0, 2.4, 9.0, steel, -1.8)
 	_turret_node = S1LevelKit.add_solid_box(world_root, "SmelterTurret", Vector3(78.0, 0.9, -1.2), Vector3(1.4, 1.8, 1.4), steel)
+	var turret_vis := S1LevelKit.add_prop_sprite(_turret_node, "PropTurretSprite", S1LevelKit.PROP_TURRET, 0.0, -0.9, 0.72, 2.15)
+	if turret_vis != null:
+		(_turret_node.get_child(1) as MeshInstance3D).visible = false
 	var beacon := MeshInstance3D.new()
 	beacon.name = "TurretPromptBeacon"
 	var bbm := BoxMesh.new()
@@ -174,7 +177,8 @@ func jam_smelter_turret() -> void:
 	_turret_jammed = true
 	_rail_core_claimed = true
 	player.set_external_prompt("KILN GATE UNLOCKED")
-	AudioManager.play_sfx(&"sword_parry_clang", 0.06, -2.0)
+	AudioManager.play_sfx(&"sfx_turret_jam", 0.04, -1.0)
+	AudioManager.play_sfx(&"sword_parry_clang", 0.06, -4.0)
 	if _cable_mat != null:
 		_cable_mat.albedo_color = Color(0.28, 0.96, 0.62, 0.85)
 	if _kiln_gate != null:

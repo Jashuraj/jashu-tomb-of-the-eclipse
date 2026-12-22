@@ -8,7 +8,8 @@ const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
 const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
 const BG_PATH: String = "res://assets/textures/backgrounds/bg_l18_turquoise_cave.png"
 const BG_FALLBACK: String = "res://assets/textures/backgrounds/bg_l6_two_doors.png"
-const SHEET_ALLY: String = "res://assets/sprites/enemies/smuggler_sheet.png"
+const SHEET_ALLY: String = "res://assets/sprites/enemies/boss_kareem_sheet.png"
+const META_ALLY: String = "res://assets/sprites/enemies/boss_kareem_sheet_meta.json"
 const VO_DIR: String = "res://assets/audio/vo/"
 const SPAWN_POS: Vector3 = Vector3(2.0, 0.5, 0.0)
 
@@ -56,7 +57,7 @@ func _ready() -> void:
 	_build_lights()
 	_spawn_enemies()
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L6_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L17_TOMBS, AudioManager.MUSIC_L6_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -86,8 +87,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _build_geometry() -> void:
-	var shrine := S1LevelKit.make_mat(S1LevelKit.TEX_CRYPT, Color(0.46, 0.36, 0.28, 1.0), 3.4, 0.85)
-	var rock := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.56, 0.42, 0.30, 1.0), 3.6, 0.84)
+	var shrine := S1LevelKit.make_mat(S1LevelKit.TEX_TURQUOISE_MINE, Color(0.88, 0.78, 0.68, 1.0), 3.4, 0.85)
+	var rock := S1LevelKit.make_mat(S1LevelKit.TEX_TURQUOISE_MINE, Color(0.95, 0.86, 0.76, 1.0), 3.6, 0.84)
 
 	# Zone 1: Hathor Cave Shrine + Mimic Trap + Electrum Strip chest
 	S1LevelKit.add_solid_box(world_root, "CaveFloorA", Vector3(28.0, -0.5, 0.0), Vector3(68.0, 1.0, 4.8), shrine)
@@ -118,14 +119,16 @@ func _build_geometry() -> void:
 	_kareem_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_kareem_sprite.pixel_size = 0.008
 	_kareem_sprite.shaded = true
-	_kareem_sprite.position = Vector3(102.0, 1.024, -0.8)
-	_kareem_sprite.modulate = Color(0.76, 0.86, 0.68, 1.0)
+	_kareem_sprite.position = Vector3(102.0, 1.24, -0.8)
+	_kareem_sprite.modulate = Color.WHITE
 	if ResourceLoader.exists(SHEET_ALLY):
 		var at := AtlasTexture.new()
 		at.atlas = load(SHEET_ALLY) as Texture2D
-		at.region = Rect2(0, 0, 256, 256)
+		at.region = Rect2(0, 0, 320, 320)
 		_kareem_sprite.texture = at
 	world_root.add_child(_kareem_sprite)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L18_1", S1LevelKit.PROP_SARCOPHAGUS, 34.0, 0.0, -1.6, 2.2)
+	S1LevelKit.add_prop_sprite(world_root, "MineCart_L18_1", S1LevelKit.PROP_MINE_CART, 138.0, 0.0, -1.6, 2.0)
 
 	# Zone 4: Exit to Broken Seal shaft
 	S1LevelKit.add_solid_box(world_root, "CryptExitFloor", Vector3(174.0, -0.5, 0.0), Vector3(44.0, 1.0, 4.8), shrine)

@@ -1,7 +1,7 @@
 class_name BossDuelist
 extends CharacterBody3D
 ## Reusable fast sword-and-pistol Boss Duelist (Boss 3 Captain Rashid in L15 & Boss 4 Kareem in L20).
-## Active player-X facing tracking, 2 phases, zero red boxes, 4-point glints, Retry reset.
+## Uses real packed 320x320 AnimatedSprite3D atlases: boss_rashid_sheet & boss_kareem_sheet.
 
 signal engaged()
 signal stats_changed(hp_ratio: float, posture_ratio: float, staggered: bool)
@@ -9,8 +9,30 @@ signal phase_changed(new_phase: int)
 signal defeated(gold_drop: int)
 
 const GRAVITY: float = 24.0
-const SHEET_SMUGGLER: String = "res://assets/sprites/enemies/smuggler_sheet.png"
+const BOSS_ATLAS: Dictionary = {
+	&"rashid": {
+		"sheet": "res://assets/sprites/enemies/boss_rashid_sheet.png",
+		"meta": "res://assets/sprites/enemies/boss_rashid_sheet_meta.json",
+		"idle": "idle",
+		"walk": "walk",
+		"slash": "sword_combo",
+		"red": "pistol_shot",
+		"stagger": "stagger",
+		"death": "death",
+	},
+	&"kareem": {
+		"sheet": "res://assets/sprites/enemies/boss_kareem_sheet.png",
+		"meta": "res://assets/sprites/enemies/boss_kareem_sheet_meta.json",
+		"idle": "ally_idle",
+		"walk": "ally_idle",
+		"slash": "boss_attack",
+		"red": "boss_attack",
+		"stagger": "stagger",
+		"death": "death",
+	},
+}
 
+@export var unit_id: StringName = &"rashid"
 @export var boss_title: String = "CAPTAIN RASHID"
 @export var max_hp: int = 260
 @export var max_posture: int = 90
@@ -19,7 +41,7 @@ const SHEET_SMUGGLER: String = "res://assets/sprites/enemies/smuggler_sheet.png"
 @export var gold_drop: int = 350
 @export var arena_min_x: float = 96.0
 @export var arena_max_x: float = 148.0
-@export var boss_tint: Color = Color(0.95, 0.82, 0.68, 1.0)
+@export var boss_tint: Color = Color.WHITE
 @export var fallback_vo_path: String = ""
 
 var hp: int = 260
@@ -45,7 +67,7 @@ var _amber_glint: Node3D = null
 var _crimson_glint: Node3D = null
 var _execute_label: Label3D = null
 
-@onready var sprite: Sprite3D = $Sprite3D
+@onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
 
 func _ready() -> void:
@@ -53,6 +75,8 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1
 	hp = max_hp
+	if boss_title.to_lower().contains("kareem"):
+		unit_id = &"kareem"
 	_configure_sprite()
 	_amber_glint = CombatTelegraphFX.create_glint_star("AmberParryGlint", Color(1.0, 0.82, 0.24, 0.96), 1.05, 0.10)
 	_amber_glint.position = Vector3(float(_facing) * 0.78, 1.55, 0.18)
@@ -71,13 +95,51 @@ func _configure_sprite() -> void:
 	sprite.pixel_size = 0.008
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.shaded = true
-	if ResourceLoader.exists(SHEET_SMUGGLER):
-		var at := AtlasTexture.new()
-		at.atlas = load(SHEET_SMUGGLER) as Texture2D
-		at.region = Rect2(0, 0, 256, 256)
-		sprite.texture = at
-	sprite.scale = Vector3(1.16, 1.16, 1.0)
-	sprite.modulate = boss_tint
+	sprite.position.y = 1.24
+	sprite.scale = Vector3.ONE
+	sprite.modulate = Color.WHITE
+	var cfg: Dictionary = BOSS_ATLAS.get(unit_id, BOSS_ATLAS[&"rashid"])
+	var sheet_p: String = str(cfg["sheet"])
+	var meta_p: String = str(cfg["meta"])
+	if ResourceLoader.exists(sheet_p) and FileAccess.file_exists(meta_p):
+		var sheet: Texture2D = load(sheet_p) as Texture2D
+		var sf := SpriteFrames.new()
+		if sf.has_animation(&"default"):
+			sf.remove_animation(&"default")
+		var mf: FileAccess = FileAccess.open(meta_p, FileAccess.READ)
+		var meta: Dictionary = {}
+		if mf != null:
+			var parsed: Variant = JSON.parse_string(mf.get_as_text())
+			mf.close()
+			if typeof(parsed) == TYPE_DICTIONARY:
+				meta = parsed
+		var anims: Dictionary = meta.get("animations", {})
+		for rp: Array in [
+			[&"idle", str(cfg["idle"]), 5.0, true],
+			[&"walk", str(cfg["walk"]), 8.0, true],
+			[&"slash", str(cfg["slash"]), 10.5, false],
+			[&"red", str(cfg["red"]), 9.0, false],
+			[&"stagger", str(cfg["stagger"]), 6.0, false],
+			[&"death", str(cfg["death"]), 6.0, false],
+		]:
+			var aname: StringName = rp[0]
+			var mkey: String = str(rp[1])
+			sf.add_animation(aname)
+			sf.set_animation_speed(aname, float(rp[2]))
+			sf.set_animation_loop(aname, bool(rp[3]))
+			for c: Variant in anims.get(mkey, {}).get("frames", []):
+				var at := AtlasTexture.new()
+				at.atlas = sheet
+				at.region = Rect2(int(c[0]) * 320, int(c[1]) * 320, 320, 320)
+				sf.add_frame(aname, at)
+		sprite.sprite_frames = sf
+		sprite.play(&"idle")
+
+
+func _play_anim(anim_name: StringName) -> void:
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
+		if sprite.animation != anim_name:
+			sprite.play(anim_name)
 
 
 func engage() -> void:
@@ -86,6 +148,7 @@ func engage() -> void:
 	is_engaged = true
 	_state = &"idle"
 	_attack_cooldown = 0.9
+	_play_anim(&"idle")
 	engaged.emit()
 	_emit_stats()
 
@@ -107,7 +170,9 @@ func reset_boss(spawn_pos: Vector3) -> void:
 	_amber_glint.visible = false
 	_crimson_glint.visible = false
 	_execute_label.visible = false
-	sprite.modulate = boss_tint
+	sprite.rotation_degrees = Vector3.ZERO
+	sprite.modulate = Color.WHITE
+	_play_anim(&"idle")
 	_emit_stats()
 
 
@@ -127,6 +192,7 @@ func execute_finisher() -> bool:
 	if not is_dead:
 		_state = &"idle"
 		_attack_cooldown = 0.85
+		_play_anim(&"idle")
 	return true
 
 
@@ -146,8 +212,9 @@ func force_attack(is_red: bool) -> void:
 	_deflect_window_open = not is_red
 	_has_dealt_hit = false
 	_steel_cue_played = false
-	_crimson_glint.visible = is_red
 	_amber_glint.visible = false
+	_crimson_glint.visible = is_red
+	_play_anim(&"red" if is_red else &"slash")
 	if is_red:
 		AudioManager.play_sfx(&"gun_parry_boom", 0.05, -5.0)
 
@@ -199,6 +266,7 @@ func _enter_stagger(dur: float) -> void:
 	_state = &"stagger"
 	_state_timer = dur
 	posture = max_posture
+	_play_anim(&"stagger")
 	_emit_stats()
 
 
@@ -227,8 +295,8 @@ func _die() -> void:
 	_execute_label.visible = false
 	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
 	AudioManager.play_sfx(&"mind_lie_shatter", 0.05, -2.0)
-	sprite.rotation_degrees = Vector3(0.0, 0.0, -84.0 if _facing > 0 else 84.0)
-	sprite.position.y = 0.36
+	_play_anim(&"death")
+	sprite.rotation_degrees = Vector3.ZERO
 	_emit_stats()
 	defeated.emit(gold_drop)
 
@@ -254,7 +322,7 @@ func _physics_process(delta: float) -> void:
 		sprite.modulate = Color(1.0, 0.90, 0.58, 1.0)
 		CombatTelegraphFX.pulse_glint(_amber_glint, Color(1.0, 0.82, 0.24, 1.0), _glint_phase, 24.0)
 	else:
-		sprite.modulate = boss_tint
+		sprite.modulate = Color.WHITE
 	_execute_label.visible = is_staggered_executable()
 
 	if is_dead or not is_engaged or _player == null or not is_instance_valid(_player):
@@ -276,6 +344,7 @@ func _physics_process(delta: float) -> void:
 			posture = 0
 			_state = &"idle"
 			_attack_cooldown = 0.75
+			_play_anim(&"idle")
 			_emit_stats()
 	elif _state == &"windup":
 		velocity.x = _knockback_vx
@@ -301,9 +370,11 @@ func _physics_process(delta: float) -> void:
 		if _state_timer <= 0.0:
 			_state = &"idle"
 			_attack_cooldown = 0.90 if phase == 1 else 0.65
+			_play_anim(&"idle")
 	else:
 		_attack_cooldown -= delta
 		velocity.x = signf(dx) * (move_speed if phase == 1 else move_speed * 1.25) if absf(dx) > 2.2 else 0.0
+		_play_anim(&"walk" if absf(velocity.x) > 0.25 else &"idle")
 		if absf(dx) <= 2.8 and _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 15.0):
 			_attack_count += 1
 			force_attack(_attack_count % 2 == 0)

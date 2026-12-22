@@ -335,11 +335,17 @@
   - Spoiler scan across `ui/`, `scenes/`, `systems/`, `shaders/`: CLEAN (zero `"substitute"` hits).
   - Hygiene: `raw_art/.gdignore = true`, `Uploads/.gdignore = true`, `.env` in `.gitignore`.
   - Android config ready in `project.godot`: `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`. (APK export not run yet.)
-- **Optional Art & BGM Fallback Gaps:**
-  - Custom painted panoramas present: `bg_l1..bg_l6`. Fallbacks used for `bg_l7..bg_l20`.
-  - Custom OGG BGM present: `theme_title`, `theme_mind_room`, `l1..l6`, `boss_sand_warden`. Fallbacks used for `l7..l20`.
-  - Characters reusing existing clean sheets: `MummyEnemy` (`menu_mummy.png`), `BossDuelist` / `KareemAllySprite` (tinted `smuggler_sheet.png`), `BossGunshipRig` (procedural rig).
-- **Next Step:** Android APK export and live device playtest (or drop optional `bg_l7..l20` / character strips into `raw_art/` and run `tools/sync_raw_art.py`).
+- **Season 1 Master Integration & Gameplay Fix Pass (COMPLETE):**
+  - All `20` painted panoramas integrated (`bg_l1..bg_l20`, `1920x1080`, watermark deblended, `chapter_select_overlay.gd` filenames aligned).
+  - All `4` new seamless biome tiles (`512x512`): `tex_red_pyramid_stone`, `tex_aswan_granite`, `tex_sinai_cliff`, `tex_turquoise_mine` (zero green despill preserving cyan veins).
+  - All `7` chroma-keyed prop sprites wired via `S1LevelKit.add_prop_sprite()`: `prop_boulder`, `prop_hanging_lantern`, `prop_mine_cart`, `prop_obelisk`, `prop_sarcophagus`, `prop_stela`, `prop_turret` (plus `prop_metro_train` in L3).
+  - All `5` new animated enemy/boss atlases packed via `tools/pack_season1_units.py` (`green_leaks=0`, proof sheets in `raw_art/_audit_sheets/`): `linen_husk_sheet`, `tomb_crawler_sheet`, `khopesh_guardian_sheet`, `boss_rashid_sheet`, `boss_kareem_sheet`; `MummyEnemy` and `BossDuelist` upgraded to `AnimatedSprite3D`.
+  - Painted `boss_gunship_rig.png` (`1536x684`) wired with wingspan fit clamp (`~5.5 m`) inside `boss_gunship_rig.gd`.
+  - All `7` biome BGM OGGs integrated (`l7_bent_interior`, `l9_red_kiln`, `l10_aswan_quarry`, `l12_nile_barge`, `l15_sinai_cliff`, `l17_turquoise_tombs`, `boss_duel_finale`) plus `3` synthesized OGG SFX (`sfx_mummy_groan`, `sfx_crawler_hiss`, `sfx_turret_jam`) via `tools/gen_sfx_fallbacks.py`.
+  - Updated `tools/run_pipeline.py` to tolerate Godot 4.7 editor import teardown code `3221225477`, `tools/sync_raw_art.py` to skip duplicate `*_1` audio stems, `tests/test_step2g.gd` to accept WAV/OGG SFX, and `tests/test_passability_l1_l20.gd` to verify all integrated assets.
+  - Verified: `31/31` test suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `SPOILER_HITS=0`, `PIPELINE OK`.
+- **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
+- **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 
 ## Web Deployment Notes
 

@@ -63,7 +63,7 @@ func _ready() -> void:
 		"vo": VO_DIR + "l17_jashu_brief.wav",
 	}])
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L6_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L17_TOMBS, AudioManager.MUSIC_L6_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -86,8 +86,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _build_geometry() -> void:
-	var mine := S1LevelKit.make_mat(S1LevelKit.TEX_CRYPT, Color(0.36, 0.42, 0.44, 1.0), 3.4, 0.86)
-	var rock := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.42, 0.48, 0.46, 1.0), 3.8, 0.84)
+	var mine := S1LevelKit.make_mat(S1LevelKit.TEX_TURQUOISE_MINE, Color(0.95, 0.98, 0.96, 1.0), 3.4, 0.84)
+	var rock := S1LevelKit.make_mat(S1LevelKit.TEX_TURQUOISE_MINE, Color(0.76, 0.86, 0.84, 1.0), 3.8, 0.84)
 	var seal_mat := S1LevelKit.make_mat(S1LevelKit.TEX_SAND, Color(0.28, 0.54, 0.52, 1.0), 3.0, 0.72)
 
 	# Zone 1: Turquoise mine entrance & Proto-Sinaitic wall plaque
@@ -106,6 +106,9 @@ func _build_geometry() -> void:
 	world_root.add_child(plaque)
 	S1LevelKit.add_brazier(world_root, "MineBrazier_1", 12.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "MineBrazier_2", 38.0, 0.0)
+	S1LevelKit.add_prop_sprite(world_root, "MineCart_L17_1", S1LevelKit.PROP_MINE_CART, 28.0, 0.0, -1.5, 2.0)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L17_1", S1LevelKit.PROP_SARCOPHAGUS, 96.0, 0.0, -1.55, 2.2)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L17_2", S1LevelKit.PROP_SARCOPHAGUS, 116.0, 0.0, -1.55, 2.2)
 	S1LevelKit.add_loot_chest(interactables_root, "MineSupplyChest", 44.0, 0.0, 120, 8, 25)
 
 	# Zone 2: Collapse gap wall-run (overlaps both ledges + safe mid rest stone)

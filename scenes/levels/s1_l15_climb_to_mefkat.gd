@@ -6,7 +6,7 @@ extends Node3D
 const BOSS_SCENE: PackedScene = preload("res://scenes/enemies/boss_duelist.tscn")
 const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
 const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
-const BG_PATH: String = "res://assets/textures/backgrounds/bg_l15_climb_mefkat.png"
+const BG_PATH: String = "res://assets/textures/backgrounds/bg_l15_climb_to_mefkat.png"
 const BG_FALLBACK: String = "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png"
 const VO_DIR: String = "res://assets/audio/vo/"
 const SPAWN_POS: Vector3 = Vector3(2.0, 0.5, 0.0)
@@ -55,7 +55,7 @@ func _ready() -> void:
 		"vo": VO_DIR + "l15_jashu_brief.wav",
 	}])
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L5_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L15_CLIFF, AudioManager.MUSIC_L5_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -80,7 +80,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _build_geometry() -> void:
-	var cliff := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.62, 0.48, 0.36, 1.0), 3.6, 0.80)
+	var cliff := S1LevelKit.make_mat(S1LevelKit.TEX_SINAI_CLIFF, Color(0.95, 0.84, 0.76, 1.0), 3.6, 0.80)
 	var dark_stone := S1LevelKit.make_mat(S1LevelKit.TEX_CRYPT, Color(0.40, 0.32, 0.26, 1.0), 3.4, 0.86)
 
 	S1LevelKit.add_solid_box(world_root, "CliffApproach", Vector3(20.0, -0.5, 0.0), Vector3(52.0, 1.0, 4.6), cliff)
@@ -100,6 +100,8 @@ func _build_geometry() -> void:
 	S1LevelKit.add_brazier(world_root, "CliffBrazier_1", 18.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "CliffBrazier_2", 104.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "CliffBrazier_3", 138.0, 0.0)
+	S1LevelKit.add_prop_sprite(world_root, "PropObelisk_L15", S1LevelKit.PROP_OBELISK, 14.0, 0.0, -1.9, 3.8)
+	S1LevelKit.add_prop_sprite(world_root, "PropBoulder_L15", S1LevelKit.PROP_BOULDER, 108.0, 0.0, -1.9, 2.0)
 	S1LevelKit.add_exit_area(interactables_root, "StelaeExit", 184.0, 0.0, Color(0.95, 0.72, 0.34, 0.55), func(b: Node3D) -> void:
 		if b == player and _boss_defeated:
 			complete_level_15()
@@ -152,7 +154,7 @@ func _on_boss_engaged() -> void:
 		_arena_locked = true
 		_door_back.visible = true
 		_door_back.collision_layer = 1
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L4_COMBAT, AudioManager.MUSIC_L1_COMBAT, 0.8)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_BOSS_DUEL_FINALE, AudioManager.MUSIC_L4_COMBAT, 0.8)
 	dialogue.show_sequence([{
 		"speaker": "Captain Rashid",
 		"line": "Stand down, thief! Doctor Tariq warned me you would lie your way to the summit.",

@@ -78,8 +78,8 @@ def _godot_import() -> bool:
         for l in bad[:20]:
             print("  " + l)
         return False
-    # Godot 4.7 editor import sometimes emits exit code on teardown after succeeding; check fatal stderr.
-    if res.returncode != 0 and res.returncode != -1073741819:
+    # Godot 4.7 editor import sometimes emits 0xC0000005 on teardown after succeeding; check fatal stderr.
+    if res.returncode not in (0, -1073741819, 3221225477):
         print(f"[FAIL] Import exit={res.returncode}")
         print(combined[-800:])
         return False

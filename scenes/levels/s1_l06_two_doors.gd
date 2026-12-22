@@ -222,6 +222,8 @@ func _build_geometry() -> void:
 	# Zone 4: Burial Shaft Exit (X = 158..194)
 	_add_solid_box("ExitFloor", Vector3(176.0, -0.5, 0.0), Vector3(36.0, 1.0, 4.6), _mat_floor)
 	_add_solid_box("ExitBackWall", Vector3(176.0, 4.0, -2.4), Vector3(36.0, 9.0, 1.2), _mat_wall)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L6_1", S1LevelKit.PROP_SARCOPHAGUS, 50.0, 0.0, -1.5, 2.2)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L6_2", S1LevelKit.PROP_SARCOPHAGUS, 166.0, 0.0, -1.5, 2.2)
 
 
 func _build_zone_lights() -> void:

@@ -108,13 +108,13 @@ func _run_all() -> void:
 		var ms: AudioStream = load(mp) as AudioStream
 		_assert(ms is AudioStreamOggVorbis, "Music is not OggVorbis: " + mp)
 
-	# 5. Procedural temp WAV SFX files (14 M1 base + M2 additions)
+	# 5. Procedural SFX files (14 M1 base WAV + Season 1 OGG/WAV additions)
 	_assert(AudioManager.SFX_PATHS.size() >= 14, "Expected at least 14 SFX entries")
 	for k: Variant in AudioManager.SFX_PATHS.keys():
 		var sp: String = str(AudioManager.SFX_PATHS[k])
-		_assert(ResourceLoader.exists(sp), "Missing SFX WAV: " + sp)
+		_assert(ResourceLoader.exists(sp), "Missing SFX: " + sp)
 		var ws: AudioStream = load(sp) as AudioStream
-		_assert(ws is AudioStreamWAV, "SFX is not WAV: " + sp)
+		_assert(ws is AudioStreamWAV or ws is AudioStreamOggVorbis, "SFX is not WAV/OGG: " + sp)
 
 	# 6. Audio buses
 	_assert(AudioServer.get_bus_index(&"Master") >= 0, "Master bus missing")

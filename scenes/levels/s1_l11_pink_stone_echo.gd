@@ -52,7 +52,7 @@ func _ready() -> void:
 		"vo": VO_DIR + "l11_jashu_brief.wav",
 	}])
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L5_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L10_BOSS, AudioManager.MUSIC_L5_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -76,8 +76,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _build_geometry() -> void:
-	var granite := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.68, 0.44, 0.40, 1.0), 3.6, 0.72)
-	var wet_sand := S1LevelKit.make_mat(S1LevelKit.TEX_SAND, Color(0.54, 0.36, 0.32, 1.0), 3.8, 0.48)
+	var granite := S1LevelKit.make_mat(S1LevelKit.TEX_ASWAN_GRANITE, Color(0.95, 0.84, 0.78, 1.0), 3.6, 0.74)
+	var wet_sand := S1LevelKit.make_mat(S1LevelKit.TEX_SAND, Color(0.58, 0.40, 0.36, 1.0), 3.8, 0.48)
 	var iron := S1LevelKit.make_mat(S1LevelKit.TEX_CONTAINER, Color(0.28, 0.24, 0.26, 1.0), 3.0, 0.55, 0.45)
 
 	# Zone 1: Upper granite approach + slide ramp drop (X = -6..56)
@@ -105,6 +105,9 @@ func _build_geometry() -> void:
 	S1LevelKit.add_brazier(world_root, "Brazier_1", 18.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "Brazier_2", 90.0, -1.1)
 	S1LevelKit.add_brazier(world_root, "Brazier_3", 148.0, -1.1)
+	S1LevelKit.add_prop_sprite(world_root, "PropObelisk_L11", S1LevelKit.PROP_OBELISK, 24.0, 0.0, -1.8, 4.0)
+	S1LevelKit.add_prop_sprite(world_root, "PropBoulder_L11_1", S1LevelKit.PROP_BOULDER, 82.0, -1.1, -1.8, 1.9)
+	S1LevelKit.add_prop_sprite(world_root, "PropBoulder_L11_2", S1LevelKit.PROP_BOULDER, 156.0, -1.1, -1.9, 2.0)
 	S1LevelKit.add_exit_area(interactables_root, "NileDockExit", 184.0, -1.1, Color(0.95, 0.68, 0.30, 0.55), func(b: Node3D) -> void:
 		if b == player:
 			complete_level_11()

@@ -59,7 +59,7 @@ const CHAPTERS: Array[Dictionary] = [
 		"level": 8,
 		"title": "Red Dust Workbench",
 		"summary": "Camp Relief • Cold-Weld Craft",
-		"bg": "res://assets/textures/backgrounds/bg_l8_red_camp.png",
+		"bg": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
 		"fallback_bg": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
 	},
 	{
@@ -87,7 +87,7 @@ const CHAPTERS: Array[Dictionary] = [
 		"level": 12,
 		"title": "Barge on the Nile",
 		"summary": "Mind Room #3 • River Convoy",
-		"bg": "res://assets/textures/backgrounds/bg_l12_barge_nile.png",
+		"bg": "res://assets/textures/backgrounds/bg_l12_barge_on_nile.png",
 		"fallback_bg": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
 	},
 	{
@@ -108,14 +108,14 @@ const CHAPTERS: Array[Dictionary] = [
 		"level": 15,
 		"title": "Climb to Mefkat",
 		"summary": "Sinai Cliffs • Captain Rashid",
-		"bg": "res://assets/textures/backgrounds/bg_l15_climb_mefkat.png",
+		"bg": "res://assets/textures/backgrounds/bg_l15_climb_to_mefkat.png",
 		"fallback_bg": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
 	},
 	{
 		"level": 16,
 		"title": "Forest of Stones",
 		"summary": "Stelae Field • Sniper Hunt",
-		"bg": "res://assets/textures/backgrounds/bg_l16_forest_stones.png",
+		"bg": "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png",
 		"fallback_bg": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
 	},
 	{

@@ -63,7 +63,7 @@ func _ready() -> void:
 	_spawn_enemies()
 	_build_boss()
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L5_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L15_CLIFF, AudioManager.MUSIC_L5_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -90,8 +90,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _build_geometry() -> void:
-	var summit := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.68, 0.38, 0.28, 1.0), 3.6, 0.82)
-	var monolith := S1LevelKit.make_mat(S1LevelKit.TEX_CRYPT, Color(0.38, 0.24, 0.22, 1.0), 3.2, 0.86)
+	var summit := S1LevelKit.make_mat(S1LevelKit.TEX_SINAI_CLIFF, Color(0.95, 0.68, 0.56, 1.0), 3.6, 0.82)
+	var monolith := S1LevelKit.make_mat(S1LevelKit.TEX_SINAI_CLIFF, Color(0.62, 0.44, 0.38, 1.0), 3.2, 0.86)
 
 	# Zone 1: Storm approach with waking mummies
 	S1LevelKit.add_solid_box(world_root, "SummitApproach", Vector3(26.0, -0.5, 0.0), Vector3(64.0, 1.0, 4.8), summit)
@@ -125,6 +125,8 @@ func _build_geometry() -> void:
 	S1LevelKit.add_brazier(world_root, "SummitBrazier_1", 18.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "SummitBrazier_2", 96.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "SummitBrazier_3", 132.0, 0.0)
+	S1LevelKit.add_prop_sprite(world_root, "PropObelisk_L20", S1LevelKit.PROP_OBELISK, 102.0, 0.0, -1.9, 4.0)
+	S1LevelKit.add_prop_sprite(world_root, "PropBoulder_L20", S1LevelKit.PROP_BOULDER, 26.0, 0.0, -1.8, 1.9)
 
 	# Zone 4: Sealed cave mouth exit
 	S1LevelKit.add_solid_box(world_root, "SummitExitFloor", Vector3(174.0, -0.5, 0.0), Vector3(44.0, 1.0, 4.8), summit)
@@ -230,7 +232,8 @@ func _build_boss() -> void:
 	_boss.arena_min_x = 80.0
 	_boss.arena_max_x = 148.0
 	_boss.position = Vector3(122.0, 0.2, 0.0)
-	_boss.boss_tint = Color(0.78, 0.84, 0.72, 1.0)
+	_boss.boss_tint = Color.WHITE
+	_boss.unit_id = &"kareem"
 	enemies_root.add_child(_boss)
 	_boss.engaged.connect(_on_boss_engaged)
 	_boss.stats_changed.connect(func(hp_r: float, p_r: float, st: bool) -> void:
@@ -246,7 +249,7 @@ func _on_boss_engaged() -> void:
 		_arena_locked = true
 		_door_back.visible = true
 		_door_back.collision_layer = 1
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_BOSS_SAND_WARDEN, AudioManager.MUSIC_L4_COMBAT, 0.8)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_BOSS_DUEL_FINALE, AudioManager.MUSIC_L4_COMBAT, 0.8)
 	dialogue.show_sequence([{
 		"speaker": "Kareem",
 		"line": "One last fight to the Oath Stone! Then test that rock before you swing again!",

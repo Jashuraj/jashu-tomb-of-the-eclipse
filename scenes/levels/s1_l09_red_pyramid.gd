@@ -207,6 +207,8 @@ func _build_geometry() -> void:
 	# Zone 4: Shard #2 Sanctuary & Exit (X = 160..202)
 	_add_solid_box("SanctuaryFloor", Vector3(181.0, -0.5, 0.0), Vector3(42.0, 1.0, 4.8), _mat_floor)
 	_add_solid_box("SanctuaryBack", Vector3(181.0, 5.0, -2.4), Vector3(42.0, 11.0, 1.4), _mat_red_wall)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L9_1", S1LevelKit.PROP_SARCOPHAGUS, 18.0, 0.0, -1.6, 2.2)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L9_2", S1LevelKit.PROP_SARCOPHAGUS, 162.0, 0.0, -1.6, 2.2)
 
 
 func _build_zone_lights() -> void:

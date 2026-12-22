@@ -180,6 +180,8 @@ func _build_geometry() -> void:
 	_add_solid_box("CampBoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.5, 8.0, 5.0), _mat_red_stone)
 	_add_solid_box("CampCrateTable", Vector3(24.0, 0.55, -0.9), Vector3(3.6, 1.1, 1.6), _mat_red_stone)
 	_add_solid_box("RedPyramidSteps", Vector3(88.0, 0.25, -1.6), Vector3(22.0, 3.4, 2.2), _mat_red_stone)
+	S1LevelKit.add_prop_sprite(world_root, "Boulder_L8_1", S1LevelKit.PROP_BOULDER, 42.0, 0.0, -1.8, 1.9)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L8_1", S1LevelKit.PROP_SARCOPHAGUS, 72.0, 0.0, -1.5, 2.2)
 
 
 func _build_npc_sprite(node_name: String, sheet_path: String, meta_path: String, idle_key: String, talk_key: String, pos: Vector3) -> AnimatedSprite3D:

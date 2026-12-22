@@ -139,6 +139,64 @@ func _run() -> void:
 
 	for lvl_num: int in range(1, 21):
 		await _check_level(lvl_num)
+
+	# Verify ALL 20 panoramas, 5 new animated atlases, gunship sprite, 7 props, 4 biome tiles, 7 BGM, 3 SFX.
+	for lvl_num: int in range(1, 21):
+		var bg_found: bool = false
+		for f: String in DirAccess.get_files_at("res://assets/textures/backgrounds"):
+			if f.begins_with("bg_l%d_" % lvl_num) and f.ends_with(".png"):
+				var img: Image = Image.load_from_file(ProjectSettings.globalize_path("res://assets/textures/backgrounds/" + f))
+				_assert(img != null and img.get_width() == 1920 and img.get_height() == 1080, "BG %s must be 1920x1080" % f)
+				bg_found = true
+				break
+		_assert(bg_found, "Missing bg_l%d_*.png panorama" % lvl_num)
+
+	var req_assets: Array[String] = [
+		"res://assets/sprites/enemies/linen_husk_sheet.png",
+		"res://assets/sprites/enemies/tomb_crawler_sheet.png",
+		"res://assets/sprites/enemies/khopesh_guardian_sheet.png",
+		"res://assets/sprites/enemies/boss_rashid_sheet.png",
+		"res://assets/sprites/enemies/boss_kareem_sheet.png",
+		"res://assets/sprites/enemies/boss_gunship_rig.png",
+		"res://assets/sprites/props/prop_boulder.png",
+		"res://assets/sprites/props/prop_hanging_lantern.png",
+		"res://assets/sprites/props/prop_mine_cart.png",
+		"res://assets/sprites/props/prop_obelisk.png",
+		"res://assets/sprites/props/prop_sarcophagus.png",
+		"res://assets/sprites/props/prop_stela.png",
+		"res://assets/sprites/props/prop_turret.png",
+		"res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
+		"res://assets/textures/aswan_quarry/tex_aswan_granite.png",
+		"res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
+		"res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
+		"res://assets/audio/music/l7_bent_interior.ogg",
+		"res://assets/audio/music/l9_red_kiln.ogg",
+		"res://assets/audio/music/l10_aswan_quarry.ogg",
+		"res://assets/audio/music/l12_nile_barge.ogg",
+		"res://assets/audio/music/l15_sinai_cliff.ogg",
+		"res://assets/audio/music/l17_turquoise_tombs.ogg",
+		"res://assets/audio/music/boss_duel_finale.ogg",
+		"res://assets/audio/sfx/sfx_mummy_groan.ogg",
+		"res://assets/audio/sfx/sfx_crawler_hiss.ogg",
+		"res://assets/audio/sfx/sfx_turret_jam.ogg",
+	]
+	for p: String in req_assets:
+		_assert(ResourceLoader.exists(p), "Missing integrated asset: " + p)
+
+	var m_check: MummyEnemy = (load("res://scenes/enemies/mummy_enemy.tscn") as PackedScene).instantiate() as MummyEnemy
+	get_tree().root.add_child(m_check)
+	await get_tree().process_frame
+	_assert(m_check.sprite is AnimatedSprite3D, "MummyEnemy must use AnimatedSprite3D")
+	m_check.queue_free()
+
+	var bd_check: BossDuelist = (load("res://scenes/enemies/boss_duelist.tscn") as PackedScene).instantiate() as BossDuelist
+	bd_check.unit_id = &"kareem"
+	get_tree().root.add_child(bd_check)
+	await get_tree().process_frame
+	_assert(bd_check.sprite is AnimatedSprite3D, "BossDuelist must use AnimatedSprite3D")
+	bd_check.queue_free()
+	await get_tree().process_frame
+
 	SaveManager.current_data = backup
 	GameManager.clear_level_run_state()
 	AudioManager.stop_music(0.0)

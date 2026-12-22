@@ -6,7 +6,7 @@ extends Node3D
 const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
 const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
 const MIND_ROOM_SCENE: PackedScene = preload("res://ui/mind_room_overlay.tscn")
-const BG_PATH: String = "res://assets/textures/backgrounds/bg_l12_barge_nile.png"
+const BG_PATH: String = "res://assets/textures/backgrounds/bg_l12_barge_on_nile.png"
 const BG_FALLBACK: String = "res://assets/textures/backgrounds/bg_l4_auction_ship.png"
 const VO_DIR: String = "res://assets/audio/vo/"
 const SPAWN_POS: Vector3 = Vector3(2.0, 0.5, 0.0)
@@ -59,7 +59,7 @@ func _ready() -> void:
 	}])
 	AudioManager.stop_all_ambience()
 	AudioManager.set_rain_ambience(true)
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L4_EXPLORE, AudioManager.MUSIC_L1_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L12_BARGE, AudioManager.MUSIC_L4_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -108,6 +108,9 @@ func _build_geometry() -> void:
 	_gate_exit = S1LevelKit.add_solid_box(world_root, "ConvoyGate", Vector3(148.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), hull)
 	_gate_ind = S1LevelKit.add_gate_indicator(_gate_exit, 1, "SEAL")
 	S1LevelKit.add_loot_chest(interactables_root, "BargeChestL12", 104.0, 0.0, 150, 8, 25)
+	S1LevelKit.add_prop_sprite(world_root, "Lantern_L12_1", S1LevelKit.PROP_LANTERN, 16.0, 4.6, -1.2, 2.0, true)
+	S1LevelKit.add_prop_sprite(world_root, "Lantern_L12_2", S1LevelKit.PROP_LANTERN, 114.0, 4.8, -1.2, 2.0, true)
+	S1LevelKit.add_prop_sprite(world_root, "Lantern_L12_3", S1LevelKit.PROP_LANTERN, 174.0, 4.6, -1.2, 2.0, true)
 	# Zone 4: Stern exit (X = 154..194)
 	S1LevelKit.add_solid_box(world_root, "SternDeck", Vector3(174.0, -0.5, 0.0), Vector3(40.0, 1.0, 4.6), wood)
 	S1LevelKit.add_exit_area(interactables_root, "SmelterDockExit", 184.0, 0.0, Color(0.28, 0.88, 1.0, 0.55), func(b: Node3D) -> void:

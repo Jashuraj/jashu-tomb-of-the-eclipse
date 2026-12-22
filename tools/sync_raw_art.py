@@ -53,9 +53,14 @@ TITLE_PARALLAX_SIZE = (2112, 1188)
 PROOF_TITLE_PARALLAX_PATH = RAW_ROOT / "title_parallax_check.png"
 PROOF_TITLE_MENU_PATH = RAW_ROOT / "menu_mummy_check.png"
 
-AUDIO_EXTS = {".mp3", ".ogg", ".wav"}
-SKIP_DIR_NAMES = {"fails", "__pycache__"}
-SKIP_PORTRAIT_STEMS = {"jashu", "smuggler", "rifleman", "ironwing_shield"}
+AUDIO_EXTS = {".mp3", ".ogg", ".wav", ".m4a", ".flac"}
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+SKIP_DIR_NAMES = {"fails", "__pycache__", "_audit_sheets"}
+SKIP_PORTRAIT_STEMS = {"jashu", "smuggler", "rifleman", "ironwing_shield", "tomb_crawler", "khopesh", "rashid"}
+SKIP_AUDIO_STEMS = {"l15_sinai_cliff1", "l17_turquoise_tombs1"}
+
+EXPLORE_BGM_STEMS = {"l7_bent_interior", "l9_red_kiln", "l12_nile_barge", "l15_sinai_cliff", "l17_turquoise_tombs"}
+COMBAT_BGM_STEMS = {"l10_aswan_quarry", "boss_duel_finale", "boss_sand_warden"}
 
 KNOWN_TEX_SUBDIRS: dict[str, str] = {
     "tex_pyramid_limestone.png": "bent_pyramid",
@@ -126,6 +131,12 @@ def _should_skip_file(path: Path) -> bool:
     return False
 
 
+def _normalize_stem(stem: str) -> str:
+    s = re.sub(r"\s*\(\d+\)\s*$", "", stem.strip().lower())
+    s = re.sub(r"[\s\-]+", "_", s)
+    return s
+
+
 def _collect_newest_files() -> tuple[dict[str, Path], dict[str, Path]]:
     """Return (image_map by lower filename, audio_map by lower stem), newest mtime wins."""
     images: dict[str, Path] = {}
@@ -136,13 +147,13 @@ def _collect_newest_files() -> tuple[dict[str, Path], dict[str, Path]]:
         if not p.is_file() or _should_skip_file(p):
             continue
         ext_l = p.suffix.lower()
-        if ext_l == ".png":
-            key = p.name.lower()
+        if ext_l in IMAGE_EXTS:
+            key = _normalize_stem(p.stem) + ".png"
             prev = images.get(key)
             if prev is None or p.stat().st_mtime > prev.stat().st_mtime:
                 images[key] = p
         elif ext_l in AUDIO_EXTS:
-            key = p.stem.lower()
+            key = _normalize_stem(p.stem)
             prev = audio.get(key)
             if prev is None or p.stat().st_mtime > prev.stat().st_mtime:
                 audio[key] = p
@@ -417,8 +428,9 @@ def _process_prop_chroma(src: Path, dst: Path, dry_run: bool) -> None:
     g = rgba[:, :, 1].astype(np.int16)
     b = rgba[:, :, 2].astype(np.int16)
     mrb = np.maximum(r, b)
-    # Strict vivid neon-green chroma-key (protects turquoise patina and brass highlights).
-    is_green = (g >= 175) & ((g - mrb) >= 85)
+    # Strict vivid neon-green chroma-key (protects cyan-turquoise patina/veins and brass highlights).
+    is_turquoise = (b >= g - 24) & (b >= 70)
+    is_green = (g >= 175) & ((g - mrb) >= 85) & (~is_turquoise)
     alpha = np.where(is_green, 0, 255).astype(np.uint8)
     num_lbl, lbl_img, stats, _ = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8), connectivity=8)
     clean_a = np.zeros((h, w), dtype=np.uint8)
@@ -432,13 +444,13 @@ def _process_prop_chroma(src: Path, dst: Path, dry_run: bool) -> None:
         touches = cv2.dilate((alpha == 0).astype(np.uint8), kernel, iterations=1) > 0
         rr, gg, bb = out[:, :, 0].astype(np.int16), out[:, :, 1].astype(np.int16), out[:, :, 2].astype(np.int16)
         mx = np.maximum(rr, bb)
-        alpha[(alpha > 0) & touches & (gg >= 130) & ((gg - mx) >= 38)] = 0
-        spill = (alpha > 0) & touches & (gg > mx)
+        alpha[(alpha > 0) & touches & (gg >= 130) & ((gg - mx) >= 38) & (~is_turquoise)] = 0
+        spill = (alpha > 0) & touches & (gg > mx) & (~is_turquoise)
         out[:, :, 1][spill] = mx[spill].astype(np.uint8)
     out[:, :, 3] = alpha
     # Also kill bright yellow-green headlight flare bleed on prop edges (e.g., green lamp cone on train nose).
     rr, gg, bb = out[:, :, 0].astype(np.int16), out[:, :, 1].astype(np.int16), out[:, :, 2].astype(np.int16)
-    green_flare = (alpha > 0) & (gg >= 150) & ((gg - bb) >= 65) & (gg > rr + 12)
+    green_flare = (alpha > 0) & (gg >= 150) & ((gg - bb) >= 65) & (gg > rr + 12) & (~is_turquoise)
     alpha[green_flare] = 0
     out[:, :, 3] = alpha
     # Strip tiny isolated leftover debris after flare cleanup.
@@ -449,10 +461,10 @@ def _process_prop_chroma(src: Path, dst: Path, dry_run: bool) -> None:
             ca2[li2 == lbl] = 255
     alpha = ca2
     out[:, :, 3] = alpha
-    # Despill subtle green reflection left in tiny roof/bogie cracks.
+    # Despill subtle green reflection left in tiny cracks while protecting turquoise flecks.
     rr, gg, bb = out[:, :, 0].astype(np.int16), out[:, :, 1].astype(np.int16), out[:, :, 2].astype(np.int16)
     mx = np.maximum(rr, bb)
-    crack_spill = (alpha > 0) & (gg > mx) & ((gg - mx) >= 18)
+    crack_spill = (alpha > 0) & (gg > mx) & ((gg - mx) >= 18) & (~is_turquoise)
     out[:, :, 1][crack_spill] = mx[crack_spill].astype(np.uint8)
     ys, xs = np.where(alpha > 0)
     if ys.size == 0:
@@ -671,6 +683,13 @@ def _process_audio(src: Path, dst: Path, ffmpeg_path: str | None, dry_run: bool)
         return
     dst.parent.mkdir(parents=True, exist_ok=True)
     if ffmpeg_path:
+        stem_l = dst.stem.lower()
+        target_lufs = -15.0 if (stem_l in COMBAT_BGM_STEMS or "combat" in stem_l or "boss" in stem_l or "chase" in stem_l) else -18.0
+        af = (
+            "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB,"
+            f"areverse,silenceremove=start_periods=1:start_duration=0.05:start_threshold=-45dB,areverse,"
+            f"loudnorm=I={target_lufs:.1f}:TP=-1.0:LRA=11"
+        )
         cmd = [
             ffmpeg_path,
             "-y",
@@ -679,17 +698,19 @@ def _process_audio(src: Path, dst: Path, ffmpeg_path: str | None, dry_run: bool)
             "-i",
             str(src),
             "-af",
-            "loudnorm=I=-16:TP=-1.5:LRA=11",
+            af,
             "-c:a",
             "libvorbis",
             "-q:a",
             "5",
             "-ar",
             "44100",
+            "-ac",
+            "2",
             str(dst),
         ]
         subprocess.run(cmd, check=True)
-        print(f"[OK] AUDIO: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (loudnorm OGG)")
+        print(f"[OK] AUDIO: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (loudnorm={target_lufs:.0f} LUFS OGG)")
     else:
         copy_dst = dst.with_suffix(src.suffix.lower())
         shutil.copy2(src, copy_dst)
@@ -786,6 +807,9 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
             stats["skipped"] += 1
 
     for stem_l, src in sorted(audio.items()):
+        if stem_l in SKIP_AUDIO_STEMS:
+            stats["skipped"] += 1
+            continue
         if SFX_RE.match(stem_l):
             dst_sfx = (OUT_SFX / f"{stem_l}.ogg") if ffmpeg_path else (OUT_SFX / src.name.lower())
             if _is_up_to_date(src, dst_sfx, force):

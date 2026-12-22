@@ -127,7 +127,7 @@ func _make_material(tex_path: String, tint: Color, tile_m: float, rough: float) 
 
 
 func _init_materials() -> void:
-	_mat_granite = _make_material(TEX_GRANITE_PATH, Color(0.84, 0.56, 0.52, 1.0), 3.6, 0.80)
+	_mat_granite = _make_material(S1LevelKit.TEX_ASWAN_GRANITE, Color(0.92, 0.80, 0.74, 1.0), 3.6, 0.80)
 	_mat_concrete = _make_material(TEX_CONCRETE_PATH, Color(0.62, 0.58, 0.56, 1.0), 3.8, 0.84)
 	_mat_steel = _make_material(TEX_CONTAINER_PATH, Color(0.45, 0.42, 0.40, 1.0), 3.0, 0.65)
 
@@ -210,6 +210,11 @@ func _build_geometry() -> void:
 
 	# Zone 4: Deep Trench exit (X = 162..204)
 	_add_solid_box("TrenchExitFloor", Vector3(183.0, -0.5, 0.0), Vector3(42.0, 1.0, 4.8), _mat_granite)
+
+	# Grounded quarry landmarks & stone debris flush on Y = 0.0.
+	S1LevelKit.add_prop_sprite(world_root, "PropObelisk_L10", S1LevelKit.PROP_OBELISK, 14.0, 0.0, -2.2, 5.2)
+	S1LevelKit.add_prop_sprite(world_root, "PropBoulder_L10_1", S1LevelKit.PROP_BOULDER, 42.0, 0.0, -2.0, 2.2)
+	S1LevelKit.add_prop_sprite(world_root, "PropBoulder_L10_2", S1LevelKit.PROP_BOULDER, 166.0, 0.0, -2.0, 2.4)
 
 
 func _build_zone_lights() -> void:

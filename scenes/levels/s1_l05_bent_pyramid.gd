@@ -392,6 +392,11 @@ func _build_desert_props() -> void:
 	sand_wisp.initial_velocity_min = 1.8
 	sand_wisp.initial_velocity_max = 3.6
 	sand_wisp.emitting = true
+	# Real packed obelisk & boulder cutout props grounded flush on Y = 0.0.
+	S1LevelKit.add_prop_sprite(props, "PropObelisk_1", S1LevelKit.PROP_OBELISK, 22.0, 0.0, -1.9, 3.8)
+	S1LevelKit.add_prop_sprite(props, "PropObelisk_2", S1LevelKit.PROP_OBELISK, 102.0, 0.0, -2.0, 4.1)
+	S1LevelKit.add_prop_sprite(props, "PropBoulder_1", S1LevelKit.PROP_BOULDER, 33.0, 0.0, -1.8, 1.8)
+	S1LevelKit.add_prop_sprite(props, "PropBoulder_2", S1LevelKit.PROP_BOULDER, 134.0, 0.0, -1.9, 2.0)
 	props.add_child(sand_wisp)
 
 

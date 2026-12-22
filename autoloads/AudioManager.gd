@@ -19,10 +19,14 @@ const MUSIC_L4_COMBAT: String = "res://assets/audio/music/l4_auction_combat.ogg"
 const MUSIC_L5_EXPLORE: String = "res://assets/audio/music/l5_pyramid_explore.ogg"
 const MUSIC_BOSS_SAND_WARDEN: String = "res://assets/audio/music/boss_sand_warden.ogg"
 const MUSIC_L6_EXPLORE: String = "res://assets/audio/music/l6_crypt_explore.ogg"
-const MUSIC_L7_EXPLORE: String = "res://assets/audio/music/l7_angle_explore.ogg"
-const MUSIC_L8_CAMP: String = "res://assets/audio/music/l8_red_camp.ogg"
-const MUSIC_L9_EXPLORE: String = "res://assets/audio/music/l9_red_pyramid_explore.ogg"
-const MUSIC_L10_BOSS: String = "res://assets/audio/music/l10_aswan_boss.ogg"
+const MUSIC_L7_EXPLORE: String = "res://assets/audio/music/l7_bent_interior.ogg"
+const MUSIC_L8_CAMP: String = "res://assets/audio/music/l7_bent_interior.ogg"
+const MUSIC_L9_EXPLORE: String = "res://assets/audio/music/l9_red_kiln.ogg"
+const MUSIC_L10_BOSS: String = "res://assets/audio/music/l10_aswan_quarry.ogg"
+const MUSIC_L12_BARGE: String = "res://assets/audio/music/l12_nile_barge.ogg"
+const MUSIC_L15_CLIFF: String = "res://assets/audio/music/l15_sinai_cliff.ogg"
+const MUSIC_L17_TOMBS: String = "res://assets/audio/music/l17_turquoise_tombs.ogg"
+const MUSIC_BOSS_DUEL_FINALE: String = "res://assets/audio/music/boss_duel_finale.ogg"
 
 const SFX_PATHS: Dictionary = {
 	&"pistol_shot": SFX_DIR + "pistol_shot.wav",
@@ -45,6 +49,9 @@ const SFX_PATHS: Dictionary = {
 	&"menu_gunshot": SFX_DIR + "menu_gunshot.wav",
 	&"menu_mummy_rise": SFX_DIR + "menu_mummy_rise.wav",
 	&"menu_mummy_scream": SFX_DIR + "menu_mummy_scream.wav",
+	&"sfx_mummy_groan": SFX_DIR + "sfx_mummy_groan.ogg",
+	&"sfx_crawler_hiss": SFX_DIR + "sfx_crawler_hiss.ogg",
+	&"sfx_turret_jam": SFX_DIR + "sfx_turret_jam.ogg",
 }
 
 var master_volume: float = 1.0

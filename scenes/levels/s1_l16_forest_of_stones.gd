@@ -5,7 +5,7 @@ extends Node3D
 
 const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
 const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
-const BG_PATH: String = "res://assets/textures/backgrounds/bg_l16_forest_stones.png"
+const BG_PATH: String = "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png"
 const BG_FALLBACK: String = "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png"
 const VO_DIR: String = "res://assets/audio/vo/"
 const SPAWN_POS: Vector3 = Vector3(2.0, 0.5, 0.0)
@@ -49,7 +49,7 @@ func _ready() -> void:
 		"vo": VO_DIR + "l16_jashu_brief.wav",
 	}])
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L5_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L15_CLIFF, AudioManager.MUSIC_L5_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -91,16 +91,19 @@ func trigger_tea_cup_vision() -> void:
 
 
 func _build_geometry() -> void:
-	var stone := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.56, 0.46, 0.36, 1.0), 3.6, 0.84)
+	var stone := S1LevelKit.make_mat(S1LevelKit.TEX_SINAI_CLIFF, Color(0.92, 0.82, 0.72, 1.0), 3.6, 0.84)
 	var sand := S1LevelKit.make_mat(S1LevelKit.TEX_SAND, Color(0.62, 0.50, 0.38, 1.0), 4.0, 0.90)
 
 	S1LevelKit.add_solid_box(world_root, "StelaeGround", Vector3(94.0, -0.5, 0.0), Vector3(200.0, 1.0, 4.8), sand)
 	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.8), stone)
-	# Carved sandstone stelae monoliths weaving cover along back edge
+	# Real packed carved stelae monoliths weaving cover along back edge.
 	for i: int in 9:
 		var sx: float = 20.0 + float(i) * 14.0
-		var sh: float = 3.2 + float((i * 5) % 3) * 0.7
-		S1LevelKit.add_solid_box(world_root, "Stele_%d" % i, Vector3(sx, sh * 0.5, -1.8), Vector3(1.3, sh, 0.7), stone)
+		var sh: float = 3.4 + float((i * 5) % 3) * 0.65
+		var sp_st := S1LevelKit.add_prop_sprite(world_root, "Stele_%d" % i, S1LevelKit.PROP_STELA, sx, 0.0, -1.8, sh)
+		if sp_st == null:
+			S1LevelKit.add_solid_box(world_root, "Stele_%d" % i, Vector3(sx, sh * 0.5, -1.8), Vector3(1.3, sh, 0.7), stone)
+	S1LevelKit.add_prop_sprite(world_root, "Boulder_L16_1", S1LevelKit.PROP_BOULDER, 72.0, 0.0, -1.9, 1.8)
 	S1LevelKit.add_catwalk(world_root, "SpotterLedgeA", 56.0, 2.2, 8.0, stone, -1.4)
 	S1LevelKit.add_catwalk(world_root, "SpotterLedgeB", 108.0, 2.4, 8.0, stone, -1.4)
 	S1LevelKit.add_loot_chest(interactables_root, "StelaeCacheL16", 84.0, 0.0, 160, 14, 30)

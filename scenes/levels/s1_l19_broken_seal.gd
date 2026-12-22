@@ -62,7 +62,7 @@ func _ready() -> void:
 		"vo": VO_DIR + "l19_jashu_brief.wav",
 	}])
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L4_COMBAT, AudioManager.MUSIC_L1_COMBAT, 0.9)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L17_TOMBS, AudioManager.MUSIC_L4_COMBAT, 0.9)
 
 
 func _exit_tree() -> void:
@@ -104,8 +104,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _build_geometry() -> void:
-	var vault := S1LevelKit.make_mat(S1LevelKit.TEX_CRYPT, Color(0.42, 0.38, 0.32, 1.0), 3.4, 0.85)
-	var slab := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.54, 0.46, 0.36, 1.0), 3.6, 0.82)
+	var vault := S1LevelKit.make_mat(S1LevelKit.TEX_TURQUOISE_MINE, Color(0.90, 0.94, 0.88, 1.0), 3.4, 0.85)
+	var slab := S1LevelKit.make_mat(S1LevelKit.TEX_TURQUOISE_MINE, Color(0.95, 0.88, 0.78, 1.0), 3.6, 0.82)
 
 	# Zone 1: Inner shrine entry
 	S1LevelKit.add_solid_box(world_root, "VaultFloorA", Vector3(24.0, -0.5, 0.0), Vector3(60.0, 1.0, 4.8), vault)
@@ -126,6 +126,8 @@ func _build_geometry() -> void:
 	S1LevelKit.add_lane_portal(interactables_root, "VaultLanePortalBG", Vector3(126.0, 3.5, -4.0))
 	S1LevelKit.add_brazier(world_root, "VaultBrazier_2", 112.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "VaultBrazier_3", 148.0, 0.0)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L19_1", S1LevelKit.PROP_SARCOPHAGUS, 20.0, 0.0, -1.6, 2.2)
+	S1LevelKit.add_prop_sprite(world_root, "MineCart_L19_1", S1LevelKit.PROP_MINE_CART, 110.0, 0.0, -1.6, 2.0)
 	_shard_chest = S1LevelKit.add_loot_chest(interactables_root, "Shard4Chest", 148.0, 0.0, 180, 12, 30, "", "", true)
 	_shard_chest.loot_collected.connect(func(_g: int, _a: int, _h: int, _n: String) -> void:
 		record_keycard_clue()

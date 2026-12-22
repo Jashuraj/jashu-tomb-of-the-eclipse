@@ -54,7 +54,7 @@ func _ready() -> void:
 		"vo": VO_DIR + "l14_jashu_brief.wav",
 	}])
 	AudioManager.stop_all_ambience()
-	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L6_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L7_EXPLORE, AudioManager.MUSIC_L6_EXPLORE, 1.0)
 
 
 func _exit_tree() -> void:
@@ -143,6 +143,8 @@ func _build_geometry() -> void:
 	S1LevelKit.add_brazier(world_root, "CageBrazier_1", 18.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "CageBrazier_2", 96.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "CageBrazier_3", 158.0, 0.0)
+	S1LevelKit.add_prop_sprite(world_root, "Boulder_L14_1", S1LevelKit.PROP_BOULDER, 32.0, 0.0, -1.8, 1.8)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L14_1", S1LevelKit.PROP_SARCOPHAGUS, 108.0, 0.0, -1.6, 2.2)
 	S1LevelKit.add_exit_area(interactables_root, "SinaiShaftExit", 184.0, 0.0, Color(0.95, 0.72, 0.34, 0.55), func(b: Node3D) -> void:
 		if b == player:
 			complete_level_14()

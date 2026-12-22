@@ -108,6 +108,10 @@ func _configure_sprite() -> void:
 			sf.add_frame(k, tex)
 	elif ResourceLoader.exists(SINGLE_SPRITE_PATH):
 		var tex_s: Texture2D = load(SINGLE_SPRITE_PATH)
+		# Keep ~5.5 m wingspan for oversized 1536x684 painted gunship cutout.
+		var w_px: float = maxf(float(tex_s.get_width()), 1.0)
+		var fit_s: float = clampf(5.5 / (w_px * sprite.pixel_size), 0.25, 1.6)
+		sprite.scale = Vector3(fit_s, fit_s, fit_s)
 		for k: StringName in [&"hover", &"red_missile", &"stunned", &"death"]:
 			sf.add_animation(k)
 			sf.add_frame(k, tex_s)
