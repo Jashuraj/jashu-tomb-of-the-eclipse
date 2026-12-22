@@ -1,0 +1,159 @@
+class_name LevelQuarryKiln
+extends Node3D
+## Season 1 Level 13: The Quarry Kiln (Old Smelter Ruins, X = 0..192 m).
+## Cold-Weld jams automated smelter turrets; unlocks Piezo-Quartz Rail Core; backward Spell 30B clue.
+
+const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
+const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
+const BG_PATH: String = "res://assets/textures/backgrounds/bg_l13_quarry_kiln.png"
+const BG_FALLBACK: String = "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png"
+const VO_DIR: String = "res://assets/audio/vo/"
+const SPAWN_POS: Vector3 = Vector3(2.0, 0.5, 0.0)
+
+var _elapsed_sec: float = 0.0
+var _level_done: bool = false
+var _death_shown: bool = false
+var _light_timer: float = 0.0
+var _turret_jammed: bool = false
+var _rail_core_claimed: bool = false
+var _zone_lights: Array[OmniLight3D] = []
+var _turret_node: Node3D = null
+var _kiln_gate: StaticBody3D = null
+
+@onready var player: JashuPlayer = $Jashu
+@onready var hud: HudMain = $HudMain
+@onready var dialogue: DialogueOverlay = $DialogueOverlay
+@onready var world_root: Node3D = $Geometry
+@onready var interactables_root: Node3D = $Interactables
+@onready var enemies_root: Node3D = $Enemies
+
+
+func _ready() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	GameManager.clear_level_run_state()
+	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_13_SCENE_PATH
+	GameManager.set_level_info(1, 13, "THE QUARRY KILN", "COLD-WELD TURRET & CLAIM RAIL CORE")
+	hud.bind_player(player)
+	player.global_position = SPAWN_POS
+	player.died.connect(_on_player_died)
+
+	var bg := BackdropLayer.new()
+	bg.name = "BackdropLayer"
+	add_child(bg)
+	bg.setup(&"desert", player, BG_PATH if ResourceLoader.exists(BG_PATH) else BG_FALLBACK)
+
+	_build_geometry()
+	_build_lights()
+	_spawn_enemies()
+	dialogue.show_sequence([{
+		"speaker": "Jashu",
+		"line": "Automated smelter turrets guarding the kiln. Cold-Weld should jam their barrels dead.",
+		"vo": VO_DIR + "l13_jashu_brief.wav",
+	}])
+	AudioManager.stop_all_ambience()
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L8_CAMP, AudioManager.MUSIC_L5_EXPLORE, 1.0)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	AudioManager.stop_vo()
+
+
+func _physics_process(delta: float) -> void:
+	if _level_done:
+		return
+	_elapsed_sec += delta
+	_light_timer += delta
+	if _light_timer >= 0.10:
+		_light_timer = 0.0
+		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+	if not _turret_jammed and player.global_position.x >= 72.0 and player.global_position.x <= 84.0:
+		if Input.is_action_just_pressed(&"power_activate") or Input.is_action_just_pressed(&"interact"):
+			jam_smelter_turret()
+	if player.global_position.y < -12.0 and not _death_shown:
+		player.apply_damage(999, "Tip: Cold-Weld [Q/E] the turret chassis to open the kiln gate.")
+
+
+func _build_geometry() -> void:
+	var stone := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.58, 0.36, 0.28, 1.0), 3.6, 0.80)
+	var steel := S1LevelKit.make_mat(S1LevelKit.TEX_CONTAINER, Color(0.32, 0.26, 0.24, 1.0), 3.2, 0.56, 0.55)
+
+	S1LevelKit.add_solid_box(world_root, "KilnEntry", Vector3(22.0, -0.5, 0.0), Vector3(56.0, 1.0, 4.6), stone)
+	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.6), stone)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL13", 58.0, 14.0, stone, 0.0, 2.3)
+	S1LevelKit.add_solid_box(world_root, "SmelterYard", Vector3(106.0, -0.5, 0.0), Vector3(76.0, 1.0, 4.8), steel)
+	S1LevelKit.add_catwalk(world_root, "KilnCatwalk", 112.0, 2.4, 9.0, steel, -1.8)
+	_turret_node = S1LevelKit.add_solid_box(world_root, "SmelterTurret", Vector3(78.0, 0.9, -1.2), Vector3(1.4, 1.8, 1.4), steel)
+	_kiln_gate = S1LevelKit.add_solid_box(world_root, "KilnGate", Vector3(138.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), steel)
+	S1LevelKit.add_loot_chest(interactables_root, "RailCoreChest", 96.0, 0.0, 180, 12, 30, "PIEZO-QUARTZ CORE", "Rail Core salvaged! Back of Shard #2 shows Spell 30B carved backward.")
+	S1LevelKit.add_solid_box(world_root, "KilnExitDeck", Vector3(172.0, -0.5, 0.0), Vector3(44.0, 1.0, 4.6), stone)
+	S1LevelKit.add_brazier(world_root, "KilnBrazier_1", 16.0, 0.0)
+	S1LevelKit.add_brazier(world_root, "KilnBrazier_2", 78.0, 0.0)
+	S1LevelKit.add_brazier(world_root, "KilnBrazier_3", 156.0, 0.0)
+	S1LevelKit.add_exit_area(interactables_root, "ShaftExitL13", 184.0, 0.0, Color(0.96, 0.56, 0.22, 0.55), func(b: Node3D) -> void:
+		if b == player:
+			complete_level_13()
+	)
+
+
+func _build_lights() -> void:
+	for sp: Array in [
+		[Vector3(14.0, 4.0, 2.2), Color(1.0, 0.62, 0.28, 1.0), 2.6, 20.0],
+		[Vector3(78.0, 4.0, 2.2), Color(1.0, 0.44, 0.20, 1.0), 2.8, 22.0],
+		[Vector3(114.0, 4.4, 2.2), Color(0.95, 0.68, 0.32, 1.0), 2.4, 20.0],
+		[Vector3(180.0, 3.8, 2.0), Color(0.30, 0.85, 0.98, 1.0), 2.4, 18.0],
+	]:
+		var l := OmniLight3D.new()
+		l.position = sp[0]
+		l.light_color = sp[1]
+		l.light_energy = float(sp[2])
+		l.omni_range = float(sp[3])
+		add_child(l)
+		_zone_lights.append(l)
+	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+
+
+func _spawn_enemies() -> void:
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_1", 32.0, 0.0, player)
+	S1LevelKit.spawn_shield(enemies_root, "Shield_L13_1", 104.0, 0.0, player)
+	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L13_1", 112.0, 2.4, player)
+
+
+func jam_smelter_turret() -> void:
+	if _turret_jammed:
+		return
+	_turret_jammed = true
+	_rail_core_claimed = true
+	AudioManager.play_sfx(&"sword_parry_clang", 0.06, -2.0)
+	if _kiln_gate != null:
+		_kiln_gate.visible = false
+		_kiln_gate.collision_layer = 0
+	dialogue.show_sequence([
+		{
+			"speaker": "Nour",
+			"line": "Look closely at the back of Shard number two. Spell thirty B is carved completely backward.",
+			"vo": VO_DIR + "l13_nour_spell30b.wav",
+		},
+		{
+			"speaker": "Nour",
+			"line": "Rail core salvaged. Watch the underground granite shaft east of the kiln.",
+			"vo": VO_DIR + "l13_nour_exit.wav",
+		},
+	])
+
+
+func complete_level_13() -> void:
+	if _level_done:
+		return
+	_level_done = true
+	GameManager.prepare_level_complete(1, 13, "The Quarry Kiln", _elapsed_sec, player.gold, player.shards, GameManager.current_mind_lies_broken, 0, GameManager.current_mind_lie_ids)
+	GameManager.load_scene(LEVEL_COMPLETE_PATH)
+
+
+func _on_player_died(tip: String) -> void:
+	if _death_shown or _level_done:
+		return
+	_death_shown = true
+	GameManager.last_death_tip = tip
+	add_child(DEATH_SCENE.instantiate() as DeathScreen)
