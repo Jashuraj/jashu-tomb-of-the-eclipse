@@ -1,6 +1,6 @@
 class_name ControlsPanel
 extends Control
-## Reusable Controls reference overlay listing PC Keyboard/Mouse and Touch actions.
+## AAA Controls reference overlay listing PC Keyboard/Mouse and Touch actions.
 
 signal closed()
 
@@ -23,7 +23,11 @@ const ROWS: Array = [
 	["Toggle Touch HUD", "F4 (PC Preview)", "Auto on Mobile"],
 ]
 
+var _open_tween: Tween = null
+
+@onready var dim_rect: ColorRect = $Dim
 @onready var safe_area: MarginContainer = $SafeArea
+@onready var panel: PanelContainer = $SafeArea/Center/Panel
 @onready var grid: GridContainer = $SafeArea/Center/Panel/VBox/Grid
 @onready var close_btn: Button = $SafeArea/Center/Panel/VBox/CloseBtn
 
@@ -35,17 +39,27 @@ func _ready() -> void:
 	if header != null:
 		header.text = EclipseAAATheme.format_tracked("CONTROLS")
 		EclipseAAATheme.style_header(header, 22, EclipseAAATheme.GOLD_BRIGHT)
-	var panel: PanelContainer = get_node_or_null("SafeArea/Center/Panel") as PanelContainer
-	if panel != null:
-		panel.remove_theme_stylebox_override("panel")
+	EclipseAAATheme.style_primary_button(close_btn)
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	close_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
-	get_viewport().size_changed.connect(func() -> void:
-		SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
-	)
+	_apply_safe()
+	get_viewport().size_changed.connect(_apply_safe)
 	_populate_grid()
 	close_btn.pressed.connect(_on_close)
+	_open_tween = EclipseAAATheme.animate_modal_open(panel, dim_rect)
+
+
+func _exit_tree() -> void:
+	if _open_tween != null and _open_tween.is_valid():
+		_open_tween.kill()
+		_open_tween = null
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe):
+		vp.size_changed.disconnect(_apply_safe)
+
+
+func _apply_safe() -> void:
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
 
 
 func _populate_grid() -> void:
@@ -61,12 +75,12 @@ func _populate_grid() -> void:
 			if is_header:
 				lbl.add_theme_font_override("font", EclipseAAATheme.get_header_font())
 				lbl.add_theme_color_override("font_color", EclipseAAATheme.GOLD_BRIGHT)
-				lbl.add_theme_font_size_override("font_size", 13)
+				lbl.add_theme_font_size_override("font_size", 12)
 			elif col_idx == 0:
 				lbl.add_theme_color_override("font_color", EclipseAAATheme.IVORY)
 				lbl.add_theme_font_size_override("font_size", 13)
 			else:
-				lbl.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT if col_idx == 1 else Color(0.76, 0.88, 0.78, 1.0))
+				lbl.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT if col_idx == 1 else Color(0.76, 0.88, 0.80, 1.0))
 				lbl.add_theme_font_size_override("font_size", 13)
 			grid.add_child(lbl)
 

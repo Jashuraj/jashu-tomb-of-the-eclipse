@@ -3,17 +3,21 @@
 [ext_resource type="Script" path="res://ui/intro_sequence.gd" id="1_intro"]
 
 [sub_resource type="StyleBoxFlat" id="Style_sub"]
-bg_color = Color(0.03, 0.04, 0.06, 0.78)
+bg_color = Color(0.020, 0.026, 0.040, 0.84)
 border_width_top = 1
-border_color = Color(0.85, 0.68, 0.28, 0.75)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-content_margin_left = 20.0
-content_margin_top = 12.0
-content_margin_right = 20.0
-content_margin_bottom = 12.0
+border_width_bottom = 1
+border_color = Color(0.784, 0.643, 0.365, 0.68)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 14
+shadow_offset = Vector2(0, 4)
 
 [node name="IntroSequence" type="Control"]
 layout_mode = 3
@@ -32,7 +36,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.02, 0.02, 0.03, 1)
+color = Color(0.015, 0.018, 0.028, 1)
 
 [node name="SlideClip" type="Control" parent="."]
 clip_contents = true
@@ -77,15 +81,17 @@ mouse_filter = 2
 [node name="RootVBox" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 10
 
 [node name="TopRow" type="HBoxContainer" parent="SafeArea/RootVBox"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 10
 
 [node name="SlideCounter" type="Label" parent="SafeArea/RootVBox/TopRow"]
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9, 0.78, 0.45, 0.9)
 text = "INTRO  1 / 4"
 
 [node name="Spacer" type="Control" parent="SafeArea/RootVBox/TopRow"]
@@ -94,17 +100,12 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="NextBtn" type="Button" parent="SafeArea/RootVBox/TopRow"]
-custom_minimum_size = Vector2(120, 48)
+custom_minimum_size = Vector2(124, 44)
 layout_mode = 2
 text = "NEXT"
 
-[node name="Gap" type="Control" parent="SafeArea/RootVBox/TopRow"]
-custom_minimum_size = Vector2(12, 0)
-layout_mode = 2
-mouse_filter = 2
-
 [node name="SkipBtn" type="Button" parent="SafeArea/RootVBox/TopRow"]
-custom_minimum_size = Vector2(120, 48)
+custom_minimum_size = Vector2(124, 44)
 layout_mode = 2
 text = "SKIP"
 
@@ -121,21 +122,26 @@ theme_override_styles/panel = SubResource("Style_sub")
 [node name="SubVBox" type="VBoxContainer" parent="SafeArea/RootVBox/SubtitlePanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="SpeakerLabel" type="Label" parent="SafeArea/RootVBox/SubtitlePanel/SubVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.92, 0.74, 0.3, 0.95)
-theme_override_font_sizes/font_size = 13
 text = "NARRATOR"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="SafeArea/RootVBox/SubtitlePanel/SubVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.97, 0.94, 0.88, 1)
-theme_override_font_sizes/font_size = 20
 text = ""
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="SlideProgress" type="ProgressBar" parent="SafeArea/RootVBox/SubtitlePanel/SubVBox"]
+custom_minimum_size = Vector2(220, 4)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+max_value = 1.0
+value = 0.0
+show_percentage = false

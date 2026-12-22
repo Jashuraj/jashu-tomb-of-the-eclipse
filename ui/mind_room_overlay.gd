@@ -55,15 +55,17 @@ var _music_pushed: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 20
+	EclipseAAATheme.apply_to(safe_area)
+	EclipseAAATheme.style_header(title_label, 18, EclipseAAATheme.CYAN)
+	EclipseAAATheme.style_header(clue_title, 16, EclipseAAATheme.IVORY)
+	EclipseAAATheme.style_danger_button(shatter_btn)
 	_grade_mat = grade_rect.material as ShaderMaterial
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	hotspot_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for ctrl: Control in [exit_btn, shatter_btn, step_0_btn, step_1_btn, step_2_btn, timeline_slider]:
 		ctrl.mouse_filter = Control.MOUSE_FILTER_STOP
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 20.0, 14.0, 20.0, 14.0)
-	get_viewport().size_changed.connect(func() -> void:
-		SafeAreaHelper.apply_margins(safe_area, get_viewport(), 20.0, 14.0, 20.0, 14.0)
-	)
+	_apply_safe()
+	get_viewport().size_changed.connect(_apply_safe)
 
 	exit_btn.pressed.connect(close)
 	shatter_btn.pressed.connect(func() -> void: attempt_shatter_selected())
@@ -79,7 +81,14 @@ func _ready() -> void:
 	get_tree().paused = true
 
 
+func _apply_safe() -> void:
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 20.0, 14.0, 20.0, 14.0)
+
+
 func _exit_tree() -> void:
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe):
+		vp.size_changed.disconnect(_apply_safe)
 	_cleanup_world_echoes()
 	if _music_pushed:
 		_music_pushed = false

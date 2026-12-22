@@ -8,6 +8,7 @@ signal camp_requested()
 const SLOW_MO_DURATION: float = 1.2
 
 var _token: int = 0
+var _collapse_tween: Tween = null
 
 @onready var fade_rect: ColorRect = $FadeRect
 @onready var safe_area: MarginContainer = $SafeArea
@@ -23,28 +24,38 @@ func _ready() -> void:
 	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
 	if header != null:
 		header.text = EclipseAAATheme.format_tracked("FALLEN IN THE DARK")
-		EclipseAAATheme.style_header(header, 26, EclipseAAATheme.CRIMSON)
+		EclipseAAATheme.style_header(header, 26, EclipseAAATheme.CRIMSON_BRIGHT)
 	panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_panel_style(EclipseAAATheme.CRIMSON, 1, 28.0, 22.0, EclipseAAATheme.OBSIDIAN_DEEP))
+	tip_label.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
 	EclipseAAATheme.style_danger_button(retry_btn)
+
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	retry_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	camp_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
-	get_viewport().size_changed.connect(func() -> void:
-		SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
-	)
+	_apply_safe()
+	get_viewport().size_changed.connect(_apply_safe)
 
 	tip_label.text = GameManager.last_death_tip
 	retry_btn.pressed.connect(_on_retry)
 	camp_btn.pressed.connect(_on_load_camp)
-	fade_rect.color = Color(0.08, 0.06, 0.02, 0.0)
+	fade_rect.color = Color(0.06, 0.018, 0.02, 0.0)
 	panel.modulate.a = 0.0
 	_start_collapse_sequence()
 
 
 func _exit_tree() -> void:
 	_token += 1
+	if _collapse_tween != null and _collapse_tween.is_valid():
+		_collapse_tween.kill()
+		_collapse_tween = null
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe):
+		vp.size_changed.disconnect(_apply_safe)
 	Engine.time_scale = 1.0
+
+
+func _apply_safe() -> void:
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
 
 
 func set_killer_tip(tip: String) -> void:
@@ -57,11 +68,16 @@ func _start_collapse_sequence() -> void:
 	_token += 1
 	var my_token: int = _token
 	Engine.time_scale = 0.25
-	var tween: Tween = create_tween()
-	tween.set_ignore_time_scale(true)
-	tween.set_parallel(true)
-	tween.tween_property(fade_rect, "color:a", 0.88, SLOW_MO_DURATION)
-	tween.tween_property(panel, "modulate:a", 1.0, SLOW_MO_DURATION * 0.75)
+	if _collapse_tween != null and _collapse_tween.is_valid():
+		_collapse_tween.kill()
+	panel.offset_transform_enabled = true
+	panel.offset_transform_position = Vector2(0.0, 16.0)
+	_collapse_tween = create_tween()
+	_collapse_tween.set_ignore_time_scale(true)
+	_collapse_tween.set_parallel(true)
+	_collapse_tween.tween_property(fade_rect, "color:a", 0.88, SLOW_MO_DURATION)
+	_collapse_tween.tween_property(panel, "modulate:a", 1.0, SLOW_MO_DURATION * 0.72).set_trans(Tween.TRANS_CUBIC)
+	_collapse_tween.tween_property(panel, "offset_transform_position:y", 0.0, SLOW_MO_DURATION * 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	var timer: SceneTreeTimer = get_tree().create_timer(SLOW_MO_DURATION, true, false, true)
 	await timer.timeout
 	if my_token == _token:

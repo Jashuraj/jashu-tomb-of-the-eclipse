@@ -1,22 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://ui/death_screen.gd" id="1_death"]
-
-[sub_resource type="StyleBoxFlat" id="Style_panel"]
-bg_color = Color(0.07, 0.05, 0.03, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.82, 0.24, 0.2, 0.9)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 26.0
-content_margin_top = 22.0
-content_margin_right = 26.0
-content_margin_bottom = 22.0
 
 [node name="DeathScreen" type="Control"]
 process_mode = 3
@@ -35,7 +19,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.08, 0.06, 0.02, 0)
+color = Color(0.06, 0.018, 0.02, 0)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -51,10 +35,9 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeArea/Center"]
-custom_minimum_size = Vector2(460, 0)
+custom_minimum_size = Vector2(490, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_panel")
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel"]
 layout_mode = 2
@@ -64,15 +47,18 @@ theme_override_constants/separation = 14
 [node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.95, 0.34, 0.28, 1)
-theme_override_font_sizes/font_size = 28
 text = "FALLEN IN THE DARK"
 horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.769, 0.165, 0.165, 0.72)
 
 [node name="TipLabel" type="Label" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9, 0.84, 0.72, 1)
 text = "Tip: Fire your pistol when a foe flashes red."
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -83,6 +69,6 @@ layout_mode = 2
 text = "RETRY CHECKPOINT (100 HP / 70 LUCIDITY)"
 
 [node name="CampBtn" type="Button" parent="SafeArea/Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "LOAD CAMP / TITLE"

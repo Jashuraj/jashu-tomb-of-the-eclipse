@@ -1,9 +1,8 @@
 class_name DialogueOverlay
 extends CanvasLayer
-## Dual-mode dialogue display clear of Android touch zones:
-##   - "card" (Zone 1 NPC briefings): interactive NEXT button + auto-dismiss on > 4.5 m walk-away.
-##   - "pill" (Zones 2-4 radio/boss callouts): compact non-blocking bar, zero NEXT click required,
-##     auto-hides ~0.6 s after VO clip ends.
+## Dual-mode AAA dialogue display clear of Android touch zones:
+##   - "card" (Zone 1 NPC briefings): obsidian briefing frame + NEXT button + auto-dismiss on walk-away.
+##   - "pill" (Zones 2-4 radio/boss callouts): sleek borderless cinema subtitle strip, zero click required.
 
 signal line_dismissed()
 
@@ -22,6 +21,9 @@ var _auto_timer: float = 0.0
 var _auto_limit: float = AUTO_DISMISS_SEC
 var _origin_x: float = 0.0
 var _has_origin: bool = false
+var _card_style: StyleBoxFlat = null
+var _pill_style: StyleBoxFlat = null
+var _fade_tween: Tween = null
 
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var panel: PanelContainer = $SafeArea/VBox/BottomRow/Panel
@@ -34,16 +36,18 @@ var _has_origin: bool = false
 
 func _ready() -> void:
 	layer = 15
+	EclipseAAATheme.apply_to(safe_area)
+	EclipseAAATheme.style_header(speaker_label, 12, EclipseAAATheme.GOLD_BRIGHT)
+	EclipseAAATheme.style_primary_button(next_btn)
+	_card_style = EclipseAAATheme.make_hud_card_style(true, EclipseAAATheme.GOLD, Color(0.032, 0.042, 0.064, 0.93))
+	_pill_style = EclipseAAATheme.make_pill_subtitle_style()
+
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 16.0, 12.0, 16.0, 14.0)
-	get_viewport().size_changed.connect(func() -> void:
-		SafeAreaHelper.apply_margins(safe_area, get_viewport(), 16.0, 12.0, 16.0, 14.0)
-	)
+	_apply_safe()
+	get_viewport().size_changed.connect(_apply_safe)
 	_apply_subtitle_size(str(SaveManager.get_settings().get("subtitle_size", "normal")))
-	SaveManager.settings_changed.connect(func(s: Dictionary) -> void:
-		_apply_subtitle_size(str(s.get("subtitle_size", "normal")))
-	)
+	SaveManager.settings_changed.connect(_on_settings_changed)
 	DialogueManager.dialogue_started.connect(_on_dialogue_started)
 	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
 	next_btn.pressed.connect(advance)
@@ -51,10 +55,26 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+		_fade_tween = null
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe):
+		vp.size_changed.disconnect(_apply_safe)
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	if DialogueManager.dialogue_started.is_connected(_on_dialogue_started):
 		DialogueManager.dialogue_started.disconnect(_on_dialogue_started)
 	if DialogueManager.dialogue_ended.is_connected(_on_dialogue_ended):
 		DialogueManager.dialogue_ended.disconnect(_on_dialogue_ended)
+
+
+func _apply_safe() -> void:
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 16.0, 12.0, 16.0, 14.0)
+
+
+func _on_settings_changed(s: Dictionary) -> void:
+	_apply_subtitle_size(str(s.get("subtitle_size", "normal")))
 
 
 func show_sequence(lines: Array[Dictionary]) -> void:
@@ -125,15 +145,21 @@ func _on_dialogue_started(speaker: String, line: String) -> void:
 		_auto_limit = (vo_len + PILL_VO_TAIL_SEC) if vo_len > 0.1 else PILL_FALLBACK_SEC
 		next_btn.visible = false
 		next_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.custom_minimum_size = Vector2(420, 66)
+		panel.custom_minimum_size = Vector2(420, 62)
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_theme_stylebox_override("panel", _pill_style)
+		portrait_frame.custom_minimum_size = Vector2(50, 50)
 	else:
 		_is_auto_dismiss_line = _queue.is_empty()
 		var card_vo_len: float = AudioManager.last_vo_duration_sec
 		_auto_limit = maxf(AUTO_DISMISS_SEC, card_vo_len + CARD_VO_TAIL_SEC) if card_vo_len > 0.1 else AUTO_DISMISS_SEC
 		next_btn.visible = true
 		next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-		panel.custom_minimum_size = Vector2(460, 88)
+		panel.custom_minimum_size = Vector2(460, 86)
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_theme_stylebox_override("panel", _card_style)
+		portrait_frame.custom_minimum_size = Vector2(64, 64)
+
 	var p: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 	if p != null:
 		_origin_x = p.global_position.x
@@ -146,6 +172,13 @@ func _on_dialogue_started(speaker: String, line: String) -> void:
 	portrait_rect.texture = tex
 	portrait_frame.visible = (tex != null)
 	panel.visible = true
+	if DisplayServer.get_name() != "headless":
+		if _fade_tween != null and _fade_tween.is_valid():
+			_fade_tween.kill()
+		panel.modulate.a = 0.0
+		_fade_tween = create_tween()
+		_fade_tween.set_ignore_time_scale(true)
+		_fade_tween.tween_property(panel, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_CUBIC)
 
 
 func dismiss_all() -> void:

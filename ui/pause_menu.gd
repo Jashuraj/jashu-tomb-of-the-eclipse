@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends Control
-## Pause overlay freezing the SceneTree with Resume, Restart Checkpoint, Settings, and Title.
+## AAA Pause overlay freezing SceneTree with Resume, Restart, Controls, Settings, and Title.
 
 signal resumed()
 signal restart_requested()
@@ -11,8 +11,12 @@ const CONTROLS_SCENE: PackedScene = preload("res://ui/components/controls_panel.
 
 var _settings_overlay: SettingsMenu = null
 var _controls_overlay: ControlsPanel = null
+var _open_tween: Tween = null
 
+@onready var dim_rect: ColorRect = $Dim
 @onready var safe_area: MarginContainer = $SafeArea
+@onready var panel: PanelContainer = $SafeArea/Center/Panel
+@onready var chapter_sub: Label = $SafeArea/Center/Panel/VBox/ChapterSub
 @onready var resume_btn: Button = $SafeArea/Center/Panel/VBox/ResumeBtn
 @onready var restart_btn: Button = $SafeArea/Center/Panel/VBox/RestartBtn
 @onready var controls_btn: Button = $SafeArea/Center/Panel/VBox/ControlsBtn
@@ -27,16 +31,20 @@ func _ready() -> void:
 	if header != null:
 		header.text = EclipseAAATheme.format_tracked("PAUSED")
 		EclipseAAATheme.style_header(header, 24, EclipseAAATheme.GOLD_BRIGHT)
-	var panel: PanelContainer = get_node_or_null("SafeArea/Center/Panel") as PanelContainer
-	if panel != null:
-		panel.remove_theme_stylebox_override("panel")
+	if GameManager.current_level > 0:
+		chapter_sub.text = "CHAPTER %02d  •  %s" % [GameManager.current_level, GameManager.current_level_title.to_upper()]
+	else:
+		chapter_sub.text = GameManager.current_level_title.to_upper()
+	chapter_sub.add_theme_font_size_override("font_size", 11)
+	chapter_sub.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT_DIM)
+	EclipseAAATheme.style_primary_button(resume_btn)
+	EclipseAAATheme.style_danger_button(title_btn)
+
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	for b: Button in [resume_btn, restart_btn, controls_btn, settings_btn, title_btn]:
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
-	get_viewport().size_changed.connect(func() -> void:
-		SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
-	)
+	_apply_safe()
+	get_viewport().size_changed.connect(_apply_safe)
 
 	get_tree().paused = true
 	resume_btn.pressed.connect(_on_resume)
@@ -44,11 +52,30 @@ func _ready() -> void:
 	controls_btn.pressed.connect(_on_controls)
 	settings_btn.pressed.connect(_on_settings)
 	title_btn.pressed.connect(_on_quit_to_title)
+	_open_tween = EclipseAAATheme.animate_modal_open(panel, dim_rect)
 
 
 func _exit_tree() -> void:
+	if _open_tween != null and _open_tween.is_valid():
+		_open_tween.kill()
+		_open_tween = null
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe):
+		vp.size_changed.disconnect(_apply_safe)
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
+
+
+func _apply_safe() -> void:
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _settings_overlay != null or _controls_overlay != null:
+		return
+	if event.is_action_pressed(&"pause"):
+		_on_resume()
+		get_viewport().set_input_as_handled()
 
 
 func _on_resume() -> void:

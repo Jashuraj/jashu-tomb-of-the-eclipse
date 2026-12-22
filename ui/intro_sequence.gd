@@ -1,6 +1,6 @@
 class_name IntroSequence
 extends Control
-## 4-slide Ken Burns Opening Intro (~75 s total, skippable) matching GDD Section 8.2.
+## 4-slide Ken Burns Opening Intro (~75 s total, skippable) with AAA Eclipse typography & progress bar.
 
 const SLIDES: Array[Dictionary] = [
 	{
@@ -61,34 +61,50 @@ var _finished: bool = false
 @onready var skip_btn: Button = $SafeArea/RootVBox/TopRow/SkipBtn
 @onready var speaker_label: Label = $SafeArea/RootVBox/SubtitlePanel/SubVBox/SpeakerLabel
 @onready var subtitle_label: Label = $SafeArea/RootVBox/SubtitlePanel/SubVBox/SubtitleLabel
+@onready var slide_progress: ProgressBar = $SafeArea/RootVBox/SubtitlePanel/SubVBox/SlideProgress
 @onready var progress_label: Label = $SafeArea/RootVBox/TopRow/SlideCounter
 
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	EclipseAAATheme.apply_to(self)
+	EclipseAAATheme.style_header(progress_label, 12, EclipseAAATheme.GOLD_BRIGHT)
+	EclipseAAATheme.style_header(speaker_label, 12, EclipseAAATheme.GOLD)
+	EclipseAAATheme.style_primary_button(next_btn)
+	subtitle_label.add_theme_color_override("font_color", EclipseAAATheme.IVORY)
+
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	skip_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 18.0, 24.0, 24.0)
-	get_viewport().size_changed.connect(func() -> void:
-		SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 18.0, 24.0, 24.0)
-	)
+	_apply_safe()
+	get_viewport().size_changed.connect(_apply_safe)
 
 	next_btn.pressed.connect(advance_slide)
 	skip_btn.pressed.connect(skip_intro)
 	slide_rect.offset_transform_enabled = true
 	slide_rect.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	_apply_subtitle_size(str(SaveManager.get_settings().get("subtitle_size", "normal")))
-	SaveManager.settings_changed.connect(func(s: Dictionary) -> void:
-		_apply_subtitle_size(str(s.get("subtitle_size", "normal")))
-	)
+	SaveManager.settings_changed.connect(_on_settings_changed)
 	AudioManager.play_music(AudioManager.MUSIC_TITLE, 0.8)
 	_show_slide(0)
 
 
 func _exit_tree() -> void:
 	AudioManager.stop_vo()
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe):
+		vp.size_changed.disconnect(_apply_safe)
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
+
+
+func _apply_safe() -> void:
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 18.0, 24.0, 24.0)
+
+
+func _on_settings_changed(s: Dictionary) -> void:
+	_apply_subtitle_size(str(s.get("subtitle_size", "normal")))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -106,9 +122,9 @@ func _process(delta: float) -> void:
 	var dur: float = maxf(_slide_display_dur, 0.1)
 	_slide_elapsed += delta
 	var t: float = clampf(_slide_elapsed / dur, 0.0, 1.0)
+	slide_progress.value = t
 	slide_rect.offset_transform_scale = (entry["scale_from"] as Vector2).lerp(entry["scale_to"] as Vector2, t)
 	slide_rect.offset_transform_position = (entry["pan_from"] as Vector2).lerp(entry["pan_to"] as Vector2, t)
-	# Smooth fade in/out edges per slide
 	var fade_alpha: float = 0.0
 	if _slide_elapsed < 0.7:
 		fade_alpha = 1.0 - (_slide_elapsed / 0.7)
@@ -143,6 +159,7 @@ func _show_slide(idx: int) -> void:
 		return
 	_slide_index = idx
 	_slide_elapsed = 0.0
+	slide_progress.value = 0.0
 	var entry: Dictionary = SLIDES[idx]
 	var vo_path: String = VO_PATHS[idx] if idx < VO_PATHS.size() else ""
 	var line_text: String = str(entry["subtitle"])
@@ -169,7 +186,7 @@ func _show_slide(idx: int) -> void:
 
 
 func _apply_subtitle_size(mode: String) -> void:
-	var px: int = 28 if mode == "large" else 20
+	var px: int = 26 if mode == "large" else 19
 	subtitle_label.add_theme_font_size_override("font_size", px)
 
 

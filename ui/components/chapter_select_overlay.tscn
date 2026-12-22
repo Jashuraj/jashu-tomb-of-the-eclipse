@@ -19,7 +19,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.025, 0.031, 0.047, 0.94)
+color = Color(0.020, 0.026, 0.040, 0.95)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -33,7 +33,7 @@ mouse_filter = 2
 [node name="ContentVBox" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="HeaderRow" type="HBoxContainer" parent="SafeArea/ContentVBox"]
 layout_mode = 2
@@ -55,11 +55,18 @@ layout_mode = 2
 mouse_filter = 2
 text = "C H A P T E R S"
 
+[node name="ProgressTag" type="Label" parent="SafeArea/ContentVBox/HeaderRow"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+text = "UNLOCKED: 1 / 20  •  S-RANKS: 0"
+horizontal_alignment = 2
+
 [node name="Divider" type="ColorRect" parent="SafeArea/ContentVBox"]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.784, 0.643, 0.365, 0.52)
+color = Color(0.784, 0.643, 0.365, 0.56)
 
 [node name="Scroll" type="ScrollContainer" parent="SafeArea/ContentVBox"]
 layout_mode = 2
@@ -87,7 +94,7 @@ columns = 3
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.784, 0.643, 0.365, 0.3)
+color = Color(0.784, 0.643, 0.365, 0.34)
 
 [node name="FooterRow" type="HBoxContainer" parent="SafeArea/ContentVBox"]
 layout_mode = 2

@@ -1,6 +1,6 @@
 class_name TouchActionButton
 extends Control
-## Single-tap multi-touch circular action button tracking its own finger index.
+## Single-tap multi-touch circular AAA obsidian-glass action button tracking its own finger index.
 
 signal action_pressed()
 signal action_released()
@@ -10,9 +10,9 @@ signal long_pressed()
 @export var icon_texture: Texture2D = null
 @export var icon_scale: float = 0.60
 @export var icon_modulate: Color = Color(0.98, 0.95, 0.88, 1.0)
-@export var button_color: Color = Color(0.16, 0.14, 0.12, 0.72)
-@export var border_color: Color = Color(0.95, 0.72, 0.30, 0.92)
-@export var active_color: Color = Color(1.0, 0.62, 0.24, 0.90)
+@export var button_color: Color = Color(0.045, 0.056, 0.084, 0.84)
+@export var border_color: Color = Color(0.86, 0.69, 0.36, 0.94)
+@export var active_color: Color = Color(0.86, 0.60, 0.18, 0.94)
 @export var long_press_sec: float = 0.0
 @export var trigger_action_name: StringName = &""
 
@@ -100,10 +100,28 @@ func _end_press() -> void:
 
 func _draw() -> void:
 	var center: Vector2 = size * 0.5
-	var radius: float = minf(size.x, size.y) * 0.46
+	var base_radius: float = minf(size.x, size.y) * 0.46
+	var radius: float = base_radius * (0.93 if _pressed else 1.0)
+
+	# Soft outer shadow halo for crisp contrast over sunlit sand or rain.
+	draw_circle(center + Vector2(0.0, 2.0), radius + 2.5, Color(0.0, 0.0, 0.0, 0.46))
+
+	# Active outer aura when pressed.
+	if _pressed:
+		draw_arc(center, radius + 2.5, 0.0, TAU, 36, Color(border_color.r, border_color.g, border_color.b, 0.55), 3.0, true)
+
+	# Obsidian glass core disc.
 	var fill: Color = active_color if _pressed else button_color
 	draw_circle(center, radius, fill)
-	draw_arc(center, radius, 0.0, TAU, 32, border_color, 2.5, true)
+
+	# Subtle top-half glass sheen & recessed inner hairline ring.
+	draw_arc(center, radius * 0.84, -PI * 0.85, -PI * 0.15, 20, Color(1.0, 0.97, 0.88, 0.22 if not _pressed else 0.42), 1.4, true)
+	draw_arc(center, radius - 3.5, 0.0, TAU, 32, Color(border_color.r, border_color.g, border_color.b, 0.24), 1.0, true)
+
+	# Brushed antique-gold / eclipse-cyan outer bezel rim.
+	var rim_col: Color = Color(minf(1.0, border_color.r + 0.14), minf(1.0, border_color.g + 0.14), minf(1.0, border_color.b + 0.10), 1.0) if _pressed else border_color
+	draw_arc(center, radius, 0.0, TAU, 36, rim_col, 2.6 if _pressed else 2.1, true)
+
 	if icon_texture != null:
 		var tex_sz: Vector2 = icon_texture.get_size()
 		if tex_sz.x > 0.0 and tex_sz.y > 0.0:
@@ -113,8 +131,10 @@ func _draw() -> void:
 			var rect := Rect2(center - draw_sz * 0.5, draw_sz)
 			draw_texture_rect(icon_texture, rect, false, icon_modulate)
 			return
-	var font: Font = ThemeDB.fallback_font
-	var font_size: int = 11 if size.x < 64.0 else 13
+
+	var font: Font = EclipseAAATheme.get_header_font()
+	var font_size: int = 11 if size.x < 64.0 else 12
 	var text_size: Vector2 = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
-	var text_pos := Vector2(center.x - text_size.x * 0.5, center.y + text_size.y * 0.25)
-	draw_string(font, text_pos, label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color(0.98, 0.95, 0.88, 1.0))
+	var text_pos := Vector2(center.x - text_size.x * 0.5, center.y + text_size.y * 0.26)
+	draw_string(font, text_pos + Vector2(0.0, 1.0), label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color(0.0, 0.0, 0.0, 0.78))
+	draw_string(font, text_pos, label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color(1.0, 0.97, 0.90, 1.0))

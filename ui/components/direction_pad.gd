@@ -1,7 +1,7 @@
 class_name TouchDirectionPad
 extends Control
 ## Direct-action digital LEFT / RIGHT touch pad with seamless thumb-slide switching.
-## Zero deadzone, zero analog creep, multi-touch safe, mouse fallback for PC F4 preview.
+## Zero deadzone, zero analog creep, multi-touch safe, cached AAA obsidian-gold StyleBoxes.
 
 signal direction_changed(direction: int)
 
@@ -10,21 +10,45 @@ const BTN_GAP: float = 12.0
 const HIT_PAD: float = 10.0
 const SEAM_HYSTERESIS: float = 4.0
 
-const FILL_IDLE: Color = Color(0.06, 0.07, 0.10, 0.84)
-const FILL_ACTIVE: Color = Color(0.78, 0.52, 0.10, 0.95)
-const BORDER_IDLE: Color = Color(0.88, 0.68, 0.28, 0.90)
-const BORDER_ACTIVE: Color = Color(1.0, 0.86, 0.36, 1.0)
-const ARROW_COLOR: Color = Color(0.98, 0.98, 0.98, 1.0)
+const FILL_IDLE: Color = Color(0.040, 0.050, 0.075, 0.86)
+const FILL_ACTIVE: Color = Color(0.76, 0.54, 0.14, 0.95)
+const BORDER_IDLE: Color = Color(0.82, 0.66, 0.34, 0.88)
+const BORDER_ACTIVE: Color = Color(0.98, 0.86, 0.44, 1.0)
+const ARROW_IDLE: Color = Color(0.94, 0.91, 0.84, 0.96)
+const ARROW_ACTIVE: Color = Color(1.0, 0.99, 0.94, 1.0)
 
 var _finger_id: int = -1
 var _mouse_active: bool = false
 var _active_dir: int = 0 # -1 = left, 0 = none, 1 = right
+var _style_idle: StyleBoxFlat = null
+var _style_active: StyleBoxFlat = null
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = Vector2(BTN_SIZE * 2.0 + BTN_GAP, BTN_SIZE)
+	_build_cached_styles()
 	queue_redraw()
+
+
+func _build_cached_styles() -> void:
+	_style_idle = StyleBoxFlat.new()
+	_style_idle.bg_color = FILL_IDLE
+	_style_idle.border_color = BORDER_IDLE
+	_style_idle.set_border_width_all(2)
+	_style_idle.set_corner_radius_all(12)
+	_style_idle.shadow_color = Color(0.0, 0.0, 0.0, 0.48)
+	_style_idle.shadow_size = 8
+	_style_idle.shadow_offset = Vector2(0.0, 3.0)
+
+	_style_active = StyleBoxFlat.new()
+	_style_active.bg_color = FILL_ACTIVE
+	_style_active.border_color = BORDER_ACTIVE
+	_style_active.set_border_width_all(3)
+	_style_active.set_corner_radius_all(12)
+	_style_active.shadow_color = Color(0.92, 0.72, 0.24, 0.38)
+	_style_active.shadow_size = 12
+	_style_active.shadow_offset = Vector2(0.0, 2.0)
 
 
 func _exit_tree() -> void:
@@ -128,6 +152,8 @@ func _dir_from_global_x(gx: float) -> int:
 
 
 func _draw() -> void:
+	if _style_idle == null or _style_active == null:
+		_build_cached_styles()
 	var left_rect := Rect2(0.0, 0.0, BTN_SIZE, BTN_SIZE)
 	var right_rect := Rect2(BTN_SIZE + BTN_GAP, 0.0, BTN_SIZE, BTN_SIZE)
 	_draw_dir_button(left_rect, -1, _active_dir < 0)
@@ -135,21 +161,18 @@ func _draw() -> void:
 
 
 func _draw_dir_button(rect: Rect2, dir: int, active: bool) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = FILL_ACTIVE if active else FILL_IDLE
-	style.border_color = BORDER_ACTIVE if active else BORDER_IDLE
-	var bw: int = 3 if active else 2
-	style.border_width_left = bw
-	style.border_width_top = bw
-	style.border_width_right = bw
-	style.border_width_bottom = bw
-	style.set_corner_radius_all(14)
-	draw_style_box(style, rect)
+	var draw_rect: Rect2 = rect.grow(-2.0) if active else rect
+	draw_style_box(_style_active if active else _style_idle, draw_rect)
 
-	var c: Vector2 = rect.position + rect.size * 0.5
+	# Subtle recessed inner bevel line.
+	var inset: Rect2 = draw_rect.grow(-5.0)
+	draw_rect(inset, Color(1.0, 0.94, 0.78, 0.14 if not active else 0.28), false, 1.0)
+
+	var c: Vector2 = draw_rect.position + draw_rect.size * 0.5
 	var half_w: float = 14.0
-	var half_h: float = 18.0
+	var half_h: float = 17.0
 	var pts: PackedVector2Array
+	var shadow_pts: PackedVector2Array
 	if dir < 0:
 		pts = PackedVector2Array([
 			Vector2(c.x - half_w, c.y),
@@ -162,4 +185,10 @@ func _draw_dir_button(rect: Rect2, dir: int, active: bool) -> void:
 			Vector2(c.x - half_w * 0.85, c.y - half_h),
 			Vector2(c.x - half_w * 0.85, c.y + half_h),
 		])
-	draw_colored_polygon(pts, ARROW_COLOR)
+	shadow_pts = PackedVector2Array([
+		pts[0] + Vector2(0.0, 1.5),
+		pts[1] + Vector2(0.0, 1.5),
+		pts[2] + Vector2(0.0, 1.5),
+	])
+	draw_colored_polygon(shadow_pts, Color(0.0, 0.0, 0.0, 0.52))
+	draw_colored_polygon(pts, ARROW_ACTIVE if active else ARROW_IDLE)

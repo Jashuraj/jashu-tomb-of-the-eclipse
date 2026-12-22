@@ -1,22 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://ui/settings_menu.gd" id="1_set"]
-
-[sub_resource type="StyleBoxFlat" id="Style_panel"]
-bg_color = Color(0.05, 0.06, 0.09, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.86, 0.68, 0.28, 0.92)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
 
 [node name="SettingsMenu" type="Control"]
 process_mode = 3
@@ -35,7 +19,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.03, 0.05, 0.82)
+color = Color(0.018, 0.024, 0.038, 0.84)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -51,30 +35,33 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeArea/Center"]
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(610, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_panel")
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.78, 0.34, 1)
-theme_override_font_sizes/font_size = 24
 text = "SETTINGS"
 horizontal_alignment = 1
+
+[node name="HeaderDivider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.784, 0.643, 0.365, 0.55)
 
 [node name="Grid" type="GridContainer" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 18
+theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 12
-columns = 2
+columns = 3
 
 [node name="MasterLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
 layout_mode = 2
@@ -89,6 +76,13 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
+[node name="MasterVal" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+mouse_filter = 2
+text = "100%"
+horizontal_alignment = 2
+
 [node name="MusicLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
 layout_mode = 2
 mouse_filter = 2
@@ -102,10 +96,17 @@ max_value = 1.0
 step = 0.05
 value = 0.8
 
+[node name="MusicVal" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+mouse_filter = 2
+text = "80%"
+horizontal_alignment = 2
+
 [node name="SfxLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
 layout_mode = 2
 mouse_filter = 2
-text = "SFX Volume"
+text = "SFX & Voices"
 
 [node name="SfxSlider" type="HSlider" parent="SafeArea/Center/Panel/VBox/Grid"]
 custom_minimum_size = Vector2(240, 28)
@@ -114,6 +115,13 @@ size_flags_horizontal = 3
 max_value = 1.0
 step = 0.05
 value = 1.0
+
+[node name="SfxVal" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+mouse_filter = 2
+text = "100%"
+horizontal_alignment = 2
 
 [node name="GraphicsLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
 layout_mode = 2
@@ -124,6 +132,10 @@ text = "Graphics Preset"
 custom_minimum_size = Vector2(240, 36)
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="GraphicsSpacer" type="Control" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
 
 [node name="TouchOpLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
 layout_mode = 2
@@ -139,6 +151,13 @@ max_value = 1.0
 step = 0.05
 value = 0.78
 
+[node name="TouchOpVal" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+mouse_filter = 2
+text = "78%"
+horizontal_alignment = 2
+
 [node name="TouchScLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
 layout_mode = 2
 mouse_filter = 2
@@ -153,6 +172,13 @@ max_value = 1.35
 step = 0.05
 value = 1.0
 
+[node name="TouchScVal" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+mouse_filter = 2
+text = "1.00x"
+horizontal_alignment = 2
+
 [node name="SubtitleLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
 layout_mode = 2
 mouse_filter = 2
@@ -162,6 +188,16 @@ text = "Subtitle Size"
 custom_minimum_size = Vector2(240, 36)
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="SubtitleSpacer" type="Control" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FooterDivider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.784, 0.643, 0.365, 0.36)
 
 [node name="BtnRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2

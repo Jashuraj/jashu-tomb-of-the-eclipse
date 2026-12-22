@@ -3,32 +3,35 @@
 [ext_resource type="Script" path="res://ui/dialogue_overlay.gd" id="1_dlg"]
 
 [sub_resource type="StyleBoxFlat" id="Style_panel"]
-bg_color = Color(0.04, 0.05, 0.08, 0.88)
-border_width_left = 1
+bg_color = Color(0.031, 0.041, 0.064, 0.92)
+border_width_left = 3
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.86, 0.68, 0.28, 0.9)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 12.0
+border_color = Color(0.86, 0.69, 0.36, 0.92)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 14.0
 content_margin_top = 10.0
-content_margin_right = 12.0
+content_margin_right = 14.0
 content_margin_bottom = 10.0
+shadow_color = Color(0, 0, 0, 0.58)
+shadow_size = 16
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="Style_portrait"]
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0.07, 0.08, 0.11, 1)
+bg_color = Color(0.05, 0.06, 0.09, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.92, 0.74, 0.3, 1)
+border_color = Color(0.925, 0.804, 0.494, 1)
 corner_radius_top_left = 32
 corner_radius_top_right = 32
 corner_radius_bottom_right = 32
@@ -67,7 +70,7 @@ mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeArea/VBox/BottomRow"]
 visible = false
-custom_minimum_size = Vector2(460, 88)
+custom_minimum_size = Vector2(460, 86)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -76,7 +79,7 @@ theme_override_styles/panel = SubResource("Style_panel")
 [node name="Inner" type="HBoxContainer" parent="SafeArea/VBox/BottomRow/Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
 [node name="PortraitFrame" type="PanelContainer" parent="SafeArea/VBox/BottomRow/Panel/Inner"]
 clip_children = 2
@@ -97,25 +100,25 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 
 [node name="SpeakerLabel" type="Label" parent="SafeArea/VBox/BottomRow/Panel/Inner/TextVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.78, 0.34, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.925, 0.804, 0.494, 1)
+theme_override_font_sizes/font_size = 12
 text = "SPEAKER"
 
 [node name="BodyLabel" type="Label" parent="SafeArea/VBox/BottomRow/Panel/Inner/TextVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.97, 0.94, 0.88, 1)
+theme_override_colors/font_color = Color(0.98, 0.96, 0.91, 1)
 theme_override_font_sizes/font_size = 15
 text = ""
 autowrap_mode = 2
 
 [node name="NextBtn" type="Button" parent="SafeArea/VBox/BottomRow/Panel/Inner"]
-custom_minimum_size = Vector2(76, 48)
+custom_minimum_size = Vector2(82, 44)
 layout_mode = 2
 size_flags_vertical = 4
 text = "NEXT"

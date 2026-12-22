@@ -415,6 +415,11 @@
   - Fixed 4 unsafe AAA v1 checkpoints caught by 90-frame gravity settle audit: `L04` (`X=44.5`), `L11` (`X=12.0, Y=1.2`), `L19` (`X=101.5`, `Flanker_L19_1@120.0`), `L20` (`X=6.5`, `Scarab_L20_1@24.0`).
   - Updated `tests/test_m3_step1.gd` asserting hard-mode boss stats, `wave_boss_p2` gating/activation, and Phase 3 escalation.
   - Verified locally: `9/9` + `27/27` = `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`. No online upload performed.
+- **AAA UI/UX Overhaul & HUD Portrait Optimization (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Extracted all `27` upgraded UI and tool files from `raw_art/ui_aaa_upgrade.zip` into `ui/`, `ui/themes/`, `ui/components/`, and `tools/optimize_ui_portraits.py`.
+  - Removed temporary `ui_before_edit.zip` and `ui_asset_manifest.json` from project root; kept zero zip archives tracked in Git.
+  - Ran `tools/optimize_ui_portraits.py` downscaling `jashu_portrait_normal.png` (`7247 KB -> 120 KB`) and `jashu_portrait_low.png` (`7958 KB -> 132 KB`) from `2048x2048` to `256x256` PNGs, saving `14.60 MB` (`raw_art/` untouched).
+  - Verified clean spoiler scan across `res://ui/` (`0` hits) and full pipeline: `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

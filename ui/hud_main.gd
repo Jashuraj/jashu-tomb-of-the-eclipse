@@ -1,6 +1,8 @@
 class_name HudMain
 extends CanvasLayer
-## Safe-area, signal-driven HUD for PC, Web, and Android landscape (GDD Section 9.3).
+## Safe-area, signal-driven AAA HUD for PC, Web, and Android landscape.
+## Features delayed pale-gold HP drain trails, boss phase notches, low-vitals
+## screen-edge vignette (gl_compatibility safe), and tactile obsidian-gold chrome.
 
 signal pause_requested()
 signal settings_requested()
@@ -27,16 +29,56 @@ const ICON_PAUSE_PATH: String = "res://assets/sprites/ui/icon_pause.png"
 const ICON_SETTINGS_PATH: String = "res://assets/sprites/ui/icon_settings.png"
 const ICON_MAP_PATH: String = "res://assets/sprites/ui/icon_map.png"
 const LOW_PORTRAIT_THRESHOLD: int = 35
+const TRAIL_HOLD_SEC: float = 0.30
+const TRAIL_DRAIN_RATE: float = 2.4
+
 const POWER_LABELS: Dictionary = {
 	&"stone_recall": "RECALL",
 	&"weight_shift": "WEIGHT",
 	&"self_blind": "BLIND",
 	&"cold_weld": "WELD",
 }
+const POWER_COLORS: Dictionary = {
+	&"stone_recall": Color(0.23, 0.91, 1.0, 1.0),
+	&"weight_shift": Color(0.95, 0.80, 0.32, 1.0),
+	&"self_blind": Color(0.76, 0.68, 0.98, 1.0),
+	&"cold_weld": Color(1.0, 0.56, 0.24, 1.0),
+}
+
+
+class _BarTrailOverlay extends Control:
+	var fill_ratio: float = 1.0
+	var trail_ratio: float = 1.0
+	var phase_notches: PackedFloat32Array = PackedFloat32Array()
+	var trail_color: Color = Color(0.96, 0.82, 0.46, 0.92)
+
+	func _draw() -> void:
+		if size.x <= 2.0 or size.y <= 2.0:
+			return
+		var inner_x: float = 1.0
+		var inner_y: float = 1.0
+		var inner_w: float = maxf(0.0, size.x - 2.0)
+		var inner_h: float = maxf(0.0, size.y - 2.0)
+		if trail_ratio > fill_ratio + 0.002:
+			var x0: float = inner_x + inner_w * clampf(fill_ratio, 0.0, 1.0)
+			var x1: float = inner_x + inner_w * clampf(trail_ratio, 0.0, 1.0)
+			if x1 > x0:
+				draw_rect(Rect2(x0, inner_y, x1 - x0, inner_h), trail_color)
+		# Crisp subtle top highlight sheen along filled bar.
+		var fill_w: float = inner_w * clampf(fill_ratio, 0.0, 1.0)
+		if fill_w > 2.0:
+			draw_rect(Rect2(inner_x, inner_y, fill_w, 2.0), Color(1.0, 0.96, 0.88, 0.24))
+		# Optional boss phase threshold notches.
+		for notch: float in phase_notches:
+			var nx: float = inner_x + inner_w * clampf(notch, 0.05, 0.95)
+			draw_line(Vector2(nx, 0.0), Vector2(nx, size.y), Color(0.03, 0.04, 0.06, 0.90), 3.0)
+			draw_line(Vector2(nx, 1.0), Vector2(nx, size.y - 1.0), Color(0.95, 0.82, 0.48, 0.92), 1.4)
+
 
 var _player: JashuPlayer = null
 var _touch_detected: bool = false
 var _banner_tween: Tween = null
+var _boss_tween: Tween = null
 var _debug_visible: bool = false
 var _pause_overlay: PauseMenu = null
 var _settings_overlay: SettingsMenu = null
@@ -48,11 +90,32 @@ var _tutorial_touch_text: String = ""
 var _portrait_normal: Texture2D = null
 var _portrait_low: Texture2D = null
 var _current_hp: int = 100
+var _max_hp: int = 100
 var _current_lucidity: int = 100
+var _max_lucidity: int = 100
 var _is_low_portrait: bool = false
 var _aim_reticle: AimReticle = null
 
+# AAA combat feedback states
+var _vignette_rect: TextureRect = null
+var _hp_trail_overlay: _BarTrailOverlay = null
+var _boss_trail_overlay: _BarTrailOverlay = null
+var _hp_ratio: float = 1.0
+var _hp_trail_ratio: float = 1.0
+var _hp_trail_hold: float = 0.0
+var _boss_hp_ratio: float = 1.0
+var _boss_trail_ratio: float = 1.0
+var _boss_trail_hold: float = 0.0
+var _boss_staggered: bool = false
+var _damage_flash: float = 0.0
+var _parry_flash: float = 0.0
+var _fx_time: float = 0.0
+var _portrait_style_gold: StyleBoxFlat = null
+var _portrait_style_low_hp: StyleBoxFlat = null
+var _portrait_style_low_luc: StyleBoxFlat = null
+
 @onready var safe_area_hud: MarginContainer = $SafeAreaHUD
+@onready var portrait_frame: PanelContainer = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/PortraitFrame
 @onready var portrait_rect: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/PortraitFrame/Portrait
 @onready var hp_bar: ProgressBar = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/HealthBar
 @onready var lucidity_icon: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityRow/LucidityIcon
@@ -95,6 +158,11 @@ var _aim_reticle: AimReticle = null
 
 func _ready() -> void:
 	layer = 10
+	EclipseAAATheme.apply_to(safe_area_hud)
+	_setup_aaa_chrome()
+	_setup_combat_vignette()
+	_setup_bar_trails()
+
 	if ResourceLoader.exists(PORTRAIT_NORMAL_PATH):
 		_portrait_normal = load(PORTRAIT_NORMAL_PATH)
 	elif ResourceLoader.exists(PORTRAIT_FALLBACK_PATH):
@@ -134,7 +202,7 @@ func _ready() -> void:
 
 	GameManager.level_changed.connect(_on_level_changed)
 	GameManager.active_power_changed.connect(_on_active_power_changed)
-	GameManager.touch_hud_override_changed.connect(func(_v: bool) -> void: _refresh_touch_visibility())
+	GameManager.touch_hud_override_changed.connect(_on_touch_override_changed)
 
 	_on_level_changed(
 		GameManager.current_season,
@@ -147,8 +215,135 @@ func _ready() -> void:
 	_aim_reticle.name = "AimReticle"
 	add_child(_aim_reticle)
 	move_child(_aim_reticle, 0)
+	if _vignette_rect != null:
+		move_child(_vignette_rect, 0)
 	debug_label.visible = false
 	set_process(false)
+
+
+func _exit_tree() -> void:
+	if _banner_tween != null and _banner_tween.is_valid():
+		_banner_tween.kill()
+		_banner_tween = null
+	if _boss_tween != null and _boss_tween.is_valid():
+		_boss_tween.kill()
+		_boss_tween = null
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe_area_margins):
+		vp.size_changed.disconnect(_apply_safe_area_margins)
+	if SaveManager.settings_changed.is_connected(_apply_hud_settings):
+		SaveManager.settings_changed.disconnect(_apply_hud_settings)
+	if GameManager.level_changed.is_connected(_on_level_changed):
+		GameManager.level_changed.disconnect(_on_level_changed)
+	if GameManager.active_power_changed.is_connected(_on_active_power_changed):
+		GameManager.active_power_changed.disconnect(_on_active_power_changed)
+	if GameManager.touch_hud_override_changed.is_connected(_on_touch_override_changed):
+		GameManager.touch_hud_override_changed.disconnect(_on_touch_override_changed)
+
+
+func _setup_aaa_chrome() -> void:
+	EclipseAAATheme.style_header(banner_title, 14, EclipseAAATheme.GOLD_BRIGHT)
+	banner_objective.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
+	EclipseAAATheme.style_header(boss_name_label, 15, EclipseAAATheme.GOLD_BRIGHT)
+	EclipseAAATheme.style_header(ammo_label, 14, EclipseAAATheme.IVORY)
+	EclipseAAATheme.style_header(gold_label, 13, EclipseAAATheme.GOLD_BRIGHT)
+	EclipseAAATheme.style_header(shards_label, 13, EclipseAAATheme.CYAN)
+	power_badge.add_theme_font_override("font", EclipseAAATheme.get_header_font())
+	tutorial_label.add_theme_font_override("font", EclipseAAATheme.get_header_font())
+	boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(false))
+
+	# Compact antique-gold icon buttons on TopRight.
+	var icon_idle := EclipseAAATheme.make_button_style(Color(0.055, 0.068, 0.100, 0.88), EclipseAAATheme.GOLD_MUTED, 1, 6.0, 6.0)
+	var icon_hover := EclipseAAATheme.make_button_style(Color(0.140, 0.118, 0.078, 0.96), EclipseAAATheme.GOLD_BRIGHT, 1, 6.0, 6.0)
+	var icon_press := EclipseAAATheme.make_button_style(Color(0.200, 0.160, 0.090, 0.98), EclipseAAATheme.GOLD_BRIGHT, 1, 6.0, 6.0)
+	for b: Button in [settings_btn, pause_btn, map_btn]:
+		b.add_theme_stylebox_override("normal", icon_idle)
+		b.add_theme_stylebox_override("hover", icon_hover)
+		b.add_theme_stylebox_override("pressed", icon_press)
+		b.add_theme_stylebox_override("focus", icon_hover)
+
+	_portrait_style_gold = _make_portrait_ring(EclipseAAATheme.GOLD_BRIGHT)
+	_portrait_style_low_hp = _make_portrait_ring(EclipseAAATheme.CRIMSON_BRIGHT)
+	_portrait_style_low_luc = _make_portrait_ring(EclipseAAATheme.CYAN)
+	portrait_frame.add_theme_stylebox_override("panel", _portrait_style_gold)
+
+
+func _make_portrait_ring(border_col: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.04, 0.05, 0.08, 1.0)
+	sb.set_border_width_all(2)
+	sb.border_color = border_col
+	sb.set_corner_radius_all(34)
+	sb.set_content_margin_all(0.0)
+	return sb
+
+
+func _setup_combat_vignette() -> void:
+	_vignette_rect = TextureRect.new()
+	_vignette_rect.name = "CombatVignette"
+	_vignette_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vignette_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_vignette_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_vignette_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+	grad.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 0.0),
+		Color(1.0, 1.0, 1.0, 0.06),
+		Color(1.0, 1.0, 1.0, 0.78),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 192
+	tex.height = 192
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.12, 1.12)
+	_vignette_rect.texture = tex
+	_vignette_rect.modulate = Color(0.85, 0.12, 0.12, 0.0)
+	add_child(_vignette_rect)
+
+
+func _setup_bar_trails() -> void:
+	_hp_trail_overlay = _BarTrailOverlay.new()
+	_hp_trail_overlay.name = "HpTrailOverlay"
+	_hp_trail_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hp_trail_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hp_bar.add_child(_hp_trail_overlay)
+
+	_boss_trail_overlay = _BarTrailOverlay.new()
+	_boss_trail_overlay.name = "BossTrailOverlay"
+	_boss_trail_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_boss_trail_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_trail_overlay.phase_notches = PackedFloat32Array([0.25, 0.60])
+	boss_hp_bar.add_child(_boss_trail_overlay)
+
+
+func _needs_fx_process() -> bool:
+	if _debug_visible:
+		return true
+	if _hp_trail_ratio > _hp_ratio + 0.002 or _boss_trail_ratio > _boss_hp_ratio + 0.002:
+		return true
+	if _damage_flash > 0.01 or _parry_flash > 0.01:
+		return true
+	if _current_hp <= LOW_PORTRAIT_THRESHOLD or _current_lucidity <= LOW_PORTRAIT_THRESHOLD:
+		return true
+	if boss_bar_panel.visible and _boss_staggered:
+		return true
+	return false
+
+
+func _update_process_state() -> void:
+	set_process(_needs_fx_process())
+
+
+func pulse_parry_flash() -> void:
+	_parry_flash = 0.65
+	_update_process_state()
+
+
+func _on_touch_override_changed(_v: bool) -> void:
+	_refresh_touch_visibility()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -161,7 +356,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"toggle_debug"):
 		_debug_visible = not _debug_visible
 		debug_label.visible = _debug_visible
-		set_process(_debug_visible)
+		_update_process_state()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"map"):
 		toggle_expedition_map()
@@ -179,21 +374,64 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
-	# Active ONLY when F3 debug overlay is toggled on.
-	if not _debug_visible or _player == null:
-		return
-	debug_label.text = "FPS:%d  POS:(%.2f, %.2f, %.2f)  VEL:(%.1f, %.1f)  LANE:%d  STATE:%s  TOUCH_HUD:%s" % [
-		Engine.get_frames_per_second(),
-		_player.global_position.x,
-		_player.global_position.y,
-		_player.global_position.z,
-		_player.velocity.x,
-		_player.velocity.y,
-		_player.active_lane,
-		str(_player.current_state),
-		"ON" if touch_root.visible else "OFF",
-	]
+func _process(delta: float) -> void:
+	var dt: float = minf(delta, 0.05)
+	_fx_time += dt
+
+	# Delayed pale-gold damage trail on Player HealthBar
+	if _hp_trail_ratio > _hp_ratio + 0.001:
+		if _hp_trail_hold > 0.0:
+			_hp_trail_hold = maxf(0.0, _hp_trail_hold - dt)
+		else:
+			_hp_trail_ratio = move_toward(_hp_trail_ratio, _hp_ratio, dt * TRAIL_DRAIN_RATE)
+		if _hp_trail_overlay != null:
+			_hp_trail_overlay.fill_ratio = _hp_ratio
+			_hp_trail_overlay.trail_ratio = _hp_trail_ratio
+			_hp_trail_overlay.queue_redraw()
+
+	# Delayed pale-gold damage trail on BossHpBar
+	if _boss_trail_ratio > _boss_hp_ratio + 0.001:
+		if _boss_trail_hold > 0.0:
+			_boss_trail_hold = maxf(0.0, _boss_trail_hold - dt)
+		else:
+			_boss_trail_ratio = move_toward(_boss_trail_ratio, _boss_hp_ratio, dt * TRAIL_DRAIN_RATE)
+		if _boss_trail_overlay != null:
+			_boss_trail_overlay.fill_ratio = _boss_hp_ratio
+			_boss_trail_overlay.trail_ratio = _boss_trail_ratio
+			_boss_trail_overlay.queue_redraw()
+
+	# Screen-edge combat vignette (Damage flash, Parry gold flash, Low HP/Lucidity heartbeat)
+	_damage_flash = maxf(0.0, _damage_flash - dt * 2.2)
+	_parry_flash = maxf(0.0, _parry_flash - dt * 2.8)
+	if _vignette_rect != null:
+		var low_hp: bool = _current_hp <= LOW_PORTRAIT_THRESHOLD
+		var low_luc: bool = _current_lucidity <= LOW_PORTRAIT_THRESHOLD
+		var pulse: float = 0.5 + 0.5 * sin(_fx_time * 4.8)
+		if _parry_flash > 0.02 and _parry_flash >= _damage_flash:
+			_vignette_rect.modulate = Color(0.95, 0.80, 0.36, _parry_flash * 0.48)
+		elif _damage_flash > 0.02 or low_hp:
+			var a: float = maxf(_damage_flash * 0.65, (0.20 + pulse * 0.22) if low_hp else 0.0)
+			_vignette_rect.modulate = Color(0.84, 0.12, 0.14, clampf(a, 0.0, 0.72))
+		elif low_luc:
+			_vignette_rect.modulate = Color(0.18, 0.76, 0.94, 0.16 + pulse * 0.18)
+		else:
+			_vignette_rect.modulate.a = 0.0
+
+	if _debug_visible and _player != null:
+		debug_label.text = "FPS:%d  POS:(%.2f, %.2f, %.2f)  VEL:(%.1f, %.1f)  LANE:%d  STATE:%s  TOUCH_HUD:%s" % [
+			Engine.get_frames_per_second(),
+			_player.global_position.x,
+			_player.global_position.y,
+			_player.global_position.z,
+			_player.velocity.x,
+			_player.velocity.y,
+			_player.active_lane,
+			str(_player.current_state),
+			"ON" if touch_root.visible else "OFF",
+		]
+
+	if not _needs_fx_process():
+		set_process(false)
 
 
 func bind_player(player: JashuPlayer) -> void:
@@ -206,6 +444,8 @@ func bind_player(player: JashuPlayer) -> void:
 	_player.context_prompt_changed.connect(_on_context_prompt_changed)
 	_player.reticle_updated.connect(_on_reticle_updated)
 	_player.weight_shift_changed.connect(_on_weight_shift_changed)
+	if _player.has_signal(&"gun_parry_fired"):
+		_player.connect(&"gun_parry_fired", func() -> void: pulse_parry_flash())
 	_player.emit_all_hud_signals()
 
 
@@ -216,16 +456,49 @@ func _on_weight_shift_changed(active: bool, stamina: float, max_stamina: float) 
 
 
 func show_boss_bar(boss_name: String, hp_ratio: float, posture_ratio: float, staggered: bool = false) -> void:
+	var was_hidden: bool = not boss_bar_panel.visible
+	var clamped_hp: float = clampf(hp_ratio, 0.0, 1.0)
+	if was_hidden:
+		_boss_hp_ratio = clamped_hp
+		_boss_trail_ratio = clamped_hp
+		_boss_trail_hold = 0.0
+	elif clamped_hp < _boss_hp_ratio - 0.002:
+		_boss_trail_hold = TRAIL_HOLD_SEC
+	elif clamped_hp > _boss_hp_ratio + 0.002:
+		_boss_trail_ratio = clamped_hp
+	_boss_hp_ratio = clamped_hp
+	_boss_staggered = staggered
+
 	boss_name_label.text = boss_name + ("  [STAGGERED!]" if staggered else "")
 	boss_hp_bar.max_value = 100.0
-	boss_hp_bar.value = clampf(hp_ratio * 100.0, 0.0, 100.0)
+	boss_hp_bar.value = clamped_hp * 100.0
 	boss_posture_bar.max_value = 100.0
 	boss_posture_bar.value = clampf(posture_ratio * 100.0, 0.0, 100.0)
+	boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(staggered))
+	if _boss_trail_overlay != null:
+		_boss_trail_overlay.fill_ratio = _boss_hp_ratio
+		_boss_trail_overlay.trail_ratio = maxf(_boss_trail_ratio, _boss_hp_ratio)
+		_boss_trail_overlay.queue_redraw()
 	boss_bar_panel.visible = true
+
+	if was_hidden and DisplayServer.get_name() != "headless":
+		if _boss_tween != null and _boss_tween.is_valid():
+			_boss_tween.kill()
+		boss_bar_panel.modulate.a = 0.0
+		boss_bar_panel.offset_transform_enabled = true
+		boss_bar_panel.offset_transform_position = Vector2(0.0, -14.0)
+		_boss_tween = create_tween()
+		_boss_tween.set_ignore_time_scale(true)
+		_boss_tween.set_parallel(true)
+		_boss_tween.tween_property(boss_bar_panel, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_boss_tween.tween_property(boss_bar_panel, "offset_transform_position:y", 0.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_update_process_state()
 
 
 func hide_boss_bar() -> void:
+	_boss_staggered = false
 	boss_bar_panel.visible = false
+	_update_process_state()
 
 
 func _on_reticle_updated(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: bool, is_red: bool) -> void:
@@ -294,6 +567,11 @@ func _restore_interactive_filters() -> void:
 
 func _apply_safe_area_margins() -> void:
 	SafeAreaHelper.apply_margins(safe_area_hud, get_viewport(), 16.0, 12.0, 16.0, 12.0)
+	var vp_w: float = get_viewport().get_visible_rect().size.x
+	var boss_w: float = clampf(vp_w * 0.46, 360.0, 540.0)
+	boss_bar_panel.custom_minimum_size.x = boss_w
+	boss_hp_bar.custom_minimum_size.x = boss_w - 36.0
+	boss_posture_bar.custom_minimum_size.x = boss_w - 36.0
 
 
 func _apply_hud_settings(settings: Dictionary) -> void:
@@ -393,17 +671,34 @@ func _refresh_touch_visibility() -> void:
 
 
 func _on_health_changed(current: int, max_val: int) -> void:
+	var prev_hp: int = _current_hp
 	_current_hp = current
-	hp_bar.max_value = maxi(1, max_val)
+	_max_hp = maxi(1, max_val)
+	hp_bar.max_value = _max_hp
 	hp_bar.value = current
+	var new_ratio: float = clampf(float(current) / float(_max_hp), 0.0, 1.0)
+	if new_ratio < _hp_ratio - 0.005:
+		_hp_trail_hold = TRAIL_HOLD_SEC
+		if current < prev_hp:
+			_damage_flash = clampf(float(prev_hp - current) / 28.0, 0.45, 0.95)
+	elif new_ratio > _hp_ratio + 0.005:
+		_hp_trail_ratio = new_ratio
+	_hp_ratio = new_ratio
+	if _hp_trail_overlay != null:
+		_hp_trail_overlay.fill_ratio = _hp_ratio
+		_hp_trail_overlay.trail_ratio = maxf(_hp_trail_ratio, _hp_ratio)
+		_hp_trail_overlay.queue_redraw()
 	_refresh_portrait_texture()
+	_update_process_state()
 
 
 func _on_lucidity_changed(current: int, max_val: int) -> void:
 	_current_lucidity = current
-	lucidity_bar.max_value = maxi(1, max_val)
+	_max_lucidity = maxi(1, max_val)
+	lucidity_bar.max_value = _max_lucidity
 	lucidity_bar.value = current
 	_refresh_portrait_texture()
+	_update_process_state()
 
 
 func _load_hud_icons() -> void:
@@ -448,10 +743,19 @@ func _load_hud_icons() -> void:
 
 
 func _refresh_portrait_texture() -> void:
-	var low_state: bool = (_current_hp <= LOW_PORTRAIT_THRESHOLD or _current_lucidity <= LOW_PORTRAIT_THRESHOLD)
+	var low_hp: bool = _current_hp <= LOW_PORTRAIT_THRESHOLD
+	var low_luc: bool = _current_lucidity <= LOW_PORTRAIT_THRESHOLD
+	var low_state: bool = low_hp or low_luc
 	_is_low_portrait = low_state
 	portrait_rect.texture = _portrait_low if low_state else _portrait_normal
-	portrait_rect.modulate = Color(1.0, 0.72, 0.72, 1.0) if (_current_hp <= LOW_PORTRAIT_THRESHOLD and _portrait_low == _portrait_normal) else Color.WHITE
+	portrait_rect.modulate = Color(1.0, 0.72, 0.72, 1.0) if (low_hp and _portrait_low == _portrait_normal) else Color.WHITE
+	if portrait_frame != null:
+		if low_hp and _portrait_style_low_hp != null:
+			portrait_frame.add_theme_stylebox_override("panel", _portrait_style_low_hp)
+		elif low_luc and _portrait_style_low_luc != null:
+			portrait_frame.add_theme_stylebox_override("panel", _portrait_style_low_luc)
+		elif _portrait_style_gold != null:
+			portrait_frame.add_theme_stylebox_override("panel", _portrait_style_gold)
 
 
 func _on_gold_changed(amount: int) -> void:
@@ -464,6 +768,12 @@ func _on_shards_changed(current: int, total: int) -> void:
 
 func _on_ammo_changed(mag: int, reserve: int, reloading: bool) -> void:
 	ammo_label.text = "RELOADING..." if reloading else "%02d/%02d  [CRAFTED PISTOL]" % [mag, reserve]
+	if reloading:
+		ammo_label.add_theme_color_override("font_color", EclipseAAATheme.GOLD_BRIGHT)
+	elif mag <= 2:
+		ammo_label.add_theme_color_override("font_color", EclipseAAATheme.CRIMSON_BRIGHT)
+	else:
+		ammo_label.add_theme_color_override("font_color", EclipseAAATheme.IVORY)
 
 
 func _on_context_prompt_changed(text: String) -> void:
@@ -473,8 +783,12 @@ func _on_context_prompt_changed(text: String) -> void:
 
 func _on_active_power_changed(power_id: StringName) -> void:
 	var short_name: String = str(POWER_LABELS.get(power_id, "POWER"))
+	var pcol: Color = POWER_COLORS.get(power_id, EclipseAAATheme.CYAN)
 	power_badge.text = "POWER: %s" % short_name
+	power_badge.add_theme_color_override("font_color", pcol)
 	btn_power.label_text = short_name
+	btn_power.border_color = pcol
+	btn_power.active_color = Color(pcol.r, pcol.g, pcol.b, 0.92)
 	btn_power.queue_redraw()
 
 
@@ -489,5 +803,5 @@ func _on_level_changed(season: int, level: int, title: String, objective: String
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
 	_banner_tween = create_tween()
-	_banner_tween.tween_interval(5.0)
-	_banner_tween.tween_property(banner_panel, "modulate:a", 0.35, 0.6)
+	_banner_tween.tween_interval(4.4)
+	_banner_tween.tween_property(banner_panel, "modulate:a", 0.16, 0.75).set_trans(Tween.TRANS_CUBIC)

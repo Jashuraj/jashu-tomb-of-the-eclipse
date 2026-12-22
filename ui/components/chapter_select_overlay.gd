@@ -1,6 +1,6 @@
 class_name ChapterSelectOverlay
 extends Control
-## AAA frosted-obsidian Chapter Select overlay displaying 16:9 mission cards for Levels 1-10.
+## AAA frosted-obsidian Chapter Select overlay displaying 16:9 mission cards for Levels 1-20.
 
 signal closed()
 signal chapter_selected(level_num: int)
@@ -52,7 +52,7 @@ const CHAPTERS: Array[Dictionary] = [
 		"level": 7,
 		"title": "The Angle Breaks",
 		"summary": "Load-Flip Puzzle • Deep Shaft",
-		"bg": "res://assets/textures/backgrounds/bg_l7_angle_breaks.png",
+		"bg": "res://assets/textures/backgrounds/bg_l7_the_angle_breaks.png",
 		"fallback_bg": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
 	},
 	{
@@ -159,6 +159,7 @@ var _grad_tex: GradientTexture2D = null
 @onready var content_box: VBoxContainer = $SafeArea/ContentVBox
 @onready var season_label: Label = $SafeArea/ContentVBox/HeaderRow/TitleVBox/SeasonTag
 @onready var header_label: Label = $SafeArea/ContentVBox/HeaderRow/TitleVBox/Header
+@onready var progress_tag: Label = $SafeArea/ContentVBox/HeaderRow/ProgressTag
 @onready var cards_grid: GridContainer = $SafeArea/ContentVBox/Scroll/CardsMargin/CardsGrid
 @onready var test_room_btn: Button = $SafeArea/ContentVBox/FooterRow/TestRoomBtn
 @onready var back_btn: Button = $SafeArea/ContentVBox/FooterRow/BackBtn
@@ -176,15 +177,18 @@ func _ready() -> void:
 	EclipseAAATheme.apply_to(self)
 	EclipseAAATheme.style_header(header_label, 28, EclipseAAATheme.IVORY)
 	season_label.text = EclipseAAATheme.format_tracked("SEASON I  •  %s" % GameManager.get_season_public_title(1))
+	season_label.add_theme_font_override("font", EclipseAAATheme.get_header_font())
 	season_label.add_theme_color_override("font_color", EclipseAAATheme.GOLD)
 	season_label.add_theme_font_size_override("font_size", 12)
 	header_label.text = EclipseAAATheme.format_tracked("CHAPTERS")
+	EclipseAAATheme.style_header(progress_tag, 12, EclipseAAATheme.GOLD_BRIGHT)
 
 	_grad_tex = _make_card_scrim_texture()
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
+	$SafeArea/ContentVBox/Scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	test_room_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	back_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 44.0, 28.0, 44.0, 26.0)
+	_apply_safe()
 	get_viewport().size_changed.connect(_apply_safe)
 
 	test_room_btn.pressed.connect(func() -> void:
@@ -213,6 +217,8 @@ func _exit_tree() -> void:
 
 func _apply_safe() -> void:
 	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 44.0, 28.0, 44.0, 26.0)
+	var vp_w: float = get_viewport().get_visible_rect().size.x
+	cards_grid.columns = 2 if vp_w < 960.0 else 3
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -236,19 +242,26 @@ func rebuild_cards() -> void:
 		child.queue_free()
 
 	var ranks: Dictionary = SaveManager.current_data.get("best_ranks", {})
+	var unlocked_cnt: int = 0
+	var s_rank_cnt: int = 0
 	for entry: Dictionary in CHAPTERS:
 		var lvl: int = int(entry["level"])
 		var unlocked: bool = SaveManager.is_level_unlocked(lvl)
 		var rank_txt: String = str(ranks.get(str(lvl), ""))
+		if unlocked:
+			unlocked_cnt += 1
+		if rank_txt == "S":
+			s_rank_cnt += 1
 		var card: Control = _build_chapter_card(entry, unlocked, rank_txt)
 		cards_grid.add_child(card)
+	progress_tag.text = "UNLOCKED: %d / %d  •  S-RANKS: %d" % [unlocked_cnt, CHAPTERS.size(), s_rank_cnt]
 
 
 func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) -> Control:
 	var lvl: int = int(entry["level"])
 	var wrapper := Control.new()
 	wrapper.name = "ChapterCard_%02d" % lvl
-	wrapper.custom_minimum_size = Vector2(340.0, 192.0)
+	wrapper.custom_minimum_size = Vector2(320.0, 188.0)
 	wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -272,21 +285,21 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(body)
 
-	# 16:9 cropped mission preview thumbnail.
 	var thumb := TextureRect.new()
 	thumb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thumb.offset_transform_enabled = true
+	thumb.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	var bg_path: String = str(entry["bg"])
 	if not ResourceLoader.exists(bg_path):
 		bg_path = str(entry["fallback_bg"])
 	if ResourceLoader.exists(bg_path):
 		thumb.texture = load(bg_path) as Texture2D
-	thumb.modulate = Color(0.92, 0.90, 0.86, 1.0) if unlocked else Color(0.32, 0.34, 0.38, 0.90)
+	thumb.modulate = Color(0.94, 0.92, 0.88, 1.0) if unlocked else Color(0.32, 0.34, 0.38, 0.90)
 	body.add_child(thumb)
 
-	# Bottom dark scrim for clean title legibility.
 	var scrim := TextureRect.new()
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scrim.texture = _grad_tex
@@ -294,7 +307,6 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(scrim)
 
-	# Locked dim veil.
 	if not unlocked:
 		var lock_veil := ColorRect.new()
 		lock_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -302,7 +314,6 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 		lock_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		body.add_child(lock_veil)
 
-	# Top row: Chapter tag + Rank/Lock badge.
 	var top_bar := HBoxContainer.new()
 	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	top_bar.offset_left = 14.0
@@ -324,7 +335,7 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 	if unlocked and not rank_txt.is_empty():
 		var rank_pill := PanelContainer.new()
 		rank_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var rstyle := EclipseAAATheme.make_button_style(Color(0.05, 0.06, 0.09, 0.88), EclipseAAATheme.GOLD, 1, 8.0, 2.0)
+		var rstyle := EclipseAAATheme.make_button_style(Color(0.05, 0.06, 0.09, 0.90), EclipseAAATheme.GOLD, 1, 8.0, 2.0)
 		rank_pill.add_theme_stylebox_override("panel", rstyle)
 		var rlbl := Label.new()
 		rlbl.text = "RANK %s" % rank_txt
@@ -348,7 +359,6 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 		lock_pill.add_child(llbl)
 		top_bar.add_child(lock_pill)
 
-	# Bottom text stack: Title + Summary.
 	var info := VBoxContainer.new()
 	info.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	info.offset_left = 14.0
@@ -363,7 +373,7 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 	var title_lbl := Label.new()
 	title_lbl.text = str(entry["title"]).to_upper()
 	title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	EclipseAAATheme.style_header(title_lbl, 17, EclipseAAATheme.IVORY if unlocked else EclipseAAATheme.PARCHMENT_DIM)
+	EclipseAAATheme.style_header(title_lbl, 16, EclipseAAATheme.IVORY if unlocked else EclipseAAATheme.PARCHMENT_DIM)
 	info.add_child(title_lbl)
 
 	var sub_lbl := Label.new()
@@ -373,7 +383,6 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 	sub_lbl.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT if unlocked else Color(0.55, 0.52, 0.48, 0.72))
 	info.add_child(sub_lbl)
 
-	# Invisible click surface layered cleanly on top of card visual.
 	var hit := Button.new()
 	hit.name = "CardBtn_%02d" % lvl
 	hit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -394,7 +403,9 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 				prev.kill()
 			var tw := create_tween()
 			tw.set_ignore_time_scale(true)
+			tw.set_parallel(true)
 			tw.tween_property(panel, "position:y", -4.0, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tw.tween_property(thumb, "offset_transform_scale", Vector2(1.05, 1.05), 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			_card_tweens[lvl] = tw
 		var on_exit := func() -> void:
 			panel.add_theme_stylebox_override("panel", normal_style)
@@ -403,7 +414,9 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 				prev.kill()
 			var tw := create_tween()
 			tw.set_ignore_time_scale(true)
+			tw.set_parallel(true)
 			tw.tween_property(panel, "position:y", 0.0, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tw.tween_property(thumb, "offset_transform_scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			_card_tweens[lvl] = tw
 		hit.mouse_entered.connect(on_enter)
 		hit.mouse_exited.connect(on_exit)
@@ -424,12 +437,12 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 
 func _make_card_scrim_texture() -> GradientTexture2D:
 	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 0.35, 0.72, 1.0])
+	grad.offsets = PackedFloat32Array([0.0, 0.35, 0.70, 1.0])
 	grad.colors = PackedColorArray([
-		Color(0.025, 0.032, 0.048, 0.56),
-		Color(0.025, 0.032, 0.048, 0.10),
-		Color(0.025, 0.032, 0.048, 0.62),
-		Color(0.020, 0.026, 0.040, 0.96),
+		Color(0.022, 0.028, 0.044, 0.56),
+		Color(0.022, 0.028, 0.044, 0.08),
+		Color(0.022, 0.028, 0.044, 0.64),
+		Color(0.018, 0.024, 0.036, 0.96),
 	])
 	var tex := GradientTexture2D.new()
 	tex.gradient = grad
@@ -441,9 +454,11 @@ func _make_card_scrim_texture() -> GradientTexture2D:
 
 
 func _play_open_anim() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	modulate.a = 0.0
 	content_box.offset_transform_enabled = true
-	content_box.offset_transform_position = Vector2(0.0, 18.0)
+	content_box.offset_transform_position = Vector2(0.0, 16.0)
 	if _anim_tween != null and _anim_tween.is_valid():
 		_anim_tween.kill()
 	_anim_tween = create_tween()

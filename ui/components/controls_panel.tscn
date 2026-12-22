@@ -1,22 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://ui/components/controls_panel.gd" id="1_ctrl"]
-
-[sub_resource type="StyleBoxFlat" id="Style_panel"]
-bg_color = Color(0.04, 0.05, 0.08, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.92, 0.72, 0.28, 0.96)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 24.0
-content_margin_top = 18.0
-content_margin_right = 24.0
-content_margin_bottom = 18.0
 
 [node name="ControlsPanel" type="Control"]
 process_mode = 3
@@ -35,7 +19,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.03, 0.05, 0.74)
+color = Color(0.018, 0.024, 0.038, 0.82)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -51,10 +35,9 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeArea/Center"]
-custom_minimum_size = Vector2(680, 0)
+custom_minimum_size = Vector2(720, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_panel")
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel"]
 layout_mode = 2
@@ -64,17 +47,27 @@ theme_override_constants/separation = 12
 [node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.78, 0.34, 1)
-theme_override_font_sizes/font_size = 22
 text = "CONTROLS REFERENCE"
 horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.784, 0.643, 0.365, 0.52)
 
 [node name="Grid" type="GridContainer" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 26
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 7
 columns = 3
+
+[node name="FooterDivider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.784, 0.643, 0.365, 0.32)
 
 [node name="CloseBtn" type="Button" parent="SafeArea/Center/Panel/VBox"]
 custom_minimum_size = Vector2(180, 44)
