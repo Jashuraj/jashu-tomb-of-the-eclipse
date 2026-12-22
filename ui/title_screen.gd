@@ -1,27 +1,60 @@
 class_name TitleScreen
 extends Node3D
-## Cinematic AAA Title Screen with full-bleed Ken Burns key art, scrim, dust motes,
-## borderless left-aligned menu stack, and dedicated Chapter Select overlay.
+## Interactive AAA 4-Layer Mouse-Reactive Parallax Diorama Title Screen.
+## Strictly gl_compatibility safe (zero hint_screen_texture), 60 FPS spring-damped motion,
+## live flooded floor ripple shader, cursor relic-light monolith reveal, and world hover reactions.
 
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const CHAPTER_SELECT_SCENE: PackedScene = preload("res://ui/components/chapter_select_overlay.tscn")
-const KEY_ART_PATHS: Array[String] = [
+const TITLE_LOGO_PATH: String = "res://assets/sprites/ui/title_logo.png"
+
+const LAYER0_PATH: String = "res://assets/textures/title_parallax/title_layer0_sanctuary.png"
+const LAYER0_FALLBACKS: Array[String] = [
 	"res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
 	"res://assets/sprites/ui/title_bg.png",
 ]
-const TITLE_LOGO_PATH: String = "res://assets/sprites/ui/title_logo.png"
+const LAYER2_PATH: String = "res://assets/textures/title_parallax/title_layer2_jashu_pillar.png"
+const LAYER3_PATH: String = "res://assets/textures/title_parallax/title_layer3_left_monolith.png"
+
+const L0_BASE_SCALE: float = 1.06
+const L2_BASE_SCALE: float = 1.16
+const L3_BASE_SCALE: float = 1.22
 
 var _time: float = 0.0
+var _mx: float = 0.0
+var _my: float = 0.0
+var _target_mx: float = 0.0
+var _target_my: float = 0.0
+var _cursor_screen: Vector2 = Vector2(260.0, 360.0)
+var _smooth_cursor: Vector2 = Vector2(260.0, 360.0)
+var _mouse_active: bool = false
+var _simulated_override: bool = false
+
+var _hover_shaft_boost: float = 0.0
+var _hover_zoom_boost: float = 0.0
+var _hover_settle_dim: float = 0.0
+var _hover_cyan_pulse: float = 0.0
+var _world_tween: Tween = null
+var _cyan_tween: Tween = null
+
 var _settings_overlay: SettingsMenu = null
 var _chapter_overlay: ChapterSelectOverlay = null
 var _item_tweens: Dictionary = {}
 var _item_visuals: Dictionary = {}
 
-@onready var bg_art: TextureRect = $CanvasLayer/BgClip/BgArt
+@onready var bg_art: TextureRect = $CanvasLayer/BgClip/Layer0Sanctuary
+@onready var layer1_atmo: Control = $CanvasLayer/BgClip/Layer1Atmosphere
+@onready var shaft_a: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/LightShaftA
+@onready var shaft_b: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/LightShaftB
+@onready var far_rain: CPUParticles2D = $CanvasLayer/BgClip/Layer1Atmosphere/FarRainParticles
+@onready var layer2_jashu: TextureRect = $CanvasLayer/BgClip/Layer2JashuPillar
+@onready var layer3_monolith: TextureRect = $CanvasLayer/BgClip/Layer3LeftMonolith
+@onready var near_rain: CPUParticles2D = $CanvasLayer/BgClip/Layer3LeftMonolith/NearRainParticles
 @onready var scrim_rect: TextureRect = $CanvasLayer/BgClip/ScrimGradient
 @onready var vignette_rect: TextureRect = $CanvasLayer/BgClip/VignetteOverlay
 @onready var dust_particles: CPUParticles2D = $CanvasLayer/DustParticles
 @onready var safe_area: MarginContainer = $CanvasLayer/SafeArea
+@onready var menu_column: VBoxContainer = $CanvasLayer/SafeArea/MenuColumn
 @onready var title_logo: TextureRect = $CanvasLayer/SafeArea/MenuColumn/TitleLogo
 @onready var title_label: Label = $CanvasLayer/SafeArea/MenuColumn/TitleLabel
 @onready var logo_divider: ColorRect = $CanvasLayer/SafeArea/MenuColumn/LogoDivider
@@ -60,7 +93,9 @@ func _ready() -> void:
 	footer_label.add_theme_font_size_override("font_size", 11)
 	footer_label.add_theme_color_override("font_color", Color(0.82, 0.78, 0.70, 0.56))
 
-	_setup_backdrop()
+	_setup_diorama_layers()
+	_setup_light_shafts_and_rain()
+	_setup_scrim_and_vignette()
 	_setup_dust_particles()
 	_setup_menu_items()
 
@@ -70,11 +105,13 @@ func _ready() -> void:
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	for b: Button in [btn_continue, btn_new_game, btn_chapters, btn_settings, btn_exit]:
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
+	menu_column.offset_transform_enabled = true
 	_apply_safe_areas()
 	get_viewport().size_changed.connect(_apply_safe_areas)
 	SaveManager.settings_changed.connect(_on_settings_changed)
 
 	refresh_buttons()
+	_apply_parallax_transforms()
 
 	btn_continue.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
@@ -104,6 +141,12 @@ func _exit_tree() -> void:
 		if tw != null and tw.is_valid():
 			tw.kill()
 	_item_tweens.clear()
+	if _world_tween != null and _world_tween.is_valid():
+		_world_tween.kill()
+		_world_tween = null
+	if _cyan_tween != null and _cyan_tween.is_valid():
+		_cyan_tween.kill()
+		_cyan_tween = null
 	if SaveManager.settings_changed.is_connected(_on_settings_changed):
 		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	var vp: Viewport = get_viewport()
@@ -111,36 +154,209 @@ func _exit_tree() -> void:
 		vp.size_changed.disconnect(_apply_safe_areas)
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_mouse_active = true
+		_simulated_override = false
+		_cursor_screen = (event as InputEventMouseMotion).position
+
+
+func set_simulated_cursor_norm(norm_xy: Vector2) -> void:
+	_simulated_override = true
+	_target_mx = clampf(norm_xy.x, -1.0, 1.0)
+	_target_my = clampf(norm_xy.y, -1.0, 1.0)
+	var vp_size: Vector2 = get_viewport().get_visible_rect().size
+	_cursor_screen = vp_size * 0.5 + Vector2(_target_mx * vp_size.x * 0.5, _target_my * vp_size.y * 0.5)
+
+
+func get_layer_offset(layer_idx: int) -> Vector2:
+	match layer_idx:
+		0: return bg_art.offset_transform_position
+		1: return layer1_atmo.offset_transform_position
+		2: return layer2_jashu.offset_transform_position
+		3: return layer3_monolith.offset_transform_position
+		_: return menu_column.offset_transform_position
+
+
 func _process(delta: float) -> void:
-	_time += delta
-	# Slow hypnotic Ken Burns drift (stays >= 1.06 scale so edges never expose).
-	if bg_art.texture != null:
-		var s: float = 1.09 + sin(_time * 0.14) * 0.03
-		bg_art.offset_transform_scale = Vector2(s, s)
-		bg_art.offset_transform_position = Vector2(sin(_time * 0.11) * 26.0, cos(_time * 0.09) * 8.0)
+	var dt: float = minf(delta, 0.05)
+	_time += dt
+
+	if not _simulated_override:
+		var vp_size: Vector2 = get_viewport().get_visible_rect().size
+		if _mouse_active and vp_size.x > 1.0 and vp_size.y > 1.0:
+			var centered: Vector2 = (_cursor_screen - vp_size * 0.5) / (vp_size * 0.5)
+			_target_mx = clampf(centered.x, -1.0, 1.0)
+			_target_my = clampf(centered.y, -1.0, 1.0)
+		else:
+			# Android/touch fallback: blend subtle gyroscope tilt with calm breathing camera sway.
+			var grav: Vector3 = Input.get_gravity()
+			var gx: float = clampf(grav.x / 5.5, -0.8, 0.8) if grav.length() > 0.1 else 0.0
+			var gy: float = clampf((grav.y + 4.5) / 5.5, -0.8, 0.8) if grav.length() > 0.1 else 0.0
+			_target_mx = clampf(gx + sin(_time * 0.24) * 0.28, -1.0, 1.0)
+			_target_my = clampf(gy + cos(_time * 0.19) * 0.18, -1.0, 1.0)
+			if vp_size.x > 1.0 and vp_size.y > 1.0:
+				_cursor_screen = Vector2(vp_size.x * (0.20 + _target_mx * 0.08), vp_size.y * (0.48 + _target_my * 0.10))
+
+	# Silky spring-damped smoothing (~5.5 * delta).
+	var w: float = 1.0 - exp(-5.5 * dt)
+	_mx = lerpf(_mx, _target_mx, w)
+	_my = lerpf(_my, _target_my, w)
+	_smooth_cursor = _smooth_cursor.lerp(_cursor_screen, 1.0 - exp(-9.0 * dt))
+
+	_apply_parallax_transforms()
+	_update_shader_uniforms()
+
 	if title_logo.visible:
 		title_logo.modulate.a = 0.94 + 0.06 * sin(_time * 1.05)
 
 
-func _setup_backdrop() -> void:
-	for p: String in KEY_ART_PATHS:
-		if ResourceLoader.exists(p):
-			bg_art.texture = load(p) as Texture2D
-			break
-	if bg_art.texture != null:
-		bg_art.offset_transform_enabled = true
-		bg_art.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-		bg_art.offset_transform_scale = Vector2(1.06, 1.06)
+func _apply_parallax_transforms() -> void:
+	var z: float = _hover_zoom_boost
+	# Layer 0: Flooded Sanctuary backdrop (10 px / 6 px, base scale >= 1.06).
+	var s0: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.008
+	bg_art.offset_transform_scale = Vector2(s0, s0)
+	bg_art.offset_transform_position = Vector2(-_mx * 10.0, -_my * 6.0)
 
-	# Left-to-right cinematic dark obsidian scrim fading cleanly to transparent right.
+	# Layer 1: Eclipse light shafts + far rain (24 px / 12 px).
+	layer1_atmo.offset_transform_scale = Vector2(1.04 + z, 1.04 + z)
+	layer1_atmo.offset_transform_position = Vector2(-_mx * 24.0, -_my * 12.0)
+
+	# Layer 2: Jashu & cracked pillar (46 px / 18 px + subtle bottom-anchored chest breath).
+	var breath: float = 0.006 * sin(_time * 2.1)
+	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE + z - breath * 0.35, L2_BASE_SCALE + z + breath)
+	layer2_jashu.offset_transform_position = Vector2(-_mx * 46.0, -_my * 18.0)
+
+	# Layer 3: Foreground Left Monolith + near rain (82 px / 28 px).
+	var s3: float = L3_BASE_SCALE + z * 1.25
+	layer3_monolith.offset_transform_scale = Vector2(s3, s3)
+	layer3_monolith.offset_transform_position = Vector2(-_mx * 82.0, -_my * 28.0)
+
+	# Menu UI subtle counter-parallax so typography floats above the monolith.
+	menu_column.offset_transform_position = Vector2(_mx * 4.0, _my * 2.0)
+
+
+func _update_shader_uniforms() -> void:
+	# 0.35 Hz pulsing eclipse shafts brightened +25% on CONTINUE / NEW GAME hover.
+	var shaft_pulse: float = 0.24 + 0.06 * sin(_time * TAU * 0.35)
+	var shaft_alpha: float = clampf((shaft_pulse * (1.0 + _hover_shaft_boost)) * (1.0 - _hover_settle_dim * 0.6), 0.05, 0.58)
+	shaft_a.modulate.a = shaft_alpha
+	shaft_b.modulate.a = shaft_alpha * 0.78
+
+	var l0_mat: ShaderMaterial = bg_art.material as ShaderMaterial
+	if l0_mat != null:
+		l0_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.28 - _hover_settle_dim * 0.35)
+
+	var l2_mat: ShaderMaterial = layer2_jashu.material as ShaderMaterial
+	if l2_mat != null:
+		l2_mat.set_shader_parameter("cyan_pulse", _hover_cyan_pulse)
+		l2_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.22 - _hover_settle_dim * 0.30)
+
+	# Map viewport cursor coordinate into overscanned Layer 3 UV space for exact relic-light reveal.
+	var l3_mat: ShaderMaterial = layer3_monolith.material as ShaderMaterial
+	if l3_mat != null:
+		var vp_size: Vector2 = layer3_monolith.size
+		if vp_size.x > 1.0 and vp_size.y > 1.0:
+			var s3: float = maxf(0.1, layer3_monolith.offset_transform_scale.x)
+			var p3: Vector2 = layer3_monolith.offset_transform_position
+			var center_px: Vector2 = vp_size * 0.5 + p3
+			var local_px: Vector2 = (_smooth_cursor - center_px) / s3 + vp_size * 0.5
+			var uv := Vector2(local_px.x / vp_size.x, local_px.y / vp_size.y)
+			l3_mat.set_shader_parameter("cursor_uv", uv)
+			l3_mat.set_shader_parameter("layer_size_px", vp_size * s3)
+			l3_mat.set_shader_parameter("settle_dim", _hover_settle_dim)
+
+
+func _setup_diorama_layers() -> void:
+	# Layer 0: Flooded Sanctuary (or fallback vista).
+	if ResourceLoader.exists(LAYER0_PATH):
+		bg_art.texture = load(LAYER0_PATH) as Texture2D
+	else:
+		for p: String in LAYER0_FALLBACKS:
+			if ResourceLoader.exists(p):
+				bg_art.texture = load(p) as Texture2D
+				break
+	bg_art.offset_transform_enabled = true
+	bg_art.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	bg_art.offset_transform_scale = Vector2(L0_BASE_SCALE, L0_BASE_SCALE)
+
+	layer1_atmo.offset_transform_enabled = true
+	layer1_atmo.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	layer1_atmo.offset_transform_scale = Vector2(1.04, 1.04)
+
+	# Layer 2: Jashu touching cracked hieroglyph pillar (fallback: jashu_sheet frame 0).
+	if ResourceLoader.exists(LAYER2_PATH):
+		layer2_jashu.texture = load(LAYER2_PATH) as Texture2D
+	else:
+		layer2_jashu.visible = false
+	layer2_jashu.offset_transform_enabled = true
+	layer2_jashu.offset_transform_pivot_ratio = Vector2(0.58, 0.94)
+	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE, L2_BASE_SCALE)
+
+	# Layer 3: Dark foreground carved Left Monolith (graceful silhouette fallback if missing).
+	if ResourceLoader.exists(LAYER3_PATH):
+		layer3_monolith.texture = load(LAYER3_PATH) as Texture2D
+	else:
+		var fb_grad := Gradient.new()
+		fb_grad.offsets = PackedFloat32Array([0.0, 0.28, 0.42])
+		fb_grad.colors = PackedColorArray([
+			Color(0.03, 0.035, 0.05, 0.98),
+			Color(0.04, 0.045, 0.06, 0.85),
+			Color(0.0, 0.0, 0.0, 0.0),
+		])
+		var fb_tex := GradientTexture2D.new()
+		fb_tex.gradient = fb_grad
+		fb_tex.width = 256
+		fb_tex.height = 4
+		layer3_monolith.texture = fb_tex
+	layer3_monolith.offset_transform_enabled = true
+	layer3_monolith.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	layer3_monolith.offset_transform_scale = Vector2(L3_BASE_SCALE, L3_BASE_SCALE)
+
+
+func _setup_light_shafts_and_rain() -> void:
+	# Soft additive eclipse beam gradient fading lengthwise and sideways.
+	var beam_grad := Gradient.new()
+	beam_grad.offsets = PackedFloat32Array([0.0, 0.25, 0.72, 1.0])
+	beam_grad.colors = PackedColorArray([
+		Color(0.98, 0.86, 0.56, 0.0),
+		Color(0.98, 0.86, 0.58, 0.65),
+		Color(0.84, 0.74, 0.48, 0.26),
+		Color(0.76, 0.68, 0.44, 0.0),
+	])
+	var beam_tex := GradientTexture2D.new()
+	beam_tex.gradient = beam_grad
+	beam_tex.width = 64
+	beam_tex.height = 256
+	beam_tex.fill_from = Vector2(0.5, 0.0)
+	beam_tex.fill_to = Vector2(0.5, 1.0)
+	shaft_a.texture = beam_tex
+	shaft_b.texture = beam_tex
+
+	# Crisp lightweight rain streak texture (shared across far + near rain).
+	var streak_img := Image.create(3, 32, false, Image.FORMAT_RGBA8)
+	for y: int in 32:
+		var a: float = sin(float(y) / 31.0 * PI)
+		streak_img.set_pixel(0, y, Color(0.72, 0.82, 0.94, a * 0.16))
+		streak_img.set_pixel(1, y, Color(0.84, 0.91, 1.0, a * 0.42))
+		streak_img.set_pixel(2, y, Color(0.72, 0.82, 0.94, a * 0.16))
+	var streak_tex := ImageTexture.create_from_image(streak_img)
+	far_rain.texture = streak_tex
+	near_rain.texture = streak_tex
+	far_rain.emitting = true
+	near_rain.emitting = true
+
+
+func _setup_scrim_and_vignette() -> void:
+	# Balanced dark obsidian scrim keeping left menu ultra-readable while letting the monolith reveal.
 	var scrim_grad := Gradient.new()
-	scrim_grad.offsets = PackedFloat32Array([0.0, 0.36, 0.56, 0.78, 1.0])
+	scrim_grad.offsets = PackedFloat32Array([0.0, 0.26, 0.46, 0.70, 1.0])
 	scrim_grad.colors = PackedColorArray([
-		Color(0.025, 0.031, 0.047, 0.94),
-		Color(0.025, 0.031, 0.047, 0.88),
-		Color(0.030, 0.035, 0.051, 0.52),
-		Color(0.030, 0.035, 0.051, 0.14),
-		Color(0.030, 0.035, 0.051, 0.04),
+		Color(0.02, 0.025, 0.04, 0.64),
+		Color(0.02, 0.025, 0.04, 0.48),
+		Color(0.025, 0.03, 0.045, 0.20),
+		Color(0.025, 0.03, 0.045, 0.04),
+		Color(0.02, 0.025, 0.04, 0.14),
 	])
 	var scrim_tex := GradientTexture2D.new()
 	scrim_tex.gradient = scrim_grad
@@ -150,26 +366,24 @@ func _setup_backdrop() -> void:
 	scrim_tex.fill_to = Vector2(1.0, 0.5)
 	scrim_rect.texture = scrim_tex
 
-	# Subtle slow dark-gold atmospheric vignette.
 	var vig_grad := Gradient.new()
-	vig_grad.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+	vig_grad.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
 	vig_grad.colors = PackedColorArray([
 		Color(0.0, 0.0, 0.0, 0.0),
-		Color(0.05, 0.04, 0.02, 0.16),
-		Color(0.02, 0.02, 0.03, 0.72),
+		Color(0.04, 0.03, 0.02, 0.14),
+		Color(0.015, 0.018, 0.028, 0.66),
 	])
 	var vig_tex := GradientTexture2D.new()
 	vig_tex.gradient = vig_grad
 	vig_tex.width = 256
 	vig_tex.height = 256
 	vig_tex.fill = GradientTexture2D.FILL_RADIAL
-	vig_tex.fill_from = Vector2(0.55, 0.48)
-	vig_tex.fill_to = Vector2(1.18, 1.18)
+	vig_tex.fill_from = Vector2(0.58, 0.46)
+	vig_tex.fill_to = Vector2(1.2, 1.2)
 	vignette_rect.texture = vig_tex
 
 
 func _setup_dust_particles() -> void:
-	# Soft warm golden radial dot (gl_compatibility safe CPUParticles2D).
 	var dot_grad := Gradient.new()
 	dot_grad.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
 	dot_grad.colors = PackedColorArray([
@@ -201,8 +415,8 @@ func _setup_menu_items() -> void:
 	var hover_grad := Gradient.new()
 	hover_grad.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
 	hover_grad.colors = PackedColorArray([
-		Color(0.784, 0.643, 0.365, 0.22),
-		Color(0.784, 0.643, 0.365, 0.07),
+		Color(0.784, 0.643, 0.365, 0.24),
+		Color(0.784, 0.643, 0.365, 0.08),
 		Color(0.784, 0.643, 0.365, 0.0),
 	])
 	var hover_tex := GradientTexture2D.new()
@@ -213,11 +427,11 @@ func _setup_menu_items() -> void:
 	hover_tex.fill_to = Vector2(1.0, 0.5)
 
 	var entries: Array = [
-		[btn_continue, "CONTINUE", ""],
-		[btn_new_game, "NEW GAME", ""],
-		[btn_chapters, "CHAPTERS", ""],
-		[btn_settings, "SETTINGS", ""],
-		[btn_exit, "QUIT", ""],
+		[btn_continue, "CONTINUE"],
+		[btn_new_game, "NEW GAME"],
+		[btn_chapters, "CHAPTERS"],
+		[btn_settings, "SETTINGS"],
+		[btn_exit, "QUIT"],
 	]
 	for item: Array in entries:
 		var btn: Button = item[0] as Button
@@ -296,10 +510,45 @@ func _setup_menu_items() -> void:
 			"sub": sub_lbl,
 		}
 
-		btn.mouse_entered.connect(func() -> void: _animate_menu_item(btn, true))
-		btn.mouse_exited.connect(func() -> void: _animate_menu_item(btn, false))
-		btn.focus_entered.connect(func() -> void: _animate_menu_item(btn, true))
-		btn.focus_exited.connect(func() -> void: _animate_menu_item(btn, false))
+		btn.mouse_entered.connect(func() -> void: _on_item_hover(btn, true))
+		btn.mouse_exited.connect(func() -> void: _on_item_hover(btn, false))
+		btn.focus_entered.connect(func() -> void: _on_item_hover(btn, true))
+		btn.focus_exited.connect(func() -> void: _on_item_hover(btn, false))
+
+
+func _on_item_hover(btn: Button, hovered: bool) -> void:
+	_animate_menu_item(btn, hovered)
+	if hovered:
+		if btn == btn_continue or btn == btn_new_game:
+			_tween_world_reaction(0.25, 0.015, 0.0)
+		elif btn == btn_chapters:
+			_tween_world_reaction(0.08, 0.005, 0.0)
+			_trigger_pillar_cyan_pulse()
+		elif btn == btn_settings or btn == btn_exit:
+			_tween_world_reaction(0.0, 0.0, 0.22)
+	else:
+		_tween_world_reaction(0.0, 0.0, 0.0)
+
+
+func _tween_world_reaction(shaft_boost: float, zoom_boost: float, settle_dim: float) -> void:
+	if _world_tween != null and _world_tween.is_valid():
+		_world_tween.kill()
+	_world_tween = create_tween()
+	_world_tween.set_ignore_time_scale(true)
+	_world_tween.set_parallel(true)
+	_world_tween.tween_property(self, "_hover_shaft_boost", shaft_boost, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_world_tween.tween_property(self, "_hover_zoom_boost", zoom_boost, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_world_tween.tween_property(self, "_hover_settle_dim", settle_dim, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _trigger_pillar_cyan_pulse() -> void:
+	if _cyan_tween != null and _cyan_tween.is_valid():
+		_cyan_tween.kill()
+	_cyan_tween = create_tween()
+	_cyan_tween.set_ignore_time_scale(true)
+	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.95, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.24, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.0, 0.45)
 
 
 func _animate_menu_item(btn: Button, hovered: bool) -> void:

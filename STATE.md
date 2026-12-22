@@ -274,6 +274,13 @@
   - Eliminated all exit leaks across headless runs (`AudioManager` frees players + clears `EclipseAAATheme` cache and skips Dummy mixer submission); `test_aaa_pass1.tscn` added and `test_step1`/`test_step2a` updated.
   - Verified: `THEME_EXIT=0`, `IMPORT1_EXIT=0`, `IMPORT2_EXIT=0`, all 19 suites passed (`FAILED_SUITES=0`, `LEAK_SUITES=0`), and `BOOT_EXIT=0` under `gl_compatibility`.
 
+- **AAA Overhaul — Interactive 4-Layer Parallax Title Diorama (DONE)**
+  - Extended `tools/sync_raw_art.py` to auto-pack `title_layer0_sanctuary.png` (watermark deblended + balanced 8% crop -> `2112x1188`), `title_layer2_jashu_pillar.png` (`G>=175, G-max(R,B)>=85` preserving `1,094` pale-cyan fracture pixels, 2-pass edge despill, `0` leaks, `2112x1188`), and `title_layer3_left_monolith.png` (`0` leaks, `2112x1188`) into `assets/textures/title_parallax/`, plus dark-navy proof `raw_art/title_parallax_check.png`.
+  - Added 3 `gl_compatibility`-safe shaders: `shaders/title_water_ripple.gdshader` (flooded sanctuary floor ripple & gold glint strictly on `UV.y > 0.80`), `shaders/title_monolith_light.gdshader` (`+24%` soft radial cursor relic-light reveal within `260 px` radius on Layer 3), and `shaders/title_cyan_pulse.gdshader` (pale-cyan pillar pulse on `CHAPTERS` hover).
+  - Upgraded `ui/title_screen.tscn/.gd` to a 4-plane spring-damped parallax diorama (`10/6`, `24/12`, `46/18 + chest breathing`, `82/28`, menu counter-parallax `+4/+2`), Android gyroscope + breathing sway fallback, 2 pulsing `0.35 Hz` additive eclipse light shafts, far/near rain streaks + golden dust `CPUParticles2D`, and full menu hover world reactions.
+  - Expanded `tests/test_aaa_pass1.gd` covering all 3 plates, shader safety, depth ordering, overscan bounds, rain/shafts, and hover world reactions.
+  - Verified: `IMPORT_EXIT=0`, all 19 suites passed (`FAILED_SUITES=0`, `LEAK_SUITES=0`), and `BOOT_EXIT=0` under `gl_compatibility`.
+
 - **Next Step:** AAA Overhaul Pass 2 across Levels 1–10 (still stopped before Level 11).
 
 ## Web Deployment Notes

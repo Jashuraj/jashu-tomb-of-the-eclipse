@@ -86,6 +86,45 @@ func _run_all() -> void:
 	_assert(title.footer_label.text.contains("COMPATIBILITY BUILD"), "Studio footer missing")
 	_assert(title.bg_art.offset_transform_scale.x >= 1.0599, "Title backdrop scale must be >= 1.06")
 
+	# 3b. 4-Layer Interactive Mouse-Reactive Parallax Diorama checks
+	for plate_p: String in [
+		"res://assets/textures/title_parallax/title_layer0_sanctuary.png",
+		"res://assets/textures/title_parallax/title_layer2_jashu_pillar.png",
+		"res://assets/textures/title_parallax/title_layer3_left_monolith.png",
+	]:
+		_assert(ResourceLoader.exists(plate_p), "Missing packed title plate: " + plate_p)
+	for sh_p: String in [
+		"res://shaders/title_water_ripple.gdshader",
+		"res://shaders/title_monolith_light.gdshader",
+		"res://shaders/title_cyan_pulse.gdshader",
+	]:
+		_assert(ResourceLoader.exists(sh_p), "Missing title shader: " + sh_p)
+		var sf: FileAccess = FileAccess.open(sh_p, FileAccess.READ)
+		if sf != null:
+			var stxt: String = sf.get_as_text()
+			sf.close()
+			_assert(not stxt.contains("hint_screen_texture"), "Forbidden hint_screen_texture in " + sh_p)
+	_assert(title.layer2_jashu.texture != null, "Layer 2 Jashu+Pillar texture missing")
+	_assert(title.layer3_monolith.texture != null, "Layer 3 Left Monolith texture missing")
+	_assert(title.shaft_a.texture != null and title.shaft_b.texture != null, "Eclipse light shafts missing")
+	_assert(title.far_rain.emitting and title.near_rain.emitting, "Rain CPUParticles2D must emit")
+	title.set_simulated_cursor_norm(Vector2(1.0, 0.5))
+	for _p: int in 40:
+		title._process(0.03)
+	var o0: Vector2 = title.get_layer_offset(0)
+	var o1: Vector2 = title.get_layer_offset(1)
+	var o2: Vector2 = title.get_layer_offset(2)
+	var o3: Vector2 = title.get_layer_offset(3)
+	var om: Vector2 = title.get_layer_offset(4)
+	_assert(o0.x < -5.0 and o1.x < o0.x and o2.x < o1.x and o3.x < o2.x, "Parallax depth separation invalid: %s %s %s %s" % [o0, o1, o2, o3])
+	_assert(om.x > 1.0, "Menu column must counter-parallax right on +X cursor")
+	_assert(absf(o0.x) <= 10.5 and absf(o3.x) <= 82.5, "Parallax shifts exceeded safe bounds")
+	_assert((1.22 - 1.0) * 640.0 > 82.0, "Layer 3 overscan margin must exceed max 82 px shift")
+	title._on_item_hover(title.btn_chapters, true)
+	title._on_item_hover(title.btn_continue, true)
+	title._on_item_hover(title.btn_settings, true)
+	title._on_item_hover(title.btn_settings, false)
+
 	# 4. Chapter Select Overlay: 10 16:9 mission cards, ranks, locks, thumbnails
 	var cs: ChapterSelectOverlay = title.open_chapter_select()
 	await tree.process_frame

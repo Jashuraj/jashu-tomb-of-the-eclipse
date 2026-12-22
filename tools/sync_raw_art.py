@@ -29,9 +29,18 @@ from remove_gemini_wm import remove_gemini_watermark
 ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = ROOT / "raw_art"
 OUT_BG = ROOT / "assets" / "textures" / "backgrounds"
+OUT_TITLE_PARALLAX = ROOT / "assets" / "textures" / "title_parallax"
 OUT_TEX_ROOT = ROOT / "assets" / "textures"
 OUT_UI = ROOT / "assets" / "sprites" / "ui"
 OUT_MUSIC = ROOT / "assets" / "audio" / "music"
+
+TITLE_PARALLAX_NAMES = {
+    "title_layer0_sanctuary.png": "opaque",
+    "title_layer2_jashu_pillar.png": "chroma",
+    "title_layer3_left_monolith.png": "chroma",
+}
+TITLE_PARALLAX_SIZE = (2112, 1188)
+PROOF_TITLE_PARALLAX_PATH = RAW_ROOT / "title_parallax_check.png"
 
 AUDIO_EXTS = {".mp3", ".ogg", ".wav"}
 SKIP_DIR_NAMES = {"fails", "__pycache__"}
@@ -140,6 +149,113 @@ def _crop_to_16_9(rgb: np.ndarray, box: tuple[int, int, int, int]) -> np.ndarray
         y0 += dy
         y1 = y0 + new_h
     return rgb[y0:y1, x0:x1]
+
+
+def _process_title_parallax_plate(src: Path, dst: Path, mode: str, dry_run: bool) -> None:
+    if dry_run:
+        print(f"[DRY] TITLE PLATE ({mode}): {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)}")
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if mode == "opaque":
+        rgb = np.array(Image.open(src).convert("RGB"), dtype=np.uint8)
+        rgb, wm_removed = remove_gemini_watermark(rgb, corr_threshold=0.22)
+        h, w, _ = rgb.shape
+        # Balanced 8% total edge trim (4% per side) to strip border artifacts & corner watermark cleanly.
+        mx = int(round(w * 0.04))
+        my = int(round(h * 0.04))
+        crop = _crop_to_16_9(rgb, (mx, my, w - mx, h - my))
+        Image.fromarray(crop, mode="RGB").resize(TITLE_PARALLAX_SIZE, Image.Resampling.LANCZOS).save(dst, "PNG")
+        print(f"[OK] TITLE PLATE (opaque): {src.name} -> {dst.relative_to(ROOT)} (2112x1188, wm_deblended={wm_removed})")
+        return
+
+    import cv2
+    rgba = np.array(Image.open(src).convert("RGBA"), dtype=np.uint8)
+    h, w, _ = rgba.shape
+    # Force bottom-right 8%x8% corner to pure neon green #00FF00 to delete corner watermark cleanly.
+    cy0 = int(round(h * 0.92))
+    cx0 = int(round(w * 0.92))
+    rgba[cy0:h, cx0:w, 0] = 0
+    rgba[cy0:h, cx0:w, 1] = 255
+    rgba[cy0:h, cx0:w, 2] = 0
+    rgba[cy0:h, cx0:w, 3] = 255
+
+    r = rgba[:, :, 0].astype(np.int16)
+    g = rgba[:, :, 1].astype(np.int16)
+    b = rgba[:, :, 2].astype(np.int16)
+    max_rb = np.maximum(r, b)
+    # Strict vivid chroma-key so pale cyan fracture veins stay 100% opaque.
+    is_green = (g >= 175) & ((g - max_rb) >= 85)
+    alpha = np.where(is_green, 0, 255).astype(np.uint8)
+
+    # Also drop tiny isolated opaque green-halo specks (area < 180 px).
+    num_lbl, lbl_img, stats, _ = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8), connectivity=8)
+    clean_alpha = np.zeros((h, w), dtype=np.uint8)
+    for lbl in range(1, num_lbl):
+        if int(stats[lbl, cv2.CC_STAT_AREA]) >= 180:
+            clean_alpha[lbl_img == lbl] = 255
+    alpha = clean_alpha
+
+    # 2-pass edge green-despill + bright neon fringe drop.
+    kernel = np.ones((3, 3), dtype=np.uint8)
+    out = rgba.copy()
+    for _ in range(2):
+        touches_trans = cv2.dilate((alpha == 0).astype(np.uint8), kernel, iterations=1) > 0
+        # Kill residual high-green fringe pixels touching transparency.
+        rr = out[:, :, 0].astype(np.int16)
+        gg = out[:, :, 1].astype(np.int16)
+        bb = out[:, :, 2].astype(np.int16)
+        mrb = np.maximum(rr, bb)
+        fringe = (alpha > 0) & touches_trans & (gg >= 135) & ((gg - mrb) >= 42)
+        alpha[fringe] = 0
+        # Soft despill strictly on green-dominant edge pixels (preserve cyan where B >= G - 18).
+        edge_spill = (alpha > 0) & touches_trans & (gg > mrb) & ((gg - bb) > 18)
+        out[:, :, 1][edge_spill] = mrb[edge_spill].astype(np.uint8)
+
+    out[:, :, 3] = alpha
+    # Mild global despill on any remaining vivid neon pixels without touching cyan veins.
+    rr = out[:, :, 0].astype(np.int16)
+    gg = out[:, :, 1].astype(np.int16)
+    bb = out[:, :, 2].astype(np.int16)
+    mrb = np.maximum(rr, bb)
+    vivid_leak = (out[:, :, 3] > 0) & (gg >= 175) & ((gg - mrb) >= 85)
+    out[:, :, 1][vivid_leak] = mrb[vivid_leak].astype(np.uint8)
+
+    resized = Image.fromarray(out, mode="RGBA").resize(TITLE_PARALLAX_SIZE, Image.Resampling.LANCZOS)
+    res_arr = np.array(resized, dtype=np.uint8)
+    # Keep smooth edges while wiping any faint green Lanczos bleed in transparent regions.
+    res_arr[:, :, 0][res_arr[:, :, 3] <= 4] = 0
+    res_arr[:, :, 1][res_arr[:, :, 3] <= 4] = 0
+    res_arr[:, :, 2][res_arr[:, :, 3] <= 4] = 0
+    res_arr[:, :, 3][res_arr[:, :, 3] <= 4] = 0
+    Image.fromarray(res_arr, mode="RGBA").save(dst, "PNG")
+    fg_pct = (res_arr[:, :, 3] > 128).mean() * 100.0
+    print(f"[OK] TITLE PLATE (chroma): {src.name} -> {dst.relative_to(ROOT)} (2112x1188, fg={fg_pct:.1f}%)")
+
+
+def _write_title_parallax_proof() -> None:
+    p0 = OUT_TITLE_PARALLAX / "title_layer0_sanctuary.png"
+    p2 = OUT_TITLE_PARALLAX / "title_layer2_jashu_pillar.png"
+    p3 = OUT_TITLE_PARALLAX / "title_layer3_left_monolith.png"
+    if not (p0.exists() or p2.exists() or p3.exists()):
+        return
+    canvas = Image.new("RGBA", (1920, 620), (16, 20, 31, 255))
+    draw = ImageDraw.Draw(canvas)
+    for idx, (label, path) in enumerate([("L0 Sanctuary", p0), ("L2 Jashu+Pillar", p2), ("L3 Left Monolith", p3)]):
+        ox = 20 + idx * 630
+        if path.exists():
+            tile = Image.open(path).convert("RGBA").resize((600, 338), Image.Resampling.LANCZOS)
+            canvas.paste(tile, (ox, 36), tile)
+            draw.text((ox, 16), label, fill=(230, 200, 120, 255))
+    if p0.exists() and p2.exists() and p3.exists():
+        comp = Image.open(p0).convert("RGBA").resize((390, 219), Image.Resampling.LANCZOS)
+        l2 = Image.open(p2).convert("RGBA").resize((390, 219), Image.Resampling.LANCZOS)
+        l3 = Image.open(p3).convert("RGBA").resize((390, 219), Image.Resampling.LANCZOS)
+        comp = Image.alpha_composite(comp, l2)
+        comp = Image.alpha_composite(comp, l3)
+        canvas.paste(comp, (20, 390))
+        draw.text((425, 420), "Composite Check (L0 + L2 + L3)", fill=(230, 200, 120, 255))
+    canvas.save(PROOF_TITLE_PARALLAX_PATH, "PNG")
+    print(f"[OK] TITLE PROOF: {PROOF_TITLE_PARALLAX_PATH.relative_to(ROOT)}")
 
 
 def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
@@ -372,7 +488,14 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
     stats = {"updated": 0, "up_to_date": 0, "skipped": 0}
 
     for fname_l, src in sorted(images.items()):
-        if fname_l.startswith("bg_l"):
+        if fname_l in TITLE_PARALLAX_NAMES:
+            dst = OUT_TITLE_PARALLAX / fname_l
+            if _is_up_to_date(src, dst, force):
+                stats["up_to_date"] += 1
+            else:
+                _process_title_parallax_plate(src, dst, TITLE_PARALLAX_NAMES[fname_l], dry_run)
+                stats["updated"] += 1
+        elif fname_l.startswith("bg_l"):
             dst = _resolve_bg_dest(fname_l)
             if _is_up_to_date(src, dst, force or rebuild_bg):
                 stats["up_to_date"] += 1
@@ -436,6 +559,7 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
 
     if not dry_run:
         _write_bg_proof_sheet()
+        _write_title_parallax_proof()
 
     print(
         f"sync_raw_art summary: updated={stats['updated']} "

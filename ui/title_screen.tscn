@@ -1,6 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/title_screen.gd" id="1_title"]
+[ext_resource type="Shader" path="res://shaders/title_water_ripple.gdshader" id="2_water"]
+[ext_resource type="Shader" path="res://shaders/title_cyan_pulse.gdshader" id="3_cyan"]
+[ext_resource type="Shader" path="res://shaders/title_monolith_light.gdshader" id="4_mono"]
 
 [sub_resource type="Environment" id="Env_title"]
 background_mode = 1
@@ -8,6 +11,30 @@ background_color = Color(0.025, 0.031, 0.047, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.16, 0.14, 0.12, 1)
 ambient_light_energy = 1.0
+
+[sub_resource type="ShaderMaterial" id="Mat_water"]
+shader = ExtResource("2_water")
+shader_parameter/ripple_strength = 0.0028
+shader_parameter/shimmer_strength = 0.15
+shader_parameter/water_line_y = 0.8
+shader_parameter/speed = 1.35
+shader_parameter/exposure_boost = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_cyan"]
+shader = ExtResource("3_cyan")
+shader_parameter/cyan_pulse = 0.0
+shader_parameter/exposure_boost = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_mono"]
+shader = ExtResource("4_mono")
+shader_parameter/cursor_uv = Vector2(0.2, 0.5)
+shader_parameter/layer_size_px = Vector2(2112, 1188)
+shader_parameter/radius_px = 260.0
+shader_parameter/boost_amount = 0.24
+shader_parameter/settle_dim = 0.0
+
+[sub_resource type="CanvasItemMaterial" id="Mat_add"]
+blend_mode = 1
 
 [node name="TitleScreen" type="Node3D"]
 script = ExtResource("1_title")
@@ -27,7 +54,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BgArt" type="TextureRect" parent="CanvasLayer/BgClip"]
+[node name="Layer0Sanctuary" type="TextureRect" parent="CanvasLayer/BgClip"]
+material = SubResource("Mat_water")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,6 +65,99 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Layer1Atmosphere" type="Control" parent="CanvasLayer/BgClip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LightShaftA" type="TextureRect" parent="CanvasLayer/BgClip/Layer1Atmosphere"]
+material = SubResource("Mat_add")
+layout_mode = 1
+anchors_preset = 0
+offset_left = 680.0
+offset_top = -140.0
+offset_right = 920.0
+offset_bottom = 860.0
+rotation = 0.42
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="LightShaftB" type="TextureRect" parent="CanvasLayer/BgClip/Layer1Atmosphere"]
+material = SubResource("Mat_add")
+layout_mode = 1
+anchors_preset = 0
+offset_left = 860.0
+offset_top = -120.0
+offset_right = 1040.0
+offset_bottom = 840.0
+rotation = 0.36
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="FarRainParticles" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer1Atmosphere"]
+position = Vector2(720, -40)
+amount = 36
+lifetime = 2.6
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(820, 20)
+direction = Vector2(-0.18, 1)
+spread = 4.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 240.0
+initial_velocity_max = 360.0
+angle_min = -10.0
+angle_max = -10.0
+scale_amount_min = 0.55
+scale_amount_max = 0.9
+
+[node name="Layer2JashuPillar" type="TextureRect" parent="CanvasLayer/BgClip"]
+material = SubResource("Mat_cyan")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Layer3LeftMonolith" type="TextureRect" parent="CanvasLayer/BgClip"]
+material = SubResource("Mat_mono")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NearRainParticles" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
+position = Vector2(680, -60)
+amount = 24
+lifetime = 1.35
+preprocess = 1.5
+emission_shape = 3
+emission_rect_extents = Vector2(920, 20)
+direction = Vector2(-0.22, 1)
+spread = 4.0
+gravity = Vector2(0, 120)
+initial_velocity_min = 520.0
+initial_velocity_max = 680.0
+angle_min = -12.0
+angle_max = -12.0
+scale_amount_min = 0.85
+scale_amount_max = 1.25
 
 [node name="ScrimGradient" type="TextureRect" parent="CanvasLayer/BgClip"]
 layout_mode = 1
