@@ -50,16 +50,16 @@ func _run_all() -> void:
 	var tuning: TuningConfig = load("res://resources/tuning_config.tres") as TuningConfig
 	_assert(tuning != null and tuning.jump_height <= 2.45, "jump_height must be <= 2.45 m (got %.2f)" % (tuning.jump_height if tuning else -1.0))
 
-	# 3. Verify dressed props across L1, L2, L6, L8, L11, L14, L19, L20
+	# 3. Verify rebuilt grounded props & ArchitectureSubstructure across L1, L2, L6, L8, L11, L14, L19, L20
 	var checks: Array = [
 		["res://scenes/levels/s1_l01_pier_nine.tscn", "Interactables/TariqEscapeVan/ExitSpriteVisual", "Geometry/BiomeFloorProps/Barrels_14"],
-		["res://scenes/levels/s1_l02_cairo_museum.tscn", "Geometry/ErasedStatue_0/StatueSpriteVisual", "Geometry/WallPropsLayer"],
-		["res://scenes/levels/s1_l06_two_doors.tscn", "Geometry/NorthGoldDoor/DoorSpriteVisual", "Geometry/WallPropsLayer"],
-		["res://scenes/levels/s1_l08_red_dust_workbench.tscn", "Interactables/ColdWeldWorkbenchArea/WorkbenchSpriteVisual", "Geometry/WallPropsLayer"],
-		["res://scenes/levels/s1_l11_pink_stone_echo.tscn", "Interactables/NileDockExit/ExitSpriteVisual", "Geometry/WallPropsLayer"],
-		["res://scenes/levels/s1_l14_granite_cage.tscn", "Geometry/CellSwitch_1/CellSwitchSprite", "Geometry/BiomeFloorProps/StonePillarProp_22"],
+		["res://scenes/levels/s1_l02_cairo_museum.tscn", "Geometry/ErasedStatue_0/StatueSpriteVisual", "Geometry/CustomProps/L02_Sconce_10"],
+		["res://scenes/levels/s1_l06_two_doors.tscn", "Geometry/NorthGoldDoor/DoorSpriteVisual", "Geometry/CustomProps/L06_Sconce_10"],
+		["res://scenes/levels/s1_l08_red_dust_workbench.tscn", "Interactables/ColdWeldWorkbenchArea/WorkbenchSpriteVisual", "Geometry/CustomProps/L08_BrazierCampW"],
+		["res://scenes/levels/s1_l11_pink_stone_echo.tscn", "Interactables/NileDockExit/ExitSpriteVisual", "Geometry/CustomProps/L11_TrenchLamp_10"],
+		["res://scenes/levels/s1_l14_granite_cage.tscn", "Geometry/CellSwitch_1/CellSwitchSprite", "Geometry/CustomProps/L14_CellSconce_10"],
 		["res://scenes/levels/s1_l19_broken_seal.tscn", "Geometry/PoisonGasParticles", "Interactables/VaultLanePortalFG/PortalArchSprite"],
-		["res://scenes/levels/s1_l20_oath_stone.tscn", "Geometry/BiomeFloorProps/OathStoneBackdropProp", "Geometry/WallPropsLayer"],
+		["res://scenes/levels/s1_l20_oath_stone.tscn", "Geometry/CustomProps/L20_ArenaObeliskE", "Geometry/CustomProps/L20_SummitSarcophagus"],
 	]
 	for entry: Array in checks:
 		var lvl: Node = (load(str(entry[0])) as PackedScene).instantiate()

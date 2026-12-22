@@ -92,11 +92,9 @@ func _build_edge_silhouettes() -> void:
 		var mat := _make_fg_mat()
 		match _mode:
 			&"harbor", &"ship":
-				# Hanging crane chain hook at top edge + low dock bollard at bottom border.
-				_add_fg_piece(root, Vector3(0.08, 2.2, 0.08), Vector3(0.0, 5.4, 0.0), mat)
-				_add_fg_piece(root, Vector3(0.32, 0.42, 0.14), Vector3(0.0, 4.25, 0.0), mat)
-				_add_fg_piece(root, Vector3(0.46, 0.62, 0.24), Vector3(2.4, -1.05, 0.0), mat)
-				_add_fg_piece(root, Vector3(0.60, 0.14, 0.28), Vector3(2.4, -0.72, 0.0), mat)
+				# Subtle upper-edge crane chain hook framing only (zero clunky black floor boxes).
+				_add_fg_piece(root, Vector3(0.06, 1.8, 0.06), Vector3(0.0, 5.8, 0.0), mat)
+				_add_fg_piece(root, Vector3(0.26, 0.34, 0.12), Vector3(0.0, 4.85, 0.0), mat)
 			&"museum":
 				# Shadowed stone arch corner framing along top border only.
 				_add_fg_piece(root, Vector3(2.8, 0.48, 0.24), Vector3(0.0, 5.7, 0.0), mat)
@@ -107,11 +105,9 @@ func _build_edge_silhouettes() -> void:
 				_add_fg_piece(root, Vector3(0.28, 1.8, 0.22), Vector3(0.0, 5.2, 0.0), mat)
 				_add_fg_piece(root, Vector3(4.2, 0.18, 0.18), Vector3(0.0, 5.65, 0.0), mat)
 			_:
-				# Desert / Tomb (L5-L10): low ruined sandstone rubble along bottom + sparse top lintel.
-				_add_fg_piece(root, Vector3(1.4, 0.65, 0.32), Vector3(0.0, -1.0, 0.0), mat)
-				_add_fg_piece(root, Vector3(0.75, 0.45, 0.28), Vector3(0.9, -0.92, 0.0), mat)
+				# Desert / Tomb: subtle sparse top architectural lintel framing only (zero dark floor blocks).
 				if idx % 2 == 0:
-					_add_fg_piece(root, Vector3(3.2, 0.42, 0.24), Vector3(-1.2, 5.6, 0.0), mat)
+					_add_fg_piece(root, Vector3(2.8, 0.34, 0.20), Vector3(-1.2, 6.0, 0.0), mat)
 		add_child(root)
 		_prop_entries.append({"node": root, "base_x": bx, "mat": mat})
 

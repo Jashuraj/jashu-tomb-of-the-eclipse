@@ -1,34 +1,27 @@
 class_name WorldSpriteDresser
 extends RefCounted
-## Replaces flat solid-colored placeholder exits, doors, gates, chests, checkpoints,
-## padlocks, statues, switches, portals, braziers, workbench, oath stone, and bare walls
-## across Levels 1-20 with painted RGBA sprites, grounded flush and gl_compatibility safe.
+## Unified AAA World Architecture & Interactable Dresser (gl_compatibility safe).
+## - Builds solid grounded floor substructures (deep cliff/stone foundations, ship/barge hulls,
+##   viaduct concrete box-girders, and underground tomb soffits) so NO level looks like a thin
+##   floating plank with sky/rooftops peeking underneath.
+## - Dresses real exits, gates, doors, chests, checkpoints, padlocks, portals, statues, switches,
+##   braziers, and the L20 Oath Stone cleanly ONCE (zero duplicates, zero raw primitive boxes).
+## - Zero blind floating WallPropsLayer / BiomeFloorProps scatter (LevelJsonApplier owns props).
 
 const PROP_VAN: String = "res://assets/sprites/props/prop_escape_van.png"
 const PROP_ZODIAC: String = "res://assets/sprites/props/prop_exit_zodiac_boat.png"
 const PROP_ARCH_EXIT: String = "res://assets/sprites/props/prop_tomb_arch_exit.png"
 const PROP_TOMB_DOOR: String = "res://assets/sprites/props/prop_tomb_door.png"
 const PROP_IRON_GATE: String = "res://assets/sprites/props/prop_iron_gate.png"
-const PROP_WALL_SCONCE: String = "res://assets/sprites/props/prop_wall_sconce.png"
-const PROP_DOCK_LAMP: String = "res://assets/sprites/props/prop_dock_lamp_wall.png"
 const PROP_LOOT_CHEST: String = "res://assets/sprites/props/prop_loot_chest.png"
-const PROP_LANTERN: String = "res://assets/sprites/props/prop_hanging_lantern.png"
-
-const PROP_WALL_RELIEF: String = "res://assets/sprites/props/prop_wall_relief.png"
 const PROP_BRAZIER: String = "res://assets/sprites/props/prop_brazier.png"
 const PROP_CHECKPOINT_LAMP: String = "res://assets/sprites/props/prop_checkpoint_lamp.png"
 const PROP_MUSEUM_STATUE: String = "res://assets/sprites/props/prop_museum_statue.png"
-const PROP_SHIPPING_BARRELS: String = "res://assets/sprites/props/prop_shipping_barrels.png"
-const PROP_MOORING_BOLLARD: String = "res://assets/sprites/props/prop_mooring_bollard.png"
 const PROP_PADLOCK: String = "res://assets/sprites/props/prop_padlock.png"
-const PROP_STONE_PILLAR: String = "res://assets/sprites/props/prop_stone_pillar.png"
 const PROP_WORKBENCH: String = "res://assets/sprites/props/prop_workbench.png"
 const PROP_CELL_SWITCH: String = "res://assets/sprites/props/prop_cell_switch.png"
 const PROP_OATH_STONE: String = "res://assets/sprites/props/prop_oath_stone.png"
-const PROP_ANCIENT_CRATE: String = "res://assets/sprites/props/prop_ancient_crate.png"
-const PROP_WOOD_SUPPORT: String = "res://assets/sprites/props/prop_wood_support.png"
 const PROP_LANE_PORTAL_ARCH: String = "res://assets/sprites/props/prop_lane_portal_arch.png"
-
 const VFX_POISON_GAS: String = "res://assets/sprites/vfx/vfx_poison_gas.png"
 
 const EXIT_TEX_BY_LEVEL: Dictionary = {
@@ -40,11 +33,7 @@ const EXIT_TEX_BY_LEVEL: Dictionary = {
 }
 
 const INDUSTRIAL_LEVELS: Array[int] = [1, 3, 4, 10, 12, 13]
-const RELIEF_LEVELS: Array[int] = [2, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-const BRAZIER_LEVELS: Array[int] = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-const DOCK_LEVELS: Array[int] = [1, 4, 12]
-const PILLAR_LEVELS: Array[int] = [5, 7, 9, 14]
-const WOOD_SUPPORT_LEVELS: Array[int] = [1, 4, 12, 17]
+const UNDERGROUND_LEVELS: Array[int] = [6, 7, 9, 13, 14, 17, 18, 19]
 
 
 static func dress_level(level_root: Node, mode: StringName, level_num: int) -> void:
@@ -52,6 +41,17 @@ static func dress_level(level_root: Node, mode: StringName, level_num: int) -> v
 		return
 	var interact_root: Node = level_root.get_node_or_null("Interactables")
 	var geo_root: Node = level_root.get_node_or_null("Geometry")
+	if geo_root != null:
+		_build_grounded_architecture(geo_root, mode, level_num)
+		_clean_primitive_clutter(geo_root, level_num)
+		_dress_gates_and_doors(geo_root, level_num)
+		_raise_wall_run_walls(geo_root)
+		_dress_braziers(geo_root)
+		_dress_statues(geo_root, level_num)
+		_dress_cell_switches(geo_root, level_num)
+		_dress_oath_stone(geo_root, level_num)
+		_support_hardcoded_lanterns(geo_root, level_num)
+		_dress_fume_gas(geo_root, level_num)
 	if interact_root != null:
 		_dress_exits(interact_root, level_num)
 		_dress_loot_chests(interact_root)
@@ -59,15 +59,6 @@ static func dress_level(level_root: Node, mode: StringName, level_num: int) -> v
 		_dress_padlocks(interact_root)
 		_dress_lane_portals(interact_root)
 		_dress_special_interactables(interact_root, level_num)
-	if geo_root != null:
-		_dress_gates_and_doors(geo_root, level_num)
-		_raise_wall_run_walls(geo_root)
-		_dress_braziers(geo_root)
-		_dress_statues(geo_root, level_num)
-		_dress_cell_switches(geo_root, level_num)
-		_add_wall_props(geo_root, mode, level_num)
-		_add_biome_floor_props(geo_root, level_num)
-		_dress_fume_gas(geo_root, level_num)
 
 
 static func _make_sprite(node_name: String, tex_path: String, target_h: float, target_w: float = -1.0) -> Sprite3D:
@@ -92,6 +83,200 @@ static func _make_sprite(node_name: String, tex_path: String, target_h: float, t
 	return sp
 
 
+static func _make_darkened_mat(src_mat: Material, mult: float = 0.56, fallback_col: Color = Color(0.14, 0.14, 0.16, 1.0)) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.roughness = 0.90
+	m.metallic = 0.08
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if src_mat is StandardMaterial3D:
+		var s: StandardMaterial3D = src_mat as StandardMaterial3D
+		m.albedo_texture = s.albedo_texture
+		m.uv1_triplanar = s.uv1_triplanar
+		m.uv1_scale = s.uv1_scale
+		var c: Color = s.albedo_color
+		m.albedo_color = Color(c.r * mult, c.g * mult, c.b * mult, 1.0)
+	else:
+		m.albedo_color = fallback_col
+	return m
+
+
+static func _add_arch_box(parent: Node3D, nm: String, pos: Vector3, sz: Vector3, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+static func _build_grounded_architecture(geo_root: Node, mode: StringName, level_num: int) -> void:
+	if geo_root.has_node("ArchitectureSubstructure"):
+		return
+	var sub := Node3D.new()
+	sub.name = "ArchitectureSubstructure"
+	geo_root.add_child(sub)
+
+	var trim_mat := StandardMaterial3D.new()
+	trim_mat.albedo_color = Color(0.10, 0.11, 0.13, 1.0)
+	trim_mat.roughness = 0.72
+	trim_mat.metallic = 0.22
+
+	var hull_mat := StandardMaterial3D.new()
+	hull_mat.albedo_color = Color(0.08, 0.09, 0.11, 1.0) if level_num == 4 else Color(0.16, 0.11, 0.08, 1.0)
+	hull_mat.roughness = 0.65
+	hull_mat.metallic = 0.42 if level_num == 4 else 0.10
+
+	var waterline_mat := StandardMaterial3D.new()
+	waterline_mat.albedo_color = Color(0.04, 0.05, 0.07, 1.0)
+	waterline_mat.roughness = 0.25
+	waterline_mat.metallic = 0.30
+
+	var is_water_pier: bool = (level_num == 1)
+	var is_vessel: bool = (level_num == 4 or level_num == 12)
+	var is_viaduct: bool = (level_num == 3)
+	var is_underground: bool = UNDERGROUND_LEVELS.has(level_num)
+	var has_back_wall_level: bool = (level_num == 2 or level_num == 6 or level_num == 7 or level_num == 9)
+
+	for ch: Node in geo_root.get_children():
+		if not (ch is StaticBody3D):
+			continue
+		var sb: StaticBody3D = ch as StaticBody3D
+		if sb.collision_layer != 1:
+			continue
+		if absf(sb.position.z) > 1.0:
+			continue
+		var nm: String = sb.name
+		if nm.contains("Breakaway") or nm.contains("Swinging") or nm.contains("Skylight") or nm.contains("Crate") or nm.contains("Table") or nm.contains("Cover") or nm.contains("Turret") or nm.contains("Gate") or nm.contains("Door") or nm.contains("Plinth") or nm.contains("Slab") and nm.contains("Wet"):
+			continue
+		var bs: BoxShape3D = null
+		var src_mat: Material = null
+		for c2: Node in sb.get_children():
+			if c2 is CollisionShape3D and (c2 as CollisionShape3D).shape is BoxShape3D:
+				bs = (c2 as CollisionShape3D).shape as BoxShape3D
+			elif c2 is MeshInstance3D and src_mat == null:
+				src_mat = (c2 as MeshInstance3D).material_override
+		if bs == null or bs.size.x < 4.5 or bs.size.y > 2.2:
+			continue
+
+		var cx: float = sb.position.x
+		var top_y: float = sb.position.y + bs.size.y * 0.5
+		var bot_y: float = sb.position.y - bs.size.y * 0.5
+		var w: float = bs.size.x
+		var d: float = bs.size.z
+
+		# Moving barge gets a hull skirt attached directly to itself so it moves together!
+		if nm.contains("Moving"):
+			if not sb.has_node("MovingHullSkirt"):
+				_add_arch_box(sb, "MovingHullSkirt", Vector3(0.0, -bs.size.y * 0.5 - 1.1, 0.0), Vector3(w - 0.3, 2.2, d - 0.15), hull_mat)
+			continue
+
+		var skirt_mat: StandardMaterial3D = _make_darkened_mat(src_mat, 0.55)
+		var curb_mat: StandardMaterial3D = _make_darkened_mat(src_mat, 0.72)
+
+		# Crisp front walkway trim fascia along the playable edge on ALL levels.
+		_add_arch_box(sub, nm + "_FrontTrim", Vector3(cx, top_y - 0.09, d * 0.5 + 0.04), Vector3(w, 0.18, 0.12), trim_mat)
+
+		if is_water_pier:
+			if nm.contains("Barge"):
+				# Solid wooden barge hull plunging into animated harbor water.
+				_add_arch_box(sub, nm + "_BargeHull", Vector3(cx, bot_y - 1.3, 0.0), Vector3(w - 0.2, 2.6, d - 0.1), _make_darkened_mat(src_mat, 0.48))
+				_add_arch_box(sub, nm + "_WaterlineBand", Vector3(cx, -0.95, d * 0.5 + 0.02), Vector3(w, 0.28, 0.12), waterline_mat)
+			else:
+				# Heavy concrete dock fascia beam + dark under-deck girder shadow.
+				_add_arch_box(sub, nm + "_PierFascia", Vector3(cx, bot_y - 0.24, 0.0), Vector3(w, 0.48, d - 0.12), skirt_mat)
+		elif is_vessel:
+			# Real deep riveted steel / timber hull skirt descending cleanly into Nile water!
+			_add_arch_box(sub, nm + "_HullSkirt", Vector3(cx, bot_y - 1.45, 0.0), Vector3(w - 0.15, 2.9, d - 0.10), hull_mat)
+			_add_arch_box(sub, nm + "_WaterlineTrim", Vector3(cx, -1.25, d * 0.5 + 0.03), Vector3(w, 0.32, 0.14), waterline_mat)
+			_add_arch_box(sub, nm + "_RearGunwale", Vector3(cx, top_y + 0.24, -d * 0.5 + 0.08), Vector3(w, 0.48, 0.20), curb_mat)
+		elif is_viaduct:
+			# Thick engineered concrete highway box-girder underside spanning over Cairo roofs.
+			_add_arch_box(sub, nm + "_ViaductGirder", Vector3(cx, bot_y - 0.92, -0.08), Vector3(w, 1.85, d - 0.35), skirt_mat)
+			_add_arch_box(sub, nm + "_GirderLip", Vector3(cx, bot_y - 1.82, 0.0), Vector3(w, 0.22, d - 0.65), trim_mat)
+		else:
+			# Solid earth / cliff / tomb / quarry / mine / museum foundation reaching past bottom of camera!
+			if w >= 5.5 and not nm.contains("SafeStep") and not nm.contains("MidStep") and not nm.contains("CasingStep") and not nm.contains("Trestle"):
+				_add_arch_box(sub, nm + "_FoundationPlinth", Vector3(cx, bot_y - 7.2, -0.05), Vector3(w, 14.4, d + 0.2), skirt_mat)
+				# Subtle low rear architectural curb so background props anchor naturally against stone.
+				if not has_back_wall_level and not nm.contains("BossArena") and not nm.contains("RashidArena") and not nm.contains("OathArena"):
+					_add_arch_box(sub, nm + "_RearCurb", Vector3(cx, top_y + 0.22, -d * 0.5 + 0.12), Vector3(w, 0.44, 0.32), curb_mat)
+			else:
+				# Deep pillar beneath narrow chasm stepping stones so they never float in mid-air!
+				_add_arch_box(sub, nm + "_StepPillar", Vector3(cx, bot_y - 6.0, 0.0), Vector3(maxf(1.6, w * 0.65), 12.0, maxf(1.6, d * 0.65)), skirt_mat)
+
+			# Underground enclosed tomb/mine/prison ceiling cornice (keeps vista open across Y=0..6.6 m).
+			if is_underground and w >= 12.0:
+				_add_arch_box(sub, nm + "_VaultSoffit", Vector3(cx, top_y + 9.2, -1.8), Vector3(w + 2.0, 4.8, 3.6), _make_darkened_mat(src_mat, 0.35))
+
+
+static func _clean_primitive_clutter(geo_root: Node, level_num: int) -> void:
+	# L01: Keep DockProps node (for tests) & rusted iron rails/puddles; hide raw primitive bollards & barrels.
+	if level_num == 1:
+		var dp: Node = geo_root.get_node_or_null("DockProps")
+		if dp != null:
+			for ch: Node in dp.get_children():
+				if ch.name.begins_with("MooringBollard_") or ch.name.begins_with("CargoCluster_"):
+					if ch is Node3D:
+						(ch as Node3D).visible = false
+	# L05: Replace raw primitive DesertProps cylinders/boxes with clean painted sprites.
+	elif level_num == 5:
+		var desp: Node = geo_root.get_node_or_null("DesertProps")
+		if desp != null:
+			for ch: Node in desp.get_children():
+				if ch.name.begins_with("FireBrazier_"):
+					for sub: Node in ch.get_children():
+						if sub is MeshInstance3D:
+							(sub as MeshInstance3D).visible = false
+					if not ch.has_node("BrazierSpriteVisual"):
+						var sp_b: Sprite3D = _make_sprite("BrazierSpriteVisual", PROP_BRAZIER, 1.65)
+						if sp_b != null:
+							sp_b.position = Vector3(0.0, 0.80, 0.0)
+							ch.add_child(sp_b)
+				elif ch is MeshInstance3D:
+					(ch as MeshInstance3D).visible = false
+
+
+static func _dress_oath_stone(geo_root: Node, level_num: int) -> void:
+	if level_num != 20 or not ResourceLoader.exists(PROP_OATH_STONE):
+		return
+	var mono: Node = geo_root.get_node_or_null("OathStoneMonolith")
+	if mono == null or mono.has_node("OathStoneSpriteVisual"):
+		return
+	if mono is MeshInstance3D:
+		(mono as MeshInstance3D).mesh = null
+	var sp: Sprite3D = _make_sprite("OathStoneSpriteVisual", PROP_OATH_STONE, 4.55)
+	if sp != null:
+		sp.position = Vector3(0.0, -mono.position.y + 2.24, 0.0)
+		mono.add_child(sp)
+
+
+static func _support_hardcoded_lanterns(geo_root: Node, level_num: int) -> void:
+	if level_num != 12:
+		return
+	var wood_mat := StandardMaterial3D.new()
+	wood_mat.albedo_color = Color(0.18, 0.12, 0.08, 1.0)
+	wood_mat.roughness = 0.86
+	for ch: Node in geo_root.get_children():
+		if not ch.name.begins_with("Lantern_L12_") or not (ch is Node3D):
+			continue
+		if ch.has_node("BargeLanternPost"):
+			continue
+		var ln: Node3D = ch as Node3D
+		var post_h: float = maxf(2.0, ln.position.y + 0.95)
+		var post_root := Node3D.new()
+		post_root.name = "BargeLanternPost"
+		# Vertical timber post tucked behind lantern reaching strictly down to deck Y = 0.0!
+		_add_arch_box(post_root, "Post", Vector3(-0.36, -ln.position.y + post_h * 0.5, -0.10), Vector3(0.16, post_h, 0.16), wood_mat)
+		# Horizontal gallows arm holding the lantern chain from above!
+		_add_arch_box(post_root, "Arm", Vector3(-0.14, 0.88, -0.06), Vector3(0.60, 0.12, 0.12), wood_mat)
+		_add_arch_box(post_root, "BasePlinth", Vector3(-0.36, -ln.position.y + 0.10, -0.10), Vector3(0.36, 0.20, 0.36), wood_mat)
+		ln.add_child(post_root)
+
+
 static func _dress_exits(interact_root: Node, level_num: int) -> void:
 	var exit_tex: String = str(EXIT_TEX_BY_LEVEL.get(level_num, PROP_ARCH_EXIT))
 	var exit_h: float = 2.65 if exit_tex == PROP_VAN else (1.85 if exit_tex == PROP_ZODIAC else 4.25)
@@ -103,7 +288,7 @@ static func _dress_exits(interact_root: Node, level_num: int) -> void:
 			continue
 		if ch.has_node("ExitSpriteVisual"):
 			continue
-		var box_bottom_local_y: float = -1.2
+		var box_bottom_local_y: float = -1.6
 		for sub: Node in ch.get_children():
 			if sub is MeshInstance3D:
 				(sub as MeshInstance3D).visible = false
@@ -111,16 +296,18 @@ static func _dress_exits(interact_root: Node, level_num: int) -> void:
 				box_bottom_local_y = -((sub as CollisionShape3D).shape as BoxShape3D).size.y * 0.5
 		var sp: Sprite3D = _make_sprite("ExitSpriteVisual", exit_tex, exit_h)
 		if sp != null:
-			var target_y: float = -ch.position.y + exit_h * 0.5
-			if absf(ch.position.y + box_bottom_local_y) < 0.8:
-				target_y = box_bottom_local_y + exit_h * 0.5
-			sp.position = Vector3(0.0, target_y, 0.10)
+			# Ground exit flush onto floor (tucking 0.05 m transparent edge cleanly).
+			var floor_local_y: float = -ch.position.y
+			if absf(ch.position.y + box_bottom_local_y) < 1.35:
+				floor_local_y = box_bottom_local_y
+			var target_y: float = floor_local_y + exit_h * 0.5 - 0.05
+			sp.position = Vector3(0.0, target_y, -0.25 if exit_tex == PROP_ARCH_EXIT else 0.05)
 			if exit_tex == PROP_ARCH_EXIT:
 				sp.modulate = Color(1.06, 1.0, 0.92, 1.0)
 			ch.add_child(sp)
-			var flare: Node3D = CombatTelegraphFX.create_glint_star("ExitBeaconFlare", Color(1.0, 0.86, 0.42, 0.72), 0.72)
+			var flare: Node3D = CombatTelegraphFX.create_glint_star("ExitBeaconFlare", Color(1.0, 0.86, 0.42, 0.68), 0.68)
 			flare.visible = true
-			flare.position = Vector3(0.0, target_y + exit_h * 0.22, 0.35)
+			flare.position = Vector3(0.0, target_y + exit_h * 0.22, 0.25)
 			ch.add_child(flare)
 
 
@@ -135,7 +322,7 @@ static func _dress_loot_chests(interact_root: Node) -> void:
 				(sub as MeshInstance3D).visible = false
 		var sp: Sprite3D = _make_sprite("ChestSpriteVisual", PROP_LOOT_CHEST, 0.92)
 		if sp != null:
-			sp.position = Vector3(0.0, 0.11, 0.08)
+			sp.position = Vector3(0.0, 0.09, 0.06)
 			ch.add_child(sp)
 
 
@@ -150,11 +337,12 @@ static func _dress_checkpoints(interact_root: Node) -> void:
 				(sub as MeshInstance3D).visible = false
 		var sp: Sprite3D = _make_sprite("CheckpointLampSprite", PROP_CHECKPOINT_LAMP, 1.95)
 		if sp != null:
-			sp.position = Vector3(0.0, -ch.position.y + 0.975, -0.35)
+			# Grounded flush onto the floor directly beneath CheckpointLamp (center sits 1.2 m above floor).
+			sp.position = Vector3(0.0, -1.2 + 0.95, -0.45)
 			ch.add_child(sp)
-			var glow: Node3D = CombatTelegraphFX.create_glint_star("CheckpointGlow", Color(1.0, 0.78, 0.30, 0.62), 0.62)
+			var glow: Node3D = CombatTelegraphFX.create_glint_star("CheckpointGlow", Color(1.0, 0.78, 0.30, 0.62), 0.58)
 			glow.visible = true
-			glow.position = Vector3(0.0, -ch.position.y + 1.56, -0.22)
+			glow.position = Vector3(0.0, -1.2 + 1.54, -0.32)
 			ch.add_child(glow)
 
 
@@ -167,7 +355,7 @@ static func _dress_padlocks(interact_root: Node) -> void:
 		for sub: Node in ch.get_children():
 			if sub is MeshInstance3D:
 				(sub as MeshInstance3D).visible = false
-		var sp: Sprite3D = _make_sprite("PadlockSpriteVisual", PROP_PADLOCK, 0.95)
+		var sp: Sprite3D = _make_sprite("PadlockSpriteVisual", PROP_PADLOCK, 0.92)
 		if sp != null:
 			sp.position = Vector3(0.0, 0.0, 0.18)
 			ch.add_child(sp)
@@ -185,7 +373,7 @@ static func _dress_lane_portals(interact_root: Node) -> void:
 		var arch_h: float = 3.25
 		var sp: Sprite3D = _make_sprite("PortalArchSprite", PROP_LANE_PORTAL_ARCH, arch_h)
 		if sp != null:
-			sp.position = Vector3(0.0, -0.10 if ch.position.y > 0.5 else arch_h * 0.5, -0.10)
+			sp.position = Vector3(0.0, -0.14 if ch.position.y > 0.5 else (arch_h * 0.5 - 0.04), -0.15)
 			ch.add_child(sp)
 
 
@@ -196,9 +384,9 @@ static func _dress_special_interactables(interact_root: Node, level_num: int) ->
 			for sub: Node in ch.get_children():
 				if sub is MeshInstance3D:
 					(sub as MeshInstance3D).visible = false
-			var sp_wb: Sprite3D = _make_sprite("WorkbenchSpriteVisual", PROP_WORKBENCH, 1.55)
+			var sp_wb: Sprite3D = _make_sprite("WorkbenchSpriteVisual", PROP_WORKBENCH, 1.50)
 			if sp_wb != null:
-				sp_wb.position = Vector3(0.0, -ch.position.y + 0.775, -0.25)
+				sp_wb.position = Vector3(0.0, -ch.position.y + 0.72, -0.35)
 				ch.add_child(sp_wb)
 		elif (level_num == 13 or level_num == 14) and (nm.contains("Switch") or nm.contains("TurretBtn") or nm.contains("Control")) and ResourceLoader.exists(PROP_CELL_SWITCH) and not ch.has_node("CellSwitchSprite"):
 			for sub: Node in ch.get_children():
@@ -212,10 +400,6 @@ static func _dress_special_interactables(interact_root: Node, level_num: int) ->
 			for sub: Node in ch.get_children():
 				if sub is MeshInstance3D:
 					(sub as MeshInstance3D).visible = false
-			var sp_os: Sprite3D = _make_sprite("OathStoneSprite", PROP_OATH_STONE, 4.1)
-			if sp_os != null:
-				sp_os.position = Vector3(0.0, -ch.position.y + 2.05, -0.45)
-				ch.add_child(sp_os)
 
 
 static func _dress_braziers(geo_root: Node) -> void:
@@ -229,7 +413,7 @@ static func _dress_braziers(geo_root: Node) -> void:
 				(sub as MeshInstance3D).visible = false
 		var sp: Sprite3D = _make_sprite("BrazierSpriteVisual", PROP_BRAZIER, 1.65)
 		if sp != null:
-			sp.position = Vector3(0.0, 0.825, 0.0)
+			sp.position = Vector3(0.0, 0.80, 0.0)
 			ch.add_child(sp)
 
 
@@ -246,8 +430,7 @@ static func _dress_statues(geo_root: Node, level_num: int) -> void:
 				(sub as MeshInstance3D).visible = false
 		var sp: Sprite3D = _make_sprite("StatueSpriteVisual", PROP_MUSEUM_STATUE, 3.2)
 		if sp != null:
-			# Ground flush to floor Y = 0.0 relative to base.position.y (0.5).
-			sp.position = Vector3(0.0, -ch.position.y + 1.6, 0.0)
+			sp.position = Vector3(0.0, -ch.position.y + 1.56, 0.0)
 			ch.add_child(sp)
 
 
@@ -262,9 +445,9 @@ static func _dress_cell_switches(geo_root: Node, level_num: int) -> void:
 		for sub: Node in ch.get_children():
 			if sub is MeshInstance3D:
 				(sub as MeshInstance3D).visible = false
-		var sp: Sprite3D = _make_sprite("CellSwitchSprite", PROP_CELL_SWITCH, 1.35)
+		var sp: Sprite3D = _make_sprite("CellSwitchSprite", PROP_CELL_SWITCH, 1.32)
 		if sp != null:
-			sp.position = Vector3(0.0, -ch.position.y + 0.675, 0.05)
+			sp.position = Vector3(0.0, -ch.position.y + 0.64, 0.05)
 			ch.add_child(sp)
 
 
@@ -275,15 +458,17 @@ static func _dress_gates_and_doors(geo_root: Node, level_num: int) -> void:
 		var nm: String = ch.name
 		if not (nm.contains("Gate") or nm.contains("Door")):
 			continue
+		if nm.contains("Cable"):
+			continue
 		if nm.contains("DockGate") and not ResourceLoader.exists(PROP_IRON_GATE):
 			continue
 		if ch.has_node("DoorSpriteVisual"):
 			continue
 		if ch is StaticBody3D:
-			var door_h: float = 4.6
+			var door_h: float = 4.5
 			for sub: Node in ch.get_children():
 				if sub is CollisionShape3D and (sub as CollisionShape3D).shape is BoxShape3D:
-					door_h = clampf(((sub as CollisionShape3D).shape as BoxShape3D).size.y, 3.0, 6.2)
+					door_h = clampf(((sub as CollisionShape3D).shape as BoxShape3D).size.y, 3.2, 5.8)
 				elif sub is MeshInstance3D:
 					(sub as MeshInstance3D).visible = false
 			var tex_p: String = preferred_tex
@@ -291,7 +476,7 @@ static func _dress_gates_and_doors(geo_root: Node, level_num: int) -> void:
 				tex_p = PROP_TOMB_DOOR
 			var sp: Sprite3D = _make_sprite("DoorSpriteVisual", tex_p, door_h)
 			if sp != null:
-				sp.position = Vector3(0.0, 0.0, 0.05)
+				sp.position = Vector3(0.0, -ch.position.y + door_h * 0.5 - 0.04, 0.05)
 				if nm.contains("Clay"):
 					sp.modulate = Color(0.76, 0.56, 0.44, 1.0)
 				elif nm.contains("Gold"):
@@ -301,11 +486,11 @@ static func _dress_gates_and_doors(geo_root: Node, level_num: int) -> void:
 			var mi: MeshInstance3D = ch as MeshInstance3D
 			var h: float = 4.2
 			if mi.mesh is BoxMesh:
-				h = clampf((mi.mesh as BoxMesh).size.y, 3.0, 5.4)
+				h = clampf((mi.mesh as BoxMesh).size.y, 3.0, 5.2)
 			var sp2: Sprite3D = _make_sprite("DoorSpriteVisual", PROP_TOMB_DOOR, h)
 			if sp2 != null:
 				mi.visible = false
-				sp2.position = mi.position + Vector3(0.0, 0.0, 0.08)
+				sp2.position = Vector3(mi.position.x, h * 0.5 - 0.04, mi.position.z + 0.08)
 				if nm.contains("Clay"):
 					sp2.modulate = Color(0.74, 0.54, 0.42, 1.0)
 				geo_root.add_child(sp2)
@@ -343,94 +528,6 @@ static func _raise_wall_run_walls(geo_root: Node) -> void:
 		ch.position.y += delta_h * 0.5
 
 
-static func _add_wall_props(geo_root: Node, mode: StringName, level_num: int) -> void:
-	if geo_root.has_node("WallPropsLayer"):
-		return
-	var use_industrial: bool = (mode == &"harbor" or mode == &"viaduct" or mode == &"ship" or INDUSTRIAL_LEVELS.has(level_num))
-	var prop_tex: String = (PROP_DOCK_LAMP if ResourceLoader.exists(PROP_DOCK_LAMP) else PROP_LANTERN) if use_industrial else PROP_WALL_SCONCE
-	if not ResourceLoader.exists(prop_tex):
-		return
-	var layer := Node3D.new()
-	layer.name = "WallPropsLayer"
-	geo_root.add_child(layer)
-	var step_x: float = 16.0
-	var max_x: float = 104.0 if (level_num == 6 or level_num == 8) else 182.0
-	var prop_h: float = 0.95 if prop_tex == PROP_WALL_SCONCE else 0.85
-	var x: float = 12.0
-	var idx: int = 0
-	while x <= max_x:
-		if RELIEF_LEVELS.has(level_num) and (idx % 2 == 1) and ResourceLoader.exists(PROP_WALL_RELIEF):
-			var rel: Sprite3D = _make_sprite("WallRelief_%d" % int(x), PROP_WALL_RELIEF, 1.85)
-			if rel != null:
-				rel.position = Vector3(x, 2.55, -1.78)
-				layer.add_child(rel)
-		else:
-			var sp: Sprite3D = _make_sprite("WallProp_%d" % int(x), prop_tex, prop_h)
-			if sp != null:
-				sp.position = Vector3(x, 2.75, -1.78)
-				layer.add_child(sp)
-				if prop_tex == PROP_WALL_SCONCE:
-					var glow: Node3D = CombatTelegraphFX.create_glint_star("SconceGlow_%d" % int(x), Color(1.0, 0.72, 0.28, 0.42), 0.56)
-					glow.visible = true
-					glow.position = Vector3(x, 3.08, -1.68)
-					layer.add_child(glow)
-		x += step_x
-		idx += 1
-
-
-static func _add_biome_floor_props(geo_root: Node, level_num: int) -> void:
-	if geo_root.has_node("BiomeFloorProps"):
-		return
-	var root := Node3D.new()
-	root.name = "BiomeFloorProps"
-	geo_root.add_child(root)
-	# Dock / harbor / barge props grounded flush at Y = 0.0 (rear edge Z = -1.65 so combat lane stays clear).
-	if DOCK_LEVELS.has(level_num):
-		for bx: float in [14.0, 44.0, 126.0]:
-			var sp_b: Sprite3D = _make_sprite("Barrels_%d" % int(bx), PROP_SHIPPING_BARRELS, 1.55)
-			if sp_b != null:
-				sp_b.position = Vector3(bx, 0.775, -1.62)
-				root.add_child(sp_b)
-		for mx: float in [20.0, 88.0, 168.0]:
-			var sp_m: Sprite3D = _make_sprite("Bollard_%d" % int(mx), PROP_MOORING_BOLLARD, 1.05)
-			if sp_m != null:
-				sp_m.position = Vector3(mx, 0.525, -1.68)
-				root.add_child(sp_m)
-	if level_num == 1 or level_num == 4:
-		var sp_c: Sprite3D = _make_sprite("RelicCrateProp", PROP_ANCIENT_CRATE, 1.05)
-		if sp_c != null:
-			sp_c.position = Vector3(16.5 if level_num == 1 else 26.0, 0.525, -1.60)
-			root.add_child(sp_c)
-	if WOOD_SUPPORT_LEVELS.has(level_num):
-		for wx: float in [28.0, 96.0]:
-			var sp_w: Sprite3D = _make_sprite("WoodSupport_%d" % int(wx), PROP_WOOD_SUPPORT, 1.10)
-			if sp_w != null:
-				sp_w.position = Vector3(wx, 0.55, -1.65)
-				root.add_child(sp_w)
-	if PILLAR_LEVELS.has(level_num):
-		for px: float in [22.0, 56.0, 118.0]:
-			var sp_p: Sprite3D = _make_sprite("StonePillarProp_%d" % int(px), PROP_STONE_PILLAR, 4.4)
-			if sp_p != null:
-				sp_p.position = Vector3(px, 2.2, -1.70)
-				root.add_child(sp_p)
-	if level_num == 13 and ResourceLoader.exists(PROP_WORKBENCH):
-		var sp_wb: Sprite3D = _make_sprite("KilnWorkbenchProp", PROP_WORKBENCH, 1.45)
-		if sp_wb != null:
-			sp_wb.position = Vector3(24.0, 0.725, -1.62)
-			root.add_child(sp_wb)
-	if level_num == 20 and ResourceLoader.exists(PROP_OATH_STONE):
-		var sp_o: Sprite3D = _make_sprite("OathStoneBackdropProp", PROP_OATH_STONE, 4.4)
-		if sp_o != null:
-			sp_o.position = Vector3(176.0, 2.2, -1.72)
-			root.add_child(sp_o)
-	if BRAZIER_LEVELS.has(level_num) and not _has_named_child(geo_root, "Brazier"):
-		for brx: float in [16.0, 52.0]:
-			var sp_br: Sprite3D = _make_sprite("BrazierProp_%d" % int(brx), PROP_BRAZIER, 1.65)
-			if sp_br != null:
-				sp_br.position = Vector3(brx, 0.825, -1.62)
-				root.add_child(sp_br)
-
-
 static func _dress_fume_gas(geo_root: Node, level_num: int) -> void:
 	if (level_num != 18 and level_num != 19) or not ResourceLoader.exists(VFX_POISON_GAS):
 		return
@@ -449,7 +546,7 @@ static func _dress_fume_gas(geo_root: Node, level_num: int) -> void:
 	qm.size = Vector2(3.6, 3.2)
 	var gm := StandardMaterial3D.new()
 	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	gm.albedo_color = Color(0.76, 0.94, 0.56, 0.48)
+	gm.albedo_color = Color(0.76, 0.94, 0.56, 0.44)
 	gm.albedo_texture = load(VFX_POISON_GAS) as Texture2D
 	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	gm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
@@ -464,10 +561,3 @@ static func _dress_fume_gas(geo_root: Node, level_num: int) -> void:
 	gas.initial_velocity_max = 0.65
 	gas.emitting = true
 	geo_root.add_child(gas)
-
-
-static func _has_named_child(parent: Node, token: String) -> bool:
-	for ch: Node in parent.get_children():
-		if ch.name.contains(token):
-			return true
-	return false

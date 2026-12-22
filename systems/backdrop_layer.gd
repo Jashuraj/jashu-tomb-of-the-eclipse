@@ -31,7 +31,7 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		&"harbor":
 			if not _has_panorama:
 				_build_harbor_skyline()
-			_build_animated_harbor_water(-0.65)
+			_build_animated_harbor_water(-0.92)
 		&"museum":
 			if not _has_panorama:
 				_build_museum_arches()
@@ -41,7 +41,7 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		&"ship":
 			if not _has_panorama:
 				_build_cairo_skyline()
-			_build_animated_harbor_water(-1.6)
+			_build_animated_harbor_water(-1.25)
 		&"desert":
 			if not _has_panorama:
 				_build_desert_pyramids()
@@ -115,7 +115,7 @@ func _sync_parallax() -> void:
 			# Keep desert dunes & pyramid bases well below arena ground slab (bottom <= -28 m).
 			_sky_quad.position.y = maxf(cy + 4.5, 6.0)
 		else:
-			var y_bias: float = -2.2 if _mode == &"ship" else -1.2
+			var y_bias: float = -1.6 if _mode == &"ship" else (1.8 if _mode == &"viaduct" else 0.4)
 			_sky_quad.position.y = cy + y_bias
 	if _skyline_root != null:
 		_skyline_root.position.x = px * 0.55

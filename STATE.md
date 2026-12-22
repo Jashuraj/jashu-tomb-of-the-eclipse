@@ -420,6 +420,11 @@
   - Removed temporary `ui_before_edit.zip` and `ui_asset_manifest.json` from project root; kept zero zip archives tracked in Git.
   - Ran `tools/optimize_ui_portraits.py` downscaling `jashu_portrait_normal.png` (`7247 KB -> 120 KB`) and `jashu_portrait_low.png` (`7958 KB -> 132 KB`) from `2048x2048` to `256x256` PNGs, saving `14.60 MB` (`raw_art/` untouched).
   - Verified clean spoiler scan across `res://ui/` (`0` hits) and full pipeline: `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
+- **Grounded 2.5D Architecture, Supported Lamps, Single Exits & Clean Prop Rebuild L1–L20 (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Extracted `25` files from `raw_art/levels_aaa_scratch_rebuild.zip` into `systems/` (`world_sprite_dresser.gd`, `level_json_applier.gd`, `backdrop_layer.gd`, `foreground_parallax_layer.gd`) and `data/levels/` (`s1_l01.json`..`s1_l20.json`, `boss_difficulty_tuning.json`).
+  - Removed stale `levels_rebuild_input.zip`, `level_asset_dimensions.json`, and `data/levels/levels before edit.zip`; confirmed zero stale `res://custom_layouts/` or `user://custom_layouts/` overrides.
+  - Updated `tests/test_props_vfx_and_jump.gd` to assert rebuilt grounded `Geometry/CustomProps/*` nodes instead of retired `WallPropsLayer` names.
+  - Verified across L1–L20: `SPOILER_HITS=0`, `STRUCT_AUDIT_PASS=20` (`ArchitectureSubstructure=true`, `WallPropsLayer=0`, `exits=1`, `unsupported_lamps=0` on every level), `27/27` + `9/9` = `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

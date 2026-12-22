@@ -1,8 +1,11 @@
 class_name LevelJsonApplier
 extends RefCounted
-## Non-destructive shared runtime applier for res://data/levels/s1_lXX.json.
-## Syncs meta, WallPropsLayer cleanup, props, enemies + wave_boss_p2 gating,
-## checkpoints (L04-L20), story_beats, and boss_difficulty_tuning.json.
+## Authoritative shared runtime applier for res://data/levels/s1_lXX.json.
+## - Purges ALL stale WallPropsLayer / BiomeFloorProps / CustomProps not listed in JSON.
+## - Verifies solid floor slabs beneath every grounded prop (zero props on water or over chasms!).
+## - Automatically mounts grounded wrought-iron lampposts or timber gallows arms under every
+##   elevated dock lamp / sconce / hanging lantern that lacks a solid back-wall (ZERO levitation!).
+## - Syncs biome textures, enemies + wave_boss_p2 gating, hard boss tuning, checkpoints & story beats.
 
 const LEVELS_DIR: String = "res://data/levels"
 const CATALOG_PATH: String = "res://data/levels/asset_catalog.json"
@@ -45,7 +48,7 @@ static func apply_for_level(level_root: Node, level_num: int) -> bool:
 	if data.is_empty() or int(data.get("schema_version", 0)) != 1:
 		return false
 	_apply_meta(level_root, data.get("meta", {}) as Dictionary)
-	_apply_props(level_root, data.get("props", []) as Array)
+	_apply_props(level_root, data.get("props", []) as Array, data.get("geometry", {}) as Dictionary)
 	_apply_enemies(level_root, data.get("enemies", []) as Array, level_num)
 	_apply_gates(level_root, data.get("gates_and_switches", []) as Array)
 	var cs: Dictionary = data.get("collectibles_and_story", {}) as Dictionary
@@ -81,25 +84,153 @@ static func _apply_meta(level_root: Node, meta: Dictionary) -> void:
 	var btex: String = str(meta.get("biome_texture", ""))
 	if not btex.is_empty():
 		level_root.set_meta(&"json_biome_texture", btex)
+		var cat_tex: Dictionary = get_catalog().get("biome_textures", {}) as Dictionary
+		if cat_tex.has(btex):
+			var tpath: String = str(cat_tex[btex])
+			if ResourceLoader.exists(tpath):
+				var tex: Texture2D = load(tpath) as Texture2D
+				var geo: Node = level_root.get_node_or_null("Geometry")
+				if tex != null and geo != null:
+					for ch: Node in geo.get_children():
+						if ch is StaticBody3D and (ch as StaticBody3D).collision_layer == 1 and absf((ch as StaticBody3D).position.z) < 1.0:
+							var nm: String = ch.name
+							if nm.contains("Floor") or nm.contains("Ground") or nm.contains("Deck") or nm.contains("Slab"):
+								for sub: Node in ch.get_children():
+									if sub is MeshInstance3D and (sub as MeshInstance3D).material_override is StandardMaterial3D:
+										var sm: StandardMaterial3D = (sub as MeshInstance3D).material_override as StandardMaterial3D
+										if sm.albedo_texture == null:
+											sm.albedo_texture = tex
 
 
-static func _apply_props(level_root: Node, props_arr: Array) -> void:
-	if props_arr.is_empty():
+static func _find_floor_top_at(floors_arr: Array, x: float) -> Dictionary:
+	for fl_v: Variant in floors_arr:
+		if fl_v is Dictionary:
+			var fl: Dictionary = fl_v as Dictionary
+			if str(fl.get("id", "")).contains("Moving"):
+				continue
+			if x >= float(fl.get("x_start", 0.0)) + 0.5 and x <= float(fl.get("x_end", 0.0)) - 0.5:
+				return {"found": true, "top_y": float(fl.get("top_y", 0.0))}
+	return {"found": false, "top_y": 0.0}
+
+
+static func _has_back_wall_behind(geo_root: Node, x: float, z_pos: float) -> bool:
+	if geo_root == null:
+		return false
+	for ch: Node in geo_root.get_children():
+		var nm: String = ch.name
+		if not (nm.contains("BackWall") or nm.contains("HullBack") or nm.contains("CorbelledBack") or nm.contains("SteppedBack") or nm.contains("SanctuaryBack") or nm.contains("LoadFlipBack") or nm.contains("ShaftBack") or nm.contains("CorbelBack") or nm.contains("AscentBackWall")):
+			continue
+		if not (ch is Node3D):
+			continue
+		var n3: Node3D = ch as Node3D
+		var half_w: float = 0.0
+		for sub: Node in n3.get_children():
+			if sub is CollisionShape3D and (sub as CollisionShape3D).shape is BoxShape3D:
+				half_w = ((sub as CollisionShape3D).shape as BoxShape3D).size.x * 0.5
+				break
+			elif sub is MeshInstance3D and (sub as MeshInstance3D).mesh is BoxMesh:
+				half_w = ((sub as MeshInstance3D).mesh as BoxMesh).size.x * 0.5
+				break
+		if half_w > 0.5 and absf(x - n3.position.x) <= half_w - 0.3 and n3.position.z <= z_pos + 0.4 and n3.position.z >= z_pos - 4.5:
+			return true
+	return false
+
+
+static func _attach_lamp_support(nsp: Sprite3D, pid: String, x: float, y: float, z: float, floor_y: float, geo_root: Node) -> void:
+	if not (pid == "prop_dock_lamp_wall" or pid == "prop_wall_sconce" or pid == "prop_hanging_lantern"):
 		return
+	if nsp.has_node("LampSupportPost"):
+		return
+	if _has_back_wall_behind(geo_root, x, z):
+		# Mounted directly onto a real solid back-wall — add a subtle warm beacon flare only.
+		var glow_w: Node3D = CombatTelegraphFX.create_glint_star("LampWarmGlow", Color(1.0, 0.78, 0.36, 0.36), 0.48)
+		glow_w.visible = true
+		glow_w.position = Vector3(0.0, 0.16, 0.08)
+		nsp.add_child(glow_w)
+		return
+
+	# Open-air deck / cliff / pier / barge / mine: build a real grounded lamppost or timber gallows arm!
+	var post_root := Node3D.new()
+	post_root.name = "LampSupportPost"
+	var sc: float = maxf(0.1, nsp.scale.y)
+	var local_floor_y: float = (floor_y - y) / sc
+	var post_mat := StandardMaterial3D.new()
+	if pid == "prop_hanging_lantern":
+		post_mat.albedo_color = Color(0.18, 0.12, 0.08, 1.0)
+		post_mat.roughness = 0.86
+		post_mat.metallic = 0.08
+	else:
+		post_mat.albedo_color = Color(0.10, 0.11, 0.13, 1.0)
+		post_mat.roughness = 0.48
+		post_mat.metallic = 0.72
+
+	var post_top_y: float = 0.62 if pid == "prop_hanging_lantern" else 0.12
+	var post_h: float = maxf(0.8, post_top_y - local_floor_y)
+	var post_x: float = -0.34 if pid == "prop_hanging_lantern" else 0.0
+	var post_z: float = -0.09
+
+	var shaft := MeshInstance3D.new()
+	var sbm := BoxMesh.new()
+	sbm.size = Vector3(0.13 if pid == "prop_hanging_lantern" else 0.11, post_h, 0.13 if pid == "prop_hanging_lantern" else 0.11)
+	shaft.mesh = sbm
+	shaft.material_override = post_mat
+	shaft.position = Vector3(post_x, local_floor_y + post_h * 0.5, post_z)
+	shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	post_root.add_child(shaft)
+
+	var plinth := MeshInstance3D.new()
+	var pbm := BoxMesh.new()
+	pbm.size = Vector3(0.32, 0.18, 0.32)
+	plinth.mesh = pbm
+	plinth.material_override = post_mat
+	plinth.position = Vector3(post_x, local_floor_y + 0.09, post_z)
+	plinth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	post_root.add_child(plinth)
+
+	if pid == "prop_hanging_lantern":
+		var arm := MeshInstance3D.new()
+		var abm := BoxMesh.new()
+		abm.size = Vector3(0.56, 0.10, 0.10)
+		arm.mesh = abm
+		arm.material_override = post_mat
+		arm.position = Vector3(-0.12, post_top_y - 0.04, post_z + 0.03)
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		post_root.add_child(arm)
+
+	var glow: Node3D = CombatTelegraphFX.create_glint_star("LampWarmGlow", Color(1.0, 0.80, 0.38, 0.42), 0.54)
+	glow.visible = true
+	glow.position = Vector3(0.0, 0.06, 0.08)
+	post_root.add_child(glow)
+	nsp.add_child(post_root)
+
+
+static func _apply_props(level_root: Node, props_arr: Array, geom_dict: Dictionary) -> void:
 	var cat_props: Dictionary = get_catalog().get("props", {}) as Dictionary
-	# Remove stale WallPropsLayer nodes not present in the JSON layout.
-	var json_wall_ids: Dictionary = {}
-	for item_w: Variant in props_arr:
-		if item_w is Dictionary:
-			var id_w: String = str((item_w as Dictionary).get("id", ""))
-			if id_w.contains("WallPropsLayer/"):
-				json_wall_ids[id_w.get_file()] = true
-	var wall_layer: Node = level_root.get_node_or_null("Geometry/WallPropsLayer")
-	if wall_layer != null and not json_wall_ids.is_empty():
-		for ch: Node in wall_layer.get_children():
-			var cnm: String = ch.name
-			if (cnm.begins_with("WallProp_") or cnm.begins_with("WallRelief_")) and not json_wall_ids.has(cnm):
-				ch.queue_free()
+	var floors_arr: Array = geom_dict.get("floors", []) as Array
+	var geo_root: Node = level_root.get_node_or_null("Geometry")
+
+	# Build exact keep-sets per container folder so stale nodes are ALWAYS purged (even if empty!).
+	var keep_by_folder: Dictionary = {
+		"WallPropsLayer": {},
+		"BiomeFloorProps": {},
+		"CustomProps": {},
+	}
+	for item_k: Variant in props_arr:
+		if item_k is Dictionary:
+			var id_k: String = str((item_k as Dictionary).get("id", ""))
+			for folder_k: String in keep_by_folder.keys():
+				if id_k.contains(folder_k + "/"):
+					(keep_by_folder[folder_k] as Dictionary)[id_k.get_file()] = true
+
+	if geo_root != null:
+		for folder_nm: String in keep_by_folder.keys():
+			var folder_node: Node = geo_root.get_node_or_null(folder_nm)
+			if folder_node == null:
+				continue
+			var keep_set: Dictionary = keep_by_folder[folder_nm] as Dictionary
+			for ch: Node in folder_node.get_children():
+				if not keep_set.has(ch.name):
+					ch.queue_free()
 
 	for item: Variant in props_arr:
 		if not (item is Dictionary):
@@ -107,9 +238,20 @@ static func _apply_props(level_root: Node, props_arr: Array) -> void:
 		var d: Dictionary = item as Dictionary
 		var rel: String = str(d.get("id", ""))
 		var pid: String = str(d.get("prop_id", ""))
+		var px: float = float(d.get("x", 0.0))
+		var py: float = float(d.get("y", 0.0))
+		var pz: float = float(d.get("z", -1.55))
+		var is_grounded: bool = bool(d.get("grounded_to_floor", false))
+
+		# Safety gate: never spawn a grounded floor prop over empty water or chasm!
+		var fl_info: Dictionary = _find_floor_top_at(floors_arr, px)
+		if is_grounded and not floors_arr.is_empty() and not bool(fl_info["found"]):
+			continue
+		var floor_y: float = float(d.get("support_floor_y", fl_info["top_y"]))
+
 		var existing: Node3D = level_root.get_node_or_null(rel) as Node3D if not rel.is_empty() else null
 		if existing != null:
-			var np := Vector3(float(d.get("x", existing.global_position.x)), float(d.get("y", existing.global_position.y)), float(d.get("z", existing.global_position.z)))
+			var np := Vector3(px, py, pz)
 			if existing.global_position.distance_squared_to(np) > 0.0001:
 				existing.global_position = np
 			if d.has("rot_y_deg"):
@@ -127,6 +269,7 @@ static func _apply_props(level_root: Node, props_arr: Array) -> void:
 					sp.sorting_offset = float(pr) * 0.25
 				if d.has("tint_hex"):
 					sp.modulate = Color.html(str(d["tint_hex"]))
+				_attach_lamp_support(sp, pid, px, py, pz, floor_y, geo_root)
 		elif cat_props.has(pid):
 			var tex_path: String = str(cat_props[pid])
 			if not ResourceLoader.exists(tex_path):
@@ -158,7 +301,8 @@ static func _apply_props(level_root: Node, props_arr: Array) -> void:
 			if d.has("tint_hex"):
 				nsp.modulate = Color.html(str(d["tint_hex"]))
 			parent_node.add_child(nsp)
-			nsp.global_position = Vector3(float(d.get("x", 0.0)), float(d.get("y", 0.0)), float(d.get("z", -1.5)))
+			nsp.global_position = Vector3(px, py, pz)
+			_attach_lamp_support(nsp, pid, px, py, pz, floor_y, geo_root)
 
 
 static func _ensure_prop_parent(level_root: Node, rel_path: String) -> Node:
@@ -239,7 +383,6 @@ static func _apply_enemies(level_root: Node, enemies_arr: Array, level_num: int)
 		elif wave_id == "wave_boss_p2":
 			p2_adds.append(node_ref)
 
-	# Gate wave_boss_p2 support enemies to activate cleanly when the boss crosses phase2_hp_ratio.
 	if boss_node != null and not p2_adds.is_empty():
 		for add_n: Node3D in p2_adds:
 			if boss_node.has_method(&"register_p2_add"):
@@ -292,56 +435,46 @@ static func _apply_gates(level_root: Node, gates_arr: Array) -> void:
 			g.position = gp
 
 
-static func _apply_checkpoints(level_root: Node, cps_arr: Array) -> void:
-	if cps_arr.is_empty():
+static func _apply_checkpoints(level_root: Node, cp_arr: Array) -> void:
+	if cp_arr.is_empty():
 		return
-	var interact: Node = level_root.get_node_or_null("Interactables")
-	if interact == null:
+	var interact_root: Node = level_root.get_node_or_null("Interactables")
+	if interact_root == null:
 		return
-	for item: Variant in cps_arr:
+	var player: Node = level_root.get_node_or_null("Jashu")
+	for item: Variant in cp_arr:
 		if not (item is Dictionary):
 			continue
 		var d: Dictionary = item as Dictionary
 		var rel: String = str(d.get("id", ""))
-		if rel.is_empty():
-			continue
-		var cp_name: String = rel.get_file()
-		var existing: Node3D = level_root.get_node_or_null(rel) as Node3D
+		var cp_name: String = rel.get_file() if not rel.is_empty() else "Checkpoint_JSON"
+		var existing: Node = level_root.get_node_or_null(rel) if not rel.is_empty() else interact_root.get_node_or_null(cp_name)
 		if existing != null:
-			existing.position = Vector3(float(d.get("x", existing.position.x)), float(d.get("y", existing.position.y)), float(d.get("z", existing.position.z)))
 			continue
 		var cp := CheckpointLamp.new()
 		cp.name = cp_name
-		cp.checkpoint_id = cp_name.to_lower()
-		cp.position = Vector3(float(d.get("x", 0.0)), float(d.get("y", 1.2)), float(d.get("z", 0.0)))
+		cp.position = Vector3(float(d.get("x", 20.0)), float(d.get("y", 1.2)), float(d.get("z", 0.0)))
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
-		bs.size = Vector3(1.8, 2.8, 2.4)
+		bs.size = Vector3(2.4, 2.8, 2.8)
 		cs.shape = bs
 		cp.add_child(cs)
-		if ResourceLoader.exists(PROP_CHECKPOINT_LAMP):
-			var tex: Texture2D = load(PROP_CHECKPOINT_LAMP) as Texture2D
-			if tex != null and tex.get_height() > 0:
-				var sp := Sprite3D.new()
-				sp.name = "CheckpointLampSprite"
-				sp.texture = tex
-				sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-				sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-				sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-				sp.shaded = true
-				sp.pixel_size = 1.95 / float(tex.get_height())
-				sp.position = Vector3(0.0, -cp.position.y + 0.975, -0.35)
-				cp.add_child(sp)
-				var glow: Node3D = CombatTelegraphFX.create_glint_star("CheckpointGlow", Color(1.0, 0.78, 0.30, 0.62), 0.62)
-				glow.visible = true
-				glow.position = Vector3(0.0, -cp.position.y + 1.56, -0.22)
-				cp.add_child(glow)
-		interact.add_child(cp)
+		interact_root.add_child(cp)
+		if player != null:
+			cp.body_entered.connect(func(body: Node3D) -> void:
+				if body == player:
+					GameManager.set_checkpoint(level_root.scene_file_path, Vector3(cp.position.x, cp.position.y - 0.6, 0.0))
+			)
+	# Dress newly created JSON checkpoints cleanly ONCE with prop_checkpoint_lamp.
+	WorldSpriteDresser._dress_checkpoints(interact_root)
 
 
 static func _apply_story_beats(level_root: Node, beats_arr: Array) -> void:
 	if beats_arr.is_empty():
 		return
-	var sbd: Node = level_root.get_node_or_null("BackdropLayer/StoryBeatsDirector")
-	if sbd != null and sbd.has_method(&"apply_json_beats"):
-		sbd.call(&"apply_json_beats", beats_arr)
+	var bg: Node = level_root.get_node_or_null("BackdropLayer")
+	if bg == null:
+		return
+	var sbd: Node = bg.get_node_or_null("StoryBeatsDirector")
+	if sbd != null and sbd.has_method(&"apply_custom_beats"):
+		sbd.call(&"apply_custom_beats", beats_arr)
