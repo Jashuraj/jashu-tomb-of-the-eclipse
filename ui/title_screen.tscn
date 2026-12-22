@@ -1,6 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/title_screen.gd" id="1_title"]
+[ext_resource type="Shader" path="res://shaders/title_water_ripple.gdshader" id="2_water"]
 [ext_resource type="Shader" path="res://shaders/title_cyan_pulse.gdshader" id="3_cyan"]
 [ext_resource type="Shader" path="res://shaders/title_monolith_light.gdshader" id="4_mono"]
 
@@ -10,6 +11,14 @@ background_color = Color(0.025, 0.031, 0.047, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.16, 0.14, 0.12, 1)
 ambient_light_energy = 1.0
+
+[sub_resource type="ShaderMaterial" id="Mat_water"]
+shader = ExtResource("2_water")
+shader_parameter/ripple_strength = 0.0028
+shader_parameter/shimmer_strength = 0.15
+shader_parameter/water_line_y = 0.8
+shader_parameter/speed = 1.35
+shader_parameter/exposure_boost = 0.0
 
 [sub_resource type="ShaderMaterial" id="Mat_cyan"]
 shader = ExtResource("3_cyan")
@@ -46,6 +55,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Layer0Sanctuary" type="TextureRect" parent="CanvasLayer/BgClip"]
+material = SubResource("Mat_water")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -55,53 +65,6 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
-
-[node name="DoorwayTorchGlow" type="TextureRect" parent="CanvasLayer/BgClip/Layer0Sanctuary"]
-material = SubResource("Mat_add")
-layout_mode = 1
-anchor_left = 0.62
-anchor_top = 0.38
-anchor_right = 0.81
-anchor_bottom = 0.72
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 0
-
-[node name="EclipseSkySlot" type="Control" parent="CanvasLayer/BgClip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="EclipseCloudSlot" type="Control" parent="CanvasLayer/BgClip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="EclipseMidTempleSlot" type="Control" parent="CanvasLayer/BgClip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="EclipseFogSlot" type="Control" parent="CanvasLayer/BgClip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="Layer1Atmosphere" type="Control" parent="CanvasLayer/BgClip"]
 layout_mode = 1
@@ -140,134 +103,20 @@ stretch_mode = 0
 
 [node name="FarRainParticles" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer1Atmosphere"]
 position = Vector2(720, -40)
-amount = 38
-lifetime = 2.4
+amount = 36
+lifetime = 2.6
 preprocess = 2.0
 emission_shape = 3
 emission_rect_extents = Vector2(820, 20)
 direction = Vector2(-0.18, 1)
 spread = 4.0
 gravity = Vector2(0, 60)
-initial_velocity_min = 260.0
-initial_velocity_max = 380.0
+initial_velocity_min = 240.0
+initial_velocity_max = 360.0
 angle_min = -10.0
 angle_max = -10.0
 scale_amount_min = 0.55
 scale_amount_max = 0.9
-
-[node name="SandstormParticles" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer1Atmosphere"]
-position = Vector2(1380, 380)
-emitting = false
-amount = 64
-lifetime = 1.6
-emission_shape = 3
-emission_rect_extents = Vector2(120, 420)
-direction = Vector2(-1, 0.14)
-spread = 10.0
-gravity = Vector2(-140, 20)
-initial_velocity_min = 680.0
-initial_velocity_max = 980.0
-angle_min = -82.0
-angle_max = -76.0
-scale_amount_min = 0.75
-scale_amount_max = 1.45
-
-[node name="BloodEmberParticles" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer1Atmosphere"]
-position = Vector2(720, 740)
-emitting = false
-amount = 52
-lifetime = 4.2
-emission_shape = 3
-emission_rect_extents = Vector2(760, 40)
-direction = Vector2(0.18, -1)
-spread = 22.0
-gravity = Vector2(16, -24)
-initial_velocity_min = 60.0
-initial_velocity_max = 160.0
-scale_amount_min = 0.45
-scale_amount_max = 1.25
-
-[node name="WeatherTintRect" type="ColorRect" parent="CanvasLayer/BgClip/Layer1Atmosphere"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.12, 0.16, 0.24, 0.08)
-
-[node name="Layer2MummyClip" type="Control" parent="CanvasLayer/BgClip"]
-clip_contents = true
-layout_mode = 1
-anchor_left = 0.50
-anchor_top = 0.04
-anchor_right = 0.99
-anchor_bottom = 0.87
-mouse_filter = 2
-
-[node name="MummySprite" type="TextureRect" parent="CanvasLayer/BgClip/Layer2MummyClip"]
-layout_mode = 1
-anchor_left = 0.18
-anchor_top = 0.26
-anchor_right = 0.88
-anchor_bottom = 1.02
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="EyeFlareL" type="TextureRect" parent="CanvasLayer/BgClip/Layer2MummyClip/MummySprite"]
-material = SubResource("Mat_add")
-layout_mode = 1
-anchor_left = 0.255
-anchor_top = 0.088
-anchor_right = 0.330
-anchor_bottom = 0.162
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 0
-
-[node name="EyeFlareR" type="TextureRect" parent="CanvasLayer/BgClip/Layer2MummyClip/MummySprite"]
-material = SubResource("Mat_add")
-layout_mode = 1
-anchor_left = 0.330
-anchor_top = 0.077
-anchor_right = 0.405
-anchor_bottom = 0.151
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 0
-
-[node name="MummyRiseDust" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer2MummyClip"]
-position = Vector2(335, 588)
-emitting = false
-one_shot = false
-amount = 34
-lifetime = 1.25
-emission_shape = 3
-emission_rect_extents = Vector2(150, 14)
-direction = Vector2(0, -1)
-spread = 42.0
-gravity = Vector2(0, 85)
-initial_velocity_min = 70.0
-initial_velocity_max = 185.0
-scale_amount_min = 0.9
-scale_amount_max = 2.2
-
-[node name="MummyHitSparks" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer2MummyClip"]
-position = Vector2(310, 320)
-emitting = false
-one_shot = true
-explosiveness = 0.92
-amount = 22
-lifetime = 0.42
-direction = Vector2(-1, -0.2)
-spread = 70.0
-gravity = Vector2(0, 260)
-initial_velocity_min = 140.0
-initial_velocity_max = 360.0
-scale_amount_min = 0.35
-scale_amount_max = 0.95
 
 [node name="Layer2JashuPillar" type="TextureRect" parent="CanvasLayer/BgClip"]
 visible = false
@@ -281,38 +130,6 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
-
-[node name="Layer3Hunter" type="TextureRect" parent="CanvasLayer/BgClip"]
-layout_mode = 1
-anchor_left = 0.34
-anchor_top = 0.38
-anchor_right = 0.60
-anchor_bottom = 1.00
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="MuzzleFlash" type="TextureRect" parent="CanvasLayer/BgClip/Layer3Hunter"]
-visible = false
-material = SubResource("Mat_add")
-layout_mode = 1
-anchor_left = 0.87
-anchor_top = 0.04
-anchor_right = 1.11
-anchor_bottom = 0.24
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 0
-
-[node name="BulletTracer" type="ColorRect" parent="CanvasLayer/BgClip"]
-visible = false
-layout_mode = 0
-offset_left = 710.0
-offset_top = 340.0
-offset_right = 880.0
-offset_bottom = 343.0
-mouse_filter = 2
-color = Color(1, 0.9, 0.56, 0.98)
 
 [node name="Layer3LeftMonolith" type="TextureRect" parent="CanvasLayer/BgClip"]
 material = SubResource("Mat_mono")
@@ -329,7 +146,7 @@ stretch_mode = 6
 [node name="NearRainParticles" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
 position = Vector2(680, -60)
 amount = 24
-lifetime = 1.3
+lifetime = 1.35
 preprocess = 1.5
 emission_shape = 3
 emission_rect_extents = Vector2(920, 20)
@@ -342,57 +159,6 @@ angle_min = -12.0
 angle_max = -12.0
 scale_amount_min = 0.85
 scale_amount_max = 1.25
-
-[node name="EclipseAtmoFrontSlot" type="Control" parent="CanvasLayer/BgClip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="MummyLungeOverlay" type="TextureRect" parent="CanvasLayer/BgClip"]
-visible = false
-layout_mode = 1
-anchor_left = 0.55
-anchor_top = 0.14
-anchor_right = 0.96
-anchor_bottom = 0.90
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="LungeEyeL" type="TextureRect" parent="CanvasLayer/BgClip/MummyLungeOverlay"]
-material = SubResource("Mat_add")
-layout_mode = 1
-anchor_left = 0.255
-anchor_top = 0.088
-anchor_right = 0.330
-anchor_bottom = 0.162
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 0
-
-[node name="LungeEyeR" type="TextureRect" parent="CanvasLayer/BgClip/MummyLungeOverlay"]
-material = SubResource("Mat_add")
-layout_mode = 1
-anchor_left = 0.330
-anchor_top = 0.077
-anchor_right = 0.405
-anchor_bottom = 0.151
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 0
-
-[node name="EclipseEyeSlot" type="Control" parent="CanvasLayer/BgClip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="ScrimGradient" type="TextureRect" parent="CanvasLayer/BgClip"]
 layout_mode = 1
@@ -415,16 +181,6 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
-
-[node name="BloodFlashRect" type="ColorRect" parent="CanvasLayer/BgClip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.72, 0.06, 0.06, 0)
 
 [node name="DustParticles" type="CPUParticles2D" parent="CanvasLayer"]
 position = Vector2(720, 460)
@@ -464,15 +220,6 @@ size_flags_horizontal = 0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-
-[node name="EclipseLogoFxSlot" type="Control" parent="CanvasLayer/SafeArea/MenuColumn/TitleLogo"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="TitleLabel" type="Label" parent="CanvasLayer/SafeArea/MenuColumn"]
 visible = false
@@ -541,11 +288,3 @@ mouse_filter = 2
 text = "SEASON I  •  COMPATIBILITY BUILD"
 horizontal_alignment = 2
 vertical_alignment = 2
-
-[node name="EclipseTransitionSlot" type="Control" parent="CanvasLayer"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2

@@ -440,8 +440,14 @@
   - Fixed strict-typing ternary error in `ui/hud_main.gd:377`, locked `TopLeft` to `435x153` (`SIZE_SHRINK_BEGIN`), centered `PortraitFrame` `104x104` at `(29,12)` inside the punched ring, aligned `HealthBar` (`218x18` at `y=26`), `LucidityBar` (`200x15` at `y=59`), and `CountersRow` (`218x28` at `y=90`) inside the sculpted grooves, locked `AmmoLabel` (`228x78`, `left=112`) and `PowerBadge` (`240x47`, `left=66`) clear of sculpted icons.
   - Nested `GoldRingOverlay` inside `GoldRingPivot` (`Control`) at `(-18,-7, 90x92)` in `ui/dialogue_overlay.gd`, added responsive `PyramidClearSpacer` so card body text stays left of etched pyramid art, hid ring & spacer in `"pill"` mode, and widened `TouchClearLeft` (`196`) / `TouchClearRight` (`342`) in `ui/dialogue_overlay.tscn` so `DLG vs DPAD = false` and `DLG vs ARC = false` at `1280x720`.
   - Verified locally: `SPOILER_HITS=0`, `37/37` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
+- **Main Menu Revert — Flooded Sanctuary Parallax Without Jashu & Pillar (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Restored `ui/title_screen.tscn` and `ui/title_screen.gd` from commit `cff3527` (`title_layer0_sanctuary.png`, `title_water_ripple.gdshader`, `LightShaftA/B`, rain, floating dust, `title_layer3_left_monolith.png`, `title_monolith_light.gdshader`, `title_logo.png`).
+  - Removed Jashu and the cracked pillar completely (`Layer2JashuPillar` `visible = false`, `texture = null`).
+  - Replaced `LightShaftA/B` vertical-only gradient with soft horizontal + vertical feathered `ImageTexture` so no hard diagonal beam edge appears.
+  - Preserved `EclipseAAATheme.format_tracked("NEW GAME")` clean word spacing and `"High"` graphics preset support.
+  - Updated `tests/test_aaa_pass1.gd` and `tests/test_eclipse_menu.gd` to assert the sanctuary menu and removed pillar; verified live `1280x720` screenshot plus `5/5` menu suites (`test_eclipse_menu`, `test_aaa_pass1`, `test_step2a`, `test_step2c`, `test_step2g`) PASSED.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
-- **Next Step:** Inspect live Level 1 Egyptian HUD and opening dialogue, then export Android APK when ready.
+- **Next Step:** Playtest restored sanctuary menu and Level 1 Egyptian HUD, then export Android APK when ready.
 
 ## Web Deployment Notes
 

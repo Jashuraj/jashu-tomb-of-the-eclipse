@@ -86,15 +86,15 @@ func _run_all() -> void:
 	_assert(title.footer_label.text.contains("COMPATIBILITY BUILD"), "Studio footer missing")
 	_assert(title.bg_art.offset_transform_scale.x >= 1.0599, "Title backdrop scale must be >= 1.06")
 
-	# 3b. AAA Pass 1.7 Interactive Horror Mummy 4-Layer Parallax checks
+	# 3b. Flooded Sanctuary Parallax Title Screen checks (Jashu & pillar removed)
 	for plate_p: String in [
-		"res://assets/textures/title_menu/menu_ruins_bg.png",
-		"res://assets/textures/title_menu/menu_mummy.png",
-		"res://assets/textures/title_menu/menu_hunter_back.png",
+		"res://assets/textures/title_parallax/title_layer0_sanctuary.png",
+		"res://assets/textures/title_parallax/title_layer3_left_monolith.png",
+		"res://assets/sprites/ui/title_logo.png",
 	]:
-		_assert(ResourceLoader.exists(plate_p), "Missing packed horror menu plate: " + plate_p)
+		_assert(ResourceLoader.exists(plate_p), "Missing sanctuary menu plate: " + plate_p)
 	for sh_p: String in [
-		"res://shaders/harbor_water.gdshader",
+		"res://shaders/title_water_ripple.gdshader",
 		"res://shaders/title_monolith_light.gdshader",
 	]:
 		_assert(ResourceLoader.exists(sh_p), "Missing shader: " + sh_p)
@@ -102,42 +102,25 @@ func _run_all() -> void:
 		if sf != null:
 			var stxt: String = sf.get_as_text()
 			sf.close()
-			_assert(not stxt.contains("hint_screen_texture"), "Forbidden hint_screen_texture in " + sh_p)
-	for sfx_k: StringName in [&"menu_gunshot", &"menu_mummy_rise", &"menu_mummy_scream"]:
-		_assert(ResourceLoader.exists(str(AudioManager.SFX_PATHS[sfx_k])), "Missing menu SFX: " + String(sfx_k))
+			for rline: String in stxt.split("\n"):
+				_assert(not rline.split("//")[0].contains("hint_screen_texture"), "Forbidden hint_screen_texture in " + sh_p)
+	_assert(not title.layer2_jashu.visible and title.layer2_jashu.texture == null, "Jashu and pillar layer must remain removed")
 	_assert(title.shaft_a.texture != null and title.shaft_b.texture != null, "Eclipse light shafts missing")
 	_assert(title.far_rain.emitting and title.near_rain.emitting, "Rain CPUParticles2D must emit")
 	title.set_simulated_cursor_norm(Vector2(1.0, 0.5))
 	for _p: int in 40:
 		title._process(0.03)
 	var o0: Vector2 = title.get_layer_offset(0)
-	var o2: Vector2 = title.get_layer_offset(2)
-	var o5: Vector2 = title.get_layer_offset(5)
+	var o1: Vector2 = title.get_layer_offset(1)
 	var o3: Vector2 = title.get_layer_offset(3)
 	var om: Vector2 = title.get_layer_offset(4)
-	_assert(o0.x < -4.0 and o2.x < o0.x and o5.x < o2.x and o3.x < o5.x, "Horror parallax depth order invalid: BG=%s Mum=%s Hun=%s Arch=%s" % [o0, o2, o5, o3])
+	_assert(o0.x < -4.0 and o1.x < o0.x and o3.x < o1.x, "Sanctuary parallax depth order invalid: L0=%s L1=%s L3=%s" % [o0, o1, o3])
 	_assert(om.x > 1.0, "Menu column must counter-parallax right on +X cursor")
 	_assert(EclipseAAATheme.format_tracked("NEW GAME").contains("    "), "Wide-tracked word spacing must separate words cleanly")
 	_assert(EclipseAAATheme.format_tracked("LEVEL COMPLETE").contains("    "), "Level Complete header must keep clear word gaps")
-	# Test all 5 interactive Mummy menu hover reactions cleanly
-	title._on_item_hover(title.btn_new_game, true)
-	title._on_item_hover(title.btn_new_game, false)
-	title._on_item_hover(title.btn_continue, true)
-	_assert(title._gunshot_count == 1 and title.bullet_tracer.visible, "CONTINUE hover must fire revolver tracer")
-	title._on_item_hover(title.btn_continue, true)
-	_assert(title._gunshot_count == 1, "CONTINUE gunshot must respect 1.2 s cooldown")
-	title._on_item_hover(title.btn_settings, true)
-	_assert(title._mummy_rise_count == 1 and title.mummy_dust.emitting, "SETTINGS hover must trigger mummy rise + dust")
-	title._on_item_hover(title.btn_settings, false)
-	var wm0: int = title.get_weather_mode()
-	title._on_item_hover(title.btn_chapters, true)
-	_assert(title.get_weather_mode() == (wm0 + 1) % 3 and title.sand_particles.emitting, "CHAPTERS hover #1 must shift to Sandstorm")
-	title._on_item_hover(title.btn_chapters, true)
-	_assert(title.get_weather_mode() == (wm0 + 2) % 3 and title.ember_particles.emitting, "CHAPTERS hover #2 must shift to Blood Eclipse")
-	title._on_item_hover(title.btn_exit, true)
-	await tree.create_timer(0.14, true, false, true).timeout
-	_assert(title._jumpscare_count == 1 and title.mummy_lunge.visible, "QUIT hover must trigger Mummy lunge jumpscare")
-	title._on_item_hover(title.btn_exit, false)
+	for btn_h: Button in [title.btn_continue, title.btn_new_game, title.btn_chapters, title.btn_settings, title.btn_exit]:
+		title._on_item_hover(btn_h, true)
+		title._on_item_hover(btn_h, false)
 
 	# 4. Chapter Select Overlay: 10 16:9 mission cards, ranks, locks, thumbnails
 	var cs: ChapterSelectOverlay = title.open_chapter_select()
