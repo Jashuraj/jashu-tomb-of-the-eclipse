@@ -168,7 +168,18 @@
   - Added `tests/test_m2_step2.tscn/.gd`.
   - Verified: `IMPORT_EXIT=0`, all 10 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1`, `test_m2_step2`), and boot check passed under `gl_compatibility`.
 
-- **Next Step:** Review Milestone 2, Step 3 plan (`Viaduct Chase`, Cairo Rainy Metro Viaducts + Iron Wing Shield Enforcer).
+- **Milestone 2, Step 3 — Level 3: Viaduct Chase + 25-Frame Shield Enforcer (DONE)**
+  - Built `tools/pack_batch6_assets.py` using strict vivid chroma-key (`G >= 175` and `G - max(R,B) >= 85`) + greenish-pixel despill (`G <= max(R,B)`) so the ballistic shield's mint glass viewport stays 100% opaque frosted silver-grey, connected-component isolation keeping all batons and dropped batons (frames 4–5) intact, upper-torso X alignment, `222 px` bulky height, and `y = 248` baseline.
+  - Packed `assets/sprites/enemies/ironwing_shield_sheet.png` (`2048x2048`, `25` frames) + metadata JSON; visually verified in `raw_art/shield_cutout_check.png`.
+  - Cleaned 3 border-preserved `512x512` viaduct textures into `assets/textures/viaduct/` (`tex_metro_concrete`, `tex_metro_pillar`, `tex_metro_train`).
+  - Extended `tools/gen_temp_vo.py` generating 5 spoken WAV clips (`l3_nour_cuff_plant`, `l3_jashu_cuff_reply`, `l3_nour_train_warn`, `l3_shield_bark`, `l3_nour_exit`).
+  - Built `scenes/enemies/ironwing_shield.tscn/.gd` (`70 HP / 50 Posture / 16 dmg`, frontal bullet & slash block with clang + posture chip, dodge-flank full damage, baton parry deflect, red `shield_bash_red` Gun-Parry instant guard-break stagger + lethal finisher window, voiced bark, overhead `EnemyBars`).
+  - Built `scenes/levels/s1_l03_viaduct_chase.tscn/.gd` (`X = 0..196 m`, max `4` active lights, `40`-streak rain MultiMesh, driving `l1_harbor_combat.ogg` music fallback, Nour wrist-cuff plant dialogue, chained `WallRunV1/V2`, passing Layer 2 `MetroTrain`, Shield + Smuggler + Sniper ambush with pulsing beacon & shield flank tutorial).
+  - Registered `LEVEL_SCENES[3]` in `GameManager.gd` and added `Level3Btn` in `ui/title_screen.tscn/.gd`.
+  - Added `tests/test_m2_step3.tscn/.gd`.
+  - Verified: `IMPORT_EXIT=0`, all 11 suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..3`), and boot check passed under `gl_compatibility`.
+
+- **Next Step:** Review Milestone 2, Step 4 plan (`The Auction Ship`, Nile Cargo Freighter Hold — Milestone 2 Finale).
 
 ## Web Deployment Notes
 

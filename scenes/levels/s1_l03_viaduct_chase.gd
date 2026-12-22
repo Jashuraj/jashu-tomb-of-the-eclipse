@@ -1,0 +1,531 @@
+class_name LevelViaductChase
+extends Node3D
+## Season 1 Level 3: Viaduct Chase (Cairo Rainy Metro Viaducts, X = 0..196 m).
+## Features Nour's wrist-cuff plant, chained wall-runs, passing background metro train,
+## and the armored Iron Wing Shield Enforcer.
+
+const SMUGGLER_SCENE: PackedScene = preload("res://scenes/enemies/smuggler_melee.tscn")
+const RIFLE_SCENE: PackedScene = preload("res://scenes/enemies/ironwing_rifle.tscn")
+const SHIELD_SCENE: PackedScene = preload("res://scenes/enemies/ironwing_shield.tscn")
+const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
+const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
+
+const NOUR_SHEET_PATH: String = "res://assets/sprites/npcs/nour_sheet.png"
+const NOUR_META_PATH: String = "res://assets/sprites/npcs/nour_sheet_meta.json"
+const TEX_CONCRETE_PATH: String = "res://assets/textures/viaduct/tex_metro_concrete.png"
+const TEX_PILLAR_PATH: String = "res://assets/textures/viaduct/tex_metro_pillar.png"
+const TEX_TRAIN_PATH: String = "res://assets/textures/viaduct/tex_metro_train.png"
+const FALLBACK_CONCRETE_PATH: String = "res://assets/textures/pier_nine/tex_dock_concrete.png"
+const FALLBACK_CONTAINER_PATH: String = "res://assets/textures/pier_nine/tex_container_rust.png"
+const VO_DIR: String = "res://assets/audio/vo/"
+
+const NPC_IDLE_FPS: float = 4.5
+const NPC_TALK_FPS: float = 5.5
+const NPC_FLIP_DEADZONE: float = 0.6
+
+const TUT_SHIELD_PC: String = "ARMORED SHIELD! [SHIFT] DODGE BEHIND TO FLANK  •  [F] GUN-PARRY RED BASH"
+const TUT_SHIELD_TOUCH: String = "ARMORED SHIELD! [DODGE] BEHIND TO FLANK  •  [SHOOT] RED BASH"
+
+var _elapsed_sec: float = 0.0
+var _level_done: bool = false
+var _death_shown: bool = false
+var _light_check_timer: float = 0.0
+var _train_x: float = 40.0
+var _train_telegraph_active: bool = false
+var _train_group: Node3D = null
+var _rain_mm: MultiMeshInstance3D = null
+var _zone_lights: Array[OmniLight3D] = []
+var _nour_sprite: AnimatedSprite3D = null
+var _shield_v3_1: IronWingShield = null
+var _rifle_v3_1: IronWingRifle = null
+var _tut_shield_done: bool = false
+var _tut_sniper_done: bool = false
+
+var _mat_concrete: StandardMaterial3D = null
+var _mat_pillar: StandardMaterial3D = null
+var _mat_train: StandardMaterial3D = null
+
+@onready var player: JashuPlayer = $Jashu
+@onready var hud: HudMain = $HudMain
+@onready var dialogue: DialogueOverlay = $DialogueOverlay
+@onready var world_root: Node3D = $Geometry
+@onready var interactables_root: Node3D = $Interactables
+@onready var enemies_root: Node3D = $Enemies
+
+
+func _ready() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	var current_path: String = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_3_SCENE_PATH
+	var is_retry: bool = (GameManager.checkpoint_scene_path == current_path and GameManager.checkpoint_position.x > 1.0)
+	if not is_retry:
+		GameManager.set_checkpoint(current_path, Vector3(2.0, 0.5, 0.0))
+		GameManager.reset_level_mind_lies()
+
+	GameManager.set_level_info(1, 3, "VIADUCT CHASE", "RACE TO THE NILE FREIGHTER PIER")
+	hud.bind_player(player)
+	if is_retry:
+		player.respawn_at(GameManager.checkpoint_position, 100, 70)
+	else:
+		player.global_position = Vector3(2.0, 0.5, 0.0)
+	player.died.connect(_on_player_died)
+	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
+	SaveManager.settings_changed.connect(_on_settings_changed)
+
+	_init_materials()
+	_build_geometry()
+	_build_metro_train()
+	_build_rain_multimesh()
+	_build_nour()
+	_build_zone_lights()
+	_build_interactables()
+	_spawn_enemies()
+	_play_opening_dialogue()
+	AudioManager.play_music(AudioManager.MUSIC_L1_COMBAT, 0.9)
+	AudioManager.set_rain_ambience(true)
+	AudioManager.set_harbor_alarm(false)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	AudioManager.stop_all_ambience()
+	AudioManager.stop_vo()
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
+	if hud != null and is_instance_valid(hud):
+		hud.set_sniper_beacon(Vector2.ZERO, false)
+	if DialogueManager.dialogue_started.is_connected(_on_dialogue_speaker_changed):
+		DialogueManager.dialogue_started.disconnect(_on_dialogue_speaker_changed)
+	if DialogueManager.dialogue_ended.is_connected(_on_dialogue_ended_npcs):
+		DialogueManager.dialogue_ended.disconnect(_on_dialogue_ended_npcs)
+
+
+func _on_settings_changed(s: Dictionary) -> void:
+	GameManager.apply_graphics_preset_to_lights(self, str(s.get("graphics_preset", "medium")))
+
+
+func _physics_process(delta: float) -> void:
+	if _level_done:
+		return
+	_elapsed_sec += delta
+
+	if _rain_mm != null:
+		_rain_mm.global_position = Vector3(player.global_position.x, player.global_position.y + 4.5, 1.5)
+
+	# Passing background metro train stays strictly on Layer 2 track (Z = -5.6), never instant-kills Layer 1.
+	_train_x += 16.0 * delta
+	if _train_x > 165.0:
+		_train_x = 18.0
+	if _train_group != null:
+		_train_group.position.x = _train_x
+	_train_telegraph_active = (_train_x >= 32.0 and _train_x <= 145.0)
+
+	_light_check_timer += delta
+	if _light_check_timer >= 0.10:
+		_light_check_timer = 0.0
+		_update_active_lights()
+
+	_update_nour_facing()
+	_update_tutorials()
+
+	if player.global_position.y < -10.0 and not _death_shown:
+		player.apply_damage(999, "Tip: Chain wall-runs across the hazard-striped metro panels.")
+
+
+func _update_active_lights() -> void:
+	var px: float = player.global_position.x
+	var ranked: Array[Dictionary] = []
+	for l: OmniLight3D in _zone_lights:
+		ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
+	for i: int in ranked.size():
+		(ranked[i]["light"] as OmniLight3D).visible = (i < 3)
+
+
+func _make_material(tex_path: String, fallback_path: String, fallback_col: Color, tile_m: float, rough: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.roughness = rough
+	mat.metallic = 0.12
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var chosen: String = tex_path if ResourceLoader.exists(tex_path) else (fallback_path if ResourceLoader.exists(fallback_path) else "")
+	if not chosen.is_empty():
+		mat.albedo_texture = load(chosen)
+		mat.albedo_color = Color.WHITE
+		mat.uv1_triplanar = true
+		var inv: float = 1.0 / maxf(tile_m, 0.25)
+		mat.uv1_scale = Vector3(inv, inv, inv)
+	else:
+		mat.albedo_color = fallback_col
+	return mat
+
+
+func _init_materials() -> void:
+	_mat_concrete = _make_material(TEX_CONCRETE_PATH, FALLBACK_CONCRETE_PATH, Color(0.28, 0.30, 0.32, 1.0), 3.6, 0.34)
+	_mat_pillar = _make_material(TEX_PILLAR_PATH, FALLBACK_CONTAINER_PATH, Color(0.36, 0.34, 0.28, 1.0), 3.2, 0.68)
+	_mat_train = _make_material(TEX_TRAIN_PATH, FALLBACK_CONTAINER_PATH, Color(0.25, 0.28, 0.34, 1.0), 3.2, 0.42)
+
+
+func _add_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, layer: int, mat: StandardMaterial3D) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.name = node_name
+	b.position = pos
+	b.collision_layer = layer
+	b.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = sz
+	cs.shape = sh
+	b.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	b.add_child(mi)
+	parent.add_child(b)
+	return b
+
+
+func _add_wall_run_panel(node_name: String, center_x: float, span_w: float) -> void:
+	var wall := _add_box(world_root, node_name + "_Wall", Vector3(center_x, 2.3, -0.95), Vector3(span_w, 3.4, 0.4), 32, _mat_pillar)
+	var strip_mat := StandardMaterial3D.new()
+	strip_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	strip_mat.albedo_color = Color(0.23, 0.91, 1.0, 0.90)
+	for by: float in [-0.75, 0.15, 0.85]:
+		var s := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(span_w - 0.6, 0.12 if by == 0.15 else 0.06, 0.05)
+		s.mesh = bm
+		s.material_override = strip_mat
+		s.position = Vector3(0.0, by, 0.22)
+		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wall.add_child(s)
+	var z := WallRunZone.new()
+	z.name = node_name
+	z.position = Vector3(center_x, 2.3, -0.45)
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(span_w + 0.6, 2.8, 2.2)
+	cs.shape = sh
+	z.add_child(cs)
+	interactables_root.add_child(z)
+
+
+func _build_geometry() -> void:
+	# Zone 1: Rooftop Entry (X = -4..40)
+	_add_box(world_root, "ViaductDeckA", Vector3(18.0, -0.5, 0.0), Vector3(44.0, 1.0, 3.4), 1, _mat_concrete)
+
+	# Zone 2: Wall-Run Gauntlet (40..92) with two 10 m gaps
+	_add_wall_run_panel("WallRunV1", 45.5, 11.2)
+	_add_box(world_root, "ViaductDeckB", Vector3(60.5, -0.5, 0.0), Vector3(19.0, 1.0, 3.4), 1, _mat_concrete)
+	_add_wall_run_panel("WallRunV2", 75.5, 11.2)
+
+	# Zone 3 & 4: Shield Ambush + Pier Exit (81..196)
+	_add_box(world_root, "ViaductDeckC", Vector3(138.5, -0.5, 0.0), Vector3(115.0, 1.0, 3.6), 1, _mat_concrete)
+	_add_box(world_root, "SniperCatwalkV3", Vector3(136.0, 2.1, -4.0), Vector3(10.0, 0.6, 2.6), 1, _mat_pillar)
+
+	# Distant viaduct track bed (visual only)
+	var track_mi := MeshInstance3D.new()
+	track_mi.name = "BackgroundTrack"
+	var tm := BoxMesh.new()
+	tm.size = Vector3(200.0, 0.7, 2.2)
+	track_mi.mesh = tm
+	track_mi.material_override = _mat_pillar
+	track_mi.position = Vector3(95.0, -0.9, -6.4)
+	world_root.add_child(track_mi)
+
+
+func _build_metro_train() -> void:
+	_train_group = Node3D.new()
+	_train_group.name = "MetroTrain"
+	_train_group.position = Vector3(_train_x, 1.35, -6.4)
+	for car_i: int in 3:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(11.0, 2.9, 2.0)
+		mi.mesh = bm
+		mi.material_override = _mat_train
+		mi.position = Vector3(float(car_i) * 11.8, 0.0, 0.0)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_train_group.add_child(mi)
+	world_root.add_child(_train_group)
+
+
+func _build_rain_multimesh() -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.instance_count = 40
+	var streak := BoxMesh.new()
+	streak.size = Vector3(0.025, 0.95, 0.025)
+	mm.mesh = streak
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.65, 0.78, 0.92, 0.38)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for i: int in 40:
+		var t := Transform3D(Basis(Vector3.FORWARD, 0.22), Vector3(-11.0 + float(i) * 0.58, float(i % 7) * 1.1 - 3.0, -float(i % 3)))
+		mm.set_instance_transform(i, t)
+	_rain_mm = MultiMeshInstance3D.new()
+	_rain_mm.name = "RainMultiMesh"
+	_rain_mm.multimesh = mm
+	_rain_mm.material_override = mat
+	_rain_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_rain_mm)
+
+
+func _build_nour() -> void:
+	if not ResourceLoader.exists(NOUR_SHEET_PATH) or not FileAccess.file_exists(NOUR_META_PATH):
+		return
+	var sheet: Texture2D = load(NOUR_SHEET_PATH)
+	var mf: FileAccess = FileAccess.open(NOUR_META_PATH, FileAccess.READ)
+	if mf == null:
+		return
+	var parsed: Variant = JSON.parse_string(mf.get_as_text())
+	mf.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var anims: Dictionary = (parsed as Dictionary).get("animations", {})
+	var s := AnimatedSprite3D.new()
+	s.name = "Nour"
+	s.position = Vector3(7.4, 1.024, -0.7)
+	s.pixel_size = 0.008
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.shaded = true
+	s.flip_h = true
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	for pair_def: Array in [[&"idle", "nour_idle", NPC_IDLE_FPS], [&"talk", "nour_talk", NPC_TALK_FPS]]:
+		var tn: StringName = pair_def[0]
+		var mk: String = pair_def[1]
+		if anims.has(mk):
+			sf.add_animation(tn)
+			sf.set_animation_speed(tn, float(pair_def[2]))
+			sf.set_animation_loop(tn, true)
+			for cell: Variant in anims[mk]["frames"]:
+				var at := AtlasTexture.new()
+				at.atlas = sheet
+				at.region = Rect2(int(cell[0]) * 256, int(cell[1]) * 256, 256, 256)
+				sf.add_frame(tn, at)
+	s.sprite_frames = sf
+	s.play(&"idle")
+	world_root.add_child(s)
+	_nour_sprite = s
+	DialogueManager.dialogue_started.connect(_on_dialogue_speaker_changed)
+	DialogueManager.dialogue_ended.connect(_on_dialogue_ended_npcs)
+
+
+func _update_nour_facing() -> void:
+	if _nour_sprite == null or not is_instance_valid(_nour_sprite):
+		return
+	var dx: float = player.global_position.x - _nour_sprite.global_position.x
+	if dx > NPC_FLIP_DEADZONE:
+		_nour_sprite.flip_h = false
+	elif dx < -NPC_FLIP_DEADZONE:
+		_nour_sprite.flip_h = true
+
+
+func _on_dialogue_speaker_changed(speaker: String, _line: String) -> void:
+	if _nour_sprite != null and is_instance_valid(_nour_sprite):
+		var want: StringName = &"talk" if speaker.to_lower().contains("nour") else &"idle"
+		if _nour_sprite.animation != want:
+			_nour_sprite.play(want)
+
+
+func _on_dialogue_ended_npcs() -> void:
+	if _nour_sprite != null and is_instance_valid(_nour_sprite) and _nour_sprite.animation != &"idle":
+		_nour_sprite.play(&"idle")
+
+
+func _build_zone_lights() -> void:
+	var positions: Array[Vector3] = [
+		Vector3(10.0, 4.5, 2.2),
+		Vector3(48.0, 4.5, 2.2),
+		Vector3(88.0, 4.5, 2.2),
+		Vector3(122.0, 4.5, 2.2),
+		Vector3(156.0, 4.5, 2.2),
+		Vector3(182.0, 4.5, 2.2),
+	]
+	for i: int in positions.size():
+		var l := OmniLight3D.new()
+		l.name = "ViaductLamp_%d" % i
+		l.position = positions[i]
+		l.light_color = Color(1.0, 0.72, 0.34, 1.0)
+		l.light_energy = 2.0
+		l.omni_range = 18.0
+		l.shadow_enabled = false
+		add_child(l)
+		_zone_lights.append(l)
+	_update_active_lights()
+
+
+func _build_interactables() -> void:
+	var cp := CheckpointLamp.new()
+	cp.name = "CheckpointViaduct94"
+	cp.checkpoint_id = "cp_viaduct_94"
+	cp.position = Vector3(94.0, 1.2, 0.0)
+	var cp_cs := CollisionShape3D.new()
+	var cp_sh := BoxShape3D.new()
+	cp_sh.size = Vector3(1.8, 2.8, 2.4)
+	cp_cs.shape = cp_sh
+	cp.add_child(cp_cs)
+	interactables_root.add_child(cp)
+
+	var chest := LootChest.new()
+	chest.name = "ViaductSupplyChest"
+	chest.position = Vector3(148.0, 0.6, 0.0)
+	chest.gold_reward = 100
+	chest.ammo_reward = 12
+	chest.heal_reward = 35
+	var ccs := CollisionShape3D.new()
+	var csh := BoxShape3D.new()
+	csh.size = Vector3(1.2, 1.2, 1.6)
+	ccs.shape = csh
+	chest.add_child(ccs)
+	var cmi := MeshInstance3D.new()
+	var cbm := BoxMesh.new()
+	cbm.size = Vector3(0.9, 0.7, 0.9)
+	cmi.mesh = cbm
+	cmi.material_override = _mat_pillar
+	chest.add_child(cmi)
+	interactables_root.add_child(chest)
+
+	var exit_zone := LevelExitVan.new()
+	exit_zone.name = "FreighterPierExit"
+	exit_zone.position = Vector3(184.0, 1.2, 0.0)
+	var ecs := CollisionShape3D.new()
+	var esh := BoxShape3D.new()
+	esh.size = Vector3(3.0, 2.8, 2.8)
+	ecs.shape = esh
+	exit_zone.add_child(ecs)
+	var emi := MeshInstance3D.new()
+	var ebm := BoxMesh.new()
+	ebm.size = Vector3(2.8, 2.6, 1.6)
+	var emat := StandardMaterial3D.new()
+	emat.albedo_color = Color(0.23, 0.91, 1.0, 0.72)
+	emat.emission_enabled = true
+	emat.emission = Color(0.23, 0.91, 1.0, 1.0)
+	emat.emission_energy_multiplier = 0.65
+	emi.mesh = ebm
+	emi.material_override = emat
+	exit_zone.add_child(emi)
+	exit_zone.exit_reached.connect(func(_p: JashuPlayer) -> void: complete_level_3())
+	interactables_root.add_child(exit_zone)
+
+
+func _spawn_enemies() -> void:
+	_shield_v3_1 = SHIELD_SCENE.instantiate() as IronWingShield
+	_shield_v3_1.name = "Shield_V3_1"
+	_shield_v3_1.position = Vector3(112.0, 0.3, 0.0)
+	_shield_v3_1.force_red_first = true
+	_shield_v3_1.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(_shield_v3_1)
+	_shield_v3_1.set_player_ref(player)
+
+	var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+	sm.name = "Smuggler_V3_1"
+	sm.position = Vector3(126.0, 0.3, 0.0)
+	sm.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(sm)
+	sm.set_player_ref(player)
+
+	_rifle_v3_1 = RIFLE_SCENE.instantiate() as IronWingRifle
+	_rifle_v3_1.name = "Rifle_V3_1"
+	_rifle_v3_1.position = Vector3(136.0, 2.7, -4.0)
+	_rifle_v3_1.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(_rifle_v3_1)
+	_rifle_v3_1.set_player_ref(player)
+
+	var sh2 := SHIELD_SCENE.instantiate() as IronWingShield
+	sh2.name = "Shield_V3_2"
+	sh2.position = Vector3(154.0, 0.3, 0.0)
+	sh2.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(sh2)
+	sh2.set_player_ref(player)
+
+
+func _on_enemy_defeated(gold_drop: int, ammo_drop: int) -> void:
+	player.add_gold(gold_drop)
+	player.add_ammo(ammo_drop)
+	AudioManager.play_sfx(&"gold_pickup", 0.06, -4.0)
+
+
+func _update_tutorials() -> void:
+	var px: float = player.global_position.x
+	var sh_alive: bool = (_shield_v3_1 != null and is_instance_valid(_shield_v3_1) and not _shield_v3_1.is_dead)
+	if not sh_alive:
+		if not _tut_shield_done:
+			_tut_shield_done = true
+			hud.clear_tutorial_prompt(&"l3_shield_tut")
+	elif px >= 98.0:
+		if hud.get_active_tutorial_id() != &"l3_shield_tut":
+			hud.set_tutorial_prompt(&"l3_shield_tut", TUT_SHIELD_PC, TUT_SHIELD_TOUCH)
+
+	var r_alive: bool = (_rifle_v3_1 != null and is_instance_valid(_rifle_v3_1) and not _rifle_v3_1.is_dead)
+	if not r_alive:
+		_tut_sniper_done = true
+		hud.set_sniper_beacon(Vector2.ZERO, false)
+	elif px >= 120.0 and player.camera != null:
+		var tp: Vector3 = _rifle_v3_1.global_position + Vector3(0.0, 1.25, 0.0)
+		hud.set_sniper_beacon(
+			player.camera.unproject_position(tp) if not player.camera.is_position_behind(tp) else Vector2.ZERO,
+			not player.camera.is_position_behind(tp)
+		)
+	else:
+		hud.set_sniper_beacon(Vector2.ZERO, false)
+
+
+func _play_opening_dialogue() -> void:
+	var lines: Array[Dictionary] = [
+		{
+			"speaker": "Nour",
+			"line": "Keep those antique gold wrist cuffs in the bag. Metal bands on my wrists always make me feel tied up.",
+			"vo": VO_DIR + "l3_nour_cuff_plant.wav",
+		},
+		{
+			"speaker": "Jashu",
+			"line": "Fair enough. Stay behind the concrete arch when the express train rolls past.",
+			"vo": VO_DIR + "l3_jashu_cuff_reply.wav",
+		},
+		{
+			"speaker": "Nour",
+			"line": "Iron Wing snipers are riding the night train! Dodge-roll behind the shield guards and stay moving.",
+			"vo": VO_DIR + "l3_nour_train_warn.wav",
+		},
+	]
+	dialogue.show_sequence(lines)
+
+
+func complete_level_3() -> void:
+	if _level_done:
+		return
+	_level_done = true
+	AudioManager.stop_all_ambience()
+	DialogueManager.show_line(
+		"Nour",
+		"There is the Nile freighter pier ahead. Kareem's auction ship is still docked!",
+		VO_DIR + "l3_nour_exit.wav"
+	)
+	GameManager.prepare_level_complete(
+		1,
+		3,
+		"Viaduct Chase",
+		_elapsed_sec,
+		player.gold,
+		player.shards,
+		GameManager.current_mind_lies_broken,
+		0,
+		GameManager.current_mind_lie_ids
+	)
+	GameManager.load_scene(LEVEL_COMPLETE_PATH)
+
+
+func _on_player_died(killer_tip: String) -> void:
+	if _death_shown or _level_done:
+		return
+	_death_shown = true
+	GameManager.last_death_tip = killer_tip
+	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
+	add_child(ds)

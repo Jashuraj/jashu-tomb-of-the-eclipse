@@ -53,6 +53,31 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "Got the Scarab frequency. Meet me up on the Cairo metro viaduct before sunrise.",
     ),
+    (
+        "l3_nour_cuff_plant",
+        "nour",
+        "Keep those antique gold wrist cuffs in the bag. Metal bands on my wrists always make me feel tied up.",
+    ),
+    (
+        "l3_jashu_cuff_reply",
+        "jashu",
+        "Fair enough. Stay behind the concrete arch when the express train rolls past.",
+    ),
+    (
+        "l3_nour_train_warn",
+        "nour",
+        "Iron Wing snipers are riding the night train! Dodge-roll behind the shield guards and stay moving.",
+    ),
+    (
+        "l3_shield_bark",
+        "shield",
+        "Hold the line! Shields forward!",
+    ),
+    (
+        "l3_nour_exit",
+        "nour",
+        "There is the Nile freighter pier ahead. Kareem's auction ship is still docked!",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {
@@ -60,6 +85,7 @@ PROFILES: dict[str, tuple[str, int, str]] = {
     "tariq": ("Microsoft David Desktop", -1, "asetrate=22050*0.86,atempo=1.14,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "jashu": ("Microsoft David Desktop", 1, "asetrate=22050*1.07,atempo=0.95,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "nour": ("Microsoft Zira Desktop", 1, "highpass=f=120,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
+    "shield": ("Microsoft David Desktop", -2, "asetrate=22050*0.78,atempo=1.22,bandpass=f=1100:width_type=h:w=1400,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
 }
 
 
@@ -67,6 +93,9 @@ def synthesize_line(clip_id: str, profile: str, text: str, tmp_dir: Path) -> Non
     voice, rate, af = PROFILES[profile]
     raw_wav = tmp_dir / f"{clip_id}_raw.wav"
     out_wav = OUT_VO / f"{clip_id}.wav"
+    if out_wav.exists():
+        print(f"skip existing {out_wav.name}")
+        return
     safe_text = text.replace("'", "''")
     ps = (
         "Add-Type -AssemblyName System.Speech; "

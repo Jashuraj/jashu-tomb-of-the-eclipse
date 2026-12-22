@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/ironwing_shield.gd" id="1_sh"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_shield"]
+radius = 0.45
+height = 1.95
+
+[node name="IronWingShield" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_sh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+shape = SubResource("Shape_shield")
+
+[node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.024, 0)
+pixel_size = 0.008
+alpha_cut = 1
+texture_filter = 3
+cast_shadow = 1

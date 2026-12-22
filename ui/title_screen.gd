@@ -27,6 +27,7 @@ var _settings_overlay: SettingsMenu = null
 @onready var s3_label: Label = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S3Label
 @onready var l1_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level1Btn
 @onready var l2_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level2Btn
+@onready var l3_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level3Btn
 @onready var test_room_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/DebugRow/TestRoomBtn
 @onready var ls_back_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/BackBtn
 @onready var title_logo: TextureRect = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/TitleLogo
@@ -97,6 +98,10 @@ func _ready() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		GameManager.start_level(2)
 	)
+	l3_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.start_level(3)
+	)
 	test_room_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		GameManager.start_test_room()
@@ -134,6 +139,8 @@ func refresh_buttons() -> void:
 	l1_btn.disabled = not SaveManager.is_level_unlocked(1)
 	l2_btn.disabled = not SaveManager.is_level_unlocked(2)
 	l2_btn.text = "L2: Hall of Erased Faces" if not l2_btn.disabled else "L2: LOCKED"
+	l3_btn.disabled = not SaveManager.is_level_unlocked(3)
+	l3_btn.text = "L3: Viaduct Chase" if not l3_btn.disabled else "L3: LOCKED"
 
 
 func _restore_title_buttons() -> void:
