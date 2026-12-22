@@ -107,8 +107,6 @@ var _is_reloading: bool = false
 var _hit_flash_timer: float = 0.0
 var _trauma: float = 0.0
 var _aim_dir: Vector2 = Vector2.RIGHT
-var _touch_aim_active: bool = false
-var _touch_aim_dir: Vector2 = Vector2.RIGHT
 var _context_prompt: String = ""
 var _jump_held: bool = false
 var _last_mouse_aim_world: Vector3 = Vector3.RIGHT
@@ -337,11 +335,8 @@ func get_active_lane_z() -> float:
 	return tuning.lane_front_z if active_lane == 0 else tuning.lane_back_z
 
 
-func set_touch_aim_vector(dir: Vector2, active: bool) -> void:
-	_touch_aim_active = active
-	if active and dir.length_squared() > 0.04:
-		_touch_aim_dir = dir.normalized()
-		_aim_dir = _touch_aim_dir
+func _is_touch_mode() -> bool:
+	return OS.has_feature("mobile") or GameManager.touch_hud_forced
 
 
 func _init_vfx_pools() -> void:
@@ -1033,9 +1028,19 @@ func _update_aim_direction() -> void:
 	_reticle_is_red = false
 
 	var chest_pos: Vector3 = global_position + Vector3(0.0, 1.15, 0.0)
-	if _touch_aim_active:
-		_aim_dir = _touch_aim_dir
-		_try_snap_target_by_ray_dir(chest_pos, _aim_dir)
+	if _is_touch_mode():
+		var auto_target: Node3D = _find_auto_aim_target()
+		if auto_target != null:
+			_aim_snap_target = auto_target
+			_reticle_locked = true
+			_reticle_is_bg = absf(auto_target.global_position.z - tuning.lane_back_z) < 1.0
+			_reticle_is_red = auto_target.has_method(&"is_red_unblockable_active") and bool(auto_target.call(&"is_red_unblockable_active"))
+			var tp: Vector3 = auto_target.global_position + Vector3(0.0, 1.15, 0.0)
+			var dv := Vector2(tp.x - chest_pos.x, tp.y - chest_pos.y)
+			if dv.length_squared() > 0.01:
+				_aim_dir = dv.normalized()
+		else:
+			_aim_dir = Vector2(float(facing), 0.0)
 		_emit_reticle(chest_pos)
 		return
 	var rx: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
@@ -1134,12 +1139,35 @@ func _emit_reticle(chest_pos: Vector3) -> void:
 		var tp: Vector3 = _aim_snap_target.global_position + Vector3(0.0, 1.15, 0.0)
 		_reticle_screen_pos = camera.unproject_position(tp)
 		reticle_updated.emit(_reticle_screen_pos, true, true, _reticle_is_bg, _reticle_is_red)
-	elif _touch_aim_active:
+	elif _is_touch_mode():
 		var aim_pt: Vector3 = chest_pos + Vector3(_aim_dir.x, _aim_dir.y, 0.0) * 6.0
 		_reticle_screen_pos = camera.unproject_position(aim_pt)
-		reticle_updated.emit(_reticle_screen_pos, true, false, false, false)
+		reticle_updated.emit(_reticle_screen_pos, false, false, false, false)
 	else:
 		reticle_updated.emit(get_viewport().get_mouse_position(), true, false, false, false)
+
+
+func _find_auto_aim_target() -> Node3D:
+	var my_z: float = get_active_lane_z()
+	var best_fg: Node3D = null
+	var best_fg_d2: float = tuning.pistol_range * tuning.pistol_range
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+			continue
+		if absf(en.global_position.z - my_z) < 1.2:
+			var dx: float = en.global_position.x - global_position.x
+			if dx * float(facing) >= -0.45:
+				var d2: float = global_position.distance_squared_to(en.global_position)
+				var is_red: bool = en.has_method(&"is_red_unblockable_active") and bool(en.call(&"is_red_unblockable_active"))
+				if is_red and d2 <= best_fg_d2:
+					return en
+				if d2 < best_fg_d2:
+					best_fg_d2 = d2
+					best_fg = en
+	if best_fg != null:
+		return best_fg
+	return _find_quick_tap_bg_target()
 
 
 func _find_quick_tap_bg_target() -> Node3D:
@@ -1285,10 +1313,10 @@ func _fire_pistol_ray() -> void:
 		add_trauma(0.10)
 		return
 
-	# 2. Snapped Layer 1 / Layer 2 target or quick-tap auto-target for facing Layer 2 Rifleman.
+	# 2. Snapped Layer 1 / Layer 2 target or quick-tap auto-target for facing enemy / Layer 2 Rifleman.
 	var locked_target: Node3D = _aim_snap_target
 	if locked_target == null:
-		locked_target = _find_quick_tap_bg_target()
+		locked_target = _find_auto_aim_target() if _is_touch_mode() else _find_quick_tap_bg_target()
 	if locked_target != null and is_instance_valid(locked_target) and not ("is_dead" in locked_target and bool(locked_target.get("is_dead"))):
 		var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, 1.25, 0.0)
 		_apply_pistol_hit_on_collider(locked_target, target_pos, start)
@@ -1304,7 +1332,7 @@ func _fire_pistol_ray() -> void:
 	q.hit_from_inside = true
 	q.exclude = [get_rid()]
 	var hit: Dictionary = space.intersect_ray(q)
-	if hit.is_empty() and camera != null and not _touch_aim_active:
+	if hit.is_empty() and camera != null and not _is_touch_mode():
 		var mpos: Vector2 = get_viewport().get_mouse_position()
 		var c_orig: Vector3 = camera.project_ray_origin(mpos)
 		var c_end: Vector3 = c_orig + camera.project_ray_normal(mpos) * 45.0

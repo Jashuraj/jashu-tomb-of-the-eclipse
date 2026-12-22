@@ -187,6 +187,15 @@
   - Added `tests/test_m2_step4.tscn/.gd` (includes Retry-to-Zone-1 proof and L1–L4 backdrop checks) and updated `test_m2_step3.gd` for `MUSIC_L3_CHASE`.
   - Verified: `IMPORT_EXIT=0`, all 12 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..4`), and boot check passed under `gl_compatibility`.
 
+- **Milestone 2, Step 4-Polish — Direct-Action Touch Controls + Universal `raw_art/` Scanner + L1–L3 Panoramas (DONE)**
+  - Removed `VirtualJoystick` / `JoystickAnchor` and drag-to-aim stick mechanics completely from `ui/hud_main.tscn/.gd`, `ui/components/touch_action_button.gd`, and `scenes/player/Jashu.gd`.
+  - Built `ui/components/direction_pad.gd` (`TouchDirectionPad`): two `84x84` dp direct-action `LEFT` / `RIGHT` buttons (`BtnLeft`, `BtnRight`) with obsidian fill, crisp white polygon arrows, gold active highlight, 100% digital run input, and seamless thumb-slide switching (`4 px` seam hysteresis + visibility/exit cleanup).
+  - Added `BtnParry` to `ActionArc` (all 7 right-hand buttons single-tap, `>= 60x60` dp, `BtnPower` `76x76` dp, zero overlap), renamed `BtnSword` label to `SLASH`, added automatic facing Layer 1 / Layer 2 target acquisition in `Jashu.gd` for mobile/F4 single-tap `SHOOT`, and updated `ui/components/controls_panel.gd` plus L1/L2 touch tutorial strings.
+  - Built `tools/sync_raw_art.py` scanning `raw_art/` recursively (newest-wins, skips `fails/`, `temp*`, proof sheets, and up-to-date destinations unless `--force`): routes `bg_l*.png` (watermark template patch + 6% crop -> `1920x1080`), `tex_*.png` (in-place update or `assets/textures/`, `512x512` seamless), `*_ref_right.png` (`128x128` dark circular portrait), and `l*_*.*/theme_*.*` (loudnorm OGG).
+  - First scan automatically detected and packed `bg_l1_pier_nine.png`, `bg_l2_cairo_museum.png`, and `bg_l3_viaduct_chase.png` (`1920x1080`, zero visible watermarks); updated `systems/backdrop_layer.gd` to hide coarse box silhouettes behind loaded panoramas.
+  - Updated `tests/test_step1.gd` (asserts zero `VirtualJoystick`, `BtnParry`, `84x84` `BtnLeft`/`BtnRight`, real touch press + thumb-slide `-1.0 -> +1.0 -> 0.0`), `test_step2g.gd`, `test_step2f.gd`, `test_m2_step2.gd`, and `test_m2_step4.gd`.
+  - Verified: `IMPORT_EXIT=0`, all 12 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..4`), and boot check passed (`FAILED_SUITES=0`, `BOOT_EXIT=0`) under `gl_compatibility`.
+
 - **Next Step:** Review Milestone 3, Step 1 plan (`Fifty-Four Degrees`, Dahshur Bent Pyramid + Weight Shift + Boss 1: The Sand Warden).
 
 ## Web Deployment Notes

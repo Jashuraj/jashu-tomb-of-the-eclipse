@@ -79,23 +79,25 @@ func _run_all() -> void:
 	_assert(not GameManager.has_active_checkpoint and GameManager.defeated_enemy_ids.is_empty(), "clear_level_run_state failed to reset flags")
 	_assert(l1_retry.player.hp == 100 and l1_retry.player.lucidity == 100 and l1_retry.player.ammo_mag == 12, "Retry must restore full HP, Lucidity, and Ammo")
 
-	# 3. Urgent Fix 2: Level 1 backdrop nodes present
+	# 3. Urgent Fix 2: Level 1 backdrop nodes present (panorama hides box silhouettes cleanly)
 	var l1_bg: BackdropLayer = l1_retry.get_node_or_null("BackdropLayer") as BackdropLayer
-	_assert(l1_bg != null and l1_bg.has_node("SkyBackdropQuad") and l1_bg.has_node("HarborSkyline") and l1_bg.has_node("HarborWaterPlane"), "L1 missing harbor backdrop layers")
+	_assert(l1_bg != null and l1_bg.has_node("SkyBackdropQuad") and (l1_bg._has_panorama or l1_bg.has_node("HarborSkyline")) and l1_bg.has_node("HarborWaterPlane"), "L1 missing harbor backdrop layers")
 	l1_retry.queue_free()
 	await tree.process_frame
 
 	var l2_bg_chk: Node = (load("res://scenes/levels/s1_l02_cairo_museum.tscn") as PackedScene).instantiate()
 	tree.root.add_child(l2_bg_chk)
 	await tree.process_frame
-	_assert(l2_bg_chk.has_node("BackdropLayer/SkyBackdropQuad") and l2_bg_chk.has_node("BackdropLayer/MuseumArches"), "L2 missing museum backdrop layers")
+	var l2_bg: BackdropLayer = l2_bg_chk.get_node_or_null("BackdropLayer") as BackdropLayer
+	_assert(l2_bg != null and l2_bg.has_node("SkyBackdropQuad") and (l2_bg._has_panorama or l2_bg.has_node("MuseumArches")), "L2 missing museum backdrop layers")
 	l2_bg_chk.queue_free()
 	await tree.process_frame
 
 	var l3_bg_chk: Node = (load("res://scenes/levels/s1_l03_viaduct_chase.tscn") as PackedScene).instantiate()
 	tree.root.add_child(l3_bg_chk)
 	await tree.process_frame
-	_assert(l3_bg_chk.has_node("BackdropLayer/SkyBackdropQuad") and l3_bg_chk.has_node("BackdropLayer/CairoSkyline"), "L3 missing viaduct backdrop layers")
+	var l3_bg: BackdropLayer = l3_bg_chk.get_node_or_null("BackdropLayer") as BackdropLayer
+	_assert(l3_bg != null and l3_bg.has_node("SkyBackdropQuad") and (l3_bg._has_panorama or l3_bg.has_node("CairoSkyline")), "L3 missing viaduct backdrop layers")
 	l3_bg_chk.queue_free()
 	await tree.process_frame
 
@@ -143,7 +145,6 @@ func _run_all() -> void:
 	lvl.player.global_position = Vector3(rw.global_position.x - 6.0, 0.2, 0.0)
 	lvl.player.facing = 1
 	lvl.player._aim_snap_target = null
-	lvl.player._touch_aim_active = false
 	lvl.player._fire_cooldown = 0.0
 	lvl.player.request_shoot()
 	lvl.player._fire_cooldown = 0.0

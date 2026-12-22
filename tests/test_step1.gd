@@ -77,6 +77,41 @@ func _run_all() -> void:
 	await tree.process_frame
 	_assert(touch_root.visible, "F4 override must show TouchControls on PC")
 	var action_arc: Control = safe_hud.get_node("RootVBox/BottomArea/TouchControls/ActionArc")
+	_assert(hud.find_children("*", "VirtualJoystick", true, false).is_empty(), "VirtualJoystick must be completely removed")
+	_assert(hud.get_node_or_null("SafeAreaHUD/RootVBox/BottomArea/TouchControls/JoystickAnchor") == null, "JoystickAnchor must be removed")
+	var dpad_anchor: Control = safe_hud.get_node("RootVBox/BottomArea/TouchControls/DirectionPadAnchor")
+	var dpad: TouchDirectionPad = dpad_anchor.get_node("DirectionPad") as TouchDirectionPad
+	var btn_left: Control = dpad.get_node("BtnLeft") as Control
+	var btn_right: Control = dpad.get_node("BtnRight") as Control
+	_assert(dpad_anchor.mouse_filter == Control.MOUSE_FILTER_IGNORE, "DirectionPadAnchor must ignore mouse")
+	_assert(dpad.mouse_filter == Control.MOUSE_FILTER_STOP, "DirectionPad must stop mouse")
+	_assert(btn_left.size.x >= 84.0 and btn_left.size.y >= 84.0, "BtnLeft must be >=84x84 dp")
+	_assert(btn_right.size.x >= 84.0 and btn_right.size.y >= 84.0, "BtnRight must be >=84x84 dp")
+	_assert(not Rect2(btn_left.position, btn_left.size).intersects(Rect2(btn_right.position, btn_right.size)), "BtnLeft and BtnRight must not overlap")
+	_assert(action_arc.get_node_or_null("BtnParry") != null, "BtnParry must exist in ActionArc")
+
+	# Direct-action digital press & seamless thumb-slide LEFT -> RIGHT -> release
+	var dpad_rect: Rect2 = dpad.get_global_rect()
+	var left_pt := Vector2(dpad_rect.position.x + 28.0, dpad_rect.position.y + 42.0)
+	var right_pt := Vector2(dpad_rect.position.x + dpad_rect.size.x - 28.0, dpad_rect.position.y + 42.0)
+	var ev_down := InputEventScreenTouch.new()
+	ev_down.index = 7
+	ev_down.pressed = true
+	ev_down.position = left_pt
+	dpad._input(ev_down)
+	_assert(is_equal_approx(Input.get_axis(&"move_left", &"move_right"), -1.0), "LEFT button must drive -1.0 digital input")
+	var ev_drag := InputEventScreenDrag.new()
+	ev_drag.index = 7
+	ev_drag.position = right_pt
+	dpad._input(ev_drag)
+	_assert(is_equal_approx(Input.get_axis(&"move_left", &"move_right"), 1.0), "Thumb-slide to RIGHT must switch instantaneously to +1.0")
+	var ev_up := InputEventScreenTouch.new()
+	ev_up.index = 7
+	ev_up.pressed = false
+	ev_up.position = right_pt
+	dpad._input(ev_up)
+	_assert(is_equal_approx(Input.get_axis(&"move_left", &"move_right"), 0.0), "Lifting thumb must stop horizontal input")
+
 	var btn_rects: Array[Rect2] = []
 	for child: Node in action_arc.get_children():
 		var c: Control = child as Control

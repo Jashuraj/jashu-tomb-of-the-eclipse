@@ -6,13 +6,13 @@ signal closed()
 
 const ROWS: Array = [
 	["ACTION", "PC KEYBOARD / MOUSE", "TOUCH / ANDROID"],
-	["Move", "A / D  or  Arrow Keys", "Left Joystick"],
+	["Move", "A / D  or  Arrow Keys", "LEFT / RIGHT Buttons (Slide)"],
 	["Jump / Wall-Kick", "SPACE  or  W", "JUMP Button"],
-	["Wall-Run", "Jump at Chalked Wall + Hold A/D", "JUMP + Hold Joystick"],
-	["Dagger Slash", "Left Click", "SWORD Button"],
-	["Parry / Deflect", "Right Click", "SWORD (Timed)"],
+	["Wall-Run", "Jump at Chalked Wall + Hold A/D", "JUMP + Hold LEFT / RIGHT"],
+	["Dagger Slash", "Left Click", "SLASH Button"],
+	["Parry / Deflect", "Right Click", "PARRY Button"],
 	["Dodge Roll", "Shift", "DODGE Button"],
-	["Shoot / Gun-Parry", "F  (Aim w/ Mouse)", "SHOOT (Tap / Drag)"],
+	["Shoot / Gun-Parry", "F  (Aim w/ Mouse)", "SHOOT Button (Auto-Aim)"],
 	["Reload Pistol", "R", "Auto on Empty"],
 	["Lane Hop", "V  or  S + SPACE", "Context Prompt"],
 	["Stone Recall / Mind Room", "Q", "RECALL Button"],

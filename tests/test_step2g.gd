@@ -246,7 +246,7 @@ func _run_all() -> void:
 	_assert(l_pol.hud.tutorial_banner.mouse_filter == Control.MOUSE_FILTER_IGNORE, "TutorialPromptBanner must ignore mouse")
 	GameManager.touch_hud_forced = true
 	GameManager.touch_hud_override_changed.emit(true)
-	_assert(l_pol.hud.tutorial_label.text.contains("JOYSTICK"), "Tut 1 must live-swap to Touch text on F4")
+	_assert(l_pol.hud.tutorial_label.text.contains("LEFT / RIGHT"), "Tut 1 must live-swap to Touch text on F4")
 	GameManager.touch_hud_forced = false
 	GameManager.touch_hud_override_changed.emit(false)
 	_assert(l_pol.hud.tutorial_label.text.contains("[A / D]"), "Tut 1 must swap back to PC text")

@@ -1,7 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/hud_main.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/components/touch_action_button.gd" id="2_btn"]
+[ext_resource type="Script" path="res://ui/components/direction_pad.gd" id="3_dpad"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.05, 0.06, 0.08, 0.72)
@@ -314,31 +315,39 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="JoystickAnchor" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls"]
+[node name="DirectionPadAnchor" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -152.0
-offset_right = 152.0
-offset_bottom = -12.0
+offset_top = -104.0
+offset_right = 192.0
+offset_bottom = -20.0
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="VirtualJoystick" type="VirtualJoystick" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/JoystickAnchor"]
+[node name="DirectionPad" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/DirectionPadAnchor"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-joystick_size = 132.0
-tip_size = 56.0
-action_left = &"move_left"
-action_right = &"move_right"
-action_up = &"move_up"
-action_down = &"move_down"
+script = ExtResource("3_dpad")
+
+[node name="BtnLeft" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/DirectionPadAnchor/DirectionPad"]
+layout_mode = 0
+offset_right = 84.0
+offset_bottom = 84.0
+mouse_filter = 2
+
+[node name="BtnRight" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/DirectionPadAnchor/DirectionPad"]
+layout_mode = 0
+offset_left = 96.0
+offset_right = 180.0
+offset_bottom = 84.0
+mouse_filter = 2
 
 [node name="ActionArc" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls"]
 layout_mode = 1
@@ -347,7 +356,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -310.0
+offset_left = -336.0
 offset_top = -256.0
 offset_right = -6.0
 offset_bottom = -6.0
@@ -357,55 +366,66 @@ mouse_filter = 2
 
 [node name="BtnJump" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 238.0
-offset_top = 8.0
-offset_right = 298.0
+offset_left = 258.0
+offset_top = 6.0
+offset_right = 320.0
 offset_bottom = 68.0
 script = ExtResource("2_btn")
 label_text = "JUMP"
 
 [node name="BtnSword" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 162.0
-offset_top = 20.0
-offset_right = 222.0
-offset_bottom = 80.0
+offset_left = 180.0
+offset_top = 14.0
+offset_right = 242.0
+offset_bottom = 76.0
 script = ExtResource("2_btn")
-label_text = "SWORD"
+label_text = "SLASH"
+
+[node name="BtnParry" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 46.0
+offset_right = 162.0
+offset_bottom = 106.0
+script = ExtResource("2_btn")
+label_text = "PARRY"
+button_color = Color(0.08, 0.18, 0.24, 0.82)
+border_color = Color(0.42, 0.88, 0.96, 0.94)
+active_color = Color(0.28, 0.78, 0.92, 0.92)
 
 [node name="BtnShoot" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 238.0
+offset_left = 258.0
 offset_top = 82.0
-offset_right = 298.0
-offset_bottom = 142.0
+offset_right = 320.0
+offset_bottom = 144.0
 script = ExtResource("2_btn")
 label_text = "SHOOT"
-enable_aim_drag = true
 
 [node name="BtnDodge" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 150.0
-offset_top = 96.0
-offset_right = 210.0
+offset_left = 176.0
+offset_top = 94.0
+offset_right = 238.0
 offset_bottom = 156.0
 script = ExtResource("2_btn")
 label_text = "DODGE"
 
 [node name="BtnCraft" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 72.0
-offset_top = 168.0
-offset_right = 132.0
-offset_bottom = 228.0
+offset_left = 84.0
+offset_top = 174.0
+offset_right = 144.0
+offset_bottom = 234.0
 script = ExtResource("2_btn")
 label_text = "CRAFT"
 
 [node name="BtnPower" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 214.0
+offset_left = 242.0
 offset_top = 166.0
-offset_right = 290.0
+offset_right = 318.0
 offset_bottom = 242.0
 script = ExtResource("2_btn")
 label_text = "RECALL"

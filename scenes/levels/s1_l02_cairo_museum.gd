@@ -642,7 +642,7 @@ func _update_tutorials_and_beacon() -> void:
 			hud.set_tutorial_prompt(
 				&"l2_bg_sniper",
 				"BACKGROUND SNIPER! PRESS [F] OR CLICK TARGET TO SHOOT",
-				"BACKGROUND SNIPER! DRAG OR TAP [SHOOT] TO FIRE"
+				"BACKGROUND SNIPER! TAP [SHOOT] TO AUTO-FIRE"
 			)
 		if player.camera != null:
 			var tp: Vector3 = _rifle_m2_1.global_position + Vector3(0.0, 1.25, 0.0)

@@ -10,6 +10,7 @@ var _target: Node3D = null
 var _sky_quad: MeshInstance3D = null
 var _skyline_root: Node3D = null
 var _water_plane: MeshInstance3D = null
+var _has_panorama: bool = false
 
 
 func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -> void:
@@ -18,14 +19,18 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 	_build_sky_backdrop(panorama_path)
 	match mode:
 		&"harbor":
-			_build_harbor_skyline()
+			if not _has_panorama:
+				_build_harbor_skyline()
 			_build_water_plane(-2.2, Color(0.03, 0.06, 0.11, 1.0))
 		&"museum":
-			_build_museum_arches()
+			if not _has_panorama:
+				_build_museum_arches()
 		&"viaduct":
-			_build_cairo_skyline()
+			if not _has_panorama:
+				_build_cairo_skyline()
 		&"ship":
-			_build_cairo_skyline()
+			if not _has_panorama:
+				_build_cairo_skyline()
 			_build_water_plane(-2.4, Color(0.02, 0.05, 0.10, 1.0))
 	_sync_parallax()
 
@@ -64,12 +69,14 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 	_sky_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	if not panorama_path.is_empty() and ResourceLoader.exists(panorama_path):
+		_has_panorama = true
 		var pm := StandardMaterial3D.new()
 		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		pm.albedo_texture = load(panorama_path)
 		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_sky_quad.material_override = pm
 	else:
+		_has_panorama = false
 		var sm := ShaderMaterial.new()
 		sm.shader = SKY_SHADER
 		match _mode:

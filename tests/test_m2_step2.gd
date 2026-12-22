@@ -154,7 +154,6 @@ func _run_all() -> void:
 	lvl.player.global_position = Vector3(rw.global_position.x - 6.0, 0.2, 0.0)
 	lvl.player.facing = 1
 	lvl.player._aim_snap_target = null
-	lvl.player._touch_aim_active = false
 	lvl.player._fire_cooldown = 0.0
 	lvl._update_tutorials_and_beacon()
 	_assert(lvl.hud.get_active_tutorial_id() == &"l2_bg_sniper", "L2 sniper tutorial missing")

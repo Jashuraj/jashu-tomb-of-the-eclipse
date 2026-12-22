@@ -75,7 +75,6 @@ func _run_all() -> void:
 	p.global_position = Vector3(rw.global_position.x - 6.0, 0.2, 0.0)
 	p.facing = 1
 	p._aim_snap_target = null
-	p._touch_aim_active = false
 	p._fire_cooldown = 0.0
 	p.request_shoot()
 	_assert(rw.hp < rw.max_hp, "Quick-tap Shoot must hit facing Layer 2 Rifleman (hp=%d)" % rw.hp)

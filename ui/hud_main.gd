@@ -68,12 +68,13 @@ var _aim_reticle: AimReticle = null
 @onready var pause_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/PauseBtn
 @onready var map_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/MapBtn
 @onready var touch_root: Control = $SafeAreaHUD/RootVBox/BottomArea/TouchControls
-@onready var joystick_anchor: Control = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/JoystickAnchor
-@onready var joystick: VirtualJoystick = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/JoystickAnchor/VirtualJoystick
+@onready var dpad_anchor: Control = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/DirectionPadAnchor
+@onready var direction_pad: TouchDirectionPad = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/DirectionPadAnchor/DirectionPad
 @onready var action_arc: Control = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc
 @onready var btn_jump: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnJump
 @onready var btn_shoot: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnShoot
 @onready var btn_sword: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnSword
+@onready var btn_parry: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnParry
 @onready var btn_dodge: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnDodge
 @onready var btn_craft: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnCraft
 @onready var btn_power: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnPower
@@ -198,14 +199,6 @@ func _on_reticle_updated(screen_pos: Vector2, is_visible: bool, locked: bool, is
 
 
 func _setup_touch_controls() -> void:
-	joystick.joystick_mode = VirtualJoystick.JOYSTICK_FIXED
-	joystick.joystick_size = 132.0
-	joystick.tip_size = 56.0
-	joystick.action_left = &"move_left"
-	joystick.action_right = &"move_right"
-	joystick.action_up = &"move_up"
-	joystick.action_down = &"move_down"
-
 	btn_jump.action_pressed.connect(func() -> void:
 		if _player != null:
 			_player.request_jump()
@@ -218,18 +211,17 @@ func _setup_touch_controls() -> void:
 		if _player != null:
 			_player.request_slash()
 	)
+	btn_parry.action_pressed.connect(func() -> void:
+		if _player != null:
+			_player.request_parry()
+	)
 	btn_dodge.action_pressed.connect(func() -> void:
 		if _player != null:
 			_player.request_dodge()
 	)
-	btn_shoot.enable_aim_drag = true
 	btn_shoot.action_pressed.connect(func() -> void:
 		if _player != null:
 			_player.request_shoot()
-	)
-	btn_shoot.aim_dragged.connect(func(dir: Vector2, active: bool) -> void:
-		if _player != null:
-			_player.set_touch_aim_vector(dir, active)
 	)
 	btn_craft.action_pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
@@ -256,8 +248,8 @@ func _restore_interactive_filters() -> void:
 	settings_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	pause_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	joystick.mouse_filter = Control.MOUSE_FILTER_STOP
-	for btn: TouchActionButton in [btn_jump, btn_shoot, btn_sword, btn_dodge, btn_craft, btn_power]:
+	direction_pad.mouse_filter = Control.MOUSE_FILTER_STOP
+	for btn: TouchActionButton in [btn_jump, btn_shoot, btn_sword, btn_parry, btn_dodge, btn_craft, btn_power]:
 		btn.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -269,9 +261,9 @@ func _apply_hud_settings(settings: Dictionary) -> void:
 	var op: float = clampf(float(settings.get("touch_opacity", 0.78)), 0.30, 1.0)
 	var sc: float = clampf(float(settings.get("touch_scale", 1.0)), 0.75, 1.35)
 	touch_root.modulate.a = op
-	joystick_anchor.offset_transform_enabled = true
-	joystick_anchor.offset_transform_pivot_ratio = Vector2(0.0, 1.0)
-	joystick_anchor.offset_transform_scale = Vector2(sc, sc)
+	dpad_anchor.offset_transform_enabled = true
+	dpad_anchor.offset_transform_pivot_ratio = Vector2(0.0, 1.0)
+	dpad_anchor.offset_transform_scale = Vector2(sc, sc)
 	action_arc.offset_transform_enabled = true
 	action_arc.offset_transform_pivot_ratio = Vector2(1.0, 1.0)
 	action_arc.offset_transform_scale = Vector2(sc, sc)
