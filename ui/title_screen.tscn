@@ -67,6 +67,42 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
 
+[node name="EclipseSkySlot" type="Control" parent="CanvasLayer/BgClip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EclipseCloudSlot" type="Control" parent="CanvasLayer/BgClip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EclipseMidTempleSlot" type="Control" parent="CanvasLayer/BgClip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EclipseFogSlot" type="Control" parent="CanvasLayer/BgClip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="Layer1Atmosphere" type="Control" parent="CanvasLayer/BgClip"]
 layout_mode = 1
 anchors_preset = 15
@@ -307,6 +343,15 @@ angle_max = -12.0
 scale_amount_min = 0.85
 scale_amount_max = 1.25
 
+[node name="EclipseAtmoFrontSlot" type="Control" parent="CanvasLayer/BgClip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="MummyLungeOverlay" type="TextureRect" parent="CanvasLayer/BgClip"]
 visible = false
 layout_mode = 1
@@ -339,6 +384,15 @@ anchor_bottom = 0.151
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
+
+[node name="EclipseEyeSlot" type="Control" parent="CanvasLayer/BgClip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="ScrimGradient" type="TextureRect" parent="CanvasLayer/BgClip"]
 layout_mode = 1
@@ -411,6 +465,15 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
+[node name="EclipseLogoFxSlot" type="Control" parent="CanvasLayer/SafeArea/MenuColumn/TitleLogo"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="TitleLabel" type="Label" parent="CanvasLayer/SafeArea/MenuColumn"]
 visible = false
 layout_mode = 2
@@ -478,3 +541,11 @@ mouse_filter = 2
 text = "SEASON I  •  COMPATIBILITY BUILD"
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="EclipseTransitionSlot" type="Control" parent="CanvasLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

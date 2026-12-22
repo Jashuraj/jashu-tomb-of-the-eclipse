@@ -1,0 +1,443 @@
+{
+  "schema_version": 1,
+  "source_folder": "raw_art/Parallex menu screen",
+  "duplicate_skipped": [
+    "Solar_eclipse_above_temple_360564a1.mp4 (byte-identical to Living solar eclipse.mp4)"
+  ],
+  "total_atlases": 16,
+  "total_size_mb": 3.39,
+  "assets": [
+    {
+      "id": "eclipse_sky",
+      "source_file": "Living solar eclipse.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "Solar_eclipse_above_temple_360564a1.mp4",
+      "output_path": "res://assets/menu/eclipse/sky/eclipse_sky_atlas.webp",
+      "grid": [
+        5,
+        4
+      ],
+      "frame_count": 20,
+      "cell_size": [
+        512,
+        180
+      ],
+      "has_alpha": false,
+      "blend_mode": "opaque",
+      "intended_use": "Background solar eclipse above temple",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "storm_clouds",
+      "source_file": "Moving storm clouds.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/clouds/storm_clouds_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        400,
+        225
+      ],
+      "has_alpha": true,
+      "blend_mode": "alpha_luma",
+      "intended_use": "Drifting storm cloud sky layer",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "tomb_dust",
+      "source_file": "Ancient tomb dust particles.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/particles/tomb_dust_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        384,
+        216
+      ],
+      "has_alpha": false,
+      "blend_mode": "additive",
+      "intended_use": "Sunbeam tomb dust motes",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "sand_gust",
+      "source_file": "Desert sand gust.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 6.0,
+        "frames": 144,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/particles/sand_gust_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        384,
+        216
+      ],
+      "has_alpha": true,
+      "blend_mode": "screen_alpha",
+      "intended_use": "Controlled desert sand gusts",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "ground_fog",
+      "source_file": "Ground-level supernatural fog.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/fog/ground_fog_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        384,
+        216
+      ],
+      "has_alpha": true,
+      "blend_mode": "fog_alpha",
+      "intended_use": "Floor-level supernatural mist",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "torch_flame",
+      "source_file": "Ancient torch flame.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/fire/torch_flame_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        224,
+        224
+      ],
+      "has_alpha": false,
+      "blend_mode": "additive",
+      "intended_use": "Animated doorway torch flames",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "floating_embers",
+      "source_file": "Floating embers.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/fire/floating_embers_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        384,
+        216
+      ],
+      "has_alpha": false,
+      "blend_mode": "additive",
+      "intended_use": "Upward floating warm embers",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "stone_collapse",
+      "source_file": "Ancient stone collapse.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 6.0,
+        "frames": 144,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/environment/stone_collapse_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        320,
+        180
+      ],
+      "has_alpha": true,
+      "blend_mode": "alpha_soft",
+      "intended_use": "Occasional distant stone crumble event",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "hieroglyph_glow",
+      "source_file": "Ancient hieroglyph awakening.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/supernatural/hieroglyph_glow_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        320,
+        180
+      ],
+      "has_alpha": false,
+      "blend_mode": "additive",
+      "intended_use": "Selective temple wall hieroglyph pulse",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "scarab_energy",
+      "source_file": "Scarab energy.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/supernatural/scarab_energy_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        256,
+        256
+      ],
+      "has_alpha": false,
+      "blend_mode": "additive",
+      "intended_use": "Restrained arcane scarab crest energy",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "sand_vortex",
+      "source_file": "Cursed sand vortex.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/supernatural/sand_vortex_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        256,
+        256
+      ],
+      "has_alpha": false,
+      "blend_mode": "additive",
+      "intended_use": "Distant background sandstorm vortex",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "guardian_eyes",
+      "source_file": "Guardian eye awakening.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 5.0,
+        "frames": 120,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/supernatural/guardian_eyes_atlas.webp",
+      "grid": [
+        4,
+        3
+      ],
+      "frame_count": 12,
+      "cell_size": [
+        384,
+        216
+      ],
+      "has_alpha": true,
+      "blend_mode": "alpha_soft",
+      "intended_use": "Guardian close-up awakening lunge overlay",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "treasure_glow",
+      "source_file": "Treasure discovery glow.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/treasure/treasure_glow_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        384,
+        176
+      ],
+      "has_alpha": false,
+      "blend_mode": "additive",
+      "intended_use": "Warm golden chamber relic aura",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "relic_sparkle",
+      "source_file": "Ancient relic sparkle.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 6.0,
+        "frames": 144,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/treasure/relic_sparkle_atlas.webp",
+      "grid": [
+        4,
+        3
+      ],
+      "frame_count": 12,
+      "cell_size": [
+        256,
+        256
+      ],
+      "has_alpha": false,
+      "blend_mode": "additive",
+      "intended_use": "Subtle cyan-gold sparkle accent",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "temple_door",
+      "source_file": "Ancient temple door awakening.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 8.0,
+        "frames": 192,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/transitions/temple_door_atlas.webp",
+      "grid": [
+        4,
+        4
+      ],
+      "frame_count": 16,
+      "cell_size": [
+        448,
+        252
+      ],
+      "has_alpha": false,
+      "blend_mode": "opaque",
+      "intended_use": "New Game / Continue temple doorway reveal",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    },
+    {
+      "id": "eclipse_wipe",
+      "source_file": "Cinematic eclipse transition.mp4",
+      "source_meta": {
+        "width": 1280,
+        "height": 720,
+        "fps": 24.0,
+        "duration_s": 5.0,
+        "frames": 120,
+        "codec": "h264"
+      },
+      "duplicate_ignored": "",
+      "output_path": "res://assets/menu/eclipse/transitions/eclipse_wipe_atlas.webp",
+      "grid": [
+        4,
+        3
+      ],
+      "frame_count": 12,
+      "cell_size": [
+        448,
+        252
+      ],
+      "has_alpha": true,
+      "blend_mode": "alpha_luma",
+      "intended_use": "Eclipse smoke reveal and scene wipe",
+      "import_compat": "gl_compatibility + WebGL2 + Android"
+    }
+  ]
+}

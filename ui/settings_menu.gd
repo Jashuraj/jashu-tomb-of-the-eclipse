@@ -53,6 +53,7 @@ func _ready() -> void:
 	graphics_opt.clear()
 	graphics_opt.add_item("Low (60 FPS)", 0)
 	graphics_opt.add_item("Medium (Default)", 1)
+	graphics_opt.add_item("High (Cinematic)", 2)
 	subtitle_opt.clear()
 	subtitle_opt.add_item("Normal", 0)
 	subtitle_opt.add_item("Large", 1)
@@ -89,7 +90,8 @@ func load_from_save() -> void:
 	master_slider.set_value_no_signal(_orig_master)
 	music_slider.set_value_no_signal(_orig_music)
 	sfx_slider.set_value_no_signal(_orig_sfx)
-	graphics_opt.selected = 0 if str(s.get("graphics_preset", "medium")) == "low" else 1
+	var gp: String = str(s.get("graphics_preset", "medium"))
+	graphics_opt.selected = 0 if gp == "low" else (2 if gp == "high" else 1)
 	touch_opacity_slider.set_value_no_signal(float(s.get("touch_opacity", 0.78)))
 	touch_scale_slider.set_value_no_signal(float(s.get("touch_scale", 1.0)))
 	subtitle_opt.selected = 1 if str(s.get("subtitle_size", "normal")) == "large" else 0
@@ -114,7 +116,7 @@ func collect_settings() -> Dictionary:
 		"master_volume": master_slider.value,
 		"music_volume": music_slider.value,
 		"sfx_volume": sfx_slider.value,
-		"graphics_preset": "low" if graphics_opt.selected == 0 else "medium",
+		"graphics_preset": "low" if graphics_opt.selected == 0 else ("high" if graphics_opt.selected == 2 else "medium"),
 		"touch_opacity": touch_opacity_slider.value,
 		"touch_scale": touch_scale_slider.value,
 		"subtitle_size": "large" if subtitle_opt.selected == 1 else "normal",

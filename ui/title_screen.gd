@@ -27,6 +27,8 @@ const JUMPSCARE_COOLDOWN_SEC: float = 2.5
 
 enum WeatherMode { STORM_RAIN = 0, SANDSTORM = 1, BLOOD_ECLIPSE = 2 }
 
+static var _intro_played_once: bool = false
+
 var _using_master_keyart: bool = false
 var _time: float = 0.0
 var _mx: float = 0.0
@@ -37,6 +39,15 @@ var _cursor_screen: Vector2 = Vector2(260.0, 360.0)
 var _smooth_cursor: Vector2 = Vector2(260.0, 360.0)
 var _mouse_active: bool = false
 var _simulated_override: bool = false
+var _cam_ctrl: EclipseCameraController = EclipseCameraController.new()
+var _intro_ctrl: EclipseIntroController = EclipseIntroController.new()
+var _eclipse_fx: EclipseFxController = null
+var _confirm_overlay: Control = null
+var _doorway_boost: float = 0.0
+var _guardian_eye_boost: float = 0.0
+var _intro_zoom_bias: float = 0.0
+var _intro_torch_bias: float = 0.0
+var _intro_eye_bias: float = 0.0
 
 # Interactive horror menu animation states.
 var _dolly_zoom: float = 0.0
@@ -75,6 +86,10 @@ var _item_visuals: Dictionary = {}
 @onready var bg_clip: Control = $CanvasLayer/BgClip
 @onready var bg_art: TextureRect = $CanvasLayer/BgClip/Layer0Sanctuary
 @onready var doorway_torch: TextureRect = $CanvasLayer/BgClip/Layer0Sanctuary/DoorwayTorchGlow
+@onready var sky_slot: Control = $CanvasLayer/BgClip/EclipseSkySlot
+@onready var cloud_slot: Control = $CanvasLayer/BgClip/EclipseCloudSlot
+@onready var mid_temple_slot: Control = $CanvasLayer/BgClip/EclipseMidTempleSlot
+@onready var fog_slot: Control = $CanvasLayer/BgClip/EclipseFogSlot
 @onready var layer1_atmo: Control = $CanvasLayer/BgClip/Layer1Atmosphere
 @onready var shaft_a: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/LightShaftA
 @onready var shaft_b: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/LightShaftB
@@ -94,9 +109,11 @@ var _item_visuals: Dictionary = {}
 @onready var bullet_tracer: ColorRect = $CanvasLayer/BgClip/BulletTracer
 @onready var layer3_monolith: TextureRect = $CanvasLayer/BgClip/Layer3LeftMonolith
 @onready var near_rain: CPUParticles2D = $CanvasLayer/BgClip/Layer3LeftMonolith/NearRainParticles
+@onready var atmo_front_slot: Control = $CanvasLayer/BgClip/EclipseAtmoFrontSlot
 @onready var mummy_lunge: TextureRect = $CanvasLayer/BgClip/MummyLungeOverlay
 @onready var lunge_eye_l: TextureRect = $CanvasLayer/BgClip/MummyLungeOverlay/LungeEyeL
 @onready var lunge_eye_r: TextureRect = $CanvasLayer/BgClip/MummyLungeOverlay/LungeEyeR
+@onready var eye_slot: Control = $CanvasLayer/BgClip/EclipseEyeSlot
 @onready var scrim_rect: TextureRect = $CanvasLayer/BgClip/ScrimGradient
 @onready var vignette_rect: TextureRect = $CanvasLayer/BgClip/VignetteOverlay
 @onready var blood_flash: ColorRect = $CanvasLayer/BgClip/BloodFlashRect
@@ -104,6 +121,7 @@ var _item_visuals: Dictionary = {}
 @onready var safe_area: MarginContainer = $CanvasLayer/SafeArea
 @onready var menu_column: VBoxContainer = $CanvasLayer/SafeArea/MenuColumn
 @onready var title_logo: TextureRect = $CanvasLayer/SafeArea/MenuColumn/TitleLogo
+@onready var logo_fx_slot: Control = $CanvasLayer/SafeArea/MenuColumn/TitleLogo/EclipseLogoFxSlot
 @onready var title_label: Label = $CanvasLayer/SafeArea/MenuColumn/TitleLabel
 @onready var logo_divider: ColorRect = $CanvasLayer/SafeArea/MenuColumn/LogoDivider
 @onready var tagline_label: Label = $CanvasLayer/SafeArea/MenuColumn/TaglineLabel
@@ -114,6 +132,7 @@ var _item_visuals: Dictionary = {}
 @onready var btn_settings: Button = $CanvasLayer/SafeArea/MenuColumn/MenuStack/SettingsBtn
 @onready var btn_exit: Button = $CanvasLayer/SafeArea/MenuColumn/MenuStack/ExitBtn
 @onready var footer_label: Label = $CanvasLayer/FooterSafe/FooterLabel
+@onready var transition_slot: Control = $CanvasLayer/EclipseTransitionSlot
 
 
 func _ready() -> void:
@@ -142,6 +161,7 @@ func _ready() -> void:
 	footer_label.add_theme_color_override("font_color", Color(0.82, 0.78, 0.70, 0.56))
 
 	_setup_horror_layers()
+	_setup_eclipse_fx()
 	_setup_fx_textures()
 	_setup_scrim_and_vignette()
 	_setup_dust_particles()
@@ -160,12 +180,14 @@ func _ready() -> void:
 
 	refresh_buttons()
 	_apply_weather_visuals(WeatherMode.STORM_RAIN, false)
+	var run_intro: bool = (DisplayServer.get_name() != "headless") and (not _intro_played_once)
+	if run_intro:
+		_intro_played_once = true
+		_intro_ctrl.intro_finished.connect(_on_intro_finished)
+	_intro_ctrl.begin(run_intro)
 	_apply_parallax_transforms()
 
-	btn_continue.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.continue_game()
-	)
+	btn_continue.pressed.connect(_on_continue_pressed)
 	btn_new_game.pressed.connect(_on_new_game_pressed)
 	btn_chapters.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
@@ -196,6 +218,9 @@ func _exit_tree() -> void:
 	_hunter_tween = null
 	_lunge_tween = null
 	_weather_tween = null
+	AudioManager.set_rain_ambience(false)
+	if _intro_ctrl.intro_finished.is_connected(_on_intro_finished):
+		_intro_ctrl.intro_finished.disconnect(_on_intro_finished)
 	if SaveManager.settings_changed.is_connected(_on_settings_changed):
 		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	var vp: Viewport = get_viewport()
@@ -205,9 +230,43 @@ func _exit_tree() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
+		_cam_ctrl.on_mouse_motion((event as InputEventMouseMotion).position)
 		_mouse_active = true
 		_simulated_override = false
 		_cursor_screen = (event as InputEventMouseMotion).position
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _intro_ctrl.active:
+		var skip_now: bool = false
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+			skip_now = true
+		elif event is InputEventKey:
+			var ke: InputEventKey = event as InputEventKey
+			if ke.pressed and not ke.echo and ke.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
+				skip_now = true
+		if skip_now:
+			_intro_ctrl.skip()
+			get_viewport().set_input_as_handled()
+			return
+	if _confirm_overlay != null and _confirm_overlay.visible:
+		if event is InputEventKey:
+			var ke2: InputEventKey = event as InputEventKey
+			if ke2.pressed and not ke2.echo and ke2.keycode == KEY_ESCAPE:
+				dismiss_new_game_confirm()
+				get_viewport().set_input_as_handled()
+
+
+func get_eclipse_fx() -> EclipseFxController:
+	return _eclipse_fx
+
+
+func get_intro_controller() -> EclipseIntroController:
+	return _intro_ctrl
+
+
+func is_new_game_confirm_visible() -> bool:
+	return _confirm_overlay != null and is_instance_valid(_confirm_overlay) and _confirm_overlay.visible
 
 
 func set_simulated_cursor_norm(norm_xy: Vector2) -> void:
@@ -216,6 +275,7 @@ func set_simulated_cursor_norm(norm_xy: Vector2) -> void:
 	_target_my = clampf(norm_xy.y, -1.0, 1.0)
 	var vp_size: Vector2 = get_viewport().get_visible_rect().size
 	_cursor_screen = vp_size * 0.5 + Vector2(_target_mx * vp_size.x * 0.5, _target_my * vp_size.y * 0.5)
+	_cam_ctrl.set_simulated_norm(norm_xy, vp_size)
 
 
 func get_layer_offset(layer_idx: int) -> Vector2:
@@ -241,31 +301,50 @@ func _process(delta: float) -> void:
 	_shake_amp = maxf(0.0, _shake_amp - dt * 28.0)
 	_lightning_alpha = maxf(0.0, _lightning_alpha - dt * 3.6)
 
-	if not _simulated_override:
-		var vp_size: Vector2 = get_viewport().get_visible_rect().size
-		if _mouse_active and vp_size.x > 1.0 and vp_size.y > 1.0:
-			var centered: Vector2 = (_cursor_screen - vp_size * 0.5) / (vp_size * 0.5)
-			_target_mx = clampf(centered.x, -1.0, 1.0)
-			_target_my = clampf(centered.y, -1.0, 1.0)
-		else:
-			var grav: Vector3 = Input.get_gravity()
-			var gx: float = clampf(grav.x / 5.5, -0.8, 0.8) if grav.length() > 0.1 else 0.0
-			var gy: float = clampf((grav.y + 4.5) / 5.5, -0.8, 0.8) if grav.length() > 0.1 else 0.0
-			_target_mx = clampf(gx + sin(_time * 0.24) * 0.25, -1.0, 1.0)
-			_target_my = clampf(gy + cos(_time * 0.19) * 0.16, -1.0, 1.0)
-			if vp_size.x > 1.0 and vp_size.y > 1.0:
-				_cursor_screen = Vector2(vp_size.x * (0.20 + _target_mx * 0.08), vp_size.y * (0.48 + _target_my * 0.10))
+	var vp_size: Vector2 = get_viewport().get_visible_rect().size
+	var kb_ok: bool = _settings_overlay == null and _chapter_overlay == null and not is_new_game_confirm_visible()
+	_cam_ctrl.step(dt, _time, vp_size, kb_ok)
+	_mx = _cam_ctrl.mx
+	_my = _cam_ctrl.my
+	_target_mx = _cam_ctrl.target_mx
+	_target_my = _cam_ctrl.target_my
+	_smooth_cursor = _cam_ctrl.smooth_cursor
 
-	var w: float = 1.0 - exp(-5.5 * dt)
-	_mx = lerpf(_mx, _target_mx, w)
-	_my = lerpf(_my, _target_my, w)
-	_smooth_cursor = _smooth_cursor.lerp(_cursor_screen, 1.0 - exp(-9.0 * dt))
+	var intro_state: Dictionary = _intro_ctrl.step(dt)
+	_intro_zoom_bias = float(intro_state["zoom_bias"])
+	_intro_torch_bias = float(intro_state["torch_boost"])
+	_intro_eye_bias = float(intro_state["eye_pulse"])
+	if _eclipse_fx != null:
+		_eclipse_fx.set_intro_veil(float(intro_state["veil_alpha"]), float(intro_state["veil_time"]))
+		_eclipse_fx.set_doorway_boost(maxf(_doorway_boost, _intro_torch_bias))
+		_eclipse_fx.set_guardian_pulse(maxf(_guardian_eye_boost, _intro_eye_bias))
+		_eclipse_fx.step(dt)
+
+	if _intro_ctrl.active:
+		menu_list.modulate.a = float(intro_state["menu_alpha"])
+		title_logo.modulate.a = float(intro_state["logo_alpha"])
+		title_label.modulate.a = float(intro_state["logo_alpha"])
+		footer_label.text = "CLICK OR PRESS SPACE TO SKIP INTRO"
+	else:
+		menu_list.modulate.a = 1.0
+		if title_logo.visible:
+			title_logo.modulate.a = 0.94 + 0.06 * sin(_time * 1.05)
+		else:
+			title_label.modulate.a = 1.0
+		if footer_label.text != "SEASON I  •  COMPATIBILITY BUILD":
+			footer_label.text = "SEASON I  •  COMPATIBILITY BUILD"
 
 	_apply_parallax_transforms()
 	_update_visual_pulses()
 
-	if title_logo.visible:
-		title_logo.modulate.a = 0.94 + 0.06 * sin(_time * 1.05)
+
+func _on_intro_finished() -> void:
+	if _eclipse_fx != null:
+		_eclipse_fx.set_intro_veil(0.0, 0.0)
+	menu_list.modulate.a = 1.0
+	title_logo.modulate.a = 1.0
+	title_label.modulate.a = 1.0
+	footer_label.text = "SEASON I  •  COMPATIBILITY BUILD"
 
 
 func _apply_parallax_transforms() -> void:
@@ -273,22 +352,36 @@ func _apply_parallax_transforms() -> void:
 	if _shake_amp > 0.1:
 		shake = Vector2(sin(_time * 73.0) * _shake_amp, cos(_time * 89.0) * _shake_amp * 0.72)
 
-	# 4-layer parallax multipliers requested:
-	# Ruins BG: 0.2x | Mummy: 0.65x | Rear-view Explorer: 0.9x | Left Shadowed Arch: 1.4x
+	# Layered parallax depth multipliers:
+	# Eclipse: 0.08x | Ruins BG & Mid Temple: 0.20x | Fog: 0.48x | Mummy: 0.65x | Hunter: 0.90x | Arch: 1.40x
 	var base_pan_x: float = 42.0
 	var base_pan_y: float = 18.0
-	var z: float = _dolly_zoom
+	var z: float = _dolly_zoom + _intro_zoom_bias
 
 	var s0: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.006
+	var p0: Vector2 = Vector2(-_mx * base_pan_x * EclipseCameraController.MULT_BG, -_my * base_pan_y * EclipseCameraController.MULT_BG) + _dolly_shift + shake
 	bg_art.offset_transform_scale = Vector2(s0, s0)
-	bg_art.offset_transform_position = Vector2(-_mx * base_pan_x * 0.20, -_my * base_pan_y * 0.20) + _dolly_shift + shake
+	bg_art.offset_transform_position = p0
+
+	sky_slot.offset_transform_scale = Vector2(L0_BASE_SCALE + z * 0.45, L0_BASE_SCALE + z * 0.45)
+	sky_slot.offset_transform_position = Vector2(-_mx * base_pan_x * EclipseCameraController.MULT_ECLIPSE, -_my * base_pan_y * EclipseCameraController.MULT_ECLIPSE) + _dolly_shift * 0.35 + shake * 0.4
+
+	cloud_slot.offset_transform_scale = Vector2(1.06 + z * 0.55, 1.06 + z * 0.55)
+	cloud_slot.offset_transform_position = Vector2(-_mx * base_pan_x * 0.14, -_my * base_pan_y * 0.14) + _dolly_shift * 0.55 + shake * 0.5
+
+	# Lock temple torches, doorway glow, scarab crest, and wall hieroglyphs tightly to Layer0Sanctuary.
+	mid_temple_slot.offset_transform_scale = Vector2(s0, s0)
+	mid_temple_slot.offset_transform_position = p0
+
+	fog_slot.offset_transform_scale = Vector2(1.05 + z * 0.7, 1.05 + z * 0.7)
+	fog_slot.offset_transform_position = Vector2(-_mx * base_pan_x * 0.48, -_my * base_pan_y * 0.48) + shake * 0.65
 
 	layer1_atmo.offset_transform_scale = Vector2(1.04 + z * 0.6, 1.04 + z * 0.6)
-	layer1_atmo.offset_transform_position = Vector2(-_mx * base_pan_x * 0.42, -_my * base_pan_y * 0.42) + shake * 0.7
+	layer1_atmo.offset_transform_position = Vector2(-_mx * base_pan_x * EclipseCameraController.MULT_ATMO, -_my * base_pan_y * EclipseCameraController.MULT_ATMO) + shake * 0.7
 
 	var m_scale: float = 1.0 + z * 0.95
 	mummy_clip.offset_transform_scale = Vector2(m_scale, m_scale)
-	mummy_clip.offset_transform_position = Vector2(-_mx * base_pan_x * 0.65, -_my * base_pan_y * 0.65) + _dolly_shift * 0.7 + shake
+	mummy_clip.offset_transform_position = Vector2(-_mx * base_pan_x * EclipseCameraController.MULT_MUMMY, -_my * base_pan_y * EclipseCameraController.MULT_MUMMY) + _dolly_shift * 0.7 + shake
 
 	var sway: float = sin(_time * 1.7) * 0.006
 	mummy_sprite.offset_transform_scale = Vector2(1.0 - sway * 0.4, 1.0 + sway)
@@ -297,12 +390,17 @@ func _apply_parallax_transforms() -> void:
 
 	var h_scale: float = 1.0 + z * 1.15
 	hunter_sprite.offset_transform_scale = Vector2(h_scale, h_scale)
-	hunter_sprite.offset_transform_position = Vector2(-_mx * base_pan_x * 0.90, -_my * base_pan_y * 0.90) + Vector2(-z * 110.0, z * 45.0) + shake * 0.9
+	hunter_sprite.offset_transform_position = Vector2(-_mx * base_pan_x * EclipseCameraController.MULT_HUNTER, -_my * base_pan_y * EclipseCameraController.MULT_HUNTER) + Vector2(-z * 110.0, z * 45.0) + shake * 0.9
 	hunter_sprite.rotation = _hunter_recoil_rot
 
 	var s3: float = L3_ARCH_BASE_SCALE + z * 1.35
 	layer3_monolith.offset_transform_scale = Vector2(s3, s3)
-	layer3_monolith.offset_transform_position = Vector2(-_mx * base_pan_x * 1.40, -_my * base_pan_y * 1.40) + Vector2(-z * 180.0, 0.0) + shake * 1.15
+	layer3_monolith.offset_transform_position = Vector2(-_mx * base_pan_x * EclipseCameraController.MULT_FG_ARCH, -_my * base_pan_y * EclipseCameraController.MULT_FG_ARCH) + Vector2(-z * 180.0, 0.0) + shake * 1.15
+
+	atmo_front_slot.offset_transform_scale = Vector2(1.04 + z * 1.0, 1.04 + z * 1.0)
+	atmo_front_slot.offset_transform_position = Vector2(-_mx * base_pan_x * 1.0, -_my * base_pan_y * 1.0) + shake * 0.8
+
+	eye_slot.offset_transform_position = shake * 1.2
 
 	if _jumpscare_active and mummy_lunge.visible:
 		mummy_lunge.offset_transform_position = shake * 1.35
@@ -411,6 +509,31 @@ func _setup_horror_layers() -> void:
 	layer3_monolith.offset_transform_enabled = true
 	layer3_monolith.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	layer3_monolith.offset_transform_scale = Vector2(L3_ARCH_BASE_SCALE, L3_ARCH_BASE_SCALE)
+
+
+func _setup_eclipse_fx() -> void:
+	for ctrl: Control in [sky_slot, cloud_slot, mid_temple_slot, fog_slot, atmo_front_slot, eye_slot]:
+		ctrl.offset_transform_enabled = true
+	sky_slot.offset_transform_pivot_ratio = Vector2(0.46, 0.14)
+	cloud_slot.offset_transform_pivot_ratio = Vector2(0.5, 0.25)
+	mid_temple_slot.offset_transform_pivot_ratio = Vector2(0.715, 0.55)
+	fog_slot.offset_transform_pivot_ratio = Vector2(0.5, 0.85)
+	atmo_front_slot.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	eye_slot.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+
+	_eclipse_fx = EclipseFxController.new()
+	_eclipse_fx.name = "EclipseFxController"
+	add_child(_eclipse_fx)
+	_eclipse_fx.setup({
+		"sky_back": sky_slot,
+		"sky_clouds": cloud_slot,
+		"mid_temple": mid_temple_slot,
+		"mid_fog": fog_slot,
+		"atmo_front": atmo_front_slot,
+		"eye_overlay": eye_slot,
+		"logo_fx": logo_fx_slot,
+		"transition_top": transition_slot,
+	})
 
 
 func _make_radial_tex(c0: Color, c1: Color, c2: Color, sz: int = 64) -> GradientTexture2D:
@@ -700,18 +823,136 @@ func _trigger_new_game_dolly(target_zoom: float, torch_val: float, dur: float = 
 	_dolly_tween.tween_property(self, "_dolly_zoom", target_zoom, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_dolly_tween.tween_property(self, "_dolly_shift", shift, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_dolly_tween.tween_property(self, "_torch_intensity", torch_val, dur * 0.8)
+	_dolly_tween.tween_property(self, "_doorway_boost", 1.0 if target_zoom > 0.05 else 0.0, dur * 0.8)
+
+
+func _on_continue_pressed() -> void:
+	if _starting_game:
+		return
+	_starting_game = true
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	AudioManager.play_sfx(&"stone_recall_chime", 0.02, -4.0)
+	if _eclipse_fx != null and DisplayServer.get_name() != "headless":
+		_eclipse_fx.play_transition(&"temple_door", func() -> void:
+			GameManager.continue_game()
+		)
+	else:
+		GameManager.continue_game()
 
 
 func _on_new_game_pressed() -> void:
 	if _starting_game:
 		return
-	_starting_game = true
 	AudioManager.play_sfx(&"ui_click", 0.04)
+	if SaveManager.has_campaign_progress():
+		_show_new_game_confirm()
+		return
+	_begin_new_game_transition()
+
+
+func _show_new_game_confirm() -> void:
+	if _confirm_overlay == null:
+		_build_new_game_confirm_dialog()
+	_confirm_overlay.visible = true
+	var panel: PanelContainer = _confirm_overlay.find_child("ConfirmPanel", true, false) as PanelContainer
+	if panel != null:
+		EclipseAAATheme.animate_modal_open(panel)
+
+
+func dismiss_new_game_confirm() -> void:
+	if _confirm_overlay != null and is_instance_valid(_confirm_overlay):
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		_confirm_overlay.visible = false
+
+
+func confirm_new_game_overwrite() -> void:
+	if _confirm_overlay != null and is_instance_valid(_confirm_overlay):
+		_confirm_overlay.visible = false
+	_begin_new_game_transition()
+
+
+func _build_new_game_confirm_dialog() -> void:
+	var overlay := Control.new()
+	overlay.name = "NewGameConfirmOverlay"
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	EclipseAAATheme.apply_to(overlay)
+
+	var dim := ColorRect.new()
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.02, 0.025, 0.04, 0.72)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.name = "ConfirmPanel"
+	panel.custom_minimum_size = Vector2(460.0, 0.0)
+	panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_panel_style(EclipseAAATheme.GOLD, 2, 30.0, 24.0, EclipseAAATheme.OBSIDIAN_SOLID))
+	center.add_child(panel)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	panel.add_child(vb)
+
+	var hdr := Label.new()
+	hdr.text = EclipseAAATheme.format_tracked("START NEW GAME")
+	EclipseAAATheme.style_header(hdr, 20, EclipseAAATheme.GOLD_BRIGHT)
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(hdr)
+
+	vb.add_child(EclipseAAATheme.make_gold_divider(0.0, 0.65))
+
+	var body := Label.new()
+	body.text = "This will overwrite your current campaign progress."
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
+	vb.add_child(body)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	vb.add_child(row)
+
+	var cancel_btn := Button.new()
+	cancel_btn.name = "CancelOverwriteBtn"
+	cancel_btn.text = EclipseAAATheme.format_tracked("CANCEL")
+	cancel_btn.custom_minimum_size = Vector2(150.0, 42.0)
+	cancel_btn.pressed.connect(dismiss_new_game_confirm)
+	row.add_child(cancel_btn)
+
+	var ok_btn := Button.new()
+	ok_btn.name = "ConfirmOverwriteBtn"
+	ok_btn.text = EclipseAAATheme.format_tracked("OVERWRITE")
+	ok_btn.custom_minimum_size = Vector2(160.0, 42.0)
+	EclipseAAATheme.style_danger_button(ok_btn)
+	ok_btn.pressed.connect(confirm_new_game_overwrite)
+	row.add_child(ok_btn)
+
+	$CanvasLayer.add_child(overlay)
+	_confirm_overlay = overlay
+
+
+func _begin_new_game_transition() -> void:
+	if _starting_game:
+		return
+	_starting_game = true
+	AudioManager.play_sfx(&"stone_recall_chime", 0.02, -3.0)
 	_trigger_new_game_dolly(0.28, 1.0, 0.42)
-	var my_tok: int = _fx_token
-	await get_tree().create_timer(0.38, true, false, true).timeout
-	if my_tok == _fx_token and is_inside_tree():
-		GameManager.start_new_game()
+	if _eclipse_fx != null and DisplayServer.get_name() != "headless":
+		_eclipse_fx.play_transition(&"temple_door", func() -> void:
+			GameManager.start_new_game()
+		)
+	else:
+		var my_tok: int = _fx_token
+		await get_tree().create_timer(0.38, true, false, true).timeout
+		if my_tok == _fx_token and is_inside_tree():
+			GameManager.start_new_game()
 
 
 func _trigger_continue_gunshot() -> void:
@@ -778,6 +1019,9 @@ func _trigger_settings_mummy_rise(hovered: bool) -> void:
 
 func _apply_weather_visuals(mode: int, animate: bool) -> void:
 	_weather_mode = mode
+	if _eclipse_fx != null:
+		_eclipse_fx.set_weather_mode(mode)
+	AudioManager.set_rain_ambience(mode == WeatherMode.STORM_RAIN and DisplayServer.get_name() != "headless")
 	var target_tint := Color(0.10, 0.16, 0.26, 0.10)
 	match mode:
 		WeatherMode.STORM_RAIN:
@@ -824,6 +1068,7 @@ func _trigger_quit_jumpscare() -> void:
 	AudioManager.play_sfx(&"menu_mummy_scream", 0.03, -0.5)
 	_shake_amp = 14.0
 	_mummy_eye_boost = 1.0
+	_guardian_eye_boost = 0.72
 	mummy_sprite.visible = false
 	mummy_lunge.visible = true
 	mummy_lunge.scale = Vector2(1.0, 1.0)
@@ -851,6 +1096,7 @@ func _retreat_jumpscare() -> void:
 	_lunge_tween.tween_property(mummy_lunge, "scale", Vector2(1.0, 1.0), 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_lunge_tween.tween_property(blood_flash, "color:a", 0.0, 0.24)
 	_lunge_tween.tween_property(self, "_mummy_eye_boost", 0.28, 0.28)
+	_lunge_tween.tween_property(self, "_guardian_eye_boost", 0.0, 0.24)
 	_lunge_tween.chain().tween_callback(func() -> void:
 		mummy_lunge.visible = false
 		mummy_lunge.offset_transform_position = Vector2.ZERO
@@ -921,5 +1167,7 @@ func _open_settings() -> void:
 	)
 
 
-func _on_settings_changed(_settings: Dictionary) -> void:
+func _on_settings_changed(settings: Dictionary) -> void:
+	if _eclipse_fx != null:
+		_eclipse_fx.apply_quality_profile(str(settings.get("graphics_preset", "medium")))
 	refresh_buttons()

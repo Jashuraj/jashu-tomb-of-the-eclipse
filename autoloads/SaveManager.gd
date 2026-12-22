@@ -106,7 +106,7 @@ func update_settings(new_settings: Dictionary, slot_path: String = DEFAULT_SLOT_
 	merged["sfx_volume"] = clampf(float(merged["sfx_volume"]), 0.0, 1.0)
 	merged["touch_opacity"] = clampf(float(merged["touch_opacity"]), 0.30, 1.0)
 	merged["touch_scale"] = clampf(float(merged["touch_scale"]), 0.75, 1.35)
-	if merged["graphics_preset"] != "low" and merged["graphics_preset"] != "medium":
+	if merged["graphics_preset"] != "low" and merged["graphics_preset"] != "medium" and merged["graphics_preset"] != "high":
 		merged["graphics_preset"] = "medium"
 	if merged["subtitle_size"] != "normal" and merged["subtitle_size"] != "large":
 		merged["subtitle_size"] = "normal"

@@ -425,8 +425,16 @@
   - Removed stale `levels_rebuild_input.zip`, `level_asset_dimensions.json`, and `data/levels/levels before edit.zip`; confirmed zero stale `res://custom_layouts/` or `user://custom_layouts/` overrides.
   - Updated `tests/test_props_vfx_and_jump.gd` to assert rebuilt grounded `Geometry/CustomProps/*` nodes instead of retired `WallPropsLayer` names.
   - Verified across L1–L20: `SPOILER_HITS=0`, `STRUCT_AUDIT_PASS=20` (`ArchitectureSubstructure=true`, `WallPropsLayer=0`, `exits=1`, `unsupported_lamps=0` on every level), `27/27` + `9/9` = `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`. No online upload performed.
+- **Project Eclipse — Cinematic Main Menu Asset Integration (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Backed up prior `ui/title_screen.tscn`, `ui/title_screen.gd`, and `ui/title_screen.gd.uid` to `backups/title_screen_before_eclipse/` (added `backups/` to `.gitignore`, created `backups/.gdignore`).
+  - Added `tools/prepare_eclipse_menu_assets.py` converting all `16` unique Google Flow MP4 clips from `raw_art/Parallex menu screen/` (skipping byte-identical duplicate `Solar_eclipse_above_temple_360564a1.mp4`) into `3.39 MB` of watermark-free lossy WebP (`0.72`) flipbook atlases under `assets/menu/eclipse/` + `eclipse_asset_manifest.json`.
+  - Fixed `ground_fog` left-edge match flame (`24%` left crop), tightened `eclipse_sky` to pure sky/corona, and trimmed `treasure_glow` chest lip.
+  - Added `gl_compatibility`-safe `shaders/eclipse_flipbook.gdshader` (zero `hint_screen_texture`), `ui/eclipse/eclipse_fx_controller.gd`, `ui/eclipse/eclipse_camera_controller.gd`, and `ui/eclipse/eclipse_intro_controller.gd`.
+  - Upgraded `ui/title_screen.tscn/.gd` with layered parallax (`0.08x` eclipse sky, `0.14x` clouds, `0.20x` ruins + locked temple FX, `0.48x` ground fog, `0.65x` mummy, `0.90x` hunter, `1.00x` front dust/gust/embers, `1.40x` foreground arch), `HIGH/MEDIUM/LOW` quality profiles (enabled `"high"` in `SaveManager.gd` and `SettingsMenu.gd`), `6.0 s` skippable intro, `temple_door` + `eclipse_wipe` transitions, `NEW GAME` overwrite confirmation dialog, and rain ambience.
+  - Added `tests/test_eclipse_menu.tscn/.gd` (plus comment-safe `hint_screen_texture` check).
+  - Verified locally: `SPOILER_HITS=0`, `37/37` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
-- **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
+- **Next Step:** Inspect live Eclipse Main Menu, adjust any flame/overlay alignment or generate optional wind/torch/collapse SFX loops, then export Android APK when ready.
 
 ## Web Deployment Notes
 
