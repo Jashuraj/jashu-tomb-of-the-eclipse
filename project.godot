@@ -26,6 +26,7 @@ SaveManager="*res://autoloads/SaveManager.gd"
 AudioManager="*res://autoloads/AudioManager.gd"
 DialogueManager="*res://autoloads/DialogueManager.gd"
 CraftingDB="*res://autoloads/CraftingDB.gd"
+TransitionManager="*res://autoloads/TransitionManager.gd"
 
 [display]
 

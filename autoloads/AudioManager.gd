@@ -79,16 +79,30 @@ func _exit_tree() -> void:
 		_music_tween.kill()
 		_music_tween = null
 	for p: AudioStreamPlayer in [_music_a, _music_b, _rain_player, _alarm_player, _vo_player]:
-		if p != null:
+		if p != null and is_instance_valid(p):
 			p.stop()
 			p.stream = null
+			p.free()
 	for p: AudioStreamPlayer in _sfx_pool:
-		if p != null:
+		if p != null and is_instance_valid(p):
 			p.stop()
 			p.stream = null
+			p.free()
+	_music_a = null
+	_music_b = null
+	_active_music_player = null
+	_rain_player = null
+	_alarm_player = null
+	_vo_player = null
+	_sfx_pool.clear()
 	_music_cache.clear()
 	_sfx_cache.clear()
 	_vo_cache.clear()
+	EclipseAAATheme.clear_cache()
+
+
+func _can_submit_playback() -> bool:
+	return AudioServer.get_driver_name() != "Dummy"
 
 
 func _ensure_buses() -> void:
@@ -208,13 +222,15 @@ func play_music(track_path: String, fade_sec: float = 1.0) -> void:
 	var dur: float = maxf(fade_sec, 0.0)
 	if dur <= 0.01:
 		new_player.volume_db = 0.0
-		new_player.play()
+		if _can_submit_playback():
+			new_player.play()
 		if old_player != null and old_player != new_player:
 			old_player.stop()
 		return
 
 	new_player.volume_db = -36.0
-	new_player.play()
+	if _can_submit_playback():
+		new_player.play()
 	_music_tween = create_tween()
 	_music_tween.set_parallel(true)
 	_music_tween.set_ignore_time_scale(true)
@@ -280,7 +296,8 @@ func play_sfx(sfx_id: StringName, pitch_jitter: float = 0.0, volume_db: float = 
 	p.stream = stream
 	p.volume_db = volume_db
 	p.pitch_scale = 1.0 + (_rng.randf_range(-pitch_jitter, pitch_jitter) if pitch_jitter > 0.0 else 0.0)
-	p.play()
+	if _can_submit_playback():
+		p.play()
 
 
 func set_rain_ambience(active: bool) -> void:
@@ -290,7 +307,8 @@ func set_rain_ambience(active: bool) -> void:
 		var stream: AudioStream = _load_sfx_stream(&"rain_ambience_loop", true)
 		if stream != null and (not _rain_player.playing or _rain_player.stream != stream):
 			_rain_player.stream = stream
-			_rain_player.play()
+			if _can_submit_playback():
+				_rain_player.play()
 	else:
 		_rain_player.stop()
 
@@ -302,7 +320,8 @@ func set_harbor_alarm(active: bool) -> void:
 		var stream: AudioStream = _load_sfx_stream(&"harbor_alarm_loop", true)
 		if stream != null and (not _alarm_player.playing or _alarm_player.stream != stream):
 			_alarm_player.stream = stream
-			_alarm_player.play()
+			if _can_submit_playback():
+				_alarm_player.play()
 	else:
 		_alarm_player.stop()
 
@@ -345,7 +364,8 @@ func play_vo(vo_path: String) -> void:
 		_vo_cache[vo_path] = stream
 	if stream != null:
 		_vo_player.stream = stream
-		_vo_player.play()
+		if _can_submit_playback():
+			_vo_player.play()
 
 
 func stop_vo() -> void:

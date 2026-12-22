@@ -29,6 +29,14 @@ const ROWS: Array = [
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	EclipseAAATheme.apply_to(self)
+	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
+	if header != null:
+		header.text = EclipseAAATheme.format_tracked("CONTROLS")
+		EclipseAAATheme.style_header(header, 22, EclipseAAATheme.GOLD_BRIGHT)
+	var panel: PanelContainer = get_node_or_null("SafeArea/Center/Panel") as PanelContainer
+	if panel != null:
+		panel.remove_theme_stylebox_override("panel")
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	close_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
@@ -50,13 +58,14 @@ func _populate_grid() -> void:
 			lbl.text = str(row[col_idx])
 			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			if is_header:
-				lbl.add_theme_color_override("font_color", Color(0.96, 0.78, 0.34, 1.0))
-				lbl.add_theme_font_size_override("font_size", 14)
+				lbl.add_theme_font_override("font", EclipseAAATheme.get_header_font())
+				lbl.add_theme_color_override("font_color", EclipseAAATheme.GOLD_BRIGHT)
+				lbl.add_theme_font_size_override("font_size", 13)
 			elif col_idx == 0:
-				lbl.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85, 1.0))
+				lbl.add_theme_color_override("font_color", EclipseAAATheme.IVORY)
 				lbl.add_theme_font_size_override("font_size", 13)
 			else:
-				lbl.add_theme_color_override("font_color", Color(0.76, 0.86, 0.94, 1.0) if col_idx == 1 else Color(0.72, 0.94, 0.82, 1.0))
+				lbl.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT if col_idx == 1 else Color(0.76, 0.88, 0.78, 1.0))
 				lbl.add_theme_font_size_override("font_size", 13)
 			grid.add_child(lbl)
 

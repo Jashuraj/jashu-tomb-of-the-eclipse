@@ -34,8 +34,8 @@ func _run_all() -> void:
 	# 3. TuningConfig resource values
 	var cfg: TuningConfig = load("res://resources/tuning_config.tres")
 	_assert(cfg != null, "tuning_config.tres failed to load")
-	_assert(is_equal_approx(cfg.coyote_time, 0.10), "coyote_time != 0.10")
-	_assert(is_equal_approx(cfg.jump_buffer, 0.10), "jump_buffer != 0.10")
+	_assert(is_equal_approx(cfg.coyote_time, 0.11), "coyote_time != 0.11")
+	_assert(is_equal_approx(cfg.jump_buffer, 0.12), "jump_buffer != 0.12")
 	_assert(is_equal_approx(cfg.parry_window, 0.20), "parry_window != 0.20")
 	_assert(cfg.pistol_mag_size == 12 and cfg.pistol_max_reserve == 36, "ammo constants mismatch")
 

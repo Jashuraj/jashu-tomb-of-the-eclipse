@@ -19,6 +19,13 @@ var _token: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	EclipseAAATheme.apply_to(self)
+	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
+	if header != null:
+		header.text = EclipseAAATheme.format_tracked("FALLEN IN THE DARK")
+		EclipseAAATheme.style_header(header, 26, EclipseAAATheme.CRIMSON)
+	panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_panel_style(EclipseAAATheme.CRIMSON, 1, 28.0, 22.0, EclipseAAATheme.OBSIDIAN_DEEP))
+	EclipseAAATheme.style_danger_button(retry_btn)
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	retry_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	camp_btn.mouse_filter = Control.MOUSE_FILTER_STOP

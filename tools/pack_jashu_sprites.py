@@ -241,19 +241,23 @@ def pack_strip(
             # Final 1-pass border defringe at target atlas resolution so Lanczos leaves zero bright crust.
             defringe_white_halo(resized, passes=1)
 
-            # Align upright frames horizontally by upper-torso/head center of mass (top 15%-50%)
-            # so stretched legs or swinging daggers never jitter Jashu's torso left/right.
+            # Align upright frames horizontally: run uses pelvis/hip band (45%-62%) so swinging arms
+            # never jitter hip center; other upright frames use upper-torso/head (15%-50%).
             is_upright = src_idx not in spec.non_upright_indices
             if is_upright and new_h >= 24:
-                band_y0 = int(round(new_h * 0.15))
-                band_y1 = max(band_y0 + 1, int(round(new_h * 0.50)))
+                if spec.label == "run":
+                    band_y0 = int(round(new_h * 0.45))
+                    band_y1 = max(band_y0 + 1, int(round(new_h * 0.62)))
+                else:
+                    band_y0 = int(round(new_h * 0.15))
+                    band_y1 = max(band_y0 + 1, int(round(new_h * 0.50)))
                 band_alpha = resized[band_y0:band_y1, :, 3] > 0
                 _bys, bxs = np.where(band_alpha)
                 if bxs.size > 0:
-                    torso_cx = float(bxs.mean())
+                    anchor_cx = float(bxs.mean())
                 else:
-                    torso_cx = new_w * 0.5
-                dest_x = out_col * CELL_SIZE + int(round(CELL_SIZE * 0.5 - torso_cx))
+                    anchor_cx = new_w * 0.5
+                dest_x = out_col * CELL_SIZE + int(round(CELL_SIZE * 0.5 - anchor_cx))
                 # Clamp safely inside the 256px cell so raised blades/boots never clip.
                 dest_x = max(out_col * CELL_SIZE + 1, min((out_col + 1) * CELL_SIZE - new_w - 1, dest_x))
             else:

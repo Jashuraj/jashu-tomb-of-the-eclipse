@@ -17,6 +17,15 @@ extends Control
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	EclipseAAATheme.apply_to(self)
+	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
+	if header != null:
+		header.text = EclipseAAATheme.format_tracked("LEVEL COMPLETE")
+		EclipseAAATheme.style_header(header, 26, EclipseAAATheme.GOLD_BRIGHT)
+	var panel: PanelContainer = get_node_or_null("SafeArea/Center/Panel") as PanelContainer
+	if panel != null:
+		panel.remove_theme_stylebox_override("panel")
+	EclipseAAATheme.style_header(rank_label, 22, EclipseAAATheme.GOLD_BRIGHT)
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	for b: Button in [next_btn, replay_btn, title_btn]:
 		b.mouse_filter = Control.MOUSE_FILTER_STOP

@@ -1,80 +1,80 @@
 class_name TitleScreen
 extends Node3D
-## Boot and Title Screen with slow-panning Compatibility 2.5D doorway and spoiler-free menus.
+## Cinematic AAA Title Screen with full-bleed Ken Burns key art, scrim, dust motes,
+## borderless left-aligned menu stack, and dedicated Chapter Select overlay.
 
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
-const TITLE_BG_PATH: String = "res://assets/sprites/ui/title_bg.png"
+const CHAPTER_SELECT_SCENE: PackedScene = preload("res://ui/components/chapter_select_overlay.tscn")
+const KEY_ART_PATHS: Array[String] = [
+	"res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
+	"res://assets/sprites/ui/title_bg.png",
+]
 const TITLE_LOGO_PATH: String = "res://assets/sprites/ui/title_logo.png"
 
 var _time: float = 0.0
-var _motes: Array[MeshInstance3D] = []
-var _mote_base_pos: Array[Vector3] = []
 var _settings_overlay: SettingsMenu = null
+var _chapter_overlay: ChapterSelectOverlay = null
+var _item_tweens: Dictionary = {}
+var _item_visuals: Dictionary = {}
 
-@onready var cam: Camera3D = $Backdrop/Camera3D
-@onready var torch: OmniLight3D = $Backdrop/TorchLight
 @onready var bg_art: TextureRect = $CanvasLayer/BgClip/BgArt
+@onready var scrim_rect: TextureRect = $CanvasLayer/BgClip/ScrimGradient
+@onready var vignette_rect: TextureRect = $CanvasLayer/BgClip/VignetteOverlay
+@onready var dust_particles: CPUParticles2D = $CanvasLayer/DustParticles
 @onready var safe_area: MarginContainer = $CanvasLayer/SafeArea
-@onready var btn_continue: Button = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox/ContinueBtn
-@onready var btn_new_game: Button = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox/NewGameBtn
-@onready var btn_level_select: Button = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox/LevelSelectBtn
-@onready var btn_settings: Button = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox/SettingsBtn
-@onready var btn_exit: Button = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/ButtonsVBox/ExitBtn
-@onready var level_select_overlay: Control = $CanvasLayer/LevelSelectOverlay
-@onready var level_select_safe: MarginContainer = $CanvasLayer/LevelSelectOverlay/SafeArea
-@onready var s1_label: Label = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Label
-@onready var s2_label: Label = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S2Label
-@onready var s3_label: Label = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S3Label
-@onready var l1_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level1Btn
-@onready var l2_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level2Btn
-@onready var l3_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level3Btn
-@onready var l4_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level4Btn
-@onready var l5_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level5Btn
-@onready var l6_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level6Btn
-@onready var l7_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level7Btn
-@onready var l8_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level8Btn
-@onready var l9_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level9Btn
-@onready var l10_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level10Btn
-@onready var test_room_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/DebugRow/TestRoomBtn
-@onready var ls_back_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/BackBtn
-@onready var title_logo: TextureRect = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/TitleLogo
-@onready var title_label: Label = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/TitleLabel
-@onready var tagline_label: Label = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/TaglineLabel
+@onready var title_logo: TextureRect = $CanvasLayer/SafeArea/MenuColumn/TitleLogo
+@onready var title_label: Label = $CanvasLayer/SafeArea/MenuColumn/TitleLabel
+@onready var logo_divider: ColorRect = $CanvasLayer/SafeArea/MenuColumn/LogoDivider
+@onready var tagline_label: Label = $CanvasLayer/SafeArea/MenuColumn/TaglineLabel
+@onready var menu_list: VBoxContainer = $CanvasLayer/SafeArea/MenuColumn/MenuStack
+@onready var btn_continue: Button = $CanvasLayer/SafeArea/MenuColumn/MenuStack/ContinueBtn
+@onready var btn_new_game: Button = $CanvasLayer/SafeArea/MenuColumn/MenuStack/NewGameBtn
+@onready var btn_chapters: Button = $CanvasLayer/SafeArea/MenuColumn/MenuStack/ChaptersBtn
+@onready var btn_settings: Button = $CanvasLayer/SafeArea/MenuColumn/MenuStack/SettingsBtn
+@onready var btn_exit: Button = $CanvasLayer/SafeArea/MenuColumn/MenuStack/ExitBtn
+@onready var footer_label: Label = $CanvasLayer/FooterSafe/FooterLabel
 
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 
+	EclipseAAATheme.apply_to($CanvasLayer/SafeArea)
+	EclipseAAATheme.style_header(title_label, 30, EclipseAAATheme.IVORY)
 	title_label.text = GameManager.GAME_TITLE
 	if ResourceLoader.exists(TITLE_LOGO_PATH):
-		title_logo.texture = load(TITLE_LOGO_PATH)
+		title_logo.texture = load(TITLE_LOGO_PATH) as Texture2D
 		title_logo.visible = true
 		title_label.visible = false
 	else:
 		title_logo.visible = false
 		title_label.visible = true
-	tagline_label.text = GameManager.TAGLINE
+
+	tagline_label.text = GameManager.TAGLINE.to_upper()
+	tagline_label.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT_DIM)
+	tagline_label.add_theme_font_size_override("font_size", 11)
+	logo_divider.color = Color(EclipseAAATheme.GOLD.r, EclipseAAATheme.GOLD.g, EclipseAAATheme.GOLD.b, 0.72)
+
+	footer_label.text = "SEASON I  •  COMPATIBILITY BUILD"
+	footer_label.add_theme_font_override("font", EclipseAAATheme.get_header_font())
+	footer_label.add_theme_font_size_override("font_size", 11)
+	footer_label.add_theme_color_override("font_color", Color(0.82, 0.78, 0.70, 0.56))
+
+	_setup_backdrop()
+	_setup_dust_particles()
+	_setup_menu_items()
+
 	AudioManager.stop_all_ambience()
 	AudioManager.play_music(AudioManager.MUSIC_TITLE, 0.8)
-	if ResourceLoader.exists(TITLE_BG_PATH):
-		bg_art.texture = load(TITLE_BG_PATH)
-		bg_art.offset_transform_enabled = true
-		bg_art.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-		bg_art.offset_transform_scale = Vector2(1.06, 1.06)
-	s1_label.text = "Season 1: %s" % GameManager.get_season_public_title(1)
-	s2_label.text = "Season 2: %s" % GameManager.get_season_public_title(2)
-	s3_label.text = "Season 3: %s" % GameManager.get_season_public_title(3)
 
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
-	_restore_title_buttons()
+	for b: Button in [btn_continue, btn_new_game, btn_chapters, btn_settings, btn_exit]:
+		b.mouse_filter = Control.MOUSE_FILTER_STOP
 	_apply_safe_areas()
 	get_viewport().size_changed.connect(_apply_safe_areas)
+	SaveManager.settings_changed.connect(_on_settings_changed)
 
 	refresh_buttons()
-	_spawn_dust_motes()
-	_apply_graphics_setting(str(SaveManager.get_settings().get("graphics_preset", "medium")))
-	SaveManager.settings_changed.connect(_on_settings_changed)
 
 	btn_continue.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
@@ -84,9 +84,9 @@ func _ready() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		GameManager.start_new_game()
 	)
-	btn_level_select.pressed.connect(func() -> void:
+	btn_chapters.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
-		_open_level_select()
+		open_chapter_select()
 	)
 	btn_settings.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
@@ -97,138 +97,262 @@ func _ready() -> void:
 		get_tree().quit(0)
 	)
 
-	l1_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(1)
-	)
-	l2_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(2)
-	)
-	l3_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(3)
-	)
-	l4_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(4)
-	)
-	l5_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(5)
-	)
-	l6_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(6)
-	)
-	l7_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(7)
-	)
-	l8_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(8)
-	)
-	l9_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(9)
-	)
-	l10_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_level(10)
-	)
-	test_room_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_test_room()
-	)
-	ls_back_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		level_select_overlay.visible = false
-	)
 
-	level_select_overlay.visible = false
+func _exit_tree() -> void:
+	for k: Variant in _item_tweens.keys():
+		var tw: Tween = _item_tweens[k] as Tween
+		if tw != null and tw.is_valid():
+			tw.kill()
+	_item_tweens.clear()
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe_areas):
+		vp.size_changed.disconnect(_apply_safe_areas)
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	cam.position.x = sin(_time * 0.16) * 1.15
-	cam.position.y = 2.05 + cos(_time * 0.11) * 0.18
-	cam.look_at(Vector3(0.0, 2.0, -3.5), Vector3.UP)
-	torch.light_energy = 2.2 + sin(_time * 9.3) * 0.28 + cos(_time * 15.1) * 0.14
+	# Slow hypnotic Ken Burns drift (stays >= 1.06 scale so edges never expose).
 	if bg_art.texture != null:
-		bg_art.offset_transform_scale = Vector2(1.06 + sin(_time * 0.12) * 0.02 + 0.02, 1.06 + sin(_time * 0.12) * 0.02 + 0.02)
-		bg_art.offset_transform_position = Vector2(sin(_time * 0.16) * 18.0, cos(_time * 0.11) * 8.0)
-	for i: int in _motes.size():
-		var base: Vector3 = _mote_base_pos[i]
-		var phase: float = float(i) * 1.37
-		_motes[i].position = Vector3(
-			base.x + sin(_time * 0.45 + phase) * 0.35,
-			base.y + fmod(_time * 0.18 + phase, 3.6) - 1.2,
-			base.z
-		)
+		var s: float = 1.09 + sin(_time * 0.14) * 0.03
+		bg_art.offset_transform_scale = Vector2(s, s)
+		bg_art.offset_transform_position = Vector2(sin(_time * 0.11) * 26.0, cos(_time * 0.09) * 8.0)
+	if title_logo.visible:
+		title_logo.modulate.a = 0.94 + 0.06 * sin(_time * 1.05)
+
+
+func _setup_backdrop() -> void:
+	for p: String in KEY_ART_PATHS:
+		if ResourceLoader.exists(p):
+			bg_art.texture = load(p) as Texture2D
+			break
+	if bg_art.texture != null:
+		bg_art.offset_transform_enabled = true
+		bg_art.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+		bg_art.offset_transform_scale = Vector2(1.06, 1.06)
+
+	# Left-to-right cinematic dark obsidian scrim fading cleanly to transparent right.
+	var scrim_grad := Gradient.new()
+	scrim_grad.offsets = PackedFloat32Array([0.0, 0.36, 0.56, 0.78, 1.0])
+	scrim_grad.colors = PackedColorArray([
+		Color(0.025, 0.031, 0.047, 0.94),
+		Color(0.025, 0.031, 0.047, 0.88),
+		Color(0.030, 0.035, 0.051, 0.52),
+		Color(0.030, 0.035, 0.051, 0.14),
+		Color(0.030, 0.035, 0.051, 0.04),
+	])
+	var scrim_tex := GradientTexture2D.new()
+	scrim_tex.gradient = scrim_grad
+	scrim_tex.width = 256
+	scrim_tex.height = 4
+	scrim_tex.fill_from = Vector2(0.0, 0.5)
+	scrim_tex.fill_to = Vector2(1.0, 0.5)
+	scrim_rect.texture = scrim_tex
+
+	# Subtle slow dark-gold atmospheric vignette.
+	var vig_grad := Gradient.new()
+	vig_grad.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+	vig_grad.colors = PackedColorArray([
+		Color(0.0, 0.0, 0.0, 0.0),
+		Color(0.05, 0.04, 0.02, 0.16),
+		Color(0.02, 0.02, 0.03, 0.72),
+	])
+	var vig_tex := GradientTexture2D.new()
+	vig_tex.gradient = vig_grad
+	vig_tex.width = 256
+	vig_tex.height = 256
+	vig_tex.fill = GradientTexture2D.FILL_RADIAL
+	vig_tex.fill_from = Vector2(0.55, 0.48)
+	vig_tex.fill_to = Vector2(1.18, 1.18)
+	vignette_rect.texture = vig_tex
+
+
+func _setup_dust_particles() -> void:
+	# Soft warm golden radial dot (gl_compatibility safe CPUParticles2D).
+	var dot_grad := Gradient.new()
+	dot_grad.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	dot_grad.colors = PackedColorArray([
+		Color(1.0, 0.88, 0.58, 0.90),
+		Color(0.86, 0.68, 0.34, 0.38),
+		Color(0.78, 0.62, 0.28, 0.0),
+	])
+	var dot_tex := GradientTexture2D.new()
+	dot_tex.gradient = dot_grad
+	dot_tex.width = 24
+	dot_tex.height = 24
+	dot_tex.fill = GradientTexture2D.FILL_RADIAL
+	dot_tex.fill_from = Vector2(0.5, 0.5)
+	dot_tex.fill_to = Vector2(1.0, 0.5)
+	dust_particles.texture = dot_tex
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.18, 0.78, 1.0])
+	fade.colors = PackedColorArray([
+		Color(1.0, 0.90, 0.66, 0.0),
+		Color(1.0, 0.90, 0.66, 0.62),
+		Color(0.92, 0.76, 0.46, 0.45),
+		Color(0.92, 0.76, 0.46, 0.0),
+	])
+	dust_particles.color_ramp = fade
+	dust_particles.emitting = true
+
+
+func _setup_menu_items() -> void:
+	var hover_grad := Gradient.new()
+	hover_grad.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
+	hover_grad.colors = PackedColorArray([
+		Color(0.784, 0.643, 0.365, 0.22),
+		Color(0.784, 0.643, 0.365, 0.07),
+		Color(0.784, 0.643, 0.365, 0.0),
+	])
+	var hover_tex := GradientTexture2D.new()
+	hover_tex.gradient = hover_grad
+	hover_tex.width = 256
+	hover_tex.height = 4
+	hover_tex.fill_from = Vector2(0.0, 0.5)
+	hover_tex.fill_to = Vector2(1.0, 0.5)
+
+	var entries: Array = [
+		[btn_continue, "CONTINUE", ""],
+		[btn_new_game, "NEW GAME", ""],
+		[btn_chapters, "CHAPTERS", ""],
+		[btn_settings, "SETTINGS", ""],
+		[btn_exit, "QUIT", ""],
+	]
+	for item: Array in entries:
+		var btn: Button = item[0] as Button
+		var caption: String = str(item[1])
+		btn.text = ""
+		btn.flat = true
+		btn.custom_minimum_size = Vector2(360.0, 52.0 if btn == btn_continue else 44.0)
+		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		btn.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
+		btn.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
+		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		btn.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+
+		var bg_wash := TextureRect.new()
+		bg_wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg_wash.texture = hover_tex
+		bg_wash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_wash.modulate.a = 0.0
+		bg_wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(bg_wash)
+
+		var accent_bar := ColorRect.new()
+		accent_bar.color = EclipseAAATheme.GOLD_BRIGHT
+		accent_bar.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		accent_bar.offset_right = 2.0
+		accent_bar.offset_top = 6.0
+		accent_bar.offset_bottom = -6.0
+		accent_bar.modulate.a = 0.0
+		accent_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(accent_bar)
+
+		var row := HBoxContainer.new()
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 14.0
+		row.alignment = BoxContainer.ALIGNMENT_BEGIN
+		row.add_theme_constant_override("separation", 10)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(row)
+
+		var glyph := Label.new()
+		glyph.text = "◆"
+		glyph.add_theme_font_size_override("font_size", 11)
+		glyph.add_theme_color_override("font_color", EclipseAAATheme.GOLD_BRIGHT)
+		glyph.modulate.a = 0.0
+		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(glyph)
+
+		var text_col := VBoxContainer.new()
+		text_col.alignment = BoxContainer.ALIGNMENT_CENTER
+		text_col.add_theme_constant_override("separation", 1)
+		text_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(text_col)
+
+		var main_lbl := Label.new()
+		main_lbl.text = EclipseAAATheme.format_tracked(caption)
+		EclipseAAATheme.style_header(main_lbl, 20, Color.WHITE)
+		main_lbl.self_modulate = EclipseAAATheme.PARCHMENT
+		main_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text_col.add_child(main_lbl)
+
+		var sub_lbl: Label = null
+		if btn == btn_continue:
+			sub_lbl = Label.new()
+			sub_lbl.name = "ContinueSub"
+			sub_lbl.add_theme_font_size_override("font_size", 11)
+			sub_lbl.add_theme_color_override("font_color", EclipseAAATheme.GOLD)
+			sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			text_col.add_child(sub_lbl)
+
+		_item_visuals[btn] = {
+			"row": row,
+			"accent": accent_bar,
+			"glyph": glyph,
+			"wash": bg_wash,
+			"label": main_lbl,
+			"sub": sub_lbl,
+		}
+
+		btn.mouse_entered.connect(func() -> void: _animate_menu_item(btn, true))
+		btn.mouse_exited.connect(func() -> void: _animate_menu_item(btn, false))
+		btn.focus_entered.connect(func() -> void: _animate_menu_item(btn, true))
+		btn.focus_exited.connect(func() -> void: _animate_menu_item(btn, false))
+
+
+func _animate_menu_item(btn: Button, hovered: bool) -> void:
+	var vis: Dictionary = _item_visuals.get(btn, {})
+	if vis.is_empty():
+		return
+	var prev: Tween = _item_tweens.get(btn, null) as Tween
+	if prev != null and prev.is_valid():
+		prev.kill()
+	var tw: Tween = create_tween()
+	tw.set_ignore_time_scale(true)
+	tw.set_parallel(true)
+	var dur: float = 0.14
+	var row: HBoxContainer = vis["row"]
+	var accent: ColorRect = vis["accent"]
+	var glyph: Label = vis["glyph"]
+	var wash: TextureRect = vis["wash"]
+	var lbl: Label = vis["label"]
+	tw.tween_property(row, "offset_left", 24.0 if hovered else 14.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(accent, "modulate:a", 1.0 if hovered else 0.0, dur)
+	tw.tween_property(glyph, "modulate:a", 1.0 if hovered else 0.0, dur)
+	tw.tween_property(wash, "modulate:a", 1.0 if hovered else 0.0, dur)
+	tw.tween_property(lbl, "self_modulate", EclipseAAATheme.IVORY if hovered else EclipseAAATheme.PARCHMENT, dur)
+	_item_tweens[btn] = tw
 
 
 func refresh_buttons() -> void:
-	btn_continue.visible = SaveManager.has_campaign_progress()
+	var has_prog: bool = SaveManager.has_campaign_progress()
+	btn_continue.visible = has_prog
 	btn_exit.visible = GameManager.should_show_exit_button()
-	l1_btn.disabled = not SaveManager.is_level_unlocked(1)
-	l2_btn.disabled = not SaveManager.is_level_unlocked(2)
-	l2_btn.text = "L2: Hall of Erased Faces" if not l2_btn.disabled else "L2: LOCKED"
-	l3_btn.disabled = not SaveManager.is_level_unlocked(3)
-	l3_btn.text = "L3: Viaduct Chase" if not l3_btn.disabled else "L3: LOCKED"
-	l4_btn.disabled = not SaveManager.is_level_unlocked(4)
-	l4_btn.text = "L4: The Auction Ship" if not l4_btn.disabled else "L4: LOCKED"
-	l5_btn.disabled = not SaveManager.is_level_unlocked(5)
-	l5_btn.text = "L5: Fifty-Four Degrees" if not l5_btn.disabled else "L5: LOCKED"
-	l6_btn.disabled = not SaveManager.is_level_unlocked(6)
-	l6_btn.text = "L6: Two Doors, One Grave" if not l6_btn.disabled else "L6: LOCKED"
-	l7_btn.disabled = not SaveManager.is_level_unlocked(7)
-	l7_btn.text = "L7: The Angle Breaks" if not l7_btn.disabled else "L7: LOCKED"
-	l8_btn.disabled = not SaveManager.is_level_unlocked(8)
-	l8_btn.text = "L8: Red Dust Workbench" if not l8_btn.disabled else "L8: LOCKED"
-	l9_btn.disabled = not SaveManager.is_level_unlocked(9)
-	l9_btn.text = "L9: Forty-Three Degrees" if not l9_btn.disabled else "L9: LOCKED"
-	l10_btn.disabled = not SaveManager.is_level_unlocked(10)
-	l10_btn.text = "L10: Unfinished Giant" if not l10_btn.disabled else "L10: LOCKED"
-
-
-func _restore_title_buttons() -> void:
-	for b: Button in [btn_continue, btn_new_game, btn_level_select, btn_settings, btn_exit]:
-		b.mouse_filter = Control.MOUSE_FILTER_STOP
+	var vis: Dictionary = _item_visuals.get(btn_continue, {})
+	if not vis.is_empty() and vis.get("sub") != null:
+		var lvl: int = maxi(1, int(SaveManager.current_data.get("current_level", 1)))
+		var sub: Label = vis["sub"] as Label
+		sub.text = "LEVEL %02d  •  %s" % [lvl, ChapterSelectOverlay.get_chapter_title(lvl).to_upper()]
+	if _chapter_overlay != null and is_instance_valid(_chapter_overlay):
+		_chapter_overlay.rebuild_cards()
 
 
 func _apply_safe_areas() -> void:
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 44.0, 28.0, 28.0, 28.0)
-	SafeAreaHelper.apply_margins(level_select_safe, get_viewport(), 28.0, 24.0, 28.0, 24.0)
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 58.0, 42.0, 40.0, 40.0)
+	SafeAreaHelper.apply_margins($CanvasLayer/FooterSafe, get_viewport(), 28.0, 12.0, 32.0, 22.0)
 
 
-func _spawn_dust_motes() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.95, 0.85, 0.55, 0.65)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var box := BoxMesh.new()
-	box.size = Vector3(0.055, 0.055, 0.055)
-	var backdrop: Node3D = $Backdrop
-	for i: int in 14:
-		var m := MeshInstance3D.new()
-		m.mesh = box
-		m.material_override = mat
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var pos := Vector3(
-			-3.8 + float(i) * 0.58,
-			1.2 + float(i % 4) * 0.65,
-			-1.8 - float(i % 3) * 0.7
-		)
-		m.position = pos
-		backdrop.add_child(m)
-		_motes.append(m)
-		_mote_base_pos.append(pos)
-
-
-func _open_level_select() -> void:
-	refresh_buttons()
-	level_select_overlay.visible = true
+func open_chapter_select() -> ChapterSelectOverlay:
+	if _chapter_overlay != null and is_instance_valid(_chapter_overlay):
+		return _chapter_overlay
+	_chapter_overlay = CHAPTER_SELECT_SCENE.instantiate() as ChapterSelectOverlay
+	$CanvasLayer.add_child(_chapter_overlay)
+	_chapter_overlay.closed.connect(func() -> void:
+		_chapter_overlay = null
+	)
+	return _chapter_overlay
 
 
 func _open_settings() -> void:
@@ -241,9 +365,5 @@ func _open_settings() -> void:
 	)
 
 
-func _on_settings_changed(settings: Dictionary) -> void:
-	_apply_graphics_setting(str(settings.get("graphics_preset", "medium")))
-
-
-func _apply_graphics_setting(preset: String) -> void:
-	GameManager.apply_graphics_preset_to_lights($Backdrop, preset)
+func _on_settings_changed(_settings: Dictionary) -> void:
+	refresh_buttons()

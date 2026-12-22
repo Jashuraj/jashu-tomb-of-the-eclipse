@@ -69,7 +69,11 @@ func _run_all() -> void:
 	await tree.process_frame
 	_assert(not title.btn_continue.visible, "Continue must be hidden when no campaign save exists")
 	_assert(title.btn_exit.visible == GameManager.should_show_exit_button(), "Exit visibility mismatch")
-	_assert(not title.l1_btn.disabled and title.l2_btn.disabled, "Only L1 should be unlocked by default")
+	var cs: ChapterSelectOverlay = title.open_chapter_select()
+	await tree.process_frame
+	var c1: Button = cs.get_card_button(1)
+	var c2: Button = cs.get_card_button(2)
+	_assert(c1 != null and not c1.disabled and c2 != null and c2.disabled, "Only L1 should be unlocked by default")
 	SaveManager.current_data["campaign_started"] = true
 	title.refresh_buttons()
 	_assert(title.btn_continue.visible, "Continue must appear when campaign_started is true")

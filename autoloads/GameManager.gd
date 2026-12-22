@@ -296,8 +296,14 @@ func load_scene(path: String) -> Error:
 	if path.is_empty():
 		push_error("GameManager.load_scene: empty scene path")
 		return ERR_INVALID_PARAMETER
+	if not ResourceLoader.exists(path):
+		push_error("GameManager.load_scene: missing scene '%s'" % path)
+		return ERR_DOES_NOT_EXIST
 	cancel_time_scale_effects()
 	get_tree().paused = false
+	var tm: Node = get_node_or_null("/root/TransitionManager")
+	if tm != null and DisplayServer.get_name() != "headless":
+		return tm.call(&"transition_to_scene", path, 0.30) as Error
 	var err: Error = get_tree().change_scene_to_file(path)
 	if err != OK:
 		push_error("GameManager.load_scene: failed to load '%s' (err=%d)" % [path, err])

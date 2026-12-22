@@ -263,7 +263,18 @@
   - Added `tests/test_m4_step2.tscn/.gd` verifying spoiler scan, L10 VO, `LEVEL_SCENES[10]`, L9->L10 handoff, Boss 2 weak-point damage, Phase 1->2 + 2 reinforcements, red missile Gun-Parry stun, defeat opening `QuarryGateFront` and hiding Boss Bar, Retry reset, and Level 11 unlock flag.
   - Verified: `IMPORT_EXIT=0`, all 18 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility` (only pre-existing Dummy audio exit notice: 2 resources in use).
 
-- **Next Step:** Levels 1–10 AAA Menu, Visual & Combat Overhaul. Stopped cleanly before Level 11.
+- **AAA Overhaul — Pass 1: Cinematic Main Menu, Unified Studio UI & Jashu 60 FPS Feel (DONE)**
+  - Built `ui/themes/eclipse_aaa_theme.gd` and generated `ui/themes/eclipse_aaa_theme.tres` (`#0B0E14` Obsidian, `#C8A45D` Antique Gold, `#D6CFC2` Parchment, `#FFF8EB` Ivory, `#B83232` Crimson, SystemFont serif/sans fallbacks) via `tools/build_aaa_theme.gd`. Applied across `title_screen`, `chapter_select_overlay`, `pause_menu`, `settings_menu`, `controls_panel`, `level_complete`, and `death_screen`.
+  - Added `TransitionManager` autoload (`autoloads/TransitionManager.gd`) providing smooth `0.30 s` fade-to-black with an antique-gold eclipse crescent ring across scene transitions.
+  - Rebuilt `ui/title_screen.tscn/.gd`: removed all legacy `Level1Btn..Level10Btn`, full-bleed `bg_l5_bent_pyramid.png` Ken Burns drift (`>= 1.06x`), left-to-right obsidian scrim, vignette, `CPUParticles2D` golden embers, breathing `title_logo.png`, 5 borderless hover-animated items (`CONTINUE` with level sub-label, `NEW GAME`, `CHAPTERS`, `SETTINGS`, `QUIT`), and studio footer.
+  - Built `ui/components/chapter_select_overlay.tscn/.gd`: frosted obsidian overlay with 10 scrollable 16:9 mission cards showing real backdrop previews, chapter tags, best rank badges, lock veils, hover lift, `DEBUG: TEST ROOM`, and `ESC` back.
+  - Upgraded `tools/pack_jashu_sprites.py` to align `run` frames by pelvis/hip band (`45%-62%`, `hip_cx spread = 0.56 px`, `bot spread = 0 px`) and repacked `assets/sprites/player/jashu_sheet.png`.
+  - Upgraded `resources/tuning_config.gd` (`ground_accel=58.0`, `ground_decel=68.0`, `air_accel=40.0`, `coyote_time=0.11`, `jump_buffer=0.12`, `camera_look_ahead_x=1.5`, `hit_stop_heavy=0.04`).
+  - Upgraded `scenes/player/Jashu.gd`: locked `idle` frame 0 + boot-pivot dual-sine breathing, forward run lean + skid-turn dust + stride rhythm, critically damped squash-and-stretch spring (jump/land/slash), `0.12 s` slash buffering, 3 pooled dodge afterimages, raycast `ContactShadow`, and framerate-independent exponential camera follow.
+  - Eliminated all exit leaks across headless runs (`AudioManager` frees players + clears `EclipseAAATheme` cache and skips Dummy mixer submission); `test_aaa_pass1.tscn` added and `test_step1`/`test_step2a` updated.
+  - Verified: `THEME_EXIT=0`, `IMPORT1_EXIT=0`, `IMPORT2_EXIT=0`, all 19 suites passed (`FAILED_SUITES=0`, `LEAK_SUITES=0`), and `BOOT_EXIT=0` under `gl_compatibility`.
+
+- **Next Step:** AAA Overhaul Pass 2 across Levels 1–10 (still stopped before Level 11).
 
 ## Web Deployment Notes
 

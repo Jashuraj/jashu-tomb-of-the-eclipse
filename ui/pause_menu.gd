@@ -22,6 +22,14 @@ var _controls_overlay: ControlsPanel = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	EclipseAAATheme.apply_to(self)
+	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
+	if header != null:
+		header.text = EclipseAAATheme.format_tracked("PAUSED")
+		EclipseAAATheme.style_header(header, 24, EclipseAAATheme.GOLD_BRIGHT)
+	var panel: PanelContainer = get_node_or_null("SafeArea/Center/Panel") as PanelContainer
+	if panel != null:
+		panel.remove_theme_stylebox_override("panel")
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	for b: Button in [resume_btn, restart_btn, controls_btn, settings_btn, title_btn]:
 		b.mouse_filter = Control.MOUSE_FILTER_STOP

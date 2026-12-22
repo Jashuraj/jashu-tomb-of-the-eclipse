@@ -28,6 +28,10 @@ const TOTAL_SHARDS: int = 4
 const TRACER_POOL_SIZE: int = 8
 const SPARK_POOL_SIZE: int = 8
 const DUST_POOL_SIZE: int = 6
+const AFTERIMAGE_POOL_SIZE: int = 3
+const AFTERIMAGE_DURATION: float = 0.20
+const BASE_SPRITE_Y: float = 0.96
+const BOOT_BASELINE_OFFSET_Y: float = 0.064
 const AIM_SNAP_SCREEN_PX: float = 120.0
 const AUTO_TARGET_BG_RANGE: float = 22.0
 const POINT_BLANK_RANGE: float = 1.6
@@ -126,6 +130,18 @@ var _dust_pool: Array[MeshInstance3D] = []
 var _dust_timers: PackedFloat32Array = PackedFloat32Array()
 var _dust_cursor: int = 0
 var _last_run_dust_frame: int = -1
+var _breath_time: float = 0.0
+var _visual_scale: Vector2 = Vector2.ONE
+var _visual_scale_vel: Vector2 = Vector2.ZERO
+var _visual_lean_rad: float = 0.0
+var _stride_phase: float = 0.0
+var _was_on_floor: bool = true
+var _skid_dust_cooldown: float = 0.0
+var _contact_shadow: MeshInstance3D = null
+var _contact_shadow_mat: StandardMaterial3D = null
+var _afterimages: Array[Sprite3D] = []
+var _afterimage_timers: PackedFloat32Array = PackedFloat32Array()
+var _afterimage_spawn_step: int = 0
 var _aim_snap_target: Node3D = null
 var _aim_mouse_active: bool = false
 var _last_mouse_pos: Vector2 = Vector2.ZERO
@@ -160,8 +176,16 @@ func _ready() -> void:
 	_configure_camera()
 	_init_tracer_pool()
 	_init_vfx_pools()
+	_init_contact_shadow()
+	_init_afterimage_pool()
 	_init_aim_line()
 	emit_all_hud_signals()
+
+
+func _process(delta: float) -> void:
+	_update_visual_juice(delta)
+	_update_contact_shadow()
+	_update_afterimages(delta)
 
 
 func _exit_tree() -> void:
@@ -180,6 +204,8 @@ func _configure_sprite() -> void:
 		var sheet: Texture2D = load(SPRITE_SHEET_PATH)
 		sprite.sprite_frames = _build_packed_frames(sheet)
 		sprite.play(&"idle")
+		sprite.pause()
+		sprite.frame = 0
 	elif ResourceLoader.exists(FALLBACK_SHEET_PATH):
 		var fb_sheet: Texture2D = load(FALLBACK_SHEET_PATH)
 		sprite.sprite_frames = _build_placeholder_frames(fb_sheet)
@@ -454,6 +480,161 @@ func _init_vfx_pools() -> void:
 	add_child(_weight_aura_mesh)
 
 
+func _init_contact_shadow() -> void:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0.0, 0.0, 0.0, 0.62),
+		Color(0.0, 0.0, 0.0, 0.28),
+		Color(0.0, 0.0, 0.0, 0.0),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 64
+	tex.height = 64
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	_contact_shadow_mat = StandardMaterial3D.new()
+	_contact_shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_contact_shadow_mat.albedo_texture = tex
+	_contact_shadow_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.72)
+	_contact_shadow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_contact_shadow_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var sq := QuadMesh.new()
+	sq.size = Vector2(1.05, 0.44)
+	_contact_shadow = MeshInstance3D.new()
+	_contact_shadow.name = "ContactShadow"
+	_contact_shadow.mesh = sq
+	_contact_shadow.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	_contact_shadow.material_override = _contact_shadow_mat
+	_contact_shadow.top_level = true
+	_contact_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_contact_shadow)
+
+
+func _init_afterimage_pool() -> void:
+	_afterimage_timers.resize(AFTERIMAGE_POOL_SIZE)
+	for i: int in AFTERIMAGE_POOL_SIZE:
+		var g := Sprite3D.new()
+		g.name = "DodgeAfterimage_%d" % i
+		g.pixel_size = 0.008
+		g.shaded = false
+		g.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		g.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.top_level = true
+		g.visible = false
+		add_child(g)
+		_afterimages.append(g)
+		_afterimage_timers[i] = 0.0
+
+
+func _spawn_afterimage(slot_idx: int) -> void:
+	if sprite == null or sprite.sprite_frames == null or slot_idx < 0 or slot_idx >= AFTERIMAGE_POOL_SIZE:
+		return
+	var tex: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex == null:
+		return
+	var g: Sprite3D = _afterimages[slot_idx]
+	g.texture = tex
+	g.flip_h = sprite.flip_h
+	g.global_position = sprite.global_position + Vector3(0.0, 0.0, -0.02)
+	g.rotation = sprite.rotation
+	g.scale = sprite.scale
+	g.modulate = Color(0.16, 0.72, 0.86, 0.56)
+	g.visible = true
+	_afterimage_timers[slot_idx] = AFTERIMAGE_DURATION
+
+
+func _update_afterimages(delta: float) -> void:
+	for i: int in AFTERIMAGE_POOL_SIZE:
+		if _afterimage_timers[i] > 0.0:
+			_afterimage_timers[i] = maxf(0.0, _afterimage_timers[i] - delta)
+			var ratio: float = _afterimage_timers[i] / AFTERIMAGE_DURATION
+			_afterimages[i].modulate = Color(0.14, 0.64, 0.82, ratio * 0.56)
+			if _afterimage_timers[i] <= 0.0:
+				_afterimages[i].visible = false
+
+
+func _update_contact_shadow() -> void:
+	if _contact_shadow == null or not is_inside_tree():
+		return
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var origin := Vector3(global_position.x, global_position.y + 0.35, global_position.z)
+	var dest := Vector3(global_position.x, global_position.y - 10.0, global_position.z)
+	var q := PhysicsRayQueryParameters3D.create(origin, dest, MASK_WORLD)
+	q.exclude = [get_rid()]
+	var hit: Dictionary = space.intersect_ray(q)
+	if hit.is_empty():
+		_contact_shadow.visible = false
+		return
+	var hit_pos: Vector3 = hit.get("position", global_position)
+	var height_above: float = maxf(0.0, global_position.y - hit_pos.y)
+	var factor: float = clampf(1.0 - height_above / 6.0, 0.38, 1.0)
+	_contact_shadow.visible = true
+	_contact_shadow.global_position = Vector3(global_position.x, hit_pos.y + 0.03, global_position.z)
+	_contact_shadow.scale = Vector3(factor * _visual_scale.x, factor, 1.0)
+	_contact_shadow_mat.albedo_color.a = clampf(0.76 * factor * factor, 0.14, 0.76)
+
+
+func _pulse_squash(target_scale: Vector2) -> void:
+	_visual_scale = target_scale
+	_visual_scale_vel = Vector2.ZERO
+
+
+func _update_visual_juice(delta: float) -> void:
+	if sprite == null:
+		return
+	var dt: float = minf(delta, 0.05)
+	_breath_time += dt
+
+	# Critically damped spring returning squash-and-stretch smoothly to (1.0, 1.0).
+	var stiffness: float = 190.0
+	var damping: float = 27.6
+	var force: Vector2 = (Vector2.ONE - _visual_scale) * stiffness - _visual_scale_vel * damping
+	_visual_scale_vel += force * dt
+	_visual_scale += _visual_scale_vel * dt
+
+	var sx: float = _visual_scale.x
+	var sy: float = _visual_scale.y
+	var target_lean: float = 0.0
+	var bob_y: float = 0.0
+
+	if _is_dead:
+		sx = 1.0
+		sy = 1.0
+		target_lean = 0.0
+	elif current_state == &"idle":
+		# Locked crisp upright pose + 60 FPS dual-sine chest breathing anchored at boots.
+		sx *= 1.0 - 0.009 * sin(_breath_time * 2.3)
+		sy *= 1.0 + 0.018 * sin(_breath_time * 2.3)
+		target_lean = deg_to_rad(0.4 * sin(_breath_time * 1.15))
+	elif current_state == &"run" or current_state == &"walk":
+		var speed_ratio: float = clampf(velocity.x / maxf(tuning.sprint_speed, 1.0), -1.0, 1.0)
+		target_lean = -speed_ratio * deg_to_rad(5.5)
+		var input_axis: float = Input.get_axis(&"move_left", &"move_right")
+		if absf(input_axis) < 0.05 and absf(velocity.x) > 1.2:
+			# Brief natural lean-back on sharp deceleration stops.
+			target_lean = signf(velocity.x) * deg_to_rad(2.8)
+		_stride_phase += dt * (8.0 + absf(velocity.x) * 1.6)
+		bob_y = absf(sin(_stride_phase)) * 0.018
+	elif _is_wall_running:
+		target_lean = -float(facing) * deg_to_rad(6.5)
+
+	var lean_w: float = 1.0 - exp(-14.0 * dt)
+	_visual_lean_rad = lerpf(_visual_lean_rad, target_lean, lean_w)
+
+	# Anchor scale + lean strictly at Jashu's boot baseline without moving physics collider.
+	sprite.scale = Vector3(sx, sy, 1.0)
+	sprite.rotation = Vector3(0.0, 0.0, _visual_lean_rad)
+	sprite.position = Vector3(
+		-BASE_SPRITE_Y * sy * sin(_visual_lean_rad),
+		BOOT_BASELINE_OFFSET_Y + BASE_SPRITE_Y * sy * cos(_visual_lean_rad) + bob_y,
+		0.0
+	)
+
+
 func register_stone_recall_zone(zone: Node) -> void:
 	if not _overlapping_recall_zones.has(zone):
 		_overlapping_recall_zones.append(zone)
@@ -551,6 +732,10 @@ func respawn_at(pos: Vector3, new_hp: int, new_lucidity: int) -> void:
 	_iframe_timer = 0.6
 	_is_lane_hopping = false
 	_weight_shift_active = false
+	_visual_scale = Vector2.ONE
+	_visual_scale_vel = Vector2.ZERO
+	_visual_lean_rad = 0.0
+	_was_on_floor = true
 	weight_stamina = tuning.weight_stamina_max
 	if _weight_aura_mesh != null:
 		_weight_aura_mesh.visible = false
@@ -730,18 +915,21 @@ func request_dodge() -> void:
 	_dodge_timer = tuning.dodge_duration
 	_iframe_timer = tuning.dodge_iframes
 	_dodge_cooldown = tuning.dodge_duration + tuning.dodge_cooldown
+	_afterimage_spawn_step = 1
+	_pulse_squash(Vector2(1.12, 0.90))
 	velocity.x = float(facing) * tuning.dodge_speed
 	velocity.y = minf(velocity.y, 0.0)
 	AudioManager.play_sfx(&"dodge_swoosh", 0.08)
 	_set_state(&"dodge")
+	_spawn_afterimage(0)
 
 
 func request_slash() -> void:
-	if _is_dead or _is_lane_hopping or _dodge_timer > 0.0:
+	if _is_dead or _is_lane_hopping:
 		return
-	# Smooth input buffering while mid-swing so tapping Slash chains seamlessly.
-	if _slash_timer > 0.04:
-		_slash_buffer_timer = 0.22
+	# 0.12 s attack input buffering so presses mid-swing or mid-dodge fire immediately on exit.
+	if _slash_timer > 0.04 or _dodge_timer > 0.0:
+		_slash_buffer_timer = 0.12
 		return
 	_execute_slash()
 
@@ -754,6 +942,7 @@ func _execute_slash() -> void:
 	_combo_reset_timer = tuning.slash_combo_reset
 	_slash_timer = 0.19
 	_slash_buffer_timer = 0.0
+	_pulse_squash(Vector2(1.08, 0.95))
 	# Subtle forward micro-step lunge (collision-safe against walls/gates).
 	move_and_collide(Vector3(float(facing) * 0.30, 0.0, 0.0))
 	global_position.z = get_active_lane_z()
@@ -882,8 +1071,18 @@ func _physics_process(delta: float) -> void:
 	_wall_run_surface_available = _detect_wall_run_panel()
 
 	if _dodge_timer > 0.0:
+		var elapsed: float = tuning.dodge_duration - _dodge_timer
+		if _afterimage_spawn_step == 1 and elapsed >= 0.09:
+			_afterimage_spawn_step = 2
+			_spawn_afterimage(1)
+		elif _afterimage_spawn_step == 2 and elapsed >= 0.18:
+			_afterimage_spawn_step = 3
+			_spawn_afterimage(2)
 		velocity.y = maxf(velocity.y - tuning.gravity * delta, -tuning.max_fall_speed)
 	else:
+		if is_on_floor() and _skid_dust_cooldown <= 0.0 and absf(velocity.x) > 3.0 and absf(input_axis) > 0.35 and signf(input_axis) != signf(velocity.x):
+			_skid_dust_cooldown = 0.18
+			_spawn_foot_dust()
 		_process_horizontal_and_wall_run(delta, input_axis)
 		_process_jump_and_gravity(delta)
 
@@ -894,6 +1093,12 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if pre_vel_y > 0.0 and is_on_ceiling():
 		_apply_ceiling_corner_nudge()
+
+	if not _was_on_floor and is_on_floor() and pre_vel_y < -4.0:
+		_pulse_squash(Vector2(1.15, 0.85))
+		_spawn_foot_dust()
+		add_trauma(0.10)
+	_was_on_floor = is_on_floor()
 
 	# Strictly enforce active Z-plane lock outside lane hops.
 	global_position.z = get_active_lane_z()
@@ -906,6 +1111,7 @@ func _physics_process(delta: float) -> void:
 
 func _tick_timers(delta: float) -> void:
 	_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
+	_skid_dust_cooldown = maxf(0.0, _skid_dust_cooldown - delta)
 	_wall_run_cooldown = maxf(0.0, _wall_run_cooldown - delta)
 	_dodge_timer = maxf(0.0, _dodge_timer - delta)
 	_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
@@ -1030,11 +1236,13 @@ func _process_jump_and_gravity(delta: float) -> void:
 			velocity.y = jump_vel
 			_coyote_timer = 0.0
 			_jump_buffer_timer = 0.0
+			_pulse_squash(Vector2(0.88, 1.14))
 		elif _is_wall_running:
 			velocity.y = tuning.wall_kick_up_speed
 			velocity.x = float(facing) * tuning.wall_kick_away_speed
 			_end_wall_run()
 			_jump_buffer_timer = 0.0
+			_pulse_squash(Vector2(0.88, 1.14))
 		elif is_on_wall():
 			var n: Vector3 = get_wall_normal()
 			var away_x: float = signf(n.x) if absf(n.x) > 0.1 else float(-facing)
@@ -1042,6 +1250,7 @@ func _process_jump_and_gravity(delta: float) -> void:
 			velocity.x = away_x * tuning.wall_kick_away_speed
 			facing = 1 if away_x > 0.0 else -1
 			_jump_buffer_timer = 0.0
+			_pulse_squash(Vector2(0.88, 1.14))
 
 	if not is_on_floor():
 		var g_scale: float = 1.0
@@ -1298,8 +1507,7 @@ func _perform_slash_hit() -> void:
 	if hit_any:
 		AudioManager.play_sfx(&"hit_thud", 0.08)
 		add_trauma(0.24 if _combo_step == 3 else 0.13)
-		if _combo_step == 3:
-			GameManager.trigger_hit_stop(tuning.hit_stop_heavy)
+		GameManager.trigger_hit_stop(tuning.hit_stop_heavy)
 
 
 func _check_parry_deflect() -> void:
@@ -1512,8 +1720,14 @@ func _update_camera(delta: float) -> void:
 		global_position.y + tuning.camera_y_offset,
 		target_z
 	)
-	var w: float = clampf(tuning.camera_damp_weight * delta, 0.0, 1.0)
-	camera_rig.global_position = camera_rig.global_position.lerp(target_pos, w)
+	var wx: float = 1.0 - exp(-tuning.camera_damp_weight * delta)
+	var wy: float = 1.0 - exp(-4.5 * delta)
+	var wz: float = 1.0 - exp(-5.5 * delta)
+	camera_rig.global_position = Vector3(
+		lerpf(camera_rig.global_position.x, target_pos.x, wx),
+		lerpf(camera_rig.global_position.y, target_pos.y, wy),
+		lerpf(camera_rig.global_position.z, target_pos.z, wz)
+	)
 	var shake: float = _trauma * _trauma * tuning.shake_max_offset
 	if shake > 0.001:
 		var t_ms: float = float(Time.get_ticks_msec()) * 0.045
@@ -1565,6 +1779,11 @@ func _update_animation_state(input_axis: float) -> void:
 			_spawn_foot_dust()
 		elif wf != 1 and wf != 4:
 			_last_run_dust_frame = -1
+	elif current_state == &"idle":
+		# Keep idle strictly on frame 0 so procedural breathing drives life with zero morph flicker.
+		sprite.speed_scale = 0.0
+		sprite.frame = 0
+		_last_run_dust_frame = -1
 	else:
 		sprite.speed_scale = 1.0
 		_last_run_dust_frame = -1
@@ -1575,7 +1794,12 @@ func _set_state(next_state: StringName) -> void:
 		return
 	current_state = next_state
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(next_state):
-		sprite.play(next_state)
+		if next_state == &"idle":
+			sprite.play(next_state)
+			sprite.pause()
+			sprite.frame = 0
+		else:
+			sprite.play(next_state)
 	active_state_changed.emit(current_state)
 
 
