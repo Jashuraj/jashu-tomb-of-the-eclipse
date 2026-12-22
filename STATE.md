@@ -433,8 +433,15 @@
   - Upgraded `ui/title_screen.tscn/.gd` with layered parallax (`0.08x` eclipse sky, `0.14x` clouds, `0.20x` ruins + locked temple FX, `0.48x` ground fog, `0.65x` mummy, `0.90x` hunter, `1.00x` front dust/gust/embers, `1.40x` foreground arch), `HIGH/MEDIUM/LOW` quality profiles (enabled `"high"` in `SaveManager.gd` and `SettingsMenu.gd`), `6.0 s` skippable intro, `temple_door` + `eclipse_wipe` transitions, `NEW GAME` overwrite confirmation dialog, and rain ambience.
   - Added `tests/test_eclipse_menu.tscn/.gd` (plus comment-safe `hint_screen_texture` check).
   - Verified locally: `SPOILER_HITS=0`, `37/37` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
+- **Sculpted Egyptian Gold HUD & Dialogue Frames Calibration (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Extracted all `39` files from `egyptian_hud_complete.zip` (`12` PNGs in `assets/sprites/ui/egyptian_hud/`, `ui/`, `ui/components/`, `ui/themes/`, `tools/`); verified zero root `.zip` archives remain and portraits stay compact (`256x256`, `120 KB` + `132 KB`).
+  - Restored `"High (Cinematic)"` preset support in `ui/settings_menu.gd` preserved from Project Eclipse.
+  - Added `shaders/circle_clip.gdshader` (`gl_compatibility` safe) for crisp circular dialogue portraits without clipping the gold ring wings or Ankh.
+  - Fixed strict-typing ternary error in `ui/hud_main.gd:377`, locked `TopLeft` to `435x153` (`SIZE_SHRINK_BEGIN`), centered `PortraitFrame` `104x104` at `(29,12)` inside the punched ring, aligned `HealthBar` (`218x18` at `y=26`), `LucidityBar` (`200x15` at `y=59`), and `CountersRow` (`218x28` at `y=90`) inside the sculpted grooves, locked `AmmoLabel` (`228x78`, `left=112`) and `PowerBadge` (`240x47`, `left=66`) clear of sculpted icons.
+  - Nested `GoldRingOverlay` inside `GoldRingPivot` (`Control`) at `(-18,-7, 90x92)` in `ui/dialogue_overlay.gd`, added responsive `PyramidClearSpacer` so card body text stays left of etched pyramid art, hid ring & spacer in `"pill"` mode, and widened `TouchClearLeft` (`196`) / `TouchClearRight` (`342`) in `ui/dialogue_overlay.tscn` so `DLG vs DPAD = false` and `DLG vs ARC = false` at `1280x720`.
+  - Verified locally: `SPOILER_HITS=0`, `37/37` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
-- **Next Step:** Inspect live Eclipse Main Menu, adjust any flame/overlay alignment or generate optional wind/torch/collapse SFX loops, then export Android APK when ready.
+- **Next Step:** Inspect live Level 1 Egyptian HUD and opening dialogue, then export Android APK when ready.
 
 ## Web Deployment Notes
 

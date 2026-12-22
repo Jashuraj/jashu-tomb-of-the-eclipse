@@ -21,9 +21,11 @@ var _auto_timer: float = 0.0
 var _auto_limit: float = AUTO_DISMISS_SEC
 var _origin_x: float = 0.0
 var _has_origin: bool = false
-var _card_style: StyleBoxFlat = null
+var _card_style: StyleBox = null
 var _pill_style: StyleBoxFlat = null
 var _fade_tween: Tween = null
+var _gold_ring_overlay: TextureRect = null
+var _pyramid_spacer: Control = null
 
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var panel: PanelContainer = $SafeArea/VBox/BottomRow/Panel
@@ -39,8 +41,57 @@ func _ready() -> void:
 	EclipseAAATheme.apply_to(safe_area)
 	EclipseAAATheme.style_header(speaker_label, 12, EclipseAAATheme.GOLD_BRIGHT)
 	EclipseAAATheme.style_primary_button(next_btn)
-	_card_style = EclipseAAATheme.make_hud_card_style(true, EclipseAAATheme.GOLD, Color(0.032, 0.042, 0.064, 0.93))
+	var dlg_tex_path: String = "res://assets/sprites/ui/egyptian_hud/hud_dialogue_frame.png"
+	if ResourceLoader.exists(dlg_tex_path):
+		var d_sb := StyleBoxTexture.new()
+		d_sb.texture = load(dlg_tex_path) as Texture2D
+		d_sb.content_margin_left = 34.0
+		d_sb.content_margin_right = 32.0
+		d_sb.content_margin_top = 16.0
+		d_sb.content_margin_bottom = 16.0
+		_card_style = d_sb
+	else:
+		_card_style = EclipseAAATheme.make_hud_card_style(true, EclipseAAATheme.GOLD, Color(0.032, 0.042, 0.064, 0.93))
 	_pill_style = EclipseAAATheme.make_pill_subtitle_style()
+	var clip_sh_path: String = "res://shaders/circle_clip.gdshader"
+	if ResourceLoader.exists(clip_sh_path):
+		var cmat := ShaderMaterial.new()
+		cmat.shader = load(clip_sh_path) as Shader
+		portrait_rect.material = cmat
+	var ring_tex_path: String = "res://assets/sprites/ui/egyptian_hud/hud_portrait_ring.png"
+	if ResourceLoader.exists(ring_tex_path) and not portrait_frame.has_node("GoldRingPivot"):
+		# PanelContainer resets direct children to its inner rect, so nest the ring inside a Control pivot.
+		var pivot := Control.new()
+		pivot.name = "GoldRingPivot"
+		pivot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		portrait_frame.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
+		portrait_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		portrait_frame.add_child(pivot)
+		var ring_ov := TextureRect.new()
+		ring_ov.name = "GoldRingOverlay"
+		ring_ov.texture = load(ring_tex_path) as Texture2D
+		ring_ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		# Measured hole of hud_portrait_ring.png (192x199) is x=[39..176], y=[16..154].
+		ring_ov.offset_left = -18.0
+		ring_ov.offset_top = -7.0
+		ring_ov.offset_right = 8.0
+		ring_ov.offset_bottom = 21.0
+		ring_ov.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ring_ov.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ring_ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pivot.add_child(ring_ov)
+		_gold_ring_overlay = ring_ov
+	else:
+		_gold_ring_overlay = portrait_frame.find_child("GoldRingOverlay", true, false) as TextureRect
+	var inner_row: HBoxContainer = next_btn.get_parent() as HBoxContainer
+	if inner_row != null and not inner_row.has_node("PyramidClearSpacer"):
+		var sp := Control.new()
+		sp.name = "PyramidClearSpacer"
+		sp.custom_minimum_size = Vector2(144.0, 0.0)
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner_row.add_child(sp)
+		inner_row.move_child(sp, next_btn.get_index())
+		_pyramid_spacer = sp
 
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -71,6 +122,9 @@ func _exit_tree() -> void:
 
 func _apply_safe() -> void:
 	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 16.0, 12.0, 16.0, 14.0)
+	if _pyramid_spacer != null:
+		var vp_w: float = get_viewport().get_visible_rect().size.x
+		_pyramid_spacer.custom_minimum_size.x = clampf((vp_w - 960.0) * 0.42, 0.0, 132.0)
 
 
 func _on_settings_changed(s: Dictionary) -> void:
@@ -149,16 +203,24 @@ func _on_dialogue_started(speaker: String, line: String) -> void:
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_theme_stylebox_override("panel", _pill_style)
 		portrait_frame.custom_minimum_size = Vector2(50, 50)
+		if _gold_ring_overlay != null:
+			_gold_ring_overlay.visible = false
+		if _pyramid_spacer != null:
+			_pyramid_spacer.visible = false
 	else:
 		_is_auto_dismiss_line = _queue.is_empty()
 		var card_vo_len: float = AudioManager.last_vo_duration_sec
 		_auto_limit = maxf(AUTO_DISMISS_SEC, card_vo_len + CARD_VO_TAIL_SEC) if card_vo_len > 0.1 else AUTO_DISMISS_SEC
 		next_btn.visible = true
 		next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-		panel.custom_minimum_size = Vector2(460, 86)
+		panel.custom_minimum_size = Vector2(560, 104)
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_theme_stylebox_override("panel", _card_style)
 		portrait_frame.custom_minimum_size = Vector2(64, 64)
+		if _gold_ring_overlay != null:
+			_gold_ring_overlay.visible = true
+		if _pyramid_spacer != null:
+			_pyramid_spacer.visible = true
 
 	var p: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 	if p != null:
