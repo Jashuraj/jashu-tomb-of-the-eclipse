@@ -14,6 +14,21 @@ const TEX_CONTAINER_PATH: String = "res://assets/textures/pier_nine/tex_containe
 const TEX_BARGE_WOOD_PATH: String = "res://assets/textures/pier_nine/tex_barge_wood.png"
 const TEX_CRATE_PATH: String = "res://assets/textures/pier_nine/tex_ancient_crate.png"
 
+const NPC_IDLE_FPS: float = 4.5
+const NPC_TALK_FPS: float = 5.5
+const NPC_FLIP_DEADZONE: float = 0.6
+
+const TUT1_PC: String = "MOVE: [A / D]  •  JUMP: [SPACE]"
+const TUT1_TOUCH: String = "MOVE: [JOYSTICK]  •  JUMP: [JUMP BUTTON]"
+const TUT2_PC: String = "WALL-RUN: JUMP AT THE CHALKED WALL + HOLD [D]  •  TAP [SPACE] TO WALL-KICK"
+const TUT2_TOUCH: String = "WALL-RUN: [JUMP] AT CHALKED WALL + HOLD RIGHT  •  TAP [JUMP] TO WALL-KICK"
+const TUT3_PC: String = "MELEE FIGHT: [LEFT CLICK] DAGGER SLASH  •  [RIGHT CLICK] PARRY  •  [SHIFT] DODGE"
+const TUT3_TOUCH: String = "MELEE FIGHT: [SWORD] SLASH & PARRY  •  [DODGE] ROLL"
+const TUT4_PC: String = "RED ATTACK! PRESS [F] TO GUN-PARRY & STUN"
+const TUT4_TOUCH: String = "RED ATTACK! TAP [SHOOT] TO GUN-PARRY & STUN"
+const TUT5_PC: String = "BACKGROUND SNIPER! PRESS [F] OR CLICK TARGET TO SHOOT"
+const TUT5_TOUCH: String = "BACKGROUND SNIPER! DRAG OR TAP [SHOOT] TO FIRE"
+
 var _elapsed_sec: float = 0.0
 var _flashback_triggered: bool = false
 var _clues_inspected: int = 0
@@ -35,6 +50,23 @@ var _swing_time: float = 0.0
 var _alarm_light: OmniLight3D = null
 var _tariq_sprite: AnimatedSprite3D = null
 var _khaled_sprite: AnimatedSprite3D = null
+var _smuggler_z3_1: SmugglerMelee = null
+var _smuggler_z3_2: SmugglerMelee = null
+var _rifle_z3_1: IronWingRifle = null
+
+var _intro_dismissed: bool = false
+var _tut1_spawn_x: float = 2.0
+var _tut1_moved: bool = false
+var _tut1_jumped: bool = false
+var _tut1_done: bool = false
+var _tut2_entered_wall_run: bool = false
+var _tut2_done: bool = false
+var _tut3_done: bool = false
+var _tut4_active: bool = false
+var _tut4_done: bool = false
+var _tut5_shown: bool = false
+var _tut5_done: bool = false
+
 var _combat_music_active: bool = false
 var _combat_cooldown: float = 0.0
 var _mat_concrete: StandardMaterial3D = null
@@ -67,7 +99,10 @@ func _ready() -> void:
 		player.respawn_at(GameManager.checkpoint_position, 100, 70)
 	else:
 		player.global_position = Vector3(2.0, 0.5, 0.0)
+	_tut1_spawn_x = player.global_position.x
 	player.died.connect(_on_player_died)
+	player.wall_run_state_changed.connect(_on_player_wall_run_changed)
+	player.gun_parry_fired.connect(_on_player_gun_parry_fired)
 	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
 	SaveManager.settings_changed.connect(func(s: Dictionary) -> void:
 		GameManager.apply_graphics_preset_to_lights(self, str(s.get("graphics_preset", "medium")))
@@ -90,6 +125,13 @@ func _exit_tree() -> void:
 	_tut_token += 1
 	Engine.time_scale = 1.0
 	AudioManager.stop_all_ambience()
+	if player != null and is_instance_valid(player):
+		if player.wall_run_state_changed.is_connected(_on_player_wall_run_changed):
+			player.wall_run_state_changed.disconnect(_on_player_wall_run_changed)
+		if player.gun_parry_fired.is_connected(_on_player_gun_parry_fired):
+			player.gun_parry_fired.disconnect(_on_player_gun_parry_fired)
+	if hud != null and is_instance_valid(hud):
+		hud.set_sniper_beacon(Vector2.ZERO, false)
 	if DialogueManager.dialogue_started.is_connected(_on_dialogue_speaker_changed):
 		DialogueManager.dialogue_started.disconnect(_on_dialogue_speaker_changed)
 	if DialogueManager.dialogue_ended.is_connected(_on_dialogue_ended_npcs):
@@ -116,6 +158,9 @@ func _physics_process(delta: float) -> void:
 		_light_check_timer = 0.0
 		_update_active_lights()
 		_update_combat_music(0.10)
+
+	_update_npc_facing()
+	_update_level_tutorials()
 
 	if _alarm_active:
 		_alarm_remaining -= delta
@@ -310,6 +355,11 @@ func _build_npcs() -> void:
 	var anims: Dictionary = (parsed as Dictionary).get("animations", {})
 	_tariq_sprite = _spawn_npc_animated("DrTariq", sheet, anims, "tariq_idle", "tariq_talk", Vector3(6.0, 1.024, -0.7))
 	_khaled_sprite = _spawn_npc_animated("OldKhaled", sheet, anims, "khaled_idle", "khaled_talk", Vector3(11.0, 1.024, -0.7))
+	# Initial calm orientation facing Jashu at spawn (X = 2.0).
+	if _tariq_sprite != null:
+		_tariq_sprite.flip_h = true
+	if _khaled_sprite != null:
+		_khaled_sprite.flip_h = true
 	DialogueManager.dialogue_started.connect(_on_dialogue_speaker_changed)
 	DialogueManager.dialogue_ended.connect(_on_dialogue_ended_npcs)
 
@@ -333,7 +383,7 @@ func _spawn_npc_animated(
 	var sf := SpriteFrames.new()
 	if sf.has_animation(&"default"):
 		sf.remove_animation(&"default")
-	for pair_def: Array in [[&"idle", idle_key, 4.0], [&"talk", talk_key, 5.0]]:
+	for pair_def: Array in [[&"idle", idle_key, NPC_IDLE_FPS], [&"talk", talk_key, NPC_TALK_FPS]]:
 		var target_name: StringName = pair_def[0]
 		var meta_key: String = pair_def[1]
 		var fps: float = float(pair_def[2])
@@ -354,18 +404,43 @@ func _spawn_npc_animated(
 	return s
 
 
+func _set_npc_anim_if_changed(npc: AnimatedSprite3D, anim_name: StringName) -> void:
+	if npc == null or not is_instance_valid(npc):
+		return
+	if npc.animation != anim_name:
+		npc.play(anim_name)
+
+
+func _update_npc_facing() -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	var px: float = player.global_position.x
+	for npc: AnimatedSprite3D in [_tariq_sprite, _khaled_sprite]:
+		if npc == null or not is_instance_valid(npc):
+			continue
+		var dx: float = px - npc.global_position.x
+		# 0.6 m horizontal deadzone prevents rapid flipping when Jashu passes nearby.
+		if dx > NPC_FLIP_DEADZONE:
+			npc.flip_h = false
+		elif dx < -NPC_FLIP_DEADZONE:
+			npc.flip_h = true
+
+
 func _on_dialogue_speaker_changed(speaker: String, _line: String) -> void:
-	if _tariq_sprite != null and is_instance_valid(_tariq_sprite):
-		_tariq_sprite.play(&"talk" if speaker.to_lower().contains("tariq") else &"idle")
-	if _khaled_sprite != null and is_instance_valid(_khaled_sprite):
-		_khaled_sprite.play(&"talk" if speaker.to_lower().contains("khaled") else &"idle")
+	var spk_low: String = speaker.to_lower()
+	var is_tariq: bool = spk_low.contains("tariq")
+	var is_khaled: bool = spk_low.contains("khaled")
+	_set_npc_anim_if_changed(_tariq_sprite, &"talk" if is_tariq else &"idle")
+	_set_npc_anim_if_changed(_khaled_sprite, &"talk" if is_khaled else &"idle")
 
 
 func _on_dialogue_ended_npcs() -> void:
-	if _tariq_sprite != null and is_instance_valid(_tariq_sprite):
-		_tariq_sprite.play(&"idle")
-	if _khaled_sprite != null and is_instance_valid(_khaled_sprite):
-		_khaled_sprite.play(&"idle")
+	_set_npc_anim_if_changed(_tariq_sprite, &"idle")
+	_set_npc_anim_if_changed(_khaled_sprite, &"idle")
+	if not _intro_dismissed:
+		_intro_dismissed = true
+		if not _tut1_done:
+			hud.set_tutorial_prompt(&"tut_move_jump", TUT1_PC, TUT1_TOUCH)
 
 
 func _build_rain_multimesh() -> void:
@@ -559,6 +634,7 @@ func _spawn_enemies() -> void:
 	s1.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(s1)
 	s1.set_player_ref(player)
+	_smuggler_z3_1 = s1
 
 	var s2 := SMUGGLER_SCENE.instantiate() as SmugglerMelee
 	s2.name = "Smuggler_Z3_2"
@@ -568,6 +644,7 @@ func _spawn_enemies() -> void:
 	s2.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(s2)
 	s2.set_player_ref(player)
+	_smuggler_z3_2 = s2
 
 	var r1 := RIFLE_SCENE.instantiate() as IronWingRifle
 	r1.name = "Rifle_Z3_1"
@@ -576,6 +653,7 @@ func _spawn_enemies() -> void:
 	r1.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(r1)
 	r1.set_player_ref(player)
+	_rifle_z3_1 = r1
 
 	var s3 := SMUGGLER_SCENE.instantiate() as SmugglerMelee
 	s3.name = "Smuggler_Z4_Barge"
@@ -613,9 +691,89 @@ func _on_enemy_defeated(gold_drop: int, ammo_drop: int) -> void:
 	AudioManager.play_sfx(&"gold_pickup", 0.06, -4.0)
 
 
+func _on_player_wall_run_changed(active: bool) -> void:
+	if active:
+		_tut2_entered_wall_run = true
+	elif _tut2_entered_wall_run and not _tut2_done:
+		_tut2_done = true
+		hud.clear_tutorial_prompt(&"tut_wall_run")
+
+
+func _on_player_gun_parry_fired(_target_name: String) -> void:
+	if _tut4_active:
+		_tut4_active = false
+		_tut4_done = true
+		hud.clear_tutorial_prompt(&"tut_red_gun_parry")
+
+
+func _update_level_tutorials() -> void:
+	if player == null or hud == null:
+		return
+	var px: float = player.global_position.x
+
+	# Tutorial 1: Zone 1 Move + Jump (appears after intro dialogue closes, clears once both performed).
+	if not _tut1_done and _intro_dismissed:
+		if absf(px - _tut1_spawn_x) > 1.2:
+			_tut1_moved = true
+		if player.velocity.y > 2.0:
+			_tut1_jumped = true
+		if _tut1_moved and _tut1_jumped:
+			_tut1_done = true
+			hud.clear_tutorial_prompt(&"tut_move_jump")
+		elif hud.get_active_tutorial_id() == &"":
+			hud.set_tutorial_prompt(&"tut_move_jump", TUT1_PC, TUT1_TOUCH)
+
+	# Tutorial 2: Zone 2 Wall-Run (stays visible until a real wall-run completes).
+	if not _tut2_done and px >= 38.0 and px < 68.0:
+		if hud.get_active_tutorial_id() != &"tut_wall_run":
+			hud.set_tutorial_prompt(&"tut_wall_run", TUT2_PC, TUT2_TOUCH)
+	elif not _tut2_done and _tut2_entered_wall_run and px >= 62.0:
+		_tut2_done = true
+		hud.clear_tutorial_prompt(&"tut_wall_run")
+
+	# Tutorial 3: Zone 3 First Dock Smuggler (stays visible until defeated).
+	var s1_alive: bool = (_smuggler_z3_1 != null and is_instance_valid(_smuggler_z3_1) and not _smuggler_z3_1.is_dead)
+	if not _tut3_done:
+		if not s1_alive:
+			_tut3_done = true
+			hud.clear_tutorial_prompt(&"tut_melee_fight")
+		elif px >= 84.0 and not _tut4_active and hud.get_active_tutorial_id() != &"tut_bg_sniper":
+			if hud.get_active_tutorial_id() != &"tut_melee_fight":
+				hud.set_tutorial_prompt(&"tut_melee_fight", TUT3_PC, TUT3_TOUCH)
+
+	# Clear Tutorial 4 automatically if the Red-Flash Smuggler dies without a gun-parry.
+	if _tut4_active and (_smuggler_z3_2 == null or not is_instance_valid(_smuggler_z3_2) or _smuggler_z3_2.is_dead):
+		_tut4_active = false
+		_tut4_done = true
+		hud.clear_tutorial_prompt(&"tut_red_gun_parry")
+
+	# Tutorial 5: Zone 3 Layer 2 Background Sniper + pulsing reticle beacon until killed.
+	var r1_alive: bool = (_rifle_z3_1 != null and is_instance_valid(_rifle_z3_1) and not _rifle_z3_1.is_dead)
+	if not r1_alive:
+		if not _tut5_done:
+			_tut5_done = true
+			hud.clear_tutorial_prompt(&"tut_bg_sniper")
+		hud.set_sniper_beacon(Vector2.ZERO, false)
+	elif px >= 106.0 or _tut5_shown:
+		if not _tut5_shown:
+			_tut5_shown = true
+		if not _tut4_active and hud.get_active_tutorial_id() != &"tut_bg_sniper":
+			hud.set_tutorial_prompt(&"tut_bg_sniper", TUT5_PC, TUT5_TOUCH)
+		if player.camera != null:
+			var tp: Vector3 = _rifle_z3_1.global_position + Vector3(0.0, 1.25, 0.0)
+			if not player.camera.is_position_behind(tp):
+				hud.set_sniper_beacon(player.camera.unproject_position(tp), true)
+			else:
+				hud.set_sniper_beacon(Vector2.ZERO, false)
+	else:
+		hud.set_sniper_beacon(Vector2.ZERO, false)
+
+
 func _on_smuggler_telegraph(is_red: bool, _enemy: SmugglerMelee) -> void:
 	if is_red and not _tut_gun_parry_shown:
 		_tut_gun_parry_shown = true
+		_tut4_active = true
+		hud.set_tutorial_prompt(&"tut_red_gun_parry", TUT4_PC, TUT4_TOUCH)
 		_show_slow_mo_tutorial("RED FLASH! TAP [SHOOT] TO GUN-PARRY")
 	elif not is_red and not _tut_deflect_shown:
 		_tut_deflect_shown = true
@@ -625,7 +783,10 @@ func _on_smuggler_telegraph(is_red: bool, _enemy: SmugglerMelee) -> void:
 func _on_rifle_laser_locked(_enemy: IronWingRifle) -> void:
 	if not _tut_bg_shown:
 		_tut_bg_shown = true
+		_tut5_shown = true
 		player.set_external_prompt("AIM AT BACKGROUND SNIPER & TAP [SHOOT] (F / RIGHT-HAND BUTTON)")
+		if not _tut5_done:
+			hud.set_tutorial_prompt(&"tut_bg_sniper", TUT5_PC, TUT5_TOUCH)
 
 
 func _show_slow_mo_tutorial(msg: String) -> void:

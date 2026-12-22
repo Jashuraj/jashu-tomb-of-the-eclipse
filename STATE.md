@@ -136,4 +136,12 @@
   - Updated `tests/test_step1.gd` HUD paths for icon rows and added `tests/test_step2g.tscn/.gd`.
   - Verified: headless `--import`, all 8 test suites (`test_step1`, `test_step2a..2g`), and Title boot check passed under `gl_compatibility`.
 
-- **Next Step:** Playtest full Milestone 1 prototype (art + audio + combat feel), then begin Milestone 2 (Stone Recall, Mind Room, Levels 2–4).
+- **Milestone 1, Step 2G-Polish — NPC Intro Alignment + Dynamic Level 1 Tutorials & Controls Panel (DONE)**
+  - Updated `tools/pack_chroma_sprites.py` with `align_torso=True` for Dr. Tariq and Old Khaled (upper-torso `15%-50%` X-center alignment locked to `CELL_SIZE/2` and strict `y=248` boot baseline). Repacked `assets/sprites/npcs/tariq_khaled_sheet.png` (`tariq` X spread `0.9 px`, `khaled` `1.0 px`, zero foot drift).
+  - Updated `scenes/levels/s1_l01_pier_nine.gd`: calm NPC `idle` at `4.5 FPS` (frames `0–3`), `talk` at `5.5 FPS` (frames `4–5`), speaker-exclusive talk playback synced to `DialogueManager`, initial `flip_h=true` facing Jashu at spawn, and `0.6 m` horizontal facing deadzone.
+  - Added reusable `ui/components/controls_panel.tscn/.gd` listing all PC and Touch controls (opened from `PauseMenu`'s new `CONTROLS` button or toggled anytime via `F1`).
+  - Added `TutorialPromptBanner` pill (`MOUSE_FILTER_IGNORE`, dark obsidian + gold border) above `BottomArea` in `ui/hud_main.tscn/.gd` that auto-switches text live between Keyboard/Mouse and Touch (`F4` / mobile), plus pulsing sniper beacon reticle in `ui/components/aim_reticle.gd`.
+  - Wired all 5 progression-gated Level 1 tutorials in `s1_l01_pier_nine.gd`: Zone 1 Move + Jump (after intro dialogue), Zone 2 Wall-Run (until completed), Zone 3 First Smuggler (until defeated), Zone 3 Red-Flash Gun Parry (`1.0 s` slow-mo), and Zone 3 Layer 2 Sniper (banner + pulsing beacon until killed).
+  - Expanded `tests/test_step2g.gd` covering NPC torso spread, FPS, speaker-only talk, `0.6 m` deadzone, `F1`/`PauseMenu` ControlsPanel, `F4` live text swap, and all 5 progression-gated tutorials.
+
+- **Next Step:** Playtest full Milestone 1 prototype (art + audio + NPCs + tutorials + controls), then begin Milestone 2 (Stone Recall, Mind Room, Levels 2–4).

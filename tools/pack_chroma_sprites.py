@@ -51,6 +51,7 @@ class StripSpec:
     expected_count: int
     ref_index: int
     slices: tuple[SliceDef, ...]
+    align_torso: bool = False
 
 
 @dataclass(frozen=True)
@@ -271,7 +272,21 @@ def pack_strip(
             edge_spill = (resized[:, :, 3] > 0) & touches_trans & (rgb[:, :, 1] > max_rb)
             resized[:, :, 1][edge_spill] = max_rb[edge_spill].astype(np.uint8)
 
-            dest_x = out_col * CELL_SIZE + (CELL_SIZE - new_w) // 2
+            if spec.align_torso:
+                # Planted torso/boot anchor alignment (top 15%-50% X center-of-mass) prevents idle/talk wobble.
+                y_lo = int(new_h * 0.15)
+                y_hi = max(y_lo + 1, int(new_h * 0.50))
+                band = resized[y_lo:y_hi, :, 3] > 0
+                if np.any(band):
+                    _by, bx = np.where(band)
+                    torso_cx = float(bx.mean())
+                else:
+                    torso_cx = float(new_w) * 0.5
+                rel_x = int(round((CELL_SIZE * 0.5) - torso_cx))
+                rel_x = max(0, min(CELL_SIZE - new_w, rel_x))
+                dest_x = out_col * CELL_SIZE + rel_x
+            else:
+                dest_x = out_col * CELL_SIZE + (CELL_SIZE - new_w) // 2
             dest_y = sl.out_row * CELL_SIZE + max(2, BASELINE_Y - new_h)
 
             sheet_y0 = max(sl.out_row * CELL_SIZE, dest_y)
@@ -318,6 +333,7 @@ def build_atlases() -> Sequence[AtlasSpec]:
                         SliceDef("tariq_idle", (0, 1, 2, 3), 0, 0),
                         SliceDef("tariq_talk", (4, 5), 0, 4),
                     ),
+                    align_torso=True,
                 ),
                 StripSpec(
                     label="khaled",
@@ -328,6 +344,7 @@ def build_atlases() -> Sequence[AtlasSpec]:
                         SliceDef("khaled_idle", (0, 1, 2, 3), 1, 0),
                         SliceDef("khaled_talk", (4, 5), 1, 4),
                     ),
+                    align_torso=True,
                 ),
             ),
         ),

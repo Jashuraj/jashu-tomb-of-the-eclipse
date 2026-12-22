@@ -9,6 +9,7 @@ signal craft_requested()
 
 const PAUSE_SCENE: PackedScene = preload("res://ui/pause_menu.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
+const CONTROLS_SCENE: PackedScene = preload("res://ui/components/controls_panel.tscn")
 const PORTRAIT_NORMAL_PATH: String = "res://assets/sprites/ui/jashu_portrait_normal.png"
 const PORTRAIT_LOW_PATH: String = "res://assets/sprites/ui/jashu_portrait_low.png"
 const PORTRAIT_FALLBACK_PATH: String = "res://assets/sprites/ui/jashu_portrait_placeholder.png"
@@ -38,6 +39,10 @@ var _banner_tween: Tween = null
 var _debug_visible: bool = false
 var _pause_overlay: PauseMenu = null
 var _settings_overlay: SettingsMenu = null
+var _controls_overlay: ControlsPanel = null
+var _tutorial_id: StringName = &""
+var _tutorial_pc_text: String = ""
+var _tutorial_touch_text: String = ""
 var _portrait_normal: Texture2D = null
 var _portrait_low: Texture2D = null
 var _current_hp: int = 100
@@ -74,6 +79,8 @@ var _aim_reticle: AimReticle = null
 @onready var btn_power: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnPower
 @onready var context_pill: PanelContainer = $SafeAreaHUD/RootVBox/BottomArea/ContextPill
 @onready var context_label: Label = $SafeAreaHUD/RootVBox/BottomArea/ContextPill/ContextLabel
+@onready var tutorial_banner: PanelContainer = $SafeAreaHUD/RootVBox/TutorialPromptBanner
+@onready var tutorial_label: Label = $SafeAreaHUD/RootVBox/TutorialPromptBanner/TutorialLabel
 @onready var debug_label: Label = $SafeAreaHUD/RootVBox/DebugLabel
 
 
@@ -149,6 +156,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"pause"):
 		open_pause()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey:
+		var ke: InputEventKey = event
+		if ke.pressed and not ke.echo and ke.keycode == KEY_F1:
+			toggle_controls_overlay()
+			get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:
@@ -281,8 +293,58 @@ func open_settings() -> void:
 	_settings_overlay.closed.connect(func() -> void: _settings_overlay = null)
 
 
+func toggle_controls_overlay() -> void:
+	if _controls_overlay != null and is_instance_valid(_controls_overlay):
+		_controls_overlay.queue_free()
+		_controls_overlay = null
+		return
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	_controls_overlay = CONTROLS_SCENE.instantiate() as ControlsPanel
+	add_child(_controls_overlay)
+	_controls_overlay.closed.connect(func() -> void: _controls_overlay = null)
+
+
+func set_tutorial_prompt(prompt_id: StringName, pc_text: String, touch_text: String) -> void:
+	_tutorial_id = prompt_id
+	_tutorial_pc_text = pc_text
+	_tutorial_touch_text = touch_text
+	refresh_tutorial_text()
+
+
+func clear_tutorial_prompt(prompt_id: StringName = &"") -> void:
+	if prompt_id != &"" and _tutorial_id != prompt_id:
+		return
+	_tutorial_id = &""
+	_tutorial_pc_text = ""
+	_tutorial_touch_text = ""
+	tutorial_banner.visible = false
+	tutorial_label.text = ""
+
+
+func get_active_tutorial_id() -> StringName:
+	return _tutorial_id
+
+
+func is_touch_hud_active() -> bool:
+	return _touch_detected or GameManager.touch_hud_forced
+
+
+func refresh_tutorial_text() -> void:
+	if _tutorial_id == &"":
+		tutorial_banner.visible = false
+		return
+	tutorial_label.text = _tutorial_touch_text if is_touch_hud_active() else _tutorial_pc_text
+	tutorial_banner.visible = not tutorial_label.text.is_empty()
+
+
+func set_sniper_beacon(screen_pos: Vector2, active: bool) -> void:
+	if _aim_reticle != null:
+		_aim_reticle.set_sniper_beacon(screen_pos, active)
+
+
 func _refresh_touch_visibility() -> void:
 	touch_root.visible = _touch_detected or GameManager.touch_hud_forced
+	refresh_tutorial_text()
 
 
 func _on_health_changed(current: int, max_val: int) -> void:

@@ -79,6 +79,11 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "RESTART CHECKPOINT"
 
+[node name="ControlsBtn" type="Button" parent="SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "CONTROLS"
+
 [node name="SettingsBtn" type="Button" parent="SafeArea/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2

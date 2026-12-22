@@ -1,0 +1,74 @@
+class_name ControlsPanel
+extends Control
+## Reusable Controls reference overlay listing PC Keyboard/Mouse and Touch actions.
+
+signal closed()
+
+const ROWS: Array = [
+	["ACTION", "PC KEYBOARD / MOUSE", "TOUCH / ANDROID"],
+	["Move", "A / D  or  Arrow Keys", "Left Joystick"],
+	["Jump / Wall-Kick", "SPACE  or  W", "JUMP Button"],
+	["Wall-Run", "Jump at Chalked Wall + Hold A/D", "JUMP + Hold Joystick"],
+	["Dagger Slash", "Left Click", "SWORD Button"],
+	["Parry / Deflect", "Right Click", "SWORD (Timed)"],
+	["Dodge Roll", "Shift", "DODGE Button"],
+	["Shoot / Gun-Parry", "F  (Aim w/ Mouse)", "SHOOT (Tap / Drag)"],
+	["Reload Pistol", "R", "Auto on Empty"],
+	["Lane Hop", "V  or  S + SPACE", "Context Prompt"],
+	["Mind Power", "E  (Cycle: Q / 1-4)", "RECALL (Hold: Cycle)"],
+	["Advance Dialogue", "C  or  NEXT Button", "NEXT Button"],
+	["Controls / Pause", "F1  /  Esc", "OPT / Pause Icon"],
+	["Toggle Touch HUD", "F4 (PC Preview)", "Auto on Mobile"],
+]
+
+@onready var safe_area: MarginContainer = $SafeArea
+@onready var grid: GridContainer = $SafeArea/Center/Panel/VBox/Grid
+@onready var close_btn: Button = $SafeArea/Center/Panel/VBox/CloseBtn
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
+	close_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
+	get_viewport().size_changed.connect(func() -> void:
+		SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
+	)
+	_populate_grid()
+	close_btn.pressed.connect(_on_close)
+
+
+func _populate_grid() -> void:
+	for c: Node in grid.get_children():
+		c.queue_free()
+	for r_idx: int in ROWS.size():
+		var row: Array = ROWS[r_idx]
+		var is_header: bool = (r_idx == 0)
+		for col_idx: int in 3:
+			var lbl := Label.new()
+			lbl.text = str(row[col_idx])
+			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if is_header:
+				lbl.add_theme_color_override("font_color", Color(0.96, 0.78, 0.34, 1.0))
+				lbl.add_theme_font_size_override("font_size", 14)
+			elif col_idx == 0:
+				lbl.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85, 1.0))
+				lbl.add_theme_font_size_override("font_size", 13)
+			else:
+				lbl.add_theme_color_override("font_color", Color(0.76, 0.86, 0.94, 1.0) if col_idx == 1 else Color(0.72, 0.94, 0.82, 1.0))
+				lbl.add_theme_font_size_override("font_size", 13)
+			grid.add_child(lbl)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var ke: InputEventKey = event
+		if ke.pressed and not ke.echo and (ke.keycode == KEY_F1 or ke.keycode == KEY_ESCAPE):
+			_on_close()
+			get_viewport().set_input_as_handled()
+
+
+func _on_close() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	closed.emit()
+	queue_free()
