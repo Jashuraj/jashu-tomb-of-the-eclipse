@@ -12,6 +12,18 @@ const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const PORTRAIT_NORMAL_PATH: String = "res://assets/sprites/ui/jashu_portrait_normal.png"
 const PORTRAIT_LOW_PATH: String = "res://assets/sprites/ui/jashu_portrait_low.png"
 const PORTRAIT_FALLBACK_PATH: String = "res://assets/sprites/ui/jashu_portrait_placeholder.png"
+const ICON_GOLD_PATH: String = "res://assets/sprites/ui/icon_gold_coin.png"
+const ICON_SHARD_PATH: String = "res://assets/sprites/ui/icon_scarab_shard.png"
+const ICON_LUCIDITY_PATH: String = "res://assets/sprites/ui/icon_lucidity.png"
+const ICON_MIND_POWER_PATH: String = "res://assets/sprites/ui/icon_mind_power.png"
+const ICON_JUMP_PATH: String = "res://assets/sprites/ui/icon_jump.png"
+const ICON_SHOOT_PATH: String = "res://assets/sprites/ui/icon_shoot.png"
+const ICON_SWORD_PATH: String = "res://assets/sprites/ui/icon_sword.png"
+const ICON_DODGE_PATH: String = "res://assets/sprites/ui/icon_dodge.png"
+const ICON_CRAFT_PATH: String = "res://assets/sprites/ui/icon_craft.png"
+const ICON_PAUSE_PATH: String = "res://assets/sprites/ui/icon_pause.png"
+const ICON_SETTINGS_PATH: String = "res://assets/sprites/ui/icon_settings.png"
+const ICON_MAP_PATH: String = "res://assets/sprites/ui/icon_map.png"
 const LOW_PORTRAIT_THRESHOLD: int = 35
 const POWER_LABELS: Dictionary = {
 	&"stone_recall": "RECALL",
@@ -36,9 +48,12 @@ var _aim_reticle: AimReticle = null
 @onready var safe_area_hud: MarginContainer = $SafeAreaHUD
 @onready var portrait_rect: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/PortraitFrame/Portrait
 @onready var hp_bar: ProgressBar = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/HealthBar
-@onready var lucidity_bar: ProgressBar = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityBar
-@onready var gold_label: Label = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldLabel
-@onready var shards_label: Label = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/ShardsLabel
+@onready var lucidity_icon: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityRow/LucidityIcon
+@onready var lucidity_bar: ProgressBar = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityRow/LucidityBar
+@onready var gold_icon: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldGroup/GoldIcon
+@onready var gold_label: Label = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldGroup/GoldLabel
+@onready var shards_icon: TextureRect = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/ShardsGroup/ShardsIcon
+@onready var shards_label: Label = $SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/ShardsGroup/ShardsLabel
 @onready var banner_panel: PanelContainer = $SafeAreaHUD/RootVBox/TopRow/TopCenterBanner
 @onready var banner_title: Label = $SafeAreaHUD/RootVBox/TopRow/TopCenterBanner/BannerVBox/BannerTitle
 @onready var banner_objective: Label = $SafeAreaHUD/RootVBox/TopRow/TopCenterBanner/BannerVBox/BannerObjective
@@ -73,20 +88,26 @@ func _ready() -> void:
 	else:
 		_portrait_low = _portrait_normal
 	_refresh_portrait_texture()
+	_load_hud_icons()
 	_enforce_mouse_filter_ignore(safe_area_hud)
 	_restore_interactive_filters()
 	_apply_safe_area_margins()
 	get_viewport().size_changed.connect(_apply_safe_area_margins)
 
 	settings_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
 		open_settings()
 		settings_requested.emit()
 	)
 	pause_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
 		open_pause()
 		pause_requested.emit()
 	)
-	map_btn.pressed.connect(func() -> void: map_requested.emit())
+	map_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		map_requested.emit()
+	)
 
 	_setup_touch_controls()
 	_touch_detected = OS.has_feature("mobile")
@@ -198,7 +219,10 @@ func _setup_touch_controls() -> void:
 		if _player != null:
 			_player.set_touch_aim_vector(dir, active)
 	)
-	btn_craft.action_pressed.connect(func() -> void: craft_requested.emit())
+	btn_craft.action_pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		craft_requested.emit()
+	)
 	btn_power.long_press_sec = 0.30
 	btn_power.action_pressed.connect(func() -> void:
 		if _player != null:
@@ -273,6 +297,47 @@ func _on_lucidity_changed(current: int, max_val: int) -> void:
 	lucidity_bar.max_value = maxi(1, max_val)
 	lucidity_bar.value = current
 	_refresh_portrait_texture()
+
+
+func _load_hud_icons() -> void:
+	if ResourceLoader.exists(ICON_LUCIDITY_PATH):
+		lucidity_icon.texture = load(ICON_LUCIDITY_PATH)
+	if ResourceLoader.exists(ICON_GOLD_PATH):
+		gold_icon.texture = load(ICON_GOLD_PATH)
+	if ResourceLoader.exists(ICON_SHARD_PATH):
+		shards_icon.texture = load(ICON_SHARD_PATH)
+	if ResourceLoader.exists(ICON_SETTINGS_PATH):
+		settings_btn.icon = load(ICON_SETTINGS_PATH)
+		settings_btn.text = ""
+	else:
+		settings_btn.text = "OPT"
+	if ResourceLoader.exists(ICON_PAUSE_PATH):
+		pause_btn.icon = load(ICON_PAUSE_PATH)
+		pause_btn.text = ""
+	else:
+		pause_btn.text = "||"
+	if ResourceLoader.exists(ICON_MAP_PATH):
+		map_btn.icon = load(ICON_MAP_PATH)
+		map_btn.text = ""
+	else:
+		map_btn.text = "MAP"
+
+	var touch_icon_map: Array = [
+		[btn_jump, ICON_JUMP_PATH, 0.58],
+		[btn_shoot, ICON_SHOOT_PATH, 0.62],
+		[btn_sword, ICON_SWORD_PATH, 0.62],
+		[btn_dodge, ICON_DODGE_PATH, 0.60],
+		[btn_craft, ICON_CRAFT_PATH, 0.58],
+		[btn_power, ICON_MIND_POWER_PATH, 0.90],
+	]
+	for entry: Array in touch_icon_map:
+		var btn: TouchActionButton = entry[0]
+		var path: String = str(entry[1])
+		btn.icon_scale = float(entry[2])
+		if ResourceLoader.exists(path):
+			btn.icon_texture = load(path)
+			btn.icon_modulate = Color.WHITE
+		btn.queue_redraw()
 
 
 func _refresh_portrait_texture() -> void:

@@ -596,6 +596,7 @@ func request_dodge() -> void:
 	_dodge_cooldown = tuning.dodge_duration + tuning.dodge_cooldown
 	velocity.x = float(facing) * tuning.dodge_speed
 	velocity.y = minf(velocity.y, 0.0)
+	AudioManager.play_sfx(&"dodge_swoosh", 0.08)
 	_set_state(&"dodge")
 
 
@@ -621,6 +622,7 @@ func _execute_slash() -> void:
 	move_and_collide(Vector3(float(facing) * 0.30, 0.0, 0.0))
 	global_position.z = get_active_lane_z()
 	_spawn_slash_arc(_combo_step)
+	AudioManager.play_sfx(&"dagger_slash", 0.10)
 	var anim: StringName = StringName("slash_%d" % _combo_step)
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim):
 		current_state = anim
@@ -660,6 +662,7 @@ func request_shoot() -> void:
 	ammo_mag -= 1
 	_fire_cooldown = tuning.pistol_fire_interval
 	_shoot_anim_timer = 0.28
+	AudioManager.play_sfx(&"pistol_shot", 0.06)
 	_set_state(&"shoot_aim")
 	ammo_changed.emit(ammo_mag, ammo_reserve, _is_reloading)
 	_fire_pistol_ray()
@@ -672,6 +675,7 @@ func request_reload() -> void:
 		return
 	_is_reloading = true
 	_reload_timer = tuning.pistol_reload_duration
+	AudioManager.play_sfx(&"pistol_reload", 0.04)
 	ammo_changed.emit(ammo_mag, ammo_reserve, _is_reloading)
 
 
@@ -1106,6 +1110,7 @@ func _perform_slash_hit() -> void:
 			if collider is Node3D:
 				_spawn_hit_sparks((collider as Node3D).global_position + Vector3(0.0, 1.15, 0.1))
 	if hit_any:
+		AudioManager.play_sfx(&"hit_thud", 0.08)
 		add_trauma(0.24 if _combo_step == 3 else 0.13)
 		if _combo_step == 3:
 			GameManager.trigger_hit_stop(tuning.hit_stop_heavy)
@@ -1127,6 +1132,7 @@ func _check_parry_deflect() -> void:
 				stone_recall_energy = minf(100.0, stone_recall_energy + tuning.parry_stone_recall_refill)
 				adjust_lucidity(tuning.parry_lucidity_finisher)
 				add_trauma(0.32)
+				AudioManager.play_sfx(&"sword_parry_clang", 0.06)
 				if collider is Node3D:
 					_spawn_hit_sparks((collider as Node3D).global_position + Vector3(0.0, 1.15, 0.15))
 				parry_triggered.emit(true)
@@ -1161,6 +1167,7 @@ func _apply_pistol_hit_on_collider(collider: Object, hit_pos: Vector3, start_pos
 		if collider.has_method(&"apply_gun_parry"):
 			collider.call(&"apply_gun_parry", tuning.gun_parry_stun_duration)
 		gun_parry_fired.emit(str(collider.name))
+		AudioManager.play_sfx(&"gun_parry_boom", 0.05)
 		add_trauma(0.40)
 		_spawn_hit_sparks(hit_pos)
 		GameManager.trigger_hit_stop(tuning.hit_stop_finisher)
@@ -1168,6 +1175,7 @@ func _apply_pistol_hit_on_collider(collider: Object, hit_pos: Vector3, start_pos
 		var is_head: bool = (collider is Node3D) and (hit_pos.y > (collider as Node3D).global_position.y + 1.45)
 		var dmg: int = tuning.pistol_damage_headshot if is_head else tuning.pistol_damage_body
 		collider.call(&"take_bullet_hit", dmg, is_head)
+		AudioManager.play_sfx(&"hit_thud", 0.08, -3.0)
 		_spawn_hit_sparks(hit_pos)
 
 
@@ -1257,6 +1265,7 @@ func _spawn_foot_dust() -> void:
 	m.scale = Vector3(0.7, 0.7, 1.0)
 	m.visible = true
 	_dust_timers[idx] = 0.22
+	AudioManager.play_sfx(&"footstep_wet", 0.14, -10.0)
 
 
 func _update_vfx(delta: float) -> void:

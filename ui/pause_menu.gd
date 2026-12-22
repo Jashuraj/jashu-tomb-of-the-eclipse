@@ -40,18 +40,21 @@ func _exit_tree() -> void:
 
 
 func _on_resume() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	GameManager.set_paused(false)
 	resumed.emit()
 	queue_free()
 
 
 func _on_restart() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	GameManager.set_paused(false)
 	restart_requested.emit()
 	GameManager.restart_checkpoint()
 
 
 func _on_settings() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	if _settings_overlay != null and is_instance_valid(_settings_overlay):
 		return
 	_settings_overlay = SETTINGS_SCENE.instantiate() as SettingsMenu
@@ -62,6 +65,7 @@ func _on_settings() -> void:
 
 
 func _on_quit_to_title() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	GameManager.set_paused(false)
 	quit_to_title_requested.emit()
 	GameManager.load_scene(GameManager.TITLE_SCENE_PATH)

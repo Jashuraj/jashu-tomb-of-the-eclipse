@@ -8,6 +8,9 @@ signal aim_dragged(direction: Vector2, active: bool)
 signal long_pressed()
 
 @export var label_text: String = "BTN"
+@export var icon_texture: Texture2D = null
+@export var icon_scale: float = 0.60
+@export var icon_modulate: Color = Color(0.98, 0.95, 0.88, 1.0)
 @export var button_color: Color = Color(0.16, 0.14, 0.12, 0.72)
 @export var border_color: Color = Color(0.95, 0.72, 0.30, 0.92)
 @export var active_color: Color = Color(1.0, 0.62, 0.24, 0.90)
@@ -132,6 +135,15 @@ func _draw() -> void:
 	if enable_aim_drag and _pressed and _drag_vec.length_squared() > 0.01:
 		var tip: Vector2 = center + Vector2(_drag_vec.x, -_drag_vec.y) * (radius * 0.85)
 		draw_line(center, tip, Color(1.0, 0.9, 0.5, 1.0), 3.0)
+	if icon_texture != null:
+		var tex_sz: Vector2 = icon_texture.get_size()
+		if tex_sz.x > 0.0 and tex_sz.y > 0.0:
+			var max_dim: float = radius * 2.0 * clampf(icon_scale, 0.25, 1.05)
+			var fit: float = minf(max_dim / tex_sz.x, max_dim / tex_sz.y)
+			var draw_sz := tex_sz * fit
+			var rect := Rect2(center - draw_sz * 0.5, draw_sz)
+			draw_texture_rect(icon_texture, rect, false, icon_modulate)
+			return
 	var font: Font = ThemeDB.fallback_font
 	var font_size: int = 12 if size.x < 68.0 else 13
 	var text_size: Vector2 = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)

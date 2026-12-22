@@ -66,10 +66,12 @@ func collect_settings() -> Dictionary:
 
 
 func _on_save_pressed() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	SaveManager.update_settings(collect_settings())
 	_on_close_pressed()
 
 
 func _on_close_pressed() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	closed.emit()
 	queue_free()

@@ -28,7 +28,10 @@ func _ready() -> void:
 	apply_summary(GameManager.pending_level_summary)
 	next_btn.pressed.connect(_on_next)
 	replay_btn.pressed.connect(_on_replay)
-	title_btn.pressed.connect(func() -> void: GameManager.load_scene(GameManager.TITLE_SCENE_PATH))
+	title_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.load_scene(GameManager.TITLE_SCENE_PATH)
+	)
 
 
 func apply_summary(summary: Dictionary) -> void:
@@ -47,10 +50,12 @@ func apply_summary(summary: Dictionary) -> void:
 
 
 func _on_next() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	var lvl: int = int(GameManager.pending_level_summary.get("level", 1))
 	GameManager.start_level(lvl + 1)
 
 
 func _on_replay() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	var lvl: int = int(GameManager.pending_level_summary.get("level", 1))
 	GameManager.start_level(lvl)

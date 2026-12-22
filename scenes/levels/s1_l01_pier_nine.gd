@@ -8,6 +8,11 @@ const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
 const NPC_SHEET_PATH: String = "res://assets/sprites/npcs/tariq_khaled_sheet.png"
 const NPC_META_PATH: String = "res://assets/sprites/npcs/tariq_khaled_sheet_meta.json"
 const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
+const TEX_CONCRETE_PATH: String = "res://assets/textures/pier_nine/tex_dock_concrete.png"
+const TEX_BRICK_PATH: String = "res://assets/textures/pier_nine/tex_warehouse_brick.png"
+const TEX_CONTAINER_PATH: String = "res://assets/textures/pier_nine/tex_container_rust.png"
+const TEX_BARGE_WOOD_PATH: String = "res://assets/textures/pier_nine/tex_barge_wood.png"
+const TEX_CRATE_PATH: String = "res://assets/textures/pier_nine/tex_ancient_crate.png"
 
 var _elapsed_sec: float = 0.0
 var _flashback_triggered: bool = false
@@ -30,6 +35,13 @@ var _swing_time: float = 0.0
 var _alarm_light: OmniLight3D = null
 var _tariq_sprite: AnimatedSprite3D = null
 var _khaled_sprite: AnimatedSprite3D = null
+var _combat_music_active: bool = false
+var _combat_cooldown: float = 0.0
+var _mat_concrete: StandardMaterial3D = null
+var _mat_brick_wall: StandardMaterial3D = null
+var _mat_container: StandardMaterial3D = null
+var _mat_wood: StandardMaterial3D = null
+var _mat_crate: StandardMaterial3D = null
 
 @onready var player: JashuPlayer = $Jashu
 @onready var hud: HudMain = $HudMain
@@ -61,6 +73,7 @@ func _ready() -> void:
 		GameManager.apply_graphics_preset_to_lights(self, str(s.get("graphics_preset", "medium")))
 	)
 
+	_init_materials()
 	_build_geometry()
 	_build_npcs()
 	_build_rain_multimesh()
@@ -68,11 +81,15 @@ func _ready() -> void:
 	_build_interactables_and_triggers()
 	_spawn_enemies()
 	_play_opening_dialogue()
+	AudioManager.play_music(AudioManager.MUSIC_L1_EXPLORE, 1.0)
+	AudioManager.set_rain_ambience(true)
+	AudioManager.set_harbor_alarm(false)
 
 
 func _exit_tree() -> void:
 	_tut_token += 1
 	Engine.time_scale = 1.0
+	AudioManager.stop_all_ambience()
 	if DialogueManager.dialogue_started.is_connected(_on_dialogue_speaker_changed):
 		DialogueManager.dialogue_started.disconnect(_on_dialogue_speaker_changed)
 	if DialogueManager.dialogue_ended.is_connected(_on_dialogue_ended_npcs):
@@ -93,11 +110,12 @@ func _physics_process(delta: float) -> void:
 		_swing_time += delta
 		_swing_beam.position.x = _swing_base_x + sin(_swing_time * 1.4) * 2.2
 
-	# 10 Hz light budget cull: keep at most 3 active OmniLights near player (+1 Directional = <=4 total).
+	# 10 Hz light budget cull + combat music crossfade check.
 	_light_check_timer += delta
 	if _light_check_timer >= 0.10:
 		_light_check_timer = 0.0
 		_update_active_lights()
+		_update_combat_music(0.10)
 
 	if _alarm_active:
 		_alarm_remaining -= delta
@@ -125,7 +143,62 @@ func _update_active_lights() -> void:
 		(ranked[i]["light"] as OmniLight3D).visible = (i < cap)
 
 
-func _add_box_body(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, col: Color, layer: int = 1) -> StaticBody3D:
+func _update_combat_music(step_sec: float) -> void:
+	var near_enemy: bool = false
+	if not _alarm_active:
+		for node: Node in enemies_root.get_children():
+			var en: Node3D = node as Node3D
+			if en == null or not is_instance_valid(en):
+				continue
+			if "is_dead" in en and bool(en.get("is_dead")):
+				continue
+			var rng_lim: float = 16.0 if absf(en.global_position.z) > 1.0 else 13.0
+			if absf(en.global_position.x - player.global_position.x) <= rng_lim:
+				near_enemy = true
+				break
+	var want_combat: bool = _alarm_active or near_enemy
+	if want_combat:
+		_combat_cooldown = 4.0
+		if not _combat_music_active:
+			_combat_music_active = true
+			AudioManager.play_music(AudioManager.MUSIC_L1_COMBAT, 1.0)
+	elif _combat_music_active:
+		_combat_cooldown -= step_sec
+		if _combat_cooldown <= 0.0:
+			_combat_music_active = false
+			AudioManager.play_music(AudioManager.MUSIC_L1_EXPLORE, 1.4)
+
+
+func _make_world_material(tex_path: String, fallback_col: Color, tile_size_m: float, roughness_val: float, triplanar: bool) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color.WHITE if ResourceLoader.exists(tex_path) else fallback_col
+	mat.roughness = roughness_val
+	mat.metallic = 0.08
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if ResourceLoader.exists(tex_path):
+		mat.albedo_texture = load(tex_path)
+		if triplanar:
+			mat.uv1_triplanar = true
+			var inv: float = 1.0 / maxf(tile_size_m, 0.25)
+			mat.uv1_scale = Vector3(inv, inv, inv)
+		else:
+			mat.uv1_scale = Vector3(1.0, 1.0, 1.0)
+	return mat
+
+
+func _init_materials() -> void:
+	# Wet dark concrete gets subtle sheen (roughness 0.34) for harbor rain reflections under GL Compatibility.
+	_mat_concrete = _make_world_material(TEX_CONCRETE_PATH, Color(0.24, 0.25, 0.27, 1.0), 3.6, 0.34, true)
+	_mat_brick_wall = _make_world_material(TEX_BRICK_PATH, Color(0.16, 0.32, 0.38, 1.0), 2.8, 0.78, true)
+	if _mat_brick_wall.albedo_texture != null:
+		# Subtle cool teal tint so runnable brick walls stay distinct while showing masonry grain.
+		_mat_brick_wall.albedo_color = Color(0.68, 0.88, 0.96, 1.0)
+	_mat_container = _make_world_material(TEX_CONTAINER_PATH, Color(0.30, 0.34, 0.30, 1.0), 3.2, 0.52, true)
+	_mat_wood = _make_world_material(TEX_BARGE_WOOD_PATH, Color(0.36, 0.25, 0.16, 1.0), 3.4, 0.72, true)
+	_mat_crate = _make_world_material(TEX_CRATE_PATH, Color(0.95, 0.72, 0.25, 1.0), 1.0, 0.68, false)
+
+
+func _add_box_body(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, col: Color, layer: int = 1, mat_override: StandardMaterial3D = null) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.position = pos
@@ -139,10 +212,13 @@ func _add_box_body(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3,
 	var mi := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = sz
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = col
 	mi.mesh = mesh
-	mi.material_override = mat
+	if mat_override != null:
+		mi.material_override = mat_override
+	else:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = col
+		mi.material_override = mat
 	body.add_child(mi)
 	parent.add_child(body)
 	return body
@@ -156,7 +232,8 @@ func _add_wall_run_panel(node_name: String, center_x: float, span_width: float) 
 		Vector3(center_x, 2.3, -0.95),
 		Vector3(span_width, 3.2, 0.35),
 		Color(0.16, 0.32, 0.38, 1.0),
-		32
+		32,
+		_mat_brick_wall
 	)
 	# Painted bright teal scuff-strip & rail chevrons so runnable walls read unmistakably.
 	var strip_mat := StandardMaterial3D.new()
@@ -191,32 +268,32 @@ func _build_geometry() -> void:
 	var catwalk := Color(0.26, 0.28, 0.33, 1.0)
 
 	# Zone 1: Pier Start (X = -4..24) + gap (24..28) + Dock Gate apron (28..48)
-	_add_box_body(world_root, "PierStart", Vector3(10.0, -0.5, 0.0), Vector3(28.0, 1.0, 3.2), concrete)
-	_add_box_body(world_root, "ShippingCrates", Vector3(15.0, 0.65, 0.0), Vector3(3.2, 1.3, 2.4), crate)
-	_add_box_body(world_root, "PierApron", Vector3(38.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "PierStart", Vector3(10.0, -0.5, 0.0), Vector3(28.0, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_box_body(world_root, "ShippingCrates", Vector3(15.0, 0.65, 0.0), Vector3(3.2, 1.3, 2.4), crate, 1, _mat_container)
+	_add_box_body(world_root, "PierApron", Vector3(38.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.2), concrete, 1, _mat_concrete)
 
 	# Zone 2: 10.5 m gap (48..58.5) requiring forgiving WallRunZone + Warehouse Roof (58.5..85)
 	_add_wall_run_panel("WallRunZ2", 53.25, 11.4)
-	_add_box_body(world_root, "WarehouseRoof", Vector3(71.75, -0.5, 0.0), Vector3(26.5, 1.0, 3.2), concrete)
-	_add_box_body(world_root, "SkylightLedge", Vector3(64.0, 3.1, 0.0), Vector3(5.0, 0.5, 2.6), crate)
+	_add_box_body(world_root, "WarehouseRoof", Vector3(71.75, -0.5, 0.0), Vector3(26.5, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_box_body(world_root, "SkylightLedge", Vector3(64.0, 3.1, 0.0), Vector3(5.0, 0.5, 2.6), crate, 1, _mat_container)
 
 	# Zone 3: Crane Yard (85..135) + Layer 2 sniper catwalk
-	_add_box_body(world_root, "CraneYard", Vector3(110.0, -0.5, 0.0), Vector3(50.0, 1.0, 3.2), concrete)
-	_add_box_body(world_root, "CatwalkL2", Vector3(122.0, 2.1, -4.0), Vector3(10.0, 0.6, 2.8), catwalk)
+	_add_box_body(world_root, "CraneYard", Vector3(110.0, -0.5, 0.0), Vector3(50.0, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_box_body(world_root, "CatwalkL2", Vector3(122.0, 2.1, -4.0), Vector3(10.0, 0.6, 2.8), catwalk, 1, _mat_container)
 
 	# Zone 4: Smuggler Barge (136..170)
-	_add_box_body(world_root, "BargeDeck", Vector3(153.0, -0.4, 0.0), Vector3(34.0, 1.0, 3.6), wood)
+	_add_box_body(world_root, "BargeDeck", Vector3(153.0, -0.4, 0.0), Vector3(34.0, 1.0, 3.6), wood, 1, _mat_wood)
 
 	# Zone 5: Harbor Alarm Escape (170..236) with 10 m WallRunZone gaps
-	_add_box_body(world_root, "EscapeA", Vector3(172.5, -0.5, 0.0), Vector3(5.0, 1.0, 3.2), concrete)
+	_add_box_body(world_root, "EscapeA", Vector3(172.5, -0.5, 0.0), Vector3(5.0, 1.0, 3.2), concrete, 1, _mat_concrete)
 	_add_wall_run_panel("WallRunZ5A", 180.0, 10.8)
-	_add_box_body(world_root, "EscapeB", Vector3(189.0, -0.5, 0.0), Vector3(8.0, 1.0, 3.2), concrete)
-	_add_box_body(world_root, "CatwalkZ5A", Vector3(189.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk)
+	_add_box_body(world_root, "EscapeB", Vector3(189.0, -0.5, 0.0), Vector3(8.0, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_box_body(world_root, "CatwalkZ5A", Vector3(189.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk, 1, _mat_container)
 	_add_wall_run_panel("WallRunZ5B", 198.0, 10.8)
-	_add_box_body(world_root, "EscapeC", Vector3(206.0, -0.5, 0.0), Vector3(6.0, 1.0, 3.2), concrete)
-	_add_box_body(world_root, "CatwalkZ5B", Vector3(206.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk)
-	_swing_beam = _add_box_body(world_root, "SwingingCargoBeam", Vector3(_swing_base_x, 0.2, 0.0), Vector3(4.2, 0.6, 2.4), wood)
-	_add_box_body(world_root, "EscapeEnd", Vector3(226.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.4), concrete)
+	_add_box_body(world_root, "EscapeC", Vector3(206.0, -0.5, 0.0), Vector3(6.0, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_box_body(world_root, "CatwalkZ5B", Vector3(206.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk, 1, _mat_container)
+	_swing_beam = _add_box_body(world_root, "SwingingCargoBeam", Vector3(_swing_base_x, 0.2, 0.0), Vector3(4.2, 0.6, 2.4), wood, 1, _mat_wood)
+	_add_box_body(world_root, "EscapeEnd", Vector3(226.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.4), concrete, 1, _mat_concrete)
 
 
 func _build_npcs() -> void:
@@ -347,7 +424,7 @@ func _build_zone_lights() -> void:
 
 func _build_interactables_and_triggers() -> void:
 	# Dock Gate + Breakable padlock at X = 33
-	var gate: StaticBody3D = _add_box_body(world_root, "DockGate", Vector3(33.8, 1.8, 0.0), Vector3(0.6, 3.6, 2.8), Color(0.28, 0.24, 0.2, 1.0))
+	var gate: StaticBody3D = _add_box_body(world_root, "DockGate", Vector3(33.8, 1.8, 0.0), Vector3(0.6, 3.6, 2.8), Color(0.28, 0.24, 0.2, 1.0), 1, _mat_container)
 	var lock := BreakableLock.new()
 	lock.name = "PadlockZ1"
 	lock.position = Vector3(33.0, 1.1, 0.0)
@@ -408,9 +485,15 @@ func _build_interactables_and_triggers() -> void:
 	var c_bm := BoxMesh.new()
 	c_bm.size = Vector3(1.4, 1.1, 1.4)
 	var c_mat := StandardMaterial3D.new()
-	c_mat.albedo_color = Color(0.95, 0.72, 0.25, 1.0)
+	if ResourceLoader.exists(TEX_CRATE_PATH):
+		c_mat.albedo_texture = load(TEX_CRATE_PATH)
+		c_mat.albedo_color = Color.WHITE
+		c_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	else:
+		c_mat.albedo_color = Color(0.95, 0.72, 0.25, 1.0)
 	c_mat.emission_enabled = true
 	c_mat.emission = Color(0.23, 0.91, 1.0, 1.0)
+	c_mat.emission_energy_multiplier = 0.55
 	c_mi.mesh = c_bm
 	c_mi.material_override = c_mat
 	crate_area.add_child(c_mi)
@@ -458,8 +541,10 @@ func _spawn_loot(n: String, pos: Vector3, g: int, a: int, h: int, spk: String, t
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(0.9, 0.7, 0.9)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.96, 0.74, 0.24, 1.0)
+	var mat: StandardMaterial3D = _mat_crate
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.96, 0.74, 0.24, 1.0)
 	mi.mesh = bm
 	mi.material_override = mat
 	c.add_child(mi)
@@ -525,6 +610,7 @@ func _spawn_enemies() -> void:
 func _on_enemy_defeated(gold_drop: int, ammo_drop: int) -> void:
 	player.add_gold(gold_drop)
 	player.add_ammo(ammo_drop)
+	AudioManager.play_sfx(&"gold_pickup", 0.06, -4.0)
 
 
 func _on_smuggler_telegraph(is_red: bool, _enemy: SmugglerMelee) -> void:
@@ -636,6 +722,9 @@ func inspect_clue(clue_node: Area3D, text: String) -> void:
 func start_escape_alarm() -> void:
 	_alarm_active = true
 	_alarm_remaining = 45.0
+	_combat_music_active = true
+	AudioManager.play_music(AudioManager.MUSIC_L1_COMBAT, 0.7)
+	AudioManager.set_harbor_alarm(true)
 	GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "ESCAPE PIER NINE!")
 
 
@@ -644,6 +733,7 @@ func complete_level_1() -> void:
 		return
 	_level_done = true
 	_alarm_active = false
+	AudioManager.stop_all_ambience()
 	DialogueManager.show_line(
 		"Dr. Tariq",
 		"God in heaven... Jashu, that iron isn't from this earth. And you just heard a name nobody has spoken in three thousand years. Get in—we're going to the Cairo Museum."

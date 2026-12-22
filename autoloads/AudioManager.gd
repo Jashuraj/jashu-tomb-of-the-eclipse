@@ -1,12 +1,121 @@
 extends Node
-## Audio manager for crossfading OGG music, pooled WAV SFX, and volume bus settings.
+## Audio manager for crossfading OGG music, looping ambience, pooled WAV SFX, and bus settings.
 
 signal music_changed(track_path: String)
 signal volumes_changed(master: float, music: float, sfx: float)
 
+const SFX_POOL_SIZE: int = 10
+const SFX_DIR: String = "res://assets/audio/sfx/"
+
+const MUSIC_TITLE: String = "res://assets/audio/music/theme_title.ogg"
+const MUSIC_L1_EXPLORE: String = "res://assets/audio/music/l1_harbor_explore.ogg"
+const MUSIC_L1_COMBAT: String = "res://assets/audio/music/l1_harbor_combat.ogg"
+
+const SFX_PATHS: Dictionary = {
+	&"pistol_shot": SFX_DIR + "pistol_shot.wav",
+	&"pistol_reload": SFX_DIR + "pistol_reload.wav",
+	&"dagger_slash": SFX_DIR + "dagger_slash.wav",
+	&"sword_parry_clang": SFX_DIR + "sword_parry_clang.wav",
+	&"gun_parry_boom": SFX_DIR + "gun_parry_boom.wav",
+	&"footstep_wet": SFX_DIR + "footstep_wet.wav",
+	&"dodge_swoosh": SFX_DIR + "dodge_swoosh.wav",
+	&"crowbar_swing": SFX_DIR + "crowbar_swing.wav",
+	&"hit_thud": SFX_DIR + "hit_thud.wav",
+	&"laser_lock_beep": SFX_DIR + "laser_lock_beep.wav",
+	&"gold_pickup": SFX_DIR + "gold_pickup.wav",
+	&"ui_click": SFX_DIR + "ui_click.wav",
+	&"rain_ambience_loop": SFX_DIR + "rain_ambience_loop.wav",
+	&"harbor_alarm_loop": SFX_DIR + "harbor_alarm_loop.wav",
+}
+
 var master_volume: float = 1.0
 var music_volume: float = 0.8
 var sfx_volume: float = 1.0
+var current_music_path: String = ""
+
+var _music_a: AudioStreamPlayer = null
+var _music_b: AudioStreamPlayer = null
+var _active_music_player: AudioStreamPlayer = null
+var _music_tween: Tween = null
+var _music_cache: Dictionary = {}
+var _sfx_cache: Dictionary = {}
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_cursor: int = 0
+var _rain_player: AudioStreamPlayer = null
+var _alarm_player: AudioStreamPlayer = null
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.randomize()
+	_ensure_buses()
+	_init_players()
+	apply_volume_settings(master_volume, music_volume, sfx_volume)
+
+
+func _exit_tree() -> void:
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+		_music_tween = null
+	for p: AudioStreamPlayer in [_music_a, _music_b, _rain_player, _alarm_player]:
+		if p != null:
+			p.stop()
+			p.stream = null
+	for p: AudioStreamPlayer in _sfx_pool:
+		if p != null:
+			p.stop()
+			p.stream = null
+	_music_cache.clear()
+	_sfx_cache.clear()
+
+
+func _ensure_buses() -> void:
+	if AudioServer.get_bus_index(&"Music") < 0:
+		AudioServer.add_bus()
+		var idx: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, &"Music")
+		AudioServer.set_bus_send(idx, &"Master")
+	if AudioServer.get_bus_index(&"SFX") < 0:
+		AudioServer.add_bus()
+		var idx: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, &"SFX")
+		AudioServer.set_bus_send(idx, &"Master")
+
+
+func _init_players() -> void:
+	_music_a = AudioStreamPlayer.new()
+	_music_a.name = "MusicPlayerA"
+	_music_a.bus = &"Music"
+	_music_a.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_music_a)
+
+	_music_b = AudioStreamPlayer.new()
+	_music_b.name = "MusicPlayerB"
+	_music_b.bus = &"Music"
+	_music_b.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_music_b)
+	_active_music_player = _music_a
+
+	_rain_player = AudioStreamPlayer.new()
+	_rain_player.name = "RainAmbiencePlayer"
+	_rain_player.bus = &"SFX"
+	_rain_player.volume_db = -12.0
+	add_child(_rain_player)
+
+	_alarm_player = AudioStreamPlayer.new()
+	_alarm_player.name = "HarborAlarmPlayer"
+	_alarm_player.bus = &"SFX"
+	_alarm_player.volume_db = -14.0
+	add_child(_alarm_player)
+
+	for i: int in SFX_POOL_SIZE:
+		var p := AudioStreamPlayer.new()
+		p.name = "SfxPlayer_%d" % i
+		p.bus = &"SFX"
+		p.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(p)
+		_sfx_pool.append(p)
 
 
 func apply_volume_settings(master: float, music: float, sfx: float) -> void:
@@ -29,15 +138,142 @@ func _set_bus_linear(bus_name: StringName, linear_val: float) -> void:
 		AudioServer.set_bus_volume_db(idx, linear_to_db(clamped))
 
 
-func play_music(track_path: String, _fade_sec: float = 1.0) -> void:
+func _load_music_stream(track_path: String) -> AudioStream:
+	if _music_cache.has(track_path):
+		return _music_cache[track_path] as AudioStream
+	if not ResourceLoader.exists(track_path):
+		return null
+	var stream: AudioStream = load(track_path) as AudioStream
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	elif stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+	_music_cache[track_path] = stream
+	return stream
+
+
+func play_music(track_path: String, fade_sec: float = 1.0) -> void:
 	if track_path.is_empty():
 		return
+	if track_path == current_music_path and _active_music_player != null and _active_music_player.playing:
+		return
+	current_music_path = track_path
 	music_changed.emit(track_path)
 
+	var stream: AudioStream = _load_music_stream(track_path)
+	if stream == null or _music_a == null or _music_b == null:
+		return
 
-func stop_music(_fade_sec: float = 0.5) -> void:
+	var old_player: AudioStreamPlayer = _active_music_player
+	var new_player: AudioStreamPlayer = _music_b if old_player == _music_a else _music_a
+	_active_music_player = new_player
+
+	new_player.stream = stream
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+
+	var dur: float = maxf(fade_sec, 0.0)
+	if dur <= 0.01:
+		new_player.volume_db = 0.0
+		new_player.play()
+		if old_player != null and old_player != new_player:
+			old_player.stop()
+		return
+
+	new_player.volume_db = -36.0
+	new_player.play()
+	_music_tween = create_tween()
+	_music_tween.set_parallel(true)
+	_music_tween.set_ignore_time_scale(true)
+	_music_tween.tween_property(new_player, "volume_db", 0.0, dur)
+	if old_player != null and old_player.playing and old_player != new_player:
+		_music_tween.tween_property(old_player, "volume_db", -40.0, dur)
+		_music_tween.chain().tween_callback(func() -> void:
+			if old_player != _active_music_player:
+				old_player.stop()
+		)
+
+
+func stop_music(fade_sec: float = 0.5) -> void:
+	current_music_path = ""
 	music_changed.emit("")
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	if fade_sec <= 0.01:
+		if _music_a != null:
+			_music_a.stop()
+		if _music_b != null:
+			_music_b.stop()
+		return
+	_music_tween = create_tween()
+	_music_tween.set_parallel(true)
+	_music_tween.set_ignore_time_scale(true)
+	for p: AudioStreamPlayer in [_music_a, _music_b]:
+		if p != null and p.playing:
+			_music_tween.tween_property(p, "volume_db", -40.0, fade_sec)
+	_music_tween.chain().tween_callback(func() -> void:
+		if _music_a != null and current_music_path.is_empty():
+			_music_a.stop()
+		if _music_b != null and current_music_path.is_empty():
+			_music_b.stop()
+	)
 
 
-func play_sfx(_sfx_id: StringName, _pitch_jitter: float = 0.0) -> void:
-	pass
+func _load_sfx_stream(sfx_id: StringName, make_loop: bool = false) -> AudioStream:
+	if _sfx_cache.has(sfx_id):
+		return _sfx_cache[sfx_id] as AudioStream
+	var path: String = str(SFX_PATHS.get(sfx_id, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var stream: AudioStream = load(path) as AudioStream
+	if make_loop and stream is AudioStreamWAV:
+		var wav: AudioStreamWAV = stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		# Approximate sample frames for 16-bit mono PCM looping.
+		wav.loop_end = int(wav.data.size() / 2)
+	_sfx_cache[sfx_id] = stream
+	return stream
+
+
+func play_sfx(sfx_id: StringName, pitch_jitter: float = 0.0, volume_db: float = 0.0) -> void:
+	if _sfx_pool.is_empty():
+		return
+	var stream: AudioStream = _load_sfx_stream(sfx_id, false)
+	if stream == null:
+		return
+	var p: AudioStreamPlayer = _sfx_pool[_sfx_cursor]
+	_sfx_cursor = (_sfx_cursor + 1) % _sfx_pool.size()
+	p.stream = stream
+	p.volume_db = volume_db
+	p.pitch_scale = 1.0 + (_rng.randf_range(-pitch_jitter, pitch_jitter) if pitch_jitter > 0.0 else 0.0)
+	p.play()
+
+
+func set_rain_ambience(active: bool) -> void:
+	if _rain_player == null:
+		return
+	if active:
+		var stream: AudioStream = _load_sfx_stream(&"rain_ambience_loop", true)
+		if stream != null and (not _rain_player.playing or _rain_player.stream != stream):
+			_rain_player.stream = stream
+			_rain_player.play()
+	else:
+		_rain_player.stop()
+
+
+func set_harbor_alarm(active: bool) -> void:
+	if _alarm_player == null:
+		return
+	if active:
+		var stream: AudioStream = _load_sfx_stream(&"harbor_alarm_loop", true)
+		if stream != null and (not _alarm_player.playing or _alarm_player.stream != stream):
+			_alarm_player.stream = stream
+			_alarm_player.play()
+	else:
+		_alarm_player.stop()
+
+
+func stop_all_ambience() -> void:
+	set_rain_ambience(false)
+	set_harbor_alarm(false)

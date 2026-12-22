@@ -62,6 +62,7 @@ func _start_collapse_sequence() -> void:
 
 
 func _on_retry() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	_token += 1
 	GameManager.cancel_time_scale_effects()
 	retry_requested.emit()
@@ -69,6 +70,7 @@ func _on_retry() -> void:
 
 
 func _on_load_camp() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	_token += 1
 	GameManager.cancel_time_scale_effects()
 	camp_requested.emit()

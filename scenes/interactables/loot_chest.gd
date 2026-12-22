@@ -36,6 +36,7 @@ func collect(player: JashuPlayer) -> void:
 	_opened = true
 	if gold_reward > 0:
 		player.add_gold(gold_reward)
+		AudioManager.play_sfx(&"gold_pickup", 0.05, -2.0)
 	if ammo_reward > 0:
 		player.add_ammo(ammo_reward)
 	if heal_reward > 0:

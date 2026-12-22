@@ -95,9 +95,9 @@ func _run_all() -> void:
 	player.adjust_lucidity(-15)
 	player.request_shoot()
 	await tree.process_frame
-	var gold_lbl: Label = safe_hud.get_node("RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldLabel")
+	var gold_lbl: Label = safe_hud.get_node("RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldGroup/GoldLabel")
 	var hp_bar: ProgressBar = safe_hud.get_node("RootVBox/TopRow/TopLeft/HBox/BarsVBox/HealthBar")
-	var luc_bar: ProgressBar = safe_hud.get_node("RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityBar")
+	var luc_bar: ProgressBar = safe_hud.get_node("RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityRow/LucidityBar")
 	var ammo_lbl: Label = safe_hud.get_node("RootVBox/TopRow/TopRight/RightVBox/AmmoLabel")
 	_assert(gold_lbl.text == "GOLD: 125", "GoldLabel mismatch: " + gold_lbl.text)
 	_assert(is_equal_approx(hp_bar.value, 80.0), "HealthBar mismatch: %f" % hp_bar.value)

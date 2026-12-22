@@ -49,6 +49,7 @@ func show_sequence(lines: Array[Dictionary]) -> void:
 
 
 func advance() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	if not _queue.is_empty():
 		_show_next()
 	else:

@@ -130,5 +130,6 @@ func _apply_subtitle_size(mode: String) -> void:
 func skip_intro() -> void:
 	if _finished:
 		return
+	AudioManager.play_sfx(&"ui_click", 0.04)
 	_finished = true
 	GameManager.start_level(1)

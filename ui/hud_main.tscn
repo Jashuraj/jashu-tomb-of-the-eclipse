@@ -110,9 +110,22 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
 value = 100.0
 show_percentage = false
 
-[node name="LucidityBar" type="ProgressBar" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox"]
-custom_minimum_size = Vector2(160, 14)
+[node name="LucidityRow" type="HBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="LucidityIcon" type="TextureRect" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LucidityBar" type="ProgressBar" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/LucidityRow"]
+custom_minimum_size = Vector2(154, 14)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_lucidity")
 value = 100.0
@@ -121,14 +134,38 @@ show_percentage = false
 [node name="CountersRow" type="HBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="GoldLabel" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow"]
+[node name="GoldGroup" type="HBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="GoldIcon" type="TextureRect" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldGroup"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoldLabel" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/GoldGroup"]
 layout_mode = 2
 mouse_filter = 2
 text = "GOLD: 0"
 
-[node name="ShardsLabel" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow"]
+[node name="ShardsGroup" type="HBoxContainer" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ShardsIcon" type="TextureRect" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/ShardsGroup"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShardsLabel" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopLeft/HBox/BarsVBox/CountersRow/ShardsGroup"]
 layout_mode = 2
 mouse_filter = 2
 text = "SHARDS: 0/4"
@@ -185,19 +222,25 @@ alignment = 2
 theme_override_constants/separation = 6
 
 [node name="SettingsBtn" type="Button" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow"]
-custom_minimum_size = Vector2(36, 30)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-text = "OPT"
+tooltip_text = "Settings"
+text = ""
+expand_icon = true
 
 [node name="PauseBtn" type="Button" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow"]
-custom_minimum_size = Vector2(36, 30)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-text = "||"
+tooltip_text = "Pause"
+text = ""
+expand_icon = true
 
 [node name="MapBtn" type="Button" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow"]
-custom_minimum_size = Vector2(44, 30)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-text = "MAP"
+tooltip_text = "Map"
+text = ""
+expand_icon = true
 
 [node name="AmmoLabel" type="Label" parent="SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox"]
 layout_mode = 2

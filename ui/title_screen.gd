@@ -4,6 +4,7 @@ extends Node3D
 
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const TITLE_BG_PATH: String = "res://assets/sprites/ui/title_bg.png"
+const TITLE_LOGO_PATH: String = "res://assets/sprites/ui/title_logo.png"
 
 var _time: float = 0.0
 var _motes: Array[MeshInstance3D] = []
@@ -28,6 +29,7 @@ var _settings_overlay: SettingsMenu = null
 @onready var l2_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row/Level2Btn
 @onready var test_room_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/DebugRow/TestRoomBtn
 @onready var ls_back_btn: Button = $CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/BackBtn
+@onready var title_logo: TextureRect = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/TitleLogo
 @onready var title_label: Label = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/TitleLabel
 @onready var tagline_label: Label = $CanvasLayer/SafeArea/LayoutHBox/MenuPanel/MenuVBox/TaglineLabel
 
@@ -37,7 +39,16 @@ func _ready() -> void:
 	get_tree().paused = false
 
 	title_label.text = GameManager.GAME_TITLE
+	if ResourceLoader.exists(TITLE_LOGO_PATH):
+		title_logo.texture = load(TITLE_LOGO_PATH)
+		title_logo.visible = true
+		title_label.visible = false
+	else:
+		title_logo.visible = false
+		title_label.visible = true
 	tagline_label.text = GameManager.TAGLINE
+	AudioManager.stop_all_ambience()
+	AudioManager.play_music(AudioManager.MUSIC_TITLE, 0.8)
 	if ResourceLoader.exists(TITLE_BG_PATH):
 		bg_art.texture = load(TITLE_BG_PATH)
 		bg_art.offset_transform_enabled = true
@@ -57,16 +68,43 @@ func _ready() -> void:
 	_apply_graphics_setting(str(SaveManager.get_settings().get("graphics_preset", "medium")))
 	SaveManager.settings_changed.connect(_on_settings_changed)
 
-	btn_continue.pressed.connect(func() -> void: GameManager.continue_game())
-	btn_new_game.pressed.connect(func() -> void: GameManager.start_new_game())
-	btn_level_select.pressed.connect(_open_level_select)
-	btn_settings.pressed.connect(_open_settings)
-	btn_exit.pressed.connect(func() -> void: get_tree().quit(0))
+	btn_continue.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.continue_game()
+	)
+	btn_new_game.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.start_new_game()
+	)
+	btn_level_select.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		_open_level_select()
+	)
+	btn_settings.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		_open_settings()
+	)
+	btn_exit.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		get_tree().quit(0)
+	)
 
-	l1_btn.pressed.connect(func() -> void: GameManager.start_level(1))
-	l2_btn.pressed.connect(func() -> void: GameManager.start_level(2))
-	test_room_btn.pressed.connect(func() -> void: GameManager.start_test_room())
-	ls_back_btn.pressed.connect(func() -> void: level_select_overlay.visible = false)
+	l1_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.start_level(1)
+	)
+	l2_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.start_level(2)
+	)
+	test_room_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.start_test_room()
+	)
+	ls_back_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		level_select_overlay.visible = false
+	)
 
 	level_select_overlay.visible = false
 

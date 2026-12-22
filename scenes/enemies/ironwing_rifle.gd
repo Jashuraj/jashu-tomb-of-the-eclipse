@@ -226,6 +226,7 @@ func _physics_process(delta: float) -> void:
 		_state = &"locking"
 		_lock_timer = 0.0
 		sprite.play(&"aim")
+		AudioManager.play_sfx(&"laser_lock_beep", 0.04, -4.0)
 		_update_laser(false)
 		laser_locked.emit(self)
 	else:
@@ -250,6 +251,7 @@ func _fire_shot() -> void:
 	_cooldown_timer = fire_cooldown_sec
 	laser_beam.visible = false
 	sprite.play(&"fire")
+	AudioManager.play_sfx(&"pistol_shot", 0.08, -3.0)
 	shot_fired.emit(self)
 	if _player != null and is_instance_valid(_player):
 		var dist_sq: float = global_position.distance_squared_to(_player.global_position)

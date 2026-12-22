@@ -123,4 +123,17 @@
   - **Knife Fighting Feel:** Updated `slash_1/2/3` to overlapping 3-frame arcs at `15 FPS` (`[0,1,2]`, `[2,3,4]`, `[3,4,5]`), added `0.22 s` slash input buffering, collision-safe `+0.30 m` micro-step lunge, and a curved silver-white `0.12 s` slash-arc mesh VFX.
   - Verified: headless import, `test_step1`, `test_step2a`, `test_step2b`, `test_step2c`, `test_step2d`, `test_step2e`, `test_step2f`, and Title boot check all passed under `gl_compatibility` with zero errors.
 
-- **Next Step:** Re-test Pier Nine live, then proceed to dock environment textures and OGG/WAV audio polish before starting Milestone 2 (Stone Recall, Mind Room, Levels 2–4).
+- **Milestone 1, Step 2G — Batch 4 UI Icons, Title Logo, Dock Textures, BGM & Procedural Temp SFX (DONE — Milestone 1 Art & Audio Complete)**
+  - Built reusable `tools/pack_batch4_assets.py` stripping Gemini sparkle watermarks cleanly:
+    - Green-screen chroma-key + edge despill preserving gold, bronze, eclipse corona, and cyan scarab glow -> `assets/sprites/ui/title_logo.png` (`1024x454`), `icon_gold_coin.png`, `icon_scarab_shard.png`, `icon_lucidity.png` (`128x128`), `icon_mind_power.png` (`256x256`) with zero neon-green leaks.
+    - Sliced `touch_icons_grid.png` (4x2 white-on-black) via luminance-to-alpha into 8 centered `128x128` RGBA PNGs: `icon_jump`, `icon_shoot`, `icon_sword`, `icon_dodge`, `icon_craft`, `icon_pause`, `icon_settings`, `icon_map`.
+    - Template-patched interior Gemini watermarks, cropped 7% borders, resized to `512x512`, and half-offset feathered seam-blended `tex_dock_concrete.png`, `tex_warehouse_brick.png`, `tex_container_rust.png`, `tex_barge_wood.png`; mirrored clean bottom-left iron bracket over bottom-right corner on `tex_ancient_crate.png` (`512x512`).
+    - Verified visually on dark-navy proof sheet `raw_art/batch4_check.png` (zero watermarks, zero halos, clean 2x2 seams).
+  - Converted 3 BGM tracks from `raw_art/batch_4_audio/` via `ffmpeg` (`loudnorm=I=-16`, `libvorbis -q:a 5`, 44.1 kHz) into `assets/audio/music/{theme_title,l1_harbor_explore,l1_harbor_combat}.ogg`.
+  - Built zero-dependency `tools/gen_temp_sfx.py` (`wave` + `math` stdlib) creating 14 temporary `.wav` SFX in `assets/audio/sfx/` (`pistol_shot`, `pistol_reload`, `dagger_slash`, `sword_parry_clang`, `gun_parry_boom`, `footstep_wet`, `dodge_swoosh`, `crowbar_swing`, `hit_thud`, `laser_lock_beep`, `gold_pickup`, `ui_click`, `rain_ambience_loop`, `harbor_alarm_loop`).
+  - Added `default_bus_layout.tres` (`Master`, `Music`, `SFX` buses) wired in `project.godot` and upgraded `autoloads/AudioManager.gd` (dual-player OGG crossfade, looping rain & alarm ambience, 10-player pooled SFX with pitch jitter, live bus volumes, clean `_exit_tree()` teardown).
+  - Wired `title_logo.png` + `theme_title.ogg` into `ui/title_screen.tscn/.gd`; extended `TouchActionButton` with `icon_texture` rendering; wired all 12 HUD/touch/menu icons (`BtnPower` `76x76` dp) into `ui/hud_main.tscn/.gd`; applied all 5 `512x512` textures (`StandardMaterial3D` world-scale UV tiling, wet concrete sheen `roughness = 0.34`, max `4` active lights) + `l1_harbor_explore`/`l1_harbor_combat` crossfade + rain/alarm ambience in `scenes/levels/s1_l01_pier_nine.gd`; wired combat/pickup/UI SFX triggers across `Jashu.gd`, `smuggler_melee.gd`, `ironwing_rifle.gd`, `loot_chest.gd`, and UI screens.
+  - Updated `tests/test_step1.gd` HUD paths for icon rows and added `tests/test_step2g.tscn/.gd`.
+  - Verified: headless `--import`, all 8 test suites (`test_step1`, `test_step2a..2g`), and Title boot check passed under `gl_compatibility`.
+
+- **Next Step:** Playtest full Milestone 1 prototype (art + audio + combat feel), then begin Milestone 2 (Stone Recall, Mind Room, Levels 2–4).

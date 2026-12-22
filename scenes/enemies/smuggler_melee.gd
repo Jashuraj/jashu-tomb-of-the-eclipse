@@ -273,6 +273,7 @@ func _physics_process(delta: float) -> void:
 			_state = &"hit"
 			_state_timer = 0.20
 			sprite.play(&"hit")
+			AudioManager.play_sfx(&"crowbar_swing", 0.08, -2.0)
 			_try_hit_player()
 	elif _state == &"hit":
 		velocity.x = 0.0
