@@ -38,6 +38,8 @@ func _run_all() -> void:
 		"res://assets/sprites/enemies/smuggler_sheet_meta.json",
 		"res://assets/sprites/enemies/ironwing_rifle_sheet.png",
 		"res://assets/sprites/enemies/ironwing_rifle_sheet_meta.json",
+		"res://assets/sprites/ui/tariq_portrait.png",
+		"res://assets/sprites/ui/khaled_portrait.png",
 		"res://PLAY_PROTOTYPE.bat",
 	]:
 		_assert(FileAccess.file_exists(p), "Missing required Step 2E artifact: " + p)
@@ -93,7 +95,21 @@ func _run_all() -> void:
 	_assert(rw_sf.get_frame_count(&"idle_cover") == 2 and rw_sf.get_frame_count(&"aim") == 2 and rw_sf.get_frame_count(&"fire") == 2, "Rifleman combat counts mismatch")
 	_assert(rw_sf.get_frame_count(&"hurt") == 2 and rw_sf.get_frame_count(&"death") == 4, "Rifleman hurt/death counts mismatch")
 
-	# Dialogue switches speaker to talk animation
+	# Dialogue switches speaker to talk animation & loads matching portrait cleanly without covering touch HUD
+	var dlg: DialogueOverlay = l1.get_node("DialogueOverlay") as DialogueOverlay
+	var left_clear: Control = dlg.get_node("SafeArea/VBox/BottomRow/TouchClearLeft")
+	var right_clear: Control = dlg.get_node("SafeArea/VBox/BottomRow/TouchClearRight")
+	_assert(left_clear.custom_minimum_size.x >= 160.0 and right_clear.custom_minimum_size.x >= 316.0, "Dialogue must leave touch controls clear")
+	_assert(left_clear.mouse_filter == Control.MOUSE_FILTER_IGNORE and right_clear.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Dialogue spacers must use MOUSE_FILTER_IGNORE")
+
+	for spk_check: Array in [["Old Khaled", "khaled_portrait.png"], ["Dr. Tariq", "tariq_portrait.png"], ["Jashu", "jashu_portrait_normal.png"]]:
+		DialogueManager.show_line(str(spk_check[0]), "Test line.")
+		_assert(dlg.portrait_frame.visible and dlg.portrait_rect.texture != null, "Portrait missing for " + str(spk_check[0]))
+		_assert(dlg.portrait_rect.texture.resource_path.ends_with(str(spk_check[1])), "Wrong portrait for " + str(spk_check[0]))
+
+	DialogueManager.show_line("NOTE", "Plain manifest note.")
+	_assert(not dlg.portrait_frame.visible, "Non-character NOTE must hide speaker portrait")
+
 	DialogueManager.show_line("Old Khaled", "Drink it while it is hot.")
 	_assert(khaled.animation == &"talk" and tariq.animation == &"idle", "Khaled must switch to talk animation")
 	DialogueManager.hide_line()

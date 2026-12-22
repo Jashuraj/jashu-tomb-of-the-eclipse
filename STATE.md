@@ -107,4 +107,12 @@
   - Created 1-click launcher `PLAY_PROTOTYPE.bat` stripping trailing backslash safely for spaces in path and running Godot 4.7.2 with `--rendering-method gl_compatibility`.
   - Verified: `test_step1`, `test_step2a`, `test_step2b`, `test_step2c`, `test_step2d` (`idle_h=215 roll_h=148 flat_h=63`), `test_step2e` (`sm=215/85 rw=215/78`, 0 green leaks), and Title boot check all passed under `gl_compatibility`.
 
+- **Milestone 1, Step 2E-Polish — NPC Dialogue Portraits (DONE)**
+  - Added reusable portrait generator `tools/make_npc_portraits.py` using outer-border flood-fill (preserving Tariq's glasses, eyes, and Khaled's silver beard/hair) onto a smooth midnight-dock radial gradient with warm amber rim glow.
+  - Exported `128x128` portraits `assets/sprites/ui/tariq_portrait.png` and `assets/sprites/ui/khaled_portrait.png`; verified framing side-by-side with `jashu_portrait_normal.png` in `raw_art/portraits_check.png`.
+  - Upgraded `autoloads/DialogueManager.gd` (`SPEAKER_PORTRAIT_PATHS` + cached `get_portrait_for_speaker()`) mapping Jashu, Dr. Tariq, and Old Khaled (hiding portrait frame for non-character notes).
+  - Upgraded `ui/dialogue_overlay.tscn/.gd` with a clipped circular `64x64` portrait slot inside a centered bottom row leaving `180 px` left and `330 px` right (`MOUSE_FILTER_IGNORE`) so Android touch controls are never blocked, plus clean signal disconnects in `_exit_tree()`.
+  - Expanded `tests/test_step2e.gd` verifying portrait files, speaker portrait resolution, `NOTE` portrait hiding, and touch-clear spacers.
+  - Verified: headless import, `test_step1`, `test_step2a`, `test_step2b`, `test_step2c`, `test_step2d`, `test_step2e`, and Title boot check all passed under `gl_compatibility`.
+
 - **Next Step:** Playtest Title -> Intro -> Level 1 live via `PLAY_PROTOTYPE.bat`, swap dock environment textures and OGG/WAV audio for Milestone 1 polish, then begin Milestone 2 (Stone Recall, Mind Room, Levels 2–4).
