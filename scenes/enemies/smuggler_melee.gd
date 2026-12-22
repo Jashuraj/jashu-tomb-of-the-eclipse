@@ -11,8 +11,8 @@ const META_PATH: String = "res://assets/sprites/enemies/smuggler_sheet_meta.json
 const FRAME_SIZE: int = 256
 const GRAVITY: float = 24.0
 
-@export var max_hp: int = 45
-@export var max_posture: int = 40
+@export var max_hp: int = 90
+@export var max_posture: int = 50
 @export var move_speed: float = 4.2
 @export var attack_damage: int = 12
 @export var aggro_range: float = 11.0
@@ -22,7 +22,7 @@ const GRAVITY: float = 24.0
 @export var patrol_half_width: float = 3.0
 @export var force_red_first: bool = false
 
-var hp: int = 45
+var hp: int = 90
 var posture: int = 0
 var is_dead: bool = false
 var _spawn_x: float = 0.0
@@ -92,7 +92,19 @@ func execute_finisher() -> bool:
 	if not is_staggered_executable():
 		return false
 	CombatDirector.release_attack_token(self)
-	_die()
+	if hp <= int(round(float(max_hp) * 0.40)):
+		_die()
+		return true
+	var chunk: int = maxi(1, int(round(float(max_hp) * 0.55)))
+	hp = maxi(1, hp - chunk)
+	posture = 0
+	_state = &"idle"
+	_state_timer = 0.0
+	_attack_cooldown = 0.85
+	_hit_flash_timer = 0.08
+	_knockback_vx = -float(_facing) * 4.5
+	_hide_all_glints()
+	_sync_bars()
 	return true
 
 

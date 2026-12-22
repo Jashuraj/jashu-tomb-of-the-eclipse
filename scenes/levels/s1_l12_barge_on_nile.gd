@@ -21,6 +21,7 @@ var _moving_barge: StaticBody3D = null
 var _recall_zone: StoneRecallZone = null
 var _mind_room: MindRoomOverlay = null
 var _gate_exit: StaticBody3D = null
+var _gate_ind: Dictionary = {}
 var _wet_block_hit: bool = false
 
 @onready var player: JashuPlayer = $Jashu
@@ -105,6 +106,7 @@ func _build_geometry() -> void:
 	S1LevelKit.add_solid_box(world_root, "DryGranitePlinth", Vector3(114.0, 0.15, -1.2), Vector3(5.0, 0.3, 2.6), granite)
 	S1LevelKit.add_catwalk(world_root, "ShipCatwalkL12", 132.0, 2.4, 9.0, hull, -1.6)
 	_gate_exit = S1LevelKit.add_solid_box(world_root, "ConvoyGate", Vector3(148.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), hull)
+	_gate_ind = S1LevelKit.add_gate_indicator(_gate_exit, 1, "SEAL")
 	S1LevelKit.add_loot_chest(interactables_root, "BargeChestL12", 104.0, 0.0, 150, 8, 25)
 	# Zone 4: Stern exit (X = 154..194)
 	S1LevelKit.add_solid_box(world_root, "SternDeck", Vector3(174.0, -0.5, 0.0), Vector3(40.0, 1.0, 4.6), wood)
@@ -170,8 +172,11 @@ func unlock_convoy_gate(lie_id: String = "c_jacket_lie") -> void:
 	GameManager.record_mind_lie_broken(lie_id)
 	player.add_mind_lie_broken()
 	if _gate_exit != null:
+		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		S1LevelKit.ping_gate_open(world_root, _gate_exit.global_position, player)
 		_gate_exit.visible = false
 		_gate_exit.collision_layer = 0
+	GameManager.set_level_info(1, 12, "BARGE ON THE NILE", "GATE OPEN — REACH THE SMELTER DOCK")
 	dialogue.show_sequence([{
 		"speaker": "Jashu",
 		"line": "That jacket was painted over in my head... my own memory lied to me.",
@@ -189,9 +194,14 @@ func _on_stone_recall_requested(zone: Node) -> void:
 
 
 func _spawn_enemies() -> void:
+	# Wave 1 (Barge A) -> Wave 2 (Freighter Deck) -> Wave 3 (Stern Exit) = 7 enemies.
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_1", 26.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_2", 36.0, 0.0, player, true)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_3", 96.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L12_1", 124.0, 0.0, player, true)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L12_1", 132.0, 2.4, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_4", 164.0, 0.0, player)
+	S1LevelKit.spawn_shield(enemies_root, "Shield_L12_2", 174.0, 0.0, player)
 
 
 func complete_level_12() -> void:

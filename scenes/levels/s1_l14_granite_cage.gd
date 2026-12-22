@@ -18,6 +18,9 @@ var _claw_found: bool = false
 var _portcullis_open: bool = false
 var _zone_lights: Array[OmniLight3D] = []
 var _portcullis: StaticBody3D = null
+var _gate_ind: Dictionary = {}
+var _total_stalkers: int = 7
+var _last_dead_count: int = -1
 
 @onready var player: JashuPlayer = $Jashu
 @onready var hud: HudMain = $HudMain
@@ -69,32 +72,43 @@ func _physics_process(delta: float) -> void:
 		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
 	if not _claw_found and player.global_position.x >= 96.0:
 		trigger_claw_scratches()
-	if not _portcullis_open and _all_stalkers_down():
+	var alive: int = _count_alive_stalkers()
+	var dead_cnt: int = maxi(0, _total_stalkers - alive)
+	if dead_cnt != _last_dead_count:
+		_last_dead_count = dead_cnt
+		S1LevelKit.update_gate_indicator(_gate_ind, dead_cnt, _total_stalkers)
+		if not _portcullis_open:
+			GameManager.set_level_info(1, 14, "GRANITE CAGE", "SEAL: %d/%d STALKERS CLEARED" % [dead_cnt, _total_stalkers])
+	if not _portcullis_open and alive == 0:
 		open_portcullis()
 	elif not _portcullis_open and player.global_position.x >= 122.0 and player.global_position.x <= 138.0:
-		var alive: int = 0
-		for ch: Node in enemies_root.get_children():
-			if "is_dead" in ch and not bool(ch.get("is_dead")):
-				alive += 1
-		player.set_external_prompt("PORTCULLIS SEALED — DEFEAT %d REMAINING STALKER(S)" % alive)
+		player.set_external_prompt("PORTCULLIS SEALED — %d/%d LOCKS BROKEN" % [dead_cnt, _total_stalkers])
 	if player.global_position.y < -12.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Parry silent hunters and watch for the red bash glint.")
 
 
-func _all_stalkers_down() -> bool:
+func _count_alive_stalkers() -> int:
+	var alive: int = 0
 	for ch: Node in enemies_root.get_children():
 		if "is_dead" in ch and not bool(ch.get("is_dead")):
-			return false
-	return true
+			alive += 1
+	return alive
+
+
+func _all_stalkers_down() -> bool:
+	return _count_alive_stalkers() == 0
 
 
 func open_portcullis() -> void:
 	if _portcullis_open:
 		return
 	_portcullis_open = true
+	S1LevelKit.update_gate_indicator(_gate_ind, _total_stalkers, _total_stalkers)
 	if _portcullis != null:
+		S1LevelKit.ping_gate_open(world_root, _portcullis.global_position, player)
 		_portcullis.visible = false
 		_portcullis.collision_layer = 0
+	GameManager.set_level_info(1, 14, "GRANITE CAGE", "PORTCULLIS OPEN — REACH AIR SHAFT")
 	dialogue.show_sequence([{
 		"speaker": "Nour",
 		"line": "Air shaft cleared! Next bearing leads straight into the Sinai cliffs.",
@@ -123,6 +137,7 @@ func _build_geometry() -> void:
 	S1LevelKit.add_solid_box(world_root, "ClawWall", Vector3(96.0, 2.2, -2.0), Vector3(4.5, 4.4, 0.6), wall)
 	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL14", 62.0, 14.0, wall, 0.0, 2.4)
 	_portcullis = S1LevelKit.add_solid_box(world_root, "SandDrainPortcullis", Vector3(136.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), iron)
+	_gate_ind = S1LevelKit.add_gate_indicator(_portcullis, _total_stalkers, "SEAL")
 	S1LevelKit.add_solid_box(world_root, "ExitHall", Vector3(168.0, -0.5, 0.0), Vector3(52.0, 1.0, 4.6), stone)
 	S1LevelKit.add_loot_chest(interactables_root, "ShaftSupplyL14", 50.0, 0.0, 150, 12, 30)
 	S1LevelKit.add_brazier(world_root, "CageBrazier_1", 18.0, 0.0)
@@ -152,9 +167,15 @@ func _build_lights() -> void:
 
 
 func _spawn_enemies() -> void:
+	# Wave 1 (Upper Shaft) -> Wave 2 (Claw Hall) -> Wave 3 (Portcullis Guard) = 7 stalkers.
+	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_4", 26.0, 0.0, player)
 	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_1", 40.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_5", 54.0, 0.0, player, true)
 	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_2", 78.0, 0.0, player, true)
+	S1LevelKit.spawn_shield(enemies_root, "Stalker_L14_6", 104.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Stalker_L14_3", 118.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_7", 126.0, 0.0, player)
+	_total_stalkers = enemies_root.get_child_count()
 
 
 func complete_level_14() -> void:

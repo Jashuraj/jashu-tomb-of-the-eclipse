@@ -14,8 +14,8 @@ const CRIMSON_LOCK_SEC: float = 0.30
 const LASER_LOCK_DURATION: float = 1.05
 const BOOT_BASELINE_OFFSET_Y: float = 0.064
 
-@export var max_hp: int = 40
-@export var max_posture: int = 30
+@export var max_hp: int = 68
+@export var max_posture: int = 40
 @export var move_speed: float = 3.5
 @export var shot_damage: int = 16
 @export var aggro_range: float = 22.0
@@ -23,7 +23,7 @@ const BOOT_BASELINE_OFFSET_Y: float = 0.064
 @export var gold_drop: int = 40
 @export var ammo_drop: int = 6
 
-var hp: int = 40
+var hp: int = 68
 var posture: int = 0
 var is_dead: bool = false
 var _player: JashuPlayer = null

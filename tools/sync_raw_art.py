@@ -33,7 +33,9 @@ OUT_TITLE_PARALLAX = ROOT / "assets" / "textures" / "title_parallax"
 OUT_TITLE_MENU = ROOT / "assets" / "textures" / "title_menu"
 OUT_TEX_ROOT = ROOT / "assets" / "textures"
 OUT_UI = ROOT / "assets" / "sprites" / "ui"
+OUT_ENEMIES = ROOT / "assets" / "sprites" / "enemies"
 OUT_MUSIC = ROOT / "assets" / "audio" / "music"
+OUT_SFX = ROOT / "assets" / "audio" / "sfx"
 
 TITLE_PARALLAX_NAMES = {
     "title_master_keyart.png": "opaque",
@@ -62,6 +64,9 @@ KNOWN_TEX_SUBDIRS: dict[str, str] = {
     "tex_crypt_floor.png": "two_doors",
     "tex_twin_door.png": "two_doors",
     "tex_red_pyramid_stone.png": "red_pyramid",
+    "tex_aswan_granite.png": "aswan_quarry",
+    "tex_sinai_cliff.png": "sinai_cliff",
+    "tex_turquoise_mine.png": "turquoise_mine",
 }
 
 CANONICAL_BG_PREFIXES: dict[str, str] = {
@@ -75,10 +80,38 @@ CANONICAL_BG_PREFIXES: dict[str, str] = {
     "bg_l8": "bg_l8_red_dust_workbench.png",
     "bg_l9": "bg_l9_red_pyramid.png",
     "bg_l10": "bg_l10_aswan_quarry.png",
+    "bg_l11": "bg_l11_pink_stone_echo.png",
+    "bg_l12": "bg_l12_barge_on_nile.png",
+    "bg_l13": "bg_l13_quarry_kiln.png",
+    "bg_l14": "bg_l14_granite_cage.png",
+    "bg_l15": "bg_l15_climb_to_mefkat.png",
+    "bg_l16": "bg_l16_forest_of_stones.png",
+    "bg_l17": "bg_l17_first_alphabet.png",
+    "bg_l18": "bg_l18_turquoise_cave.png",
+    "bg_l19": "bg_l19_broken_seal.png",
+    "bg_l20": "bg_l20_oath_stone.png",
 }
 
+STRIP_FAMILY_PREFIXES = (
+    "strip_sand_warden_",
+    "strip_linen_husk_",
+    "strip_tomb_crawler_",
+    "strip_khopesh_guardian_",
+    "strip_rashid_",
+    "strip_kareem_",
+)
+GROUPED_BGM_STEMS = {
+    "l7_bent_interior",
+    "l9_red_kiln",
+    "l10_aswan_quarry",
+    "l12_nile_barge",
+    "l15_sinai_cliff",
+    "l17_turquoise_tombs",
+    "boss_duel_finale",
+}
 BG_RE = re.compile(r"^(bg_l\d+)", re.IGNORECASE)
 AUDIO_RE = re.compile(r"^(l\d+_|theme_|boss_)", re.IGNORECASE)
+SFX_RE = re.compile(r"^sfx_", re.IGNORECASE)
 PROOF_BG_PATH = RAW_ROOT / "batch6_bg_check.png"
 
 
@@ -384,7 +417,8 @@ def _process_prop_chroma(src: Path, dst: Path, dry_run: bool) -> None:
     g = rgba[:, :, 1].astype(np.int16)
     b = rgba[:, :, 2].astype(np.int16)
     mrb = np.maximum(r, b)
-    is_green = (g >= 155) & ((g - mrb) >= 62)
+    # Strict vivid neon-green chroma-key (protects turquoise patina and brass highlights).
+    is_green = (g >= 175) & ((g - mrb) >= 85)
     alpha = np.where(is_green, 0, 255).astype(np.uint8)
     num_lbl, lbl_img, stats, _ = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8), connectivity=8)
     clean_a = np.zeros((h, w), dtype=np.uint8)
@@ -466,7 +500,10 @@ def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
     elif canon == "bg_l6_two_doors.png":
         crop = _crop_to_16_9(rgb, (0, 0, w, h))
     else:
-        crop = _crop_to_16_9(rgb, (0, 0, w, h))
+        # Balanced 10% total edge trim (5% per side) strips corner watermark remnants cleanly.
+        mx = int(round(w * 0.05))
+        my = int(round(h * 0.05))
+        crop = _crop_to_16_9(rgb, (mx, my, w - mx, h - my))
 
     Image.fromarray(crop, mode="RGB").resize((1920, 1080), Image.Resampling.LANCZOS).save(dst, "PNG")
     print(f"[OK] BG: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (1920x1080, wm_deblended={wm_removed}, src_crop={crop.shape[1]}x{crop.shape[0]})")
@@ -581,6 +618,7 @@ def _process_texture(src: Path, dst: Path, dry_run: bool) -> None:
     my = int(round(h * 0.07))
     mx = int(round(w * 0.07))
     cropped = Image.fromarray(rgb[my:h - my, mx:w - mx], mode="RGB")
+    # Zero green-despill is run on biome tiles so tex_turquoise_mine.png keeps vivid cyan-turquoise veins.
     seamless = make_seamless_tile(cropped, out_size=512, blend_width=48)
     seamless.save(dst, "PNG")
     print(f"[OK] TEX: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (512x512 seamless)")
@@ -723,8 +761,15 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
             else:
                 print(f"[DRY] BOSS REF: {src.relative_to(RAW_ROOT)} -> {dst_boss.relative_to(ROOT)}")
                 stats["updated"] += 1
-        elif fname_l.startswith("strip_sand_warden_"):
-            print(f"[INFO] Detected Boss 1 animation strip: {src.relative_to(RAW_ROOT)} (ready for multi-frame pack)")
+        elif fname_l == "boss_gunship_rig.png":
+            dst_ship = OUT_ENEMIES / "boss_gunship_rig.png"
+            if _is_up_to_date(src, dst_ship, force):
+                stats["up_to_date"] += 1
+            else:
+                _process_prop_chroma(src, dst_ship, dry_run)
+                stats["updated"] += 1
+        elif any(fname_l.startswith(pfx) for pfx in STRIP_FAMILY_PREFIXES):
+            print(f"[INFO] Detected animation strip: {src.relative_to(RAW_ROOT)} (ready for chroma X-valley pack)")
             stats["skipped"] += 1
         elif fname_l.endswith("_ref_right.png"):
             char_name = fname_l[:-len("_ref_right.png")].strip()
@@ -741,7 +786,15 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
             stats["skipped"] += 1
 
     for stem_l, src in sorted(audio.items()):
-        if not AUDIO_RE.match(stem_l):
+        if SFX_RE.match(stem_l):
+            dst_sfx = (OUT_SFX / f"{stem_l}.ogg") if ffmpeg_path else (OUT_SFX / src.name.lower())
+            if _is_up_to_date(src, dst_sfx, force):
+                stats["up_to_date"] += 1
+            else:
+                _process_audio(src, dst_sfx, ffmpeg_path, dry_run)
+                stats["updated"] += 1
+            continue
+        if not AUDIO_RE.match(stem_l) and stem_l not in GROUPED_BGM_STEMS:
             stats["skipped"] += 1
             continue
         dst = (OUT_MUSIC / f"{stem_l}.ogg") if ffmpeg_path else (OUT_MUSIC / src.name.lower())

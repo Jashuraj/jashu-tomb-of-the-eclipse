@@ -14,8 +14,8 @@ const BARK_VO_PATH: String = "res://assets/audio/vo/l3_shield_bark.wav"
 const FRAME_SIZE: int = 256
 const GRAVITY: float = 24.0
 
-@export var max_hp: int = 70
-@export var max_posture: int = 50
+@export var max_hp: int = 115
+@export var max_posture: int = 80
 @export var move_speed: float = 3.2
 @export var attack_damage: int = 16
 @export var aggro_range: float = 12.0
@@ -24,7 +24,7 @@ const GRAVITY: float = 24.0
 @export var ammo_drop: int = 6
 @export var force_red_first: bool = false
 
-var hp: int = 70
+var hp: int = 115
 var posture: int = 0
 var is_dead: bool = false
 var _facing: int = -1
@@ -93,7 +93,19 @@ func execute_finisher() -> bool:
 	if not is_staggered_executable():
 		return false
 	CombatDirector.release_attack_token(self)
-	_die()
+	if hp <= int(round(float(max_hp) * 0.40)):
+		_die()
+		return true
+	var chunk: int = maxi(1, int(round(float(max_hp) * 0.38)))
+	hp = maxi(1, hp - chunk)
+	posture = 0
+	_state = &"idle"
+	_state_timer = 0.0
+	_attack_cooldown = 0.90
+	_hit_flash_timer = 0.08
+	_knockback_vx = -float(_facing) * 3.8
+	_hide_all_glints()
+	_sync_bars()
 	return true
 
 
@@ -229,14 +241,19 @@ func try_sword_deflect() -> bool:
 	_deflect_window_open = false
 	_hide_all_glints()
 	CombatDirector.release_attack_token(self)
-	_state = &"stagger"
-	_state_timer = 2.4
-	posture = max_posture
+	# Require 2 parries (or follow-up hits) to break full Shield Enforcer posture!
+	posture = mini(max_posture, posture + 40)
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 3.2
-	sprite.play(&"stagger")
+	if posture >= max_posture:
+		_state = &"stagger"
+		_state_timer = 2.4
+		sprite.play(&"stagger")
+		posture_broken.emit(self)
+	else:
+		_state = &"idle"
+		_attack_cooldown = 0.65
 	_sync_bars()
-	posture_broken.emit(self)
 	return true
 
 
@@ -247,14 +264,19 @@ func apply_gun_parry(stun_duration: float) -> void:
 	_deflect_window_open = false
 	_hide_all_glints()
 	CombatDirector.release_attack_token(self)
-	_state = &"stagger"
-	_state_timer = maxf(stun_duration, 2.4)
-	posture = max_posture
+	posture = mini(max_posture, posture + 60)
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 4.5
-	sprite.play(&"stagger")
+	if posture >= max_posture:
+		_state = &"stagger"
+		_state_timer = maxf(stun_duration, 2.4)
+		sprite.play(&"stagger")
+		posture_broken.emit(self)
+	else:
+		_state = &"stagger"
+		_state_timer = maxf(stun_duration * 0.65, 1.3)
+		sprite.play(&"stagger")
 	_sync_bars()
-	posture_broken.emit(self)
 
 
 func take_melee_hit(dmg: int, posture_dmg: int) -> void:

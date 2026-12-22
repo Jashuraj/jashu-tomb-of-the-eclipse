@@ -11,6 +11,7 @@ signal reinforcement_requested()
 signal defeated(gold_drop: int)
 
 const SHEET_PATH: String = "res://assets/sprites/enemies/boss_gunship_rig_sheet.png"
+const SINGLE_SPRITE_PATH: String = "res://assets/sprites/enemies/boss_gunship_rig.png"
 const HOVER_Y: float = 4.2
 const STUNNED_Y: float = 1.4
 const FRAME_W: int = 320
@@ -105,6 +106,11 @@ func _configure_sprite() -> void:
 		for k: StringName in [&"hover", &"red_missile", &"stunned", &"death"]:
 			sf.add_animation(k)
 			sf.add_frame(k, tex)
+	elif ResourceLoader.exists(SINGLE_SPRITE_PATH):
+		var tex_s: Texture2D = load(SINGLE_SPRITE_PATH)
+		for k: StringName in [&"hover", &"red_missile", &"stunned", &"death"]:
+			sf.add_animation(k)
+			sf.add_frame(k, tex_s)
 	else:
 		var map: Dictionary = {
 			&"hover": _make_gunship_tex(Color(0.24, 0.92, 1.0, 1.0), false, false),

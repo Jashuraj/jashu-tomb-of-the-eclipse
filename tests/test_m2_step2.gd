@@ -157,10 +157,10 @@ func _run_all() -> void:
 	lvl.player._fire_cooldown = 0.0
 	lvl._update_tutorials_and_beacon()
 	_assert(lvl.hud.get_active_tutorial_id() == &"l2_bg_sniper", "L2 sniper tutorial missing")
-	lvl.player.request_shoot()
-	lvl.player._fire_cooldown = 0.0
-	lvl.player.request_shoot()
-	_assert(rw.is_dead, "Two shots must kill Wing 3 sniper")
+	for _si: int in 4:
+		lvl.player._fire_cooldown = 0.0
+		lvl.player.request_shoot()
+	_assert(rw.is_dead, "Four body shots must kill 68-HP Wing 3 sniper")
 
 	# 6. Level Complete stats & unlock L3
 	var sum: Dictionary = GameManager.prepare_level_complete(1, 2, "Hall of Erased Faces", 280.0, 420, 0, GameManager.current_mind_lies_broken, 1, GameManager.current_mind_lie_ids)

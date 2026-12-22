@@ -45,17 +45,17 @@ func _run_all() -> void:
 	var push2: float = CombatDirector.get_separation_push(sm2)
 	_assert(push1 < -0.5 and push2 > 0.5, "Overlapping enemies must receive opposing separation pushes (%.2f, %.2f)" % [push1, push2])
 
-	# Staggered attack tokens (max 1 active + 0.55 s stagger cooldown after release)
+	# Staggered attack tokens (max 2 concurrent + 0.45 s launch offset between attackers)
 	CombatDirector.release_attack_token(sm1)
 	CombatDirector.release_attack_token(sm2)
 	CombatDirector._token_cooldown_timer = 0.0
 	_assert(CombatDirector.request_attack_token(sm1), "First enemy must acquire attack token")
-	_assert(not CombatDirector.request_attack_token(sm2), "Second enemy must be blocked while token held")
+	_assert(CombatDirector._token_cooldown_timer >= 0.44, "Acquiring token must trigger 0.45 s launch stagger")
+	_assert(not CombatDirector.request_attack_token(sm2), "Second enemy must wait during 0.45 s launch offset")
+	CombatDirector._physics_process(0.50)
+	_assert(CombatDirector.request_attack_token(sm2), "Second enemy may acquire concurrent token after 0.45 s stagger")
+	_assert(CombatDirector.get_active_token_count() == 2, "CombatDirector must allow 2 simultaneous attackers")
 	CombatDirector.release_attack_token(sm1)
-	_assert(CombatDirector._token_cooldown_timer >= 0.54, "Releasing token must trigger 0.55 s stagger gap")
-	_assert(not CombatDirector.request_attack_token(sm2), "Second enemy must wait during 0.55 s stagger gap")
-	CombatDirector._physics_process(0.60)
-	_assert(CombatDirector.request_attack_token(sm2), "Second enemy may strike after stagger gap elapses")
 	CombatDirector.release_attack_token(sm2)
 
 	# 2. Verify zero red box telegraph meshes, crisp 4-point glints & hit-flash
@@ -65,7 +65,7 @@ func _run_all() -> void:
 	sm1._physics_process(0.20) # Drops timer <= 0.28 s -> reveals amber glint!
 	_assert((sm1.get_node("AmberParryGlint") as Node3D).visible, "Amber parry glint must show <= 0.28 s before strike")
 
-	# 3. Verify Perfect Parry breaks posture -> finisher window -> +10 HP & +6 Lucidity
+	# 3. Verify Perfect Parry breaks posture -> chunk finisher (~55% HP) -> +5 HP & +4 Lucidity, lethal at <=40% HP
 	l1.player.hp = 70
 	l1.player.lucidity = 80
 	l1.player.global_position = Vector3(sm1.global_position.x - 1.2, 0.2, 0.0)
@@ -74,10 +74,14 @@ func _run_all() -> void:
 	_assert(sm1.is_staggered_executable(), "Parried enemy must enter executable STAGGERED window")
 	sm1._physics_process(0.016)
 	_assert((sm1.get_node("ExecutePrompt") as Label3D).visible, "ExecutePrompt indicator must display when staggered")
-	_assert(l1.player.try_execute_finisher(), "try_execute_finisher must kill adjacent staggered enemy")
-	_assert(sm1.is_dead, "Executed enemy must be dead")
-	_assert(l1.player.hp == 80 and l1.player.lucidity == 86, "Finisher must restore +10 HP and +6 Lucidity (got hp=%d luc=%d)" % [l1.player.hp, l1.player.lucidity])
+	_assert(l1.player.try_execute_finisher(), "try_execute_finisher must strike adjacent staggered enemy")
+	_assert(not sm1.is_dead and sm1.hp < sm1.max_hp and sm1.hp >= 35, "First finisher on full-HP Smuggler must deal chunk damage (~55%), got hp=%d/%d" % [sm1.hp, sm1.max_hp])
+	_assert(l1.player.hp == 75 and l1.player.lucidity == 84, "Finisher must restore +5 HP and +4 Lucidity (got hp=%d luc=%d)" % [l1.player.hp, l1.player.lucidity])
 	_assert(l1.player._camera_punch_z < -1.0, "Finisher must punch camera inward")
+	sm1.hp = int(sm1.max_hp * 0.38)
+	sm1._state = &"stagger"
+	sm1.posture = sm1.max_posture
+	_assert(l1.player.try_execute_finisher() and sm1.is_dead, "Finisher at <=40% HP must execute lethally")
 
 	# 4. Verify Gun-Parry & white hit-flash + hit-stop clean resolution
 	sm2.global_position = Vector3(l1.player.global_position.x + 1.4, 0.2, 0.0)

@@ -1,8 +1,8 @@
 extends Node
 ## Lightweight Smart Enemy AI Combat Director (autoload, reset cleanly on scene change/retry).
 ## Assigns inner engagement slots (player.x ± 1.75 m) & outer flank slots (±3.6..4.8 m),
-## enforces >= 0.95 m horizontal melee separation, and staggers melee attack tokens
-## (at most 1 active attacker, >= 0.55 s gap between strikes).
+## enforces >= 0.95 m horizontal melee separation, and staggers up to 2 simultaneous
+## melee attack tokens with a 0.45 s minimum launch offset between attackers.
 
 const SLOT_INNER_DIST: float = 1.75
 const SLOT_OUTER_BASE: float = 3.6
@@ -10,9 +10,10 @@ const SLOT_OUTER_STEP: float = 0.65
 const SLOT_OUTER_MAX: float = 4.8
 const MIN_SEPARATION_M: float = 0.95
 const SEPARATION_PUSH_SPEED: float = 4.2
-const ATTACK_TOKEN_STAGGER_SEC: float = 0.55
+const MAX_CONCURRENT_ATTACKERS: int = 2
+const ATTACK_TOKEN_STAGGER_SEC: float = 0.45
 
-var _active_token_owner: int = -1
+var _active_token_owners: Array[int] = []
 var _token_cooldown_timer: float = 0.0
 var _registered_enemies: Array[Node3D] = []
 
@@ -24,19 +25,20 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _token_cooldown_timer > 0.0:
 		_token_cooldown_timer = maxf(0.0, _token_cooldown_timer - delta)
-	# Auto-release stale token if owner died or exited tree.
-	if _active_token_owner != -1:
-		var owner_obj: Object = instance_from_id(_active_token_owner)
+	# Auto-release stale tokens if owners died or exited tree.
+	var alive_owners: Array[int] = []
+	for oid: int in _active_token_owners:
+		var owner_obj: Object = instance_from_id(oid)
 		if owner_obj == null or not is_instance_valid(owner_obj):
-			_active_token_owner = -1
-			_token_cooldown_timer = ATTACK_TOKEN_STAGGER_SEC
-		elif "is_dead" in owner_obj and bool(owner_obj.get("is_dead")):
-			_active_token_owner = -1
-			_token_cooldown_timer = ATTACK_TOKEN_STAGGER_SEC
+			continue
+		if "is_dead" in owner_obj and bool(owner_obj.get("is_dead")):
+			continue
+		alive_owners.append(oid)
+	_active_token_owners = alive_owners
 
 
 func reset() -> void:
-	_active_token_owner = -1
+	_active_token_owners.clear()
 	_token_cooldown_timer = 0.0
 	_registered_enemies.clear()
 
@@ -63,36 +65,41 @@ func _prune_enemies() -> void:
 
 
 func get_active_token_owner() -> int:
-	return _active_token_owner
+	return _active_token_owners[0] if not _active_token_owners.is_empty() else -1
+
+
+func get_active_token_count() -> int:
+	return _active_token_owners.size()
 
 
 func can_request_attack_token(enemy: Node3D) -> bool:
 	if enemy == null:
 		return false
 	var id: int = enemy.get_instance_id()
-	if _active_token_owner == id:
+	if _active_token_owners.has(id):
 		return true
-	return _active_token_owner == -1 and _token_cooldown_timer <= 0.0
+	return _active_token_owners.size() < MAX_CONCURRENT_ATTACKERS and _token_cooldown_timer <= 0.0
 
 
 func request_attack_token(enemy: Node3D) -> bool:
 	if enemy == null:
 		return false
 	var id: int = enemy.get_instance_id()
-	if _active_token_owner == id:
+	if _active_token_owners.has(id):
 		return true
-	if _active_token_owner != -1 or _token_cooldown_timer > 0.0:
+	if _active_token_owners.size() >= MAX_CONCURRENT_ATTACKERS or _token_cooldown_timer > 0.0:
 		return false
-	_active_token_owner = id
+	_active_token_owners.append(id)
+	_token_cooldown_timer = ATTACK_TOKEN_STAGGER_SEC
 	return true
 
 
 func release_attack_token(enemy: Node3D) -> void:
 	if enemy == null:
 		return
-	if _active_token_owner == enemy.get_instance_id():
-		_active_token_owner = -1
-		_token_cooldown_timer = ATTACK_TOKEN_STAGGER_SEC
+	var id: int = enemy.get_instance_id()
+	if _active_token_owners.has(id):
+		_active_token_owners.erase(id)
 
 
 func is_visible_in_camera(enemy: Node3D, max_dx: float = 13.5) -> bool:

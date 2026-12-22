@@ -22,6 +22,7 @@ var _zone_lights: Array[OmniLight3D] = []
 var _recall_zone: StoneRecallZone = null
 var _mind_room: MindRoomOverlay = null
 var _mine_seal_gate: StaticBody3D = null
+var _gate_ind: Dictionary = {}
 var _shard_chest: LootChest = null
 
 @onready var player: JashuPlayer = $Jashu
@@ -55,6 +56,7 @@ func _ready() -> void:
 	_build_geometry()
 	_build_lights()
 	_build_mind_room_echo()
+	_spawn_enemies()
 	dialogue.show_sequence([{
 		"speaker": "Jashu",
 		"line": "Proto-Sinaitic carvings etched into the mine wall... for Ba'alat, Lady of Turquoise.",
@@ -122,6 +124,7 @@ func _build_geometry() -> void:
 	S1LevelKit.add_brazier(world_root, "MineBrazier_4", 132.0, 0.0)
 
 	_mine_seal_gate = S1LevelKit.add_solid_box(world_root, "MineSealGate", Vector3(148.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), seal_mat)
+	_gate_ind = S1LevelKit.add_gate_indicator(_mine_seal_gate, 1, "SEAL")
 
 	# Zone 4: Exit shaft to Hathor Cave Shrine
 	S1LevelKit.add_solid_box(world_root, "MineExitFloor", Vector3(174.0, -0.5, 0.0), Vector3(44.0, 1.0, 4.8), mine)
@@ -183,6 +186,16 @@ func _build_mind_room_echo() -> void:
 	interactables_root.add_child(_recall_zone)
 
 
+func _spawn_enemies() -> void:
+	# Wave 1 (Mine Tunnel) -> Wave 2 (Vault) -> Wave 3 (Exit Shaft) = 6 enemies (+2 ward-break Husks).
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L17_1", 26.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L17_2", 36.0, 0.0, player, true)
+	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_0", 86.0, 0.0, player, &"linen_husk")
+	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_3", 124.0, 0.0, player, &"tomb_crawler")
+	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_4", 162.0, 0.0, player, &"linen_husk")
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L17_3", 172.0, 0.0, player)
+
+
 func trigger_ward_break() -> void:
 	if _ward_broken:
 		return
@@ -207,8 +220,11 @@ func unlock_mine_seal(lie_id: String = "c_two_lives_lie") -> void:
 	GameManager.record_mind_lie_broken(lie_id)
 	player.add_mind_lie_broken()
 	if _mine_seal_gate != null:
+		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		S1LevelKit.ping_gate_open(world_root, _mine_seal_gate.global_position, player)
 		_mine_seal_gate.visible = false
 		_mine_seal_gate.collision_layer = 0
+	GameManager.set_level_info(1, 17, "THE FIRST ALPHABET", "SEAL BROKEN — REACH THE HATHOR CAVE SHRINE")
 	dialogue.show_sequence([{
 		"speaker": "Jashu",
 		"line": "Miner's wall note: a king paid two lives for one eclipse. Run for the Hathor cave shrine!",

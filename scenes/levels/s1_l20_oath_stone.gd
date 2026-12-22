@@ -24,6 +24,7 @@ var _zone_lights: Array[OmniLight3D] = []
 var _boss: BossDuelist = null
 var _door_back: StaticBody3D = null
 var _door_front: StaticBody3D = null
+var _gate_ind: Dictionary = {}
 var _recall_zone: StoneRecallZone = null
 var _mind_room: MindRoomOverlay = null
 
@@ -105,6 +106,7 @@ func _build_geometry() -> void:
 	_door_back.visible = false
 	_door_back.collision_layer = 0
 	_door_front = S1LevelKit.add_solid_box(world_root, "ArenaDoorFront", Vector3(151.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), monolith)
+	_gate_ind = S1LevelKit.add_gate_indicator(_door_front, 1, "SEAL")
 
 	var oath_monolith := MeshInstance3D.new()
 	oath_monolith.name = "OathStoneMonolith"
@@ -210,8 +212,13 @@ func _build_oath_stone_echo() -> void:
 
 
 func _spawn_enemies() -> void:
+	# Wave 1 (Red Sandstorm Approach) -> Wave 2 (Exit Ridge) + Boss 4 Kareem = 7 enemies.
+	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L20_1", 20.0, 0.0, player, &"tomb_crawler")
 	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L20_1", 28.0, 0.0, player, &"linen_husk")
+	S1LevelKit.spawn_mummy(enemies_root, "Husk_L20_3", 36.0, 0.0, player, &"linen_husk")
 	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L20_2", 44.0, 0.0, player, &"linen_husk")
+	S1LevelKit.spawn_mummy(enemies_root, "Khopesh_L20_1", 52.0, 0.0, player, &"khopesh_guardian")
+	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L20_2", 166.0, 0.0, player, &"tomb_crawler")
 
 
 func _build_boss() -> void:
@@ -271,8 +278,11 @@ func trigger_oath_turn(lie_id: String = "c_tariq_decree_lie") -> void:
 		_door_back.visible = false
 		_door_back.collision_layer = 0
 	if _door_front != null:
+		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		S1LevelKit.ping_gate_open(world_root, _door_front.global_position, player)
 		_door_front.visible = false
 		_door_front.collision_layer = 0
+	GameManager.set_level_info(1, 20, "THE OATH STONE", "OATH REVEALED — REACH THE CAVE MOUTH")
 	dialogue.show_sequence([
 		{
 			"speaker": "Jashu",

@@ -48,6 +48,7 @@ var _mat_red_stone: StandardMaterial3D = null
 @onready var dialogue: DialogueOverlay = $DialogueOverlay
 @onready var world_root: Node3D = $Geometry
 @onready var interactables_root: Node3D = $Interactables
+@onready var enemies_root: Node3D = $Enemies
 
 
 func _ready() -> void:
@@ -72,6 +73,7 @@ func _ready() -> void:
 	_build_backdrop()
 	_build_geometry()
 	_build_camp_npcs()
+	_spawn_outer_raiders()
 	_build_zone_lights()
 	_build_workbench_prop()
 	_build_exit()
@@ -252,6 +254,16 @@ func _update_npc_facing() -> void:
 			sp.flip_h = false
 		elif dx < -NPC_FLIP_DEADZONE:
 			sp.flip_h = true
+
+
+func _spawn_outer_raiders() -> void:
+	# Keep Zone 1 camp calm (X=0..30); patrol 6 raiders along eastern Red Pyramid approach.
+	S1LevelKit.spawn_smuggler(enemies_root, "Raider_L8_1", 52.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Raider_L8_2", 60.0, 0.0, player, true)
+	S1LevelKit.spawn_shield(enemies_root, "Shield_L8_1", 68.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Raider_L8_3", 80.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Raider_L8_4", 88.0, 0.0, player, true)
+	S1LevelKit.spawn_shield(enemies_root, "Shield_L8_2", 96.0, 0.0, player)
 
 
 func _build_zone_lights() -> void:

@@ -70,21 +70,21 @@ func _exit_tree() -> void:
 func _apply_variant_stats() -> void:
 	match variant:
 		&"tomb_crawler":
-			max_hp = 42
-			max_posture = 32
+			max_hp = 70
+			max_posture = 45
 			move_speed = 4.9
 			attack_damage = 14
 			_base_tint = Color(0.84, 0.94, 0.80, 1.0)
 		&"khopesh_guardian":
-			max_hp = 92
-			max_posture = 65
+			max_hp = 145
+			max_posture = 90
 			move_speed = 3.1
 			attack_damage = 22
 			gold_drop = 85
 			_base_tint = Color(1.0, 0.86, 0.62, 1.0)
 		_:
-			max_hp = 58
-			max_posture = 45
+			max_hp = 100
+			max_posture = 65
 			move_speed = 3.4
 			attack_damage = 16
 			_base_tint = Color(0.96, 0.92, 0.86, 1.0)
@@ -170,7 +170,19 @@ func execute_finisher() -> bool:
 	if not is_staggered_executable():
 		return false
 	CombatDirector.release_attack_token(self)
-	_die()
+	if hp <= int(round(float(max_hp) * 0.40)):
+		_die()
+		return true
+	var chunk: int = maxi(1, int(round(float(max_hp) * 0.38)))
+	hp = maxi(1, hp - chunk)
+	posture = 0
+	_state = &"idle"
+	_state_timer = 0.0
+	_attack_cooldown = 0.90
+	_hit_flash_timer = 0.08
+	_knockback_vx = -float(_facing) * 3.8
+	_hide_all_glints()
+	_sync_bars()
 	return true
 
 

@@ -284,6 +284,82 @@ static func add_lane_portal(interact_root: Node3D, node_name: String, pos: Vecto
 	return p
 
 
+static func add_gate_indicator(gate: Node3D, total_pips: int, title_txt: String = "SEAL") -> Dictionary:
+	var root := Node3D.new()
+	root.name = "GateIndicator"
+	root.position = Vector3(0.0, 3.85, 0.45)
+	var lbl := Label3D.new()
+	lbl.name = "LockLabel"
+	lbl.text = "%s: 0/%d LOCKS BROKEN" % [title_txt, total_pips]
+	lbl.font_size = 44
+	lbl.pixel_size = 0.0085
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.modulate = Color(1.0, 0.84, 0.36, 1.0)
+	lbl.outline_size = 6
+	lbl.outline_modulate = Color(0.05, 0.06, 0.09, 0.95)
+	lbl.position = Vector3(0.0, 0.52, 0.0)
+	root.add_child(lbl)
+	var pips: Array[MeshInstance3D] = []
+	var count: int = maxi(1, total_pips)
+	var spacing: float = 0.58
+	var x0: float = -float(count - 1) * spacing * 0.5
+	for i: int in count:
+		var p := MeshInstance3D.new()
+		p.name = "LockPip_%d" % i
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.32, 0.32, 0.14)
+		p.mesh = bm
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(0.95, 0.24, 0.18, 0.95)
+		p.material_override = mat
+		p.position = Vector3(x0 + float(i) * spacing, 0.0, 0.0)
+		p.rotation_degrees = Vector3(0.0, 0.0, 45.0)
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(p)
+		pips.append(p)
+	gate.add_child(root)
+	return {"root": root, "label": lbl, "pips": pips, "title": title_txt}
+
+
+static func update_gate_indicator(ind: Dictionary, broken: int, total: int) -> void:
+	if ind.is_empty():
+		return
+	var lbl: Label3D = ind.get("label") as Label3D
+	var title_txt: String = str(ind.get("title", "SEAL"))
+	if lbl != null and is_instance_valid(lbl):
+		lbl.text = "%s: %d/%d LOCKS BROKEN" % [title_txt, broken, total]
+		if broken >= total:
+			lbl.modulate = Color(0.32, 0.96, 0.62, 1.0)
+	var pips: Array = ind.get("pips", [])
+	for i: int in pips.size():
+		var p: MeshInstance3D = pips[i] as MeshInstance3D
+		if p != null and is_instance_valid(p) and p.material_override is StandardMaterial3D:
+			(p.material_override as StandardMaterial3D).albedo_color = Color(0.32, 0.96, 0.62, 1.0) if i < broken else Color(0.95, 0.24, 0.18, 0.95)
+
+
+static func ping_gate_open(host: Node, gate_pos: Vector3, player: JashuPlayer = null) -> void:
+	AudioManager.play_sfx(&"sword_parry_clang", 0.06, -2.0)
+	if player != null and is_instance_valid(player):
+		player.add_trauma(0.18)
+	var flash := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.2, 5.4, 0.6)
+	flash.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.86, 0.42, 0.72)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flash.material_override = mat
+	flash.position = gate_pos
+	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	host.add_child(flash)
+	var tw: Tween = host.create_tween()
+	tw.set_ignore_time_scale(true)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	tw.tween_callback(flash.queue_free)
+
+
 static func cull_lights(lights: Array[OmniLight3D], px: float, cap: int = 3) -> void:
 	var ranked: Array[Dictionary] = []
 	for l: OmniLight3D in lights:

@@ -77,7 +77,7 @@ func _run_all() -> void:
 	await tree.physics_frame
 	_assert(absf(l1_retry.player.global_position.x - 2.0) <= 0.2, "Retry MUST spawn at Zone 1 start (X=2.0), got %.2f" % l1_retry.player.global_position.x)
 	_assert(not GameManager.has_active_checkpoint and GameManager.defeated_enemy_ids.is_empty(), "clear_level_run_state failed to reset flags")
-	_assert(l1_retry.player.hp == 100 and l1_retry.player.lucidity == 100 and l1_retry.player.ammo_mag == 12, "Retry must restore full HP, Lucidity, and Ammo")
+	_assert(l1_retry.player.hp == 100 and l1_retry.player.lucidity == 100 and l1_retry.player.ammo_mag == 8, "Retry must restore full HP, Lucidity, and Ammo")
 
 	# 3. Urgent Fix 2: Level 1-3 painted parallax BackdropPlanes (zero box silhouettes behind panoramas)
 	var l1_bg: BackdropLayer = l1_retry.get_node_or_null("BackdropLayer") as BackdropLayer
@@ -146,10 +146,10 @@ func _run_all() -> void:
 	lvl.player.facing = 1
 	lvl.player._aim_snap_target = null
 	lvl.player._fire_cooldown = 0.0
-	lvl.player.request_shoot()
-	lvl.player._fire_cooldown = 0.0
-	lvl.player.request_shoot()
-	_assert(rw.is_dead, "Two shots must kill L4 sniper")
+	for _si: int in 4:
+		lvl.player._fire_cooldown = 0.0
+		lvl.player.request_shoot()
+	_assert(rw.is_dead, "Four body shots must kill 68-HP L4 sniper")
 
 	# Heart Scarab Shard #1 pickup (1/4) & idempotency + clay curse clue
 	lvl.collect_shard_1()

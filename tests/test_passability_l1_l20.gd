@@ -2,7 +2,7 @@ extends Node
 ## Automated traversal and passability audit across ALL 20 Season 1 levels.
 ## Verifies zero uncrossable floor gaps, valid WallRunZone overlaps, and L19 LanePortal access.
 
-const MAX_SAFE_JUMP_M: float = 7.2
+const MAX_SAFE_JUMP_M: float = 6.5
 const MAX_WR_EDGE_MARGIN_M: float = 2.0
 
 var _failures: Array[String] = []
@@ -85,10 +85,25 @@ func _check_level(lvl_num: int) -> void:
 			_assert(covered, "L%02d uncrossable gap %.1fm (%.1f -> %.1f into %s)" % [lvl_num, gap, max_reach_x, x0, str(f["name"])])
 		max_reach_x = maxf(max_reach_x, x1)
 
+	if lvl_num >= 6 and lvl_num <= 20 and lvl.has_node("Enemies"):
+		var en_cnt: int = lvl.get_node("Enemies").get_child_count()
+		_assert(en_cnt >= 6 and en_cnt <= 10, "L%02d enemy count must be 6..10 (got %d)" % [lvl_num, en_cnt])
 	if lvl_num == 19:
 		_assert(lvl.has_node("Interactables/VaultLanePortalFG") and lvl.has_node("Interactables/VaultLanePortalBG"), "L19 missing LanePortal access to Layer 2 Khopesh Guardian")
 	if lvl_num == 13:
 		_assert(lvl.has_node("Geometry/SmelterTurret/TurretPromptBeacon"), "L13 missing visible TurretPromptBeacon")
+		_assert(lvl.has_node("Geometry/SmelterTurret/TurretControlLabel"), "L13 missing TurretControlLabel")
+		_assert(lvl.has_node("Geometry/TurretGateCable"), "L13 missing TurretGateCable")
+		_assert(lvl.has_node("Geometry/KilnGate/GateIndicator"), "L13 missing KilnGate GateIndicator")
+	if lvl_num in [12, 14, 17, 20]:
+		var found_ind: bool = lvl.find_child("GateIndicator", true, false) != null
+		_assert(found_ind, "L%02d missing diegetic GateIndicator lock pips" % lvl_num)
+	# Verify no rear-lane melee enemy (Mummy / Shield / Smuggler) sits stranded without a LanePortal.
+	if lvl.has_node("Enemies"):
+		var has_portals: bool = lvl.find_children("*", "LanePortal", true, false).size() >= 2
+		for en: Node in lvl.get_node("Enemies").get_children():
+			if (en is MummyEnemy or en is IronWingShield or en is SmugglerMelee) and absf((en as Node3D).global_position.z + 4.0) < 0.6:
+				_assert(has_portals, "L%02d rear-lane melee enemy %s has no LanePortal access" % [lvl_num, en.name])
 
 	lvl.queue_free()
 	await get_tree().process_frame
@@ -96,6 +111,32 @@ func _check_level(lvl_num: int) -> void:
 
 func _run() -> void:
 	var backup: Dictionary = SaveManager.current_data.duplicate(true)
+	var tc: TuningConfig = load("res://resources/tuning_config.tres") as TuningConfig
+	_assert(tc != null, "tuning_config.tres missing")
+	if tc != null:
+		var hs_ratio: float = float(tc.pistol_damage_headshot) / float(maxi(1, tc.pistol_damage_body))
+		_assert(absf(hs_ratio - 1.3) <= 0.05, "Pistol headshot multiplier must be 1.3x (got %.2f)" % hs_ratio)
+		_assert(tc.pistol_mag_size == 8 and is_equal_approx(tc.pistol_fire_interval, 0.38), "Pistol mag/cadence mismatch")
+
+	# Verify Shield & Mummy full-HP parry finishers deal chunk damage, never 1-shot!
+	var sh: IronWingShield = (load("res://scenes/enemies/ironwing_shield.tscn") as PackedScene).instantiate() as IronWingShield
+	get_tree().root.add_child(sh)
+	await get_tree().process_frame
+	sh._state = &"stagger"
+	sh.posture = sh.max_posture
+	_assert(sh.execute_finisher() and not sh.is_dead and sh.hp > 0, "Full-HP Shield finisher must deal chunk damage")
+	sh.queue_free()
+
+	var mum: MummyEnemy = (load("res://scenes/enemies/mummy_enemy.tscn") as PackedScene).instantiate() as MummyEnemy
+	mum.variant = &"khopesh_guardian"
+	get_tree().root.add_child(mum)
+	await get_tree().process_frame
+	mum._state = &"stagger"
+	mum.posture = mum.max_posture
+	_assert(mum.execute_finisher() and not mum.is_dead and mum.hp > 0, "Full-HP Khopesh Guardian finisher must deal chunk damage")
+	mum.queue_free()
+	await get_tree().process_frame
+
 	for lvl_num: int in range(1, 21):
 		await _check_level(lvl_num)
 	SaveManager.current_data = backup

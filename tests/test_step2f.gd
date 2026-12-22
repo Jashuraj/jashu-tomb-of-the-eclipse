@@ -44,7 +44,7 @@ func _run_all() -> void:
 	_assert(sm1.hp < sm1.max_hp, "Point-blank melee slash MUST hit overlapping Smuggler (hp=%d)" % sm1.hp)
 	# Kill completely from red_attack state via repeated point-blank slashes
 	sm1.force_start_attack(true)
-	for _i: int in 4:
+	for _i: int in 8:
 		if sm1.is_dead:
 			break
 		p._slash_timer = 0.0
@@ -60,12 +60,9 @@ func _run_all() -> void:
 	sm2.force_start_attack(true)
 	p.request_shoot()
 	_assert(not sm2.is_red_unblockable_active(), "Point-blank pistol shot must Gun-Parry red attack")
-	p._fire_cooldown = 0.0
-	p.request_shoot()
-	p._fire_cooldown = 0.0
-	p.request_shoot()
-	p._fire_cooldown = 0.0
-	p.request_shoot()
+	for _si: int in 5:
+		p._fire_cooldown = 0.0
+		p.request_shoot()
 	_assert(sm2.is_dead and sm2.hp == 0, "Point-blank pistol shots must kill Smuggler cleanly (hp=%d)" % sm2.hp)
 
 	# 4. Verify quick-tap Shoot auto-targets Layer 2 Rifleman cleanly & kills it
@@ -76,12 +73,15 @@ func _run_all() -> void:
 	p.global_position = Vector3(rw.global_position.x - 6.0, 0.2, 0.0)
 	p.facing = 1
 	p._aim_snap_target = null
+	p.ammo_mag = p.tuning.pistol_mag_size
+	p._is_reloading = false
 	p._fire_cooldown = 0.0
 	p.request_shoot()
 	_assert(rw.hp < rw.max_hp and rw_bars.visible, "Quick-tap Shoot must hit facing Layer 2 Rifleman and show bars (hp=%d)" % rw.hp)
-	p._fire_cooldown = 0.0
-	p.request_shoot()
-	_assert(rw.is_dead and rw.hp == 0 and rw_bars.is_hiding_or_dead(), "Two pistol shots must kill Layer 2 Rifleman and fade out bars")
+	for _si: int in 3:
+		p._fire_cooldown = 0.0
+		p.request_shoot()
+	_assert(rw.is_dead and rw.hp == 0 and rw_bars.is_hiding_or_dead(), "Follow-up pistol shots must kill Layer 2 Rifleman and fade out bars")
 
 	# 5. Verify Zone 3 sniper hint wording
 	l1._tut_bg_shown = false

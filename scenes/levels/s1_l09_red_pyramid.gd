@@ -317,20 +317,34 @@ func collect_shard_2() -> void:
 
 
 func _spawn_enemies() -> void:
-	var shield := SHIELD_SCENE.instantiate() as IronWingShield
-	shield.name = "Shield_L9_1"
-	shield.position = Vector3(122.0, 0.2, 0.0)
-	enemies_root.add_child(shield)
-
-	var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
-	sm.name = "Smuggler_L9_1"
-	sm.position = Vector3(138.0, 0.2, 0.0)
-	enemies_root.add_child(sm)
+	# Wave 1 (Corbel Entry) -> Wave 2 (Ambush Gallery) -> Wave 3 (Sanctuary Guard) = 7 enemies.
+	for cfg: Array in [
+		["Smuggler_L9_2", Vector3(28.0, 0.2, 0.0), false],
+		["Smuggler_L9_3", Vector3(36.0, 0.2, 0.0), true],
+		["Smuggler_L9_1", Vector3(138.0, 0.2, 0.0), false],
+		["Smuggler_L9_4", Vector3(166.0, 0.2, 0.0), true],
+	]:
+		var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+		sm.name = str(cfg[0])
+		sm.position = cfg[1]
+		sm.force_red_first = bool(cfg[2])
+		enemies_root.add_child(sm)
+		sm.set_player_ref(player)
+	for sh_cfg: Array in [
+		["Shield_L9_2", Vector3(112.0, 0.2, 0.0)],
+		["Shield_L9_1", Vector3(122.0, 0.2, 0.0)],
+	]:
+		var shield := SHIELD_SCENE.instantiate() as IronWingShield
+		shield.name = str(sh_cfg[0])
+		shield.position = sh_cfg[1]
+		enemies_root.add_child(shield)
+		shield.set_player_ref(player)
 
 	_rifle_l9_1 = RIFLE_SCENE.instantiate() as IronWingRifle
 	_rifle_l9_1.name = "Rifle_L9_1"
 	_rifle_l9_1.position = Vector3(132.0, 0.2, -4.0)
 	enemies_root.add_child(_rifle_l9_1)
+	_rifle_l9_1.set_player_ref(player)
 
 
 func _build_exit() -> void:

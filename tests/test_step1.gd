@@ -37,7 +37,7 @@ func _run_all() -> void:
 	_assert(is_equal_approx(cfg.coyote_time, 0.11), "coyote_time != 0.11")
 	_assert(is_equal_approx(cfg.jump_buffer, 0.12), "jump_buffer != 0.12")
 	_assert(is_equal_approx(cfg.parry_window, 0.20), "parry_window != 0.20")
-	_assert(cfg.pistol_mag_size == 12 and cfg.pistol_max_reserve == 36, "ammo constants mismatch")
+	_assert(cfg.pistol_mag_size == 8 and cfg.pistol_max_reserve == 36, "ammo constants mismatch")
 
 	# 4. Instantiate full test_room.tscn
 	var room_scene: PackedScene = load("res://scenes/levels/test_room.tscn")
@@ -139,7 +139,7 @@ func _run_all() -> void:
 	await tree.process_frame
 	_assert(is_equal_approx(hp_bar.value, 80.0), "HealthBar mismatch: %f" % hp_bar.value)
 	_assert(is_equal_approx(luc_bar.value, 85.0), "LucidityBar mismatch: %f" % luc_bar.value)
-	_assert(ammo_lbl.text.begins_with("11/36"), "AmmoLabel mismatch: " + ammo_lbl.text)
+	_assert(ammo_lbl.text.begins_with("07/36"), "AmmoLabel mismatch: " + ammo_lbl.text)
 
 	# 8. Hit-stop resets Engine.time_scale using ignore_time_scale = true
 	GameManager.trigger_hit_stop(0.05, 0.05)

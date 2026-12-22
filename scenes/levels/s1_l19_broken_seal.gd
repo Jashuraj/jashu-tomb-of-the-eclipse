@@ -172,9 +172,14 @@ func _build_lights() -> void:
 
 
 func _spawn_enemies() -> void:
+	# Wave 1 (Vault Entry) -> Wave 2 (Dual-Lane Guardian Vault) -> Wave 3 (Summit Shaft) = 7 enemies.
+	S1LevelKit.spawn_mummy(enemies_root, "Husk_L19_1", 28.0, 0.0, player, &"linen_husk")
+	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L19_1", 40.0, 0.0, player, &"tomb_crawler")
 	S1LevelKit.spawn_mummy(enemies_root, "Khopesh_L19_FG", 122.0, 0.0, player, &"khopesh_guardian", 0.0)
 	S1LevelKit.spawn_mummy(enemies_root, "Khopesh_L19_BG", 132.0, 2.0, player, &"khopesh_guardian", -4.0)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L19_1", 136.0, 2.0, player)
+	S1LevelKit.spawn_mummy(enemies_root, "Khopesh_L19_2", 142.0, 0.0, player, &"khopesh_guardian", 0.0)
+	S1LevelKit.spawn_mummy(enemies_root, "Husk_L19_2", 168.0, 0.0, player, &"linen_husk")
 
 
 func record_keycard_clue() -> void:

@@ -1533,8 +1533,8 @@ func try_execute_finisher() -> bool:
 	AudioManager.play_sfx(&"sword_parry_clang", 0.08, -2.0)
 	_camera_punch_z = -1.6
 	add_trauma(0.35)
-	heal(10)
-	adjust_lucidity(6)
+	heal(5)
+	adjust_lucidity(4)
 	finisher_executed.emit(str(target.name))
 	GameManager.trigger_hit_stop(0.080, 0.04)
 	return true
@@ -1634,7 +1634,7 @@ func _find_point_blank_enemy() -> Node3D:
 	return best
 
 
-func _apply_pistol_hit_on_collider(collider: Object, hit_pos: Vector3, start_pos: Vector3) -> void:
+func _apply_pistol_hit_on_collider(collider: Object, hit_pos: Vector3, _start_pos: Vector3, allow_headshot: bool = true) -> void:
 	if collider == null:
 		return
 	if collider.has_method(&"is_red_unblockable_active") and bool(collider.call(&"is_red_unblockable_active")):
@@ -1646,7 +1646,8 @@ func _apply_pistol_hit_on_collider(collider: Object, hit_pos: Vector3, start_pos
 		_spawn_hit_sparks(hit_pos, Vector3(float(facing), 0.3, 0.0))
 		GameManager.trigger_hit_stop(0.080)
 	elif collider.has_method(&"take_bullet_hit"):
-		var is_head: bool = (collider is Node3D) and (hit_pos.y > (collider as Node3D).global_position.y + 1.45)
+		var exposed_weak: bool = collider.has_method(&"is_staggered_executable") and bool(collider.call(&"is_staggered_executable"))
+		var is_head: bool = (allow_headshot and (collider is Node3D) and (hit_pos.y > (collider as Node3D).global_position.y + 1.45)) or exposed_weak
 		var dmg: int = tuning.pistol_damage_headshot if is_head else tuning.pistol_damage_body
 		collider.call(&"take_bullet_hit", dmg, is_head)
 		AudioManager.play_sfx(&"hit_thud", 0.08, -3.0)
@@ -1658,27 +1659,27 @@ func _fire_pistol_ray() -> void:
 	var start: Vector3 = global_position + Vector3(0.0, 1.15, 0.0)
 	var tracer_end: Vector3 = start + Vector3(_aim_dir.x, _aim_dir.y, 0.0) * tuning.pistol_range
 
-	# 1. Guaranteed point-blank check (< 1.6 m) for close-range Gun Parries & shots.
+	# 1. Guaranteed point-blank check (< 1.6 m) for close-range Gun Parries & shots (body dmg unless staggered).
 	var pb_enemy: Node3D = _find_point_blank_enemy()
 	if pb_enemy != null:
 		var pb_hit_pos: Vector3 = pb_enemy.global_position + Vector3(0.0, 1.15, 0.0)
-		_apply_pistol_hit_on_collider(pb_enemy, pb_hit_pos, start)
+		_apply_pistol_hit_on_collider(pb_enemy, pb_hit_pos, start, false)
 		_spawn_tracer(start, pb_hit_pos)
 		add_trauma(0.14)
 		return
 
-	# 2. Snapped Layer 1 / Layer 2 target or quick-tap auto-target for facing enemy / Layer 2 Rifleman.
+	# 2. Snapped Layer 1 / Layer 2 target or quick-tap auto-target (locked strictly to body dmg, no free auto-headshots!).
 	var locked_target: Node3D = _aim_snap_target
 	if locked_target == null:
 		locked_target = _find_auto_aim_target() if _is_touch_mode() else _find_quick_tap_bg_target()
 	if locked_target != null and is_instance_valid(locked_target) and not ("is_dead" in locked_target and bool(locked_target.get("is_dead"))):
 		var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, 1.25, 0.0)
-		_apply_pistol_hit_on_collider(locked_target, target_pos, start)
+		_apply_pistol_hit_on_collider(locked_target, target_pos, start, false)
 		_spawn_tracer(start, target_pos)
 		add_trauma(0.14)
 		return
 
-	# 3. Free-aim raycast with hit_from_inside = true + Layer 2 camera snap fallback.
+	# 3. Free-aim raycast with hit_from_inside = true + Layer 2 camera snap fallback (rewards manual 1.3x headshots!).
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(
 		start, tracer_end, MASK_WORLD | MASK_ENEMY_L1 | MASK_ENEMY_L2 | MASK_INTERACTABLES
@@ -1697,7 +1698,7 @@ func _fire_pistol_ray() -> void:
 			hit = bg_hit
 	if not hit.is_empty():
 		tracer_end = hit.get("position", tracer_end)
-		_apply_pistol_hit_on_collider(hit.get("collider"), tracer_end, start)
+		_apply_pistol_hit_on_collider(hit.get("collider"), tracer_end, start, not _is_touch_mode())
 	_spawn_tracer(start, tracer_end)
 	add_trauma(0.14)
 

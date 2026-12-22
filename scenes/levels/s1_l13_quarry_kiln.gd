@@ -19,6 +19,8 @@ var _rail_core_claimed: bool = false
 var _zone_lights: Array[OmniLight3D] = []
 var _turret_node: Node3D = null
 var _kiln_gate: StaticBody3D = null
+var _gate_ind: Dictionary = {}
+var _cable_mat: StandardMaterial3D = null
 
 @onready var player: JashuPlayer = $Jashu
 @onready var hud: HudMain = $HudMain
@@ -100,7 +102,33 @@ func _build_geometry() -> void:
 	beacon.material_override = bmat
 	beacon.position = Vector3(0.0, 1.35, 0.0)
 	_turret_node.add_child(beacon)
+	var btn_lbl := Label3D.new()
+	btn_lbl.name = "TurretControlLabel"
+	btn_lbl.text = "[E] / TAP — DISABLE TURRET"
+	btn_lbl.font_size = 42
+	btn_lbl.pixel_size = 0.0085
+	btn_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	btn_lbl.modulate = Color(1.0, 0.86, 0.36, 1.0)
+	btn_lbl.outline_size = 6
+	btn_lbl.outline_modulate = Color(0.05, 0.06, 0.09, 0.95)
+	btn_lbl.position = Vector3(0.0, 2.05, 0.25)
+	_turret_node.add_child(btn_lbl)
+	# Subtle power cable/light line linking turret control panel (X=78) to KilnGate (X=138).
+	var cable := MeshInstance3D.new()
+	cable.name = "TurretGateCable"
+	var cbm := BoxMesh.new()
+	cbm.size = Vector3(60.0, 0.08, 0.08)
+	cable.mesh = cbm
+	_cable_mat = StandardMaterial3D.new()
+	_cable_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_cable_mat.albedo_color = Color(1.0, 0.46, 0.14, 0.85)
+	_cable_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cable.material_override = _cable_mat
+	cable.position = Vector3(108.0, 0.16, -1.2)
+	cable.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world_root.add_child(cable)
 	_kiln_gate = S1LevelKit.add_solid_box(world_root, "KilnGate", Vector3(138.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), steel)
+	_gate_ind = S1LevelKit.add_gate_indicator(_kiln_gate, 1, "SEAL")
 	S1LevelKit.add_loot_chest(interactables_root, "RailCoreChest", 96.0, 0.0, 180, 12, 30, "PIEZO-QUARTZ CORE", "Rail Core salvaged! Back of Shard #2 shows Spell 30B carved backward.")
 	S1LevelKit.add_solid_box(world_root, "KilnExitDeck", Vector3(172.0, -0.5, 0.0), Vector3(44.0, 1.0, 4.6), stone)
 	S1LevelKit.add_brazier(world_root, "KilnBrazier_1", 16.0, 0.0)
@@ -130,9 +158,14 @@ func _build_lights() -> void:
 
 
 func _spawn_enemies() -> void:
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_1", 32.0, 0.0, player)
+	# Wave 1 (Kiln Entry) -> Wave 2 (Smelter Yard) -> Wave 3 (Exit Deck) = 7 enemies.
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_2", 20.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_1", 32.0, 0.0, player, true)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_3", 88.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L13_1", 104.0, 0.0, player)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L13_1", 112.0, 2.4, player)
+	S1LevelKit.spawn_shield(enemies_root, "Shield_L13_2", 124.0, 0.0, player, true)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_4", 164.0, 0.0, player)
 
 
 func jam_smelter_turret() -> void:
@@ -142,9 +175,14 @@ func jam_smelter_turret() -> void:
 	_rail_core_claimed = true
 	player.set_external_prompt("KILN GATE UNLOCKED")
 	AudioManager.play_sfx(&"sword_parry_clang", 0.06, -2.0)
+	if _cable_mat != null:
+		_cable_mat.albedo_color = Color(0.28, 0.96, 0.62, 0.85)
 	if _kiln_gate != null:
+		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		S1LevelKit.ping_gate_open(world_root, _kiln_gate.global_position, player)
 		_kiln_gate.visible = false
 		_kiln_gate.collision_layer = 0
+	GameManager.set_level_info(1, 13, "THE QUARRY KILN", "KILN GATE OPEN — PROCEED TO SHAFT EXIT")
 	dialogue.show_sequence([
 		{
 			"speaker": "Nour",
