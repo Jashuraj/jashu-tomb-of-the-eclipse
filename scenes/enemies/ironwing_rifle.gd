@@ -10,6 +10,7 @@ const SHEET_PATH: String = "res://assets/sprites/enemies/ironwing_rifle_sheet.pn
 const META_PATH: String = "res://assets/sprites/enemies/ironwing_rifle_sheet_meta.json"
 const FRAME_SIZE: int = 256
 const LASER_LOCK_DURATION: float = 0.6
+const BOOT_BASELINE_OFFSET_Y: float = 0.064
 
 @export var max_hp: int = 40
 @export var max_posture: int = 30
@@ -46,6 +47,21 @@ func _ready() -> void:
 	_configure_laser()
 	_setup_overhead_bars()
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
+	call_deferred("_snap_to_ground")
+
+
+func _snap_to_ground() -> void:
+	if not is_inside_tree():
+		return
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var origin: Vector3 = global_position + Vector3(0.0, 0.85, 0.0)
+	var dest: Vector3 = global_position + Vector3(0.0, -5.0, 0.0)
+	var q := PhysicsRayQueryParameters3D.create(origin, dest, 1)
+	q.exclude = [get_rid()]
+	var hit: Dictionary = space.intersect_ray(q)
+	if not hit.is_empty():
+		var hit_y: float = (hit.get("position", global_position) as Vector3).y
+		global_position.y = hit_y - BOOT_BASELINE_OFFSET_Y
 
 
 func _setup_overhead_bars() -> void:
@@ -193,6 +209,7 @@ func _die() -> void:
 	collision_mask = 0
 	laser_beam.visible = false
 	_sync_bars()
+	_snap_to_ground()
 	sprite.play(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 

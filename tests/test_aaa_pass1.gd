@@ -120,6 +120,11 @@ func _run_all() -> void:
 	_assert(om.x > 1.0, "Menu column must counter-parallax right on +X cursor")
 	_assert(absf(o0.x) <= 10.5 and absf(o3.x) <= 82.5, "Parallax shifts exceeded safe bounds")
 	_assert((1.22 - 1.0) * 640.0 > 82.0, "Layer 3 overscan margin must exceed max 82 px shift")
+	# Pass 1.5 Title framing: full head headroom (>= 6% at max vertical tilt) & grounded boots shadow
+	_assert(TitleScreen.L2_BASE_SCALE <= 0.95, "L2 scale must keep Jashu full head visible (got %.2f)" % TitleScreen.L2_BASE_SCALE)
+	_assert(title._boot_shadow != null and title._boot_ripple != null, "Title Jashu boot shadow & ripple missing")
+	_assert(EclipseAAATheme.format_tracked("NEW GAME").contains("    "), "Wide-tracked word spacing must separate words cleanly")
+	_assert(EclipseAAATheme.format_tracked("LEVEL COMPLETE").contains("    "), "Level Complete header must keep clear word gaps")
 	title._on_item_hover(title.btn_chapters, true)
 	title._on_item_hover(title.btn_continue, true)
 	title._on_item_hover(title.btn_settings, true)
@@ -239,6 +244,53 @@ func _run_all() -> void:
 
 	room.queue_free()
 	await tree.process_frame
+
+	# 7. Pass 1.5 Grounding, aim-line hidden, and Level Complete backdrop debrief checks
+	var l1: LevelPierNine = (load("res://scenes/levels/s1_l01_pier_nine.tscn") as PackedScene).instantiate() as LevelPierNine
+	tree.root.add_child(l1)
+	await tree.physics_frame
+	await tree.physics_frame
+	_assert(not l1.player.aim_line.visible, "Permanent orange aim_line must stay hidden when idle")
+	var r1: IronWingRifle = l1.get_node("Enemies/Rifle_Z3_1") as IronWingRifle
+	_assert(absf((r1.global_position.y + 0.064) - 2.4) <= 0.05, "Rifle_Z3_1 boots must stand flush on CatwalkL2 top 2.4 (got %.3f)" % (r1.global_position.y + 0.064))
+	var locker: LootChest = l1.get_node("Interactables/HiddenRoofLocker") as LootChest
+	_assert(absf((locker.global_position.y - 0.35) - 3.35) <= 0.05, "HiddenRoofLocker bottom must sit flush on SkylightLedge top 3.35 (got %.3f)" % (locker.global_position.y - 0.35))
+	var chest3: LootChest = l1.get_node("Interactables/SupplyChestZ3") as LootChest
+	_assert(absf(chest3.global_position.y - 0.35) <= 0.05, "SupplyChestZ3 bottom must sit flush on CraneYard top 0.0 (got %.3f)" % chest3.global_position.y)
+	var b_crate: Area3D = l1.get_node("Interactables/BargeCrateTrigger") as Area3D
+	_assert(absf((b_crate.global_position.y - 0.55) - 0.10) <= 0.05, "BargeCrateTrigger bottom must sit flush on BargeDeck top 0.10 (got %.3f)" % (b_crate.global_position.y - 0.55))
+	var b_mat: StandardMaterial3D = (b_crate.get_child(1) as MeshInstance3D).material_override as StandardMaterial3D
+	_assert(b_mat.emission.b < 0.5, "BargeCrateTrigger must not glow bright cyan")
+	l1.queue_free()
+	await tree.process_frame
+
+	var lc_backup: Dictionary = SaveManager.current_data.duplicate(true)
+	var lc_had_save: bool = FileAccess.file_exists(SaveManager.DEFAULT_SLOT_PATH)
+	var lc_raw_bak: String = ""
+	if lc_had_save:
+		var bf: FileAccess = FileAccess.open(SaveManager.DEFAULT_SLOT_PATH, FileAccess.READ)
+		if bf != null:
+			lc_raw_bak = bf.get_as_text()
+			bf.close()
+	GameManager.prepare_level_complete(1, 1, "Rain on Pier Nine", 180.0, 250, 0, 0, 0)
+	var lc: LevelCompleteScreen = (load("res://ui/level_complete.tscn") as PackedScene).instantiate() as LevelCompleteScreen
+	tree.root.add_child(lc)
+	await tree.process_frame
+	_assert(lc.backdrop_tex.texture != null, "LevelComplete debrief must display level backdrop texture")
+	_assert(lc.dust_particles.emitting, "LevelComplete dust particles must emit")
+	_assert(lc.rank_letter.text == str(GameManager.pending_level_summary["rank"]), "LevelComplete Rank Medallion letter mismatch")
+	_assert(lc.header_label.text.contains("    "), "LevelComplete header must keep wide word spacing")
+	lc.queue_free()
+	await tree.process_frame
+	if lc_had_save:
+		var rf: FileAccess = FileAccess.open(SaveManager.DEFAULT_SLOT_PATH, FileAccess.WRITE)
+		if rf != null:
+			rf.store_string(lc_raw_bak)
+			rf.close()
+	elif FileAccess.file_exists(SaveManager.DEFAULT_SLOT_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveManager.DEFAULT_SLOT_PATH))
+	SaveManager.current_data = lc_backup
+
 	AudioManager.stop_music(0.0)
 	AudioManager.stop_all_ambience()
 

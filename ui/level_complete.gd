@@ -1,70 +1,217 @@
 class_name LevelCompleteScreen
 extends Control
-## Level Complete summary screen showing time, gold, shards, mind lies, and rank.
+## AAA Mission Debrief screen with level backdrop, drifting dust motes,
+## animated stat count-up, sculpted Rank Medallion stamp, and TransitionManager routing.
 
+var _count_tween: Tween = null
+var _stamp_tween: Tween = null
+
+@onready var backdrop_tex: TextureRect = $BackdropTex
+@onready var vignette_rect: TextureRect = $Vignette
+@onready var dust_particles: CPUParticles2D = $DustParticles
 @onready var safe_area: MarginContainer = $SafeArea
-@onready var title_label: Label = $SafeArea/Center/Panel/VBox/LevelTitle
-@onready var time_label: Label = $SafeArea/Center/Panel/VBox/StatsGrid/TimeVal
-@onready var gold_label: Label = $SafeArea/Center/Panel/VBox/StatsGrid/GoldVal
-@onready var shards_label: Label = $SafeArea/Center/Panel/VBox/StatsGrid/ShardsVal
-@onready var lies_label: Label = $SafeArea/Center/Panel/VBox/StatsGrid/LiesVal
-@onready var rank_label: Label = $SafeArea/Center/Panel/VBox/RankLabel
+@onready var header_label: Label = $SafeArea/Center/Panel/VBox/HeaderBlock/Header
+@onready var title_label: Label = $SafeArea/Center/Panel/VBox/HeaderBlock/LevelTitle
+@onready var time_label: Label = $SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/TimeRow/TimeVal
+@onready var gold_label: Label = $SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/GoldRow/GoldVal
+@onready var shards_label: Label = $SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/ShardsRow/ShardsVal
+@onready var lies_label: Label = $SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/LiesRow/LiesVal
+@onready var medallion: PanelContainer = $SafeArea/Center/Panel/VBox/DebriefCols/RankCol/Medallion
+@onready var rank_letter: Label = $SafeArea/Center/Panel/VBox/DebriefCols/RankCol/Medallion/RankLetter
+@onready var rank_label: Label = $SafeArea/Center/Panel/VBox/DebriefCols/RankCol/RankLabel
 @onready var next_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/NextBtn
 @onready var replay_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/ReplayBtn
-@onready var title_btn: Button = $SafeArea/Center/Panel/VBox/TitleBtn
+@onready var title_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/TitleBtn
 
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	EclipseAAATheme.apply_to(self)
-	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
-	if header != null:
-		header.text = EclipseAAATheme.format_tracked("LEVEL COMPLETE")
-		EclipseAAATheme.style_header(header, 26, EclipseAAATheme.GOLD_BRIGHT)
-	var panel: PanelContainer = get_node_or_null("SafeArea/Center/Panel") as PanelContainer
-	if panel != null:
-		panel.remove_theme_stylebox_override("panel")
-	EclipseAAATheme.style_header(rank_label, 22, EclipseAAATheme.GOLD_BRIGHT)
+
+	header_label.text = EclipseAAATheme.format_tracked("LEVEL COMPLETE")
+	EclipseAAATheme.style_header(header_label, 30, EclipseAAATheme.GOLD_BRIGHT)
+	title_label.add_theme_font_override("font", EclipseAAATheme.get_header_font())
+	title_label.add_theme_font_size_override("font_size", 13)
+	title_label.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
+
+	for lbl: Label in [time_label, gold_label, shards_label, lies_label]:
+		EclipseAAATheme.style_header(lbl, 19, EclipseAAATheme.IVORY)
+	EclipseAAATheme.style_header(rank_label, 16, EclipseAAATheme.GOLD_BRIGHT)
+
+	_setup_vignette_and_dust()
+
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	for b: Button in [next_btn, replay_btn, title_btn]:
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
-	get_viewport().size_changed.connect(func() -> void:
-		SafeAreaHelper.apply_margins(safe_area, get_viewport(), 24.0, 20.0, 24.0, 20.0)
-	)
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 28.0, 22.0, 28.0, 22.0)
+	get_viewport().size_changed.connect(_apply_safe)
 
 	apply_summary(GameManager.pending_level_summary)
 	next_btn.pressed.connect(_on_next)
 	replay_btn.pressed.connect(_on_replay)
 	title_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
+		GameManager.clear_level_run_state()
 		GameManager.load_scene(GameManager.TITLE_SCENE_PATH)
 	)
 
 
+func _exit_tree() -> void:
+	if _count_tween != null and _count_tween.is_valid():
+		_count_tween.kill()
+		_count_tween = null
+	if _stamp_tween != null and _stamp_tween.is_valid():
+		_stamp_tween.kill()
+		_stamp_tween = null
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe):
+		vp.size_changed.disconnect(_apply_safe)
+
+
+func _apply_safe() -> void:
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 28.0, 22.0, 28.0, 22.0)
+
+
+func _setup_vignette_and_dust() -> void:
+	var vig_grad := Gradient.new()
+	vig_grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	vig_grad.colors = PackedColorArray([
+		Color(0.0, 0.0, 0.0, 0.0),
+		Color(0.02, 0.025, 0.04, 0.25),
+		Color(0.015, 0.018, 0.028, 0.80),
+	])
+	var vig_tex := GradientTexture2D.new()
+	vig_tex.gradient = vig_grad
+	vig_tex.width = 256
+	vig_tex.height = 256
+	vig_tex.fill = GradientTexture2D.FILL_RADIAL
+	vig_tex.fill_from = Vector2(0.5, 0.5)
+	vig_tex.fill_to = Vector2(1.15, 1.15)
+	vignette_rect.texture = vig_tex
+
+	var dot_grad := Gradient.new()
+	dot_grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	dot_grad.colors = PackedColorArray([
+		Color(1.0, 0.88, 0.58, 0.88),
+		Color(0.86, 0.68, 0.34, 0.35),
+		Color(0.78, 0.62, 0.28, 0.0),
+	])
+	var dot_tex := GradientTexture2D.new()
+	dot_tex.gradient = dot_grad
+	dot_tex.width = 20
+	dot_tex.height = 20
+	dot_tex.fill = GradientTexture2D.FILL_RADIAL
+	dot_tex.fill_from = Vector2(0.5, 0.5)
+	dot_tex.fill_to = Vector2(1.0, 0.5)
+	dust_particles.texture = dot_tex
+	dust_particles.emitting = true
+
+
+func _resolve_level_backdrop(level_num: int) -> Texture2D:
+	for entry: Dictionary in ChapterSelectOverlay.CHAPTERS:
+		if int(entry["level"]) == level_num:
+			var p: String = str(entry["bg"])
+			if ResourceLoader.exists(p):
+				return load(p) as Texture2D
+			var fb: String = str(entry["fallback_bg"])
+			if ResourceLoader.exists(fb):
+				return load(fb) as Texture2D
+	if ResourceLoader.exists("res://assets/textures/backgrounds/bg_l1_pier_nine.png"):
+		return load("res://assets/textures/backgrounds/bg_l1_pier_nine.png") as Texture2D
+	return null
+
+
+func _style_medallion(rank: String) -> void:
+	var border_col: Color = EclipseAAATheme.GOLD_BRIGHT if (rank == "S" or rank == "A") else (EclipseAAATheme.GOLD if rank == "B" else EclipseAAATheme.CRIMSON)
+	var bg_col: Color = Color(0.10, 0.08, 0.04, 0.94) if (rank == "S" or rank == "A") else Color(0.08, 0.05, 0.05, 0.94)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_col
+	sb.border_width_left = 3
+	sb.border_width_top = 3
+	sb.border_width_right = 3
+	sb.border_width_bottom = 3
+	sb.border_color = border_col
+	sb.corner_radius_top_left = 69
+	sb.corner_radius_top_right = 69
+	sb.corner_radius_bottom_right = 69
+	sb.corner_radius_bottom_left = 69
+	sb.shadow_color = Color(border_col.r, border_col.g, border_col.b, 0.30)
+	sb.shadow_size = 18
+	medallion.add_theme_stylebox_override("panel", sb)
+	rank_letter.text = rank
+	EclipseAAATheme.style_header(rank_letter, 62, border_col)
+
+
 func apply_summary(summary: Dictionary) -> void:
-	var lvl: int = int(summary.get("level", 1))
-	var season: int = int(summary.get("season", 1))
-	var lvl_title: String = str(summary.get("title", "Rain on Pier Nine"))
-	title_label.text = "SEASON %d | LEVEL %d: %s" % [season, lvl, lvl_title.to_upper()]
-	time_label.text = SafeAreaHelper.format_time_mm_ss(float(summary.get("time_sec", 0.0)))
-	gold_label.text = str(int(summary.get("gold", 0)))
-	shards_label.text = "%d / 4" % int(summary.get("shards", 0))
-	lies_label.text = "%d / %d" % [int(summary.get("mind_lies_broken", 0)), int(summary.get("mind_lies_total", 0))]
-	rank_label.text = "RANK: %s" % str(summary.get("rank", "B"))
+	var lvl: int = maxi(1, int(summary.get("level", 1)))
+	var season: int = maxi(1, int(summary.get("season", 1)))
+	var lvl_title: String = str(summary.get("title", ChapterSelectOverlay.get_chapter_title(lvl)))
+	var roman_s: String = "I" if season == 1 else ("II" if season == 2 else "III")
+	title_label.text = "SEASON %s  •  CHAPTER %02d — %s" % [roman_s, lvl, lvl_title.to_upper()]
+
+	var target_time: float = float(summary.get("time_sec", 0.0))
+	var target_gold: int = int(summary.get("gold", 0))
+	var target_shards: int = int(summary.get("shards", 0))
+	var target_lies_b: int = int(summary.get("mind_lies_broken", 0))
+	var target_lies_t: int = int(summary.get("mind_lies_total", 0))
+	var rank: String = str(summary.get("rank", "B"))
+
+	backdrop_tex.texture = _resolve_level_backdrop(lvl)
+	_style_medallion(rank)
+	rank_label.text = "RANK: %s" % rank
+
 	var next_lvl: int = lvl + 1
 	var has_next: bool = GameManager.LEVEL_SCENES.has(next_lvl) and ResourceLoader.exists(str(GameManager.LEVEL_SCENES[next_lvl]))
 	next_btn.visible = has_next
+
+	if DisplayServer.get_name() == "headless":
+		time_label.text = SafeAreaHelper.format_time_mm_ss(target_time)
+		gold_label.text = str(target_gold)
+		shards_label.text = "%d / 4" % target_shards
+		lies_label.text = "%d / %d" % [target_lies_b, target_lies_t]
+		return
+
+	# Animated 0.6 s stat count-up + sculpted medallion stamp overshoot tween.
+	time_label.text = "00:00"
+	gold_label.text = "0"
+	shards_label.text = "0 / 4"
+	lies_label.text = "0 / %d" % target_lies_t
+	if _count_tween != null and _count_tween.is_valid():
+		_count_tween.kill()
+	_count_tween = create_tween()
+	_count_tween.set_ignore_time_scale(true)
+	_count_tween.tween_method(func(p: float) -> void:
+		time_label.text = SafeAreaHelper.format_time_mm_ss(target_time * p)
+		gold_label.text = str(int(round(float(target_gold) * p)))
+		shards_label.text = "%d / 4" % int(round(float(target_shards) * p))
+		lies_label.text = "%d / %d" % [int(round(float(target_lies_b) * p)), target_lies_t]
+	, 0.0, 1.0, 0.60).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	medallion.pivot_offset = Vector2(69.0, 69.0)
+	medallion.scale = Vector2(1.65, 1.65)
+	medallion.modulate.a = 0.0
+	if _stamp_tween != null and _stamp_tween.is_valid():
+		_stamp_tween.kill()
+	_stamp_tween = create_tween()
+	_stamp_tween.set_ignore_time_scale(true)
+	_stamp_tween.set_parallel(true)
+	_stamp_tween.tween_property(medallion, "scale", Vector2.ONE, 0.42).set_delay(0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_stamp_tween.tween_property(medallion, "modulate:a", 1.0, 0.20).set_delay(0.18)
+	_stamp_tween.chain().tween_callback(func() -> void:
+		AudioManager.play_sfx(&"sword_parry_clang", 0.04, -7.0)
+	)
 
 
 func _on_next() -> void:
 	AudioManager.play_sfx(&"ui_click", 0.04)
 	var lvl: int = int(GameManager.pending_level_summary.get("level", 1))
+	GameManager.clear_level_run_state()
 	GameManager.start_level(lvl + 1)
 
 
 func _on_replay() -> void:
 	AudioManager.play_sfx(&"ui_click", 0.04)
 	var lvl: int = int(GameManager.pending_level_summary.get("level", 1))
+	GameManager.clear_level_run_state()
 	GameManager.start_level(lvl)

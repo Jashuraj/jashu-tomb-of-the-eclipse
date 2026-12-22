@@ -349,6 +349,7 @@ func _init_aim_line() -> void:
 	aim_line.mesh = box
 	aim_line.material_override = mat
 	aim_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aim_line.visible = false
 
 
 func emit_all_hud_signals() -> void:
@@ -1707,8 +1708,7 @@ func _update_tracers(delta: float) -> void:
 func _update_aim_line_visual() -> void:
 	if aim_line == null:
 		return
-	aim_line.position = Vector3(0.0, 1.15, 0.05) + Vector3(_aim_dir.x, _aim_dir.y, 0.0) * 0.95
-	aim_line.rotation = Vector3(0.0, 0.0, atan2(_aim_dir.y, _aim_dir.x))
+	aim_line.visible = false
 
 
 func _update_camera(delta: float) -> void:

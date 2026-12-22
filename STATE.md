@@ -281,6 +281,16 @@
   - Expanded `tests/test_aaa_pass1.gd` covering all 3 plates, shader safety, depth ordering, overscan bounds, rain/shafts, and hover world reactions.
   - Verified: `IMPORT_EXIT=0`, all 19 suites passed (`FAILED_SUITES=0`, `LEAK_SUITES=0`), and `BOOT_EXIT=0` under `gl_compatibility`.
 
+- **AAA Overhaul — Pass 1.5: Grounding, Framing, Debrief & Word-Spacing Fixes (DONE)**
+  - Fixed Title Screen Layer 2 framing (`L2_BASE_SCALE = 0.94`, `L2_BASE_OFFSET_Y = 14.0`, top-edge mist feather in `title_cyan_pulse.gdshader`, grounded boot contact shadow + pulsing water ripple directly beneath Jashu's boots).
+  - Softened both diagonal `LightShaftA/B` edges (`sin(u*PI)^2.2` horizontal + vertical fade) and Layer 3's upper-right overhang in `title_monolith_light.gdshader`.
+  - Fixed `EclipseAAATheme.format_tracked()` word gaps (`4` spaces between words, `1` space between letters) across Title, Chapter Select, Pause, Settings, Controls, Death, and Level Complete headers.
+  - Added automatic floor/catwalk raycast grounding in `ironwing_rifle.gd` (`_snap_to_ground()` in `_ready()` and `_die()`, `0.064 m` boot baseline) and `loot_chest.gd` (`_snap_to_floor()`); corrected flush Y spawns across Levels 1–4.
+  - Upgraded Level 1 (`s1_l01_pier_nine.gd` + `systems/backdrop_layer.gd`): lowered harbor panorama (`y = py + 1.4`, `76x44 m`), raised water plane to `Y = -1.6 m`, added concrete pier support pilings and brick wall foundation piers, built grounded industrial steel catwalks (`CatwalkL2`, `CatwalkZ5A`, `CatwalkZ5B`) with guardrails and pillars, replaced neon laser wall-run strips with distressed chalk/ochre scuff marks, rebuilt framed industrial steel `DockGate` with mounted wrought-iron & brass padlock (`PadlockZ1`), removed bright cyan tint from `BargeCrateTrigger` (subtle warm-gold lantern glow + floating `[E] INSPECT / LOOT`), hid permanent orange `aim_line` in `Jashu.gd`, darkened `TopCenterBanner` obsidian pill in `ui/hud_main.tscn`, and added `> 9.0 m` ambient NPC dialogue auto-dismiss.
+  - Overhauled `ui/level_complete.tscn/.gd` into an AAA Mission Debrief screen: completed level backdrop behind 68% obsidian veil + vignette + drifting dust motes, two-column stat rows (`0.6 s` animated count-up in interactive play), sculpted Rank Medallion badge with overshoot stamp + chime SFX, and unified `EclipseAAATheme` buttons.
+  - Expanded `tests/test_aaa_pass1.gd` covering L2 headroom scale, boot shadow/ripple, wide word spacing, flush sniper/locker/chest/crate grounding, aim-line hidden, non-cyan barge crate, and Level Complete debrief backdrop/medallion (preserving real save file).
+  - Verified: `IMPORT_EXIT=0`, all 19 suites passed (`FAILED_SUITES=0`, `LEAK_SUITES=0`), and `BOOT_EXIT=0` under `gl_compatibility`.
+
 - **Next Step:** AAA Overhaul Pass 2 across Levels 1–10 (still stopped before Level 11).
 
 ## Web Deployment Notes

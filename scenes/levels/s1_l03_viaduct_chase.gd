@@ -378,7 +378,7 @@ func _build_interactables() -> void:
 
 	var chest := LootChest.new()
 	chest.name = "ViaductSupplyChest"
-	chest.position = Vector3(148.0, 0.6, 0.0)
+	chest.position = Vector3(148.0, 0.35, 0.0)
 	chest.gold_reward = 100
 	chest.ammo_reward = 12
 	chest.heal_reward = 35
@@ -436,7 +436,7 @@ func _spawn_enemies() -> void:
 
 	_rifle_v3_1 = RIFLE_SCENE.instantiate() as IronWingRifle
 	_rifle_v3_1.name = "Rifle_V3_1"
-	_rifle_v3_1.position = Vector3(136.0, 2.7, -4.0)
+	_rifle_v3_1.position = Vector3(136.0, 2.336, -4.0)
 	_rifle_v3_1.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(_rifle_v3_1)
 	_rifle_v3_1.set_player_ref(player)

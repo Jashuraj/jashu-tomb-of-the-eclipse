@@ -1,22 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://ui/level_complete.gd" id="1_lc"]
-
-[sub_resource type="StyleBoxFlat" id="Style_panel"]
-bg_color = Color(0.05, 0.06, 0.09, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.86, 0.68, 0.28, 0.92)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 26.0
-content_margin_top = 22.0
-content_margin_right = 26.0
-content_margin_bottom = 22.0
 
 [node name="LevelComplete" type="Control"]
 layout_mode = 3
@@ -27,14 +11,52 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lc")
 
-[node name="BG" type="ColorRect" parent="."]
+[node name="BackdropTex" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.04, 0.06, 1)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DimVeil" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.031, 0.047, 0.68)
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="DustParticles" type="CPUParticles2D" parent="."]
+position = Vector2(640, 460)
+amount = 36
+lifetime = 8.5
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(680, 380)
+direction = Vector2(0.35, -1)
+spread = 28.0
+gravity = Vector2(4, -8)
+initial_velocity_min = 8.0
+initial_velocity_max = 22.0
+scale_amount_min = 0.25
+scale_amount_max = 0.85
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -50,111 +72,197 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeArea/Center"]
-custom_minimum_size = Vector2(520, 0)
+custom_minimum_size = Vector2(780, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_panel")
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 16
 
-[node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox"]
+[node name="HeaderBlock" type="VBoxContainer" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.78, 0.34, 1)
-theme_override_font_sizes/font_size = 28
-text = "LEVEL COMPLETE"
+theme_override_constants/separation = 6
+
+[node name="TopLine" type="ColorRect" parent="SafeArea/Center/Panel/VBox/HeaderBlock"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.784, 0.643, 0.365, 0.62)
+
+[node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox/HeaderBlock"]
+layout_mode = 2
+mouse_filter = 2
+text = "L E V E L    C O M P L E T E"
 horizontal_alignment = 1
 
-[node name="LevelTitle" type="Label" parent="SafeArea/Center/Panel/VBox"]
+[node name="LevelTitle" type="Label" parent="SafeArea/Center/Panel/VBox/HeaderBlock"]
 layout_mode = 2
 mouse_filter = 2
-text = "SEASON 1 | LEVEL 1: RAIN ON PIER NINE"
+text = "SEASON I  •  CHAPTER 01 — RAIN ON PIER NINE"
 horizontal_alignment = 1
 
-[node name="StatsGrid" type="GridContainer" parent="SafeArea/Center/Panel/VBox"]
+[node name="BotLine" type="ColorRect" parent="SafeArea/Center/Panel/VBox/HeaderBlock"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 8
-columns = 2
+color = Color(0.784, 0.643, 0.365, 0.42)
 
-[node name="TimeLbl" type="Label" parent="SafeArea/Center/Panel/VBox/StatsGrid"]
+[node name="DebriefCols" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-text = "Time"
+theme_override_constants/separation = 34
 
-[node name="TimeVal" type="Label" parent="SafeArea/Center/Panel/VBox/StatsGrid"]
+[node name="StatsCol" type="VBoxContainer" parent="SafeArea/Center/Panel/VBox/DebriefCols"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TimeRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TimeLbl" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/TimeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+text = "COMPLETION TIME"
+
+[node name="TimeVal" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/TimeRow"]
+layout_mode = 2
 mouse_filter = 2
 text = "00:00"
 horizontal_alignment = 2
 
-[node name="GoldLbl" type="Label" parent="SafeArea/Center/Panel/VBox/StatsGrid"]
+[node name="Div1" type="ColorRect" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
-text = "Gold Collected"
+color = Color(0.784, 0.643, 0.365, 0.22)
 
-[node name="GoldVal" type="Label" parent="SafeArea/Center/Panel/VBox/StatsGrid"]
+[node name="GoldRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="GoldLbl" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/GoldRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+text = "GOLD COLLECTED"
+
+[node name="GoldVal" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/GoldRow"]
+layout_mode = 2
 mouse_filter = 2
 text = "0"
 horizontal_alignment = 2
 
-[node name="ShardsLbl" type="Label" parent="SafeArea/Center/Panel/VBox/StatsGrid"]
+[node name="Div2" type="ColorRect" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
-text = "Scarab Shards"
+color = Color(0.784, 0.643, 0.365, 0.22)
 
-[node name="ShardsVal" type="Label" parent="SafeArea/Center/Panel/VBox/StatsGrid"]
+[node name="ShardsRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ShardsLbl" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/ShardsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+text = "HEART SCARAB SHARDS"
+
+[node name="ShardsVal" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/ShardsRow"]
+layout_mode = 2
 mouse_filter = 2
 text = "0 / 4"
 horizontal_alignment = 2
 
-[node name="LiesLbl" type="Label" parent="SafeArea/Center/Panel/VBox/StatsGrid"]
+[node name="Div3" type="ColorRect" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
-text = "Mind Lies Broken"
+color = Color(0.784, 0.643, 0.365, 0.22)
 
-[node name="LiesVal" type="Label" parent="SafeArea/Center/Panel/VBox/StatsGrid"]
+[node name="LiesRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LiesLbl" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/LiesRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+text = "MIND LIES BROKEN"
+
+[node name="LiesVal" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/StatsCol/LiesRow"]
+layout_mode = 2
 mouse_filter = 2
 text = "0 / 0"
 horizontal_alignment = 2
 
-[node name="RankLabel" type="Label" parent="SafeArea/Center/Panel/VBox"]
+[node name="VertSep" type="ColorRect" parent="SafeArea/Center/Panel/VBox/DebriefCols"]
+custom_minimum_size = Vector2(1, 178)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.784, 0.643, 0.365, 0.34)
+
+[node name="RankCol" type="VBoxContainer" parent="SafeArea/Center/Panel/VBox/DebriefCols"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Medallion" type="PanelContainer" parent="SafeArea/Center/Panel/VBox/DebriefCols/RankCol"]
+custom_minimum_size = Vector2(138, 138)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="RankLetter" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/RankCol/Medallion"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.23, 0.91, 1, 1)
-theme_override_font_sizes/font_size = 22
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RankLabel" type="Label" parent="SafeArea/Center/Panel/VBox/DebriefCols/RankCol"]
+layout_mode = 2
+mouse_filter = 2
 text = "RANK: B"
 horizontal_alignment = 1
+
+[node name="BtnDivider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.784, 0.643, 0.365, 0.32)
 
 [node name="BtnRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
 [node name="NextBtn" type="Button" parent="SafeArea/Center/Panel/VBox/BtnRow"]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "NEXT LEVEL"
+text = "NEXT CHAPTER"
 
 [node name="ReplayBtn" type="Button" parent="SafeArea/Center/Panel/VBox/BtnRow"]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "REPLAY"
 
-[node name="TitleBtn" type="Button" parent="SafeArea/Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 46)
+[node name="TitleBtn" type="Button" parent="SafeArea/Center/Panel/VBox/BtnRow"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "RETURN TO TITLE"
+size_flags_horizontal = 3
+text = "TITLE SCREEN"

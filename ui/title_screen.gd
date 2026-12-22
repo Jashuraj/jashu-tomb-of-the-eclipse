@@ -17,7 +17,8 @@ const LAYER2_PATH: String = "res://assets/textures/title_parallax/title_layer2_j
 const LAYER3_PATH: String = "res://assets/textures/title_parallax/title_layer3_left_monolith.png"
 
 const L0_BASE_SCALE: float = 1.06
-const L2_BASE_SCALE: float = 1.16
+const L2_BASE_SCALE: float = 0.94
+const L2_BASE_OFFSET_Y: float = 14.0
 const L3_BASE_SCALE: float = 1.22
 
 var _time: float = 0.0
@@ -37,6 +38,8 @@ var _hover_cyan_pulse: float = 0.0
 var _world_tween: Tween = null
 var _cyan_tween: Tween = null
 
+var _boot_shadow: TextureRect = null
+var _boot_ripple: TextureRect = null
 var _settings_overlay: SettingsMenu = null
 var _chapter_overlay: ChapterSelectOverlay = null
 var _item_tweens: Dictionary = {}
@@ -223,9 +226,16 @@ func _apply_parallax_transforms() -> void:
 	layer1_atmo.offset_transform_position = Vector2(-_mx * 24.0, -_my * 12.0)
 
 	# Layer 2: Jashu & cracked pillar (46 px / 18 px + subtle bottom-anchored chest breath).
+	# Scale 0.94 + +14 px base Y keeps FULL head/hair inside viewport with ~8-10% headroom
+	# and plants boots squarely inside the flooded sanctuary floor.
 	var breath: float = 0.006 * sin(_time * 2.1)
 	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE + z - breath * 0.35, L2_BASE_SCALE + z + breath)
-	layer2_jashu.offset_transform_position = Vector2(-_mx * 46.0, -_my * 18.0)
+	layer2_jashu.offset_transform_position = Vector2(-_mx * 46.0, L2_BASE_OFFSET_Y - _my * 18.0)
+	if _boot_ripple != null:
+		_boot_ripple.pivot_offset = _boot_ripple.size * 0.5
+		var rp: float = 0.92 + 0.08 * sin(_time * 1.8)
+		_boot_ripple.scale = Vector2(rp, 1.0)
+		_boot_ripple.modulate.a = 0.24 + 0.10 * sin(_time * 1.8 + 0.7)
 
 	# Layer 3: Foreground Left Monolith + near rain (82 px / 28 px).
 	var s3: float = L3_BASE_SCALE + z * 1.25
@@ -284,14 +294,15 @@ func _setup_diorama_layers() -> void:
 	layer1_atmo.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	layer1_atmo.offset_transform_scale = Vector2(1.04, 1.04)
 
-	# Layer 2: Jashu touching cracked hieroglyph pillar (fallback: jashu_sheet frame 0).
+	# Layer 2: Jashu touching cracked hieroglyph pillar (full head headroom + grounded boots).
 	if ResourceLoader.exists(LAYER2_PATH):
 		layer2_jashu.texture = load(LAYER2_PATH) as Texture2D
 	else:
 		layer2_jashu.visible = false
 	layer2_jashu.offset_transform_enabled = true
-	layer2_jashu.offset_transform_pivot_ratio = Vector2(0.58, 0.94)
+	layer2_jashu.offset_transform_pivot_ratio = Vector2(0.58, 0.50)
 	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE, L2_BASE_SCALE)
+	_build_jashu_boot_grounding()
 
 	# Layer 3: Dark foreground carved Left Monolith (graceful silhouette fallback if missing).
 	if ResourceLoader.exists(LAYER3_PATH):
@@ -315,21 +326,18 @@ func _setup_diorama_layers() -> void:
 
 
 func _setup_light_shafts_and_rain() -> void:
-	# Soft additive eclipse beam gradient fading lengthwise and sideways.
-	var beam_grad := Gradient.new()
-	beam_grad.offsets = PackedFloat32Array([0.0, 0.25, 0.72, 1.0])
-	beam_grad.colors = PackedColorArray([
-		Color(0.98, 0.86, 0.56, 0.0),
-		Color(0.98, 0.86, 0.58, 0.65),
-		Color(0.84, 0.74, 0.48, 0.26),
-		Color(0.76, 0.68, 0.44, 0.0),
-	])
-	var beam_tex := GradientTexture2D.new()
-	beam_tex.gradient = beam_grad
-	beam_tex.width = 64
-	beam_tex.height = 256
-	beam_tex.fill_from = Vector2(0.5, 0.0)
-	beam_tex.fill_to = Vector2(0.5, 1.0)
+	# Soft additive eclipse beam texture faded both lengthwise AND sideways (no hard diagonal edges!).
+	var beam_img := Image.create(64, 128, false, Image.FORMAT_RGBA8)
+	for y: int in 128:
+		var v: float = float(y) / 127.0
+		var v_fade: float = sin(v * PI)
+		v_fade = v_fade * pow(1.0 - v * 0.55, 0.7)
+		for x: int in 64:
+			var u: float = float(x) / 63.0
+			var h_fade: float = pow(sin(u * PI), 2.2)
+			var a: float = clampf(h_fade * v_fade * 0.72, 0.0, 1.0)
+			beam_img.set_pixel(x, y, Color(0.96, 0.84, 0.54, a))
+	var beam_tex := ImageTexture.create_from_image(beam_img)
 	shaft_a.texture = beam_tex
 	shaft_b.texture = beam_tex
 
@@ -612,6 +620,61 @@ func _open_settings() -> void:
 	_settings_overlay.closed.connect(func() -> void:
 		_settings_overlay = null
 	)
+
+
+func _build_jashu_boot_grounding() -> void:
+	# Soft dark elliptical contact shadow + faint water ripple directly beneath Jashu's boots on Layer 2.
+	var sh_grad := Gradient.new()
+	sh_grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	sh_grad.colors = PackedColorArray([
+		Color(0.0, 0.0, 0.0, 0.72),
+		Color(0.02, 0.03, 0.05, 0.34),
+		Color(0.0, 0.0, 0.0, 0.0),
+	])
+	var sh_tex := GradientTexture2D.new()
+	sh_tex.gradient = sh_grad
+	sh_tex.width = 128
+	sh_tex.height = 40
+	sh_tex.fill = GradientTexture2D.FILL_RADIAL
+	sh_tex.fill_from = Vector2(0.5, 0.5)
+	sh_tex.fill_to = Vector2(1.0, 0.5)
+
+	_boot_shadow = TextureRect.new()
+	_boot_shadow.name = "BootContactShadow"
+	_boot_shadow.texture = sh_tex
+	_boot_shadow.anchor_left = 0.68
+	_boot_shadow.anchor_right = 0.90
+	_boot_shadow.anchor_top = 0.91
+	_boot_shadow.anchor_bottom = 0.985
+	_boot_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer2_jashu.add_child(_boot_shadow)
+
+	var rip_grad := Gradient.new()
+	rip_grad.offsets = PackedFloat32Array([0.0, 0.58, 0.78, 1.0])
+	rip_grad.colors = PackedColorArray([
+		Color(0.92, 0.76, 0.44, 0.0),
+		Color(0.92, 0.76, 0.44, 0.24),
+		Color(0.55, 0.72, 0.85, 0.14),
+		Color(0.0, 0.0, 0.0, 0.0),
+	])
+	var rip_tex := GradientTexture2D.new()
+	rip_tex.gradient = rip_grad
+	rip_tex.width = 128
+	rip_tex.height = 28
+	rip_tex.fill = GradientTexture2D.FILL_RADIAL
+	rip_tex.fill_from = Vector2(0.5, 0.5)
+	rip_tex.fill_to = Vector2(1.0, 0.5)
+
+	_boot_ripple = TextureRect.new()
+	_boot_ripple.name = "BootWaterRipple"
+	_boot_ripple.texture = rip_tex
+	_boot_ripple.anchor_left = 0.66
+	_boot_ripple.anchor_right = 0.92
+	_boot_ripple.anchor_top = 0.925
+	_boot_ripple.anchor_bottom = 0.99
+	_boot_ripple.pivot_offset = Vector2(160.0, 22.0)
+	_boot_ripple.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer2_jashu.add_child(_boot_ripple)
 
 
 func _on_settings_changed(_settings: Dictionary) -> void:

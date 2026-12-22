@@ -357,7 +357,7 @@ func _build_interactables() -> void:
 	# Hold Supply Crate
 	var chest := LootChest.new()
 	chest.name = "HoldSupplyChest"
-	chest.position = Vector3(102.0, 0.6, 0.0)
+	chest.position = Vector3(102.0, 0.35, 0.0)
 	chest.gold_reward = 100
 	chest.ammo_reward = 12
 	chest.heal_reward = 35
@@ -488,7 +488,7 @@ func _spawn_enemies() -> void:
 
 	_rifle_l4_1 = RIFLE_SCENE.instantiate() as IronWingRifle
 	_rifle_l4_1.name = "Rifle_L4_1"
-	_rifle_l4_1.position = Vector3(94.0, 2.7, -4.0)
+	_rifle_l4_1.position = Vector3(94.0, 2.086, -4.0)
 	_rifle_l4_1.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(_rifle_l4_1)
 	_rifle_l4_1.set_player_ref(player)

@@ -17,6 +17,25 @@ func _ready() -> void:
 	collision_layer = 16
 	collision_mask = 2
 	body_entered.connect(_on_body_entered)
+	call_deferred("_snap_to_floor")
+
+
+func _snap_to_floor() -> void:
+	if not is_inside_tree():
+		return
+	var half_h: float = 0.35
+	for ch: Node in get_children():
+		if ch is MeshInstance3D and (ch as MeshInstance3D).mesh is BoxMesh:
+			half_h = ((ch as MeshInstance3D).mesh as BoxMesh).size.y * 0.5
+			break
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var origin: Vector3 = global_position + Vector3(0.0, 0.6, 0.0)
+	var dest: Vector3 = global_position + Vector3(0.0, -4.0, 0.0)
+	var q := PhysicsRayQueryParameters3D.create(origin, dest, 1)
+	var hit: Dictionary = space.intersect_ray(q)
+	if not hit.is_empty():
+		var hit_y: float = (hit.get("position", global_position) as Vector3).y
+		global_position.y = hit_y + half_h
 
 
 func _on_body_entered(body: Node3D) -> void:

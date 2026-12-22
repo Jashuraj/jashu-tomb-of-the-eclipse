@@ -18,5 +18,7 @@ void fragment() {
 	float lift = 1.0 - settle_dim + halo * boost_amount;
 	vec3 warm_rim = vec3(0.86, 0.70, 0.40) * halo * 0.11 * col.a;
 	vec3 rgb = col.rgb * lift + warm_rim;
-	COLOR = vec4(rgb, col.a) * COLOR;
+	// Softly feather far right-top overhang so monolith blends organically into sanctuary mist.
+	float top_right_soft = 1.0 - smoothstep(0.32, 0.56, UV.x) * (1.0 - smoothstep(0.04, 0.34, UV.y));
+	COLOR = vec4(rgb, col.a * top_right_soft) * COLOR;
 }

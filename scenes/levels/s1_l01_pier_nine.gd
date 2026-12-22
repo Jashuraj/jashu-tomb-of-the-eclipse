@@ -74,6 +74,11 @@ var _mat_brick_wall: StandardMaterial3D = null
 var _mat_container: StandardMaterial3D = null
 var _mat_wood: StandardMaterial3D = null
 var _mat_crate: StandardMaterial3D = null
+var _mat_steel: StandardMaterial3D = null
+var _mat_iron: StandardMaterial3D = null
+var _mat_brass: StandardMaterial3D = null
+var _barge_crate_prompt: Label3D = null
+var _barge_crate_node: Area3D = null
 
 @onready var player: JashuPlayer = $Jashu
 @onready var hud: HudMain = $HudMain
@@ -156,6 +161,8 @@ func _physics_process(delta: float) -> void:
 		_update_combat_music(0.10)
 
 	_update_npc_facing()
+	_update_ambient_dialogue_dismiss()
+	_update_barge_crate_prompt()
 	_update_level_tutorials()
 
 	if _alarm_active:
@@ -243,7 +250,19 @@ func _init_materials() -> void:
 		_mat_brick_wall.albedo_color = Color(0.68, 0.88, 0.96, 1.0)
 	_mat_container = _make_world_material(TEX_CONTAINER_PATH, Color(0.30, 0.34, 0.30, 1.0), 3.2, 0.52, true)
 	_mat_wood = _make_world_material(TEX_BARGE_WOOD_PATH, Color(0.36, 0.25, 0.16, 1.0), 3.4, 0.72, true)
-	_mat_crate = _make_world_material(TEX_CRATE_PATH, Color(0.95, 0.72, 0.25, 1.0), 1.0, 0.68, false)
+	_mat_crate = _make_world_material(TEX_CRATE_PATH, Color(0.45, 0.32, 0.18, 1.0), 1.0, 0.74, false)
+	_mat_steel = StandardMaterial3D.new()
+	_mat_steel.albedo_color = Color(0.14, 0.16, 0.19, 1.0)
+	_mat_steel.metallic = 0.65
+	_mat_steel.roughness = 0.42
+	_mat_iron = StandardMaterial3D.new()
+	_mat_iron.albedo_color = Color(0.09, 0.10, 0.12, 1.0)
+	_mat_iron.metallic = 0.78
+	_mat_iron.roughness = 0.50
+	_mat_brass = StandardMaterial3D.new()
+	_mat_brass.albedo_color = Color(0.68, 0.52, 0.24, 1.0)
+	_mat_brass.metallic = 0.85
+	_mat_brass.roughness = 0.38
 
 
 func _add_box_body(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, col: Color, layer: int = 1, mat_override: StandardMaterial3D = null) -> StaticBody3D:
@@ -273,29 +292,50 @@ func _add_box_body(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3,
 
 
 func _add_wall_run_panel(node_name: String, center_x: float, span_width: float) -> WallRunZone:
-	# Dedicated runnable wall along Z = -0.6 m, bottom edge ~0.9 m above ledge (Y = 0.9..3.7, height 2.8 m).
+	# Dedicated runnable brick wall grounded cleanly via weathered masonry piers down into water.
 	var visual_wall := _add_box_body(
 		world_root,
 		node_name + "_Wall",
 		Vector3(center_x, 2.3, -0.95),
-		Vector3(span_width, 3.2, 0.35),
-		Color(0.16, 0.32, 0.38, 1.0),
+		Vector3(span_width, 3.2, 0.40),
+		Color(0.24, 0.22, 0.21, 1.0),
 		32,
 		_mat_brick_wall
 	)
-	# Painted bright teal scuff-strip & rail chevrons so runnable walls read unmistakably.
-	var strip_mat := StandardMaterial3D.new()
-	strip_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	strip_mat.albedo_color = Color(0.23, 0.91, 1.0, 0.92)
-	for band_y: float in [-0.75, 0.15, 0.85]:
-		var strip := MeshInstance3D.new()
-		var sm := BoxMesh.new()
-		sm.size = Vector3(span_width - 0.6, 0.14 if band_y == 0.15 else 0.07, 0.05)
-		strip.mesh = sm
-		strip.material_override = strip_mat
-		strip.position = Vector3(0.0, band_y, 0.20)
-		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		visual_wall.add_child(strip)
+	# Grounded masonry foundation piers reaching down to Y = -2.2 m (zero floating wall).
+	for px_off: float in [-span_width * 0.42, 0.0, span_width * 0.42]:
+		var pier := MeshInstance3D.new()
+		pier.name = "FoundationPier"
+		var pm := BoxMesh.new()
+		pm.size = Vector3(1.15, 3.2, 0.52)
+		pier.mesh = pm
+		pier.material_override = _mat_concrete
+		pier.position = Vector3(px_off, -2.9, -0.04)
+		visual_wall.add_child(pier)
+
+	# Subtle diegetic parkour cues: distressed pale-chalk scrape streaks & weathered mortar marks.
+	var chalk_mat := StandardMaterial3D.new()
+	chalk_mat.albedo_color = Color(0.84, 0.81, 0.74, 0.46)
+	chalk_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	chalk_mat.roughness = 0.95
+	var ochre_mat := StandardMaterial3D.new()
+	ochre_mat.albedo_color = Color(0.76, 0.68, 0.52, 0.34)
+	ochre_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ochre_mat.roughness = 0.96
+	var marks: int = maxi(4, int(span_width / 1.8))
+	for i: int in marks:
+		var t: float = float(i) / float(maxi(1, marks - 1)) - 0.5
+		var mx: float = t * (span_width - 1.6)
+		var mark := MeshInstance3D.new()
+		var mb := BoxMesh.new()
+		var is_long: bool = (i % 2 == 0)
+		mb.size = Vector3(0.95 if is_long else 0.55, 0.055 if is_long else 0.04, 0.025)
+		mark.mesh = mb
+		mark.material_override = chalk_mat if is_long else ochre_mat
+		mark.position = Vector3(mx, -0.15 + float((i * 3) % 5) * 0.24 - 0.32, 0.21)
+		mark.rotation_degrees = Vector3(0.0, 0.0, -4.0 if is_long else 3.5)
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		visual_wall.add_child(mark)
 
 	var zone := WallRunZone.new()
 	zone.name = node_name
@@ -309,6 +349,76 @@ func _add_wall_run_panel(node_name: String, center_x: float, span_width: float) 
 	return zone
 
 
+func _add_pier_pilings(x_start: float, x_end: float, step_m: float, z_pos: float = -1.1) -> void:
+	var x: float = x_start
+	var idx: int = 0
+	while x <= x_end + 0.1:
+		var p_node := MeshInstance3D.new()
+		p_node.name = "PierPiling_%d_%d" % [int(x), idx]
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.24
+		cyl.bottom_radius = 0.27
+		cyl.height = 2.0
+		cyl.radial_segments = 8
+		p_node.mesh = cyl
+		p_node.material_override = _mat_concrete
+		p_node.position = Vector3(x, -1.5, z_pos)
+		p_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world_root.add_child(p_node)
+		x += step_m
+		idx += 1
+
+
+func _add_industrial_catwalk(node_name: String, center_x: float, top_y: float, span_w: float, depth_z: float) -> StaticBody3D:
+	var deck_h: float = 0.24
+	var deck_center_y: float = top_y - deck_h * 0.5
+	var body := _add_box_body(world_root, node_name, Vector3(center_x, deck_center_y, -4.0), Vector3(span_w, deck_h, depth_z), Color(0.14, 0.16, 0.19, 1.0), 1, _mat_steel)
+
+	# Heavy steel side I-beam trim.
+	var beam := MeshInstance3D.new()
+	var bb := BoxMesh.new()
+	bb.size = Vector3(span_w, 0.18, 0.12)
+	beam.mesh = bb
+	beam.material_override = _mat_iron
+	beam.position = Vector3(0.0, -0.18, depth_z * 0.5 - 0.06)
+	body.add_child(beam)
+
+	# Vertical steel support pillars extending down into the pier/water (Y = -2.2 m).
+	var pillar_h: float = (deck_center_y - deck_h * 0.5) - (-2.2)
+	for px_off: float in [-span_w * 0.44, 0.0, span_w * 0.44]:
+		for pz_off: float in [-depth_z * 0.42, depth_z * 0.42]:
+			var pil := MeshInstance3D.new()
+			var pm := BoxMesh.new()
+			pm.size = Vector3(0.24, pillar_h, 0.24)
+			pil.mesh = pm
+			pil.material_override = _mat_iron
+			pil.position = Vector3(px_off, -deck_h * 0.5 - pillar_h * 0.5, pz_off)
+			body.add_child(pil)
+
+	# Rear safety guardrail posts + top & mid horizontal rails.
+	var rail_z: float = -depth_z * 0.5 + 0.08
+	var post_count: int = maxi(3, int(span_w / 2.2))
+	for i: int in post_count:
+		var t: float = float(i) / float(maxi(1, post_count - 1)) - 0.5
+		var post := MeshInstance3D.new()
+		var pom := BoxMesh.new()
+		pom.size = Vector3(0.06, 0.96, 0.06)
+		post.mesh = pom
+		post.material_override = _mat_iron
+		post.position = Vector3(t * (span_w - 0.3), deck_h * 0.5 + 0.48, rail_z)
+		body.add_child(post)
+	for ry: float in [0.46, 0.92]:
+		var rail := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		rm.size = Vector3(span_w - 0.1, 0.045, 0.045)
+		rail.mesh = rm
+		rail.material_override = _mat_iron
+		rail.position = Vector3(0.0, deck_h * 0.5 + ry, rail_z)
+		body.add_child(rail)
+
+	return body
+
+
 func _build_geometry() -> void:
 	var concrete := Color(0.24, 0.25, 0.27, 1.0)
 	var wood := Color(0.36, 0.25, 0.16, 1.0)
@@ -317,31 +427,41 @@ func _build_geometry() -> void:
 
 	# Zone 1: Pier Start (X = -4..24) + gap (24..28) + Dock Gate apron (28..48)
 	_add_box_body(world_root, "PierStart", Vector3(10.0, -0.5, 0.0), Vector3(28.0, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_pier_pilings(-2.0, 22.0, 6.0, -1.2)
+	_add_pier_pilings(-2.0, 22.0, 8.0, 1.2)
 	_add_box_body(world_root, "ShippingCrates", Vector3(15.0, 0.65, 0.0), Vector3(3.2, 1.3, 2.4), crate, 1, _mat_container)
 	_add_box_body(world_root, "PierApron", Vector3(38.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_pier_pilings(30.0, 46.0, 5.5, -1.2)
+	_add_pier_pilings(30.0, 46.0, 8.0, 1.2)
 
 	# Zone 2: 10.5 m gap (48..58.5) requiring forgiving WallRunZone + Warehouse Roof (58.5..85)
 	_add_wall_run_panel("WallRunZ2", 53.25, 11.4)
 	_add_box_body(world_root, "WarehouseRoof", Vector3(71.75, -0.5, 0.0), Vector3(26.5, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_pier_pilings(60.0, 83.0, 6.0, -1.2)
 	_add_box_body(world_root, "SkylightLedge", Vector3(64.0, 3.1, 0.0), Vector3(5.0, 0.5, 2.6), crate, 1, _mat_container)
 
-	# Zone 3: Crane Yard (85..135) + Layer 2 sniper catwalk
+	# Zone 3: Crane Yard (85..135) + grounded industrial steel sniper catwalk (top Y = 2.4)
 	_add_box_body(world_root, "CraneYard", Vector3(110.0, -0.5, 0.0), Vector3(50.0, 1.0, 3.2), concrete, 1, _mat_concrete)
-	_add_box_body(world_root, "CatwalkL2", Vector3(122.0, 2.1, -4.0), Vector3(10.0, 0.6, 2.8), catwalk, 1, _mat_container)
+	_add_pier_pilings(88.0, 132.0, 7.5, -1.2)
+	_add_industrial_catwalk("CatwalkL2", 122.0, 2.4, 10.0, 2.8)
 
 	# Zone 4: Smuggler Barge (136..170)
 	_add_box_body(world_root, "BargeDeck", Vector3(153.0, -0.4, 0.0), Vector3(34.0, 1.0, 3.6), wood, 1, _mat_wood)
 
 	# Zone 5: Harbor Alarm Escape (170..236) with 10 m WallRunZone gaps
 	_add_box_body(world_root, "EscapeA", Vector3(172.5, -0.5, 0.0), Vector3(5.0, 1.0, 3.2), concrete, 1, _mat_concrete)
+	_add_pier_pilings(171.0, 174.0, 3.0, -1.2)
 	_add_wall_run_panel("WallRunZ5A", 180.0, 10.8)
 	_add_box_body(world_root, "EscapeB", Vector3(189.0, -0.5, 0.0), Vector3(8.0, 1.0, 3.2), concrete, 1, _mat_concrete)
-	_add_box_body(world_root, "CatwalkZ5A", Vector3(189.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk, 1, _mat_container)
+	_add_pier_pilings(186.0, 192.0, 6.0, -1.2)
+	_add_industrial_catwalk("CatwalkZ5A", 189.0, 2.05, 6.0, 2.6)
 	_add_wall_run_panel("WallRunZ5B", 198.0, 10.8)
 	_add_box_body(world_root, "EscapeC", Vector3(206.0, -0.5, 0.0), Vector3(6.0, 1.0, 3.2), concrete, 1, _mat_concrete)
-	_add_box_body(world_root, "CatwalkZ5B", Vector3(206.0, 1.8, -4.0), Vector3(6.0, 0.5, 2.6), catwalk, 1, _mat_container)
+	_add_pier_pilings(204.0, 208.0, 4.0, -1.2)
+	_add_industrial_catwalk("CatwalkZ5B", 206.0, 2.05, 6.0, 2.6)
 	_swing_beam = _add_box_body(world_root, "SwingingCargoBeam", Vector3(_swing_base_x, 0.2, 0.0), Vector3(4.2, 0.6, 2.4), wood, 1, _mat_wood)
 	_add_box_body(world_root, "EscapeEnd", Vector3(226.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.4), concrete, 1, _mat_concrete)
+	_add_pier_pilings(218.0, 234.0, 6.0, -1.2)
 
 
 func _build_npcs() -> void:
@@ -429,6 +549,27 @@ func _update_npc_facing() -> void:
 			npc.flip_h = true
 
 
+func _update_ambient_dialogue_dismiss() -> void:
+	if not DialogueManager.is_showing or player == null or not is_instance_valid(player):
+		return
+	var spk_low: String = DialogueManager.current_speaker.to_lower()
+	var target_npc: AnimatedSprite3D = null
+	if spk_low.contains("tariq"):
+		target_npc = _tariq_sprite
+	elif spk_low.contains("khaled"):
+		target_npc = _khaled_sprite
+	if target_npc != null and is_instance_valid(target_npc):
+		if absf(player.global_position.x - target_npc.global_position.x) > 9.0:
+			DialogueManager.hide_line()
+
+
+func _update_barge_crate_prompt() -> void:
+	if _barge_crate_prompt == null or _barge_crate_node == null or player == null:
+		return
+	var near: bool = (not _flashback_triggered) and player.global_position.distance_to(_barge_crate_node.global_position) <= 4.5
+	_barge_crate_prompt.visible = near
+
+
 func _on_dialogue_speaker_changed(speaker: String, _line: String) -> void:
 	var spk_low: String = speaker.to_lower()
 	var is_tariq: bool = spk_low.contains("tariq")
@@ -501,31 +642,82 @@ func _build_zone_lights() -> void:
 
 
 func _build_interactables_and_triggers() -> void:
-	# Dock Gate + Breakable padlock at X = 33
-	var gate: StaticBody3D = _add_box_body(world_root, "DockGate", Vector3(33.8, 1.8, 0.0), Vector3(0.6, 3.6, 2.8), Color(0.28, 0.24, 0.2, 1.0), 1, _mat_container)
+	# Framed Industrial Steel Dock Gate + mounted wrought-iron & weathered brass padlock at X = 33.8
+	var gate := StaticBody3D.new()
+	gate.name = "DockGate"
+	gate.position = Vector3(33.8, 1.8, 0.0)
+	gate.collision_layer = 1
+	gate.collision_mask = 0
+	var gate_cs := CollisionShape3D.new()
+	var gate_box := BoxShape3D.new()
+	gate_box.size = Vector3(0.45, 3.6, 2.8)
+	gate_cs.shape = gate_box
+	gate.add_child(gate_cs)
+	# Frame posts & crossbars
+	for fz: float in [-1.25, 1.25]:
+		var post := MeshInstance3D.new()
+		var pbm := BoxMesh.new()
+		pbm.size = Vector3(0.28, 3.6, 0.20)
+		post.mesh = pbm
+		post.material_override = _mat_iron
+		post.position = Vector3(0.0, 0.0, fz)
+		gate.add_child(post)
+	for fy: float in [-1.65, 0.0, 1.65]:
+		var bar := MeshInstance3D.new()
+		var bbm := BoxMesh.new()
+		bbm.size = Vector3(0.24, 0.16, 2.70)
+		bar.mesh = bbm
+		bar.material_override = _mat_iron
+		bar.position = Vector3(0.0, fy, 0.0)
+		gate.add_child(bar)
+	for bi: int in 6:
+		var gz: float = -0.95 + float(bi) * 0.38
+		var picket := MeshInstance3D.new()
+		var pkm := BoxMesh.new()
+		pkm.size = Vector3(0.08, 3.4, 0.08)
+		picket.mesh = pkm
+		picket.material_override = _mat_steel
+		picket.position = Vector3(0.0, 0.0, gz)
+		gate.add_child(picket)
+	world_root.add_child(gate)
+
+	# Compact wrought-iron & weathered brass padlock + chain shackle mounted directly ON gate face.
 	var lock := BreakableLock.new()
 	lock.name = "PadlockZ1"
-	lock.position = Vector3(33.0, 1.1, 0.0)
+	lock.position = Vector3(33.54, 1.15, 0.0)
 	lock.gate_to_open = gate
 	var lock_cs := CollisionShape3D.new()
 	var lock_shape := BoxShape3D.new()
-	lock_shape.size = Vector3(0.8, 1.2, 1.0)
+	lock_shape.size = Vector3(0.75, 1.1, 0.9)
 	lock_cs.shape = lock_shape
 	lock.add_child(lock_cs)
-	var lock_mi := MeshInstance3D.new()
-	var lock_bm := BoxMesh.new()
-	lock_bm.size = Vector3(0.5, 0.6, 0.5)
-	var lock_mat := StandardMaterial3D.new()
-	lock_mat.albedo_color = Color(0.95, 0.72, 0.22, 1.0)
-	lock_mi.mesh = lock_bm
-	lock_mi.material_override = lock_mat
-	lock.add_child(lock_mi)
+	var lock_body := MeshInstance3D.new()
+	var lb_bm := BoxMesh.new()
+	lb_bm.size = Vector3(0.16, 0.24, 0.20)
+	lock_body.mesh = lb_bm
+	lock_body.material_override = _mat_iron
+	lock.add_child(lock_body)
+	var shackle := MeshInstance3D.new()
+	var sh_bm := BoxMesh.new()
+	sh_bm.size = Vector3(0.10, 0.16, 0.14)
+	shackle.mesh = sh_bm
+	shackle.material_override = _mat_brass
+	shackle.position = Vector3(0.0, 0.18, 0.0)
+	lock.add_child(shackle)
+	for cz: float in [-0.24, 0.24]:
+		var link := MeshInstance3D.new()
+		var lkm := BoxMesh.new()
+		lkm.size = Vector3(0.06, 0.07, 0.22)
+		link.mesh = lkm
+		link.material_override = _mat_iron
+		link.position = Vector3(0.06, 0.12, cz)
+		lock.add_child(link)
 	interactables_root.add_child(lock)
 
-	# Hidden roof locker (+150 Gold + 38-word Dock Manifest Note)
+	# Hidden roof locker seated flush on SkylightLedge top (3.35 + 0.35 = 3.70)
 	_spawn_loot(
 		"HiddenRoofLocker",
-		Vector3(64.0, 3.9, 0.0),
+		Vector3(64.0, 3.70, 0.0),
 		150,
 		0,
 		0,
@@ -545,18 +737,18 @@ func _build_interactables_and_triggers() -> void:
 	cp.add_child(cp_cs)
 	interactables_root.add_child(cp)
 
-	# Zone 3 Supply Chest (+100 Gold, +12 Ammo, Med-Kit)
-	_spawn_loot("SupplyChestZ3", Vector3(130.0, 0.6, 0.0), 100, 12, 35, "", "")
+	# Zone 3 Supply Chest seated flush on CraneYard top (0.0 + 0.35 = 0.35)
+	_spawn_loot("SupplyChestZ3", Vector3(130.0, 0.35, 0.0), 100, 12, 35, "", "")
 
-	# Zone 4 Glowing Barge Crate -> triggers Sky-Iron Dagger Flashback
+	# Zone 4 Weathered Dark-Wood Barge Crate seated flush on BargeDeck top (0.10 + 0.55 = 0.65)
 	var crate_area := Area3D.new()
 	crate_area.name = "BargeCrateTrigger"
-	crate_area.position = Vector3(160.0, 1.0, 0.0)
+	crate_area.position = Vector3(160.0, 0.65, 0.0)
 	crate_area.collision_layer = 16
 	crate_area.collision_mask = 2
 	var c_cs := CollisionShape3D.new()
 	var c_shape := BoxShape3D.new()
-	c_shape.size = Vector3(2.4, 2.4, 2.6)
+	c_shape.size = Vector3(2.4, 2.2, 2.6)
 	c_cs.shape = c_shape
 	crate_area.add_child(c_cs)
 	var c_mi := MeshInstance3D.new()
@@ -565,16 +757,31 @@ func _build_interactables_and_triggers() -> void:
 	var c_mat := StandardMaterial3D.new()
 	if ResourceLoader.exists(TEX_CRATE_PATH):
 		c_mat.albedo_texture = load(TEX_CRATE_PATH)
-		c_mat.albedo_color = Color.WHITE
+		c_mat.albedo_color = Color(0.86, 0.80, 0.72, 1.0)
 		c_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	else:
-		c_mat.albedo_color = Color(0.95, 0.72, 0.25, 1.0)
+		c_mat.albedo_color = Color(0.45, 0.32, 0.18, 1.0)
+	c_mat.roughness = 0.74
 	c_mat.emission_enabled = true
-	c_mat.emission = Color(0.23, 0.91, 1.0, 1.0)
-	c_mat.emission_energy_multiplier = 0.55
+	c_mat.emission = Color(0.92, 0.68, 0.26, 1.0)
+	c_mat.emission_energy_multiplier = 0.14
 	c_mi.mesh = c_bm
 	c_mi.material_override = c_mat
 	crate_area.add_child(c_mi)
+	var prompt_lbl := Label3D.new()
+	prompt_lbl.name = "InteractPrompt"
+	prompt_lbl.text = "[E] INSPECT / LOOT"
+	prompt_lbl.position = Vector3(0.0, 1.15, 0.0)
+	prompt_lbl.font_size = 34
+	prompt_lbl.pixel_size = 0.008
+	prompt_lbl.modulate = Color(0.98, 0.88, 0.56, 1.0)
+	prompt_lbl.outline_size = 6
+	prompt_lbl.outline_modulate = Color(0.02, 0.03, 0.05, 0.92)
+	prompt_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	prompt_lbl.visible = false
+	crate_area.add_child(prompt_lbl)
+	_barge_crate_prompt = prompt_lbl
+	_barge_crate_node = crate_area
 	crate_area.body_entered.connect(func(b: Node3D) -> void:
 		if b is JashuPlayer:
 			trigger_barge_flashback()
@@ -651,7 +858,7 @@ func _spawn_enemies() -> void:
 
 	var r1 := RIFLE_SCENE.instantiate() as IronWingRifle
 	r1.name = "Rifle_Z3_1"
-	r1.position = Vector3(122.0, 2.7, -4.0)
+	r1.position = Vector3(122.0, 2.336, -4.0)
 	r1.laser_locked.connect(_on_rifle_laser_locked)
 	r1.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(r1)
@@ -667,14 +874,14 @@ func _spawn_enemies() -> void:
 
 	var r2 := RIFLE_SCENE.instantiate() as IronWingRifle
 	r2.name = "Rifle_Z5_1"
-	r2.position = Vector3(189.0, 2.4, -4.0)
+	r2.position = Vector3(189.0, 1.986, -4.0)
 	r2.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(r2)
 	r2.set_player_ref(player)
 
 	var r3 := RIFLE_SCENE.instantiate() as IronWingRifle
 	r3.name = "Rifle_Z5_2"
-	r3.position = Vector3(206.0, 2.4, -4.0)
+	r3.position = Vector3(206.0, 1.986, -4.0)
 	r3.defeated.connect(_on_enemy_defeated)
 	enemies_root.add_child(r3)
 	r3.set_player_ref(player)

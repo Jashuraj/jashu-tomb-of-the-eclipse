@@ -260,10 +260,11 @@ static func make_gold_divider(width_px: float = 0.0, alpha: float = 0.72) -> Col
 
 
 static func format_tracked(text: String) -> String:
-	var out: String = ""
-	var up: String = text.to_upper()
-	for i: int in up.length():
-		out += up[i]
-		if i < up.length() - 1 and up[i] != " " and up[i + 1] != " ":
-			out += " "
-	return out
+	var words: PackedStringArray = text.to_upper().split(" ", false)
+	var tracked_words: PackedStringArray = PackedStringArray()
+	for w: String in words:
+		var chars: PackedStringArray = PackedStringArray()
+		for i: int in w.length():
+			chars.append(w[i])
+		tracked_words.append(" ".join(chars))
+	return "    ".join(tracked_words)

@@ -25,7 +25,7 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		&"harbor":
 			if not _has_panorama:
 				_build_harbor_skyline()
-			_build_water_plane(-2.2, Color(0.03, 0.06, 0.11, 1.0))
+			_build_water_plane(-1.6, Color(0.03, 0.06, 0.11, 1.0))
 		&"museum":
 			if not _has_panorama:
 				_build_museum_arches()
@@ -58,7 +58,8 @@ func _sync_parallax() -> void:
 		# Subtle 0.25x relative horizontal parallax drift bounded inside quad width slack (zero edge gaps).
 		var drift_x: float = clampf((px - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
 		_sky_quad.position.x = px - drift_x
-		_sky_quad.position.y = (py + 3.2) if _has_panorama else 10.5
+		# Lower panorama slightly so painted harbor horizon meets rear concrete pier edge cleanly.
+		_sky_quad.position.y = (py + 1.4) if _has_panorama else 9.0
 	if _skyline_root != null:
 		_skyline_root.position.x = px * 0.55
 	if _water_plane != null:
@@ -80,8 +81,8 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 
 	if not panorama_path.is_empty() and ResourceLoader.exists(panorama_path):
 		_has_panorama = true
-		qm.size = Vector2(72.0, 40.5)
-		_sky_quad.position = Vector3(0.0, 3.2, PANORAMA_Z)
+		qm.size = Vector2(76.0, 44.0)
+		_sky_quad.position = Vector3(0.0, 1.4, PANORAMA_Z)
 		var pm := StandardMaterial3D.new()
 		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		pm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
@@ -134,14 +135,14 @@ func _build_water_plane(y_level: float, water_col: Color) -> void:
 	_water_plane = MeshInstance3D.new()
 	_water_plane.name = "HarborWaterPlane"
 	var bm := BoxMesh.new()
-	bm.size = Vector3(140.0, 0.25, 36.0)
+	bm.size = Vector3(160.0, 0.30, 44.0)
 	_water_plane.mesh = bm
-	_water_plane.position = Vector3(0.0, y_level, -12.0)
+	_water_plane.position = Vector3(0.0, y_level, -13.0)
 	_water_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var wm := StandardMaterial3D.new()
 	wm.albedo_color = water_col
-	wm.roughness = 0.20
-	wm.metallic = 0.35
+	wm.roughness = 0.16
+	wm.metallic = 0.48
 	_water_plane.material_override = wm
 	add_child(_water_plane)
 
