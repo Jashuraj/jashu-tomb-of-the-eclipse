@@ -10,6 +10,7 @@ signal ammo_changed(mag: int, reserve: int, reloading: bool)
 signal context_prompt_changed(text: String)
 signal parry_triggered(perfect: bool)
 signal gun_parry_fired(target_name: String)
+signal finisher_executed(target_name: String)
 signal wall_run_state_changed(active: bool)
 signal lane_changed(lane_index: int, lane_z: float)
 signal active_state_changed(state_name: StringName)
@@ -114,7 +115,9 @@ var _is_reloading: bool = false
 
 var _hit_flash_timer: float = 0.0
 var _trauma: float = 0.0
+var _camera_punch_z: float = 0.0
 var _aim_dir: Vector2 = Vector2.RIGHT
+var _spark_burst_cpu: CPUParticles3D = null
 var _context_prompt: String = ""
 var _jump_held: bool = false
 var _last_mouse_aim_world: Vector3 = Vector3.RIGHT
@@ -479,6 +482,25 @@ func _init_vfx_pools() -> void:
 	_weight_aura_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_weight_aura_mesh.visible = false
 	add_child(_weight_aura_mesh)
+
+	# Directional CPUParticles3D metallic spark burst for slashes, clangs, and parries.
+	_spark_burst_cpu = CPUParticles3D.new()
+	_spark_burst_cpu.name = "MetallicSparkBurst"
+	_spark_burst_cpu.one_shot = true
+	_spark_burst_cpu.explosiveness = 0.94
+	_spark_burst_cpu.amount = 14
+	_spark_burst_cpu.lifetime = 0.24
+	_spark_burst_cpu.top_level = true
+	var sp_mesh := BoxMesh.new()
+	sp_mesh.size = Vector3(0.08, 0.04, 0.04)
+	sp_mesh.material = spark_mat
+	_spark_burst_cpu.mesh = sp_mesh
+	_spark_burst_cpu.spread = 52.0
+	_spark_burst_cpu.gravity = Vector3(0.0, -14.0, 0.0)
+	_spark_burst_cpu.initial_velocity_min = 4.2
+	_spark_burst_cpu.initial_velocity_max = 8.4
+	_spark_burst_cpu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_spark_burst_cpu)
 
 
 func _init_contact_shadow() -> void:
@@ -867,7 +889,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_aim_mouse_active = true
 		_last_mouse_pos = (event as InputEventMouseMotion).position
-	if event.is_action_pressed(&"slash"):
+	elif event.is_action_pressed(&"interact"):
+		if try_execute_finisher():
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"slash"):
 		request_slash()
 	elif event.is_action_pressed(&"parry"):
 		request_parry()
@@ -1127,6 +1152,7 @@ func _tick_timers(delta: float) -> void:
 	_power_anim_timer = maxf(0.0, _power_anim_timer - delta)
 	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
 	_trauma = maxf(0.0, _trauma - delta / maxf(tuning.shake_decay_duration, 0.05))
+	_camera_punch_z = move_toward(_camera_punch_z, 0.0, delta * 11.5)
 
 	if _weight_shift_active:
 		weight_stamina = maxf(0.0, weight_stamina - tuning.weight_stamina_drain_per_sec * delta)
@@ -1474,7 +1500,50 @@ func _find_quick_tap_bg_target() -> Node3D:
 	return best
 
 
+func _find_executable_target() -> Node3D:
+	var best: Node3D = null
+	var best_d2: float = 3.1 * 3.1
+	var my_z: float = get_active_lane_z()
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en):
+			continue
+		if absf(en.global_position.z - my_z) > 1.2:
+			continue
+		if en.has_method(&"is_staggered_executable") and bool(en.call(&"is_staggered_executable")):
+			var dx: float = en.global_position.x - global_position.x
+			var d2: float = dx * dx
+			if d2 <= best_d2:
+				best_d2 = d2
+				best = en
+	return best
+
+
+func try_execute_finisher() -> bool:
+	if _is_dead or _in_mind_room:
+		return false
+	var target: Node3D = _find_executable_target()
+	if target == null:
+		return false
+	facing = 1 if target.global_position.x >= global_position.x else -1
+	if not bool(target.call(&"execute_finisher")):
+		return false
+	_spawn_hit_sparks(target.global_position + Vector3(0.0, 1.2, 0.16), Vector3(float(facing), 0.25, 0.0))
+	AudioManager.play_sfx(&"gun_parry_boom", 0.06, -1.5)
+	AudioManager.play_sfx(&"sword_parry_clang", 0.08, -2.0)
+	_camera_punch_z = -1.6
+	add_trauma(0.35)
+	heal(10)
+	adjust_lucidity(6)
+	finisher_executed.emit(str(target.name))
+	GameManager.trigger_hit_stop(0.080, 0.04)
+	return true
+
+
 func _perform_slash_hit() -> void:
+	# Slashing an adjacent posture-broken enemy triggers the lethal finisher immediately!
+	if try_execute_finisher():
+		return
 	var dmg: int = tuning.slash_damage_1
 	var posture: int = tuning.slash_posture_1
 	if _combo_step == 2:
@@ -1495,20 +1564,30 @@ func _perform_slash_hit() -> void:
 	var hits: Array[Dictionary] = space.intersect_shape(params, 8)
 	var hit_ids: Dictionary = {}
 	var hit_any: bool = false
+	var hit_heavy: bool = false
 	for h: Dictionary in hits:
 		var collider: Object = h.get("collider")
 		if collider == null or hit_ids.has(collider.get_instance_id()):
 			continue
 		hit_ids[collider.get_instance_id()] = true
 		if collider.has_method(&"take_melee_hit"):
+			var was_flank: bool = false
+			if collider is Node3D and "_facing" in collider:
+				var ef: int = int(collider.get("_facing"))
+				was_flank = (global_position.x - (collider as Node3D).global_position.x) * float(ef) < 0.0
+			var pre_posture: int = int(collider.get("posture")) if "posture" in collider else 0
+			var max_p: int = int(collider.get("max_posture")) if "max_posture" in collider else 100
 			collider.call(&"take_melee_hit", dmg, posture)
+			var post_posture: int = int(collider.get("posture")) if "posture" in collider else 0
+			if was_flank or (pre_posture < max_p and post_posture >= max_p):
+				hit_heavy = true
 			hit_any = true
 			if collider is Node3D:
-				_spawn_hit_sparks((collider as Node3D).global_position + Vector3(0.0, 1.15, 0.1))
+				_spawn_hit_sparks((collider as Node3D).global_position + Vector3(0.0, 1.15, 0.1), Vector3(float(facing), 0.25, 0.0))
 	if hit_any:
 		AudioManager.play_sfx(&"hit_thud", 0.08)
-		add_trauma(0.24 if _combo_step == 3 else 0.13)
-		GameManager.trigger_hit_stop(tuning.hit_stop_heavy)
+		add_trauma(0.14 if hit_heavy else 0.08)
+		GameManager.trigger_hit_stop(0.055 if hit_heavy else 0.035)
 
 
 func _check_parry_deflect() -> void:
@@ -1526,12 +1605,12 @@ func _check_parry_deflect() -> void:
 			if bool(collider.call(&"try_sword_deflect")):
 				stone_recall_energy = minf(100.0, stone_recall_energy + tuning.parry_stone_recall_refill)
 				adjust_lucidity(tuning.parry_lucidity_finisher)
-				add_trauma(0.32)
+				add_trauma(0.22)
 				AudioManager.play_sfx(&"sword_parry_clang", 0.06)
 				if collider is Node3D:
-					_spawn_hit_sparks((collider as Node3D).global_position + Vector3(0.0, 1.15, 0.15))
+					_spawn_hit_sparks((collider as Node3D).global_position + Vector3(0.0, 1.15, 0.15), Vector3(float(facing), 0.4, 0.0))
 				parry_triggered.emit(true)
-				GameManager.trigger_hit_stop(tuning.hit_stop_heavy)
+				GameManager.trigger_hit_stop(0.080)
 				return
 
 
@@ -1563,15 +1642,15 @@ func _apply_pistol_hit_on_collider(collider: Object, hit_pos: Vector3, start_pos
 			collider.call(&"apply_gun_parry", tuning.gun_parry_stun_duration)
 		gun_parry_fired.emit(str(collider.name))
 		AudioManager.play_sfx(&"gun_parry_boom", 0.05)
-		add_trauma(0.40)
-		_spawn_hit_sparks(hit_pos)
-		GameManager.trigger_hit_stop(tuning.hit_stop_finisher)
+		add_trauma(0.22)
+		_spawn_hit_sparks(hit_pos, Vector3(float(facing), 0.3, 0.0))
+		GameManager.trigger_hit_stop(0.080)
 	elif collider.has_method(&"take_bullet_hit"):
 		var is_head: bool = (collider is Node3D) and (hit_pos.y > (collider as Node3D).global_position.y + 1.45)
 		var dmg: int = tuning.pistol_damage_headshot if is_head else tuning.pistol_damage_body
 		collider.call(&"take_bullet_hit", dmg, is_head)
 		AudioManager.play_sfx(&"hit_thud", 0.08, -3.0)
-		_spawn_hit_sparks(hit_pos)
+		_spawn_hit_sparks(hit_pos, Vector3(float(facing), 0.2, 0.0))
 
 
 func _fire_pistol_ray() -> void:
@@ -1585,7 +1664,7 @@ func _fire_pistol_ray() -> void:
 		var pb_hit_pos: Vector3 = pb_enemy.global_position + Vector3(0.0, 1.15, 0.0)
 		_apply_pistol_hit_on_collider(pb_enemy, pb_hit_pos, start)
 		_spawn_tracer(start, pb_hit_pos)
-		add_trauma(0.10)
+		add_trauma(0.14)
 		return
 
 	# 2. Snapped Layer 1 / Layer 2 target or quick-tap auto-target for facing enemy / Layer 2 Rifleman.
@@ -1596,7 +1675,7 @@ func _fire_pistol_ray() -> void:
 		var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, 1.25, 0.0)
 		_apply_pistol_hit_on_collider(locked_target, target_pos, start)
 		_spawn_tracer(start, target_pos)
-		add_trauma(0.10)
+		add_trauma(0.14)
 		return
 
 	# 3. Free-aim raycast with hit_from_inside = true + Layer 2 camera snap fallback.
@@ -1620,7 +1699,7 @@ func _fire_pistol_ray() -> void:
 		tracer_end = hit.get("position", tracer_end)
 		_apply_pistol_hit_on_collider(hit.get("collider"), tracer_end, start)
 	_spawn_tracer(start, tracer_end)
-	add_trauma(0.10)
+	add_trauma(0.14)
 
 
 func _spawn_tracer(from_pos: Vector3, to_pos: Vector3) -> void:
@@ -1640,7 +1719,12 @@ func _spawn_tracer(from_pos: Vector3, to_pos: Vector3) -> void:
 	_tracer_timers[idx] = 0.08
 
 
-func _spawn_hit_sparks(pos: Vector3) -> void:
+func _spawn_hit_sparks(pos: Vector3, dir_vec: Vector3 = Vector3(1.0, 0.25, 0.0)) -> void:
+	if _spark_burst_cpu != null:
+		_spark_burst_cpu.global_position = pos
+		_spark_burst_cpu.direction = dir_vec.normalized()
+		_spark_burst_cpu.restart()
+		_spark_burst_cpu.emitting = true
 	for k: int in 4:
 		var idx: int = _spark_cursor
 		_spark_cursor = (_spark_cursor + 1) % SPARK_POOL_SIZE
@@ -1714,7 +1798,7 @@ func _update_aim_line_visual() -> void:
 func _update_camera(delta: float) -> void:
 	var target_z: float = get_active_lane_z() + (
 		tuning.camera_wall_run_z_offset if _is_wall_running else tuning.camera_z_offset
-	)
+	) + _camera_punch_z
 	var target_pos := Vector3(
 		global_position.x + float(facing) * tuning.camera_look_ahead_x,
 		global_position.y + tuning.camera_y_offset,

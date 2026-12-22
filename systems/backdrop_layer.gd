@@ -19,6 +19,7 @@ var _water_plane: MeshInstance3D = null
 var _water_mat: StandardMaterial3D = null
 var _water_time: float = 0.0
 var _has_panorama: bool = false
+var _foreground_layer: ForegroundParallaxLayer = null
 
 
 func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -> void:
@@ -46,6 +47,12 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		&"tomb":
 			if not _has_panorama:
 				_build_tomb_vaults()
+	# Automatically mount 2.5D ForegroundParallaxLayer + standardized biome particles across Levels 1-10.
+	if _foreground_layer == null:
+		_foreground_layer = ForegroundParallaxLayer.new()
+		_foreground_layer.name = "ForegroundParallaxLayer"
+		add_child(_foreground_layer)
+		_foreground_layer.setup(mode, track_target)
 	_sync_parallax()
 
 

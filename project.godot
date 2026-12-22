@@ -27,6 +27,7 @@ AudioManager="*res://autoloads/AudioManager.gd"
 DialogueManager="*res://autoloads/DialogueManager.gd"
 CraftingDB="*res://autoloads/CraftingDB.gd"
 TransitionManager="*res://autoloads/TransitionManager.gd"
+CombatDirector="*res://systems/combat_director.gd"
 
 [display]
 

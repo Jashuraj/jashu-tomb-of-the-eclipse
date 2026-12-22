@@ -78,7 +78,7 @@ func _run_all() -> void:
 	var rw_sp: AnimatedSprite3D = rw.get_node("AnimatedSprite3D")
 	_assert(rw.collision_layer == 8, "IronWingRifle must sit on Layer 2 collision mask 8")
 	_assert(rw_sp.alpha_cut == SpriteBase3D.ALPHA_CUT_DISCARD, "IronWingRifle must use ALPHA_CUT_DISCARD")
-	_assert(is_equal_approx(rw.get_lock_duration(), 0.6), "IronWingRifle laser lock must be 0.6 s")
+	_assert(is_equal_approx(rw.get_lock_duration(), 1.05), "IronWingRifle laser lock must be 1.05 s (0.75 amber + 0.30 crimson)")
 	rw.take_bullet_hit(40, false)
 	_assert(rw.is_dead, "IronWingRifle should die at 40 bullet dmg")
 	rw.queue_free()

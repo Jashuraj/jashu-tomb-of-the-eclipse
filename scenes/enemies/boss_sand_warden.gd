@@ -49,6 +49,10 @@ var _danger_floor_strip: MeshInstance3D = null
 var _danger_floor_mat: StandardMaterial3D = null
 var _maul_flare_root: Node3D = null
 var _maul_flare_mat: StandardMaterial3D = null
+var _amber_glint: Node3D = null
+var _execute_label: Label3D = null
+var _knockback_vx: float = 0.0
+var _steel_cue_played: bool = false
 var _flare_pulse: float = 0.0
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
@@ -127,6 +131,28 @@ func _build_telegraph_cues() -> void:
 	_maul_flare_root.add_child(fc)
 	add_child(_maul_flare_root)
 
+	_amber_glint = CombatTelegraphFX.create_glint_star("AmberParryGlint", Color(1.0, 0.82, 0.24, 0.96), 1.15, 0.11)
+	_amber_glint.position = Vector3(float(_facing) * 0.95, 1.95, 0.16)
+	add_child(_amber_glint)
+	_execute_label = CombatTelegraphFX.create_execute_label(3.05)
+	add_child(_execute_label)
+
+
+func is_staggered_executable() -> bool:
+	return (not is_dead) and _state == &"stagger" and posture >= max_posture
+
+
+func execute_finisher() -> bool:
+	if not is_staggered_executable():
+		return false
+	posture = 0
+	take_melee_hit(85, 0)
+	if not is_dead:
+		_state = &"idle"
+		_attack_cooldown = 0.9
+		sprite.play(&"idle")
+	return true
+
 
 func _set_red_telegraph_visible(show: bool) -> void:
 	if _danger_floor_strip != null:
@@ -135,6 +161,8 @@ func _set_red_telegraph_visible(show: bool) -> void:
 	if _maul_flare_root != null:
 		_maul_flare_root.visible = show
 		_maul_flare_root.position.x = float(_facing) * 0.95
+	if not show and _amber_glint != null:
+		_amber_glint.visible = false
 
 
 func _configure_sprite() -> void:
@@ -405,6 +433,9 @@ func _die() -> void:
 	_red_window_open = false
 	_set_red_telegraph_visible(false)
 	_clear_hazards()
+	if _execute_label != null:
+		_execute_label.visible = false
+	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
 	_state = &"death"
 	sprite.play(&"death")
 	AudioManager.play_sfx(&"mind_lie_shatter", 0.05, -2.0)
@@ -502,6 +533,7 @@ func _start_attack(is_red: bool) -> void:
 	_red_window_open = is_red
 	_deflect_window_open = not is_red
 	_flare_pulse = 0.0
+	_steel_cue_played = false
 	_set_red_telegraph_visible(is_red)
 	sprite.play(&"slam_red" if is_red else &"thrust")
 	if is_red:
@@ -525,9 +557,10 @@ func _physics_process(delta: float) -> void:
 
 	_update_hazards(delta)
 
+	_knockback_vx = move_toward(_knockback_vx, 0.0, delta * 14.0)
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
-		sprite.modulate = Color(1.0, 0.58, 0.52, 1.0)
+		sprite.modulate = Color(2.4, 2.4, 2.4, 1.0)
 	elif _red_window_open:
 		_flare_pulse += delta * 18.0
 		var p: float = 0.5 + 0.5 * sin(_flare_pulse)
@@ -537,10 +570,17 @@ func _physics_process(delta: float) -> void:
 		if _maul_flare_root != null:
 			var fs: float = lerpf(0.88, 1.28, p)
 			_maul_flare_root.scale = Vector3(fs, fs, 1.0)
+	elif _deflect_window_open:
+		_flare_pulse += delta * 22.0
+		sprite.modulate = Color(1.0, 0.92, 0.62, 1.0)
+		CombatTelegraphFX.pulse_glint(_amber_glint, Color(1.0, 0.82, 0.24, 1.0), _flare_pulse, 1.0)
 	elif _state == &"stagger":
 		sprite.modulate = Color(0.85, 1.0, 1.0, 1.0)
 	else:
 		sprite.modulate = Color.WHITE
+
+	if _execute_label != null:
+		_execute_label.visible = is_staggered_executable()
 
 	if is_dead:
 		velocity.x = 0.0
@@ -589,7 +629,14 @@ func _physics_process(delta: float) -> void:
 			sprite.play(&"idle")
 	elif _state == &"windup":
 		_state_timer -= delta
-		velocity.x = 0.0
+		velocity.x = _knockback_vx
+		if _amber_glint != null:
+			_amber_glint.position.x = float(_facing) * 0.95
+		if not _current_attack_is_red and _state_timer <= 0.28 and not _steel_cue_played:
+			_steel_cue_played = true
+			if _amber_glint != null:
+				_amber_glint.visible = true
+			AudioManager.play_sfx(&"sword_parry_clang", 0.18, -9.0)
 		if _state_timer <= 0.0:
 			_state = &"strike"
 			_state_timer = 0.25
@@ -621,7 +668,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0.0
 			if sprite.animation != &"idle":
 				sprite.play(&"idle")
-		if absf(dx) <= 3.2 and _attack_cooldown <= 0.0:
+		if absf(dx) <= 3.2 and _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 15.0):
 			_attack_count += 1
 			_start_attack(_attack_count % 2 == 0)
 

@@ -9,7 +9,9 @@ signal shot_fired(enemy: IronWingRifle)
 const SHEET_PATH: String = "res://assets/sprites/enemies/ironwing_rifle_sheet.png"
 const META_PATH: String = "res://assets/sprites/enemies/ironwing_rifle_sheet_meta.json"
 const FRAME_SIZE: int = 256
-const LASER_LOCK_DURATION: float = 0.6
+const AMBER_SWEEP_SEC: float = 0.75
+const CRIMSON_LOCK_SEC: float = 0.30
+const LASER_LOCK_DURATION: float = 1.05
 const BOOT_BASELINE_OFFSET_Y: float = 0.064
 
 @export var max_hp: int = 40
@@ -30,6 +32,9 @@ var _lock_timer: float = 0.0
 var _cooldown_timer: float = 0.9
 var _hit_flash_timer: float = 0.0
 var _laser_mat: StandardMaterial3D
+var _bullet_tracer: MeshInstance3D = null
+var _tracer_timer: float = 0.0
+var _crimson_ping_played: bool = false
 var _bars: EnemyBars = null
 var _stagger_timer: float = 0.0
 
@@ -146,15 +151,29 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 func _configure_laser() -> void:
 	_laser_mat = StandardMaterial3D.new()
 	_laser_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_laser_mat.albedo_color = Color(1.0, 0.14, 0.14, 0.65)
+	_laser_mat.albedo_color = Color(1.0, 0.72, 0.22, 0.58)
 	_laser_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var box := BoxMesh.new()
-	box.size = Vector3(1.0, 0.03, 0.03)
+	box.size = Vector3(1.0, 0.018, 0.018)
 	laser_beam.mesh = box
 	laser_beam.material_override = _laser_mat
 	laser_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	laser_beam.top_level = true
 	laser_beam.visible = false
+
+	_bullet_tracer = MeshInstance3D.new()
+	_bullet_tracer.name = "SniperBulletTracer"
+	var tb := BoxMesh.new()
+	tb.size = Vector3(1.0, 0.05, 0.05)
+	_bullet_tracer.mesh = tb
+	var tm := StandardMaterial3D.new()
+	tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tm.albedo_color = Color(1.0, 0.88, 0.45, 0.98)
+	_bullet_tracer.material_override = tm
+	_bullet_tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_bullet_tracer.top_level = true
+	_bullet_tracer.visible = false
+	add_child(_bullet_tracer)
 
 
 func set_player_ref(p: JashuPlayer) -> void:
@@ -178,7 +197,7 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 		return
 	hp = maxi(0, hp - dmg)
 	posture = mini(max_posture, posture + posture_dmg)
-	_hit_flash_timer = 0.09
+	_hit_flash_timer = 0.08
 	if hp <= 0:
 		_die()
 		return
@@ -192,7 +211,7 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 		return
 	hp = maxi(0, hp - dmg)
 	posture = mini(max_posture, posture + 10)
-	_hit_flash_timer = 0.09
+	_hit_flash_timer = 0.08
 	if hp <= 0:
 		_die()
 		return
@@ -210,6 +229,9 @@ func _die() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	laser_beam.visible = false
+	if _bullet_tracer != null:
+		_bullet_tracer.visible = false
+	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
 	_sync_bars()
 	_snap_to_ground()
 	sprite.play(&"death")
@@ -217,23 +239,23 @@ func _die() -> void:
 
 
 func _is_visible_to_camera() -> bool:
-	if not is_inside_tree():
-		return false
-	var cam: Camera3D = get_viewport().get_camera_3d()
-	if cam == null:
-		return false
-	return cam.is_position_in_frustum(global_position) and absf(global_position.x - cam.global_position.x) <= 13.5
+	return CombatDirector.is_visible_in_camera(self, 13.5)
 
 
 func _physics_process(delta: float) -> void:
+	if _tracer_timer > 0.0:
+		_tracer_timer = maxf(0.0, _tracer_timer - delta)
+		if _tracer_timer <= 0.0 and _bullet_tracer != null:
+			_bullet_tracer.visible = false
 	if is_dead:
 		return
 	_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
-	sprite.modulate = Color.WHITE if _hit_flash_timer <= 0.0 else Color(1.0, 0.72, 0.45, 1.0)
+	sprite.modulate = Color.WHITE if _hit_flash_timer <= 0.0 else Color(2.4, 2.4, 2.4, 1.0)
 	_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
 	if _stagger_timer > 0.0:
 		_stagger_timer = maxf(0.0, _stagger_timer - delta)
 		laser_beam.visible = false
+		_crimson_ping_played = false
 		_state = &"idle"
 		return
 
@@ -251,42 +273,48 @@ func _physics_process(delta: float) -> void:
 		if _state == &"locking":
 			_state = &"idle"
 			_lock_timer = 0.0
+			_crimson_ping_played = false
 			sprite.play(&"idle")
 		laser_beam.visible = false
 		return
 
 	if _state == &"locking":
 		_lock_timer += delta
-		_update_laser(true)
+		var in_crimson: bool = _lock_timer >= AMBER_SWEEP_SEC
+		if in_crimson and not _crimson_ping_played:
+			_crimson_ping_played = true
+			AudioManager.play_sfx(&"laser_lock_beep", 0.02, -3.0)
+		_update_laser(in_crimson)
 		if _lock_timer >= LASER_LOCK_DURATION:
 			_fire_shot()
 	elif dist_sq <= aggro_range * aggro_range and _cooldown_timer <= 0.0:
 		_state = &"locking"
 		_lock_timer = 0.0
+		_crimson_ping_played = false
 		sprite.play(&"aim")
-		AudioManager.play_sfx(&"laser_lock_beep", 0.04, -4.0)
 		_update_laser(false)
 		laser_locked.emit(self)
 	else:
 		laser_beam.visible = false
 
 
-func _update_laser(solid_bright: bool) -> void:
+func _update_laser(solid_crimson: bool) -> void:
 	var start: Vector3 = global_position + Vector3(0.0, 1.25, 0.1)
 	var end_pos: Vector3 = _player.global_position + Vector3(0.0, 1.1, 0.0)
 	var diff: Vector3 = end_pos - start
 	var dist: float = maxf(diff.length(), 0.5)
 	laser_beam.global_position = start + diff * 0.5
-	laser_beam.scale = Vector3(dist, 1.5 if solid_bright else 0.7, 1.0)
+	laser_beam.scale = Vector3(dist, 1.8 if solid_crimson else 0.9, 1.0)
 	laser_beam.look_at(end_pos, Vector3.UP)
 	laser_beam.rotate_object_local(Vector3.UP, PI * 0.5)
-	_laser_mat.albedo_color = Color(1.0, 0.08, 0.08, 0.95) if solid_bright else Color(1.0, 0.25, 0.25, 0.45)
+	_laser_mat.albedo_color = Color(1.0, 0.08, 0.08, 0.96) if solid_crimson else Color(1.0, 0.72, 0.22, 0.58)
 	laser_beam.visible = true
 
 
 func _fire_shot() -> void:
 	_state = &"idle"
 	_cooldown_timer = fire_cooldown_sec
+	_crimson_ping_played = false
 	laser_beam.visible = false
 	if not _is_visible_to_camera():
 		return
@@ -294,6 +322,16 @@ func _fire_shot() -> void:
 	AudioManager.play_sfx(&"pistol_shot", 0.08, -3.0)
 	shot_fired.emit(self)
 	if _player != null and is_instance_valid(_player):
+		var start: Vector3 = global_position + Vector3(0.0, 1.25, 0.1)
+		var end_pos: Vector3 = _player.global_position + Vector3(0.0, 1.1, 0.0)
+		if _bullet_tracer != null:
+			var diff: Vector3 = end_pos - start
+			_bullet_tracer.global_position = start + diff * 0.5
+			_bullet_tracer.scale = Vector3(maxf(diff.length(), 0.5), 1.4, 1.4)
+			_bullet_tracer.look_at(end_pos, Vector3.UP)
+			_bullet_tracer.rotate_object_local(Vector3.UP, PI * 0.5)
+			_bullet_tracer.visible = true
+			_tracer_timer = 0.09
 		var dist_sq: float = global_position.distance_squared_to(_player.global_position)
 		if dist_sq <= (aggro_range + 2.0) * (aggro_range + 2.0):
 			_player.apply_damage(shot_damage, "Tip: Dodge-roll or aim into the background lane against red lasers.")

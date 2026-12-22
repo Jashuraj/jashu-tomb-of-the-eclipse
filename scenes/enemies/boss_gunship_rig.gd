@@ -37,6 +37,8 @@ var _missile_red_open: bool = false
 var _hit_flash_timer: float = 0.0
 var _searchlight: MeshInstance3D = null
 var _searchlight_mat: StandardMaterial3D = null
+var _missile_glint: Node3D = null
+var _glint_phase: float = 0.0
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -49,6 +51,9 @@ func _ready() -> void:
 	global_position.z = -4.0
 	_configure_sprite()
 	_build_searchlight()
+	_missile_glint = CombatTelegraphFX.create_glint_star("MissileRedGlint", Color(1.0, 0.22, 0.14, 0.98), 1.65, 0.14)
+	_missile_glint.position = Vector3(1.15, -0.35, 0.22)
+	add_child(_missile_glint)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
 
@@ -173,7 +178,10 @@ func force_red_missile_telegraph() -> void:
 	_state = &"red_missile"
 	_state_timer = 1.0
 	_missile_red_open = true
+	if _missile_glint != null:
+		_missile_glint.visible = true
 	sprite.play(&"red_missile")
+	AudioManager.play_sfx(&"gun_parry_boom", 0.04, -5.0)
 	AudioManager.play_sfx(&"laser_lock_beep", 0.05, -2.0)
 
 
@@ -181,6 +189,8 @@ func apply_gun_parry(stun_duration: float) -> void:
 	if is_dead:
 		return
 	_missile_red_open = false
+	if _missile_glint != null:
+		_missile_glint.visible = false
 	_state = &"stunned"
 	_state_timer = maxf(stun_duration, 2.6)
 	posture = max_posture
@@ -195,7 +205,7 @@ func take_bullet_hit(amount: int, _is_headshot: bool = false) -> void:
 	is_engaged = true
 	var mult: float = 1.6 if _state == &"stunned" else 1.25
 	hp = maxi(0, hp - int(round(float(amount) * mult)))
-	_hit_flash_timer = 0.09
+	_hit_flash_timer = 0.08
 	_add_posture(14)
 	_check_phase_or_death()
 
@@ -206,7 +216,7 @@ func take_melee_hit(amount: int, posture_gain: int = 16) -> void:
 	is_engaged = true
 	var mult: float = 1.8 if _state == &"stunned" else 1.0
 	hp = maxi(0, hp - int(round(float(amount) * mult)))
-	_hit_flash_timer = 0.09
+	_hit_flash_timer = 0.08
 	_add_posture(posture_gain)
 	_check_phase_or_death()
 
@@ -236,7 +246,10 @@ func _die() -> void:
 	hp = 0
 	collision_layer = 0
 	_missile_red_open = false
+	if _missile_glint != null:
+		_missile_glint.visible = false
 	_searchlight.visible = false
+	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
 	global_position.y = STUNNED_Y
 	_state = &"death"
 	sprite.play(&"death")
@@ -254,11 +267,14 @@ func _emit_stats() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_glint_phase += delta
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
-		sprite.modulate = Color(1.0, 0.65, 0.50, 1.0)
+		sprite.modulate = Color(2.4, 2.4, 2.4, 1.0)
 	elif _missile_red_open:
-		sprite.modulate = Color(1.0, 0.45, 0.40, 1.0)
+		var rp: float = 0.5 + 0.5 * sin(_glint_phase * 22.0)
+		sprite.modulate = Color(1.0, lerpf(0.32, 0.58, rp), lerpf(0.28, 0.42, rp), 1.0)
+		CombatTelegraphFX.pulse_glint(_missile_glint, Color(1.0, 0.24, 0.14, 1.0), _glint_phase, 22.0)
 	elif _state == &"stunned":
 		sprite.modulate = Color(0.85, 1.0, 1.0, 1.0)
 	else:
@@ -293,9 +309,13 @@ func _physics_process(delta: float) -> void:
 	sprite.flip_h = _strafe_dir < 0.0
 
 	if _state == &"red_missile":
+		if _missile_glint != null:
+			_missile_glint.position.x = -1.15 if sprite.flip_h else 1.15
 		_state_timer -= delta
 		if _state_timer <= 0.0:
 			_missile_red_open = false
+			if _missile_glint != null:
+				_missile_glint.visible = false
 			_state = &"hover"
 			_attack_cooldown = 2.0
 			sprite.play(&"hover")
@@ -304,7 +324,7 @@ func _physics_process(delta: float) -> void:
 				_player.apply_damage(20, "Tip: Shoot the Gunship during its red missile flash to stun it low!")
 	else:
 		_attack_cooldown -= delta
-		if _attack_cooldown <= 0.0:
+		if _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 16.0):
 			if phase == 2:
 				force_red_missile_telegraph()
 			else:

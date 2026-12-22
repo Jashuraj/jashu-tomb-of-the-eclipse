@@ -155,6 +155,9 @@ func clear_level_run_state() -> void:
 	defeated_enemy_ids.clear()
 	triggered_flags.clear()
 	reset_level_mind_lies()
+	var cd: Node = get_node_or_null("/root/CombatDirector")
+	if cd != null:
+		cd.call(&"reset")
 
 
 func reset_level_mind_lies() -> void:

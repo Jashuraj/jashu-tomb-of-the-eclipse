@@ -39,6 +39,12 @@ var _red_window_open: bool = false
 var _current_attack_is_red: bool = false
 var _has_dealt_hit: bool = false
 var _bars: EnemyBars = null
+var _amber_glint: Node3D = null
+var _crimson_glint: Node3D = null
+var _execute_label: Label3D = null
+var _knockback_vx: float = 0.0
+var _glint_phase: float = 0.0
+var _steel_cue_played: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -51,7 +57,43 @@ func _ready() -> void:
 	_spawn_x = global_position.x
 	_configure_sprite()
 	_setup_overhead_bars()
+	_setup_telegraph_fx()
+	CombatDirector.register_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
+
+
+func _exit_tree() -> void:
+	CombatDirector.unregister_enemy(self)
+
+
+func _setup_telegraph_fx() -> void:
+	_amber_glint = CombatTelegraphFX.create_glint_star("AmberParryGlint", Color(1.0, 0.82, 0.24, 0.96), 0.92, 0.09)
+	_amber_glint.position = Vector3(float(_facing) * 0.72, 1.55, 0.16)
+	add_child(_amber_glint)
+	_crimson_glint = CombatTelegraphFX.create_glint_star("CrimsonRedGlint", Color(1.0, 0.22, 0.14, 0.98), 1.20, 0.11)
+	_crimson_glint.position = Vector3(float(_facing) * 0.75, 1.65, 0.16)
+	add_child(_crimson_glint)
+	_execute_label = CombatTelegraphFX.create_execute_label(2.58)
+	add_child(_execute_label)
+
+
+func _hide_all_glints() -> void:
+	if _amber_glint != null:
+		_amber_glint.visible = false
+	if _crimson_glint != null:
+		_crimson_glint.visible = false
+
+
+func is_staggered_executable() -> bool:
+	return (not is_dead) and _state == &"stagger" and posture >= max_posture
+
+
+func execute_finisher() -> bool:
+	if not is_staggered_executable():
+		return false
+	CombatDirector.release_attack_token(self)
+	_die()
+	return true
 
 
 func _setup_overhead_bars() -> void:
@@ -152,10 +194,23 @@ func force_start_attack(is_red: bool) -> void:
 		return
 	_current_attack_is_red = is_red
 	_state = &"windup"
-	_state_timer = 0.55 if is_red else 0.45
+	_state_timer = 0.56 if is_red else 0.44
 	_red_window_open = is_red
 	_deflect_window_open = not is_red
 	_has_dealt_hit = false
+	_glint_phase = 0.0
+	_steel_cue_played = false
+	CombatDirector.request_attack_token(self)
+	if is_red:
+		if _crimson_glint != null:
+			_crimson_glint.visible = true
+			_crimson_glint.position.x = float(_facing) * 0.75
+		if _amber_glint != null:
+			_amber_glint.visible = false
+		AudioManager.play_sfx(&"gun_parry_boom", 0.05, -6.5)
+	else:
+		if _crimson_glint != null:
+			_crimson_glint.visible = false
 	sprite.play(&"red" if is_red else &"windup")
 	attack_telegraphed.emit(is_red, self)
 
@@ -164,14 +219,16 @@ func try_sword_deflect() -> bool:
 	if is_dead or not _deflect_window_open:
 		return false
 	_deflect_window_open = false
+	_hide_all_glints()
+	CombatDirector.release_attack_token(self)
 	_state = &"stagger"
-	_state_timer = 0.9
-	posture = mini(max_posture, posture + 20)
-	_hit_flash_timer = 0.12
+	_state_timer = 2.4
+	posture = max_posture
+	_hit_flash_timer = 0.08
+	_knockback_vx = -float(_facing) * 3.8
 	sprite.play(&"stagger")
 	_sync_bars()
-	if posture >= max_posture:
-		posture_broken.emit(self)
+	posture_broken.emit(self)
 	return true
 
 
@@ -180,10 +237,13 @@ func apply_gun_parry(stun_duration: float) -> void:
 		return
 	_red_window_open = false
 	_deflect_window_open = false
+	_hide_all_glints()
+	CombatDirector.release_attack_token(self)
 	_state = &"stagger"
-	_state_timer = stun_duration
+	_state_timer = maxf(stun_duration, 2.4)
 	posture = max_posture
-	_hit_flash_timer = 0.16
+	_hit_flash_timer = 0.08
+	_knockback_vx = -float(_facing) * 5.2
 	sprite.play(&"stagger")
 	_sync_bars()
 	posture_broken.emit(self)
@@ -195,15 +255,21 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	var final_dmg: int = dmg * 2 if posture >= max_posture else dmg
 	hp = maxi(0, hp - final_dmg)
 	posture = mini(max_posture, posture + posture_dmg)
-	_hit_flash_timer = 0.09
+	_hit_flash_timer = 0.08
+	if _player != null and is_instance_valid(_player):
+		_knockback_vx = signf(global_position.x - _player.global_position.x) * 3.6
+		if absf(_knockback_vx) < 0.1:
+			_knockback_vx = -float(_facing) * 3.2
 	if hp <= 0:
 		_die()
 		return
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
-		_state_timer = 1.0
+		_state_timer = 2.4
 		_red_window_open = false
 		_deflect_window_open = false
+		_hide_all_glints()
+		CombatDirector.release_attack_token(self)
 		sprite.play(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
@@ -214,15 +280,19 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 		return
 	hp = maxi(0, hp - dmg)
 	posture = mini(max_posture, posture + 8)
-	_hit_flash_timer = 0.09
+	_hit_flash_timer = 0.08
+	if _player != null and is_instance_valid(_player):
+		_knockback_vx = signf(global_position.x - _player.global_position.x) * 2.6
 	if hp <= 0:
 		_die()
 		return
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
-		_state_timer = 0.9
+		_state_timer = 2.4
 		_red_window_open = false
 		_deflect_window_open = false
+		_hide_all_glints()
+		CombatDirector.release_attack_token(self)
 		sprite.play(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
@@ -236,6 +306,11 @@ func _die() -> void:
 	_state = &"death"
 	_red_window_open = false
 	_deflect_window_open = false
+	_hide_all_glints()
+	if _execute_label != null:
+		_execute_label.visible = false
+	CombatDirector.unregister_enemy(self)
+	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
 	collision_layer = 0
 	collision_mask = 0
 	_sync_bars()
@@ -248,43 +323,73 @@ func _physics_process(delta: float) -> void:
 		return
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+	_knockback_vx = move_toward(_knockback_vx, 0.0, delta * 18.0)
+	_glint_phase += delta
 	if _hit_flash_timer > 0.0:
-		sprite.modulate = Color.WHITE
+		# Crisp 0.08 s pure white hit-flash.
+		sprite.modulate = Color(2.4, 2.4, 2.4, 1.0)
 	elif _red_window_open:
-		sprite.modulate = Color(1.0, 0.25, 0.25, 1.0)
+		var rp: float = 0.5 + 0.5 * sin(_glint_phase * 22.0)
+		sprite.modulate = Color(1.0, lerpf(0.28, 0.54, rp), lerpf(0.24, 0.36, rp), 1.0)
+		CombatTelegraphFX.pulse_glint(_crimson_glint, Color(1.0, 0.24, 0.14, 1.0), _glint_phase, 22.0)
 	elif _deflect_window_open:
-		sprite.modulate = Color(1.0, 0.85, 0.35, 1.0)
+		sprite.modulate = Color(1.0, 0.90, 0.58, 1.0)
+		CombatTelegraphFX.pulse_glint(_amber_glint, Color(1.0, 0.82, 0.24, 1.0), _glint_phase, 24.0)
 	else:
 		sprite.modulate = Color.WHITE
+
+	if _execute_label != null:
+		var show_exec: bool = is_staggered_executable()
+		_execute_label.visible = show_exec
+		if show_exec:
+			var ep: float = 0.5 + 0.5 * sin(_glint_phase * 14.0)
+			_execute_label.modulate = Color(1.0, lerpf(0.76, 0.96, ep), lerpf(0.20, 0.48, ep), 1.0)
 
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 
 	if _state == &"stagger":
-		velocity.x = 0.0
+		velocity.x = _knockback_vx
 		_state_timer -= delta
 		if _state_timer <= 0.0:
 			_state = &"patrol"
-			posture = maxi(0, posture - 20)
+			posture = maxi(0, posture - 40)
 			_sync_bars()
 			sprite.play(&"idle")
 	elif _state == &"windup":
-		velocity.x = 0.0
+		if _player != null and is_instance_valid(_player):
+			var dx_w: float = _player.global_position.x - global_position.x
+			if absf(dx_w) > 0.15:
+				_facing = 1 if dx_w > 0.0 else -1
+		if _amber_glint != null:
+			_amber_glint.position.x = float(_facing) * 0.72
+		if _crimson_glint != null:
+			_crimson_glint.position.x = float(_facing) * 0.75
+		velocity.x = _knockback_vx
 		_state_timer -= delta
+		# Crisp amber-gold glint star + metallic steel-draw cue 0.28 s before parryable strike.
+		if not _current_attack_is_red and _state_timer <= 0.28 and not _steel_cue_played:
+			_steel_cue_played = true
+			if _amber_glint != null:
+				_amber_glint.visible = true
+			AudioManager.play_sfx(&"sword_parry_clang", 0.22, -10.0)
 		if _state_timer <= 0.0:
+			_hide_all_glints()
 			_state = &"hit"
 			_state_timer = 0.20
 			sprite.play(&"hit")
 			AudioManager.play_sfx(&"crowbar_swing", 0.08, -2.0)
 			_try_hit_player()
 	elif _state == &"hit":
-		velocity.x = 0.0
+		velocity.x = _knockback_vx
 		_state_timer -= delta
 		if _state_timer <= 0.0:
 			_red_window_open = false
 			_deflect_window_open = false
+			_hide_all_glints()
+			CombatDirector.release_attack_token(self)
 			_state = &"patrol"
-			_attack_cooldown = 1.1
+			_attack_cooldown = 1.05
 			sprite.play(&"idle")
 	else:
 		_process_patrol_or_chase()
@@ -296,10 +401,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _process_patrol_or_chase() -> void:
+	var sep_vx: float = CombatDirector.get_separation_push(self)
 	if _player != null and is_instance_valid(_player) and _player.active_lane == 0:
 		var dx: float = _player.global_position.x - global_position.x
 		var dist: float = absf(dx)
-		if dist <= attack_range and _attack_cooldown <= 0.0:
+		var on_cam: bool = CombatDirector.is_visible_in_camera(self, 13.5)
+		if dist <= attack_range + 0.25 and _attack_cooldown <= 0.0 and on_cam and CombatDirector.request_attack_token(self):
 			_facing = 1 if dx >= 0.0 else -1
 			var is_red: bool = (force_red_first and _attack_count == 0) or (_attack_count % 3 == 2)
 			_attack_count += 1
@@ -307,15 +414,23 @@ func _process_patrol_or_chase() -> void:
 			return
 		if dist <= aggro_range:
 			_facing = 1 if dx >= 0.0 else -1
-			velocity.x = float(_facing) * move_speed
-			sprite.play(&"walk")
+			var slot_x: float = CombatDirector.get_assigned_slot_x(self, _player.global_position.x)
+			var slot_dx: float = slot_x - global_position.x
+			var desired_vx: float = 0.0
+			if absf(slot_dx) > 0.22:
+				desired_vx = signf(slot_dx) * move_speed
+			velocity.x = desired_vx + sep_vx + _knockback_vx
+			if absf(velocity.x) > 0.35:
+				sprite.play(&"walk")
+			else:
+				sprite.play(&"idle")
 			return
-	# Simple patrol around spawn
+	# Simple patrol around spawn with enemy separation preserved.
 	if global_position.x > _spawn_x + patrol_half_width:
 		_facing = -1
 	elif global_position.x < _spawn_x - patrol_half_width:
 		_facing = 1
-	velocity.x = float(_facing) * (move_speed * 0.45)
+	velocity.x = float(_facing) * (move_speed * 0.45) + sep_vx + _knockback_vx
 	sprite.play(&"walk")
 
 
@@ -324,8 +439,9 @@ func _try_hit_player() -> void:
 		return
 	if _player.active_lane != 0:
 		return
-	var dist_sq: float = global_position.distance_squared_to(_player.global_position)
-	if dist_sq <= (attack_range + 0.7) * (attack_range + 0.7):
+	var dx: float = _player.global_position.x - global_position.x
+	var in_front: bool = (dx * float(_facing) >= -0.45) and absf(dx) <= (attack_range + 0.75)
+	if in_front and absf(_player.global_position.y - global_position.y) <= 1.8:
 		_has_dealt_hit = true
 		var tip: String = (
 			"Tip: Fire your pistol when a foe flashes red."
