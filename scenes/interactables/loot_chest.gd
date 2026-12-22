@@ -9,6 +9,7 @@ signal loot_collected(gold: int, ammo: int, heal_amount: int, note_text: String)
 @export var heal_reward: int = 0
 @export var note_speaker: String = "NOTE"
 @export_multiline var note_text: String = ""
+@export var grants_shard: bool = false
 
 var _opened: bool = false
 
@@ -60,6 +61,9 @@ func collect(player: JashuPlayer) -> void:
 		player.add_ammo(ammo_reward)
 	if heal_reward > 0:
 		player.heal(heal_reward)
+	if grants_shard:
+		player.add_shard()
+		AudioManager.play_sfx(&"stone_recall_chime", 0.04, -1.0)
 	visible = false
 	collision_layer = 0
 	collision_mask = 0

@@ -317,7 +317,17 @@
   - **2.5D Foreground Depth & Biome Atmosphere (`systems/foreground_parallax_layer.gd`):** Auto-mounted across Levels 1–10 inside `BackdropLayer.setup()` at `Z = +2.3 m` (`1.25x` screen scroll), placing sparse matte edge silhouettes fading smoothly to `15%` alpha near Jashu (`<= 2.8 m`), plus standardized biome `CPUParticles3D` (harbor/ship/viaduct rain + splash ticks, museum pale-gold dust motes, desert/tomb sand wisps + sparse warm embers).
   - Added `tests/test_aaa_pass2.tscn/.gd` and updated `tests/test_step2b.gd` (`1.05 s` two-stage laser). Verified `IMPORT`, all `20` test suites (`FAILED_SUITES=0`, `LEAK_SUITES=0`), and `BOOT_EXIT=0` under `gl_compatibility`.
 
-- **Next Step:** Ready for user review before Level 11.
+- **Next Step:** Autonomous Season 1 Completion (Levels 11–20 Checklist):
+  - `L11` `s1_l11_pink_stone_echo.tscn`: Pink Stone Echo (Aswan Deep Trench; wet-sand slide ramps, ricochet granite banks, Kareem falling-rock save reveal).
+  - `L12` `s1_l12_barge_on_nile.tscn`: Barge on the Nile (Night River Convoy; wet stone blocks Stone Recall teach, dry slab Mind Room #3 jacket Mind Lie).
+  - `L13` `s1_l13_quarry_kiln.tscn`: The Quarry Kiln (Old Smelter Ruins; Cold-Weld gun turrets jammed, Piezo-Quartz Rail Core unlock, backward Spell 30B clue).
+  - `L14` `s1_l14_granite_cage.tscn`: Granite Cage (Aswan Underground Shaft; sand-drain portcullis, silent stealth/parry stalkers, fresh claw scratches clue).
+  - `L15` `s1_l15_climb_to_mefkat.tscn`: Climb to Mefkat (Sinai Cliffs; wind gusts + wall-run slabs, **Boss 3: Captain Rashid**).
+  - `L16` `s1_l16_forest_of_stones.tscn`: Forest of Stones (Serabit Stelae Field; Layer 2 sniper hunt through stelae gaps, Khaled bitter tea golden-cup flash).
+  - `L17` `s1_l17_first_alphabet.tscn`: The First Alphabet (Turquoise Mine Tunnels; **Shard 3/4**, wakes **Mummy** archetype, Mind Room #4 miner note lie).
+  - `L18` `s1_l18_turquoise_cave.tscn`: Cave of the Turquoise Lady (Hathor Shrine; Kareem back-to-back ally fight vs Linen Husks/Crawlers/Mimic chest, Electrum Strip mod).
+  - `L19` `s1_l19_broken_seal.tscn`: Broken Seal (Inner Shrine Vault; rising fumes climb, Khopesh Guardians on both lanes, **Shard 4/4**, Tariq keycard clue).
+  - `L20` `s1_l20_oath_stone.tscn`: The Oath Stone (Summit Finale; **Boss 4: Kareem, The Framed Guard**, Oath Stone Recall Turn, Tariq seal-in cliffhanger, AAA Season I Complete Debrief).
 
 ## Web Deployment Notes
 

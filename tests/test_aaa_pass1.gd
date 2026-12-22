@@ -143,7 +143,7 @@ func _run_all() -> void:
 	var cs: ChapterSelectOverlay = title.open_chapter_select()
 	await tree.process_frame
 	_assert(cs != null, "ChapterSelectOverlay failed to open")
-	_assert(cs.cards_grid.get_child_count() == 10, "ChapterSelect must have 10 cards")
+	_assert(cs.cards_grid.get_child_count() == 20, "ChapterSelect must have 20 Season I cards")
 	_assert(not cs.get_card_button(1).disabled and not cs.get_card_button(2).disabled, "Chapters 1-2 must be unlocked")
 	_assert(cs.get_card_button(4).disabled, "Chapter 4 must be locked")
 	var card1: Node = cs.cards_grid.get_child(0)

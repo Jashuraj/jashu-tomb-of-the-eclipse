@@ -25,6 +25,16 @@ const LEVEL_7_SCENE_PATH: String = "res://scenes/levels/s1_l07_the_angle_breaks.
 const LEVEL_8_SCENE_PATH: String = "res://scenes/levels/s1_l08_red_dust_workbench.tscn"
 const LEVEL_9_SCENE_PATH: String = "res://scenes/levels/s1_l09_red_pyramid.tscn"
 const LEVEL_10_SCENE_PATH: String = "res://scenes/levels/s1_l10_aswan_quarry.tscn"
+const LEVEL_11_SCENE_PATH: String = "res://scenes/levels/s1_l11_pink_stone_echo.tscn"
+const LEVEL_12_SCENE_PATH: String = "res://scenes/levels/s1_l12_barge_on_nile.tscn"
+const LEVEL_13_SCENE_PATH: String = "res://scenes/levels/s1_l13_quarry_kiln.tscn"
+const LEVEL_14_SCENE_PATH: String = "res://scenes/levels/s1_l14_granite_cage.tscn"
+const LEVEL_15_SCENE_PATH: String = "res://scenes/levels/s1_l15_climb_to_mefkat.tscn"
+const LEVEL_16_SCENE_PATH: String = "res://scenes/levels/s1_l16_forest_of_stones.tscn"
+const LEVEL_17_SCENE_PATH: String = "res://scenes/levels/s1_l17_first_alphabet.tscn"
+const LEVEL_18_SCENE_PATH: String = "res://scenes/levels/s1_l18_turquoise_cave.tscn"
+const LEVEL_19_SCENE_PATH: String = "res://scenes/levels/s1_l19_broken_seal.tscn"
+const LEVEL_20_SCENE_PATH: String = "res://scenes/levels/s1_l20_oath_stone.tscn"
 
 ## Public spoiler-free season titles ONLY.
 const SEASON_TITLES: Dictionary = {
@@ -44,6 +54,16 @@ const LEVEL_SCENES: Dictionary = {
 	8: LEVEL_8_SCENE_PATH,
 	9: LEVEL_9_SCENE_PATH,
 	10: LEVEL_10_SCENE_PATH,
+	11: LEVEL_11_SCENE_PATH,
+	12: LEVEL_12_SCENE_PATH,
+	13: LEVEL_13_SCENE_PATH,
+	14: LEVEL_14_SCENE_PATH,
+	15: LEVEL_15_SCENE_PATH,
+	16: LEVEL_16_SCENE_PATH,
+	17: LEVEL_17_SCENE_PATH,
+	18: LEVEL_18_SCENE_PATH,
+	19: LEVEL_19_SCENE_PATH,
+	20: LEVEL_20_SCENE_PATH,
 }
 
 const POWER_ORDER: Array[StringName] = [

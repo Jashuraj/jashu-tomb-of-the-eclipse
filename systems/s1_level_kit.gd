@@ -1,0 +1,269 @@
+class_name S1LevelKit
+extends RefCounted
+## Compact reusable grounded geometry, lighting, prop, and actor builders for Levels 11-20.
+## Strictly gl_compatibility safe: max 4 active lights, zero neon-cyan bars, ALPHA_CUT_DISCARD sprites.
+
+const SMUGGLER_SCENE: PackedScene = preload("res://scenes/enemies/smuggler_melee.tscn")
+const RIFLE_SCENE: PackedScene = preload("res://scenes/enemies/ironwing_rifle.tscn")
+const SHIELD_SCENE: PackedScene = preload("res://scenes/enemies/ironwing_shield.tscn")
+const MUMMY_SCENE: PackedScene = preload("res://scenes/enemies/mummy_enemy.tscn")
+
+const TEX_CONCRETE: String = "res://assets/textures/pier_nine/tex_dock_concrete.png"
+const TEX_BRICK: String = "res://assets/textures/pier_nine/tex_warehouse_brick.png"
+const TEX_CONTAINER: String = "res://assets/textures/pier_nine/tex_container_rust.png"
+const TEX_WOOD: String = "res://assets/textures/pier_nine/tex_barge_wood.png"
+const TEX_CRATE: String = "res://assets/textures/pier_nine/tex_ancient_crate.png"
+const TEX_LIMESTONE: String = "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png"
+const TEX_SAND: String = "res://assets/textures/bent_pyramid/tex_corbelled_stone.png"
+const TEX_CRYPT: String = "res://assets/textures/two_doors/tex_crypt_floor.png"
+const TEX_MUSEUM_PILLAR: String = "res://assets/textures/cairo_museum/tex_museum_pillar.png"
+const TEX_STEEL_DECK: String = "res://assets/textures/auction_ship/tex_ship_steel_deck.png"
+
+
+static func make_mat(tex_path: String, tint: Color, tile_m: float = 3.6, rough: float = 0.80, metal: float = 0.08) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.roughness = rough
+	mat.metallic = metal
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if ResourceLoader.exists(tex_path):
+		mat.albedo_texture = load(tex_path)
+		mat.albedo_color = tint
+		mat.uv1_triplanar = true
+		var inv: float = 1.0 / maxf(tile_m, 0.25)
+		mat.uv1_scale = Vector3(inv, inv, inv)
+	else:
+		mat.albedo_color = tint
+	return mat
+
+
+static func add_solid_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, mat: Material, layer: int = 1) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.collision_layer = layer
+	body.collision_mask = 0
+	body.position = pos
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = sz
+	cs.shape = bs
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	body.add_child(mi)
+	parent.add_child(body)
+	return body
+
+
+static func add_wall_run_slab(world_root: Node3D, interact_root: Node3D, node_name: String, center_x: float, span_w: float, mat: Material, floor_base_y: float = 0.0, center_y: float = 2.3) -> WallRunZone:
+	var wall := add_solid_box(world_root, node_name + "_Wall", Vector3(center_x, center_y, -1.05), Vector3(span_w, 3.4, 0.50), mat, 32)
+	var pier_h: float = maxf(1.2, (center_y - 1.7) - (floor_base_y - 2.0))
+	for px_off: float in [-span_w * 0.42, 0.0, span_w * 0.42]:
+		var pier := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(1.1, pier_h, 0.6)
+		pier.mesh = pm
+		pier.material_override = mat
+		pier.position = Vector3(px_off, -1.7 - pier_h * 0.5, -0.04)
+		wall.add_child(pier)
+	# Subtle pale chalk grip scuffs (zero neon-cyan bars!).
+	var chalk := StandardMaterial3D.new()
+	chalk.albedo_color = Color(0.84, 0.80, 0.72, 0.44)
+	chalk.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	chalk.roughness = 0.96
+	var marks: int = maxi(4, int(span_w / 2.2))
+	for i: int in marks:
+		var t: float = float(i) / float(maxi(1, marks - 1)) - 0.5
+		var m := MeshInstance3D.new()
+		var mb := BoxMesh.new()
+		mb.size = Vector3(0.85, 0.055, 0.03)
+		m.mesh = mb
+		m.material_override = chalk
+		m.position = Vector3(t * (span_w - 1.8), -0.25 + float((i * 3) % 4) * 0.24, 0.27)
+		m.rotation_degrees = Vector3(0.0, 0.0, -3.5 if i % 2 == 0 else 3.0)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wall.add_child(m)
+	var wz := WallRunZone.new()
+	wz.name = node_name
+	wz.position = Vector3(center_x, center_y, -0.45)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(span_w + 0.6, 3.0, 2.2)
+	cs.shape = bs
+	wz.add_child(cs)
+	interact_root.add_child(wz)
+	return wz
+
+
+static func add_catwalk(world_root: Node3D, node_name: String, center_x: float, top_y: float, span_w: float, mat: Material, base_y: float = -2.2) -> StaticBody3D:
+	var deck_h: float = 0.28
+	var cy: float = top_y - deck_h * 0.5
+	var deck := add_solid_box(world_root, node_name, Vector3(center_x, cy, -4.0), Vector3(span_w, deck_h, 2.6), mat, 1)
+	var leg_h: float = maxf(0.8, (cy - deck_h * 0.5) - base_y)
+	for lx: float in [-span_w * 0.42, span_w * 0.42]:
+		var leg := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.32, leg_h, 0.36)
+		leg.mesh = bm
+		leg.material_override = mat
+		leg.position = Vector3(lx, -deck_h * 0.5 - leg_h * 0.5, -0.8)
+		deck.add_child(leg)
+	return deck
+
+
+static func add_loot_chest(interact_root: Node3D, node_name: String, x: float, floor_top_y: float, gold_amt: int, ammo_amt: int, heal_amt: int, spk: String = "", txt: String = "", grant_shard: bool = false) -> LootChest:
+	var c := LootChest.new()
+	c.name = node_name
+	c.position = Vector3(x, floor_top_y + 0.35, 0.0)
+	c.gold_reward = gold_amt
+	c.ammo_reward = ammo_amt
+	c.heal_reward = heal_amt
+	c.note_speaker = spk
+	c.note_text = txt
+	c.grants_shard = grant_shard
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(1.2, 1.2, 1.6)
+	cs.shape = bs
+	c.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.9, 0.7, 0.9)
+	mi.mesh = bm
+	mi.material_override = make_mat(TEX_CRATE, Color(0.90, 0.80, 0.62, 1.0), 1.0, 0.74)
+	c.add_child(mi)
+	interact_root.add_child(c)
+	return c
+
+
+static func add_exit_area(interact_root: Node3D, node_name: String, x: float, floor_top_y: float, tint: Color, on_enter: Callable) -> Area3D:
+	var area := Area3D.new()
+	area.name = node_name
+	area.position = Vector3(x, floor_top_y + 1.6, 0.0)
+	area.collision_layer = 0
+	area.collision_mask = 2
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(3.6, 3.8, 2.8)
+	cs.shape = bs
+	area.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(1.8, 3.2, 0.32)
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = tint
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	area.add_child(mi)
+	area.body_entered.connect(on_enter)
+	interact_root.add_child(area)
+	return area
+
+
+static func add_brazier(parent: Node3D, node_name: String, x: float, floor_top_y: float, z: float = -1.55) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	root.position = Vector3(x, floor_top_y, z)
+	var bronze := StandardMaterial3D.new()
+	bronze.albedo_color = Color(0.36, 0.26, 0.16, 1.0)
+	bronze.metallic = 0.7
+	bronze.roughness = 0.45
+	var stand := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.34
+	cm.bottom_radius = 0.22
+	cm.height = 0.90
+	cm.radial_segments = 6
+	stand.mesh = cm
+	stand.material_override = bronze
+	stand.position = Vector3(0.0, 0.45, 0.0)
+	root.add_child(stand)
+	var flame := CPUParticles3D.new()
+	flame.amount = 12
+	flame.lifetime = 0.7
+	flame.position = Vector3(0.0, 1.05, 0.0)
+	var fb := BoxMesh.new()
+	fb.size = Vector3(0.09, 0.09, 0.09)
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.albedo_color = Color(1.0, 0.56, 0.14, 0.92)
+	fb.material = fm
+	flame.mesh = fb
+	flame.direction = Vector3(0.0, 1.0, 0.0)
+	flame.spread = 20.0
+	flame.gravity = Vector3(0.0, 2.0, 0.0)
+	flame.initial_velocity_min = 0.6
+	flame.initial_velocity_max = 1.4
+	flame.emitting = true
+	root.add_child(flame)
+	parent.add_child(root)
+	return root
+
+
+static func spawn_smuggler(enemies_root: Node3D, node_name: String, x: float, floor_top_y: float, player: JashuPlayer, red_first: bool = false) -> SmugglerMelee:
+	var en := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+	en.name = node_name
+	en.position = Vector3(x, floor_top_y + 0.05, 0.0)
+	en.force_red_first = red_first
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func spawn_shield(enemies_root: Node3D, node_name: String, x: float, floor_top_y: float, player: JashuPlayer, red_first: bool = false) -> IronWingShield:
+	var en := SHIELD_SCENE.instantiate() as IronWingShield
+	en.name = node_name
+	en.position = Vector3(x, floor_top_y + 0.05, 0.0)
+	en.force_red_first = red_first
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func spawn_rifle(enemies_root: Node3D, node_name: String, x: float, catwalk_top_y: float, player: JashuPlayer) -> IronWingRifle:
+	var en := RIFLE_SCENE.instantiate() as IronWingRifle
+	en.name = node_name
+	en.position = Vector3(x, catwalk_top_y - 0.064, -4.0)
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func spawn_mummy(enemies_root: Node3D, node_name: String, x: float, floor_top_y: float, player: JashuPlayer, variant: StringName = &"linen_husk", lane_z: float = 0.0) -> MummyEnemy:
+	var en := MUMMY_SCENE.instantiate() as MummyEnemy
+	en.name = node_name
+	en.variant = variant
+	en.position = Vector3(x, floor_top_y + 0.05, lane_z)
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func cull_lights(lights: Array[OmniLight3D], px: float, cap: int = 3) -> void:
+	var ranked: Array[Dictionary] = []
+	for l: OmniLight3D in lights:
+		ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
+	for i: int in ranked.size():
+		(ranked[i]["light"] as OmniLight3D).visible = (i < cap)

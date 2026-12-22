@@ -11,10 +11,12 @@ exports/
 *.exe
 *.zip
 
-# Android signing secrets
+# Android signing secrets & local env
 *.keystore
 *.jks
 export_presets.cfg
+.env
+.env.*
 
 # OS & editor noise
 .DS_Store

@@ -233,6 +233,176 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "I am tracking Kareem inside the lower canyon ahead. Stay low and reload before moving in.",
     ),
+    # --- Level 11: Pink Stone Echo (Aswan Deep Trench) ---
+    (
+        "l11_jashu_brief",
+        "jashu",
+        "Wet granite ramps straight down into the trench. Angled walls should bounce a round around cover.",
+    ),
+    (
+        "l11_kareem_save",
+        "kareem",
+        "Stop reading Tariq's fairy tales! That block would have flattened you. Stay out of Dahshur!",
+    ),
+    (
+        "l11_nour_exit",
+        "nour",
+        "Wait... why did Kareem shoot the falling stone instead of you? Get to the Nile convoy dock!",
+    ),
+    # --- Level 12: Barge on the Nile (Night River Convoy) ---
+    (
+        "l12_jashu_brief",
+        "jashu",
+        "Wet stone blocks Stone Recall completely. Need dry deck granite to read the ambush.",
+    ),
+    (
+        "l12_jashu_lie",
+        "jashu",
+        "That jacket was painted over in my head... my own memory lied to me.",
+    ),
+    (
+        "l12_nour_exit",
+        "nour",
+        "Signal locked onto an old smelter kiln upriver. Keep your balance between barges.",
+    ),
+    # --- Level 13: The Quarry Kiln (Old Smelter Ruins) ---
+    (
+        "l13_jashu_brief",
+        "jashu",
+        "Automated smelter turrets guarding the kiln. Cold-Weld should jam their barrels dead.",
+    ),
+    (
+        "l13_nour_spell30b",
+        "nour",
+        "Look closely at the back of Shard number two. Spell thirty B is carved completely backward.",
+    ),
+    (
+        "l13_nour_exit",
+        "nour",
+        "Rail core salvaged. Watch the underground granite shaft east of the kiln.",
+    ),
+    # --- Level 14: Granite Cage (Aswan Underground Shaft) ---
+    (
+        "l14_jashu_brief",
+        "jashu",
+        "Portcullis sealed tight. Masked cult hunters are stalking strictly by sound in here.",
+    ),
+    (
+        "l14_jashu_claws",
+        "jashu",
+        "Fresh claw scratches gouged inside solid sealed stone. Whatever made these is waking up.",
+    ),
+    (
+        "l14_nour_exit",
+        "nour",
+        "Air shaft cleared! Next bearing leads straight into the Sinai cliffs.",
+    ),
+    # --- Level 15: Climb to Mefkat (Sinai Cliffs & Boss 3 Captain Rashid) ---
+    (
+        "l15_jashu_brief",
+        "jashu",
+        "Eight hundred fifty meters up Serabit el-Khadim. Crosswinds are tearing right across the slabs.",
+    ),
+    (
+        "l15_rashid_intro",
+        "rashid",
+        "Stand down, thief! Doctor Tariq warned me you would lie your way to the summit.",
+    ),
+    (
+        "l15_rashid_fall",
+        "rashid",
+        "Wait... count how many days remain until the eclipse. Ask Tariq who wrote the decree.",
+    ),
+    (
+        "l15_nour_exit",
+        "nour",
+        "Rashid was Tariq's own student! Push through the stelae field toward the turquoise mines.",
+    ),
+    # --- Level 16: Forest of Stones (Serabit el-Khadim Stelae Field) ---
+    (
+        "l16_jashu_brief",
+        "jashu",
+        "Stelae packed shoulder to shoulder. Background spotters are watching through the narrow gaps.",
+    ),
+    (
+        "l16_khaled_tea",
+        "khaled",
+        "Bitter Sinai herb tea warms the chest before the mines, boy. Drink slowly.",
+    ),
+    (
+        "l16_jashu_vision",
+        "jashu",
+        "Whoa... why did that tin mug just flash like a golden banquet cup?",
+    ),
+    # --- Level 17: The First Alphabet (Mummies Wake! Shard #3) ---
+    (
+        "l17_jashu_brief",
+        "jashu",
+        "Proto-Sinaitic carvings etched into the mine wall... for Ba'alat, Lady of Turquoise.",
+    ),
+    (
+        "l17_jashu_ward_break",
+        "jashu",
+        "Shard number three! Wait... the alcove seals just cracked! Something wrapped in linen is moving!",
+    ),
+    (
+        "l17_jashu_miner_lie",
+        "jashu",
+        "Miner's wall note: a king paid two lives for one eclipse. Run for the Hathor cave shrine!",
+    ),
+    # --- Level 18: Cave of the Turquoise Lady (Hathor Cave Shrine) ---
+    (
+        "l18_kareem_ally",
+        "kareem",
+        "Stop swinging at me! Back to back until these waking dead drop!",
+    ),
+    (
+        "l18_jashu_electrum",
+        "jashu",
+        "Electrum strip welded clean. Even mimic chests are biting back down here.",
+    ),
+    (
+        "l18_nour_exit",
+        "nour",
+        "Inner shrine vault ahead. Fumes are rising fast, keep climbing!",
+    ),
+    # --- Level 19: Broken Seal (Inner Shrine Vault & Shard #4) ---
+    (
+        "l19_jashu_brief",
+        "jashu",
+        "Armored Khopesh Guardians on both lanes! Hold Weight Shift across the collapsing bridge.",
+    ),
+    (
+        "l19_jashu_keycard",
+        "jashu",
+        "Heart Scarab Shard number four! Wait... these dead cultists carry Doctor Tariq's Cairo museum keycards.",
+    ),
+    (
+        "l19_nour_exit",
+        "nour",
+        "Jashu, get to the summit Oath Stone now. A red sandstorm is closing over the shrine.",
+    ),
+    # --- Level 20: The Oath Stone (Season 1 Finale) ---
+    (
+        "l20_kareem_intro",
+        "kareem",
+        "One last fight to the Oath Stone! Then test that rock before you swing again!",
+    ),
+    (
+        "l20_oath_turn",
+        "jashu",
+        "The Oath Stone... Kareem fought to save me. Tariq drugged the wine and wrote the death decree!",
+    ),
+    (
+        "l20_tariq_betray",
+        "tariq",
+        "Forgive me, Jashu. You were never meant to remember the real king. Sleep inside the mountain.",
+    ),
+    (
+        "l20_nour_finale",
+        "nour",
+        "Jashu! Hold on! The cave mouth is sealed, but Kareem and I are digging through from the west ridge!",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {
@@ -245,6 +415,7 @@ PROFILES: dict[str, tuple[str, int, str]] = {
     "warden": ("Microsoft David Desktop", -3, "asetrate=22050*0.64,atempo=1.32,lowpass=f=1600,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "whisper": ("Microsoft David Desktop", -3, "asetrate=22050*0.82,atempo=0.95,bandpass=f=900:width_type=h:w=1200,aresample=22050,loudnorm=I=-18:TP=-1.5:LRA=11"),
     "khaled": ("Microsoft David Desktop", -2, "asetrate=22050*0.81,atempo=1.18,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
+    "rashid": ("Microsoft David Desktop", 0, "asetrate=22050*0.92,atempo=1.08,highpass=f=100,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
 }
 
 
