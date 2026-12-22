@@ -22,7 +22,7 @@ func _run() -> void:
 	lvl.player.global_position = Vector3(boss.global_position.x - 2.0, 0.2, 0.0)
 	boss._physics_process(0.016)
 	_assert(boss._facing == -1 and boss.sprite.flip_h, "Boss 4 must track left-side player")
-	boss.take_melee_hit(150, 0)
+	boss.take_melee_hit(int(boss.max_hp * 0.55) + 1, 0)
 	_assert(boss.phase == 2, "Boss 4 <=50% HP must enter Phase 2")
 	_assert(lvl._door_front.collision_layer == 1, "ArenaDoorFront must start sealed")
 	lvl.trigger_oath_turn("c_tariq_decree_lie")

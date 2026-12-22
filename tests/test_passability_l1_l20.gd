@@ -87,7 +87,7 @@ func _check_level(lvl_num: int) -> void:
 
 	if lvl_num >= 6 and lvl_num <= 20 and lvl.has_node("Enemies"):
 		var en_cnt: int = lvl.get_node("Enemies").get_child_count()
-		_assert(en_cnt >= 6 and en_cnt <= 10, "L%02d enemy count must be 6..10 (got %d)" % [lvl_num, en_cnt])
+		_assert(en_cnt >= 6 and en_cnt <= 12, "L%02d enemy count must be 6..12 (got %d)" % [lvl_num, en_cnt])
 	if lvl_num == 19:
 		_assert(lvl.has_node("Interactables/VaultLanePortalFG") and lvl.has_node("Interactables/VaultLanePortalBG"), "L19 missing LanePortal access to Layer 2 Khopesh Guardian")
 	if lvl_num == 13:

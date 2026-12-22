@@ -16,7 +16,7 @@ tonemap_mode = 0
 [node name="S1L07TheAngleBreaks" type="Node3D"]
 script = ExtResource("1_lvl")
 metadata/level_json_path = "res://data/levels/s1_l07.json"
-metadata/level_json_sha256 = "1ab32a8a665cd90d"
+metadata/level_json_sha256 = "ba94d5152ca4180c"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_shaft")

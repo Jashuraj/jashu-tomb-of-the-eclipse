@@ -15,7 +15,7 @@ ambient_light_energy = 0.95
 [node name="TheAuctionShip" type="Node3D"]
 script = ExtResource("1_l4")
 metadata/level_json_path = "res://data/levels/s1_l04.json"
-metadata/level_json_sha256 = "ce6f4a80c24d9aff"
+metadata/level_json_sha256 = "1b07ea4d30ccf8ac"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_ship")

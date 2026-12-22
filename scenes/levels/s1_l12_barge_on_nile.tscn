@@ -16,7 +16,7 @@ tonemap_mode = 0
 [node name="S1L12BargeOnNile" type="Node3D"]
 script = ExtResource("1_lvl")
 metadata/level_json_path = "res://data/levels/s1_l12.json"
-metadata/level_json_sha256 = "2490bf9263aa0bfe"
+metadata/level_json_sha256 = "5e907cef10658a95"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l12")

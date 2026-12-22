@@ -402,6 +402,12 @@
   - Added `systems/level_json_applier.gd` (`LevelJsonApplier`, checks Web `localStorage` override `jashu_level_override_lXX` first) wired in `systems/backdrop_layer.gd`.
   - Gated Web `EDIT` pill behind `?dev=1`/`?edit=1` in `autoloads/LiveLevelEditor.gd` with strictly client-side `EXPORT` (Blob download + localStorage), `IMPORT` (`<input type="file">`), and `CLR` buttons (zero server write endpoints).
   - Verified full pipeline: `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
+- **AAA v1 Level Pack Local Integration (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Replaced `data/levels/s1_l01.json` .. `s1_l20.json` and added `data/levels/boss_difficulty_tuning.json` from `raw_art/tomb_of_the_eclipse_levels_aaa_v1.zip` (all 20 passed strict `apply_level_json.py` validation with `errs=0`).
+  - Archived old temporary `custom_layouts/s1_l01.json` to `raw_art/_old_test_s1_l01.json` so AAA v1 renders cleanly.
+  - Upgraded `systems/level_json_applier.gd` to honor exact `sprite_half_h` scaling on spawned props and apply `boss_tuning` (`hp_mult`, `posture_mult`, `damage_mult`, `arena_bounds`) to Bosses 1–4.
+  - Updated `tests/test_m3_step1.gd`, `tests/test_m4_step2.gd`, `tests/test_m4_l15.gd`, `tests/test_m4_l20.gd` to scale against `boss.max_hp`, and raised `tests/test_passability_l1_l20.gd` enemy cap to `12` for L20 finale reinforcements.
+  - Verified locally: `26/26` + `10/10` = `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

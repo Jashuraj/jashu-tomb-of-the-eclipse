@@ -102,8 +102,11 @@ static func _apply_props(level_root: Node, props_arr: Array) -> void:
 			nsp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			nsp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			nsp.shaded = true
-			nsp.pixel_size = 1.6 / float(tex.get_height())
 			var sc2: float = maxf(0.05, float(d.get("scale", 1.0)))
+			if d.has("sprite_half_h") and float(d["sprite_half_h"]) > 0.05:
+				nsp.pixel_size = (float(d["sprite_half_h"]) * 2.0) / (float(tex.get_height()) * sc2)
+			else:
+				nsp.pixel_size = 1.6 / float(tex.get_height())
 			nsp.scale = Vector3(sc2, sc2, sc2)
 			nsp.flip_h = bool(d.get("flip_h", false))
 			nsp.render_priority = clampi(int(d.get("priority", 0)), -10, 20)
@@ -136,6 +139,8 @@ static func _apply_enemies(level_root: Node, enemies_arr: Array) -> void:
 				existing.set_meta(&"json_aggro_range", float(d["aggro_range"]))
 			if d.has("patrol_min_x") and d.has("patrol_max_x"):
 				existing.set_meta(&"json_patrol", Vector2(float(d["patrol_min_x"]), float(d["patrol_max_x"])))
+			if d.has("boss_tuning") and d["boss_tuning"] is Dictionary:
+				_apply_boss_tuning(existing, d["boss_tuning"] as Dictionary)
 		elif enemies_root != null and cat_enemies.has(aid):
 			var spath: String = str(cat_enemies[aid])
 			if not ResourceLoader.exists(spath):
@@ -149,6 +154,35 @@ static func _apply_enemies(level_root: Node, enemies_arr: Array) -> void:
 			if player != null and inst.has_method(&"set_target"):
 				inst.call(&"set_target", player)
 			enemies_root.add_child(inst)
+			if d.has("boss_tuning") and d["boss_tuning"] is Dictionary:
+				_apply_boss_tuning(inst, d["boss_tuning"] as Dictionary)
+
+
+static func _apply_boss_tuning(boss: Node3D, tuning: Dictionary) -> void:
+	if boss == null or boss.has_meta(&"boss_tuning_applied"):
+		return
+	boss.set_meta(&"boss_tuning_applied", true)
+	boss.set_meta(&"boss_tuning", tuning.duplicate(true))
+	if tuning.has("hp_mult"):
+		var base_hp: int = int(boss.get("max_hp"))
+		if base_hp > 0:
+			var new_hp: int = int(roundf(float(base_hp) * float(tuning["hp_mult"])))
+			boss.set("max_hp", new_hp)
+			boss.set("hp", new_hp)
+	if tuning.has("posture_mult"):
+		var base_p: int = int(boss.get("max_posture"))
+		if base_p > 0:
+			boss.set("max_posture", int(roundf(float(base_p) * float(tuning["posture_mult"]))))
+	if tuning.has("damage_mult") and boss.get("attack_damage") != null:
+		var base_d: int = int(boss.get("attack_damage"))
+		if base_d > 0:
+			boss.set("attack_damage", int(roundf(float(base_d) * float(tuning["damage_mult"]))))
+	if tuning.has("arena_bounds") and (tuning["arena_bounds"] as Array).size() >= 2:
+		var ab: Array = tuning["arena_bounds"] as Array
+		if boss.get("arena_min_x") != null:
+			boss.set("arena_min_x", float(ab[0]))
+		if boss.get("arena_max_x") != null:
+			boss.set("arena_max_x", float(ab[1]))
 
 
 static func _apply_gates(level_root: Node, gates_arr: Array) -> void:

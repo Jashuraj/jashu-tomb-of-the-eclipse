@@ -16,7 +16,7 @@ tonemap_mode = 0
 [node name="S1L05BentPyramid" type="Node3D"]
 script = ExtResource("1_lvl")
 metadata/level_json_path = "res://data/levels/s1_l05.json"
-metadata/level_json_sha256 = "71e4d72b668910df"
+metadata/level_json_sha256 = "75077109ca7bcc71"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_desert")

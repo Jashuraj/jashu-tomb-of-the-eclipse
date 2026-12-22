@@ -77,7 +77,7 @@ func _run_all() -> void:
 	_assert(active_lights <= 4, "Exceeded 4 active lights in L10: %d" % active_lights)
 
 	var boss: BossGunshipRig = lvl.enemies_root.get_node("BossGunshipRig") as BossGunshipRig
-	_assert(boss != null and boss.max_hp == 280, "BossGunshipRig missing or wrong HP")
+	_assert(boss != null and boss.max_hp >= 280, "BossGunshipRig missing or wrong HP (%d)" % (boss.max_hp if boss else -1))
 	lvl.player.global_position = Vector3(106.0, 0.2, 0.0)
 	lvl._update_triggers_and_beacon()
 	_assert(boss.is_engaged and lvl.hud.boss_bar_panel.visible, "Boss 2 engage must show Boss Bar")
@@ -87,7 +87,7 @@ func _run_all() -> void:
 	var pre_hp: int = boss.hp
 	boss.take_bullet_hit(44, true)
 	_assert(boss.hp < pre_hp - 44, "Gunship weak point must amplify bullet hits")
-	boss.take_bullet_hit(100, true) # Drops <= 50% HP -> Phase 2 + reinforcements
+	boss.take_bullet_hit(int(boss.max_hp * 0.55) + 1, true) # Drops <= 50% HP -> Phase 2 + reinforcements
 	await tree.process_frame
 	_assert(boss.phase == 2 and lvl._reinforcements_spawned and lvl._reinforcement_nodes.size() == 2, "Phase 2 must spawn 2 reinforcements")
 
@@ -115,7 +115,7 @@ func _run_all() -> void:
 	await tree.physics_frame
 	var rboss: BossGunshipRig = retry_lvl.enemies_root.get_node("BossGunshipRig") as BossGunshipRig
 	_assert(absf(retry_lvl.player.global_position.x - 2.0) <= 0.2, "L10 retry must respawn at Zone 1 (X=2.0)")
-	_assert(rboss.hp == 280 and rboss.phase == 1 and not rboss.is_engaged, "L10 retry must reset Boss 2 HP/phase/engage")
+	_assert(rboss.hp == rboss.max_hp and rboss.phase == 1 and not rboss.is_engaged, "L10 retry must reset Boss 2 HP/phase/engage")
 	_assert(retry_lvl._reinforcement_nodes.is_empty() and retry_lvl._gate_front.visible, "L10 retry must clear reinforcements and re-seal front gate")
 	retry_lvl.queue_free()
 	await tree.process_frame

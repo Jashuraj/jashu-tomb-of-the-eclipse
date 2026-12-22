@@ -16,7 +16,7 @@ tonemap_mode = 0
 [node name="S1L16ForestOfStones" type="Node3D"]
 script = ExtResource("1_lvl")
 metadata/level_json_path = "res://data/levels/s1_l16.json"
-metadata/level_json_sha256 = "d20ef34c193dd02d"
+metadata/level_json_sha256 = "2e72743eda5c2ed0"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l16")

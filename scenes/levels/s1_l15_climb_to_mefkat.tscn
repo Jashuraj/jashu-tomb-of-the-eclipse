@@ -16,7 +16,7 @@ tonemap_mode = 0
 [node name="S1L15ClimbToMefkat" type="Node3D"]
 script = ExtResource("1_lvl")
 metadata/level_json_path = "res://data/levels/s1_l15.json"
-metadata/level_json_sha256 = "70f8ef2fc58e6f7d"
+metadata/level_json_sha256 = "d09f789a05cf9dba"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l15")

@@ -16,7 +16,7 @@ tonemap_mode = 0
 [node name="S1L13QuarryKiln" type="Node3D"]
 script = ExtResource("1_lvl")
 metadata/level_json_path = "res://data/levels/s1_l13.json"
-metadata/level_json_sha256 = "58a5276c8e8e2461"
+metadata/level_json_sha256 = "0610cdba542ce1e8"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l13")

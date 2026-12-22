@@ -15,7 +15,7 @@ ambient_light_energy = 0.95
 [node name="ViaductChase" type="Node3D"]
 script = ExtResource("1_l3")
 metadata/level_json_path = "res://data/levels/s1_l03.json"
-metadata/level_json_sha256 = "1a33dcb3073d5260"
+metadata/level_json_sha256 = "92cc9e3d8ef7ae13"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_viaduct")

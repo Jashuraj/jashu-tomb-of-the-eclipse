@@ -16,7 +16,7 @@ tonemap_mode = 0
 [node name="S1L18TurquoiseCave" type="Node3D"]
 script = ExtResource("1_lvl")
 metadata/level_json_path = "res://data/levels/s1_l18.json"
-metadata/level_json_sha256 = "8545741b235b3e75"
+metadata/level_json_sha256 = "f9014fcd771d9218"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l18")

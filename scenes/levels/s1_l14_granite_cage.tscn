@@ -16,7 +16,7 @@ tonemap_mode = 0
 [node name="S1L14GraniteCage" type="Node3D"]
 script = ExtResource("1_lvl")
 metadata/level_json_path = "res://data/levels/s1_l14.json"
-metadata/level_json_sha256 = "5667406567447796"
+metadata/level_json_sha256 = "c6f6c8a8043e778c"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l14")

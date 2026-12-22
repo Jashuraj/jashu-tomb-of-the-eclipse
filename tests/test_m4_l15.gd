@@ -18,7 +18,7 @@ func _run() -> void:
 	lvl.player.global_position = Vector3(boss.global_position.x - 2.0, 0.2, 0.0)
 	boss._physics_process(0.016)
 	_assert(boss._facing == -1 and boss.sprite.flip_h, "Boss 3 must track left-side player")
-	boss.take_melee_hit(140, 0)
+	boss.take_melee_hit(int(boss.max_hp * 0.55) + 1, 0)
 	_assert(boss.phase == 2, "Boss 3 <=50% HP must transition to Phase 2")
 	boss.take_melee_hit(999, 0)
 	_assert(boss.is_dead and lvl._boss_defeated and lvl._door_front.collision_layer == 0, "Defeating Boss 3 must open exit door")

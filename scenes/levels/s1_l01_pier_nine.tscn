@@ -15,7 +15,7 @@ ambient_light_energy = 1.1
 [node name="S1L01PierNine" type="Node3D"]
 script = ExtResource("1_l1")
 metadata/level_json_path = "res://data/levels/s1_l01.json"
-metadata/level_json_sha256 = "2dcd3b8dc6422d56"
+metadata/level_json_sha256 = "bf12a33d43cc8e85"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_harbor")
