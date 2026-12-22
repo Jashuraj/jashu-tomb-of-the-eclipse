@@ -162,8 +162,13 @@ func apply_summary(summary: Dictionary) -> void:
 	rank_label.text = "RANK: %s" % rank
 
 	var next_lvl: int = lvl + 1
-	var has_next: bool = GameManager.LEVEL_SCENES.has(next_lvl) and ResourceLoader.exists(str(GameManager.LEVEL_SCENES[next_lvl]))
+	var has_next: bool = (lvl < 20) and GameManager.LEVEL_SCENES.has(next_lvl) and ResourceLoader.exists(str(GameManager.LEVEL_SCENES[next_lvl]))
 	next_btn.visible = has_next
+	if lvl == 20:
+		header_label.text = EclipseAAATheme.format_tracked("SEASON I COMPLETE")
+		title_label.text = "THE CAVE IS SEALED. BENEATH THE SAND, FORTY-SEVEN DAYS BEGIN."
+	else:
+		header_label.text = EclipseAAATheme.format_tracked("LEVEL COMPLETE")
 
 	if DisplayServer.get_name() == "headless":
 		time_label.text = SafeAreaHelper.format_time_mm_ss(target_time)
