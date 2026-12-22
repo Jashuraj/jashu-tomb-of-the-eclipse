@@ -71,6 +71,9 @@ func _apply_world_sprite_dresser(resolved_lvl: int) -> void:
 	var owner_node: Node = get_parent()
 	if owner_node != null and resolved_lvl >= 1 and resolved_lvl <= 20:
 		WorldSpriteDresser.dress_level(owner_node, _mode, resolved_lvl)
+	var editor: Node = get_node_or_null("/root/LiveLevelEditor")
+	if editor != null and owner_node != null:
+		editor.call(&"apply_layout_for_node", owner_node, resolved_lvl)
 
 
 func _infer_level_num() -> int:

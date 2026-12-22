@@ -378,6 +378,12 @@
   - Visually verified proof sheets `raw_art/_audit_sheets/props_batch_check.png` and `raw_art/_audit_sheets/vfx_batch_check.png`.
   - Wired all `14` props (flush grounding, `ALPHA_CUT_DISCARD`) and `6` VFX across `WorldSpriteDresser`, `S1LevelKit`, and `BossSandWarden` (Phase 2 sand curtain + `vfx_blast_ring`, L18–L19 `vfx_poison_gas` plumes).
   - Expanded `tests/test_props_vfx_and_jump.gd` covering all `23` props, `8` VFX textures, and dressed nodes across L1/L2/L6/L8/L11/L14/L19/L20; verified `35/35` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
+- **Real-Time F9 Level & Prop Editor + Custom Layout Persistence (COMPLETE):**
+  - Added `autoloads/LiveLevelEditor.gd` registered in `project.godot` (`process_mode = ALWAYS`, `F9` toggle across L1–L20 and `test_room.tscn`, pauses AI by default with live toggle).
+  - Supports screen-space priority + physics picking inside `Geometry/`, `Interactables/`, `Enemies/`; `XY` drag, `Shift+drag` Z depth, `Ctrl+drag` cross-angle `Rot Y`, Arrow nudge, `RMB/WASD` camera pan, and wheel zoom.
+  - Right-docked `EclipseAAATheme` inspector exposes `Pos X/Y/Z`, `Rot X/Y/Z` (`-35/0/+35/90` presets), `Scale`, `FLIP H`, `SNAP`, `DUP`, `DEL`, `UNDO` (30-step stack), dynamic `31`-prop spawner, and `SAVE`/`LOAD`/`RESET` to `custom_layouts/s1_lXX.json` (`user://` fallback on read-only builds).
+  - Wired `LiveLevelEditor.apply_layout_for_node()` into `systems/backdrop_layer.gd` after `WorldSpriteDresser.dress_level()` so saved JSON overrides, deletions, and custom spawns apply automatically on load.
+  - Added `tests/test_live_level_editor.tscn/.gd`; verified `IMPORT_EXIT=0`, `6/6` targeted suites (`test_live_level_editor`, `test_props_vfx_and_jump`, `test_step1`, `test_aaa_pass1`, `test_level_geometry_audit`, `test_dialogue_and_audio`) PASSED (`FAILED=0`), and `BOOT_EXIT=0`.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 
