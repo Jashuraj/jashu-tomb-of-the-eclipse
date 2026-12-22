@@ -231,7 +231,15 @@
   - Visually verified zero marks and clean sprites across `raw_art/_diag_after_fix.png` (removed after check).
   - Verified: `IMPORT_EXIT=0`, all 14 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
 
-- **Next Step:** Review Milestone 3, Step 3 plan (`The Third Tomb`, Self-Blind power + Heart Scarab Shard #2 + Level 8 unlock).
+- **Milestone 3, Step 3 — Level 7: The Angle Breaks (DONE)**
+  - Registered `LEVEL_SCENES[7]` in `autoloads/GameManager.gd`, added `MUSIC_L7_EXPLORE` in `autoloads/AudioManager.gd`, added `Level7Btn` in `ui/title_screen.tscn/.gd`, and added `bg_l7`/`bg_l8`/`tex_red_pyramid_stone` hooks in `tools/sync_raw_art.py`.
+  - Built reusable `scenes/interactables/stressed_column.gd` (`StressedColumn` resists gunfire under crushing load, flips to stretching tension under Weight Shift, and snaps open in 1 shot).
+  - Generated 4 spoken L7 voice clips via `tools/gen_temp_vo.py` (`l7_jashu_brief`, `l7_stone_whisper` `"Count to forty-seven."`, `l7_jashu_linen`, `l7_nour_exit`).
+  - Built `scenes/levels/s1_l07_the_angle_breaks.tscn/.gd` (`X=0..192 m`, max `4` active lights, `&"tomb"` `BackdropLayer` fallback, `CrackedPillarL7` load-flip puzzle opening `ShaftSealGate`, stone whisper beat, `DryLinenClue`, chained `WallRunAngleA/B`, `Shield_L7_1` + `Smuggler_L7_1` + Layer 2 `Rifle_L7_1` beacon, Ridge exit unlocking **Level 8**).
+  - Added `tests/test_m3_step3.tscn/.gd`.
+  - Verified: `IMPORT_EXIT=0`, all 15 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
+
+- **Next Step:** Milestone 3, Step 4 (`Red Dust Workbench`, Red Pyramid Camp + Cold-Weld crafting unlock + Old Khaled `"stiff fingers"` Plant + Level 9 unlock).
 
 ## Web Deployment Notes
 

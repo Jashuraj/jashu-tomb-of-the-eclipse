@@ -148,6 +148,26 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "You cleared the crypt. Keep descending; thermal echoes point straight to the third tomb.",
     ),
+    (
+        "l7_jashu_brief",
+        "jashu",
+        "The casing angle breaks right above this shaft. These cracked pillars are holding the entire upper seal.",
+    ),
+    (
+        "l7_stone_whisper",
+        "whisper",
+        "Count to forty-seven.",
+    ),
+    (
+        "l7_jashu_linen",
+        "jashu",
+        "Dry torn linen snagged behind a sealed door? Nobody opened this shaft for three thousand years.",
+    ),
+    (
+        "l7_nour_exit",
+        "nour",
+        "I see daylight at the ridge! Meet me and Old Khaled at the Red Pyramid camp.",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {
@@ -158,6 +178,7 @@ PROFILES: dict[str, tuple[str, int, str]] = {
     "shield": ("Microsoft David Desktop", -2, "asetrate=22050*0.78,atempo=1.22,bandpass=f=1100:width_type=h:w=1400,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "kareem": ("Microsoft David Desktop", -1, "asetrate=22050*0.90,atempo=1.08,bandpass=f=1450:width_type=h:w=2200,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "warden": ("Microsoft David Desktop", -3, "asetrate=22050*0.64,atempo=1.32,lowpass=f=1600,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
+    "whisper": ("Microsoft David Desktop", -3, "asetrate=22050*0.82,atempo=0.95,bandpass=f=900:width_type=h:w=1200,aresample=22050,loudnorm=I=-18:TP=-1.5:LRA=11"),
 }
 
 

@@ -43,6 +43,7 @@ KNOWN_TEX_SUBDIRS: dict[str, str] = {
     "tex_corbelled_stone.png": "bent_pyramid",
     "tex_crypt_floor.png": "two_doors",
     "tex_twin_door.png": "two_doors",
+    "tex_red_pyramid_stone.png": "red_pyramid",
 }
 
 CANONICAL_BG_PREFIXES: dict[str, str] = {
@@ -52,6 +53,8 @@ CANONICAL_BG_PREFIXES: dict[str, str] = {
     "bg_l4": "bg_l4_auction_ship.png",
     "bg_l5": "bg_l5_bent_pyramid.png",
     "bg_l6": "bg_l6_two_doors.png",
+    "bg_l7": "bg_l7_the_angle_breaks.png",
+    "bg_l8": "bg_l8_red_dust_workbench.png",
 }
 
 BG_RE = re.compile(r"^(bg_l\d+)", re.IGNORECASE)
