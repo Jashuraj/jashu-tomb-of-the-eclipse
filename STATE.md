@@ -384,6 +384,12 @@
   - Right-docked `EclipseAAATheme` inspector exposes `Pos X/Y/Z`, `Rot X/Y/Z` (`-35/0/+35/90` presets), `Scale`, `FLIP H`, `SNAP`, `DUP`, `DEL`, `UNDO` (30-step stack), dynamic `31`-prop spawner, and `SAVE`/`LOAD`/`RESET` to `custom_layouts/s1_lXX.json` (`user://` fallback on read-only builds).
   - Wired `LiveLevelEditor.apply_layout_for_node()` into `systems/backdrop_layer.gd` after `WorldSpriteDresser.dress_level()` so saved JSON overrides, deletions, and custom spawns apply automatically on load.
   - Added `tests/test_live_level_editor.tscn/.gd`; verified `IMPORT_EXIT=0`, `6/6` targeted suites (`test_live_level_editor`, `test_props_vfx_and_jump`, `test_step1`, `test_aaa_pass1`, `test_level_geometry_audit`, `test_dialogue_and_audio`) PASSED (`FAILED=0`), and `BOOT_EXIT=0`.
+- **F9 Live Editor Polish: Viewport Fit, Bring-To-Front, Prop Preview & Object Behaviors (COMPLETE):**
+  - Fixed edit panel overflow using compact button padding, `GROW_DIRECTION_BEGIN`, `clip_contents`, non-expanding `SpinBox`/`OptionButton`, and dynamic `_fit_panel_to_viewport()` on `size_changed` (clamped `248..296 px` wide, inside viewport height).
+  - Added Depth & Layer Order controls (`BACK`, `Z-`, `Z+`, `FRONT`, `Priority` `-10..20`) setting `position.z`, `render_priority`, `sorting_offset`, and persisting `"priority"` in layout JSON.
+  - Added `68x68` live `TextureRect` prop preview frame right beside the Prop Spawner dropdown updating immediately on selection.
+  - Added reusable `systems/prop_behavior.gd` (`PropBehavior`: `static`, `bob_float`, `sway_hang`, `patrol_x`, `spin_y`, `flicker`, `hazard`, `breakable`, `solid` layer-1 body, `hidden_in_play`, `amp/speed/damage`), persisted in `"behavior"` JSON and active during gameplay.
+  - Expanded `tests/test_live_level_editor.gd` verifying panel rect bounds, preview texture, `FRONT` `Z`/`render_priority`, `bob_float` + `solid`, `breakable` hit, and full JSON reload; verified `2/2` suites PASSED (`FAILED=0`) and `BOOT_EXIT=0`.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 
