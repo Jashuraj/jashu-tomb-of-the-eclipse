@@ -76,9 +76,11 @@ func _sync_bars() -> void:
 	if _bars == null:
 		return
 	if is_dead:
-		_bars.visible = false
+		_bars.fade_out_death()
 		return
-	_bars.visible = true
+	var in_aggro: bool = (_player != null and is_instance_valid(_player) and absf(global_position.x - _player.global_position.x) <= aggro_range)
+	var damaged: bool = (hp < max_hp) or (posture > 0) or (_stagger_timer > 0.0)
+	_bars.visible = in_aggro or damaged
 	_bars.update_bars(
 		float(hp) / float(maxi(1, max_hp)),
 		float(posture) / float(maxi(1, max_posture)),
@@ -214,6 +216,15 @@ func _die() -> void:
 	defeated.emit(gold_drop, ammo_drop)
 
 
+func _is_visible_to_camera() -> bool:
+	if not is_inside_tree():
+		return false
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	return cam.is_position_in_frustum(global_position) and absf(global_position.x - cam.global_position.x) <= 13.5
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
@@ -233,6 +244,16 @@ func _physics_process(delta: float) -> void:
 	var dist_sq: float = global_position.distance_squared_to(_player.global_position)
 	var dx: float = _player.global_position.x - global_position.x
 	sprite.flip_h = dx < 0.0
+	var on_screen: bool = _is_visible_to_camera()
+	_sync_bars()
+
+	if not on_screen:
+		if _state == &"locking":
+			_state = &"idle"
+			_lock_timer = 0.0
+			sprite.play(&"idle")
+		laser_beam.visible = false
+		return
 
 	if _state == &"locking":
 		_lock_timer += delta
@@ -267,6 +288,8 @@ func _fire_shot() -> void:
 	_state = &"idle"
 	_cooldown_timer = fire_cooldown_sec
 	laser_beam.visible = false
+	if not _is_visible_to_camera():
+		return
 	sprite.play(&"fire")
 	AudioManager.play_sfx(&"pistol_shot", 0.08, -3.0)
 	shot_fired.emit(self)

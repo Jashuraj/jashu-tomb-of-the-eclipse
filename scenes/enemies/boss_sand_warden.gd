@@ -45,7 +45,11 @@ var _sand_wave_cooldown: float = 3.6
 var _spawn_pos: Vector3 = Vector3.ZERO
 var _hazards: Array[Dictionary] = []
 var _hazard_root: Node3D = null
-var _red_ring_mesh: MeshInstance3D = null
+var _danger_floor_strip: MeshInstance3D = null
+var _danger_floor_mat: StandardMaterial3D = null
+var _maul_flare_root: Node3D = null
+var _maul_flare_mat: StandardMaterial3D = null
+var _flare_pulse: float = 0.0
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -57,7 +61,7 @@ func _ready() -> void:
 	_spawn_pos = global_position
 	hp = max_hp
 	_configure_sprite()
-	_build_telegraph_ring()
+	_build_telegraph_cues()
 	_hazard_root = Node3D.new()
 	_hazard_root.name = "SandWaveHazards"
 	_hazard_root.top_level = true
@@ -70,22 +74,67 @@ func _exit_tree() -> void:
 	_clear_hazards()
 
 
-func _build_telegraph_ring() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.16, 0.12, 0.72)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var qm := QuadMesh.new()
-	qm.size = Vector2(3.0, 3.0)
-	_red_ring_mesh = MeshInstance3D.new()
-	_red_ring_mesh.name = "RedTelegraphAura"
-	_red_ring_mesh.mesh = qm
-	_red_ring_mesh.position = Vector3(0.0, 1.45, -0.10)
-	_red_ring_mesh.material_override = mat
-	_red_ring_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_red_ring_mesh.visible = false
-	add_child(_red_ring_mesh)
+func _build_telegraph_cues() -> void:
+	# Flush glowing crimson floor danger zone strip (NO translucent red square wall!).
+	_danger_floor_mat = StandardMaterial3D.new()
+	_danger_floor_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_danger_floor_mat.albedo_color = Color(0.96, 0.14, 0.10, 0.56)
+	_danger_floor_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_danger_floor_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_danger_floor_strip = MeshInstance3D.new()
+	_danger_floor_strip.name = "SlamDangerZoneFloor"
+	var fbm := PlaneMesh.new()
+	fbm.size = Vector2(3.6, 1.8)
+	_danger_floor_strip.mesh = fbm
+	_danger_floor_strip.material_override = _danger_floor_mat
+	_danger_floor_strip.position = Vector3(_facing * 1.55, 0.05, 0.0)
+	_danger_floor_strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_danger_floor_strip.visible = false
+	add_child(_danger_floor_strip)
+
+	# Sharp 4-point crimson-gold glint flare positioned at the raised obelisk maul tip.
+	_maul_flare_root = Node3D.new()
+	_maul_flare_root.name = "MaulTipFlare"
+	_maul_flare_root.position = Vector3(_facing * 0.95, 2.38, 0.14)
+	_maul_flare_root.visible = false
+	_maul_flare_mat = StandardMaterial3D.new()
+	_maul_flare_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_maul_flare_mat.albedo_color = Color(1.0, 0.42, 0.16, 0.96)
+	_maul_flare_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_maul_flare_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_maul_flare_mat.no_depth_test = true
+	var qh := QuadMesh.new()
+	qh.size = Vector2(1.45, 0.14)
+	var fh := MeshInstance3D.new()
+	fh.mesh = qh
+	fh.material_override = _maul_flare_mat
+	fh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_maul_flare_root.add_child(fh)
+	var qv := QuadMesh.new()
+	qv.size = Vector2(0.14, 1.25)
+	var fv := MeshInstance3D.new()
+	fv.mesh = qv
+	fv.material_override = _maul_flare_mat
+	fv.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_maul_flare_root.add_child(fv)
+	var qcore := QuadMesh.new()
+	qcore.size = Vector2(0.32, 0.32)
+	var fc := MeshInstance3D.new()
+	fc.mesh = qcore
+	fc.rotation_degrees = Vector3(0.0, 0.0, 45.0)
+	fc.material_override = _maul_flare_mat
+	fc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_maul_flare_root.add_child(fc)
+	add_child(_maul_flare_root)
+
+
+func _set_red_telegraph_visible(show: bool) -> void:
+	if _danger_floor_strip != null:
+		_danger_floor_strip.visible = show
+		_danger_floor_strip.position.x = float(_facing) * 1.55
+	if _maul_flare_root != null:
+		_maul_flare_root.visible = show
+		_maul_flare_root.position.x = float(_facing) * 0.95
 
 
 func _configure_sprite() -> void:
@@ -241,8 +290,7 @@ func reset_boss(spawn_pos: Vector3) -> void:
 	_red_window_open = false
 	_has_dealt_hit = false
 	_sand_wave_cooldown = 3.6
-	if _red_ring_mesh != null:
-		_red_ring_mesh.visible = false
+	_set_red_telegraph_visible(false)
 	sprite.modulate = Color.WHITE
 	sprite.play(&"idle")
 	_emit_stats()
@@ -256,6 +304,11 @@ func force_attack(is_red: bool) -> void:
 	if is_dead:
 		return
 	is_engaged = true
+	if _player != null and is_instance_valid(_player):
+		var dx: float = _player.global_position.x - global_position.x
+		if absf(dx) > 0.1:
+			_facing = -1 if dx < 0.0 else 1
+			sprite.flip_h = (_facing < 0)
 	_start_attack(is_red)
 
 
@@ -273,8 +326,7 @@ func apply_gun_parry(stun_duration: float) -> void:
 		return
 	_red_window_open = false
 	_deflect_window_open = false
-	if _red_ring_mesh != null:
-		_red_ring_mesh.visible = false
+	_set_red_telegraph_visible(false)
 	_add_posture(60)
 	_enter_stagger(maxf(stun_duration, 2.2))
 
@@ -314,8 +366,7 @@ func _enter_stagger(duration: float) -> void:
 	_state_timer = duration
 	_deflect_window_open = false
 	_red_window_open = false
-	if _red_ring_mesh != null:
-		_red_ring_mesh.visible = false
+	_set_red_telegraph_visible(false)
 	posture = max_posture
 	sprite.play(&"stagger")
 	_emit_stats()
@@ -336,8 +387,7 @@ func _trigger_phase_2() -> void:
 	_state_timer = 0.90
 	_deflect_window_open = false
 	_red_window_open = false
-	if _red_ring_mesh != null:
-		_red_ring_mesh.visible = false
+	_set_red_telegraph_visible(false)
 	sprite.play(&"roar")
 	if _player != null:
 		_player.add_trauma(0.55)
@@ -353,8 +403,7 @@ func _die() -> void:
 	collision_layer = 0
 	_deflect_window_open = false
 	_red_window_open = false
-	if _red_ring_mesh != null:
-		_red_ring_mesh.visible = false
+	_set_red_telegraph_visible(false)
 	_clear_hazards()
 	_state = &"death"
 	sprite.play(&"death")
@@ -452,10 +501,13 @@ func _start_attack(is_red: bool) -> void:
 	_has_dealt_hit = false
 	_red_window_open = is_red
 	_deflect_window_open = not is_red
-	if _red_ring_mesh != null:
-		_red_ring_mesh.visible = is_red
+	_flare_pulse = 0.0
+	_set_red_telegraph_visible(is_red)
 	sprite.play(&"slam_red" if is_red else &"thrust")
-	AudioManager.play_sfx(&"crowbar_swing", 0.08, -2.0)
+	if is_red:
+		AudioManager.play_sfx(&"gun_parry_boom", 0.05, -4.0)
+	else:
+		AudioManager.play_sfx(&"crowbar_swing", 0.08, -2.0)
 	sand_slam_telegraphed.emit(is_red)
 
 
@@ -475,9 +527,16 @@ func _physics_process(delta: float) -> void:
 
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
-		sprite.modulate = Color(1.0, 0.55, 0.55, 1.0)
+		sprite.modulate = Color(1.0, 0.58, 0.52, 1.0)
 	elif _red_window_open:
-		sprite.modulate = Color(1.0, 0.45, 0.40, 1.0)
+		_flare_pulse += delta * 18.0
+		var p: float = 0.5 + 0.5 * sin(_flare_pulse)
+		sprite.modulate = Color(1.0, lerpf(0.32, 0.58, p), lerpf(0.28, 0.42, p), 1.0)
+		if _danger_floor_mat != null:
+			_danger_floor_mat.albedo_color.a = lerpf(0.36, 0.72, p)
+		if _maul_flare_root != null:
+			var fs: float = lerpf(0.88, 1.28, p)
+			_maul_flare_root.scale = Vector3(fs, fs, 1.0)
 	elif _state == &"stagger":
 		sprite.modulate = Color(0.85, 1.0, 1.0, 1.0)
 	else:
@@ -496,9 +555,14 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var dx: float = _player.global_position.x - global_position.x
-	if _state == &"idle" and absf(dx) > 0.6:
-		_facing = 1 if dx > 0.0 else -1
-	sprite.flip_h = _facing > 0
+	# Continuously track player X in idle, chase, and windup so boss always faces Jashu.
+	if _state != &"stagger" and _state != &"roar" and _state != &"strike" and absf(dx) > 0.12:
+		_facing = -1 if dx < 0.0 else 1
+	sprite.flip_h = (_facing < 0)
+	if _danger_floor_strip != null:
+		_danger_floor_strip.position.x = float(_facing) * 1.55
+	if _maul_flare_root != null:
+		_maul_flare_root.position.x = float(_facing) * 0.95
 
 	if phase == 2 and _state != &"roar":
 		_sand_wave_cooldown -= delta
@@ -529,7 +593,9 @@ func _physics_process(delta: float) -> void:
 		if _state_timer <= 0.0:
 			_state = &"strike"
 			_state_timer = 0.25
-			if not _has_dealt_hit and absf(dx) <= 3.1 and _player.global_position.y < 2.5 and absf(_player.global_position.z) < 1.2:
+			# Mirror melee/slam hitbox X offset strictly in facing direction.
+			var in_front: bool = (dx * float(_facing) >= -0.65) and (absf(dx) <= 3.35)
+			if not _has_dealt_hit and in_front and _player.global_position.y < 2.5 and absf(_player.global_position.z) < 1.2:
 				_has_dealt_hit = true
 				_player.apply_damage(
 					attack_damage + (6 if _current_attack_is_red else 0),
@@ -537,8 +603,7 @@ func _physics_process(delta: float) -> void:
 				)
 			_red_window_open = false
 			_deflect_window_open = false
-			if _red_ring_mesh != null:
-				_red_ring_mesh.visible = false
+			_set_red_telegraph_visible(false)
 	elif _state == &"strike":
 		_state_timer -= delta
 		velocity.x = 0.0

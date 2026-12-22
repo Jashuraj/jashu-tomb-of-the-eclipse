@@ -67,9 +67,11 @@ func _sync_bars() -> void:
 	if _bars == null:
 		return
 	if is_dead:
-		_bars.visible = false
+		_bars.fade_out_death()
 		return
-	_bars.visible = true
+	var in_aggro: bool = (_player != null and is_instance_valid(_player) and absf(global_position.x - _player.global_position.x) <= aggro_range)
+	var damaged: bool = (hp < max_hp) or (posture > 0) or (_state == &"stagger")
+	_bars.visible = in_aggro or damaged
 	_bars.update_bars(
 		float(hp) / float(maxi(1, max_hp)),
 		float(posture) / float(maxi(1, max_posture)),
@@ -324,6 +326,7 @@ func _physics_process(delta: float) -> void:
 		_process_guard_or_advance()
 
 	sprite.flip_h = _facing < 0
+	_sync_bars()
 	move_and_slide()
 	global_position.z = 0.0
 

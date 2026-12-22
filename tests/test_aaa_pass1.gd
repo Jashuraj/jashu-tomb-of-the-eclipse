@@ -86,51 +86,58 @@ func _run_all() -> void:
 	_assert(title.footer_label.text.contains("COMPATIBILITY BUILD"), "Studio footer missing")
 	_assert(title.bg_art.offset_transform_scale.x >= 1.0599, "Title backdrop scale must be >= 1.06")
 
-	# 3b. 4-Layer Interactive Mouse-Reactive Parallax Diorama checks
+	# 3b. AAA Pass 1.7 Interactive Horror Mummy 4-Layer Parallax checks
 	for plate_p: String in [
-		"res://assets/textures/title_parallax/title_layer0_sanctuary.png",
-		"res://assets/textures/title_parallax/title_layer2_jashu_pillar.png",
-		"res://assets/textures/title_parallax/title_layer3_left_monolith.png",
+		"res://assets/textures/title_menu/menu_ruins_bg.png",
+		"res://assets/textures/title_menu/menu_mummy.png",
+		"res://assets/textures/title_menu/menu_hunter_back.png",
 	]:
-		_assert(ResourceLoader.exists(plate_p), "Missing packed title plate: " + plate_p)
+		_assert(ResourceLoader.exists(plate_p), "Missing packed horror menu plate: " + plate_p)
 	for sh_p: String in [
-		"res://shaders/title_water_ripple.gdshader",
+		"res://shaders/harbor_water.gdshader",
 		"res://shaders/title_monolith_light.gdshader",
-		"res://shaders/title_cyan_pulse.gdshader",
 	]:
-		_assert(ResourceLoader.exists(sh_p), "Missing title shader: " + sh_p)
+		_assert(ResourceLoader.exists(sh_p), "Missing shader: " + sh_p)
 		var sf: FileAccess = FileAccess.open(sh_p, FileAccess.READ)
 		if sf != null:
 			var stxt: String = sf.get_as_text()
 			sf.close()
 			_assert(not stxt.contains("hint_screen_texture"), "Forbidden hint_screen_texture in " + sh_p)
-	_assert(title.layer2_jashu != null and title.layer3_monolith != null, "Title layer nodes missing")
+	for sfx_k: StringName in [&"menu_gunshot", &"menu_mummy_rise", &"menu_mummy_scream"]:
+		_assert(ResourceLoader.exists(str(AudioManager.SFX_PATHS[sfx_k])), "Missing menu SFX: " + String(sfx_k))
 	_assert(title.shaft_a.texture != null and title.shaft_b.texture != null, "Eclipse light shafts missing")
 	_assert(title.far_rain.emitting and title.near_rain.emitting, "Rain CPUParticles2D must emit")
 	title.set_simulated_cursor_norm(Vector2(1.0, 0.5))
 	for _p: int in 40:
 		title._process(0.03)
 	var o0: Vector2 = title.get_layer_offset(0)
-	var o1: Vector2 = title.get_layer_offset(1)
+	var o2: Vector2 = title.get_layer_offset(2)
+	var o5: Vector2 = title.get_layer_offset(5)
+	var o3: Vector2 = title.get_layer_offset(3)
 	var om: Vector2 = title.get_layer_offset(4)
-	if title._using_master_keyart:
-		_assert(ResourceLoader.exists("res://assets/textures/title_parallax/title_master_keyart.png"), "Missing title_master_keyart.png")
-		_assert(not title.layer2_jashu.visible and not title.layer3_monolith.visible, "Detached cutouts must hide when unified master keyart is active")
-		_assert(o0.x < -10.0 and o1.x < o0.x, "Unified master parallax invalid: %s %s" % [o0, o1])
-		_assert(absf(o0.x) <= 18.5 and absf(o0.y) <= 8.5, "Master keyart pan exceeded safe overscan")
-	else:
-		var o2: Vector2 = title.get_layer_offset(2)
-		var o3: Vector2 = title.get_layer_offset(3)
-		_assert(o0.x < -5.0 and o1.x < o0.x and o2.x < o0.x and o3.x < o2.x, "Parallax depth separation invalid: %s %s %s %s" % [o0, o1, o2, o3])
-		_assert(absf(o2.x - o0.x) <= 6.5, "Fallback Layer 2 must stay floor-locked within 6 px of Layer 0")
+	_assert(o0.x < -4.0 and o2.x < o0.x and o5.x < o2.x and o3.x < o5.x, "Horror parallax depth order invalid: BG=%s Mum=%s Hun=%s Arch=%s" % [o0, o2, o5, o3])
 	_assert(om.x > 1.0, "Menu column must counter-parallax right on +X cursor")
-	_assert((1.06 - 1.0) * 640.0 > 18.0, "Overscan margin must exceed master keyart 18 px shift")
 	_assert(EclipseAAATheme.format_tracked("NEW GAME").contains("    "), "Wide-tracked word spacing must separate words cleanly")
 	_assert(EclipseAAATheme.format_tracked("LEVEL COMPLETE").contains("    "), "Level Complete header must keep clear word gaps")
-	title._on_item_hover(title.btn_chapters, true)
+	# Test all 5 interactive Mummy menu hover reactions cleanly
+	title._on_item_hover(title.btn_new_game, true)
+	title._on_item_hover(title.btn_new_game, false)
 	title._on_item_hover(title.btn_continue, true)
+	_assert(title._gunshot_count == 1 and title.bullet_tracer.visible, "CONTINUE hover must fire revolver tracer")
+	title._on_item_hover(title.btn_continue, true)
+	_assert(title._gunshot_count == 1, "CONTINUE gunshot must respect 1.2 s cooldown")
 	title._on_item_hover(title.btn_settings, true)
+	_assert(title._mummy_rise_count == 1 and title.mummy_dust.emitting, "SETTINGS hover must trigger mummy rise + dust")
 	title._on_item_hover(title.btn_settings, false)
+	var wm0: int = title.get_weather_mode()
+	title._on_item_hover(title.btn_chapters, true)
+	_assert(title.get_weather_mode() == (wm0 + 1) % 3 and title.sand_particles.emitting, "CHAPTERS hover #1 must shift to Sandstorm")
+	title._on_item_hover(title.btn_chapters, true)
+	_assert(title.get_weather_mode() == (wm0 + 2) % 3 and title.ember_particles.emitting, "CHAPTERS hover #2 must shift to Blood Eclipse")
+	title._on_item_hover(title.btn_exit, true)
+	await tree.create_timer(0.14, true, false, true).timeout
+	_assert(title._jumpscare_count == 1 and title.mummy_lunge.visible, "QUIT hover must trigger Mummy lunge jumpscare")
+	title._on_item_hover(title.btn_exit, false)
 
 	# 4. Chapter Select Overlay: 10 16:9 mission cards, ranks, locks, thumbnails
 	var cs: ChapterSelectOverlay = title.open_chapter_select()
@@ -264,8 +271,22 @@ func _run_all() -> void:
 	var b_mat: StandardMaterial3D = (b_crate.get_child(1) as MeshInstance3D).material_override as StandardMaterial3D
 	_assert(b_mat.emission.b < 0.5, "BargeCrateTrigger must not glow bright cyan")
 	_assert(l1.world_root.has_node("SkylightSupportContainer"), "SkylightLedge must be grounded by support container")
+	_assert(l1.world_root.has_node("DockProps"), "Pier Nine must contain grounded DockProps")
+	var l1_env: WorldEnvironment = l1.get_node("WorldEnvironment") as WorldEnvironment
+	_assert(l1_env.environment.background_color.b > 0.11, "L1 background_color must be misty harbor #0f1722, never pitch black")
 	var l1_plane: MeshInstance3D = l1.get_node("BackdropLayer/BackdropPlane") as MeshInstance3D
-	_assert((l1_plane.mesh as QuadMesh).size.x >= 119.0 and (l1_plane.mesh as QuadMesh).size.y >= 67.0, "L1 BackdropPlane must fill full frustum (120x68)")
+	var l1_h: float = (l1_plane.mesh as QuadMesh).size.y
+	_assert((l1_plane.mesh as QuadMesh).size.x >= 119.0 and l1_h >= 67.0, "L1 BackdropPlane must fill full frustum (120x68)")
+	_assert((l1_plane.position.y - l1_h * 0.5) <= -18.0, "L1 BackdropPlane bottom must reach <= -18.0 m (got %.2f)" % (l1_plane.position.y - l1_h * 0.5))
+	var l1_water: MeshInstance3D = l1.get_node_or_null("BackdropLayer/HarborWaterPlane") as MeshInstance3D
+	_assert(l1_water != null and l1_water.material_override is ShaderMaterial, "L1 HarborWaterPlane must use harbor_water.gdshader")
+	# Off-camera sniper must refuse to lock/fire when player/camera is far away (> 13.5 m).
+	l1.player.global_position = Vector3(10.0, 0.2, 0.0)
+	if l1.player.camera != null:
+		l1.player.camera.global_position = Vector3(10.0, 2.5, 11.0)
+	r1._cooldown_timer = 0.0
+	r1._physics_process(0.016)
+	_assert(not r1.is_laser_locking() and not r1.laser_beam.visible, "Off-camera sniper must NOT lock on or show laser")
 	# Lore note auto-dismiss on > 4.5 m player movement
 	l1.player.global_position = Vector3(10.0, 0.2, 0.0)
 	DialogueManager.show_line("DOCK MANIFEST", "Crate #09 test note")
@@ -297,6 +318,28 @@ func _run_all() -> void:
 	_assert(train.has_node("MetroCar_0") or train.has_node("MetroWindow_0_0"), "Level 3 MetroTrain missing real sprite or illuminated windows")
 	_assert(l3.world_root.has_node("ViaductSupportPier_0"), "Level 3 missing engineered viaduct support piers")
 	l3.queue_free()
+	await tree.process_frame
+
+	# 8b. Pass 1.7 Boss 1 Facing, Zero Red Box, and Level 5 Low Parapet + Dialogue Dismiss
+	var l5: LevelBentPyramid = (load("res://scenes/levels/s1_l05_bent_pyramid.tscn") as PackedScene).instantiate() as LevelBentPyramid
+	tree.root.add_child(l5)
+	await tree.physics_frame
+	await tree.physics_frame
+	_assert(l5.world_root.has_node("BossArenaParapet") and not l5.world_root.has_node("BossArenaBackWall"), "L5 must use low parapet instead of tall BossArenaBackWall")
+	_assert(l5.world_root.has_node("DesertProps"), "L5 must include grounded DesertProps")
+	var boss: BossSandWarden = l5.enemies_root.get_node("BossSandWarden") as BossSandWarden
+	_assert(boss.find_child("RedTelegraphAura", true, false) == null, "Giant RedTelegraphAura square box must be deleted")
+	_assert(boss.find_child("SlamDangerZoneFloor", true, false) != null and boss.find_child("MaulTipFlare", true, false) != null, "Boss 1 must have floor danger zone and maul tip flare")
+	l5.player.global_position = Vector3(boss.global_position.x - 2.0, 0.2, 0.0)
+	l5._update_zone_triggers()
+	_assert(not l5.dialogue.panel.visible, "Dialogue must auto-dismiss immediately on Boss Arena entry")
+	boss._physics_process(0.016)
+	_assert(boss._facing == -1 and boss.sprite.flip_h, "Boss 1 must face LEFT (flip_h=true) when Jashu is on left")
+	var hp_before: int = l5.player.hp
+	boss.force_attack(false)
+	boss._physics_process(0.6)
+	_assert(l5.player.hp < hp_before, "Boss 1 left-facing strike must hit player on his left")
+	l5.queue_free()
 	await tree.process_frame
 
 	var lc_backup: Dictionary = SaveManager.current_data.duplicate(true)

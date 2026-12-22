@@ -1,29 +1,33 @@
 class_name TitleScreen
 extends Node3D
-## Interactive AAA 4-Layer Mouse-Reactive Parallax Diorama Title Screen.
-## Strictly gl_compatibility safe (zero hint_screen_texture), 60 FPS spring-damped motion,
-## live flooded floor ripple shader, cursor relic-light monolith reveal, and world hover reactions.
+## Interactive Horror Mummy Multi-Layer Parallax Main Menu (gl_compatibility safe).
+## 4-layer spring-damped parallax: Ruins BG (0.2x), Mummy (0.65x), Hunter (0.9x), Left Arch (1.4x).
+## 5 non-spamming hover reactions: dolly ruins + torch, revolver shot + recoil, mummy rise + amber eyes,
+## dynamic weather cycle (storm/sandstorm/blood-eclipse), and QUIT lunge jumpscare scream.
 
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const CHAPTER_SELECT_SCENE: PackedScene = preload("res://ui/components/chapter_select_overlay.tscn")
 const TITLE_LOGO_PATH: String = "res://assets/sprites/ui/title_logo.png"
 
-const MASTER_KEYART_PATH: String = "res://assets/textures/title_parallax/title_master_keyart.png"
-const LAYER0_PATH: String = "res://assets/textures/title_parallax/title_layer0_sanctuary.png"
-const LAYER0_FALLBACKS: Array[String] = [
+const MENU_RUINS_BG_PATH: String = "res://assets/textures/title_menu/menu_ruins_bg.png"
+const MENU_MUMMY_PATH: String = "res://assets/textures/title_menu/menu_mummy.png"
+const MENU_HUNTER_PATH: String = "res://assets/textures/title_menu/menu_hunter_back.png"
+const BG_FALLBACKS: Array[String] = [
+	"res://assets/textures/title_parallax/title_layer0_sanctuary.png",
 	"res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
 	"res://assets/sprites/ui/title_bg.png",
 ]
-const LAYER2_PATH: String = "res://assets/textures/title_parallax/title_layer2_jashu_pillar.png"
-const LAYER3_PATH: String = "res://assets/textures/title_parallax/title_layer3_left_monolith.png"
+const MUMMY_FALLBACK_SHEET: String = "res://assets/sprites/enemies/boss_sand_warden_sheet.png"
+const HUNTER_FALLBACK_SHEET: String = "res://assets/sprites/player/jashu_sheet.png"
 
-const L0_BASE_SCALE: float = 1.06
-const L2_BASE_SCALE: float = 1.04
-const L2_BASE_OFFSET_Y: float = 0.0
-const L3_BASE_SCALE: float = 1.22
+const L0_BASE_SCALE: float = 1.08
+const L3_ARCH_BASE_SCALE: float = 1.18
+const GUNSHOT_COOLDOWN_SEC: float = 1.2
+const JUMPSCARE_COOLDOWN_SEC: float = 2.5
+
+enum WeatherMode { STORM_RAIN = 0, SANDSTORM = 1, BLOOD_ECLIPSE = 2 }
 
 var _using_master_keyart: bool = false
-
 var _time: float = 0.0
 var _mx: float = 0.0
 var _my: float = 0.0
@@ -34,30 +38,68 @@ var _smooth_cursor: Vector2 = Vector2(260.0, 360.0)
 var _mouse_active: bool = false
 var _simulated_override: bool = false
 
-var _hover_shaft_boost: float = 0.0
-var _hover_zoom_boost: float = 0.0
-var _hover_settle_dim: float = 0.0
-var _hover_cyan_pulse: float = 0.0
-var _world_tween: Tween = null
-var _cyan_tween: Tween = null
+# Interactive horror menu animation states.
+var _dolly_zoom: float = 0.0
+var _dolly_shift: Vector2 = Vector2.ZERO
+var _torch_intensity: float = 0.14
+var _mummy_rise_y: float = 0.0
+var _mummy_eye_boost: float = 0.28
+var _mummy_recoil_x: float = 0.0
+var _mummy_recoil_rot: float = 0.0
+var _hunter_recoil_rot: float = 0.0
+var _shake_amp: float = 0.0
+var _weather_mode: int = WeatherMode.STORM_RAIN
+var _weather_cycle_idx: int = 0
+var _lightning_alpha: float = 0.0
+var _starting_game: bool = false
 
-var _boot_shadow: TextureRect = null
-var _boot_ripple: TextureRect = null
+var _gunshot_cooldown: float = 0.0
+var _jumpscare_cooldown: float = 0.0
+var _jumpscare_active: bool = false
+var _gunshot_count: int = 0
+var _jumpscare_count: int = 0
+var _mummy_rise_count: int = 0
+var _weather_shift_count: int = 0
+var _dolly_tween: Tween = null
+var _mummy_tween: Tween = null
+var _hunter_tween: Tween = null
+var _lunge_tween: Tween = null
+var _weather_tween: Tween = null
+var _fx_token: int = 0
+
 var _settings_overlay: SettingsMenu = null
 var _chapter_overlay: ChapterSelectOverlay = null
 var _item_tweens: Dictionary = {}
 var _item_visuals: Dictionary = {}
 
+@onready var bg_clip: Control = $CanvasLayer/BgClip
 @onready var bg_art: TextureRect = $CanvasLayer/BgClip/Layer0Sanctuary
+@onready var doorway_torch: TextureRect = $CanvasLayer/BgClip/Layer0Sanctuary/DoorwayTorchGlow
 @onready var layer1_atmo: Control = $CanvasLayer/BgClip/Layer1Atmosphere
 @onready var shaft_a: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/LightShaftA
 @onready var shaft_b: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/LightShaftB
 @onready var far_rain: CPUParticles2D = $CanvasLayer/BgClip/Layer1Atmosphere/FarRainParticles
+@onready var sand_particles: CPUParticles2D = $CanvasLayer/BgClip/Layer1Atmosphere/SandstormParticles
+@onready var ember_particles: CPUParticles2D = $CanvasLayer/BgClip/Layer1Atmosphere/BloodEmberParticles
+@onready var weather_tint: ColorRect = $CanvasLayer/BgClip/Layer1Atmosphere/WeatherTintRect
+@onready var mummy_clip: Control = $CanvasLayer/BgClip/Layer2MummyClip
+@onready var mummy_sprite: TextureRect = $CanvasLayer/BgClip/Layer2MummyClip/MummySprite
+@onready var eye_l: TextureRect = $CanvasLayer/BgClip/Layer2MummyClip/MummySprite/EyeFlareL
+@onready var eye_r: TextureRect = $CanvasLayer/BgClip/Layer2MummyClip/MummySprite/EyeFlareR
+@onready var mummy_dust: CPUParticles2D = $CanvasLayer/BgClip/Layer2MummyClip/MummyRiseDust
+@onready var mummy_sparks: CPUParticles2D = $CanvasLayer/BgClip/Layer2MummyClip/MummyHitSparks
 @onready var layer2_jashu: TextureRect = $CanvasLayer/BgClip/Layer2JashuPillar
+@onready var hunter_sprite: TextureRect = $CanvasLayer/BgClip/Layer3Hunter
+@onready var muzzle_flash: TextureRect = $CanvasLayer/BgClip/Layer3Hunter/MuzzleFlash
+@onready var bullet_tracer: ColorRect = $CanvasLayer/BgClip/BulletTracer
 @onready var layer3_monolith: TextureRect = $CanvasLayer/BgClip/Layer3LeftMonolith
 @onready var near_rain: CPUParticles2D = $CanvasLayer/BgClip/Layer3LeftMonolith/NearRainParticles
+@onready var mummy_lunge: TextureRect = $CanvasLayer/BgClip/MummyLungeOverlay
+@onready var lunge_eye_l: TextureRect = $CanvasLayer/BgClip/MummyLungeOverlay/LungeEyeL
+@onready var lunge_eye_r: TextureRect = $CanvasLayer/BgClip/MummyLungeOverlay/LungeEyeR
 @onready var scrim_rect: TextureRect = $CanvasLayer/BgClip/ScrimGradient
 @onready var vignette_rect: TextureRect = $CanvasLayer/BgClip/VignetteOverlay
+@onready var blood_flash: ColorRect = $CanvasLayer/BgClip/BloodFlashRect
 @onready var dust_particles: CPUParticles2D = $CanvasLayer/DustParticles
 @onready var safe_area: MarginContainer = $CanvasLayer/SafeArea
 @onready var menu_column: VBoxContainer = $CanvasLayer/SafeArea/MenuColumn
@@ -78,7 +120,7 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 
-	EclipseAAATheme.apply_to($CanvasLayer/SafeArea)
+	EclipseAAATheme.apply_to(safe_area)
 	EclipseAAATheme.style_header(title_label, 30, EclipseAAATheme.IVORY)
 	title_label.text = GameManager.GAME_TITLE
 	if ResourceLoader.exists(TITLE_LOGO_PATH):
@@ -99,8 +141,8 @@ func _ready() -> void:
 	footer_label.add_theme_font_size_override("font_size", 11)
 	footer_label.add_theme_color_override("font_color", Color(0.82, 0.78, 0.70, 0.56))
 
-	_setup_diorama_layers()
-	_setup_light_shafts_and_rain()
+	_setup_horror_layers()
+	_setup_fx_textures()
 	_setup_scrim_and_vignette()
 	_setup_dust_particles()
 	_setup_menu_items()
@@ -117,16 +159,14 @@ func _ready() -> void:
 	SaveManager.settings_changed.connect(_on_settings_changed)
 
 	refresh_buttons()
+	_apply_weather_visuals(WeatherMode.STORM_RAIN, false)
 	_apply_parallax_transforms()
 
 	btn_continue.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		GameManager.continue_game()
 	)
-	btn_new_game.pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_new_game()
-	)
+	btn_new_game.pressed.connect(_on_new_game_pressed)
 	btn_chapters.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		open_chapter_select()
@@ -142,17 +182,20 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_fx_token += 1
 	for k: Variant in _item_tweens.keys():
 		var tw: Tween = _item_tweens[k] as Tween
 		if tw != null and tw.is_valid():
 			tw.kill()
 	_item_tweens.clear()
-	if _world_tween != null and _world_tween.is_valid():
-		_world_tween.kill()
-		_world_tween = null
-	if _cyan_tween != null and _cyan_tween.is_valid():
-		_cyan_tween.kill()
-		_cyan_tween = null
+	for t: Tween in [_dolly_tween, _mummy_tween, _hunter_tween, _lunge_tween, _weather_tween]:
+		if t != null and t.is_valid():
+			t.kill()
+	_dolly_tween = null
+	_mummy_tween = null
+	_hunter_tween = null
+	_lunge_tween = null
+	_weather_tween = null
 	if SaveManager.settings_changed.is_connected(_on_settings_changed):
 		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	var vp: Viewport = get_viewport()
@@ -179,14 +222,24 @@ func get_layer_offset(layer_idx: int) -> Vector2:
 	match layer_idx:
 		0: return bg_art.offset_transform_position
 		1: return layer1_atmo.offset_transform_position
-		2: return layer2_jashu.offset_transform_position
+		2: return mummy_clip.offset_transform_position
 		3: return layer3_monolith.offset_transform_position
-		_: return menu_column.offset_transform_position
+		4: return menu_column.offset_transform_position
+		5: return hunter_sprite.offset_transform_position
+		_: return Vector2.ZERO
+
+
+func get_weather_mode() -> int:
+	return _weather_mode
 
 
 func _process(delta: float) -> void:
 	var dt: float = minf(delta, 0.05)
 	_time += dt
+	_gunshot_cooldown = maxf(0.0, _gunshot_cooldown - dt)
+	_jumpscare_cooldown = maxf(0.0, _jumpscare_cooldown - dt)
+	_shake_amp = maxf(0.0, _shake_amp - dt * 28.0)
+	_lightning_alpha = maxf(0.0, _lightning_alpha - dt * 3.6)
 
 	if not _simulated_override:
 		var vp_size: Vector2 = get_viewport().get_visible_rect().size
@@ -195,186 +248,226 @@ func _process(delta: float) -> void:
 			_target_mx = clampf(centered.x, -1.0, 1.0)
 			_target_my = clampf(centered.y, -1.0, 1.0)
 		else:
-			# Android/touch fallback: blend subtle gyroscope tilt with calm breathing camera sway.
 			var grav: Vector3 = Input.get_gravity()
 			var gx: float = clampf(grav.x / 5.5, -0.8, 0.8) if grav.length() > 0.1 else 0.0
 			var gy: float = clampf((grav.y + 4.5) / 5.5, -0.8, 0.8) if grav.length() > 0.1 else 0.0
-			_target_mx = clampf(gx + sin(_time * 0.24) * 0.28, -1.0, 1.0)
-			_target_my = clampf(gy + cos(_time * 0.19) * 0.18, -1.0, 1.0)
+			_target_mx = clampf(gx + sin(_time * 0.24) * 0.25, -1.0, 1.0)
+			_target_my = clampf(gy + cos(_time * 0.19) * 0.16, -1.0, 1.0)
 			if vp_size.x > 1.0 and vp_size.y > 1.0:
 				_cursor_screen = Vector2(vp_size.x * (0.20 + _target_mx * 0.08), vp_size.y * (0.48 + _target_my * 0.10))
 
-	# Silky spring-damped smoothing (~5.5 * delta).
 	var w: float = 1.0 - exp(-5.5 * dt)
 	_mx = lerpf(_mx, _target_mx, w)
 	_my = lerpf(_my, _target_my, w)
 	_smooth_cursor = _smooth_cursor.lerp(_cursor_screen, 1.0 - exp(-9.0 * dt))
 
 	_apply_parallax_transforms()
-	_update_shader_uniforms()
+	_update_visual_pulses()
 
 	if title_logo.visible:
 		title_logo.modulate.a = 0.94 + 0.06 * sin(_time * 1.05)
 
 
 func _apply_parallax_transforms() -> void:
-	var z: float = _hover_zoom_boost
-	if _using_master_keyart:
-		# Unified grounded master keyart: zero detached floating cutout, subtle 2.5D pan/zoom (±18 px / ±8 px).
-		var sm: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.008
-		bg_art.offset_transform_scale = Vector2(sm, sm)
-		bg_art.offset_transform_position = Vector2(-_mx * 18.0, -_my * 8.0)
-		layer1_atmo.offset_transform_scale = Vector2(1.04 + z, 1.04 + z)
-		layer1_atmo.offset_transform_position = Vector2(-_mx * 24.0, -_my * 12.0)
-		menu_column.offset_transform_position = Vector2(_mx * 4.0, _my * 2.0)
-		return
+	var shake := Vector2.ZERO
+	if _shake_amp > 0.1:
+		shake = Vector2(sin(_time * 73.0) * _shake_amp, cos(_time * 89.0) * _shake_amp * 0.72)
 
-	# Fallback 3-layer mode: lock Layer 2 strictly within ±6 px of Layer 0 on shared floor plane.
-	var s0: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.008
+	# 4-layer parallax multipliers requested:
+	# Ruins BG: 0.2x | Mummy: 0.65x | Rear-view Explorer: 0.9x | Left Shadowed Arch: 1.4x
+	var base_pan_x: float = 42.0
+	var base_pan_y: float = 18.0
+	var z: float = _dolly_zoom
+
+	var s0: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.006
 	bg_art.offset_transform_scale = Vector2(s0, s0)
-	bg_art.offset_transform_position = Vector2(-_mx * 10.0, -_my * 6.0)
+	bg_art.offset_transform_position = Vector2(-_mx * base_pan_x * 0.20, -_my * base_pan_y * 0.20) + _dolly_shift + shake
 
-	layer1_atmo.offset_transform_scale = Vector2(1.04 + z, 1.04 + z)
-	layer1_atmo.offset_transform_position = Vector2(-_mx * 24.0, -_my * 12.0)
+	layer1_atmo.offset_transform_scale = Vector2(1.04 + z * 0.6, 1.04 + z * 0.6)
+	layer1_atmo.offset_transform_position = Vector2(-_mx * base_pan_x * 0.42, -_my * base_pan_y * 0.42) + shake * 0.7
 
-	var breath: float = 0.004 * sin(_time * 2.1)
-	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE + z - breath * 0.35, L2_BASE_SCALE + z + breath)
-	layer2_jashu.offset_transform_position = Vector2(-_mx * 14.0, L2_BASE_OFFSET_Y - _my * 6.0)
-	if _boot_ripple != null:
-		_boot_ripple.pivot_offset = _boot_ripple.size * 0.5
-		var rp: float = 0.92 + 0.08 * sin(_time * 1.8)
-		_boot_ripple.scale = Vector2(rp, 1.0)
-		_boot_ripple.modulate.a = 0.24 + 0.10 * sin(_time * 1.8 + 0.7)
+	var m_scale: float = 1.0 + z * 0.95
+	mummy_clip.offset_transform_scale = Vector2(m_scale, m_scale)
+	mummy_clip.offset_transform_position = Vector2(-_mx * base_pan_x * 0.65, -_my * base_pan_y * 0.65) + _dolly_shift * 0.7 + shake
 
-	var s3: float = L3_BASE_SCALE + z * 1.25
+	var sway: float = sin(_time * 1.7) * 0.006
+	mummy_sprite.offset_transform_scale = Vector2(1.0 - sway * 0.4, 1.0 + sway)
+	mummy_sprite.offset_transform_position = Vector2(_mummy_recoil_x, _mummy_rise_y)
+	mummy_sprite.rotation = _mummy_recoil_rot
+
+	var h_scale: float = 1.0 + z * 1.15
+	hunter_sprite.offset_transform_scale = Vector2(h_scale, h_scale)
+	hunter_sprite.offset_transform_position = Vector2(-_mx * base_pan_x * 0.90, -_my * base_pan_y * 0.90) + Vector2(-z * 110.0, z * 45.0) + shake * 0.9
+	hunter_sprite.rotation = _hunter_recoil_rot
+
+	var s3: float = L3_ARCH_BASE_SCALE + z * 1.35
 	layer3_monolith.offset_transform_scale = Vector2(s3, s3)
-	layer3_monolith.offset_transform_position = Vector2(-_mx * 82.0, -_my * 28.0)
+	layer3_monolith.offset_transform_position = Vector2(-_mx * base_pan_x * 1.40, -_my * base_pan_y * 1.40) + Vector2(-z * 180.0, 0.0) + shake * 1.15
 
-	menu_column.offset_transform_position = Vector2(_mx * 4.0, _my * 2.0)
+	if _jumpscare_active and mummy_lunge.visible:
+		mummy_lunge.offset_transform_position = shake * 1.35
+
+	menu_column.offset_transform_position = Vector2(_mx * 4.0, _my * 2.0) + shake * 0.25
 
 
-func _update_shader_uniforms() -> void:
-	# 0.35 Hz pulsing eclipse shafts brightened +25% on CONTINUE / NEW GAME hover.
-	var shaft_pulse: float = 0.24 + 0.06 * sin(_time * TAU * 0.35)
-	var shaft_alpha: float = clampf((shaft_pulse * (1.0 + _hover_shaft_boost)) * (1.0 - _hover_settle_dim * 0.6), 0.05, 0.58)
-	shaft_a.modulate.a = shaft_alpha
-	shaft_b.modulate.a = shaft_alpha * 0.78
+func _update_visual_pulses() -> void:
+	var shaft_pulse: float = 0.19 + 0.05 * sin(_time * TAU * 0.35)
+	shaft_a.modulate.a = clampf(shaft_pulse + _lightning_alpha * 0.65, 0.05, 0.72)
+	shaft_b.modulate.a = clampf(shaft_pulse * 0.80 + _lightning_alpha * 0.50, 0.05, 0.62)
 
-	var l0_mat: ShaderMaterial = bg_art.material as ShaderMaterial
-	if l0_mat != null:
-		l0_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.28 - _hover_settle_dim * 0.35)
-		l0_mat.set_shader_parameter("cyan_pulse", _hover_cyan_pulse)
-		l0_mat.set_shader_parameter("settle_dim", _hover_settle_dim)
-		l0_mat.set_shader_parameter("relic_light_enabled", 1.0 if _using_master_keyart else 0.0)
-		var bsize: Vector2 = bg_art.size
-		if _using_master_keyart and bsize.x > 1.0 and bsize.y > 1.0:
-			var s0: float = maxf(0.1, bg_art.offset_transform_scale.x)
-			var p0: Vector2 = bg_art.offset_transform_position
-			var lpx: Vector2 = (_smooth_cursor - (bsize * 0.5 + p0)) / s0 + bsize * 0.5
-			l0_mat.set_shader_parameter("cursor_uv", Vector2(lpx.x / bsize.x, lpx.y / bsize.y))
-			l0_mat.set_shader_parameter("layer_size_px", bsize * s0)
+	# Flickering doorway torchlight glows warm when hovering NEW GAME.
+	var flicker: float = 0.78 + 0.22 * sin(_time * 17.0) * sin(_time * 6.3)
+	doorway_torch.modulate.a = clampf(_torch_intensity * flicker, 0.08, 0.95)
 
-	var l2_mat: ShaderMaterial = layer2_jashu.material as ShaderMaterial
-	if l2_mat != null:
-		l2_mat.set_shader_parameter("cyan_pulse", _hover_cyan_pulse)
-		l2_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.22 - _hover_settle_dim * 0.30)
+	# Mummy glowing amber eye flares ignite when rising or lunging.
+	var eye_flick: float = 0.88 + 0.12 * sin(_time * 9.5)
+	var ea: float = clampf(_mummy_eye_boost * eye_flick, 0.12, 1.0)
+	var escale: float = lerpf(0.85, 1.85, clampf(_mummy_eye_boost, 0.0, 1.0))
+	for ef: TextureRect in [eye_l, eye_r, lunge_eye_l, lunge_eye_r]:
+		ef.modulate.a = ea
+		ef.pivot_offset = ef.size * 0.5
+		ef.scale = Vector2(escale, escale)
 
-	# Map viewport cursor coordinate into overscanned Layer 3 UV space for exact relic-light reveal.
+	# Cursor relic-light reveal on left shadowed ruins arch.
 	var l3_mat: ShaderMaterial = layer3_monolith.material as ShaderMaterial
-	if l3_mat != null:
-		var vp_size: Vector2 = layer3_monolith.size
-		if vp_size.x > 1.0 and vp_size.y > 1.0:
-			var s3: float = maxf(0.1, layer3_monolith.offset_transform_scale.x)
-			var p3: Vector2 = layer3_monolith.offset_transform_position
-			var center_px: Vector2 = vp_size * 0.5 + p3
-			var local_px: Vector2 = (_smooth_cursor - center_px) / s3 + vp_size * 0.5
-			var uv := Vector2(local_px.x / vp_size.x, local_px.y / vp_size.y)
-			l3_mat.set_shader_parameter("cursor_uv", uv)
-			l3_mat.set_shader_parameter("layer_size_px", vp_size * s3)
-			l3_mat.set_shader_parameter("settle_dim", _hover_settle_dim)
+	if l3_mat != null and layer3_monolith.size.x > 1.0 and layer3_monolith.size.y > 1.0:
+		var s3: float = maxf(0.1, layer3_monolith.offset_transform_scale.x)
+		var p3: Vector2 = layer3_monolith.offset_transform_position
+		var local_px: Vector2 = (_smooth_cursor - (layer3_monolith.size * 0.5 + p3)) / s3 + layer3_monolith.size * 0.5
+		l3_mat.set_shader_parameter("cursor_uv", Vector2(local_px.x / layer3_monolith.size.x, local_px.y / layer3_monolith.size.y))
+		l3_mat.set_shader_parameter("layer_size_px", layer3_monolith.size * s3)
 
 
-func _setup_diorama_layers() -> void:
-	# Priority 1: Unified Master Key Art (eliminates any cutout levitation completely).
-	if ResourceLoader.exists(MASTER_KEYART_PATH):
-		_using_master_keyart = true
-		bg_art.texture = load(MASTER_KEYART_PATH) as Texture2D
-		bg_art.offset_transform_enabled = true
-		bg_art.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-		bg_art.offset_transform_scale = Vector2(L0_BASE_SCALE, L0_BASE_SCALE)
-		layer1_atmo.offset_transform_enabled = true
-		layer1_atmo.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-		layer1_atmo.offset_transform_scale = Vector2(1.04, 1.04)
-		layer2_jashu.visible = false
-		layer3_monolith.visible = false
-		near_rain.reparent(layer1_atmo)
-		near_rain.emitting = true
-		return
+func _load_first_tex(paths: Array[String]) -> Texture2D:
+	for p: String in paths:
+		if ResourceLoader.exists(p):
+			return load(p) as Texture2D
+	return null
 
-	_using_master_keyart = false
-	# Fallback 3-layer mode: load sanctuary vista, floor-locked Jashu+Pillar, and left monolith.
-	if ResourceLoader.exists(LAYER0_PATH):
-		bg_art.texture = load(LAYER0_PATH) as Texture2D
-	else:
-		for p: String in LAYER0_FALLBACKS:
-			if ResourceLoader.exists(p):
-				bg_art.texture = load(p) as Texture2D
-				break
+
+func _make_atlas_fallback(sheet_path: String, cell_size: int) -> Texture2D:
+	if not ResourceLoader.exists(sheet_path):
+		return null
+	var at := AtlasTexture.new()
+	at.atlas = load(sheet_path) as Texture2D
+	at.region = Rect2(0, 0, cell_size, cell_size)
+	return at
+
+
+func _setup_horror_layers() -> void:
+	# Layer 0: Eclipse Ruins Courtyard BG (0.2x parallax).
+	var bg_list: Array[String] = [MENU_RUINS_BG_PATH]
+	bg_list.append_array(BG_FALLBACKS)
+	bg_art.texture = _load_first_tex(bg_list)
 	bg_art.offset_transform_enabled = true
-	bg_art.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	bg_art.offset_transform_pivot_ratio = Vector2(0.715, 0.55)
 	bg_art.offset_transform_scale = Vector2(L0_BASE_SCALE, L0_BASE_SCALE)
-
 	layer1_atmo.offset_transform_enabled = true
 	layer1_atmo.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-	layer1_atmo.offset_transform_scale = Vector2(1.04, 1.04)
 
-	if ResourceLoader.exists(LAYER2_PATH):
-		layer2_jashu.texture = load(LAYER2_PATH) as Texture2D
+	# Layer 2: Cursed Mummy (0.65x parallax) clipped cleanly along courtyard floor line.
+	var m_tex: Texture2D = null
+	if ResourceLoader.exists(MENU_MUMMY_PATH):
+		m_tex = load(MENU_MUMMY_PATH) as Texture2D
 	else:
-		layer2_jashu.visible = false
-	layer2_jashu.offset_transform_enabled = true
-	layer2_jashu.offset_transform_pivot_ratio = Vector2(0.58, 0.50)
-	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE, L2_BASE_SCALE)
-	_build_jashu_boot_grounding()
+		m_tex = _make_atlas_fallback(MUMMY_FALLBACK_SHEET, 320)
+		mummy_sprite.modulate = Color(0.72, 0.68, 0.62, 1.0)
+	mummy_sprite.texture = m_tex
+	mummy_lunge.texture = m_tex
+	mummy_clip.offset_transform_enabled = true
+	mummy_clip.offset_transform_pivot_ratio = Vector2(0.55, 0.90)
+	mummy_sprite.offset_transform_enabled = true
+	mummy_sprite.offset_transform_pivot_ratio = Vector2(0.5, 0.92)
+	mummy_sprite.pivot_offset = Vector2(220.0, 420.0)
+	mummy_lunge.offset_transform_enabled = true
+	mummy_lunge.pivot_offset = Vector2(260.0, 260.0)
 
-	# Layer 3: Dark foreground carved Left Monolith (graceful silhouette fallback if missing).
-	if ResourceLoader.exists(LAYER3_PATH):
-		layer3_monolith.texture = load(LAYER3_PATH) as Texture2D
+	# Layer 3: Rear-view explorer aiming revolver straight at Mummy (0.9x parallax).
+	var h_tex: Texture2D = null
+	if ResourceLoader.exists(MENU_HUNTER_PATH):
+		h_tex = load(MENU_HUNTER_PATH) as Texture2D
 	else:
-		var fb_grad := Gradient.new()
-		fb_grad.offsets = PackedFloat32Array([0.0, 0.28, 0.42])
-		fb_grad.colors = PackedColorArray([
-			Color(0.03, 0.035, 0.05, 0.98),
-			Color(0.04, 0.045, 0.06, 0.85),
-			Color(0.0, 0.0, 0.0, 0.0),
-		])
-		var fb_tex := GradientTexture2D.new()
-		fb_tex.gradient = fb_grad
-		fb_tex.width = 256
-		fb_tex.height = 4
-		layer3_monolith.texture = fb_tex
+		h_tex = _make_atlas_fallback(HUNTER_FALLBACK_SHEET, 256)
+		hunter_sprite.modulate = Color(0.32, 0.34, 0.40, 1.0)
+	hunter_sprite.texture = h_tex
+	hunter_sprite.offset_transform_enabled = true
+	hunter_sprite.offset_transform_pivot_ratio = Vector2(0.45, 0.95)
+	hunter_sprite.pivot_offset = Vector2(140.0, 420.0)
+
+	# Layer 4: Foreground shadowed left temple arch framing (1.4x parallax, soft feathered right edge).
+	var arch_img := Image.create(512, 288, false, Image.FORMAT_RGBA8)
+	for y: int in 288:
+		var vy: float = float(y) / 287.0
+		var arch_curve: float = 0.28 + 0.055 * pow(maxf(0.0, 1.0 - vy * 1.4), 1.6)
+		for x: int in 512:
+			var ux: float = float(x) / 511.0
+			var edge_noise: float = sin(vy * 21.0) * 0.012 + cos(vy * 47.0) * 0.006
+			var t: float = clampf((arch_curve + edge_noise - ux) / 0.14, 0.0, 1.0)
+			var a: float = t * t * (3.0 - 2.0 * t) * 0.92
+			var col_val: float = 0.025 + 0.025 * (1.0 - vy) + sin(vy * 60.0 + ux * 40.0) * 0.006
+			arch_img.set_pixel(x, y, Color(col_val, col_val * 0.95, col_val * 1.1, a))
+	layer3_monolith.texture = ImageTexture.create_from_image(arch_img)
+	layer3_monolith.visible = true
 	layer3_monolith.offset_transform_enabled = true
 	layer3_monolith.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-	layer3_monolith.offset_transform_scale = Vector2(L3_BASE_SCALE, L3_BASE_SCALE)
+	layer3_monolith.offset_transform_scale = Vector2(L3_ARCH_BASE_SCALE, L3_ARCH_BASE_SCALE)
 
 
-func _setup_light_shafts_and_rain() -> void:
-	# Soft additive eclipse beam texture faded both lengthwise AND sideways (no hard diagonal edges!).
+func _make_radial_tex(c0: Color, c1: Color, c2: Color, sz: int = 64) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.42, 1.0])
+	g.colors = PackedColorArray([c0, c1, c2])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = sz
+	t.height = sz
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	return t
+
+
+func _setup_fx_textures() -> void:
+	# Soft additive eclipse beams.
 	var beam_img := Image.create(64, 128, false, Image.FORMAT_RGBA8)
 	for y: int in 128:
 		var v: float = float(y) / 127.0
-		var v_fade: float = sin(v * PI)
-		v_fade = v_fade * pow(1.0 - v * 0.55, 0.7)
+		var v_fade: float = sin(v * PI) * pow(1.0 - v * 0.55, 0.7)
 		for x: int in 64:
 			var u: float = float(x) / 63.0
 			var h_fade: float = pow(sin(u * PI), 2.2)
-			var a: float = clampf(h_fade * v_fade * 0.72, 0.0, 1.0)
-			beam_img.set_pixel(x, y, Color(0.96, 0.84, 0.54, a))
+			beam_img.set_pixel(x, y, Color(0.96, 0.84, 0.54, clampf(h_fade * v_fade * 0.72, 0.0, 1.0)))
 	var beam_tex := ImageTexture.create_from_image(beam_img)
 	shaft_a.texture = beam_tex
 	shaft_b.texture = beam_tex
 
-	# Crisp lightweight rain streak texture (shared across far + near rain).
+	# Doorway warm torchlight bloom.
+	doorway_torch.texture = _make_radial_tex(
+		Color(1.0, 0.70, 0.24, 0.92),
+		Color(0.95, 0.42, 0.12, 0.42),
+		Color(0.90, 0.25, 0.05, 0.0),
+		96
+	)
+
+	# Glowing amber eye flares.
+	var eye_tex := _make_radial_tex(
+		Color(1.0, 0.96, 0.72, 1.0),
+		Color(1.0, 0.58, 0.10, 0.75),
+		Color(0.95, 0.24, 0.02, 0.0),
+		48
+	)
+	for ef: TextureRect in [eye_l, eye_r, lunge_eye_l, lunge_eye_r]:
+		ef.texture = eye_tex
+
+	# Revolver muzzle flash bloom.
+	muzzle_flash.texture = _make_radial_tex(
+		Color(1.0, 0.98, 0.82, 1.0),
+		Color(1.0, 0.74, 0.22, 0.80),
+		Color(1.0, 0.36, 0.05, 0.0),
+		64
+	)
+
+	# Rain, sandstorm, ember & dust particle textures.
 	var streak_img := Image.create(3, 32, false, Image.FORMAT_RGBA8)
 	for y: int in 32:
 		var a: float = sin(float(y) / 31.0 * PI)
@@ -387,17 +480,43 @@ func _setup_light_shafts_and_rain() -> void:
 	far_rain.emitting = true
 	near_rain.emitting = true
 
+	var sand_img := Image.create(24, 6, false, Image.FORMAT_RGBA8)
+	for y: int in 6:
+		var vy: float = sin(float(y) / 5.0 * PI)
+		for x: int in 24:
+			var vx: float = sin(float(x) / 23.0 * PI)
+			sand_img.set_pixel(x, y, Color(0.92, 0.72, 0.38, vx * vy * 0.58))
+	sand_particles.texture = ImageTexture.create_from_image(sand_img)
+
+	ember_particles.texture = _make_radial_tex(
+		Color(1.0, 0.42, 0.18, 0.95),
+		Color(0.86, 0.14, 0.10, 0.50),
+		Color(0.55, 0.04, 0.04, 0.0),
+		24
+	)
+	mummy_dust.texture = _make_radial_tex(
+		Color(0.76, 0.64, 0.46, 0.56),
+		Color(0.54, 0.44, 0.32, 0.28),
+		Color(0.32, 0.26, 0.18, 0.0),
+		48
+	)
+	mummy_sparks.texture = _make_radial_tex(
+		Color(1.0, 0.95, 0.65, 1.0),
+		Color(1.0, 0.62, 0.18, 0.65),
+		Color(1.0, 0.25, 0.05, 0.0),
+		20
+	)
+
 
 func _setup_scrim_and_vignette() -> void:
-	# Balanced dark obsidian scrim keeping left menu ultra-readable while letting the monolith reveal.
 	var scrim_grad := Gradient.new()
-	scrim_grad.offsets = PackedFloat32Array([0.0, 0.26, 0.46, 0.70, 1.0])
+	scrim_grad.offsets = PackedFloat32Array([0.0, 0.28, 0.46, 0.72, 1.0])
 	scrim_grad.colors = PackedColorArray([
-		Color(0.02, 0.025, 0.04, 0.64),
-		Color(0.02, 0.025, 0.04, 0.48),
-		Color(0.025, 0.03, 0.045, 0.20),
-		Color(0.025, 0.03, 0.045, 0.04),
-		Color(0.02, 0.025, 0.04, 0.14),
+		Color(0.02, 0.025, 0.04, 0.76),
+		Color(0.02, 0.025, 0.04, 0.52),
+		Color(0.025, 0.03, 0.045, 0.16),
+		Color(0.025, 0.03, 0.045, 0.02),
+		Color(0.02, 0.025, 0.04, 0.16),
 	])
 	var scrim_tex := GradientTexture2D.new()
 	scrim_tex.gradient = scrim_grad
@@ -408,38 +527,29 @@ func _setup_scrim_and_vignette() -> void:
 	scrim_rect.texture = scrim_tex
 
 	var vig_grad := Gradient.new()
-	vig_grad.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	vig_grad.offsets = PackedFloat32Array([0.0, 0.60, 1.0])
 	vig_grad.colors = PackedColorArray([
 		Color(0.0, 0.0, 0.0, 0.0),
-		Color(0.04, 0.03, 0.02, 0.14),
-		Color(0.015, 0.018, 0.028, 0.66),
+		Color(0.04, 0.03, 0.02, 0.16),
+		Color(0.015, 0.018, 0.028, 0.72),
 	])
 	var vig_tex := GradientTexture2D.new()
 	vig_tex.gradient = vig_grad
 	vig_tex.width = 256
 	vig_tex.height = 256
 	vig_tex.fill = GradientTexture2D.FILL_RADIAL
-	vig_tex.fill_from = Vector2(0.58, 0.46)
+	vig_tex.fill_from = Vector2(0.60, 0.48)
 	vig_tex.fill_to = Vector2(1.2, 1.2)
 	vignette_rect.texture = vig_tex
 
 
 func _setup_dust_particles() -> void:
-	var dot_grad := Gradient.new()
-	dot_grad.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
-	dot_grad.colors = PackedColorArray([
+	dust_particles.texture = _make_radial_tex(
 		Color(1.0, 0.88, 0.58, 0.90),
 		Color(0.86, 0.68, 0.34, 0.38),
 		Color(0.78, 0.62, 0.28, 0.0),
-	])
-	var dot_tex := GradientTexture2D.new()
-	dot_tex.gradient = dot_grad
-	dot_tex.width = 24
-	dot_tex.height = 24
-	dot_tex.fill = GradientTexture2D.FILL_RADIAL
-	dot_tex.fill_from = Vector2(0.5, 0.5)
-	dot_tex.fill_to = Vector2(1.0, 0.5)
-	dust_particles.texture = dot_tex
+		24
+	)
 	var fade := Gradient.new()
 	fade.offsets = PackedFloat32Array([0.0, 0.18, 0.78, 1.0])
 	fade.colors = PackedColorArray([
@@ -559,37 +669,193 @@ func _setup_menu_items() -> void:
 
 func _on_item_hover(btn: Button, hovered: bool) -> void:
 	_animate_menu_item(btn, hovered)
+	if _starting_game:
+		return
+	if btn == btn_new_game:
+		_trigger_new_game_dolly(0.15 if hovered else 0.0, 0.90 if hovered else 0.14)
+	elif btn == btn_continue:
+		if hovered:
+			_trigger_continue_gunshot()
+	elif btn == btn_settings:
+		_trigger_settings_mummy_rise(hovered)
+	elif btn == btn_chapters:
+		if hovered:
+			_weather_cycle_idx = (_weather_cycle_idx + 1) % 3
+			_weather_shift_count += 1
+			_apply_weather_visuals(_weather_cycle_idx, true)
+	elif btn == btn_exit:
+		if hovered:
+			_trigger_quit_jumpscare()
+		else:
+			_retreat_jumpscare()
+
+
+func _trigger_new_game_dolly(target_zoom: float, torch_val: float, dur: float = 0.65) -> void:
+	if _dolly_tween != null and _dolly_tween.is_valid():
+		_dolly_tween.kill()
+	_dolly_tween = create_tween()
+	_dolly_tween.set_ignore_time_scale(true)
+	_dolly_tween.set_parallel(true)
+	var shift := Vector2(-target_zoom * 145.0, -target_zoom * 22.0)
+	_dolly_tween.tween_property(self, "_dolly_zoom", target_zoom, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_dolly_tween.tween_property(self, "_dolly_shift", shift, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_dolly_tween.tween_property(self, "_torch_intensity", torch_val, dur * 0.8)
+
+
+func _on_new_game_pressed() -> void:
+	if _starting_game:
+		return
+	_starting_game = true
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	_trigger_new_game_dolly(0.28, 1.0, 0.42)
+	var my_tok: int = _fx_token
+	await get_tree().create_timer(0.38, true, false, true).timeout
+	if my_tok == _fx_token and is_inside_tree():
+		GameManager.start_new_game()
+
+
+func _trigger_continue_gunshot() -> void:
+	if _gunshot_cooldown > 0.0:
+		return
+	_gunshot_cooldown = GUNSHOT_COOLDOWN_SEC
+	_gunshot_count += 1
+	AudioManager.play_sfx(&"menu_gunshot", 0.04, -1.5)
+	_shake_amp = maxf(_shake_amp, 6.5)
+
+	# Compute live tracer line from Hunter barrel tip straight to Mummy chest.
+	var barrel_px: Vector2 = hunter_sprite.global_position + Vector2(hunter_sprite.size.x * 0.96, hunter_sprite.size.y * 0.14)
+	var chest_px: Vector2 = mummy_sprite.global_position + Vector2(mummy_sprite.size.x * 0.48, mummy_sprite.size.y * 0.44)
+	var diff: Vector2 = chest_px - barrel_px
+	bullet_tracer.position = barrel_px
+	bullet_tracer.size = Vector2(maxf(40.0, diff.length()), 3.5)
+	bullet_tracer.pivot_offset = Vector2(0.0, 1.75)
+	bullet_tracer.rotation = diff.angle()
+	bullet_tracer.visible = true
+	bullet_tracer.modulate.a = 1.0
+	muzzle_flash.visible = true
+	muzzle_flash.modulate.a = 1.0
+	mummy_sparks.restart()
+
+	if _hunter_tween != null and _hunter_tween.is_valid():
+		_hunter_tween.kill()
+	_hunter_tween = create_tween()
+	_hunter_tween.set_ignore_time_scale(true)
+	_hunter_tween.set_parallel(true)
+	_hunter_recoil_rot = -0.095
+	_mummy_recoil_x = 26.0
+	_mummy_recoil_rot = 0.075
+	_hunter_tween.tween_property(self, "_hunter_recoil_rot", 0.0, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_hunter_tween.tween_property(self, "_mummy_recoil_x", 0.0, 0.34).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_hunter_tween.tween_property(self, "_mummy_recoil_rot", 0.0, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_hunter_tween.tween_property(muzzle_flash, "modulate:a", 0.0, 0.09)
+	_hunter_tween.tween_property(bullet_tracer, "modulate:a", 0.0, 0.08)
+	_hunter_tween.chain().tween_callback(func() -> void:
+		muzzle_flash.visible = false
+		bullet_tracer.visible = false
+	)
+
+
+func _trigger_settings_mummy_rise(hovered: bool) -> void:
+	if _mummy_tween != null and _mummy_tween.is_valid():
+		_mummy_tween.kill()
+	_mummy_tween = create_tween()
+	_mummy_tween.set_ignore_time_scale(true)
+	_mummy_tween.set_parallel(true)
 	if hovered:
-		if btn == btn_continue or btn == btn_new_game:
-			_tween_world_reaction(0.25, 0.015, 0.0)
-		elif btn == btn_chapters:
-			_tween_world_reaction(0.08, 0.005, 0.0)
-			_trigger_pillar_cyan_pulse()
-		elif btn == btn_settings or btn == btn_exit:
-			_tween_world_reaction(0.0, 0.0, 0.22)
+		_mummy_rise_count += 1
+		AudioManager.play_sfx(&"menu_mummy_rise", 0.03, -2.5)
+		_shake_amp = maxf(_shake_amp, 4.5)
+		mummy_dust.emitting = true
+		# Start clipped deep inside courtyard floor, then rise menacingly to full height + ignite amber eyes.
+		_mummy_rise_y = 220.0
+		_mummy_tween.tween_property(self, "_mummy_rise_y", -18.0, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_mummy_tween.tween_property(self, "_mummy_eye_boost", 1.0, 0.55)
 	else:
-		_tween_world_reaction(0.0, 0.0, 0.0)
+		mummy_dust.emitting = false
+		_mummy_tween.tween_property(self, "_mummy_rise_y", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		_mummy_tween.tween_property(self, "_mummy_eye_boost", 0.28, 0.45)
 
 
-func _tween_world_reaction(shaft_boost: float, zoom_boost: float, settle_dim: float) -> void:
-	if _world_tween != null and _world_tween.is_valid():
-		_world_tween.kill()
-	_world_tween = create_tween()
-	_world_tween.set_ignore_time_scale(true)
-	_world_tween.set_parallel(true)
-	_world_tween.tween_property(self, "_hover_shaft_boost", shaft_boost, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_world_tween.tween_property(self, "_hover_zoom_boost", zoom_boost, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_world_tween.tween_property(self, "_hover_settle_dim", settle_dim, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+func _apply_weather_visuals(mode: int, animate: bool) -> void:
+	_weather_mode = mode
+	var target_tint := Color(0.10, 0.16, 0.26, 0.10)
+	match mode:
+		WeatherMode.STORM_RAIN:
+			far_rain.emitting = true
+			near_rain.emitting = true
+			sand_particles.emitting = false
+			ember_particles.emitting = false
+			target_tint = Color(0.10, 0.18, 0.30, 0.12)
+			if animate:
+				_lightning_alpha = 0.88
+		WeatherMode.SANDSTORM:
+			far_rain.emitting = false
+			near_rain.emitting = false
+			sand_particles.emitting = true
+			ember_particles.emitting = false
+			target_tint = Color(0.76, 0.52, 0.18, 0.24)
+		WeatherMode.BLOOD_ECLIPSE:
+			far_rain.emitting = false
+			near_rain.emitting = false
+			sand_particles.emitting = false
+			ember_particles.emitting = true
+			target_tint = Color(0.68, 0.08, 0.08, 0.28)
+	if not animate:
+		weather_tint.color = target_tint
+		return
+	if _weather_tween != null and _weather_tween.is_valid():
+		_weather_tween.kill()
+	_weather_tween = create_tween()
+	_weather_tween.set_ignore_time_scale(true)
+	_weather_tween.tween_property(weather_tint, "color", target_tint, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-func _trigger_pillar_cyan_pulse() -> void:
-	if _cyan_tween != null and _cyan_tween.is_valid():
-		_cyan_tween.kill()
-	_cyan_tween = create_tween()
-	_cyan_tween.set_ignore_time_scale(true)
-	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.95, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.24, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.0, 0.45)
+func _trigger_quit_jumpscare() -> void:
+	if _jumpscare_cooldown > 0.0 or _jumpscare_active:
+		return
+	_jumpscare_cooldown = JUMPSCARE_COOLDOWN_SEC
+	_jumpscare_active = true
+	_jumpscare_count += 1
+	var my_tok: int = _fx_token
+	# Brief 0.08 s tension drop before explosive lunge!
+	await get_tree().create_timer(0.08, true, false, true).timeout
+	if my_tok != _fx_token or not is_inside_tree() or not _jumpscare_active:
+		return
+	AudioManager.play_sfx(&"menu_mummy_scream", 0.03, -0.5)
+	_shake_amp = 14.0
+	_mummy_eye_boost = 1.0
+	mummy_sprite.visible = false
+	mummy_lunge.visible = true
+	mummy_lunge.scale = Vector2(1.0, 1.0)
+	mummy_lunge.position = Vector2(680.0, 110.0)
+	blood_flash.color.a = 0.44
+	if _lunge_tween != null and _lunge_tween.is_valid():
+		_lunge_tween.kill()
+	_lunge_tween = create_tween()
+	_lunge_tween.set_ignore_time_scale(true)
+	_lunge_tween.set_parallel(true)
+	_lunge_tween.tween_property(mummy_lunge, "scale", Vector2(2.75, 2.75), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_lunge_tween.tween_property(mummy_lunge, "position", Vector2(390.0, 42.0), 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_lunge_tween.tween_property(blood_flash, "color:a", 0.08, 0.55)
+
+
+func _retreat_jumpscare() -> void:
+	if not _jumpscare_active:
+		return
+	_jumpscare_active = false
+	if _lunge_tween != null and _lunge_tween.is_valid():
+		_lunge_tween.kill()
+	_lunge_tween = create_tween()
+	_lunge_tween.set_ignore_time_scale(true)
+	_lunge_tween.set_parallel(true)
+	_lunge_tween.tween_property(mummy_lunge, "scale", Vector2(1.0, 1.0), 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_lunge_tween.tween_property(blood_flash, "color:a", 0.0, 0.24)
+	_lunge_tween.tween_property(self, "_mummy_eye_boost", 0.28, 0.28)
+	_lunge_tween.chain().tween_callback(func() -> void:
+		mummy_lunge.visible = false
+		mummy_lunge.offset_transform_position = Vector2.ZERO
+		mummy_sprite.visible = true
+	)
 
 
 func _animate_menu_item(btn: Button, hovered: bool) -> void:
@@ -653,61 +919,6 @@ func _open_settings() -> void:
 	_settings_overlay.closed.connect(func() -> void:
 		_settings_overlay = null
 	)
-
-
-func _build_jashu_boot_grounding() -> void:
-	# Soft dark elliptical contact shadow + faint water ripple directly beneath Jashu's boots on Layer 2.
-	var sh_grad := Gradient.new()
-	sh_grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	sh_grad.colors = PackedColorArray([
-		Color(0.0, 0.0, 0.0, 0.72),
-		Color(0.02, 0.03, 0.05, 0.34),
-		Color(0.0, 0.0, 0.0, 0.0),
-	])
-	var sh_tex := GradientTexture2D.new()
-	sh_tex.gradient = sh_grad
-	sh_tex.width = 128
-	sh_tex.height = 40
-	sh_tex.fill = GradientTexture2D.FILL_RADIAL
-	sh_tex.fill_from = Vector2(0.5, 0.5)
-	sh_tex.fill_to = Vector2(1.0, 0.5)
-
-	_boot_shadow = TextureRect.new()
-	_boot_shadow.name = "BootContactShadow"
-	_boot_shadow.texture = sh_tex
-	_boot_shadow.anchor_left = 0.68
-	_boot_shadow.anchor_right = 0.90
-	_boot_shadow.anchor_top = 0.91
-	_boot_shadow.anchor_bottom = 0.985
-	_boot_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer2_jashu.add_child(_boot_shadow)
-
-	var rip_grad := Gradient.new()
-	rip_grad.offsets = PackedFloat32Array([0.0, 0.58, 0.78, 1.0])
-	rip_grad.colors = PackedColorArray([
-		Color(0.92, 0.76, 0.44, 0.0),
-		Color(0.92, 0.76, 0.44, 0.24),
-		Color(0.55, 0.72, 0.85, 0.14),
-		Color(0.0, 0.0, 0.0, 0.0),
-	])
-	var rip_tex := GradientTexture2D.new()
-	rip_tex.gradient = rip_grad
-	rip_tex.width = 128
-	rip_tex.height = 28
-	rip_tex.fill = GradientTexture2D.FILL_RADIAL
-	rip_tex.fill_from = Vector2(0.5, 0.5)
-	rip_tex.fill_to = Vector2(1.0, 0.5)
-
-	_boot_ripple = TextureRect.new()
-	_boot_ripple.name = "BootWaterRipple"
-	_boot_ripple.texture = rip_tex
-	_boot_ripple.anchor_left = 0.66
-	_boot_ripple.anchor_right = 0.92
-	_boot_ripple.anchor_top = 0.925
-	_boot_ripple.anchor_bottom = 0.99
-	_boot_ripple.pivot_offset = Vector2(160.0, 22.0)
-	_boot_ripple.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer2_jashu.add_child(_boot_ripple)
 
 
 func _on_settings_changed(_settings: Dictionary) -> void:

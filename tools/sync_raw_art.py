@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = ROOT / "raw_art"
 OUT_BG = ROOT / "assets" / "textures" / "backgrounds"
 OUT_TITLE_PARALLAX = ROOT / "assets" / "textures" / "title_parallax"
+OUT_TITLE_MENU = ROOT / "assets" / "textures" / "title_menu"
 OUT_TEX_ROOT = ROOT / "assets" / "textures"
 OUT_UI = ROOT / "assets" / "sprites" / "ui"
 OUT_MUSIC = ROOT / "assets" / "audio" / "music"
@@ -40,9 +41,15 @@ TITLE_PARALLAX_NAMES = {
     "title_layer2_jashu_pillar.png": "chroma",
     "title_layer3_left_monolith.png": "chroma",
 }
+MENU_PARALLAX_NAMES = {
+    "menu_ruins_bg.png": "opaque",
+    "menu_mummy.png": "chroma",
+    "menu_hunter_back.png": "chroma",
+}
 OUT_PROPS = ROOT / "assets" / "sprites" / "props"
 TITLE_PARALLAX_SIZE = (2112, 1188)
 PROOF_TITLE_PARALLAX_PATH = RAW_ROOT / "title_parallax_check.png"
+PROOF_TITLE_MENU_PATH = RAW_ROOT / "menu_mummy_check.png"
 
 AUDIO_EXTS = {".mp3", ".ogg", ".wav"}
 SKIP_DIR_NAMES = {"fails", "__pycache__"}
@@ -232,6 +239,108 @@ def _process_title_parallax_plate(src: Path, dst: Path, mode: str, dry_run: bool
     Image.fromarray(res_arr, mode="RGBA").save(dst, "PNG")
     fg_pct = (res_arr[:, :, 3] > 128).mean() * 100.0
     print(f"[OK] TITLE PLATE (chroma): {src.name} -> {dst.relative_to(ROOT)} (2112x1188, fg={fg_pct:.1f}%)")
+
+
+def _process_menu_chroma_sprite(src: Path, dst: Path, dry_run: bool) -> None:
+    if dry_run:
+        print(f"[DRY] MENU SPRITE (chroma): {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)}")
+        return
+    import cv2
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    rgba = np.array(Image.open(src).convert("RGBA"), dtype=np.uint8)
+    h, w, _ = rgba.shape
+    cy0 = int(round(h * 0.90))
+    cx0 = int(round(w * 0.90))
+    rgba[cy0:h, cx0:w] = [0, 255, 0, 255]
+
+    r = rgba[:, :, 0].astype(np.int16)
+    g = rgba[:, :, 1].astype(np.int16)
+    b = rgba[:, :, 2].astype(np.int16)
+    max_rb = np.maximum(r, b)
+    is_green = (g >= 155) & ((g - max_rb) >= 62)
+    alpha = np.where(is_green, 0, 255).astype(np.uint8)
+
+    # Remove tiny isolated neon green artifacts (area < 240 px).
+    num_lbl, lbl_img, stats, _ = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8), connectivity=8)
+    clean_alpha = np.zeros((h, w), dtype=np.uint8)
+    for lbl in range(1, num_lbl):
+        if int(stats[lbl, cv2.CC_STAT_AREA]) >= 240:
+            clean_alpha[lbl_img == lbl] = 255
+    alpha = clean_alpha
+
+    # 2-pass edge green-despill protecting turquoise patina where B >= G - 20.
+    kernel = np.ones((3, 3), dtype=np.uint8)
+    out = rgba.copy()
+    for _ in range(2):
+        touches_trans = cv2.dilate((alpha == 0).astype(np.uint8), kernel, iterations=1) > 0
+        rr = out[:, :, 0].astype(np.int16)
+        gg = out[:, :, 1].astype(np.int16)
+        bb = out[:, :, 2].astype(np.int16)
+        mrb = np.maximum(rr, bb)
+        fringe = (alpha > 0) & touches_trans & (gg >= 120) & ((gg - mrb) >= 34)
+        alpha[fringe] = 0
+        edge_spill = (alpha > 0) & touches_trans & (gg > mrb) & ((gg - bb) > 20)
+        out[:, :, 1][edge_spill] = mrb[edge_spill].astype(np.uint8)
+
+    # Mild global despill on neon green reflections inside bandages/straps.
+    rr = out[:, :, 0].astype(np.int16)
+    gg = out[:, :, 1].astype(np.int16)
+    bb = out[:, :, 2].astype(np.int16)
+    mrb = np.maximum(rr, bb)
+    vivid = (alpha > 0) & (gg > mrb) & ((gg - mrb) >= 24) & ((gg - bb) > 22)
+    out[:, :, 1][vivid] = mrb[vivid].astype(np.uint8)
+    out[:, :, 3] = alpha
+
+    ys, xs = np.where(alpha > 0)
+    if ys.size == 0:
+        print(f"[SKIP] MENU SPRITE empty after keying: {src.name}")
+        return
+    # Tight crop with 12 px margin and cap max edge at 1024 px for fast gl_compatibility load.
+    y0 = max(0, int(ys.min()) - 12)
+    y1 = min(h, int(ys.max()) + 13)
+    x0 = max(0, int(xs.min()) - 12)
+    x1 = min(w, int(xs.max()) + 13)
+    crop = out[y0:y1, x0:x1]
+    ch, cw, _ = crop.shape
+    scale = min(1024.0 / max(1.0, float(cw)), 1024.0 / max(1.0, float(ch)))
+    nw = max(1, int(round(cw * scale)))
+    nh = max(1, int(round(ch * scale)))
+    resized = np.array(Image.fromarray(crop, mode="RGBA").resize((nw, nh), Image.Resampling.LANCZOS), dtype=np.uint8)
+    resized[:, :, :3][resized[:, :, 3] <= 4] = 0
+    resized[:, :, 3][resized[:, :, 3] <= 4] = 0
+    Image.fromarray(resized, mode="RGBA").save(dst, "PNG")
+    # Print normalized landmark stats for eye flares / muzzle tip alignment.
+    rr2 = resized[:, :, 0].astype(np.int16)
+    gg2 = resized[:, :, 1].astype(np.int16)
+    bb2 = resized[:, :, 2].astype(np.int16)
+    green_leak = int(((resized[:, :, 3] > 128) & (gg2 >= 165) & ((gg2 - np.maximum(rr2, bb2)) >= 65)).sum())
+    print(f"[OK] MENU SPRITE (chroma): {src.name} -> {dst.relative_to(ROOT)} ({nw}x{nh}, green_leak={green_leak})")
+
+
+def _write_title_menu_proof() -> None:
+    p_bg = OUT_TITLE_MENU / "menu_ruins_bg.png"
+    p_mum = OUT_TITLE_MENU / "menu_mummy.png"
+    p_hun = OUT_TITLE_MENU / "menu_hunter_back.png"
+    if not (p_bg.exists() or p_mum.exists() or p_hun.exists()):
+        return
+    canvas = Image.new("RGBA", (1840, 620), (16, 20, 31, 255))
+    draw = ImageDraw.Draw(canvas)
+    if p_bg.exists():
+        t_bg = Image.open(p_bg).convert("RGBA").resize((760, 428), Image.Resampling.LANCZOS)
+        canvas.paste(t_bg, (24, 42))
+        draw.text((24, 18), "menu_ruins_bg.png (2112x1188)", fill=(230, 200, 120, 255))
+    if p_mum.exists():
+        m = Image.open(p_mum).convert("RGBA")
+        m.thumbnail((480, 540), Image.Resampling.LANCZOS)
+        canvas.paste(m, (820, 42), m)
+        draw.text((820, 18), f"menu_mummy.png ({m.width}x{m.height})", fill=(230, 200, 120, 255))
+    if p_hun.exists():
+        hu = Image.open(p_hun).convert("RGBA")
+        hu.thumbnail((480, 540), Image.Resampling.LANCZOS)
+        canvas.paste(hu, (1330, 42), hu)
+        draw.text((1330, 18), f"menu_hunter_back.png ({hu.width}x{hu.height})", fill=(230, 200, 120, 255))
+    canvas.save(PROOF_TITLE_MENU_PATH, "PNG")
+    print(f"[OK] MENU PROOF: {PROOF_TITLE_MENU_PATH.relative_to(ROOT)}")
 
 
 def _write_title_parallax_proof() -> None:
@@ -556,7 +665,17 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
     stats = {"updated": 0, "up_to_date": 0, "skipped": 0}
 
     for fname_l, src in sorted(images.items()):
-        if fname_l in TITLE_PARALLAX_NAMES:
+        if fname_l in MENU_PARALLAX_NAMES:
+            dst = OUT_TITLE_MENU / fname_l
+            if _is_up_to_date(src, dst, force):
+                stats["up_to_date"] += 1
+            else:
+                if MENU_PARALLAX_NAMES[fname_l] == "opaque":
+                    _process_title_parallax_plate(src, dst, "opaque", dry_run)
+                else:
+                    _process_menu_chroma_sprite(src, dst, dry_run)
+                stats["updated"] += 1
+        elif fname_l in TITLE_PARALLAX_NAMES:
             dst = OUT_TITLE_PARALLAX / fname_l
             if _is_up_to_date(src, dst, force):
                 stats["up_to_date"] += 1
@@ -635,6 +754,7 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
     if not dry_run:
         _write_bg_proof_sheet()
         _write_title_parallax_proof()
+        _write_title_menu_proof()
 
     print(
         f"sync_raw_art summary: updated={stats['updated']} "

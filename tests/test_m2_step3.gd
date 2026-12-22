@@ -123,11 +123,13 @@ func _run_all() -> void:
 	_assert(sf.get_frame_count(&"stagger") == 2 and sf.get_frame_count(&"death") == 4, "Shield stagger/death counts wrong")
 
 	var sh_bars: EnemyBars = sh.get_node("OverheadBars") as EnemyBars
-	_assert(sh_bars != null and sh_bars.visible, "Shield must show overhead EnemyBars")
+	_assert(sh_bars != null and not sh_bars.visible, "Full-HP out-of-aggro Shield bars must start hidden")
 
 	# Place Jashu directly in FRONT of Shield (_facing = -1 -> front is left X < sh.x)
 	sh._facing = -1
 	lvl.player.global_position = Vector3(sh.global_position.x - 1.4, 0.2, 0.0)
+	sh._sync_bars()
+	_assert(sh_bars.visible, "Shield bars must show inside aggro range")
 	var blocked_flags: Dictionary = {"bullet": false, "melee": false}
 	sh.shield_blocked.connect(func(is_b: bool) -> void:
 		if is_b:
@@ -153,7 +155,7 @@ func _run_all() -> void:
 	sh.apply_gun_parry(2.0)
 	_assert(sh._state == &"stagger" and sh.posture == sh.max_posture, "Gun-Parry must break shield guard")
 	sh.take_melee_hit(999, 0)
-	_assert(sh.is_dead and not sh_bars.visible, "Staggered finisher must kill Shield and hide bars")
+	_assert(sh.is_dead and sh_bars.is_hiding_or_dead(), "Staggered finisher must kill Shield and fade out bars")
 
 	# Tutorial check: appears at X=104 when alive, clears when Shield_V3_1 dies
 	lvl._tut_shield_done = false

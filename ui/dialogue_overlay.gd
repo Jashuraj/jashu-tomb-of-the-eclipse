@@ -124,6 +124,14 @@ func _on_dialogue_started(speaker: String, line: String) -> void:
 	panel.visible = true
 
 
+func dismiss_all() -> void:
+	_queue.clear()
+	_active = false
+	_is_auto_dismiss_line = false
+	panel.visible = false
+	DialogueManager.hide_line()
+
+
 func _on_dialogue_ended() -> void:
 	_active = false
 	panel.visible = false

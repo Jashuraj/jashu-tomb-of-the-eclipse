@@ -4,10 +4,12 @@ extends Node3D
 ## Supports painted 1920x1080 panoramas via auto-swap plus rich 3D atmospheric fallback layers.
 
 const SKY_SHADER: Shader = preload("res://shaders/sky_gradient.gdshader")
+const HARBOR_WATER_SHADER: Shader = preload("res://shaders/harbor_water.gdshader")
 const PANORAMA_Z: float = -28.0
 const PARALLAX_RATE: float = 0.14
 const PARALLAX_MAX_SHIFT: float = 12.0
 const LEVEL_MID_X: float = 96.0
+const HARBOR_HORIZON_UV_Y: float = 0.64
 
 var _mode: StringName = &"harbor"
 var _target: Node3D = null
@@ -27,7 +29,7 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		&"harbor":
 			if not _has_panorama:
 				_build_harbor_skyline()
-			_build_water_plane(-1.6, Color(0.03, 0.06, 0.11, 1.0))
+			_build_animated_harbor_water(-0.65)
 		&"museum":
 			if not _has_panorama:
 				_build_museum_arches()
@@ -37,7 +39,7 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		&"ship":
 			if not _has_panorama:
 				_build_cairo_skyline()
-			_build_water_plane(-2.4, Color(0.02, 0.05, 0.10, 1.0))
+			_build_animated_harbor_water(-1.6)
 		&"desert":
 			if not _has_panorama:
 				_build_desert_pyramids()
@@ -64,9 +66,18 @@ func _sync_parallax() -> void:
 	if _sky_quad != null:
 		# Enormous 120x68 camera-tracking vista guarantees 100% viewport fill (zero black voids top/bottom/behind).
 		var drift_x: float = clampf((cx - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
-		var y_bias: float = -2.2 if (_mode == &"harbor" or _mode == &"ship") else -1.2
 		_sky_quad.position.x = cx - drift_x
-		_sky_quad.position.y = cy + y_bias
+		if _mode == &"harbor" and _has_panorama:
+			# Align painted harbor horizon (~64% down quad) right behind pier edge at Y = +0.05 m; bottom edge <= -24 m.
+			var quad_h: float = (_sky_quad.mesh as QuadMesh).size.y if _sky_quad.mesh is QuadMesh else 68.0
+			var horizon_center_y: float = 0.05 + (HARBOR_HORIZON_UV_Y - 0.5) * quad_h
+			_sky_quad.position.y = horizon_center_y
+		elif _mode == &"desert":
+			# Keep desert dunes & pyramid bases well below arena ground slab (bottom <= -28 m).
+			_sky_quad.position.y = maxf(cy + 4.5, 6.0)
+		else:
+			var y_bias: float = -2.2 if _mode == &"ship" else -1.2
+			_sky_quad.position.y = cy + y_bias
 	if _skyline_root != null:
 		_skyline_root.position.x = px * 0.55
 	if _water_plane != null:
@@ -136,6 +147,24 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 		_sky_quad.material_override = sm
 	_sky_quad.mesh = qm
 	add_child(_sky_quad)
+
+
+func _build_animated_harbor_water(y_level: float) -> void:
+	_water_plane = MeshInstance3D.new()
+	_water_plane.name = "HarborWaterPlane"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(260.0, 34.0)
+	pm.subdivide_width = 8
+	pm.subdivide_depth = 4
+	_water_plane.mesh = pm
+	# Spans Z = -26.0..+8.0 m (centered at -9.0), width 260 m, directly beneath & behind pier deck.
+	_water_plane.position = Vector3(0.0, y_level, -9.0)
+	_water_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sm := ShaderMaterial.new()
+	sm.shader = HARBOR_WATER_SHADER
+	_water_plane.material_override = sm
+	_water_mat = null
+	add_child(_water_plane)
 
 
 func _build_water_plane(y_level: float, water_col: Color) -> void:

@@ -350,6 +350,10 @@ func _add_wall_run_panel(node_name: String, center_x: float, span_width: float) 
 
 
 func _add_pier_pilings(x_start: float, x_end: float, step_m: float, z_pos: float = -1.1) -> void:
+	var wet_mat := StandardMaterial3D.new()
+	wet_mat.albedo_color = Color(0.05, 0.07, 0.10, 1.0)
+	wet_mat.roughness = 0.16
+	wet_mat.metallic = 0.25
 	var x: float = x_start
 	var idx: int = 0
 	while x <= x_end + 0.1:
@@ -365,6 +369,19 @@ func _add_pier_pilings(x_start: float, x_end: float, step_m: float, z_pos: float
 		p_node.position = Vector3(x, -3.9, z_pos)
 		p_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		world_root.add_child(p_node)
+		# Wet dark tide waterline collar at Y = -0.65 m where harbor water laps against pilings.
+		var collar := MeshInstance3D.new()
+		collar.name = "WaterlineCollar_%d_%d" % [int(x), idx]
+		var cc := CylinderMesh.new()
+		cc.top_radius = 0.275
+		cc.bottom_radius = 0.29
+		cc.height = 0.48
+		cc.radial_segments = 8
+		collar.mesh = cc
+		collar.material_override = wet_mat
+		collar.position = Vector3(x, -0.65, z_pos)
+		collar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world_root.add_child(collar)
 		x += step_m
 		idx += 1
 
@@ -473,6 +490,215 @@ func _build_geometry() -> void:
 	_swing_beam = _add_box_body(world_root, "SwingingCargoBeam", Vector3(_swing_base_x, 0.2, 0.0), Vector3(4.2, 0.6, 2.4), wood, 1, _mat_wood)
 	_add_box_body(world_root, "EscapeEnd", Vector3(226.0, -0.5, 0.0), Vector3(20.0, 1.0, 3.4), concrete, 1, _mat_concrete)
 	_add_pier_pilings(218.0, 234.0, 6.0, -1.2)
+	_build_dock_props()
+
+
+func _make_lamp_halo_tex() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.28, 1.0])
+	g.colors = PackedColorArray([
+		Color(1.0, 0.78, 0.36, 0.62),
+		Color(1.0, 0.62, 0.22, 0.22),
+		Color(0.95, 0.52, 0.18, 0.0),
+	])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 64
+	t.height = 64
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	return t
+
+
+func _build_dock_props() -> void:
+	var props := Node3D.new()
+	props.name = "DockProps"
+	world_root.add_child(props)
+
+	var rope_mat := StandardMaterial3D.new()
+	rope_mat.albedo_color = Color(0.28, 0.22, 0.15, 1.0)
+	rope_mat.roughness = 0.96
+	var barrel_mat := StandardMaterial3D.new()
+	barrel_mat.albedo_color = Color(0.26, 0.19, 0.13, 1.0)
+	barrel_mat.roughness = 0.80
+	var rust_rail_mat := StandardMaterial3D.new()
+	rust_rail_mat.albedo_color = Color(0.18, 0.13, 0.11, 1.0)
+	rust_rail_mat.metallic = 0.62
+	rust_rail_mat.roughness = 0.68
+	var bulb_mat := StandardMaterial3D.new()
+	bulb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bulb_mat.albedo_color = Color(1.0, 0.82, 0.44, 1.0)
+	var puddle_mat := StandardMaterial3D.new()
+	puddle_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puddle_mat.albedo_color = Color(0.10, 0.16, 0.24, 0.34)
+	puddle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var halo_tex: GradientTexture2D = _make_lamp_halo_tex()
+
+	# 1. Heavy iron mooring bollards + rope coils flush on deck (Y = 0.0) along back edge.
+	for bx: float in [4.0, 18.0, 30.0, 44.0, 61.5, 78.0, 91.0, 114.0, 128.0, 174.0, 219.0, 232.0]:
+		var bollard := Node3D.new()
+		bollard.name = "MooringBollard_%d" % int(bx)
+		bollard.position = Vector3(bx, 0.0, -1.32)
+		var base := MeshInstance3D.new()
+		var bbm := BoxMesh.new()
+		bbm.size = Vector3(0.56, 0.10, 0.46)
+		base.mesh = bbm
+		base.material_override = _mat_iron
+		base.position = Vector3(0.0, 0.05, 0.0)
+		bollard.add_child(base)
+		var post := MeshInstance3D.new()
+		var pcm := CylinderMesh.new()
+		pcm.top_radius = 0.12
+		pcm.bottom_radius = 0.14
+		pcm.height = 0.46
+		pcm.radial_segments = 8
+		post.mesh = pcm
+		post.material_override = _mat_iron
+		post.position = Vector3(0.0, 0.30, 0.0)
+		bollard.add_child(post)
+		var cap := MeshInstance3D.new()
+		var ccm := CylinderMesh.new()
+		ccm.top_radius = 0.17
+		ccm.bottom_radius = 0.15
+		ccm.height = 0.09
+		ccm.radial_segments = 8
+		cap.mesh = ccm
+		cap.material_override = _mat_iron
+		cap.position = Vector3(0.0, 0.54, 0.0)
+		bollard.add_child(cap)
+		var rope := MeshInstance3D.new()
+		var rcm := TorusMesh.new()
+		rcm.inner_radius = 0.12
+		rcm.outer_radius = 0.19
+		rope.mesh = rcm
+		rope.material_override = rope_mat
+		rope.position = Vector3(0.0, 0.24, 0.0)
+		bollard.add_child(rope)
+		props.add_child(bollard)
+
+	# 2. Wooden cargo pallets & stacked barrels along back edge (never blocking combat lane).
+	for px: float in [9.5, 36.5, 74.5, 102.0, 132.5, 224.0]:
+		var grp := Node3D.new()
+		grp.name = "CargoCluster_%d" % int(px)
+		grp.position = Vector3(px, 0.0, -1.18)
+		var pallet := MeshInstance3D.new()
+		var pbm := BoxMesh.new()
+		pbm.size = Vector3(1.55, 0.12, 0.95)
+		pallet.mesh = pbm
+		pallet.material_override = _mat_wood
+		pallet.position = Vector3(0.0, 0.06, 0.0)
+		grp.add_child(pallet)
+		for bi: int in 2:
+			var barrel := MeshInstance3D.new()
+			var bcm := CylinderMesh.new()
+			bcm.top_radius = 0.26
+			bcm.bottom_radius = 0.26
+			bcm.height = 0.78
+			bcm.radial_segments = 10
+			barrel.mesh = bcm
+			barrel.material_override = barrel_mat
+			barrel.position = Vector3(-0.34 + float(bi) * 0.62, 0.12 + 0.39, 0.0)
+			grp.add_child(barrel)
+		var top_crate := MeshInstance3D.new()
+		var cbm := BoxMesh.new()
+		cbm.size = Vector3(0.58, 0.50, 0.58)
+		top_crate.mesh = cbm
+		top_crate.material_override = _mat_crate
+		top_crate.position = Vector3(0.0, 0.12 + 0.78 + 0.25, -0.04)
+		grp.add_child(top_crate)
+		props.add_child(grp)
+
+	# 3. Rusted background dock railings along solid pier spans.
+	var rail_spans: Array = [
+		[-3.0, 23.0],
+		[29.0, 47.0],
+		[60.0, 84.0],
+		[86.5, 134.0],
+		[217.5, 235.0],
+	]
+	for span: Array in rail_spans:
+		var sx: float = float(span[0])
+		var ex: float = float(span[1])
+		var w: float = ex - sx
+		var mid: float = (sx + ex) * 0.5
+		for ry: float in [0.46, 0.92]:
+			var bar := MeshInstance3D.new()
+			var bbm := BoxMesh.new()
+			bbm.size = Vector3(w, 0.045, 0.045)
+			bar.mesh = bbm
+			bar.material_override = rust_rail_mat
+			bar.position = Vector3(mid, ry, -1.52)
+			bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			props.add_child(bar)
+		var count: int = maxi(2, int(w / 2.8))
+		for i: int in count:
+			var t: float = float(i) / float(maxi(1, count - 1))
+			var post := MeshInstance3D.new()
+			var pm := BoxMesh.new()
+			pm.size = Vector3(0.06, 0.96, 0.06)
+			post.mesh = pm
+			post.material_override = rust_rail_mat
+			post.position = Vector3(lerpf(sx, ex, t), 0.48, -1.52)
+			post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			props.add_child(post)
+
+	# 4. Warm-amber hanging pier lamp posts (emissive bulb + soft halo billboard, zero extra OmniLight3D).
+	for lx: float in [8.0, 21.0, 38.0, 68.0, 94.0, 108.0, 126.0, 156.0, 189.0, 206.0, 226.0]:
+		var lamp := Node3D.new()
+		lamp.name = "PierLampPost_%d" % int(lx)
+		var deck_y: float = 0.10 if (lx >= 136.0 and lx <= 170.0) else 0.0
+		lamp.position = Vector3(lx, deck_y, -1.42)
+		var pole := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = 0.055
+		pm.bottom_radius = 0.08
+		pm.height = 4.3
+		pm.radial_segments = 8
+		pole.mesh = pm
+		pole.material_override = _mat_iron
+		pole.position = Vector3(0.0, 2.15, 0.0)
+		pole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lamp.add_child(pole)
+		var arm := MeshInstance3D.new()
+		var abm := BoxMesh.new()
+		abm.size = Vector3(0.08, 0.08, 0.78)
+		arm.mesh = abm
+		arm.material_override = _mat_iron
+		arm.position = Vector3(0.0, 4.26, 0.34)
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lamp.add_child(arm)
+		var bulb := MeshInstance3D.new()
+		var sbm := SphereMesh.new()
+		sbm.radius = 0.12
+		sbm.height = 0.24
+		sbm.radial_segments = 8
+		sbm.rings = 4
+		bulb.mesh = sbm
+		bulb.material_override = bulb_mat
+		bulb.position = Vector3(0.0, 4.02, 0.66)
+		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lamp.add_child(bulb)
+		var halo := Sprite3D.new()
+		halo.texture = halo_tex
+		halo.pixel_size = 0.032
+		halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		halo.position = Vector3(0.0, 4.02, 0.68)
+		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		halo.modulate = Color(1.0, 0.80, 0.42, 0.56)
+		lamp.add_child(halo)
+		props.add_child(lamp)
+
+	# 5. Subtle damp concrete puddle reflections flush on Pier Nine deck.
+	for pdx: float in [6.5, 13.0, 32.0, 42.0, 67.0, 77.0, 99.0, 118.0, 126.0, 222.0]:
+		var pud := MeshInstance3D.new()
+		var qm := PlaneMesh.new()
+		qm.size = Vector2(2.8, 1.3)
+		pud.mesh = qm
+		pud.material_override = puddle_mat
+		pud.position = Vector3(pdx, 0.012, -0.35 + fmod(pdx, 3.0) * 0.22)
+		pud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		props.add_child(pud)
 
 
 func _build_npcs() -> void:

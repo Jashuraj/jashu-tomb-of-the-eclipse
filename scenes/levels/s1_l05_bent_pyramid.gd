@@ -146,9 +146,15 @@ func _make_material(tex_path: String, fallback_col: Color, tile_m: float, rough:
 
 
 func _init_materials() -> void:
-	_mat_sand = _make_material(TEX_SAND_PATH, Color(0.68, 0.50, 0.30, 1.0), 4.0, 0.90)
-	_mat_limestone = _make_material(TEX_LIMESTONE_PATH, Color(0.76, 0.64, 0.44, 1.0), 3.6, 0.72)
-	_mat_corbelled = _make_material(TEX_CORBELLED_PATH, Color(0.32, 0.27, 0.23, 1.0), 3.2, 0.85)
+	# Use pebbly sand texture (tex_corbelled_stone.png) when tex_desert_sand.png is not yet on disk.
+	var sand_src: String = TEX_SAND_PATH if ResourceLoader.exists(TEX_SAND_PATH) else TEX_CORBELLED_PATH
+	_mat_sand = _make_material(sand_src, Color(0.56, 0.42, 0.28, 1.0), 4.0, 0.92)
+	_mat_sand.albedo_color = Color(0.76, 0.66, 0.56, 1.0)
+	_mat_limestone = _make_material(TEX_LIMESTONE_PATH, Color(0.52, 0.42, 0.32, 1.0), 3.6, 0.80)
+	# Moody twilight sandstone tone (never blown-out yellow!).
+	_mat_limestone.albedo_color = Color(0.56, 0.46, 0.38, 1.0)
+	_mat_corbelled = _make_material(TEX_CORBELLED_PATH, Color(0.30, 0.25, 0.21, 1.0), 3.2, 0.88)
+	_mat_corbelled.albedo_color = Color(0.46, 0.40, 0.34, 1.0)
 
 
 func _build_backdrop() -> void:
@@ -215,8 +221,14 @@ func _build_geometry() -> void:
 	_add_solid_box("MidStepLedge", Vector3(64.0, -0.4, 0.0), Vector3(3.4, 0.8, 3.4), _mat_limestone)
 
 	# Zone 3: North Entrance Boss Arena (X = 86..148)
-	_add_solid_box("BossArenaFloor", Vector3(117.0, -0.5, 0.0), Vector3(62.0, 1.0, 4.8), _mat_limestone)
-	_add_solid_box("BossArenaBackWall", Vector3(117.0, 4.8, -2.6), Vector3(62.0, 10.6, 1.6), _mat_limestone)
+	_add_solid_box("BossArenaFloor", Vector3(117.0, -0.5, 0.0), Vector3(62.0, 1.0, 4.8), _mat_sand)
+	# Low broken ruined temple parapet (1.4 m) so twilight pyramid & eclipse sky shine behind the fight!
+	_add_solid_box("BossArenaParapet", Vector3(117.0, 0.7, -2.5), Vector3(62.0, 1.4, 1.4), _mat_limestone)
+	for cap_i: int in 14:
+		var cx: float = 89.0 + float(cap_i) * 4.3
+		if cap_i % 3 != 1:
+			var ch: float = 0.24 + float((cap_i * 7) % 4) * 0.09
+			_add_solid_box("ParapetCap_%d" % cap_i, Vector3(cx, 1.4 + ch * 0.5, -2.5), Vector3(2.4, ch, 1.3), _mat_limestone)
 	# Side 54° casing wall-run panels to evade Boss Phase 2 falling sand waves
 	_add_wall_run_zone("ArenaWallRunLeft", Vector3(104.0, 2.3, -0.6), Vector3(12.0, 3.2, 1.4))
 	_add_wall_run_zone("ArenaWallRunRight", Vector3(132.0, 2.3, -0.6), Vector3(12.0, 3.2, 1.4))
@@ -231,6 +243,154 @@ func _build_geometry() -> void:
 	_add_solid_box("CorbelledFloor", Vector3(171.0, -0.5, 0.0), Vector3(46.0, 1.0, 4.6), _mat_corbelled)
 	_add_solid_box("CorbelledCeiling", Vector3(171.0, 6.2, 0.0), Vector3(46.0, 1.2, 4.8), _mat_corbelled)
 	_add_solid_box("CorbelledBack", Vector3(171.0, 2.8, -2.2), Vector3(46.0, 6.8, 1.2), _mat_corbelled)
+	_build_desert_props()
+
+
+func _build_desert_props() -> void:
+	var props := Node3D.new()
+	props.name = "DesertProps"
+	world_root.add_child(props)
+
+	var crate_mat := StandardMaterial3D.new()
+	crate_mat.albedo_color = Color(0.32, 0.22, 0.14, 1.0)
+	crate_mat.roughness = 0.85
+	var bronze_mat := StandardMaterial3D.new()
+	bronze_mat.albedo_color = Color(0.38, 0.28, 0.16, 1.0)
+	bronze_mat.metallic = 0.72
+	bronze_mat.roughness = 0.45
+	var flame_mat := StandardMaterial3D.new()
+	flame_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flame_mat.albedo_color = Color(1.0, 0.56, 0.14, 0.94)
+	var lantern_mat := StandardMaterial3D.new()
+	lantern_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lantern_mat.albedo_color = Color(1.0, 0.82, 0.40, 1.0)
+
+	# Zone 1 Expedition camp crates & lantern near Nour (flush on Y = 0.0).
+	for c_pos: Vector3 in [Vector3(4.3, 0.36, -1.25), Vector3(6.9, 0.30, -1.22), Vector3(7.6, 0.42, -1.35)]:
+		var sz: float = c_pos.y * 2.0
+		var cr := MeshInstance3D.new()
+		var cbm := BoxMesh.new()
+		cbm.size = Vector3(sz, sz, sz)
+		cr.mesh = cbm
+		cr.material_override = crate_mat
+		cr.position = c_pos
+		props.add_child(cr)
+	var lant := MeshInstance3D.new()
+	var lbm := CylinderMesh.new()
+	lbm.top_radius = 0.09
+	lbm.bottom_radius = 0.10
+	lbm.height = 0.24
+	lant.mesh = lbm
+	lant.material_override = lantern_mat
+	lant.position = Vector3(4.3, 0.84, -1.25)
+	props.add_child(lant)
+
+	# Weathered obelisk stumps & half-buried carved sandstone blocks (Zone 1 & Boss Arena).
+	for ox: float in [14.0, 29.0, 99.0, 138.0]:
+		var ob := MeshInstance3D.new()
+		ob.name = "ObeliskStump_%d" % int(ox)
+		var om := CylinderMesh.new()
+		om.top_radius = 0.42
+		om.bottom_radius = 0.62
+		om.height = 2.6
+		om.radial_segments = 4
+		ob.mesh = om
+		ob.material_override = _mat_limestone
+		ob.position = Vector3(ox, 1.2, -1.85)
+		ob.rotation_degrees = Vector3(0.0, 45.0, -4.0 if int(ox) % 2 == 0 else 5.0)
+		props.add_child(ob)
+
+	for bx: float in [19.5, 36.0, 107.0, 124.0, 133.5]:
+		var blk := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.8, 0.85, 1.1)
+		blk.mesh = bm
+		blk.material_override = _mat_limestone
+		blk.position = Vector3(bx, 0.28, -1.65)
+		blk.rotation_degrees = Vector3(0.0, 12.0 if int(bx) % 2 == 0 else -9.0, 6.0)
+		props.add_child(blk)
+
+	# Cracked temple pillars framing the Boss Arena (never blocking background sky vista).
+	for px: float in [94.0, 110.0, 127.0, 141.0]:
+		var ph: float = 3.2 if px > 100.0 and px < 135.0 else 4.6
+		var pil := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = 0.48
+		pm.bottom_radius = 0.56
+		pm.height = ph
+		pm.radial_segments = 8
+		pil.mesh = pm
+		pil.material_override = _mat_limestone
+		pil.position = Vector3(px, ph * 0.5, -2.1)
+		props.add_child(pil)
+
+	# Flickering bronze fire braziers with warm spark CPUParticles3D (zero extra OmniLight3D).
+	var spark_mesh := BoxMesh.new()
+	spark_mesh.size = Vector3(0.09, 0.09, 0.09)
+	spark_mesh.material = flame_mat
+	for brx: float in [10.5, 97.0, 117.0, 136.0]:
+		var br := Node3D.new()
+		br.name = "FireBrazier_%d" % int(brx)
+		br.position = Vector3(brx, 0.0, -1.55)
+		var stand := MeshInstance3D.new()
+		var sm := CylinderMesh.new()
+		sm.top_radius = 0.36
+		sm.bottom_radius = 0.24
+		sm.height = 0.92
+		sm.radial_segments = 6
+		stand.mesh = sm
+		stand.material_override = bronze_mat
+		stand.position = Vector3(0.0, 0.46, 0.0)
+		br.add_child(stand)
+		var bowl := MeshInstance3D.new()
+		var bwm := CylinderMesh.new()
+		bwm.top_radius = 0.54
+		bwm.bottom_radius = 0.28
+		bwm.height = 0.34
+		bwm.radial_segments = 8
+		bowl.mesh = bwm
+		bowl.material_override = bronze_mat
+		bowl.position = Vector3(0.0, 1.04, 0.0)
+		br.add_child(bowl)
+		var fire := CPUParticles3D.new()
+		fire.amount = 14
+		fire.lifetime = 0.75
+		fire.position = Vector3(0.0, 1.24, 0.0)
+		fire.mesh = spark_mesh
+		fire.direction = Vector3(0.0, 1.0, 0.0)
+		fire.spread = 22.0
+		fire.gravity = Vector3(0.0, 2.2, 0.0)
+		fire.initial_velocity_min = 0.6
+		fire.initial_velocity_max = 1.6
+		fire.scale_amount_min = 0.6
+		fire.scale_amount_max = 1.4
+		fire.emitting = true
+		br.add_child(fire)
+		props.add_child(br)
+
+	# Drifting desert sand wisps across Boss Arena.
+	var sand_wisp := CPUParticles3D.new()
+	sand_wisp.name = "ArenaSandWisps"
+	sand_wisp.position = Vector3(117.0, 0.9, -0.8)
+	sand_wisp.amount = 28
+	sand_wisp.lifetime = 3.2
+	sand_wisp.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	sand_wisp.emission_box_extents = Vector3(24.0, 1.1, 0.8)
+	var sw_mesh := BoxMesh.new()
+	sw_mesh.size = Vector3(0.18, 0.03, 0.03)
+	var sw_mat := StandardMaterial3D.new()
+	sw_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sw_mat.albedo_color = Color(0.82, 0.66, 0.44, 0.42)
+	sw_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sw_mesh.material = sw_mat
+	sand_wisp.mesh = sw_mesh
+	sand_wisp.direction = Vector3(-1.0, 0.06, 0.0)
+	sand_wisp.spread = 8.0
+	sand_wisp.gravity = Vector3.ZERO
+	sand_wisp.initial_velocity_min = 1.8
+	sand_wisp.initial_velocity_max = 3.6
+	sand_wisp.emitting = true
+	props.add_child(sand_wisp)
 
 
 func _build_nour() -> void:
@@ -329,6 +489,11 @@ func _build_boss() -> void:
 
 
 func _on_boss_engaged() -> void:
+	if dialogue != null and is_instance_valid(dialogue):
+		dialogue.dismiss_all()
+	else:
+		DialogueManager.hide_line()
+	AudioManager.stop_vo()
 	if not _arena_locked:
 		_arena_locked = true
 		_arena_door_back.visible = true

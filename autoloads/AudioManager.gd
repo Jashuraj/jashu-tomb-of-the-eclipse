@@ -42,6 +42,9 @@ const SFX_PATHS: Dictionary = {
 	&"stone_recall_chime": SFX_DIR + "stone_recall_chime.wav",
 	&"mind_lie_shatter": SFX_DIR + "mind_lie_shatter.wav",
 	&"mind_lie_wrong": SFX_DIR + "mind_lie_wrong.wav",
+	&"menu_gunshot": SFX_DIR + "menu_gunshot.wav",
+	&"menu_mummy_rise": SFX_DIR + "menu_mummy_rise.wav",
+	&"menu_mummy_scream": SFX_DIR + "menu_mummy_scream.wav",
 }
 
 var master_volume: float = 1.0

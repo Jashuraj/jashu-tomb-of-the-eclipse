@@ -33,11 +33,12 @@ func _run_all() -> void:
 	# 2. Verify point-blank melee kills overlapping Smuggler cleanly (even in attack/red_attack state)
 	var sm1: SmugglerMelee = l1.get_node("Enemies/Smuggler_Z3_1") as SmugglerMelee
 	var sm1_bars: EnemyBars = sm1.get_node("OverheadBars") as EnemyBars
-	_assert(sm1_bars != null and sm1_bars.visible, "Smuggler must show overhead EnemyBars")
+	_assert(sm1_bars != null and not sm1_bars.visible, "Full-HP out-of-aggro Smuggler bars must start hidden")
 	p.global_position = Vector3(sm1.global_position.x - 0.15, 0.2, 0.0)
 	p.facing = 1
 	p._slash_timer = 0.0
 	await tree.physics_frame
+	_assert(sm1_bars.visible, "Smuggler bars must show once player enters aggro range")
 	sm1.force_start_attack(false)
 	p.request_slash()
 	_assert(sm1.hp < sm1.max_hp, "Point-blank melee slash MUST hit overlapping Smuggler (hp=%d)" % sm1.hp)
@@ -48,7 +49,7 @@ func _run_all() -> void:
 			break
 		p._slash_timer = 0.0
 		p.request_slash()
-	_assert(sm1.is_dead and sm1.hp == 0 and not sm1_bars.visible, "Point-blank slashes must kill Smuggler and hide bars")
+	_assert(sm1.is_dead and sm1.hp == 0 and sm1_bars.is_hiding_or_dead(), "Point-blank slashes must kill Smuggler and fade out bars")
 
 	# 3. Verify point-blank pistol shot & Gun Parry hit overlapping Smuggler
 	var sm2: SmugglerMelee = l1.get_node("Enemies/Smuggler_Z3_2") as SmugglerMelee
@@ -70,17 +71,17 @@ func _run_all() -> void:
 	# 4. Verify quick-tap Shoot auto-targets Layer 2 Rifleman cleanly & kills it
 	var rw: IronWingRifle = l1.get_node("Enemies/Rifle_Z3_1") as IronWingRifle
 	var rw_bars: EnemyBars = rw.get_node("OverheadBars") as EnemyBars
-	_assert(rw_bars != null and rw_bars.visible, "Rifleman must show overhead EnemyBars")
+	_assert(rw_bars != null, "Rifleman must own overhead EnemyBars")
 	# Move Jashu in front of Zone 3 sniper (facing right, clear Layer 1 lane)
 	p.global_position = Vector3(rw.global_position.x - 6.0, 0.2, 0.0)
 	p.facing = 1
 	p._aim_snap_target = null
 	p._fire_cooldown = 0.0
 	p.request_shoot()
-	_assert(rw.hp < rw.max_hp, "Quick-tap Shoot must hit facing Layer 2 Rifleman (hp=%d)" % rw.hp)
+	_assert(rw.hp < rw.max_hp and rw_bars.visible, "Quick-tap Shoot must hit facing Layer 2 Rifleman and show bars (hp=%d)" % rw.hp)
 	p._fire_cooldown = 0.0
 	p.request_shoot()
-	_assert(rw.is_dead and rw.hp == 0 and not rw_bars.visible, "Two pistol shots must kill Layer 2 Rifleman and hide bars")
+	_assert(rw.is_dead and rw.hp == 0 and rw_bars.is_hiding_or_dead(), "Two pistol shots must kill Layer 2 Rifleman and fade out bars")
 
 	# 5. Verify Zone 3 sniper hint wording
 	l1._tut_bg_shown = false
