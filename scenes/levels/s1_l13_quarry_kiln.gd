@@ -68,9 +68,12 @@ func _physics_process(delta: float) -> void:
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
 		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
-	if not _turret_jammed and player.global_position.x >= 72.0 and player.global_position.x <= 84.0:
+	if not _turret_jammed and player.global_position.x >= 70.0 and player.global_position.x <= 88.0:
+		player.set_external_prompt("PRESS [Q] OR [E] TO COLD-WELD TURRET & OPEN KILN GATE")
 		if Input.is_action_just_pressed(&"power_activate") or Input.is_action_just_pressed(&"interact"):
 			jam_smelter_turret()
+	elif not _turret_jammed and player.global_position.x >= 128.0 and player.global_position.x <= 140.0:
+		player.set_external_prompt("KILN GATE LOCKED — JAM SMELTER TURRET AT X=78 WITH [Q/E]")
 	if player.global_position.y < -12.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Cold-Weld [Q/E] the turret chassis to open the kiln gate.")
 
@@ -81,10 +84,22 @@ func _build_geometry() -> void:
 
 	S1LevelKit.add_solid_box(world_root, "KilnEntry", Vector3(22.0, -0.5, 0.0), Vector3(56.0, 1.0, 4.6), stone)
 	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.6), stone)
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL13", 58.0, 14.0, stone, 0.0, 2.3)
-	S1LevelKit.add_solid_box(world_root, "SmelterYard", Vector3(106.0, -0.5, 0.0), Vector3(76.0, 1.0, 4.8), steel)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL13", 59.0, 20.0, stone, 0.0, 2.3)
+	S1LevelKit.add_solid_box(world_root, "KilnSafeStep", Vector3(59.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.0), steel)
+	S1LevelKit.add_solid_box(world_root, "SmelterYard", Vector3(108.0, -0.5, 0.0), Vector3(80.0, 1.0, 4.8), steel)
 	S1LevelKit.add_catwalk(world_root, "KilnCatwalk", 112.0, 2.4, 9.0, steel, -1.8)
 	_turret_node = S1LevelKit.add_solid_box(world_root, "SmelterTurret", Vector3(78.0, 0.9, -1.2), Vector3(1.4, 1.8, 1.4), steel)
+	var beacon := MeshInstance3D.new()
+	beacon.name = "TurretPromptBeacon"
+	var bbm := BoxMesh.new()
+	bbm.size = Vector3(0.42, 0.42, 0.42)
+	beacon.mesh = bbm
+	var bmat := StandardMaterial3D.new()
+	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bmat.albedo_color = Color(1.0, 0.72, 0.18, 0.95)
+	beacon.material_override = bmat
+	beacon.position = Vector3(0.0, 1.35, 0.0)
+	_turret_node.add_child(beacon)
 	_kiln_gate = S1LevelKit.add_solid_box(world_root, "KilnGate", Vector3(138.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), steel)
 	S1LevelKit.add_loot_chest(interactables_root, "RailCoreChest", 96.0, 0.0, 180, 12, 30, "PIEZO-QUARTZ CORE", "Rail Core salvaged! Back of Shard #2 shows Spell 30B carved backward.")
 	S1LevelKit.add_solid_box(world_root, "KilnExitDeck", Vector3(172.0, -0.5, 0.0), Vector3(44.0, 1.0, 4.6), stone)
@@ -125,6 +140,7 @@ func jam_smelter_turret() -> void:
 		return
 	_turret_jammed = true
 	_rail_core_claimed = true
+	player.set_external_prompt("KILN GATE UNLOCKED")
 	AudioManager.play_sfx(&"sword_parry_clang", 0.06, -2.0)
 	if _kiln_gate != null:
 		_kiln_gate.visible = false

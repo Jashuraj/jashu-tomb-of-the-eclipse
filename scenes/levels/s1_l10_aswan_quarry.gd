@@ -191,10 +191,12 @@ func _build_geometry() -> void:
 	_add_solid_box("BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.5, 8.0, 4.4), _mat_granite)
 
 	# Zone 2: Giant Unfinished Obelisk wall-run parkour (X = 46..98)
-	_add_solid_box("UnfinishedObeliskBody", Vector3(72.0, 2.2, -1.6), Vector3(52.0, 6.4, 2.0), _mat_granite)
-	_add_wall_run_zone("WallRunQuarryA", Vector3(58.0, 2.2, -0.5), Vector3(18.0, 3.0, 1.4))
+	_add_solid_box("UnfinishedObeliskBody", Vector3(72.0, 2.2, -1.6), Vector3(56.0, 6.4, 2.0), _mat_granite)
+	_add_wall_run_zone("WallRunQuarryA", Vector3(56.5, 2.2, -0.5), Vector3(23.0, 3.6, 2.2))
+	_add_solid_box("ObeliskSafeStepW", Vector3(56.5, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_concrete)
 	_add_solid_box("ObeliskStep", Vector3(72.0, -0.4, 0.0), Vector3(10.0, 1.0, 4.4), _mat_concrete)
-	_add_wall_run_zone("WallRunQuarryB", Vector3(86.0, 2.2, -0.5), Vector3(18.0, 3.0, 1.4))
+	_add_wall_run_zone("WallRunQuarryB", Vector3(87.5, 2.2, -0.5), Vector3(23.0, 3.6, 2.2))
+	_add_solid_box("ObeliskSafeStepE", Vector3(87.5, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_concrete)
 
 	# Zone 3: Crane Rig Arena (Boss 2: Iron Wing Gunship Rig, X = 98..162)
 	_add_solid_box("CraneArenaFloor", Vector3(130.0, -0.5, 0.0), Vector3(64.0, 1.0, 5.2), _mat_concrete)

@@ -77,6 +77,8 @@ func _physics_process(delta: float) -> void:
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
 		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+	if not _mine_seal_open and player.global_position.x >= 122.0 and player.global_position.x <= 150.0:
+		player.set_external_prompt("MINE SEAL LOCKED — PRESS [Q] ON CYAN STONE (X=132) & SHATTER MIND LIE #4")
 	if player.global_position.y < -12.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Chain jumps across the mine collapse with Weight Shift.")
 
@@ -104,8 +106,9 @@ func _build_geometry() -> void:
 	S1LevelKit.add_brazier(world_root, "MineBrazier_2", 38.0, 0.0)
 	S1LevelKit.add_loot_chest(interactables_root, "MineSupplyChest", 44.0, 0.0, 120, 8, 25)
 
-	# Zone 2: Collapse gap wall-run
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL17", 66.0, 12.0, rock, 0.0, 2.3)
+	# Zone 2: Collapse gap wall-run (overlaps both ledges + safe mid rest stone)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL17", 67.0, 20.0, rock, 0.0, 2.3)
+	S1LevelKit.add_solid_box(world_root, "MineSafeStep", Vector3(67.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.2), mine)
 
 	# Zone 3: Sealed mummy alcoves + Shard #3 chest + Mind Room #4
 	S1LevelKit.add_solid_box(world_root, "MineVaultFloor", Vector3(114.0, -0.5, 0.0), Vector3(76.0, 1.0, 4.8), mine)

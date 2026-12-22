@@ -103,8 +103,9 @@ func _build_geometry() -> void:
 		claim_electrum_strip()
 	)
 
-	# Zone 2: Wall-run chasm
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL18", 70.0, 12.0, rock, 0.0, 2.3)
+	# Zone 2: Wall-run chasm (overlaps both ledges + safe mid rest stone)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL18", 70.0, 18.0, rock, 0.0, 2.3)
+	S1LevelKit.add_solid_box(world_root, "CaveSafeStep", Vector3(70.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.2), shrine)
 
 	# Zone 3: Sealed Crypt with Kareem back-to-back ally stand
 	S1LevelKit.add_solid_box(world_root, "SealedCryptFloor", Vector3(116.0, -0.5, 0.0), Vector3(76.0, 1.0, 4.8), shrine)

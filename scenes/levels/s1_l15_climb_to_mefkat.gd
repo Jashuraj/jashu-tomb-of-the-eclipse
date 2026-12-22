@@ -85,9 +85,10 @@ func _build_geometry() -> void:
 
 	S1LevelKit.add_solid_box(world_root, "CliffApproach", Vector3(20.0, -0.5, 0.0), Vector3(52.0, 1.0, 4.6), cliff)
 	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.6), cliff)
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL15A", 56.0, 14.0, cliff, 0.0, 2.3)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL15A", 54.5, 19.0, cliff, 0.0, 2.3)
+	S1LevelKit.add_solid_box(world_root, "CliffSafeStep", Vector3(54.5, -0.5, 0.0), Vector3(4.5, 1.0, 4.0), cliff)
 	S1LevelKit.add_solid_box(world_root, "MidSlab", Vector3(72.0, -0.5, 0.0), Vector3(18.0, 1.0, 4.4), cliff)
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL15B", 86.0, 12.0, cliff, 0.0, 2.3)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL15B", 86.5, 13.0, cliff, 0.0, 2.3)
 	# Boss 3 Rooftop Arena (X = 92..148) with low parapet revealing Sinai vista
 	S1LevelKit.add_solid_box(world_root, "RashidArena", Vector3(120.0, -0.5, 0.0), Vector3(56.0, 1.0, 4.8), cliff)
 	S1LevelKit.add_solid_box(world_root, "ArenaParapet", Vector3(120.0, 0.65, -2.4), Vector3(56.0, 1.3, 1.2), cliff)

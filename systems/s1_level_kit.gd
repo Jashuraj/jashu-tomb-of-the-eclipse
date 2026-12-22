@@ -90,7 +90,7 @@ static func add_wall_run_slab(world_root: Node3D, interact_root: Node3D, node_na
 	wz.position = Vector3(center_x, center_y, -0.45)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
-	bs.size = Vector3(span_w + 0.6, 3.0, 2.2)
+	bs.size = Vector3(span_w + 1.4, 3.6, 2.8)
 	cs.shape = bs
 	wz.add_child(cs)
 	interact_root.add_child(wz)
@@ -258,6 +258,30 @@ static func spawn_mummy(enemies_root: Node3D, node_name: String, x: float, floor
 		player.add_ammo(a)
 	)
 	return en
+
+
+static func add_lane_portal(interact_root: Node3D, node_name: String, pos: Vector3) -> LanePortal:
+	var p := LanePortal.new()
+	p.name = node_name
+	p.position = pos
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(2.4, 3.2, 1.8)
+	cs.shape = sh
+	p.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.2, 3.0, 0.18)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.24, 0.88, 1.0, 0.34)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.add_child(mi)
+	interact_root.add_child(p)
+	return p
 
 
 static func cull_lights(lights: Array[OmniLight3D], px: float, cap: int = 3) -> void:

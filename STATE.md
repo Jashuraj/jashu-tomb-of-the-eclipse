@@ -329,7 +329,8 @@
   - `676450f` — `L19` `s1_l19_broken_seal.tscn`: Broken Seal (rising mine fumes, collapsing bridge, dual-lane `khopesh_guardian`s, **Shard 4/4**, Tariq keycards).
   - `0edc050` — `L20` `s1_l20_oath_stone.tscn`: The Oath Stone (red sandstorm, **Boss 4: Kareem, The Framed Guard**, Oath Stone Recall Turn, Tariq seal-in cliffhanger, Season I Complete Debrief in `ui/level_complete.gd`).
 - **Full Audit Results (`tools/run_pipeline.py --full --skip-vo`):**
-  - `30/30` test suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
+  - `31/31` test suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
+  - Passability & Gate Fix Pass (`test_passability_l1_l20.tscn`): fixed wall-run spans and added safe mid-gap stepping ledges across L5, L6, L7, L9, L10, L11, L12, L13, L15, L17, L18, L19, and L20; narrowed L12 barge swing gap (`3..5 m`); extended L19 collapsing bridge grace (`0.40 -> 0.85 s`) and added `VaultLanePortalFG/BG` at `X = 126.0` for Layer 2 `Khopesh_L19_BG` access; added visible `TurretPromptBeacon` and gate unlock prompts in L12, L13, L14, L17, and L20.
   - Spoiler scan across `ui/`, `scenes/`, `systems/`, `shaders/`: CLEAN (zero `"substitute"` hits).
   - Hygiene: `raw_art/.gdignore = true`, `Uploads/.gdignore = true`, `.env` in `.gitignore`.
   - Android config ready in `project.godot`: `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`. (APK export not run yet.)

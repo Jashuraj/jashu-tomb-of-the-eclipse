@@ -215,10 +215,12 @@ func _build_geometry() -> void:
 	_add_solid_box("DesertApproachFloor", Vector3(18.0, -0.5, 0.0), Vector3(48.0, 1.0, 4.4), _mat_sand)
 	_add_solid_box("ApproachBoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.5, 8.0, 4.4), _mat_limestone)
 
-	# Zone 2: Wide 24 m chasm with steep 54° smooth limestone casing (X = 42..86)
-	_add_solid_box("CasingWall54", Vector3(64.0, 2.8, -1.6), Vector3(44.0, 9.0, 2.0), _mat_limestone)
-	_add_wall_run_zone("WallRunCasing54", Vector3(64.0, 2.2, -0.5), Vector3(36.0, 3.0, 1.4))
-	_add_solid_box("MidStepLedge", Vector3(64.0, -0.4, 0.0), Vector3(3.4, 0.8, 3.4), _mat_limestone)
+	# Zone 2: Wide chasm with steep 54° smooth limestone casing (X = 42..86)
+	_add_solid_box("CasingWall54", Vector3(64.0, 2.8, -1.6), Vector3(46.0, 9.0, 2.0), _mat_limestone)
+	_add_wall_run_zone("WallRunCasing54", Vector3(64.0, 2.2, -0.5), Vector3(44.0, 3.6, 2.2))
+	_add_solid_box("MidStepLedge", Vector3(64.0, -0.4, 0.0), Vector3(8.0, 0.8, 3.8), _mat_limestone)
+	_add_solid_box("CasingStepWest", Vector3(51.5, -0.45, 0.0), Vector3(4.5, 0.9, 3.6), _mat_limestone)
+	_add_solid_box("CasingStepEast", Vector3(76.5, -0.45, 0.0), Vector3(4.5, 0.9, 3.6), _mat_limestone)
 
 	# Zone 3: North Entrance Boss Arena (X = 86..148)
 	_add_solid_box("BossArenaFloor", Vector3(117.0, -0.5, 0.0), Vector3(62.0, 1.0, 4.8), _mat_sand)

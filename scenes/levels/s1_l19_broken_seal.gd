@@ -89,8 +89,8 @@ func _physics_process(delta: float) -> void:
 		_bridge_triggered = true
 	if _bridge_triggered and _collapsing_bridge != null:
 		_bridge_timer += delta
-		if _bridge_timer >= 0.40:
-			_collapsing_bridge.position.y = maxf(-8.0, _collapsing_bridge.position.y - delta * 6.5)
+		if _bridge_timer >= 0.85:
+			_collapsing_bridge.position.y = maxf(-8.0, _collapsing_bridge.position.y - delta * 5.0)
 
 	if not _exit_hint_fired and player.global_position.x >= 165.0:
 		_exit_hint_fired = true
@@ -112,14 +112,18 @@ func _build_geometry() -> void:
 	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.8), slab)
 	S1LevelKit.add_brazier(world_root, "VaultBrazier_1", 16.0, 0.0)
 
-	# Zone 2: Weight Shift collapsing bridge corridor
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL19A", 62.0, 13.0, slab, 0.0, 2.3)
+	# Zone 2: Weight Shift collapsing bridge corridor (overlapping slabs + safe rest stones)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL19A", 63.0, 20.0, slab, 0.0, 2.3)
+	S1LevelKit.add_solid_box(world_root, "VaultSafeStepA", Vector3(63.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.0), slab)
 	_collapsing_bridge = S1LevelKit.add_solid_box(world_root, "CollapsingBridgeMid", Vector3(77.0, -0.5, 0.0), Vector3(10.0, 1.0, 4.4), slab)
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL19B", 92.0, 13.0, slab, 0.0, 2.3)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL19B", 91.0, 20.0, slab, 0.0, 2.3)
+	S1LevelKit.add_solid_box(world_root, "VaultSafeStepB", Vector3(91.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.0), slab)
 
-	# Zone 3: Dual-lane Khopesh Guardian vault + Shard #4 chest
+	# Zone 3: Dual-lane Khopesh Guardian vault + Shard #4 chest + LanePortal access
 	S1LevelKit.add_solid_box(world_root, "GuardianVaultFloor", Vector3(131.0, -0.5, 0.0), Vector3(62.0, 1.0, 4.8), vault)
 	S1LevelKit.add_catwalk(world_root, "VaultCatwalkL19", 132.0, 2.0, 14.0, slab, -2.0)
+	S1LevelKit.add_lane_portal(interactables_root, "VaultLanePortalFG", Vector3(126.0, 1.5, 0.0))
+	S1LevelKit.add_lane_portal(interactables_root, "VaultLanePortalBG", Vector3(126.0, 3.5, -4.0))
 	S1LevelKit.add_brazier(world_root, "VaultBrazier_2", 112.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "VaultBrazier_3", 148.0, 0.0)
 	_shard_chest = S1LevelKit.add_loot_chest(interactables_root, "Shard4Chest", 148.0, 0.0, 180, 12, 30, "", "", true)

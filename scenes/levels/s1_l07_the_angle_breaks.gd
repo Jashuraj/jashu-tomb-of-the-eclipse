@@ -206,9 +206,11 @@ func _build_geometry() -> void:
 
 	# Zone 3: Chained Wall-Run Ascent + Torn Linen + Ambush (X = 92..156)
 	_add_solid_box("AscentBackWall", Vector3(124.0, 3.8, -1.6), Vector3(64.0, 10.0, 1.8), _mat_wall)
-	_add_wall_run_zone("WallRunAngleA", Vector3(103.0, 2.2, -0.5), Vector3(18.0, 3.0, 1.4))
-	_add_solid_box("AscentMidLedge", Vector3(116.0, -0.4, 0.0), Vector3(10.0, 1.0, 4.4), _mat_floor)
-	_add_wall_run_zone("WallRunAngleB", Vector3(129.0, 2.2, -0.5), Vector3(16.0, 3.0, 1.4))
+	_add_wall_run_zone("WallRunAngleA", Vector3(101.5, 2.2, -0.5), Vector3(21.0, 3.6, 2.2))
+	_add_solid_box("AscentStepWest", Vector3(101.0, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_floor)
+	_add_solid_box("AscentMidLedge", Vector3(116.0, -0.4, 0.0), Vector3(12.0, 1.0, 4.4), _mat_floor)
+	_add_wall_run_zone("WallRunAngleB", Vector3(128.5, 2.2, -0.5), Vector3(17.0, 3.6, 2.2))
+	_add_solid_box("AscentStepEast", Vector3(128.5, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_floor)
 	_add_solid_box("AmbushLedge", Vector3(147.0, -0.5, 0.0), Vector3(24.0, 1.0, 4.6), _mat_floor)
 	# Layer 2 sniper perch
 	_add_solid_box("SniperPerchL7", Vector3(145.0, -0.5, -4.0), Vector3(12.0, 1.0, 2.8), _mat_wall)

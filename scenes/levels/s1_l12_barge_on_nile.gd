@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	_elapsed_sec += delta
 	_sway_time += delta
 	if _moving_barge != null:
-		_moving_barge.position.x = 62.0 + sin(_sway_time * 1.1) * 4.5
+		_moving_barge.position.x = 62.0 + sin(_sway_time * 1.1) * 2.0
 	_light_timer += delta
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
@@ -81,6 +81,8 @@ func _physics_process(delta: float) -> void:
 	if not _wet_block_hit and player.global_position.x >= 34.0 and player.global_position.x <= 46.0:
 		_wet_block_hit = true
 		player.set_external_prompt("WET STONE BLOCKS STONE RECALL — FIND DRY GRANITE AHEAD")
+	if _gate_exit != null and _gate_exit.collision_layer != 0 and player.global_position.x >= 106.0 and player.global_position.x <= 148.0:
+		player.set_external_prompt("CONVOY GATE SEALED — PRESS [Q] ON CYAN STONE (X=114) & SHATTER MIND LIE #3")
 	if player.global_position.y < -10.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Time your jumps onto the swaying river barges.")
 
@@ -90,15 +92,16 @@ func _build_geometry() -> void:
 	var hull := S1LevelKit.make_mat(S1LevelKit.TEX_STEEL_DECK, Color(0.28, 0.32, 0.36, 1.0), 3.6, 0.48, 0.55)
 	var granite := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.62, 0.58, 0.52, 1.0), 3.2, 0.80)
 
-	# Zone 1: Barge A (X = -6..48) with wet stone zone teaching weakness
-	S1LevelKit.add_solid_box(world_root, "BargeA", Vector3(21.0, -0.5, 0.0), Vector3(54.0, 1.0, 4.6), wood)
+	# Zone 1: Barge A (X = -6..50) with wet stone zone teaching weakness
+	S1LevelKit.add_solid_box(world_root, "BargeA", Vector3(22.0, -0.5, 0.0), Vector3(56.0, 1.0, 4.6), wood)
 	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.6), hull)
 	S1LevelKit.add_solid_box(world_root, "WetStoneSlab", Vector3(40.0, 0.35, -1.6), Vector3(4.0, 1.6, 0.8), hull)
-	# Zone 2: Moving convoy Barge B (X = 52..72) + wall-run rigging gap
-	_moving_barge = S1LevelKit.add_solid_box(world_root, "MovingBargeB", Vector3(62.0, -0.45, 0.0), Vector3(14.0, 1.0, 4.2), wood)
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL12", 79.0, 13.0, hull, -0.5, 2.2)
-	# Zone 3: Dry cargo freighter Barge C hosting Mind Room #3 (X = 88..154)
-	S1LevelKit.add_solid_box(world_root, "BargeC", Vector3(121.0, -0.5, 0.0), Vector3(66.0, 1.0, 4.8), hull)
+	# Zone 2: Moving convoy Barge B (X = 51..73, always <=5 m jump from BargeA) + overlapping wall-run rigging
+	_moving_barge = S1LevelKit.add_solid_box(world_root, "MovingBargeB", Vector3(62.0, -0.45, 0.0), Vector3(18.0, 1.0, 4.2), wood)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL12", 76.5, 17.0, hull, -0.5, 2.2)
+	S1LevelKit.add_solid_box(world_root, "BargeSafeStep", Vector3(76.5, -0.45, 0.0), Vector3(4.5, 1.0, 3.8), wood)
+	# Zone 3: Dry cargo freighter Barge C hosting Mind Room #3 (X = 82..154)
+	S1LevelKit.add_solid_box(world_root, "BargeC", Vector3(118.0, -0.5, 0.0), Vector3(72.0, 1.0, 4.8), hull)
 	S1LevelKit.add_solid_box(world_root, "DryGranitePlinth", Vector3(114.0, 0.15, -1.2), Vector3(5.0, 0.3, 2.6), granite)
 	S1LevelKit.add_catwalk(world_root, "ShipCatwalkL12", 132.0, 2.4, 9.0, hull, -1.6)
 	_gate_exit = S1LevelKit.add_solid_box(world_root, "ConvoyGate", Vector3(148.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), hull)

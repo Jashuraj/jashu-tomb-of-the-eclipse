@@ -82,6 +82,8 @@ func _physics_process(delta: float) -> void:
 		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
 	if _boss != null and not _boss.is_engaged and not _boss.is_dead and player.global_position.x >= 80.0:
 		_boss.engage()
+	if not _oath_turn_done and player.global_position.x >= 130.0 and player.global_position.x <= 152.0:
+		player.set_external_prompt("TOUCH THE OATH STONE WITH [Q] TO SHATTER THE DECREE & OPEN THE EXIT")
 	if player.global_position.y < -12.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Parry Kareem's slashes or test the Oath Stone with [Q].")
 
@@ -93,7 +95,8 @@ func _build_geometry() -> void:
 	# Zone 1: Storm approach with waking mummies
 	S1LevelKit.add_solid_box(world_root, "SummitApproach", Vector3(26.0, -0.5, 0.0), Vector3(64.0, 1.0, 4.8), summit)
 	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.8), monolith)
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL20", 66.0, 12.0, summit, 0.0, 2.3)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL20", 67.0, 20.0, summit, 0.0, 2.3)
+	S1LevelKit.add_solid_box(world_root, "SummitSafeStep", Vector3(67.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.2), summit)
 
 	# Zone 2/3: Summit Boss Arena + Oath Stone monolith
 	S1LevelKit.add_solid_box(world_root, "OathArena", Vector3(114.0, -0.5, 0.0), Vector3(76.0, 1.0, 4.8), summit)

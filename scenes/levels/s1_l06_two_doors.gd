@@ -210,11 +210,13 @@ func _build_geometry() -> void:
 	# North Door blocking Zone 3 progression until Mind Lie #2 is shattered
 	_north_door = _add_solid_box("NorthGoldDoor", Vector3(84.0, 2.8, 0.0), Vector3(1.2, 6.6, 4.4), _mat_gold_door)
 
-	# Zone 3: Chained Weight Shift Wall-Run Pit & Guard Ambush (X = 90..154)
-	_add_solid_box("PitBackWall", Vector3(114.0, 3.2, -1.6), Vector3(42.0, 9.0, 1.8), _mat_wall)
-	_add_wall_run_zone("WallRunCryptA", Vector3(101.0, 2.2, -0.5), Vector3(18.0, 3.0, 1.4))
-	_add_solid_box("PitIsland", Vector3(113.0, -0.5, 0.0), Vector3(6.0, 1.0, 4.2), _mat_floor)
-	_add_wall_run_zone("WallRunCryptB", Vector3(124.0, 2.2, -0.5), Vector3(16.0, 3.0, 1.4))
+	# Zone 3: Chained wall-run pit with safety rest stones & Guard Ambush (X = 90..154)
+	_add_solid_box("PitBackWall", Vector3(114.0, 3.2, -1.6), Vector3(46.0, 9.0, 1.8), _mat_wall)
+	_add_wall_run_zone("WallRunCryptA", Vector3(99.0, 2.2, -0.5), Vector3(20.0, 3.6, 2.2))
+	_add_solid_box("PitStepWest", Vector3(99.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.0), _mat_floor)
+	_add_solid_box("PitIsland", Vector3(113.0, -0.5, 0.0), Vector3(10.0, 1.0, 4.2), _mat_floor)
+	_add_wall_run_zone("WallRunCryptB", Vector3(124.0, 2.2, -0.5), Vector3(16.0, 3.6, 2.2))
+	_add_solid_box("PitStepEast", Vector3(124.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.0), _mat_floor)
 	_add_solid_box("AmbushFloor", Vector3(144.0, -0.5, 0.0), Vector3(28.0, 1.0, 4.6), _mat_floor)
 
 	# Zone 4: Burial Shaft Exit (X = 158..194)

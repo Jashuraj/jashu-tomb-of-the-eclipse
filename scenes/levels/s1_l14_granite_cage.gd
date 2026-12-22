@@ -71,6 +71,12 @@ func _physics_process(delta: float) -> void:
 		trigger_claw_scratches()
 	if not _portcullis_open and _all_stalkers_down():
 		open_portcullis()
+	elif not _portcullis_open and player.global_position.x >= 122.0 and player.global_position.x <= 138.0:
+		var alive: int = 0
+		for ch: Node in enemies_root.get_children():
+			if "is_dead" in ch and not bool(ch.get("is_dead")):
+				alive += 1
+		player.set_external_prompt("PORTCULLIS SEALED — DEFEAT %d REMAINING STALKER(S)" % alive)
 	if player.global_position.y < -12.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Parry silent hunters and watch for the red bash glint.")
 

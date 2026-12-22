@@ -191,10 +191,13 @@ func _build_geometry() -> void:
 	_add_solid_box("SteppedBackZ1", Vector3(20.0, 4.8, -2.5), Vector3(52.0, 10.6, 1.4), _mat_red_wall)
 
 	# Zone 2: Soaring stepped corbel wall-run chasm (X = 46..102)
-	_add_solid_box("SteppedBackZ2", Vector3(74.0, 5.2, -1.6), Vector3(56.0, 11.4, 1.8), _mat_red_wall)
-	_add_wall_run_zone("WallRunRedA", Vector3(58.0, 2.2, -0.5), Vector3(18.0, 3.0, 1.4))
+	_add_solid_box("SteppedBackZ2", Vector3(74.0, 5.2, -1.6), Vector3(60.0, 11.4, 1.8), _mat_red_wall)
+	_add_wall_run_zone("WallRunRedA", Vector3(56.5, 2.2, -0.5), Vector3(23.0, 3.6, 2.2))
+	_add_solid_box("CorbelSafeStepW", Vector3(56.5, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_floor)
 	_add_solid_box("CorbelStepMid", Vector3(72.0, -0.4, 0.0), Vector3(10.0, 1.0, 4.4), _mat_floor)
-	_add_wall_run_zone("WallRunRedB", Vector3(86.0, 2.2, -0.5), Vector3(18.0, 3.0, 1.4))
+	_add_wall_run_zone("WallRunRedB", Vector3(89.5, 2.2, -0.5), Vector3(27.0, 3.6, 2.2))
+	_add_solid_box("CorbelSafeStepE", Vector3(85.0, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_floor)
+	_add_solid_box("CorbelSafeStepE2", Vector3(94.0, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_floor)
 
 	# Zone 3: Ambush & Sniper Gallery (X = 102..160)
 	_add_solid_box("AmbushFloorZ3", Vector3(131.0, -0.5, 0.0), Vector3(58.0, 1.0, 4.8), _mat_floor)
