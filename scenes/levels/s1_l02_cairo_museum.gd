@@ -609,9 +609,10 @@ func _spawn_enemies() -> void:
 		enemies_root.add_child(sm)
 		sm.set_player_ref(player)
 
-	# Knife Flanker debut in Cairo Museum gallery.
+	# Knife Flanker debut + Breacher Shotgunner in Cairo Museum gallery (6 enemies).
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_M2_1", 106.0, 0.0, player)
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_M2_2", 136.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_M2_1", 148.0, 0.0, player)
 
 	_rifle_m2_1 = RIFLE_SCENE.instantiate() as IronWingRifle
 	_rifle_m2_1.name = "Rifle_M2_1"

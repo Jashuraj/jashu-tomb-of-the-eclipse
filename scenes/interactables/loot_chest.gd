@@ -69,4 +69,5 @@ func collect(player: JashuPlayer) -> void:
 	collision_mask = 0
 	loot_collected.emit(gold_reward, ammo_reward, heal_reward, note_text)
 	if not note_text.is_empty():
+		GameManager.record_evidence(note_speaker, note_text, "MANIFEST" if note_speaker.to_lower().contains("manifest") else "NOTE")
 		DialogueManager.show_line(note_speaker, note_text)

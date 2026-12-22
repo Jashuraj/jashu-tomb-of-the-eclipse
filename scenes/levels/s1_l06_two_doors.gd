@@ -1,8 +1,8 @@
 class_name LevelTwoDoors
 extends Node3D
-## Season 1 Level 6: Two Doors, One Grave (Bent Pyramid Lower Chamber, X = 0..192 m).
-## Features Twin-Door Crypt, Stone Recall Mind Room #2 ("The Sealed Burial" upward-falling dust lie),
-## chained Weight Shift wall-run pit ambush, and Burial Shaft exit unlocking Level 7.
+## Season 1 Level 6: Two Doors, One Grave (Bent Pyramid Lower Chamber, X = -4..110 m).
+## Rebuilt with 1.6 m solid floors (top Y=0.0), marked West Door spike recess, Mind Room #2,
+## 16 m Weight Shift breakaway pit with isolated KillZone (X=62.5..77.5, Y <= -6.0), and 7 enemies.
 
 const MIND_ROOM_SCENE: PackedScene = preload("res://ui/mind_room_overlay.tscn")
 const SMUGGLER_SCENE: PackedScene = preload("res://scenes/enemies/smuggler_melee.tscn")
@@ -16,9 +16,20 @@ const FALLBACK_LIMESTONE_PATH: String = "res://assets/textures/bent_pyramid/tex_
 const BG_TOMB_PATH: String = "res://assets/textures/backgrounds/bg_l6_two_doors.png"
 const VO_DIR: String = "res://assets/audio/vo/"
 
-const SPAWN_POS: Vector3 = Vector3(2.0, 0.5, 0.0)
+const SPAWN_POS: Vector3 = Vector3(2.0, 0.15, 0.0)
 const TUT_RECALL_PC: String = "TWIN DOORS: [1] OR [X] -> [Q] TO READ THE SEAL WITH STONE RECALL"
 const TUT_RECALL_TOUCH: String = "TWIN DOORS: [CYCLE] -> [POWER] FOR STONE RECALL"
+
+var level_meta: Dictionary = {
+	"max_x": 110.0,
+	"has_mind_room": true,
+	"zones": [
+		{"label": "Corbelled Descent", "x0": -4.0, "x1": 24.0, "tag": "ENTRY"},
+		{"label": "Twin-Door Crypt", "x0": 24.0, "x1": 56.0, "tag": "MIND ROOM #2"},
+		{"label": "Weight Shift Pit", "x0": 56.0, "x1": 90.0, "tag": "BREAKAWAY PIT"},
+		{"label": "Burial Shaft", "x0": 90.0, "x1": 110.0, "tag": "EXIT"},
+	],
+}
 
 var _elapsed_sec: float = 0.0
 var _level_done: bool = false
@@ -26,13 +37,16 @@ var _death_shown: bool = false
 var _light_check_timer: float = 0.0
 var _north_door_unlocked: bool = false
 var _west_trap_warned: bool = false
+var _spike_cooldown: float = 0.0
 var _tut_recall_shown: bool = false
 
 var _zone_lights: Array[OmniLight3D] = []
 var _north_door: StaticBody3D = null
+var _gate_ind: Dictionary = {}
 var _west_door_visual: MeshInstance3D = null
 var _recall_zone: StoneRecallZone = null
 var _active_mind_room: MindRoomOverlay = null
+var _breakaway_stones: Array[Dictionary] = []
 
 var _mat_floor: StandardMaterial3D = null
 var _mat_wall: StandardMaterial3D = null
@@ -55,6 +69,8 @@ func _ready() -> void:
 	GameManager.checkpoint_scene_path = current_path
 
 	GameManager.set_level_info(1, 6, "TWO DOORS, ONE GRAVE", "EXPOSE THE TWIN-DOOR LIE WITH STONE RECALL")
+	GameManager.set_level_meta(level_meta)
+	GameManager.set_gate_status("NORTH SEAL: 0/1")
 	hud.bind_player(player)
 	hud.hide_boss_bar()
 	player.global_position = SPAWN_POS
@@ -90,14 +106,13 @@ func _physics_process(delta: float) -> void:
 	if _level_done:
 		return
 	_elapsed_sec += delta
+	_spike_cooldown = maxf(0.0, _spike_cooldown - delta)
 	_light_check_timer += delta
 	if _light_check_timer >= 0.10:
 		_light_check_timer = 0.0
 		_update_active_lights()
+	_update_breakaway_stones(delta)
 	_update_zone_triggers()
-
-	if player.global_position.y < -10.0 and not _death_shown:
-		player.apply_damage(999, "Tip: Use Weight Shift [2 / X -> Q] to clear the collapsing crypt pit.")
 
 
 func _update_active_lights() -> void:
@@ -173,12 +188,12 @@ func _add_wall_run_zone(name_str: String, center: Vector3, sz: Vector3) -> WallR
 	wz.add_child(cs)
 	var stripe := MeshInstance3D.new()
 	var sm := BoxMesh.new()
-	sm.size = Vector3(sz.x, 0.22, 0.08)
+	sm.size = Vector3(sz.x, 0.16, 0.06)
 	stripe.mesh = sm
 	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.95, 0.80, 0.28, 0.80)
+	mat.albedo_color = Color(0.84, 0.80, 0.72, 0.44)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.95
 	stripe.material_override = mat
 	stripe.position = Vector3(0.0, 0.0, -0.05)
 	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -188,50 +203,128 @@ func _add_wall_run_zone(name_str: String, center: Vector3, sz: Vector3) -> WallR
 
 
 func _build_geometry() -> void:
-	# Zone 1: Corbelled Descent (X = -6..42)
-	_add_solid_box("DescentFloor", Vector3(18.0, -0.5, 0.0), Vector3(48.0, 1.0, 4.4), _mat_floor)
-	_add_solid_box("DescentBoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.5, 8.0, 4.4), _mat_wall)
-	_add_solid_box("DescentBackWall", Vector3(18.0, 4.0, -2.4), Vector3(48.0, 9.0, 1.2), _mat_wall)
+	# Zone 1: Corbelled Descent (X=-4..24, solid 1.6 m thick, top Y=0.0, Z=-2..+2)
+	_add_solid_box("DescentFloor", Vector3(10.0, -0.8, 0.0), Vector3(28.0, 1.6, 4.0), _mat_floor)
+	_add_solid_box("DescentBoundaryLeft", Vector3(-4.6, 3.0, 0.0), Vector3(1.2, 8.0, 4.0), _mat_wall)
+	_add_solid_box("DescentBackWall", Vector3(10.0, 4.0, -2.6), Vector3(28.0, 9.0, 1.2), _mat_wall)
 
-	# Zone 2: Twin-Door Crypt (X = 42..90)
-	_add_solid_box("CryptFloor", Vector3(66.0, -0.5, 0.0), Vector3(48.0, 1.0, 4.8), _mat_floor)
-	_add_solid_box("CryptBackWall", Vector3(66.0, 4.2, -2.4), Vector3(48.0, 9.4, 1.4), _mat_wall)
+	# Zone 2: Twin-Door Crypt (X=24..56, solid 1.6 m thick, top Y=0.0, Z=-2..+2)
+	_add_solid_box("CryptFloor", Vector3(40.0, -0.8, 0.0), Vector3(32.0, 1.6, 4.0), _mat_floor)
+	_add_solid_box("CryptBackWall", Vector3(40.0, 4.2, -2.6), Vector3(32.0, 9.4, 1.2), _mat_wall)
 
-	# West Door visual (cracked dry clay seal — spike trap warning)
+	# West Door visual + marked 3.0 m spike trap recess (X=33.0..36.0, well away from spawn!)
 	_west_door_visual = MeshInstance3D.new()
 	_west_door_visual.name = "WestClayDoor"
 	var wbm := BoxMesh.new()
 	wbm.size = Vector3(2.8, 4.2, 0.6)
 	_west_door_visual.mesh = wbm
 	_west_door_visual.material_override = _mat_clay_door
-	_west_door_visual.position = Vector3(56.0, 2.1, -1.65)
+	_west_door_visual.position = Vector3(34.5, 2.1, -1.75)
 	world_root.add_child(_west_door_visual)
 
+	var spike_mat := StandardMaterial3D.new()
+	spike_mat.albedo_color = Color(0.76, 0.24, 0.16, 1.0)
+	spike_mat.roughness = 0.45
+	spike_mat.metallic = 0.6
+	for sx: float in [33.4, 34.1, 34.8, 35.5]:
+		var cone := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.02
+		cm.bottom_radius = 0.16
+		cm.height = 0.42
+		cm.radial_segments = 6
+		cone.mesh = cm
+		cone.material_override = spike_mat
+		cone.position = Vector3(sx, 0.21, -0.95)
+		world_root.add_child(cone)
+	var recess_strip := MeshInstance3D.new()
+	recess_strip.name = "WestSpikeRecessMark"
+	var rbm := BoxMesh.new()
+	rbm.size = Vector3(3.0, 0.05, 1.4)
+	recess_strip.mesh = rbm
+	var rmat := StandardMaterial3D.new()
+	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rmat.albedo_color = Color(0.86, 0.22, 0.16, 0.65)
+	rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	recess_strip.material_override = rmat
+	recess_strip.position = Vector3(34.5, 0.03, -0.95)
+	world_root.add_child(recess_strip)
+
 	# North Door blocking Zone 3 progression until Mind Lie #2 is shattered
-	_north_door = _add_solid_box("NorthGoldDoor", Vector3(84.0, 2.8, 0.0), Vector3(1.2, 6.6, 4.4), _mat_gold_door)
+	_north_door = _add_solid_box("NorthGoldDoor", Vector3(54.0, 2.8, 0.0), Vector3(1.2, 6.6, 4.0), _mat_gold_door)
+	_gate_ind = S1LevelKit.add_gate_indicator(_north_door, 1, "NORTH SEAL")
 
-	# Zone 3: Chained wall-run pit with safety rest stones & Guard Ambush (X = 90..154)
-	_add_solid_box("PitBackWall", Vector3(114.0, 3.2, -1.6), Vector3(46.0, 9.0, 1.8), _mat_wall)
-	_add_wall_run_zone("WallRunCryptA", Vector3(99.0, 2.2, -0.5), Vector3(20.0, 3.6, 2.2))
-	_add_solid_box("PitStepWest", Vector3(99.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.0), _mat_floor)
-	_add_solid_box("PitIsland", Vector3(113.0, -0.5, 0.0), Vector3(10.0, 1.0, 4.2), _mat_floor)
-	_add_wall_run_zone("WallRunCryptB", Vector3(124.0, 2.2, -0.5), Vector3(16.0, 3.6, 2.2))
-	_add_solid_box("PitStepEast", Vector3(124.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.0), _mat_floor)
-	_add_solid_box("AmbushFloor", Vector3(144.0, -0.5, 0.0), Vector3(28.0, 1.0, 4.6), _mat_floor)
+	# Zone 3: Weight Shift Pit (entry X=56..62 -> 16 m pit X=62..78 -> exit X=78..90)
+	_add_solid_box("PitEntryLedge", Vector3(59.0, -0.8, 0.0), Vector3(6.0, 1.6, 4.0), _mat_floor)
+	_add_solid_box("PitBackWall", Vector3(70.0, 3.2, -1.8), Vector3(24.0, 9.0, 1.4), _mat_wall)
+	_add_wall_run_zone("WallRunCryptA", Vector3(65.5, 2.2, -0.45), Vector3(9.5, 3.6, 2.4))
+	_add_wall_run_zone("WallRunCryptB", Vector3(74.5, 2.2, -0.45), Vector3(9.5, 3.6, 2.4))
+	_breakaway_stones.clear()
+	for i: int in 3:
+		var bx: float = 65.0 + float(i) * 5.0
+		var stone := _add_solid_box("BreakawayStone_%d" % i, Vector3(bx, -0.5, 0.0), Vector3(3.4, 1.0, 3.6), _mat_floor)
+		_breakaway_stones.append({
+			"node": stone,
+			"base_pos": stone.position,
+			"triggered": false,
+			"timer": 0.0,
+			"fallen": false,
+		})
+	_add_solid_box("PitExitLedge", Vector3(84.0, -0.8, 0.0), Vector3(12.0, 1.6, 4.0), _mat_floor)
 
-	# Zone 4: Burial Shaft Exit (X = 158..194)
-	_add_solid_box("ExitFloor", Vector3(176.0, -0.5, 0.0), Vector3(36.0, 1.0, 4.6), _mat_floor)
-	_add_solid_box("ExitBackWall", Vector3(176.0, 4.0, -2.4), Vector3(36.0, 9.0, 1.2), _mat_wall)
-	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L6_1", S1LevelKit.PROP_SARCOPHAGUS, 50.0, 0.0, -1.5, 2.2)
-	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L6_2", S1LevelKit.PROP_SARCOPHAGUS, 166.0, 0.0, -1.5, 2.2)
+	# Zone 4: Burial Shaft Exit (X=90..110, solid 1.6 m thick)
+	_add_solid_box("ExitFloor", Vector3(100.0, -0.8, 0.0), Vector3(20.0, 1.6, 4.0), _mat_floor)
+	_add_solid_box("ExitBackWall", Vector3(100.0, 4.0, -2.6), Vector3(20.0, 9.0, 1.2), _mat_wall)
+
+	# Dedicated Pit KillZone strictly inside X=62.5..77.5 and Y <= -6.0 m
+	var kz := Area3D.new()
+	kz.name = "KillZone"
+	kz.position = Vector3(70.0, -7.5, 0.0)
+	kz.collision_layer = 0
+	kz.collision_mask = 2
+	var kz_cs := CollisionShape3D.new()
+	var kz_bs := BoxShape3D.new()
+	kz_bs.size = Vector3(15.0, 3.0, 6.0)
+	kz_cs.shape = kz_bs
+	kz.add_child(kz_cs)
+	kz.body_entered.connect(func(body: Node3D) -> void:
+		if body == player and not _death_shown:
+			player.apply_damage(999, "Tip: Use Weight Shift [2 / X -> Q] to clear the collapsing crypt pit.")
+	)
+	world_root.add_child(kz)
+
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L6_1", S1LevelKit.PROP_SARCOPHAGUS, 28.0, 0.0, -1.5, 2.2)
+	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L6_2", S1LevelKit.PROP_SARCOPHAGUS, 98.0, 0.0, -1.5, 2.2)
+
+
+func _update_breakaway_stones(delta: float) -> void:
+	for st: Dictionary in _breakaway_stones:
+		var node: StaticBody3D = st["node"] as StaticBody3D
+		if node == null or bool(st["fallen"]):
+			continue
+		if not bool(st["triggered"]):
+			if absf(player.global_position.x - node.position.x) <= 1.85 and absf(player.global_position.y) <= 0.45:
+				st["triggered"] = true
+		else:
+			st["timer"] = float(st["timer"]) + delta
+			var t: float = float(st["timer"])
+			var bp: Vector3 = st["base_pos"]
+			if t < 0.90:
+				# 0.9 s rumble strictly after player touches the stone.
+				node.position = bp + Vector3(sin(t * 58.0) * 0.08, cos(t * 48.0) * 0.04, 0.0)
+			else:
+				node.position.y -= delta * 14.0
+				if node.position.y < -12.0:
+					st["fallen"] = true
+					node.collision_layer = 0
 
 
 func _build_zone_lights() -> void:
 	var specs: Array = [
 		[Vector3(10.0, 4.0, 2.2), Color(1.0, 0.72, 0.36, 1.0), 2.5, 18.0],
-		[Vector3(64.0, 4.4, 2.0), Color(0.95, 0.78, 0.38, 1.0), 2.8, 22.0],
-		[Vector3(114.0, 4.4, 2.0), Color(0.95, 0.68, 0.32, 1.0), 2.4, 20.0],
-		[Vector3(174.0, 4.2, 2.0), Color(0.28, 0.88, 1.0, 1.0), 2.6, 18.0],
+		[Vector3(44.0, 4.4, 2.0), Color(0.95, 0.78, 0.38, 1.0), 2.8, 22.0],
+		[Vector3(70.0, 4.4, 2.0), Color(0.95, 0.68, 0.32, 1.0), 2.4, 20.0],
+		[Vector3(100.0, 4.2, 2.0), Color(0.28, 0.88, 1.0, 1.0), 2.6, 18.0],
 	]
 	for sp: Array in specs:
 		var l := OmniLight3D.new()
@@ -248,7 +341,7 @@ func _build_zone_lights() -> void:
 func _build_mind_room_echo() -> void:
 	_recall_zone = StoneRecallZone.new()
 	_recall_zone.name = "SealedBurialRecallZone"
-	_recall_zone.position = Vector3(68.0, 0.0, 0.0)
+	_recall_zone.position = Vector3(44.0, 0.0, 0.0)
 	_recall_zone.lucidity_cost = 6
 	_recall_zone.set_echo_data({
 		"echo_id": "m3_l6_sealed_burial",
@@ -262,7 +355,7 @@ func _build_mind_room_echo() -> void:
 						"id": "builder_before",
 						"sheet": "npc",
 						"cell": Vector2i(0, 0),
-						"world_pos": Vector3(66.2, 1.024, -0.8),
+						"world_pos": Vector3(42.2, 1.024, -0.8),
 						"flip_h": false,
 						"tint": Color(0.26, 0.94, 1.0, 1.0),
 					},
@@ -272,7 +365,7 @@ func _build_mind_room_echo() -> void:
 						"id": "clue_gold_seal",
 						"title": "Fresh Gold Seal",
 						"note": "Gold leaf pressed cleanly across the north latch with zero tool scratches.",
-						"world_pos": Vector3(66.2, 1.85, -0.4),
+						"world_pos": Vector3(42.2, 1.85, -0.4),
 						"is_mind_lie": false,
 						"lie_hint": "The north gold seal is real. Inspect the falling dust in EVENT.",
 					},
@@ -286,7 +379,7 @@ func _build_mind_room_echo() -> void:
 						"id": "mason_lie",
 						"sheet": "smuggler",
 						"cell": Vector2i(2, 2),
-						"world_pos": Vector3(68.5, 1.024, -0.8),
+						"world_pos": Vector3(44.5, 1.024, -0.8),
 						"flip_h": true,
 						"tint": Color(0.26, 0.94, 1.0, 1.0),
 						"is_lie_flicker": true,
@@ -297,7 +390,7 @@ func _build_mind_room_echo() -> void:
 						"id": "clue_upward_dust_lie",
 						"title": "Upward Falling Dust",
 						"note": "The west door's cracked clay dust rises upward toward the shaft instead of falling to the floor.",
-						"world_pos": Vector3(68.5, 1.92, -0.4),
+						"world_pos": Vector3(44.5, 1.92, -0.4),
 						"is_mind_lie": true,
 						"reveal_note": "CONTRADICTION EXPOSED: The west clay door hides a counterweight spike trap. The north gold seal is safe!",
 					},
@@ -311,7 +404,7 @@ func _build_mind_room_echo() -> void:
 						"id": "footprints_after",
 						"sheet": "npc",
 						"cell": Vector2i(2, 0),
-						"world_pos": Vector3(70.5, 1.024, -0.8),
+						"world_pos": Vector3(46.5, 1.024, -0.8),
 						"flip_h": false,
 						"tint": Color(0.24, 0.88, 1.0, 1.0),
 					},
@@ -321,7 +414,7 @@ func _build_mind_room_echo() -> void:
 						"id": "clue_safe_prints",
 						"title": "North Bootprints",
 						"note": "Builders walked away exclusively from the north golden door.",
-						"world_pos": Vector3(70.5, 1.45, -0.4),
+						"world_pos": Vector3(46.5, 1.45, -0.4),
 						"is_mind_lie": false,
 						"lie_hint": "Those tracks match reality. Shatter the upward dust illusion in EVENT.",
 					},
@@ -348,14 +441,19 @@ func _open_mind_room(zone: Node) -> void:
 	)
 
 
-func _on_mind_lie_broken(_echo_id: StringName, _clue_id: StringName, _secret_note: String) -> void:
+func _on_mind_lie_broken(_echo_id: StringName, _clue_id: StringName, secret_note: String) -> void:
 	if _north_door_unlocked:
 		return
 	_north_door_unlocked = true
 	AudioManager.play_sfx(&"gold_pickup", 0.04, -2.0)
+	if not secret_note.is_empty():
+		GameManager.record_evidence("THE SEALED BURIAL", secret_note, "MIND LIE")
 	if _north_door != null:
+		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		S1LevelKit.ping_gate_open(world_root, _north_door.global_position, player)
 		_north_door.visible = false
 		_north_door.collision_layer = 0
+	GameManager.set_gate_status("NORTH SEAL: 1/1 (OPEN)")
 	DialogueManager.show_line(
 		"Jashu",
 		"That dust fell upward! The west door is a spike trap. The north seal opens clean.",
@@ -365,28 +463,28 @@ func _on_mind_lie_broken(_echo_id: StringName, _clue_id: StringName, _secret_not
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Scarab Crypt + Flanker) -> Wave 2 (Cultist Brute elite) -> Wave 3 (Shield + Smuggler) = 6 enemies.
-	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L6_1", 26.0, 0.0, player)
-	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L6_1", 36.0, 0.0, player)
-	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L6_2", 70.0, 0.0, player)
-	S1LevelKit.spawn_brute(enemies_root, "Brute_L6_1", 78.0, 0.0, player)
-	var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
-	sm.name = "Smuggler_L6_1"
-	sm.position = Vector3(145.0, 0.2, 0.0)
-	sm.force_red_first = false
-	enemies_root.add_child(sm)
-	sm.set_player_ref(player)
+	# Wave 1 (Descent) -> Wave 2 (Crypt Exit Guard) -> Wave 3 (Pit Exit & Burial Shaft) = 7 enemies.
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L6_1", 16.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L6_1", 22.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L6_2", 50.0, 0.0, player)
 	var shield := SHIELD_SCENE.instantiate() as IronWingShield
 	shield.name = "Shield_L6_1"
-	shield.position = Vector3(138.0, 0.2, 0.0)
+	shield.position = Vector3(82.0, 0.05, 0.0)
 	enemies_root.add_child(shield)
 	shield.set_player_ref(player)
+	var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+	sm.name = "Smuggler_L6_1"
+	sm.position = Vector3(88.0, 0.05, 0.0)
+	enemies_root.add_child(sm)
+	sm.set_player_ref(player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L6_1", 95.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L6_1", 100.0, 0.0, player)
 
 
 func _build_exit() -> void:
 	var exit_area := Area3D.new()
 	exit_area.name = "BurialShaftExit"
-	exit_area.position = Vector3(184.0, 1.4, 0.0)
+	exit_area.position = Vector3(104.0, 1.4, 0.0)
 	exit_area.collision_layer = 0
 	exit_area.collision_mask = 2
 	var cs := CollisionShape3D.new()
@@ -414,10 +512,13 @@ func _build_exit() -> void:
 
 func _update_zone_triggers() -> void:
 	var px: float = player.global_position.x
-	if not _west_trap_warned and not _north_door_unlocked and absf(px - 56.0) <= 3.0:
+	if not _west_trap_warned and not _north_door_unlocked and absf(px - 34.5) <= 3.0:
 		_west_trap_warned = true
 		player.set_external_prompt("WEST CLAY DOOR: SPIKE TRAP WARNING — CHECK STONE RECALL")
-	if not _tut_recall_shown and not _north_door_unlocked and px >= 58.0 and px <= 80.0:
+	if _spike_cooldown <= 0.0 and px >= 33.0 and px <= 36.0 and player.global_position.y <= 0.35 and absf(player.global_position.z) < 1.2:
+		_spike_cooldown = 1.0
+		player.apply_damage(12, "Tip: Avoid the recessed West Clay Door spikes.")
+	if not _tut_recall_shown and not _north_door_unlocked and px >= 38.0 and px <= 52.0:
 		_tut_recall_shown = true
 		hud.set_tutorial_prompt(&"l6_stone_recall", TUT_RECALL_PC, TUT_RECALL_TOUCH)
 

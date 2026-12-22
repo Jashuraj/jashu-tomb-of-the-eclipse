@@ -1,0 +1,116 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/components/expedition_map_overlay.gd" id="1_map"]
+
+[node name="ExpeditionMapOverlay" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_map")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.025, 0.04, 0.78)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="SafeArea"]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="SafeArea/Center"]
+custom_minimum_size = Vector2(960, 520)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EXPEDITION STRIP & EVIDENCE JOURNAL"
+
+[node name="CloseBtn" type="Button" parent="SafeArea/Center/Panel/VBox/HeaderRow"]
+custom_minimum_size = Vector2(120, 42)
+layout_mode = 2
+text = "CLOSE"
+
+[node name="StripPanel" type="PanelContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="StripVBox" type="VBoxContainer" parent="SafeArea/Center/Panel/VBox/StripPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StripTitle" type="Label" parent="SafeArea/Center/Panel/VBox/StripPanel/StripVBox"]
+layout_mode = 2
+text = "LEVEL PROGRESS STRIP"
+
+[node name="ZonesRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox/StripPanel/StripVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MarkersLabel" type="Label" parent="SafeArea/Center/Panel/VBox/StripPanel/StripVBox"]
+layout_mode = 2
+text = "MARKERS: —"
+
+[node name="ObjectivePanel" type="PanelContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="ObjVBox" type="VBoxContainer" parent="SafeArea/Center/Panel/VBox/ObjectivePanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ObjHeader" type="Label" parent="SafeArea/Center/Panel/VBox/ObjectivePanel/ObjVBox"]
+layout_mode = 2
+text = "ACTIVE OBJECTIVE & GATE RULES"
+
+[node name="ObjText" type="Label" parent="SafeArea/Center/Panel/VBox/ObjectivePanel/ObjVBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = "OBJECTIVE: —"
+
+[node name="GateRulesText" type="Label" parent="SafeArea/Center/Panel/VBox/ObjectivePanel/ObjVBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = "GATES: —"
+
+[node name="JournalPanel" type="PanelContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="JournalVBox" type="VBoxContainer" parent="SafeArea/Center/Panel/VBox/JournalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="JournalHeader" type="Label" parent="SafeArea/Center/Panel/VBox/JournalPanel/JournalVBox"]
+layout_mode = 2
+text = "EVIDENCE & LORE ARCHIVE"
+
+[node name="JournalScroll" type="ScrollContainer" parent="SafeArea/Center/Panel/VBox/JournalPanel/JournalVBox"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="EntriesVBox" type="VBoxContainer" parent="SafeArea/Center/Panel/VBox/JournalPanel/JournalVBox/JournalScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6

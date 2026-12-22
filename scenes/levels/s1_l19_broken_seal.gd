@@ -122,7 +122,16 @@ func _build_geometry() -> void:
 	# Zone 3: Dual-lane Khopesh Guardian vault + Shard #4 chest + LanePortal access
 	S1LevelKit.add_solid_box(world_root, "GuardianVaultFloor", Vector3(131.0, -0.5, 0.0), Vector3(62.0, 1.0, 4.8), vault)
 	S1LevelKit.add_catwalk(world_root, "VaultCatwalkL19", 132.0, 2.0, 14.0, slab, -2.0)
-	S1LevelKit.add_lane_portal(interactables_root, "VaultLanePortalFG", Vector3(126.0, 1.5, 0.0))
+	var pf := S1LevelKit.add_lane_portal(interactables_root, "VaultLanePortalFG", Vector3(126.0, 1.5, 0.0))
+	var plbl := Label3D.new()
+	plbl.name = "PortalPrompt"
+	plbl.text = "[V] GUARDIAN LANE"
+	plbl.position = Vector3(0.0, 2.1, 0.25)
+	plbl.font_size = 34
+	plbl.pixel_size = 0.008
+	plbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	plbl.modulate = Color(0.32, 0.94, 1.0, 1.0)
+	pf.add_child(plbl)
 	S1LevelKit.add_lane_portal(interactables_root, "VaultLanePortalBG", Vector3(126.0, 3.5, -4.0))
 	S1LevelKit.add_brazier(world_root, "VaultBrazier_2", 112.0, 0.0)
 	S1LevelKit.add_brazier(world_root, "VaultBrazier_3", 148.0, 0.0)
@@ -174,13 +183,15 @@ func _build_lights() -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Vault Entry) -> Wave 2 (Dual-Lane Guardian Vault) -> Wave 3 (Summit Shaft) = 7 enemies.
+	# Wave 1 (Vault Entry) -> Wave 2 (Dual-Lane Guardian Vault) -> Wave 3 (Summit Shaft) = 10 enemies.
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L19_1", 28.0, 0.0, player)
 	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L19_1", 40.0, 0.0, player, &"tomb_crawler")
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L19_1", 114.0, 0.0, player)
 	S1LevelKit.spawn_mummy(enemies_root, "Khopesh_L19_FG", 122.0, 0.0, player, &"khopesh_guardian", 0.0)
 	S1LevelKit.spawn_mummy(enemies_root, "Khopesh_L19_BG", 132.0, 2.0, player, &"khopesh_guardian", -4.0)
 	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L19_1", 136.0, 0.0, player)
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L19_2", 142.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L19_1", 152.0, 0.0, player)
 	S1LevelKit.spawn_brute(enemies_root, "Brute_L19_1", 160.0, 0.0, player)
 	S1LevelKit.spawn_mummy(enemies_root, "Husk_L19_2", 168.0, 0.0, player, &"linen_husk")
 

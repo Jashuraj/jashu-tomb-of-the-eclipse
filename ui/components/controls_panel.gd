@@ -18,6 +18,7 @@ const ROWS: Array = [
 	["Stone Recall / Weight Shift", "Q", "POWER Button"],
 	["Cycle Power", "X  or  1-4", "CYCLE Button"],
 	["Inspect / Shatter Mind Lie", "E  or  C", "Tap Hotspot / Button"],
+	["Expedition Map / Journal", "M", "Map Icon"],
 	["Controls / Pause", "F1  /  Esc", "OPT / Pause Icon"],
 	["Toggle Touch HUD", "F4 (PC Preview)", "Auto on Mobile"],
 ]

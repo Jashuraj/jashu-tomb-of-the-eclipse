@@ -33,9 +33,17 @@ func get_portrait_for_speaker(speaker: String) -> Texture2D:
 	return null
 
 
+const LORE_KEYWORDS: Array[String] = ["note", "manifest", "clue", "mural", "tablet", "journal", "fragment", "keycard", "decree", "core", "ledger"]
+
+
 func show_line(speaker: String, line: String, vo_path: String = "") -> void:
 	is_showing = true
 	current_speaker = speaker
+	var spk_l: String = speaker.to_lower()
+	for kw: String in LORE_KEYWORDS:
+		if spk_l.contains(kw):
+			GameManager.record_evidence(speaker, line, "MANIFEST" if spk_l.contains("manifest") else "CLUE")
+			break
 	if not vo_path.is_empty():
 		AudioManager.play_vo(vo_path)
 	else:

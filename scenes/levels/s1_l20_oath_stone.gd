@@ -42,6 +42,7 @@ func _ready() -> void:
 	GameManager.clear_level_run_state()
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_20_SCENE_PATH
 	GameManager.set_level_info(1, 20, "THE OATH STONE", "CONFRONT KAREEM & TOUCH THE OATH STONE")
+	GameManager.set_gate_status("ECLIPSE SEALS: 0/2")
 	hud.bind_player(player)
 	hud.hide_boss_bar()
 	player.global_position = SPAWN_POS
@@ -106,7 +107,7 @@ func _build_geometry() -> void:
 	_door_back.visible = false
 	_door_back.collision_layer = 0
 	_door_front = S1LevelKit.add_solid_box(world_root, "ArenaDoorFront", Vector3(151.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), monolith)
-	_gate_ind = S1LevelKit.add_gate_indicator(_door_front, 1, "SEAL")
+	_gate_ind = S1LevelKit.add_gate_indicator(_door_front, 2, "ECLIPSE SEALS")
 
 	var oath_monolith := MeshInstance3D.new()
 	oath_monolith.name = "OathStoneMonolith"
@@ -214,13 +215,14 @@ func _build_oath_stone_echo() -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Red Sandstorm Approach) -> Wave 2 (Exit Ridge) + Boss 4 Kareem = 7 enemies.
+	# Wave 1 (Red Sandstorm Approach) -> Wave 2 (Exit Ridge) + Boss 4 Kareem = 8 regular + 1 boss.
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L20_1", 20.0, 0.0, player)
 	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L20_1", 28.0, 0.0, player, &"linen_husk")
 	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L20_1", 36.0, 0.0, player, &"tomb_crawler")
 	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L20_2", 44.0, 0.0, player, &"linen_husk")
 	S1LevelKit.spawn_mummy(enemies_root, "Khopesh_L20_1", 52.0, 0.0, player, &"khopesh_guardian")
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L20_2", 60.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L20_1", 158.0, 0.0, player)
 	S1LevelKit.spawn_brute(enemies_root, "Brute_L20_1", 166.0, 0.0, player)
 
 
@@ -282,7 +284,8 @@ func trigger_oath_turn(lie_id: String = "c_tariq_decree_lie") -> void:
 		_door_back.visible = false
 		_door_back.collision_layer = 0
 	if _door_front != null:
-		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		S1LevelKit.update_gate_indicator(_gate_ind, 2, 2)
+		GameManager.set_gate_status("ECLIPSE SEALS: 2/2 (OPEN)")
 		S1LevelKit.ping_gate_open(world_root, _door_front.global_position, player)
 		_door_front.visible = false
 		_door_front.collision_layer = 0

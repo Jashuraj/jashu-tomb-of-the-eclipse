@@ -146,6 +146,7 @@ func _build_boss() -> void:
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L15_1", 38.0, 0.0, player)
 	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L15_1", 68.0, 0.0, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L15_1", 76.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L15_1", 158.0, 0.0, player)
 	S1LevelKit.spawn_brute(enemies_root, "Brute_L15_1", 166.0, 0.0, player)
 
 

@@ -140,6 +140,7 @@ func _spawn_enemies() -> void:
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L16_2", 88.0, 0.0, player)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L16_2", 108.0, 2.4, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L16_1", 118.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L16_1", 125.0, 0.0, player)
 	S1LevelKit.spawn_brute(enemies_root, "Brute_L16_1", 132.0, 0.0, player)
 
 

@@ -140,6 +140,7 @@ func _spawn_enemies() -> void:
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L11_1", 104.0, 1.4, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L11_1", 162.0, -1.1, player)
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L11_2", 172.0, -1.1, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L11_1", 178.0, -1.1, player)
 
 
 func trigger_kareem_rock_save() -> void:

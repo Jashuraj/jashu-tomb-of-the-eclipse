@@ -1102,37 +1102,8 @@ func _spawn_enemies() -> void:
 	r1.set_player_ref(player)
 	_rifle_z3_1 = r1
 
-	var s3 := SMUGGLER_SCENE.instantiate() as SmugglerMelee
-	s3.name = "Smuggler_Z4_Barge"
-	s3.position = Vector3(148.0, 0.4, 0.0)
-	s3.defeated.connect(_on_enemy_defeated)
-	enemies_root.add_child(s3)
-	s3.set_player_ref(player)
-
 	var kf := S1LevelKit.spawn_flanker(enemies_root, "KnifeFlanker_L1_1", 156.0, 0.25, player)
 	kf.defeated.connect(_on_enemy_defeated)
-
-	var r2 := RIFLE_SCENE.instantiate() as IronWingRifle
-	r2.name = "Rifle_Z5_1"
-	r2.position = Vector3(189.0, 1.986, -4.0)
-	r2.defeated.connect(_on_enemy_defeated)
-	enemies_root.add_child(r2)
-	r2.set_player_ref(player)
-
-	var r3 := RIFLE_SCENE.instantiate() as IronWingRifle
-	r3.name = "Rifle_Z5_2"
-	r3.position = Vector3(206.0, 1.986, -4.0)
-	r3.defeated.connect(_on_enemy_defeated)
-	enemies_root.add_child(r3)
-	r3.set_player_ref(player)
-
-	var s4 := SMUGGLER_SCENE.instantiate() as SmugglerMelee
-	s4.name = "Smuggler_Z5_Block"
-	s4.position = Vector3(220.0, 0.3, 0.0)
-	s4.force_red_first = true
-	s4.defeated.connect(_on_enemy_defeated)
-	enemies_root.add_child(s4)
-	s4.set_player_ref(player)
 
 
 func _on_enemy_defeated(gold_drop: int, ammo_drop: int) -> void:

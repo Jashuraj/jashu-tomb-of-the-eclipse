@@ -38,6 +38,7 @@ func _ready() -> void:
 	GameManager.clear_level_run_state()
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_12_SCENE_PATH
 	GameManager.set_level_info(1, 12, "BARGE ON THE NILE", "CROSS CONVOY & EXPOSE MIND LIE #3")
+	GameManager.set_gate_status("WINCH LOCKS: 0/2")
 	hud.bind_player(player)
 	player.global_position = SPAWN_POS
 	player.died.connect(_on_player_died)
@@ -74,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	_elapsed_sec += delta
 	_sway_time += delta
 	if _moving_barge != null:
-		_moving_barge.position.x = 62.0 + sin(_sway_time * 1.1) * 2.0
+		_moving_barge.position.x = 57.5 + sin(_sway_time * 1.1) * 1.4
 	_light_timer += delta
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
@@ -97,16 +98,17 @@ func _build_geometry() -> void:
 	S1LevelKit.add_solid_box(world_root, "BargeA", Vector3(22.0, -0.5, 0.0), Vector3(56.0, 1.0, 4.6), wood)
 	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.6), hull)
 	S1LevelKit.add_solid_box(world_root, "WetStoneSlab", Vector3(40.0, 0.35, -1.6), Vector3(4.0, 1.6, 0.8), hull)
-	# Zone 2: Moving convoy Barge B (X = 51..73, always <=5 m jump from BargeA) + overlapping wall-run rigging
-	_moving_barge = S1LevelKit.add_solid_box(world_root, "MovingBargeB", Vector3(62.0, -0.45, 0.0), Vector3(18.0, 1.0, 4.2), wood)
-	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL12", 76.5, 17.0, hull, -0.5, 2.2)
-	S1LevelKit.add_solid_box(world_root, "BargeSafeStep", Vector3(76.5, -0.45, 0.0), Vector3(4.5, 1.0, 3.8), wood)
+	# Zone 2: Moored center skiff (8.0 m wide) splits the convoy crossing into safe <= 5.0 m hops.
+	_moving_barge = S1LevelKit.add_solid_box(world_root, "MovingBargeB", Vector3(57.5, -0.45, 0.0), Vector3(11.0, 1.0, 4.2), wood)
+	S1LevelKit.add_solid_box(world_root, "MooredCenterSkiff", Vector3(71.5, -0.45, 0.0), Vector3(8.0, 1.0, 4.2), wood)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL12", 77.5, 13.0, hull, -0.5, 2.2)
+	S1LevelKit.add_solid_box(world_root, "BargeSafeStep", Vector3(78.5, -0.45, 0.0), Vector3(5.0, 1.0, 3.8), wood)
 	# Zone 3: Dry cargo freighter Barge C hosting Mind Room #3 (X = 82..154)
 	S1LevelKit.add_solid_box(world_root, "BargeC", Vector3(118.0, -0.5, 0.0), Vector3(72.0, 1.0, 4.8), hull)
 	S1LevelKit.add_solid_box(world_root, "DryGranitePlinth", Vector3(114.0, 0.15, -1.2), Vector3(5.0, 0.3, 2.6), granite)
 	S1LevelKit.add_catwalk(world_root, "ShipCatwalkL12", 132.0, 2.4, 9.0, hull, -1.6)
 	_gate_exit = S1LevelKit.add_solid_box(world_root, "ConvoyGate", Vector3(148.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), hull)
-	_gate_ind = S1LevelKit.add_gate_indicator(_gate_exit, 1, "SEAL")
+	_gate_ind = S1LevelKit.add_gate_indicator(_gate_exit, 2, "WINCH LOCKS")
 	S1LevelKit.add_loot_chest(interactables_root, "BargeChestL12", 104.0, 0.0, 150, 8, 25)
 	S1LevelKit.add_prop_sprite(world_root, "Lantern_L12_1", S1LevelKit.PROP_LANTERN, 16.0, 4.6, -1.2, 2.0, true)
 	S1LevelKit.add_prop_sprite(world_root, "Lantern_L12_2", S1LevelKit.PROP_LANTERN, 114.0, 4.8, -1.2, 2.0, true)
@@ -175,7 +177,8 @@ func unlock_convoy_gate(lie_id: String = "c_jacket_lie") -> void:
 	GameManager.record_mind_lie_broken(lie_id)
 	player.add_mind_lie_broken()
 	if _gate_exit != null:
-		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		S1LevelKit.update_gate_indicator(_gate_ind, 2, 2)
+		GameManager.set_gate_status("WINCH LOCKS: 2/2 (OPEN)")
 		S1LevelKit.ping_gate_open(world_root, _gate_exit.global_position, player)
 		_gate_exit.visible = false
 		_gate_exit.collision_layer = 0
@@ -197,10 +200,11 @@ func _on_stone_recall_requested(zone: Node) -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Barge A) -> Wave 2 (Freighter Deck) -> Wave 3 (Stern Exit) = 7 enemies.
+	# Wave 1 (Barge A) -> Wave 2 (Freighter Deck) -> Wave 3 (Stern Exit) = 8 enemies.
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_1", 26.0, 0.0, player)
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L12_1", 36.0, 0.0, player)
 	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L12_1", 96.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L12_2", 108.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L12_1", 124.0, 0.0, player, true)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L12_1", 132.0, 2.4, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L12_1", 164.0, 0.0, player)

@@ -90,6 +90,9 @@ var last_death_tip: String = "Tip: Fire your pistol when a foe flashes red."
 var pending_level_summary: Dictionary = {}
 var current_mind_lies_broken: int = 0
 var current_mind_lie_ids: Array[String] = []
+var current_level_meta: Dictionary = {}
+var current_gate_status: String = ""
+var collected_evidence: Array[Dictionary] = []
 var _hit_stop_token: int = 0
 
 
@@ -175,6 +178,9 @@ func clear_level_run_state() -> void:
 	defeated_enemy_ids.clear()
 	triggered_flags.clear()
 	reset_level_mind_lies()
+	current_level_meta.clear()
+	current_gate_status = ""
+	collected_evidence.clear()
 	var cd: Node = get_node_or_null("/root/CombatDirector")
 	if cd != null:
 		cd.call(&"reset")
@@ -185,11 +191,36 @@ func reset_level_mind_lies() -> void:
 	current_mind_lie_ids.clear()
 
 
-func record_mind_lie_broken(lie_id: String) -> bool:
+func set_level_meta(meta: Dictionary) -> void:
+	current_level_meta = meta.duplicate(true)
+
+
+func set_gate_status(status_text: String) -> void:
+	current_gate_status = status_text
+
+
+func record_evidence(title: String, body: String, kind: String = "NOTE") -> void:
+	var t_clean: String = title.strip_edges()
+	var b_clean: String = body.strip_edges()
+	if b_clean.is_empty():
+		return
+	for item: Dictionary in collected_evidence:
+		if str(item.get("body", "")) == b_clean:
+			return
+	collected_evidence.append({
+		"kind": kind.to_upper(),
+		"title": t_clean if not t_clean.is_empty() else kind.to_upper(),
+		"body": b_clean,
+	})
+
+
+func record_mind_lie_broken(lie_id: String, reveal_note: String = "") -> bool:
 	if lie_id.is_empty() or current_mind_lie_ids.has(lie_id):
 		return false
 	current_mind_lie_ids.append(lie_id)
 	current_mind_lies_broken = current_mind_lie_ids.size()
+	var note_txt: String = reveal_note if not reveal_note.is_empty() else ("Shattered Mind Lie: %s" % lie_id)
+	record_evidence("MIND LIE #%d" % current_mind_lies_broken, note_txt, "MIND LIE")
 	mind_lie_broken.emit(lie_id, current_mind_lies_broken)
 	return true
 

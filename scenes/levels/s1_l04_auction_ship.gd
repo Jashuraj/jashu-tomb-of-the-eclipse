@@ -507,9 +507,11 @@ func _spawn_enemies() -> void:
 	enemies_root.add_child(cap)
 	cap.set_player_ref(player)
 
-	# Saboteur Grenadier debut + Breacher Shotgunner deck support.
-	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L4_1", 79.0, 0.0, player)
+	# Saboteur Grenadier debut + Breacher Shotgunner + Flanker deck support (8 enemies).
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L4_1", 64.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L4_1", 108.0, 0.0, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L4_1", 116.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L4_2", 136.0, 0.0, player, true)
 
 
 func _on_enemy_defeated(gold_drop: int, ammo_drop: int) -> void:

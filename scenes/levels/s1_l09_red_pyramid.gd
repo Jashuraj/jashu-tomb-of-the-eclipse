@@ -192,10 +192,12 @@ func _build_geometry() -> void:
 
 	# Zone 2: Soaring stepped corbel wall-run chasm (X = 46..102)
 	_add_solid_box("SteppedBackZ2", Vector3(74.0, 5.2, -1.6), Vector3(60.0, 11.4, 1.8), _mat_red_wall)
-	_add_wall_run_zone("WallRunRedA", Vector3(56.5, 2.2, -0.5), Vector3(23.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunRedA", Vector3(51.5, 2.2, -0.5), Vector3(14.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunRedA2", Vector3(62.5, 2.2, -0.5), Vector3(13.0, 3.6, 2.2))
 	_add_solid_box("CorbelSafeStepW", Vector3(56.5, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_floor)
 	_add_solid_box("CorbelStepMid", Vector3(72.0, -0.4, 0.0), Vector3(10.0, 1.0, 4.4), _mat_floor)
-	_add_wall_run_zone("WallRunRedB", Vector3(89.5, 2.2, -0.5), Vector3(27.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunRedB", Vector3(82.0, 2.2, -0.5), Vector3(14.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunRedB2", Vector3(95.5, 2.2, -0.5), Vector3(15.0, 3.6, 2.2))
 	_add_solid_box("CorbelSafeStepE", Vector3(85.0, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_floor)
 	_add_solid_box("CorbelSafeStepE2", Vector3(94.0, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_floor)
 
@@ -319,9 +321,10 @@ func collect_shard_2() -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Scarab Entry) -> Wave 2 (Gallery Shield/Saboteur/Sniper) -> Wave 3 (Brute Sanctuary) = 7 enemies.
+	# Wave 1 (Scarab Entry + Flanker) -> Wave 2 (Gallery Shield/Saboteur/Sniper) -> Wave 3 (Brute Sanctuary) = 8 enemies.
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L9_1", 28.0, 0.0, player)
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L9_1", 36.0, 0.0, player, true)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L9_1", 44.0, 0.0, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L9_1", 112.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L9_1", 122.0, 0.0, player)
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L9_2", 138.0, 0.0, player)

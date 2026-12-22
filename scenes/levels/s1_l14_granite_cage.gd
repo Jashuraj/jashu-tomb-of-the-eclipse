@@ -19,8 +19,11 @@ var _portcullis_open: bool = false
 var _zone_lights: Array[OmniLight3D] = []
 var _portcullis: StaticBody3D = null
 var _gate_ind: Dictionary = {}
-var _total_stalkers: int = 7
+var _total_stalkers: int = 8
 var _last_dead_count: int = -1
+var _cell_switches_done: int = 0
+var _cell_switch_states: Array[bool] = [false, false]
+var _switch_conduits: Array[StandardMaterial3D] = []
 
 @onready var player: JashuPlayer = $Jashu
 @onready var hud: HudMain = $HudMain
@@ -35,7 +38,8 @@ func _ready() -> void:
 	get_tree().paused = false
 	GameManager.clear_level_run_state()
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_14_SCENE_PATH
-	GameManager.set_level_info(1, 14, "GRANITE CAGE", "SURVIVE PORTCULLIS & REACH AIR SHAFT")
+	GameManager.set_level_info(1, 14, "GRANITE CAGE", "FLIP CELL LOCKS OR CLEAR STALKERS")
+	GameManager.set_gate_status("CELL LOCKS: 0/2")
 	hud.bind_player(player)
 	player.global_position = SPAWN_POS
 	player.died.connect(_on_player_died)
@@ -72,17 +76,22 @@ func _physics_process(delta: float) -> void:
 		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
 	if not _claw_found and player.global_position.x >= 96.0:
 		trigger_claw_scratches()
+	var sw_xs: Array[float] = [48.0, 112.0]
+	for idx: int in sw_xs.size():
+		if not _cell_switch_states[idx] and absf(player.global_position.x - sw_xs[idx]) <= 3.0:
+			player.set_external_prompt("[E] FLIP CELL LOCK %d/2" % (idx + 1))
+			if Input.is_action_just_pressed(&"interact"):
+				flip_cell_switch(idx)
 	var alive: int = _count_alive_stalkers()
 	var dead_cnt: int = maxi(0, _total_stalkers - alive)
 	if dead_cnt != _last_dead_count:
 		_last_dead_count = dead_cnt
-		S1LevelKit.update_gate_indicator(_gate_ind, dead_cnt, _total_stalkers)
-		if not _portcullis_open:
-			GameManager.set_level_info(1, 14, "GRANITE CAGE", "SEAL: %d/%d STALKERS CLEARED" % [dead_cnt, _total_stalkers])
-	if not _portcullis_open and alive == 0:
+		if not _portcullis_open and _cell_switches_done == 0:
+			S1LevelKit.update_gate_indicator(_gate_ind, mini(2, int(dead_cnt >= 4) + int(dead_cnt >= 8)), 2)
+	if not _portcullis_open and (alive == 0 or _cell_switches_done >= 2):
 		open_portcullis()
 	elif not _portcullis_open and player.global_position.x >= 122.0 and player.global_position.x <= 138.0:
-		player.set_external_prompt("PORTCULLIS SEALED — %d/%d LOCKS BROKEN" % [dead_cnt, _total_stalkers])
+		player.set_external_prompt("PORTCULLIS SEALED — CELL LOCKS: %d/2" % _cell_switches_done)
 	if player.global_position.y < -12.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Parry silent hunters and watch for the red bash glint.")
 
@@ -99,11 +108,26 @@ func _all_stalkers_down() -> bool:
 	return _count_alive_stalkers() == 0
 
 
+func flip_cell_switch(idx: int) -> void:
+	if idx < 0 or idx >= _cell_switch_states.size() or _cell_switch_states[idx]:
+		return
+	_cell_switch_states[idx] = true
+	_cell_switches_done += 1
+	if idx < _switch_conduits.size() and _switch_conduits[idx] != null:
+		_switch_conduits[idx].albedo_color = Color(0.28, 0.96, 0.62, 0.92)
+	AudioManager.play_sfx(&"sword_parry_clang", 0.12, -2.0)
+	S1LevelKit.update_gate_indicator(_gate_ind, _cell_switches_done, 2)
+	GameManager.set_gate_status("CELL LOCKS: %d/2" % _cell_switches_done)
+	if _cell_switches_done >= 2:
+		open_portcullis()
+
+
 func open_portcullis() -> void:
 	if _portcullis_open:
 		return
 	_portcullis_open = true
-	S1LevelKit.update_gate_indicator(_gate_ind, _total_stalkers, _total_stalkers)
+	S1LevelKit.update_gate_indicator(_gate_ind, 2, 2)
+	GameManager.set_gate_status("CELL LOCKS: 2/2 (OPEN)")
 	if _portcullis != null:
 		S1LevelKit.ping_gate_open(world_root, _portcullis.global_position, player)
 		_portcullis.visible = false
@@ -137,7 +161,37 @@ func _build_geometry() -> void:
 	S1LevelKit.add_solid_box(world_root, "ClawWall", Vector3(96.0, 2.2, -2.0), Vector3(4.5, 4.4, 0.6), wall)
 	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL14", 62.0, 14.0, wall, 0.0, 2.4)
 	_portcullis = S1LevelKit.add_solid_box(world_root, "SandDrainPortcullis", Vector3(136.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), iron)
-	_gate_ind = S1LevelKit.add_gate_indicator(_portcullis, _total_stalkers, "SEAL")
+	_gate_ind = S1LevelKit.add_gate_indicator(_portcullis, 2, "CELL LOCKS")
+	# 2 visible Cell Lock switches with lit floor conduits leading straight to SandDrainPortcullis.
+	_switch_conduits.clear()
+	for idx: int in 2:
+		var sx: float = 48.0 if idx == 0 else 112.0
+		var sw := MeshInstance3D.new()
+		sw.name = "CellSwitch_%d" % (idx + 1)
+		var sm := BoxMesh.new()
+		sm.size = Vector3(0.55, 1.35, 0.35)
+		sw.mesh = sm
+		var smat := StandardMaterial3D.new()
+		smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		smat.albedo_color = Color(1.0, 0.62, 0.18, 0.96)
+		sw.material_override = smat
+		sw.position = Vector3(sx, 0.68, -1.65)
+		world_root.add_child(sw)
+		var span: float = 136.0 - sx
+		var cond := MeshInstance3D.new()
+		cond.name = "CellConduit_%d" % (idx + 1)
+		var cm := BoxMesh.new()
+		cm.size = Vector3(span, 0.05, 0.18)
+		cond.mesh = cm
+		var cmat := StandardMaterial3D.new()
+		cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		cmat.albedo_color = Color(1.0, 0.42, 0.16, 0.85)
+		cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		cond.material_override = cmat
+		cond.position = Vector3(sx + span * 0.5, 0.04, -1.15 - float(idx) * 0.25)
+		cond.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world_root.add_child(cond)
+		_switch_conduits.append(cmat)
 	S1LevelKit.add_solid_box(world_root, "ExitHall", Vector3(168.0, -0.5, 0.0), Vector3(52.0, 1.0, 4.6), stone)
 	S1LevelKit.add_loot_chest(interactables_root, "ShaftSupplyL14", 50.0, 0.0, 150, 12, 30)
 	S1LevelKit.add_brazier(world_root, "CageBrazier_1", 18.0, 0.0)
@@ -169,8 +223,9 @@ func _build_lights() -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Upper Shaft) -> Wave 2 (Claw Hall) -> Wave 3 (Portcullis Guard) = 7 stalkers.
+	# Wave 1 (Upper Shaft) -> Wave 2 (Claw Hall) -> Wave 3 (Portcullis Guard) = 8 stalkers.
 	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_4", 26.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L14_1", 34.0, 0.0, player)
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L14_1", 40.0, 0.0, player)
 	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L14_1", 54.0, 0.0, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L14_1", 78.0, 0.0, player)

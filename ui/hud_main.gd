@@ -10,6 +10,7 @@ signal craft_requested()
 const PAUSE_SCENE: PackedScene = preload("res://ui/pause_menu.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const CONTROLS_SCENE: PackedScene = preload("res://ui/components/controls_panel.tscn")
+const EXPEDITION_MAP_SCENE: PackedScene = preload("res://ui/components/expedition_map_overlay.tscn")
 const PORTRAIT_NORMAL_PATH: String = "res://assets/sprites/ui/jashu_portrait_normal.png"
 const PORTRAIT_LOW_PATH: String = "res://assets/sprites/ui/jashu_portrait_low.png"
 const PORTRAIT_FALLBACK_PATH: String = "res://assets/sprites/ui/jashu_portrait_placeholder.png"
@@ -40,6 +41,7 @@ var _debug_visible: bool = false
 var _pause_overlay: PauseMenu = null
 var _settings_overlay: SettingsMenu = null
 var _controls_overlay: ControlsPanel = null
+var _map_overlay: ExpeditionMapOverlay = null
 var _tutorial_id: StringName = &""
 var _tutorial_pc_text: String = ""
 var _tutorial_touch_text: String = ""
@@ -120,6 +122,7 @@ func _ready() -> void:
 	)
 	map_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
+		toggle_expedition_map()
 		map_requested.emit()
 	)
 
@@ -160,8 +163,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		debug_label.visible = _debug_visible
 		set_process(_debug_visible)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"map"):
+		toggle_expedition_map()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"pause"):
-		open_pause()
+		if _map_overlay != null and is_instance_valid(_map_overlay):
+			_map_overlay.close()
+		else:
+			open_pause()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey:
 		var ke: InputEventKey = event
@@ -324,6 +333,20 @@ func toggle_controls_overlay() -> void:
 	_controls_overlay = CONTROLS_SCENE.instantiate() as ControlsPanel
 	add_child(_controls_overlay)
 	_controls_overlay.closed.connect(func() -> void: _controls_overlay = null)
+
+
+func toggle_expedition_map() -> ExpeditionMapOverlay:
+	if _map_overlay != null and is_instance_valid(_map_overlay):
+		_map_overlay.close()
+		_map_overlay = null
+		return null
+	if _pause_overlay != null and is_instance_valid(_pause_overlay):
+		return null
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	_map_overlay = EXPEDITION_MAP_SCENE.instantiate() as ExpeditionMapOverlay
+	add_child(_map_overlay)
+	_map_overlay.closed.connect(func() -> void: _map_overlay = null)
+	return _map_overlay
 
 
 func set_tutorial_prompt(prompt_id: StringName, pc_text: String, touch_text: String) -> void:

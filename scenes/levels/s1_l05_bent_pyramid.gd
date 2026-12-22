@@ -217,7 +217,9 @@ func _build_geometry() -> void:
 
 	# Zone 2: Wide chasm with steep 54° smooth limestone casing (X = 42..86)
 	_add_solid_box("CasingWall54", Vector3(64.0, 2.8, -1.6), Vector3(46.0, 9.0, 2.0), _mat_limestone)
-	_add_wall_run_zone("WallRunCasing54", Vector3(64.0, 2.2, -0.5), Vector3(44.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunCasing54", Vector3(49.5, 2.2, -0.5), Vector3(17.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunCasing54B", Vector3(64.0, 2.2, -0.5), Vector3(16.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunCasing54C", Vector3(78.5, 2.2, -0.5), Vector3(17.0, 3.6, 2.2))
 	_add_solid_box("MidStepLedge", Vector3(64.0, -0.4, 0.0), Vector3(8.0, 0.8, 3.8), _mat_limestone)
 	_add_solid_box("CasingStepWest", Vector3(51.5, -0.45, 0.0), Vector3(4.5, 0.9, 3.6), _mat_limestone)
 	_add_solid_box("CasingStepEast", Vector3(76.5, -0.45, 0.0), Vector3(4.5, 0.9, 3.6), _mat_limestone)
@@ -493,10 +495,11 @@ func _build_boss() -> void:
 	_boss.engaged.connect(_on_boss_engaged)
 	_boss.stats_changed.connect(_on_boss_stats_changed)
 	_boss.defeated.connect(_on_boss_defeated)
-	# Desert approach beat: Scarab Swarms + Knife Flanker + Breacher before Boss 1.
+	# Desert approach beat: 5 regulars + Boss 1 Sand Warden.
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L5_1", 26.0, 0.0, player)
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L5_1", 34.0, 0.0, player)
-	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L5_1", 78.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L5_1", 74.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L5_1", 80.0, 0.0, player)
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L5_2", 86.0, 0.0, player)
 
 

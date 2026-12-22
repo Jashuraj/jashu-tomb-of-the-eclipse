@@ -192,17 +192,20 @@ func _build_geometry() -> void:
 
 	# Zone 2: Giant Unfinished Obelisk wall-run parkour (X = 46..98)
 	_add_solid_box("UnfinishedObeliskBody", Vector3(72.0, 2.2, -1.6), Vector3(56.0, 6.4, 2.0), _mat_granite)
-	_add_wall_run_zone("WallRunQuarryA", Vector3(56.5, 2.2, -0.5), Vector3(23.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunQuarryA", Vector3(51.5, 2.2, -0.5), Vector3(14.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunQuarryA2", Vector3(62.5, 2.2, -0.5), Vector3(13.0, 3.6, 2.2))
 	_add_solid_box("ObeliskSafeStepW", Vector3(56.5, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_concrete)
 	_add_solid_box("ObeliskStep", Vector3(72.0, -0.4, 0.0), Vector3(10.0, 1.0, 4.4), _mat_concrete)
-	_add_wall_run_zone("WallRunQuarryB", Vector3(87.5, 2.2, -0.5), Vector3(23.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunQuarryB", Vector3(82.0, 2.2, -0.5), Vector3(14.0, 3.6, 2.2))
+	_add_wall_run_zone("WallRunQuarryB2", Vector3(93.0, 2.2, -0.5), Vector3(14.0, 3.6, 2.2))
 	_add_solid_box("ObeliskSafeStepE", Vector3(87.5, -0.45, 0.0), Vector3(4.5, 1.0, 4.2), _mat_concrete)
 
 	# Zone 3: Crane Rig Arena (Boss 2: Iron Wing Gunship Rig, X = 98..162)
 	_add_solid_box("CraneArenaFloor", Vector3(130.0, -0.5, 0.0), Vector3(64.0, 1.0, 5.2), _mat_concrete)
 	_add_solid_box("CoverBlockL", Vector3(114.0, 0.9, -0.9), Vector3(3.0, 1.8, 1.4), _mat_steel)
 	_add_solid_box("CoverBlockR", Vector3(144.0, 0.9, -0.9), Vector3(3.0, 1.8, 1.4), _mat_steel)
-	_add_wall_run_zone("ArenaCraneWall", Vector3(130.0, 2.5, -0.6), Vector3(26.0, 3.0, 1.4))
+	_add_wall_run_zone("ArenaCraneWallL", Vector3(122.0, 2.5, -0.6), Vector3(14.0, 3.0, 1.4))
+	_add_wall_run_zone("ArenaCraneWallR", Vector3(138.0, 2.5, -0.6), Vector3(14.0, 3.0, 1.4))
 	_gate_back = _add_solid_box("QuarryGateBack", Vector3(100.0, 2.8, 0.0), Vector3(1.2, 6.4, 4.6), _mat_steel)
 	_gate_back.visible = false
 	_gate_back.collision_layer = 0
@@ -247,11 +250,12 @@ func _build_boss() -> void:
 	_boss.stats_changed.connect(_on_boss_stats_changed)
 	_boss.reinforcement_requested.connect(_on_boss_reinforcements)
 	_boss.defeated.connect(_on_boss_defeated)
-	# Wave 1 (Quarry Approach) + Wave 2 (Exit Guard) + Boss 2 = 7 enemies on load (+2 Phase 2 reinforcements).
+	# Wave 1 (Quarry Approach) + Wave 2 (Exit Guard) + Boss 2 = 7 regulars + Boss 2 Gunship Rig (+2 P2 reinforcements).
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L10_1", 20.0, 0.0, player)
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L10_1", 26.0, 0.0, player)
 	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L10_1", 32.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L10_1", 38.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L10_1", 42.0, 0.0, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L10_1", 170.0, 0.0, player)
 	S1LevelKit.spawn_brute(enemies_root, "Brute_L10_1", 178.0, 0.0, player)
 

@@ -36,6 +36,7 @@ func _ready() -> void:
 	GameManager.clear_level_run_state()
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_13_SCENE_PATH
 	GameManager.set_level_info(1, 13, "THE QUARRY KILN", "COLD-WELD TURRET & CLAIM RAIL CORE")
+	GameManager.set_gate_status("TURRET: ACTIVE")
 	hud.bind_player(player)
 	player.global_position = SPAWN_POS
 	player.died.connect(_on_player_died)
@@ -116,18 +117,18 @@ func _build_geometry() -> void:
 	btn_lbl.outline_modulate = Color(0.05, 0.06, 0.09, 0.95)
 	btn_lbl.position = Vector3(0.0, 2.05, 0.25)
 	_turret_node.add_child(btn_lbl)
-	# Subtle power cable/light line linking turret control panel (X=78) to KilnGate (X=138).
+	# Glowing floor power conduit linking turret control console (X=78) to KilnGate (X=138).
 	var cable := MeshInstance3D.new()
 	cable.name = "TurretGateCable"
 	var cbm := BoxMesh.new()
-	cbm.size = Vector3(60.0, 0.08, 0.08)
+	cbm.size = Vector3(60.0, 0.06, 0.22)
 	cable.mesh = cbm
 	_cable_mat = StandardMaterial3D.new()
 	_cable_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_cable_mat.albedo_color = Color(1.0, 0.46, 0.14, 0.85)
+	_cable_mat.albedo_color = Color(1.0, 0.46, 0.14, 0.90)
 	_cable_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cable.material_override = _cable_mat
-	cable.position = Vector3(108.0, 0.16, -1.2)
+	cable.position = Vector3(108.0, 0.05, -0.85)
 	cable.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world_root.add_child(cable)
 	_kiln_gate = S1LevelKit.add_solid_box(world_root, "KilnGate", Vector3(138.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), steel)
@@ -161,13 +162,15 @@ func _build_lights() -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Kiln Entry) -> Wave 2 (Smelter Yard) -> Wave 3 (Exit Deck) = 7 enemies.
+	# Wave 1 (Kiln Entry) -> Wave 2 (Smelter Yard) -> Wave 3 (Exit Deck) = 9 enemies.
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_2", 20.0, 0.0, player)
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L13_1", 32.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L13_1", 40.0, 0.0, player)
 	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L13_1", 88.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L13_1", 104.0, 0.0, player)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L13_1", 112.0, 2.4, player)
 	S1LevelKit.spawn_brute(enemies_root, "Brute_L13_1", 124.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L13_2", 156.0, 0.0, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L13_1", 164.0, 0.0, player)
 
 
@@ -183,6 +186,7 @@ func jam_smelter_turret() -> void:
 		_cable_mat.albedo_color = Color(0.28, 0.96, 0.62, 0.85)
 	if _kiln_gate != null:
 		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		GameManager.set_gate_status("TURRET: DISABLED (GATE OPEN)")
 		S1LevelKit.ping_gate_open(world_root, _kiln_gate.global_position, player)
 		_kiln_gate.visible = false
 		_kiln_gate.collision_layer = 0

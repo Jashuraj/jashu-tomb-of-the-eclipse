@@ -106,7 +106,7 @@ func _run_all() -> void:
 
 	# Mind Room #2 shatter (+12 Lucidity & unlocks North Gold Door)
 	lvl.player.lucidity = 70
-	lvl.player.global_position = Vector3(68.0, 0.2, 0.0)
+	lvl.player.global_position = Vector3(44.0, 0.2, 0.0)
 	lvl._open_mind_room(lvl._recall_zone)
 	await tree.process_frame
 	_assert(lvl._active_mind_room != null, "Mind Room #2 failed to open")
@@ -129,7 +129,7 @@ func _run_all() -> void:
 	_assert(SaveManager.is_level_unlocked(7), "Completing L6 must unlock Level 7")
 
 	# Retry reset check -> Zone 1 spawn & North Door sealed again
-	GameManager.set_checkpoint(GameManager.LEVEL_6_SCENE_PATH, Vector3(112.0, 0.5, 0.0))
+	GameManager.set_checkpoint(GameManager.LEVEL_6_SCENE_PATH, Vector3(84.0, 0.5, 0.0))
 	lvl.queue_free()
 	await tree.process_frame
 	var retry_lvl: LevelTwoDoors = (load("res://scenes/levels/s1_l06_two_doors.tscn") as PackedScene).instantiate() as LevelTwoDoors

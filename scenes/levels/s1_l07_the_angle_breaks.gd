@@ -309,9 +309,10 @@ func inspect_dry_linen() -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Flanker + Breacher) -> Wave 2 (Shield + Cultist Brute + Smuggler + Sniper) = 6 enemies.
+	# Wave 1 (Flanker + Breacher + Scarab) -> Wave 2 (Shield + Cultist Brute + Smuggler + Sniper) = 7 enemies.
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L7_1", 52.0, 0.0, player)
 	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L7_1", 60.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L7_1", 68.0, 0.0, player)
 	var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
 	sm.name = "Smuggler_L7_1"
 	sm.position = Vector3(148.0, 0.2, 0.0)

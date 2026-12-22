@@ -39,6 +39,7 @@ func _ready() -> void:
 	GameManager.clear_level_run_state()
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_17_SCENE_PATH
 	GameManager.set_level_info(1, 17, "THE FIRST ALPHABET", "CLAIM SHARD #3 & EXPOSE MIND LIE #4")
+	GameManager.set_gate_status("SEALS: 0/2")
 	hud.bind_player(player)
 	hud.hide_boss_bar()
 	player.global_position = SPAWN_POS
@@ -111,9 +112,17 @@ func _build_geometry() -> void:
 	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L17_2", S1LevelKit.PROP_SARCOPHAGUS, 116.0, 0.0, -1.55, 2.2)
 	S1LevelKit.add_loot_chest(interactables_root, "MineSupplyChest", 44.0, 0.0, 120, 8, 25)
 
-	# Zone 2: Collapse gap wall-run (overlaps both ledges + safe mid rest stone)
+	# Zone 2: Grounded mine-track trestle island (6.0 m wide) splits the 18.0 m chasm into safe <= 6.0 m jumps.
 	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL17", 67.0, 20.0, rock, 0.0, 2.3)
-	S1LevelKit.add_solid_box(world_root, "MineSafeStep", Vector3(67.0, -0.5, 0.0), Vector3(4.5, 1.0, 4.2), mine)
+	var trestle := S1LevelKit.add_solid_box(world_root, "MineTrackTrestleIsland", Vector3(67.0, -0.5, 0.0), Vector3(6.0, 1.0, 4.2), mine)
+	for lx: float in [-2.2, 2.2]:
+		var leg := MeshInstance3D.new()
+		var lm := BoxMesh.new()
+		lm.size = Vector3(0.42, 7.0, 0.42)
+		leg.mesh = lm
+		leg.material_override = rock
+		leg.position = Vector3(lx, -4.0, -1.2)
+		trestle.add_child(leg)
 
 	# Zone 3: Sealed mummy alcoves + Shard #3 chest + Mind Room #4
 	S1LevelKit.add_solid_box(world_root, "MineVaultFloor", Vector3(114.0, -0.5, 0.0), Vector3(76.0, 1.0, 4.8), mine)
@@ -127,7 +136,7 @@ func _build_geometry() -> void:
 	S1LevelKit.add_brazier(world_root, "MineBrazier_4", 132.0, 0.0)
 
 	_mine_seal_gate = S1LevelKit.add_solid_box(world_root, "MineSealGate", Vector3(148.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), seal_mat)
-	_gate_ind = S1LevelKit.add_gate_indicator(_mine_seal_gate, 1, "SEAL")
+	_gate_ind = S1LevelKit.add_gate_indicator(_mine_seal_gate, 2, "SEALS")
 
 	# Zone 4: Exit shaft to Hathor Cave Shrine
 	S1LevelKit.add_solid_box(world_root, "MineExitFloor", Vector3(174.0, -0.5, 0.0), Vector3(44.0, 1.0, 4.8), mine)
@@ -224,7 +233,8 @@ func unlock_mine_seal(lie_id: String = "c_two_lives_lie") -> void:
 	GameManager.record_mind_lie_broken(lie_id)
 	player.add_mind_lie_broken()
 	if _mine_seal_gate != null:
-		S1LevelKit.update_gate_indicator(_gate_ind, 1, 1)
+		S1LevelKit.update_gate_indicator(_gate_ind, 2, 2)
+		GameManager.set_gate_status("SEALS: 2/2 (OPEN)")
 		S1LevelKit.ping_gate_open(world_root, _mine_seal_gate.global_position, player)
 		_mine_seal_gate.visible = false
 		_mine_seal_gate.collision_layer = 0
