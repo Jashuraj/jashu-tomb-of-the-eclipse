@@ -41,6 +41,22 @@ var _searchlight_mat: StandardMaterial3D = null
 var _missile_glint: Node3D = null
 var _glint_phase: float = 0.0
 var _audio: EnemyAudioComponent = null
+var _base_max_hp: int = 280
+var _base_max_posture: int = 100
+var _attack_damage: int = 12
+var _attack_speed_mult: float = 1.0
+var _parry_window_scale: float = 1.0
+var _stagger_duration_s: float = 2.6
+var _finisher_damage_cap_pct: float = 0.35
+var _phase2_hp_ratio: float = 0.50
+var _phase3_hp_ratio: float = 0.25
+var _burst_round_count: int = 3
+var _missile_salvo_count: int = 1
+var _searchlight_sweep_mult: float = 1.0
+var _salvo_left: int = 0
+var _p2_adds: Array[Node3D] = []
+var _p2_adds_activated: bool = false
+var _tuning_applied: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -49,7 +65,12 @@ func _ready() -> void:
 	add_to_group(&"enemy")
 	collision_layer = 8
 	collision_mask = 1
+	_base_max_hp = max_hp
+	_base_max_posture = max_posture
 	hp = max_hp
+	var fb: Dictionary = LevelJsonApplier.get_boss_tuning_fallback("s1_l10")
+	if not fb.is_empty() and not _tuning_applied:
+		apply_boss_tuning(fb)
 	global_position.z = -4.0
 	_configure_sprite()
 	_build_searchlight()
@@ -166,6 +187,86 @@ func engage() -> void:
 	_emit_stats()
 
 
+func apply_boss_tuning(tuning: Dictionary) -> void:
+	if _tuning_applied or tuning.is_empty():
+		return
+	_tuning_applied = true
+	if tuning.has("hp_mult"):
+		max_hp = maxi(1, int(roundf(float(_base_max_hp) * float(tuning["hp_mult"]))))
+		hp = max_hp
+	if tuning.has("posture_mult"):
+		max_posture = maxi(1, int(roundf(float(_base_max_posture) * float(tuning["posture_mult"]))))
+	if tuning.has("damage_mult"):
+		_attack_damage = maxi(1, int(roundf(12.0 * float(tuning["damage_mult"]))))
+	if tuning.has("attack_speed_mult"):
+		_attack_speed_mult = clampf(float(tuning["attack_speed_mult"]), 0.5, 2.5)
+	if tuning.has("parry_window_scale"):
+		_parry_window_scale = clampf(float(tuning["parry_window_scale"]), 0.4, 1.5)
+	if tuning.has("stagger_duration_s"):
+		_stagger_duration_s = clampf(float(tuning["stagger_duration_s"]), 0.6, 4.0)
+	if tuning.has("finisher_damage_cap_pct"):
+		_finisher_damage_cap_pct = clampf(float(tuning["finisher_damage_cap_pct"]), 0.05, 0.5)
+	if tuning.has("phase2_hp_ratio"):
+		_phase2_hp_ratio = clampf(float(tuning["phase2_hp_ratio"]), 0.35, 0.85)
+	if tuning.has("phase3_hp_ratio"):
+		_phase3_hp_ratio = clampf(float(tuning["phase3_hp_ratio"]), 0.10, 0.45)
+	if tuning.has("burst_round_count"):
+		_burst_round_count = maxi(1, int(tuning["burst_round_count"]))
+	if tuning.has("missile_salvo_count"):
+		_missile_salvo_count = maxi(1, int(tuning["missile_salvo_count"]))
+	if tuning.has("searchlight_sweep_mult"):
+		_searchlight_sweep_mult = clampf(float(tuning["searchlight_sweep_mult"]), 0.5, 3.0)
+	if tuning.has("arena_bounds") and (tuning["arena_bounds"] as Array).size() >= 2:
+		var ab: Array = tuning["arena_bounds"] as Array
+		arena_min_x = float(ab[0])
+		arena_max_x = float(ab[1])
+
+
+func register_p2_add(add_node: Node3D) -> void:
+	if add_node == null or _p2_adds.has(add_node):
+		return
+	_p2_adds.append(add_node)
+	if add_node is CollisionObject3D:
+		add_node.set_meta(&"orig_col_layer", (add_node as CollisionObject3D).collision_layer)
+	_set_add_active(add_node, false)
+
+
+func _set_add_active(add_node: Node3D, active: bool) -> void:
+	if add_node == null or not is_instance_valid(add_node):
+		return
+	add_node.visible = active
+	add_node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+	if add_node is CollisionObject3D:
+		var orig_l: int = int(add_node.get_meta(&"orig_col_layer", 4))
+		(add_node as CollisionObject3D).collision_layer = orig_l if active else 0
+
+
+func _activate_p2_adds() -> void:
+	if _p2_adds_activated:
+		return
+	_p2_adds_activated = true
+	for add_n: Node3D in _p2_adds:
+		if add_n != null and is_instance_valid(add_n):
+			_set_add_active(add_n, true)
+			CombatTelegraphFX.spawn_death_dust_puff(self, add_n.global_position)
+
+
+func _hide_p2_adds() -> void:
+	_p2_adds_activated = false
+	for add_n: Node3D in _p2_adds:
+		if add_n != null and is_instance_valid(add_n):
+			_set_add_active(add_n, false)
+
+
+func execute_finisher() -> bool:
+	if is_dead or _state != &"stunned":
+		return false
+	posture = 0
+	var capped: int = mini(90, maxi(20, int(roundf(float(max_hp) * _finisher_damage_cap_pct))))
+	take_melee_hit(capped, 0)
+	return true
+
+
 func reset_boss(spawn_pos: Vector3) -> void:
 	global_position = Vector3(spawn_pos.x, HOVER_Y, -4.0)
 	hp = max_hp
@@ -177,8 +278,10 @@ func reset_boss(spawn_pos: Vector3) -> void:
 	_state = &"hover"
 	_state_timer = 0.0
 	_attack_cooldown = 1.6
+	_salvo_left = 0
 	_missile_red_open = false
 	_searchlight.visible = false
+	_hide_p2_adds()
 	sprite.modulate = Color.WHITE
 	sprite.play(&"hover")
 	_emit_stats()
@@ -210,7 +313,7 @@ func apply_gun_parry(stun_duration: float) -> void:
 	if _missile_glint != null:
 		_missile_glint.visible = false
 	_state = &"stunned"
-	_state_timer = maxf(stun_duration, 2.6)
+	_state_timer = minf(maxf(stun_duration, 1.0), _stagger_duration_s)
 	posture = max_posture
 	global_position.y = STUNNED_Y
 	sprite.play(&"stunned")
@@ -257,13 +360,20 @@ func _check_phase_or_death() -> void:
 	if hp <= 0:
 		_die()
 		return
-	if phase == 1 and hp <= int(max_hp * 0.5):
+	if phase == 1 and hp <= int(max_hp * _phase2_hp_ratio):
 		phase = 2
 		AudioManager.play_sfx(&"gun_parry_boom", 0.06, -2.0)
 		if _audio != null:
 			_audio.play_event(&"phase2")
+		_activate_p2_adds()
 		phase_changed.emit(2)
 		reinforcement_requested.emit()
+	elif phase == 2 and hp <= int(max_hp * _phase3_hp_ratio):
+		phase = 3
+		AudioManager.play_sfx(&"gun_parry_boom", 0.12, -1.0)
+		if _audio != null:
+			_audio.play_event(&"phase2")
+		phase_changed.emit(3)
 	_emit_stats()
 
 
@@ -326,7 +436,7 @@ func _physics_process(delta: float) -> void:
 
 	# Hover strafe patrol across quarry airspace
 	global_position.y = move_toward(global_position.y, HOVER_Y + sin(float(Time.get_ticks_msec()) * 0.004) * 0.35, 6.0 * delta)
-	var spd: float = 3.8 if phase == 1 else 6.2
+	var spd: float = (3.8 if phase == 1 else (5.8 if phase == 2 else 7.2)) * _searchlight_sweep_mult
 	global_position.x += _strafe_dir * spd * delta
 	if global_position.x >= arena_max_x:
 		global_position.x = arena_max_x
@@ -345,19 +455,24 @@ func _physics_process(delta: float) -> void:
 			if _missile_glint != null:
 				_missile_glint.visible = false
 			_state = &"hover"
-			_attack_cooldown = 2.0
+			_attack_cooldown = (0.85 if _salvo_left > 0 else 1.9) / _attack_speed_mult
+			if _salvo_left > 0:
+				_salvo_left -= 1
 			sprite.play(&"hover")
 			AudioManager.play_sfx(&"gun_parry_boom", 0.08, -2.0)
 			if _player != null and absf(_player.global_position.x - global_position.x) <= 4.5 and absf(_player.global_position.z) < 1.2:
-				_player.apply_damage(20, "Tip: Shoot the Gunship during its red missile flash to stun it low!")
+				_player.apply_damage(_attack_damage + 8, "Tip: Shoot the Gunship during its red missile flash to stun it low!")
 	else:
 		_attack_cooldown -= delta
 		if _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 16.0):
-			if phase == 2:
+			if phase >= 2:
+				if _salvo_left <= 0:
+					_salvo_left = maxi(0, (_missile_salvo_count if phase >= 3 else 2) - 1)
 				force_red_missile_telegraph()
 			else:
-				_attack_cooldown = 2.8
+				_attack_cooldown = (2.6 / _attack_speed_mult)
 				if _audio != null:
 					_audio.play_event(&"attack")
 				if _player != null and absf(_player.global_position.x - global_position.x) <= 2.6:
-					_player.apply_damage(12, "Tip: Keep moving between cover and shoot the pulsing rotor weak point.")
+					var burst_dmg: int = maxi(_attack_damage, int(roundf(float(_attack_damage) * (float(_burst_round_count) / 6.0))))
+					_player.apply_damage(burst_dmg, "Tip: Keep moving between cover and shoot the pulsing rotor weak point.")

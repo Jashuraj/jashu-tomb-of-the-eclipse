@@ -15,8 +15,10 @@ tonemap_mode = 0
 
 [node name="S1L19BrokenSeal" type="Node3D"]
 script = ExtResource("1_lvl")
+metadata/biome_texture = "tex_turquoise_mine"
+metadata/bgm_track = "l17_turquoise_tombs"
 metadata/level_json_path = "res://data/levels/s1_l19.json"
-metadata/level_json_sha256 = "fe95107488ac87e3"
+metadata/level_json_sha256 = "d7e7b2d66ad2414f"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l19")

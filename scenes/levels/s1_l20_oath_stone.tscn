@@ -15,8 +15,10 @@ tonemap_mode = 0
 
 [node name="S1L20OathStone" type="Node3D"]
 script = ExtResource("1_lvl")
+metadata/biome_texture = "tex_sinai_cliff"
+metadata/bgm_track = "boss_duel_finale"
 metadata/level_json_path = "res://data/levels/s1_l20.json"
-metadata/level_json_sha256 = "ac6dcaf77a316a30"
+metadata/level_json_sha256 = "1bd9009b1b5e8c9b"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l20")

@@ -408,6 +408,13 @@
   - Upgraded `systems/level_json_applier.gd` to honor exact `sprite_half_h` scaling on spawned props and apply `boss_tuning` (`hp_mult`, `posture_mult`, `damage_mult`, `arena_bounds`) to Bosses 1–4.
   - Updated `tests/test_m3_step1.gd`, `tests/test_m4_step2.gd`, `tests/test_m4_l15.gd`, `tests/test_m4_l20.gd` to scale against `boss.max_hp`, and raised `tests/test_passability_l1_l20.gd` enemy cap to `12` for L20 finale reinforcements.
   - Verified locally: `26/26` + `10/10` = `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`. No online upload performed.
+- **AAA Full JSON Sync & 3-Phase Hard Boss Tuning (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Upgraded `systems/level_json_applier.gd`: syncs `meta` (`bgm_track`, `biome_texture`), removes stale `WallPropsLayer` nodes absent from JSON, spawns/updates `CustomProps`/`BiomeFloorProps`/`WallPropsLayer` with exact `sprite_half_h`/`rot_y_deg`/`priority`/`tint_hex`, creates missing `Interactables/Checkpoint*` nodes across L04–L20, re-wires `StoryBeatsDirector` (`apply_json_beats()` -> `DialogueManager.play_clip()`), and gates `wave_boss_p2` adds onto boss Phase 2 triggers.
+  - Added `--all` and `metadata/bgm_track` + `metadata/biome_texture` sync in `tools/apply_level_json.py`.
+  - Wired full `boss_difficulty_tuning.json` + `enemy.boss_tuning` 3-phase escalation across `boss_sand_warden.gd` (L05), `boss_gunship_rig.gd` (L10), and `boss_duelist.gd` (L15 Rashid & L20 Kareem): `hp_mult`, `posture_mult`, `damage_mult`, `attack_speed_mult`, `parry_window_scale`, `stagger_duration_s`, `finisher_damage_cap_pct` (`12–16%`), `enrage_combo_chain`, `unblockable_frequency`, `burst_round_count`, `missile_salvo_count`, `searchlight_sweep_mult`, `counter_parry_chance`, `pistol_feint_enabled`, `quickdraw_punish_enabled`, `heal_punish_dash`, and `GameManager.clear_level_run_state()` cleanup.
+  - Fixed 4 unsafe AAA v1 checkpoints caught by 90-frame gravity settle audit: `L04` (`X=44.5`), `L11` (`X=12.0, Y=1.2`), `L19` (`X=101.5`, `Flanker_L19_1@120.0`), `L20` (`X=6.5`, `Scarab_L20_1@24.0`).
+  - Updated `tests/test_m3_step1.gd` asserting hard-mode boss stats, `wave_boss_p2` gating/activation, and Phase 3 escalation.
+  - Verified locally: `9/9` + `27/27` = `36/36` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

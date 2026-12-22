@@ -56,6 +56,43 @@ func get_trigger_beats() -> Array[String]:
 	return out
 
 
+func apply_json_beats(beats_arr: Array) -> void:
+	if beats_arr.is_empty():
+		return
+	for ch: Node in get_children():
+		ch.queue_free()
+	_triggers.clear()
+	for item: Variant in beats_arr:
+		if not (item is Dictionary):
+			continue
+		var d: Dictionary = item as Dictionary
+		var bt: String = str(d.get("beat_type", "mid"))
+		var did: String = str(d.get("dialogue_id", "")).strip_edges()
+		var x_pos: float = float(d.get("x_trigger", 20.0))
+		var area := Area3D.new()
+		area.name = "StoryBeat_" + bt
+		area.position = Vector3(x_pos, 1.8, 0.0)
+		area.collision_layer = 0
+		area.collision_mask = 2
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(5.0, 6.0, 4.0)
+		cs.shape = bs
+		area.add_child(cs)
+		area.body_entered.connect(func(body: Node3D) -> void:
+			if body == _player:
+				if not did.is_empty():
+					var flag: String = "json_beat_l%02d_%s" % [level_num, bt]
+					if GameManager.mark_beat_played(flag):
+						if not DialogueManager.play_clip(did, "pill"):
+							trigger_beat(bt)
+				else:
+					trigger_beat(bt)
+		)
+		add_child(area)
+		_triggers.append({"beat": bt, "x": x_pos, "dialogue_id": did})
+
+
 func _infer_max_x() -> float:
 	if not GameManager.current_level_meta.is_empty():
 		var mx: float = float(GameManager.current_level_meta.get("max_x", 0.0))

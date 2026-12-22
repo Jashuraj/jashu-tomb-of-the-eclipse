@@ -186,6 +186,12 @@ func clear_level_run_state() -> void:
 	var cd: Node = get_node_or_null("/root/CombatDirector")
 	if cd != null:
 		cd.call(&"reset")
+	# Reset any active boss & gated wave_boss_p2 adds cleanly if cleared mid-scene.
+	var cur: Node = get_tree().current_scene if is_inside_tree() else null
+	if cur != null:
+		for b: Node in cur.find_children("Boss*", "CharacterBody3D", true, false):
+			if b.has_method(&"_hide_p2_adds"):
+				b.call(&"_hide_p2_adds")
 
 
 func reset_level_mind_lies() -> void:

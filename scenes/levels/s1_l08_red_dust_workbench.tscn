@@ -15,6 +15,8 @@ tonemap_mode = 0
 
 [node name="S1L08RedDustWorkbench" type="Node3D"]
 script = ExtResource("1_lvl")
+metadata/biome_texture = "tex_pyramid_limestone"
+metadata/bgm_track = "l7_bent_interior"
 metadata/level_json_path = "res://data/levels/s1_l08.json"
 metadata/level_json_sha256 = "7cb7131439fc2454"
 

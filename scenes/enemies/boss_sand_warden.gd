@@ -55,6 +55,21 @@ var _knockback_vx: float = 0.0
 var _steel_cue_played: bool = false
 var _flare_pulse: float = 0.0
 var _audio: EnemyAudioComponent = null
+var _base_max_hp: int = 240
+var _base_max_posture: int = 100
+var _base_damage: int = 20
+var _attack_speed_mult: float = 1.0
+var _parry_window_scale: float = 1.0
+var _stagger_duration_s: float = 2.0
+var _finisher_damage_cap_pct: float = 0.35
+var _phase2_hp_ratio: float = 0.50
+var _phase3_hp_ratio: float = 0.25
+var _unblockable_frequency: float = 0.50
+var _enrage_combo_chain: int = 1
+var _combo_remaining: int = 0
+var _p2_adds: Array[Node3D] = []
+var _p2_adds_activated: bool = false
+var _tuning_applied: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -64,7 +79,13 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1
 	_spawn_pos = global_position
+	_base_max_hp = max_hp
+	_base_max_posture = max_posture
+	_base_damage = attack_damage
 	hp = max_hp
+	var fb: Dictionary = LevelJsonApplier.get_boss_tuning_fallback("s1_l05")
+	if not fb.is_empty() and not _tuning_applied:
+		apply_boss_tuning(fb)
 	_configure_sprite()
 	_build_telegraph_cues()
 	_audio = EnemyAudioComponent.new()
@@ -147,14 +168,84 @@ func is_staggered_executable() -> bool:
 	return (not is_dead) and _state == &"stagger" and posture >= max_posture
 
 
+func apply_boss_tuning(tuning: Dictionary) -> void:
+	if _tuning_applied or tuning.is_empty():
+		return
+	_tuning_applied = true
+	if tuning.has("hp_mult"):
+		max_hp = maxi(1, int(roundf(float(_base_max_hp) * float(tuning["hp_mult"]))))
+		hp = max_hp
+	if tuning.has("posture_mult"):
+		max_posture = maxi(1, int(roundf(float(_base_max_posture) * float(tuning["posture_mult"]))))
+	if tuning.has("damage_mult"):
+		attack_damage = maxi(1, int(roundf(float(_base_damage) * float(tuning["damage_mult"]))))
+	if tuning.has("attack_speed_mult"):
+		_attack_speed_mult = clampf(float(tuning["attack_speed_mult"]), 0.5, 2.5)
+	if tuning.has("parry_window_scale"):
+		_parry_window_scale = clampf(float(tuning["parry_window_scale"]), 0.4, 1.5)
+	if tuning.has("stagger_duration_s"):
+		_stagger_duration_s = clampf(float(tuning["stagger_duration_s"]), 0.6, 4.0)
+	if tuning.has("finisher_damage_cap_pct"):
+		_finisher_damage_cap_pct = clampf(float(tuning["finisher_damage_cap_pct"]), 0.05, 0.5)
+	if tuning.has("phase2_hp_ratio"):
+		_phase2_hp_ratio = clampf(float(tuning["phase2_hp_ratio"]), 0.35, 0.85)
+	if tuning.has("phase3_hp_ratio"):
+		_phase3_hp_ratio = clampf(float(tuning["phase3_hp_ratio"]), 0.10, 0.45)
+	if tuning.has("unblockable_frequency"):
+		_unblockable_frequency = clampf(float(tuning["unblockable_frequency"]), 0.1, 0.9)
+	if tuning.has("enrage_combo_chain"):
+		_enrage_combo_chain = maxi(1, int(tuning["enrage_combo_chain"]))
+	if tuning.has("arena_bounds") and (tuning["arena_bounds"] as Array).size() >= 2:
+		var ab: Array = tuning["arena_bounds"] as Array
+		arena_min_x = float(ab[0])
+		arena_max_x = float(ab[1])
+
+
+func register_p2_add(add_node: Node3D) -> void:
+	if add_node == null or _p2_adds.has(add_node):
+		return
+	_p2_adds.append(add_node)
+	if add_node is CollisionObject3D:
+		add_node.set_meta(&"orig_col_layer", (add_node as CollisionObject3D).collision_layer)
+	_set_add_active(add_node, false)
+
+
+func _set_add_active(add_node: Node3D, active: bool) -> void:
+	if add_node == null or not is_instance_valid(add_node):
+		return
+	add_node.visible = active
+	add_node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+	if add_node is CollisionObject3D:
+		var orig_l: int = int(add_node.get_meta(&"orig_col_layer", 4))
+		(add_node as CollisionObject3D).collision_layer = orig_l if active else 0
+
+
+func _activate_p2_adds() -> void:
+	if _p2_adds_activated:
+		return
+	_p2_adds_activated = true
+	for add_n: Node3D in _p2_adds:
+		if add_n != null and is_instance_valid(add_n):
+			_set_add_active(add_n, true)
+			CombatTelegraphFX.spawn_death_dust_puff(self, add_n.global_position)
+
+
+func _hide_p2_adds() -> void:
+	_p2_adds_activated = false
+	for add_n: Node3D in _p2_adds:
+		if add_n != null and is_instance_valid(add_n):
+			_set_add_active(add_n, false)
+
+
 func execute_finisher() -> bool:
 	if not is_staggered_executable():
 		return false
 	posture = 0
-	take_melee_hit(85, 0)
+	var capped: int = mini(85, maxi(20, int(roundf(float(max_hp) * _finisher_damage_cap_pct))))
+	take_melee_hit(capped, 0)
 	if not is_dead:
 		_state = &"idle"
-		_attack_cooldown = 0.9
+		_attack_cooldown = maxf(0.45, 0.9 / _attack_speed_mult)
 		sprite.play(&"idle")
 	return true
 
@@ -325,6 +416,8 @@ func reset_boss(spawn_pos: Vector3) -> void:
 	_red_window_open = false
 	_has_dealt_hit = false
 	_sand_wave_cooldown = 3.6
+	_combo_remaining = 0
+	_hide_p2_adds()
 	_set_red_telegraph_visible(false)
 	sprite.modulate = Color.WHITE
 	sprite.play(&"idle")
@@ -352,7 +445,7 @@ func try_sword_deflect() -> bool:
 		return false
 	_deflect_window_open = false
 	_add_posture(38)
-	_enter_stagger(1.3)
+	_enter_stagger(_stagger_duration_s * 0.85)
 	return true
 
 
@@ -363,7 +456,7 @@ func apply_gun_parry(stun_duration: float) -> void:
 	_deflect_window_open = false
 	_set_red_telegraph_visible(false)
 	_add_posture(60)
-	_enter_stagger(maxf(stun_duration, 2.2))
+	_enter_stagger(minf(maxf(stun_duration, 1.0), _stagger_duration_s))
 
 
 func take_melee_hit(amount: int, posture_gain: int = 12) -> void:
@@ -397,7 +490,7 @@ func _add_posture(amount: int) -> void:
 		return
 	posture = mini(max_posture, posture + amount)
 	if posture >= max_posture:
-		_enter_stagger(2.2)
+		_enter_stagger(_stagger_duration_s)
 
 
 func _enter_stagger(duration: float) -> void:
@@ -417,15 +510,17 @@ func _check_phase_or_death() -> void:
 	if hp <= 0:
 		_die()
 		return
-	if phase == 1 and hp <= int(max_hp * 0.5):
+	if phase == 1 and hp <= int(max_hp * _phase2_hp_ratio):
 		_trigger_phase_2()
+	elif phase == 2 and hp <= int(max_hp * _phase3_hp_ratio):
+		_trigger_phase_3()
 	_emit_stats()
 
 
 func _trigger_phase_2() -> void:
 	phase = 2
 	_state = &"roar"
-	_state_timer = 0.90
+	_state_timer = 0.85
 	_deflect_window_open = false
 	_red_window_open = false
 	_set_red_telegraph_visible(false)
@@ -436,8 +531,26 @@ func _trigger_phase_2() -> void:
 	AudioManager.play_sfx(&"gun_parry_boom", 0.08, -2.0)
 	if _audio != null:
 		_audio.play_event(&"phase2")
+	_activate_p2_adds()
 	phase_changed.emit(2)
 	spawn_sand_wave_now([arena_min_x + 8.0, arena_min_x + 22.0, arena_min_x + 36.0])
+
+
+func _trigger_phase_3() -> void:
+	phase = 3
+	_state = &"roar"
+	_state_timer = 0.65
+	_deflect_window_open = false
+	_red_window_open = false
+	_set_red_telegraph_visible(false)
+	sprite.play(&"roar")
+	if _player != null:
+		_player.add_trauma(0.75)
+	AudioManager.play_sfx(&"gun_parry_boom", 0.12, -1.0)
+	if _audio != null:
+		_audio.play_event(&"phase2")
+	phase_changed.emit(3)
+	spawn_sand_wave_now([arena_min_x + 6.0, arena_min_x + 16.0, arena_min_x + 26.0, arena_min_x + 36.0])
 
 
 func _die() -> void:
@@ -552,7 +665,8 @@ func _update_hazards(delta: float) -> void:
 func _start_attack(is_red: bool) -> void:
 	_current_attack_is_red = is_red
 	_state = &"windup"
-	_state_timer = 0.72 if is_red else 0.50
+	var base_wind: float = 0.72 if is_red else (0.50 * _parry_window_scale)
+	_state_timer = maxf(0.28, base_wind / _attack_speed_mult)
 	_has_dealt_hit = false
 	_red_window_open = is_red
 	_deflect_window_open = not is_red
@@ -683,13 +797,20 @@ func _physics_process(delta: float) -> void:
 		_state_timer -= delta
 		velocity.x = 0.0
 		if _state_timer <= 0.0:
-			_state = &"idle"
-			_attack_cooldown = 1.05 if phase == 1 else 0.82
-			sprite.play(&"idle")
+			if phase >= 3 and _combo_remaining > 0:
+				_combo_remaining -= 1
+				var red_next: bool = (float(_combo_remaining % 2) < _unblockable_frequency * 2.0)
+				_start_attack(red_next)
+			else:
+				_state = &"idle"
+				var base_cd: float = 1.05 if phase == 1 else (0.76 if phase == 2 else 0.56)
+				_attack_cooldown = base_cd / _attack_speed_mult
+				sprite.play(&"idle")
 	else:
 		_attack_cooldown -= delta
 		if absf(dx) > 2.6:
-			velocity.x = signf(dx) * (move_speed if phase == 1 else move_speed * 1.2)
+			var p_spd: float = 1.0 if phase == 1 else (1.18 if phase == 2 else 1.32)
+			velocity.x = signf(dx) * move_speed * p_spd
 			if sprite.animation != &"walk" and sprite.sprite_frames.has_animation(&"walk"):
 				sprite.play(&"walk")
 		else:
@@ -698,7 +819,10 @@ func _physics_process(delta: float) -> void:
 				sprite.play(&"idle")
 		if absf(dx) <= 3.2 and _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 15.0):
 			_attack_count += 1
-			_start_attack(_attack_count % 2 == 0)
+			if phase >= 3:
+				_combo_remaining = maxi(0, _enrage_combo_chain - 1)
+			var is_red_atk: bool = (_attack_count % 2 == 0) or (phase >= 2 and (_attack_count % 3 == 0) and _unblockable_frequency >= 0.4)
+			_start_attack(is_red_atk)
 
 	move_and_slide()
 	global_position.z = 0.0

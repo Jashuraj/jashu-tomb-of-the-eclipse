@@ -146,9 +146,8 @@ def validate_level(data: dict, catalog: dict) -> list[str]:
     return errs
 
 
-def patch_tscn_metadata(tscn_path: Path, json_res_path: str, sha256_hex: str, spawn: list[float]) -> None:
+def patch_tscn_metadata(tscn_path: Path, json_res_path: str, sha256_hex: str, spawn: list[float], bgm: str = "", biome_tex: str = "") -> None:
     txt = tscn_path.read_text(encoding="utf-8")
-    # Update Jashu spawn origin cleanly without rewriting the scene.
     sx, sy, sz = (round(float(v), 4) for v in spawn)
     pat_jashu = re.compile(
         r'(\[node name="Jashu" parent="\." instance=[^\n]+\]\ntransform = Transform3D\([^)]*\))',
@@ -164,56 +163,75 @@ def patch_tscn_metadata(tscn_path: Path, json_res_path: str, sha256_hex: str, sp
         )
         txt = txt[: m.start()] + new_block + txt[m.end() :]
 
-    # Set clean root metadata lines so level carries exact JSON provenance.
-    meta_a = f'metadata/level_json_path = "{json_res_path}"'
-    meta_b = f'metadata/level_json_sha256 = "{sha256_hex}"'
-    if "metadata/level_json_path =" in txt:
-        txt = re.sub(r'metadata/level_json_path = "[^"]*"', meta_a, txt)
-    else:
-        txt = re.sub(r'(script = ExtResource\("1_[^"]+"\)\n)', r'\1' + meta_a + "\n", txt, count=1)
-    if "metadata/level_json_sha256 =" in txt:
-        txt = re.sub(r'metadata/level_json_sha256 = "[^"]*"', meta_b, txt)
-    else:
-        txt = re.sub(r'(metadata/level_json_path = "[^"]*"\n)', r'\1' + meta_b + "\n", txt, count=1)
+    pairs = [
+        ("metadata/level_json_path", json_res_path),
+        ("metadata/level_json_sha256", sha256_hex),
+        ("metadata/bgm_track", bgm),
+        ("metadata/biome_texture", biome_tex),
+    ]
+    for key, val in pairs:
+        if not val:
+            continue
+        line = f'{key} = "{val}"'
+        if f"{key} =" in txt:
+            txt = re.sub(rf'{re.escape(key)} = "[^"]*"', line, txt)
+        else:
+            txt = re.sub(r'(script = ExtResource\("1_[^"]+"\)\n)', r'\1' + line + "\n", txt, count=1)
 
     tscn_path.write_text(txt, encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("json_file", help="Path to s1_l<XX>.json")
+    parser.add_argument("json_file", nargs="?", default="", help="Path to s1_l<XX>.json")
+    parser.add_argument("--all", action="store_true", help="Validate & apply all s1_l01..s1_l20.json.")
     parser.add_argument("--no-pipeline", action="store_true", help="Validate & patch without re-running full pipeline.")
     args = parser.parse_args()
 
-    jpath = Path(args.json_file).resolve()
-    if not jpath.exists():
-        print(f"ERROR: Missing JSON file: {jpath}", file=sys.stderr)
-        return 1
     cat_path = LEVELS_DATA / "asset_catalog.json"
     if not cat_path.exists():
         print("ERROR: Missing asset_catalog.json", file=sys.stderr)
         return 1
-
-    raw = jpath.read_text(encoding="utf-8")
-    data = json.loads(raw)
     catalog = json.loads(cat_path.read_text(encoding="utf-8"))
-    errs = validate_level(data, catalog)
-    if errs:
-        print(f"VALIDATION FAILED ({len(errs)} errors) for {jpath.name}:", file=sys.stderr)
-        for e in errs:
-            print("  - " + e, file=sys.stderr)
+
+    targets: list[Path] = []
+    if args.all:
+        targets = sorted(LEVELS_DATA.glob("s1_l[0-9][0-9].json"))
+    elif args.json_file:
+        targets = [Path(args.json_file).resolve()]
+    else:
+        print("ERROR: Pass a JSON path or --all", file=sys.stderr)
         return 1
 
-    lvl_num = int(data["meta"]["level_num"])
-    matches = sorted(SCENES_DIR.glob(f"s1_l{lvl_num:02d}_*.tscn"))
-    if not matches:
-        print(f"ERROR: No .tscn matching s1_l{lvl_num:02d}_*.tscn", file=sys.stderr)
-        return 1
-    tscn_path = matches[0]
-    sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
-    rel_res = "res://data/levels/" + jpath.name
-    patch_tscn_metadata(tscn_path, rel_res, sha, data["meta"]["spawn_point"])
-    print(f"APPLIED_OK L{lvl_num:02d} -> {tscn_path.name} (sha={sha})")
+    for jpath in targets:
+        if not jpath.exists():
+            print(f"ERROR: Missing JSON file: {jpath}", file=sys.stderr)
+            return 1
+        raw = jpath.read_text(encoding="utf-8")
+        data = json.loads(raw)
+        errs = validate_level(data, catalog)
+        if errs:
+            print(f"VALIDATION FAILED ({len(errs)} errors) for {jpath.name}:", file=sys.stderr)
+            for e in errs:
+                print("  - " + e, file=sys.stderr)
+            return 1
+        lvl_num = int(data["meta"]["level_num"])
+        matches = sorted(SCENES_DIR.glob(f"s1_l{lvl_num:02d}_*.tscn"))
+        if not matches:
+            print(f"ERROR: No .tscn matching s1_l{lvl_num:02d}_*.tscn", file=sys.stderr)
+            return 1
+        tscn_path = matches[0]
+        sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+        rel_res = "res://data/levels/" + jpath.name
+        patch_tscn_metadata(
+            tscn_path,
+            rel_res,
+            sha,
+            data["meta"]["spawn_point"],
+            str(data["meta"].get("bgm_track", "")),
+            str(data["meta"].get("biome_texture", "")),
+        )
+        print(f"APPLIED_OK L{lvl_num:02d} -> {tscn_path.name} (sha={sha})")
 
     if not args.no_pipeline:
         pipe = subprocess.run([sys.executable, str(ROOT / "tools" / "run_pipeline.py"), "--full", "--skip-vo"], cwd=str(ROOT))

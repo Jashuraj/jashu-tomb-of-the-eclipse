@@ -3,7 +3,7 @@
     "checkpoints": [
       {
         "id": "Interactables/CheckpointL20_Summit",
-        "x": 54.5,
+        "x": 6.5,
         "y": 1.2,
         "z": 0.0
       },
@@ -43,13 +43,13 @@
       "id": "Enemies/Scarab_L20_1",
       "archetype_id": "scarab_swarm",
       "wave_id": "wave_1",
-      "x": 19.0,
+      "x": 24.0,
       "y": 0.0,
       "z": 0.0,
       "facing": -1,
       "aggro_range": 13.5,
-      "patrol_min_x": 14.0,
-      "patrol_max_x": 24.0,
+      "patrol_min_x": 20.0,
+      "patrol_max_x": 28.0,
       "is_boss": false
     },
     {

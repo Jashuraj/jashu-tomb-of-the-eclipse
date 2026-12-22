@@ -3,7 +3,7 @@
     "checkpoints": [
       {
         "id": "Interactables/CheckpointL19_Vault",
-        "x": 104.0,
+        "x": 101.5,
         "y": 1.2,
         "z": 0.0
       }
@@ -85,13 +85,13 @@
       "id": "Enemies/Flanker_L19_1",
       "archetype_id": "knife_flanker",
       "wave_id": "wave_2",
-      "x": 113.0,
+      "x": 120.0,
       "y": 0.0,
       "z": 0.0,
       "facing": -1,
       "aggro_range": 14.5,
-      "patrol_min_x": 107.5,
-      "patrol_max_x": 118.5,
+      "patrol_min_x": 116.0,
+      "patrol_max_x": 124.0,
       "is_boss": false
     },
     {

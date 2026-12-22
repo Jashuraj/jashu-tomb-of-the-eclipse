@@ -26,6 +26,8 @@ corner_radius_bottom_left = 6
 
 [node name="HallOfErasedFaces" type="Node3D"]
 script = ExtResource("1_l2")
+metadata/biome_texture = "tex_museum_marble"
+metadata/bgm_track = "l2_museum_explore"
 metadata/level_json_path = "res://data/levels/s1_l02.json"
 metadata/level_json_sha256 = "1cdd19cd7ccfb856"
 

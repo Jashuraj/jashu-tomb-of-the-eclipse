@@ -15,8 +15,10 @@ tonemap_mode = 0
 
 [node name="S1L11PinkStoneEcho" type="Node3D"]
 script = ExtResource("1_lvl")
+metadata/biome_texture = "tex_aswan_granite"
+metadata/bgm_track = "l10_aswan_quarry"
 metadata/level_json_path = "res://data/levels/s1_l11.json"
-metadata/level_json_sha256 = "11f2873f27b734cb"
+metadata/level_json_sha256 = "70f2d2fcb123e0f0"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_l11")

@@ -15,6 +15,8 @@ tonemap_mode = 0
 
 [node name="S1L15ClimbToMefkat" type="Node3D"]
 script = ExtResource("1_lvl")
+metadata/biome_texture = "tex_sinai_cliff"
+metadata/bgm_track = "l15_sinai_cliff"
 metadata/level_json_path = "res://data/levels/s1_l15.json"
 metadata/level_json_sha256 = "d09f789a05cf9dba"
 

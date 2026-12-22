@@ -15,6 +15,8 @@ tonemap_mode = 0
 
 [node name="S1L13QuarryKiln" type="Node3D"]
 script = ExtResource("1_lvl")
+metadata/biome_texture = "tex_red_pyramid_stone"
+metadata/bgm_track = "l9_red_kiln"
 metadata/level_json_path = "res://data/levels/s1_l13.json"
 metadata/level_json_sha256 = "0610cdba542ce1e8"
 
