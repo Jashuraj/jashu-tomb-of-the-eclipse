@@ -64,25 +64,20 @@ var _mat_wood_case: StandardMaterial3D = null
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	GameManager.clear_level_run_state()
 	var current_path: String = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_2_SCENE_PATH
-	var is_retry: bool = (GameManager.checkpoint_scene_path == current_path and GameManager.checkpoint_position.x > 1.0)
-	if not is_retry:
-		GameManager.set_checkpoint(current_path, Vector3(2.0, 0.5, 0.0))
-		GameManager.reset_level_mind_lies()
-
+	GameManager.checkpoint_scene_path = current_path
 	GameManager.set_active_power(&"stone_recall")
 	GameManager.set_level_info(1, 2, "HALL OF ERASED FACES", "INVESTIGATE ARCHIVE VAULTS WITH STONE RECALL")
 	hud.bind_player(player)
-	if is_retry:
-		player.respawn_at(GameManager.checkpoint_position, 100, 70)
-	else:
-		player.global_position = Vector3(2.0, 0.5, 0.0)
+	player.global_position = Vector3(2.0, 0.5, 0.0)
 	player.died.connect(_on_player_died)
 	player.stone_recall_requested.connect(_open_mind_room)
 	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
 	SaveManager.settings_changed.connect(_on_settings_changed)
 
 	_init_materials()
+	_build_backdrop()
 	_build_geometry()
 	_build_erased_statues()
 	_build_npcs()
@@ -179,6 +174,13 @@ func _make_material(tex_path: String, fallback_col: Color, tile_size_m: float, r
 		var inv: float = 1.0 / maxf(tile_size_m, 0.25)
 		mat.uv1_scale = Vector3(inv, inv, inv)
 	return mat
+
+
+func _build_backdrop() -> void:
+	var bg := BackdropLayer.new()
+	bg.name = "BackdropLayer"
+	add_child(bg)
+	bg.setup(&"museum", player, "res://assets/textures/backgrounds/bg_l2_cairo_museum.png")
 
 
 func _init_materials() -> void:

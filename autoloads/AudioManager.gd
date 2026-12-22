@@ -13,6 +13,9 @@ const MUSIC_L1_COMBAT: String = "res://assets/audio/music/l1_harbor_combat.ogg"
 const MUSIC_MIND_ROOM: String = "res://assets/audio/music/theme_mind_room.ogg"
 const MUSIC_L2_EXPLORE: String = "res://assets/audio/music/l2_museum_explore.ogg"
 const MUSIC_L2_COMBAT: String = "res://assets/audio/music/l2_museum_combat.ogg"
+const MUSIC_L3_CHASE: String = "res://assets/audio/music/l3_viaduct_chase.ogg"
+const MUSIC_L4_EXPLORE: String = "res://assets/audio/music/l4_auction_explore.ogg"
+const MUSIC_L4_COMBAT: String = "res://assets/audio/music/l4_auction_combat.ogg"
 
 const SFX_PATHS: Dictionary = {
 	&"pistol_shot": SFX_DIR + "pistol_shot.wav",

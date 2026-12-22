@@ -287,6 +287,13 @@ size_flags_horizontal = 3
 disabled = true
 text = "L3: LOCKED"
 
+[node name="Level4Btn" type="Button" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox/S1Row"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "L4: LOCKED"
+
 [node name="S2Label" type="Label" parent="CanvasLayer/LevelSelectOverlay/SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2

@@ -179,7 +179,15 @@
   - Added `tests/test_m2_step3.tscn/.gd`.
   - Verified: `IMPORT_EXIT=0`, all 11 suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..3`), and boot check passed under `gl_compatibility`.
 
-- **Next Step:** Review Milestone 2, Step 4 plan (`The Auction Ship`, Nile Cargo Freighter Hold — Milestone 2 Finale).
+- **Milestone 2, Step 4 — Level 4: The Auction Ship + Retry Reset Fix + L1–L4 Backdrops (DONE — Milestone 2 Complete)**
+  - **Urgent Fix 1 (Retry Reset to Zone 1 Start):** Added `GameManager.clear_level_run_state()` clearing `has_active_checkpoint`, `active_checkpoint_pos`, `checkpoint_position`, `current_zone_index`, `defeated_enemy_ids`, `triggered_flags`, and Mind Lie counters. Called on every Retry/Restart (`restart_level()` / `restart_checkpoint()`), New Game, Test Room, Level Select, and Next Level. Updated `s1_l01..s1_l04` to always spawn cleanly at Zone 1 `Vector3(2.0, 0.5, 0.0)` with full HP, Lucidity, and Ammo. Renamed Pause Menu button to `RESTART LEVEL`.
+  - **Urgent Fix 2 (L1–L4 Atmospheric Backdrops + Panorama Auto-Swapper):** Added `shaders/sky_gradient.gdshader` (unshaded gradient + pale moon + storm clouds, zero extra lights), `systems/backdrop_layer.gd` (harbor cranes/freighters/warning dots/dark water plane in L1, vaulted museum arches in L2, Cairo skyline towers/viaduct piers in L3, Cairo shoreline & dark Nile horizon in L4), and `tools/pack_backgrounds.py` auto-swapping future `1920x1080` painted panoramas cleanly.
+  - **Batch 6/7 Real Assets:** Built `tools/pack_batch7_assets.py` exporting `assets/sprites/ui/kareem_portrait.png` (`128x128` wired into `DialogueManager.gd`) and 3 border-preserved `512x512` ship textures in `assets/textures/auction_ship/` (`tex_ship_steel_deck`, `tex_ship_hull_panel`, `tex_auction_carpet`); proof saved to `raw_art/batch7_check.png`. Converted 3 OGG BGM tracks (`l3_viaduct_chase.ogg`, `l4_auction_explore.ogg`, `l4_auction_combat.ogg`) and wired `l3_viaduct_chase.ogg` into Level 3. Extended `tools/gen_temp_vo.py` with 5 spoken Level 4 WAVs including Kareem intercom PA profile.
+  - **Level 4 Finale:** Built `scenes/levels/s1_l04_auction_ship.tscn/.gd` (`X = 0..192 m`, max `4` active lights, `LanePortal` stealth catwalk, `WallRunShip1`, combined `Shield_L4_1` + `Smuggler_L4_1` + `Rifle_L4_1`, Kareem PA cameo, `VaultCaptain` `90 HP` Shield Enforcer, `PadlockVault`, **Heart Scarab Shard #1** updating HUD `SHARDS: 1/4`, broken clay curse fragment bearing `"Nesu-Nakht"`, `ZodiacExit` unlocking **Level 5**). Registered `LEVEL_SCENES[4]` and added `Level4Btn` in `ui/title_screen.tscn/.gd`.
+  - Added `tests/test_m2_step4.tscn/.gd` (includes Retry-to-Zone-1 proof and L1–L4 backdrop checks) and updated `test_m2_step3.gd` for `MUSIC_L3_CHASE`.
+  - Verified: `IMPORT_EXIT=0`, all 12 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..4`), and boot check passed under `gl_compatibility`.
+
+- **Next Step:** Review Milestone 3, Step 1 plan (`Fifty-Four Degrees`, Dahshur Bent Pyramid + Weight Shift + Boss 1: The Sand Warden).
 
 ## Web Deployment Notes
 

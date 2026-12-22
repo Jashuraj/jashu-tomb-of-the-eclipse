@@ -1,0 +1,185 @@
+class_name BackdropLayer
+extends Node3D
+## Lightweight 2.5D parallax backdrop system (gl_compatibility safe, zero extra dynamic lights).
+## Supports painted 1920x1080 panoramas via auto-swap plus rich 3D atmospheric fallback layers.
+
+const SKY_SHADER: Shader = preload("res://shaders/sky_gradient.gdshader")
+
+var _mode: StringName = &"harbor"
+var _target: Node3D = null
+var _sky_quad: MeshInstance3D = null
+var _skyline_root: Node3D = null
+var _water_plane: MeshInstance3D = null
+
+
+func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -> void:
+	_mode = mode
+	_target = track_target
+	_build_sky_backdrop(panorama_path)
+	match mode:
+		&"harbor":
+			_build_harbor_skyline()
+			_build_water_plane(-2.2, Color(0.03, 0.06, 0.11, 1.0))
+		&"museum":
+			_build_museum_arches()
+		&"viaduct":
+			_build_cairo_skyline()
+		&"ship":
+			_build_cairo_skyline()
+			_build_water_plane(-2.4, Color(0.02, 0.05, 0.10, 1.0))
+	_sync_parallax()
+
+
+func _process(_delta: float) -> void:
+	_sync_parallax()
+
+
+func _sync_parallax() -> void:
+	if _target == null or not is_instance_valid(_target):
+		return
+	var px: float = _target.global_position.x
+	if _sky_quad != null:
+		_sky_quad.position.x = px
+	if _skyline_root != null:
+		# Subtle depth parallax so distant skyline drifts slower than foreground.
+		_skyline_root.position.x = px * 0.55
+	if _water_plane != null:
+		_water_plane.position.x = px
+
+
+func _make_unshaded_mat(col: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = col
+	return m
+
+
+func _build_sky_backdrop(panorama_path: String) -> void:
+	_sky_quad = MeshInstance3D.new()
+	_sky_quad.name = "SkyBackdropQuad"
+	var qm := QuadMesh.new()
+	qm.size = Vector2(92.0, 44.0)
+	_sky_quad.mesh = qm
+	_sky_quad.position = Vector3(0.0, 10.5, -28.0)
+	_sky_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	if not panorama_path.is_empty() and ResourceLoader.exists(panorama_path):
+		var pm := StandardMaterial3D.new()
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.albedo_texture = load(panorama_path)
+		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_sky_quad.material_override = pm
+	else:
+		var sm := ShaderMaterial.new()
+		sm.shader = SKY_SHADER
+		match _mode:
+			&"harbor":
+				sm.set_shader_parameter("top_color", Color(0.02, 0.04, 0.09, 1.0))
+				sm.set_shader_parameter("mid_color", Color(0.06, 0.10, 0.18, 1.0))
+				sm.set_shader_parameter("horizon_color", Color(0.24, 0.17, 0.13, 1.0))
+				sm.set_shader_parameter("show_moon", 1.0)
+			&"museum":
+				sm.set_shader_parameter("top_color", Color(0.03, 0.03, 0.07, 1.0))
+				sm.set_shader_parameter("mid_color", Color(0.08, 0.07, 0.12, 1.0))
+				sm.set_shader_parameter("horizon_color", Color(0.22, 0.16, 0.10, 1.0))
+				sm.set_shader_parameter("show_moon", 0.0)
+			&"viaduct":
+				sm.set_shader_parameter("top_color", Color(0.02, 0.04, 0.10, 1.0))
+				sm.set_shader_parameter("mid_color", Color(0.07, 0.09, 0.17, 1.0))
+				sm.set_shader_parameter("horizon_color", Color(0.20, 0.14, 0.16, 1.0))
+				sm.set_shader_parameter("show_moon", 1.0)
+			&"ship":
+				sm.set_shader_parameter("top_color", Color(0.02, 0.03, 0.08, 1.0))
+				sm.set_shader_parameter("mid_color", Color(0.05, 0.09, 0.16, 1.0))
+				sm.set_shader_parameter("horizon_color", Color(0.26, 0.15, 0.12, 1.0))
+				sm.set_shader_parameter("show_moon", 1.0)
+		_sky_quad.material_override = sm
+	add_child(_sky_quad)
+
+
+func _build_water_plane(y_level: float, water_col: Color) -> void:
+	_water_plane = MeshInstance3D.new()
+	_water_plane.name = "HarborWaterPlane"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(140.0, 0.25, 36.0)
+	_water_plane.mesh = bm
+	_water_plane.position = Vector3(0.0, y_level, -12.0)
+	_water_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var wm := StandardMaterial3D.new()
+	wm.albedo_color = water_col
+	wm.roughness = 0.20
+	wm.metallic = 0.35
+	_water_plane.material_override = wm
+	add_child(_water_plane)
+
+
+func _add_silhouette(name_str: String, pos: Vector3, sz: Vector3, mat: StandardMaterial3D) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = name_str
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_skyline_root.add_child(mi)
+
+
+func _build_harbor_skyline() -> void:
+	_skyline_root = Node3D.new()
+	_skyline_root.name = "HarborSkyline"
+	add_child(_skyline_root)
+
+	var dark_hull := _make_unshaded_mat(Color(0.05, 0.07, 0.11, 1.0))
+	var dark_crane := _make_unshaded_mat(Color(0.07, 0.09, 0.13, 1.0))
+	var amber_dot := _make_unshaded_mat(Color(1.0, 0.68, 0.22, 1.0))
+	var red_dot := _make_unshaded_mat(Color(1.0, 0.20, 0.18, 1.0))
+
+	# Repeating silhouette strip of warehouses, cargo cranes, freighter ships & warning lights.
+	for i: int in 7:
+		var bx: float = -24.0 + float(i) * 24.0
+		# Port warehouse roofline
+		_add_silhouette("Warehouse_%d" % i, Vector3(bx, 1.8, -21.0), Vector3(13.0, 6.2, 2.0), dark_hull)
+		# Cargo crane tower + jib boom + warning beacon
+		_add_silhouette("CraneTower_%d" % i, Vector3(bx + 9.0, 5.2, -19.0), Vector3(1.1, 12.5, 1.1), dark_crane)
+		_add_silhouette("CraneBoom_%d" % i, Vector3(bx + 13.5, 10.6, -19.0), Vector3(10.5, 0.7, 0.9), dark_crane)
+		_add_silhouette("CraneRedDot_%d" % i, Vector3(bx + 9.0, 11.7, -18.3), Vector3(0.45, 0.45, 0.25), red_dot)
+		_add_silhouette("PortLamp_%d" % i, Vector3(bx - 3.5, 2.1, -19.8), Vector3(0.42, 0.42, 0.25), amber_dot)
+		# Distant moored freighter silhouette
+		if i % 2 == 0:
+			_add_silhouette("FreighterHull_%d" % i, Vector3(bx + 16.0, 0.4, -22.5), Vector3(16.0, 3.6, 2.5), dark_hull)
+			_add_silhouette("FreighterBridge_%d" % i, Vector3(bx + 21.0, 3.8, -22.5), Vector3(4.2, 3.6, 2.0), dark_crane)
+			_add_silhouette("ShipMastLight_%d" % i, Vector3(bx + 21.0, 6.0, -21.4), Vector3(0.38, 0.38, 0.25), amber_dot)
+
+
+func _build_museum_arches() -> void:
+	_skyline_root = Node3D.new()
+	_skyline_root.name = "MuseumArches"
+	add_child(_skyline_root)
+
+	var arch_dark := _make_unshaded_mat(Color(0.08, 0.06, 0.08, 1.0))
+	var glow_dot := _make_unshaded_mat(Color(0.95, 0.76, 0.36, 1.0))
+	for i: int in 8:
+		var ax: float = -20.0 + float(i) * 18.0
+		_add_silhouette("ArchPillar_%d" % i, Vector3(ax, 5.5, -14.0), Vector3(2.2, 13.0, 1.4), arch_dark)
+		_add_silhouette("ArchLintel_%d" % i, Vector3(ax + 9.0, 11.2, -14.0), Vector3(18.0, 2.0, 1.6), arch_dark)
+		_add_silhouette("ArchSconce_%d" % i, Vector3(ax, 4.2, -13.1), Vector3(0.45, 0.55, 0.2), glow_dot)
+
+
+func _build_cairo_skyline() -> void:
+	_skyline_root = Node3D.new()
+	_skyline_root.name = "CairoSkyline"
+	add_child(_skyline_root)
+
+	var tower_dark := _make_unshaded_mat(Color(0.05, 0.06, 0.11, 1.0))
+	var win_amber := _make_unshaded_mat(Color(0.98, 0.74, 0.30, 1.0))
+	var win_cyan := _make_unshaded_mat(Color(0.28, 0.86, 0.98, 1.0))
+
+	for i: int in 10:
+		var tx: float = -30.0 + float(i) * 16.0
+		var th: float = 7.0 + float((i * 5) % 9)
+		_add_silhouette("Tower_%d" % i, Vector3(tx, th * 0.5 - 2.0, -20.0), Vector3(9.5, th, 2.2), tower_dark)
+		_add_silhouette("WinA_%d" % i, Vector3(tx - 2.0, th * 0.55, -18.8), Vector3(0.55, 0.45, 0.2), win_amber)
+		_add_silhouette("WinB_%d" % i, Vector3(tx + 2.1, th * 0.35, -18.8), Vector3(0.55, 0.45, 0.2), win_cyan if i % 3 == 0 else win_amber)
+		if _mode == &"viaduct":
+			_add_silhouette("ViaductPier_%d" % i, Vector3(tx + 4.0, -4.5, -12.0), Vector3(2.4, 8.0, 2.2), tower_dark)

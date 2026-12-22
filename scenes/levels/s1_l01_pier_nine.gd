@@ -88,17 +88,12 @@ var _mat_crate: StandardMaterial3D = null
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	GameManager.clear_level_run_state()
 	var current_path: String = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_1_SCENE_PATH
-	var is_retry: bool = (GameManager.checkpoint_scene_path == current_path and GameManager.checkpoint_position.x > 1.0)
-	if not is_retry:
-		GameManager.set_checkpoint(current_path, Vector3(2.0, 0.5, 0.0))
-
+	GameManager.checkpoint_scene_path = current_path
 	GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "REACH PIER NINE BARGE")
 	hud.bind_player(player)
-	if is_retry:
-		player.respawn_at(GameManager.checkpoint_position, 100, 70)
-	else:
-		player.global_position = Vector3(2.0, 0.5, 0.0)
+	player.global_position = Vector3(2.0, 0.5, 0.0)
 	_tut1_spawn_x = player.global_position.x
 	player.died.connect(_on_player_died)
 	player.wall_run_state_changed.connect(_on_player_wall_run_changed)
@@ -109,6 +104,7 @@ func _ready() -> void:
 	)
 
 	_init_materials()
+	_build_backdrop()
 	_build_geometry()
 	_build_npcs()
 	_build_rain_multimesh()
@@ -229,6 +225,13 @@ func _make_world_material(tex_path: String, fallback_col: Color, tile_size_m: fl
 		else:
 			mat.uv1_scale = Vector3(1.0, 1.0, 1.0)
 	return mat
+
+
+func _build_backdrop() -> void:
+	var bg := BackdropLayer.new()
+	bg.name = "BackdropLayer"
+	add_child(bg)
+	bg.setup(&"harbor", player, "res://assets/textures/backgrounds/bg_l1_pier_nine.png")
 
 
 func _init_materials() -> void:

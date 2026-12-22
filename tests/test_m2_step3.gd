@@ -101,7 +101,8 @@ func _run_all() -> void:
 	await tree.physics_frame
 	await tree.physics_frame
 
-	_assert(AudioManager.current_music_path == AudioManager.MUSIC_L1_COMBAT, "L3 driving music must play")
+	var expected_l3_music: String = AudioManager.MUSIC_L3_CHASE if ResourceLoader.exists(AudioManager.MUSIC_L3_CHASE) else AudioManager.MUSIC_L1_COMBAT
+	_assert(AudioManager.current_music_path == expected_l3_music, "L3 driving music must play")
 	for node_name: String in ["ViaductDeckA", "WallRunV1_Wall"]:
 		var mat: StandardMaterial3D = ((lvl.world_root.get_node(node_name).get_child(1)) as MeshInstance3D).material_override as StandardMaterial3D
 		_assert(mat != null and mat.albedo_texture != null, node_name + " missing viaduct texture")

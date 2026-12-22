@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/s1_l04_auction_ship.gd" id="1_l4"]
+[ext_resource type="PackedScene" path="res://scenes/player/Jashu.tscn" id="2_jashu"]
+[ext_resource type="PackedScene" path="res://ui/hud_main.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_overlay.tscn" id="4_dlg"]
+
+[sub_resource type="Environment" id="Env_ship"]
+background_mode = 1
+background_color = Color(0.03, 0.04, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.24, 0.22, 0.24, 1)
+ambient_light_energy = 0.95
+
+[node name="TheAuctionShip" type="Node3D"]
+script = ExtResource("1_l4")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_ship")
+
+[node name="NileMoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 12, 6)
+light_color = Color(0.76, 0.80, 0.94, 1)
+light_energy = 0.82
+shadow_enabled = true
+directional_shadow_mode = 0
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Jashu" parent="." instance=ExtResource("2_jashu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, 0)
+
+[node name="HudMain" parent="." instance=ExtResource("3_hud")]
+
+[node name="DialogueOverlay" parent="." instance=ExtResource("4_dlg")]

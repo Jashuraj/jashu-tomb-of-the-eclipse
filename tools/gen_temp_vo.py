@@ -78,6 +78,31 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "There is the Nile freighter pier ahead. Kareem's auction ship is still docked!",
     ),
+    (
+        "l4_jashu_brief",
+        "jashu",
+        "Quiet deck. Heart Scarab Shard number one has to be inside that lower hold.",
+    ),
+    (
+        "l4_nour_brief",
+        "nour",
+        "You can slip up to the upper catwalk or push straight through the steel cargo bay. Watch for shield guards.",
+    ),
+    (
+        "l4_kareem_pa",
+        "kareem",
+        "Welcome aboard, little thief. That iron shard is sold to the highest bidder at midnight. Lock down the vault!",
+    ),
+    (
+        "l4_jashu_shard",
+        "jashu",
+        "Got Shard number one. Wait... this clay fragment beside it is stamped with Nesu-Nakht.",
+    ),
+    (
+        "l4_nour_exit",
+        "nour",
+        "Zodiac engine is hot at the stern! Next stop: Dahshur and the Bent Pyramid.",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {
@@ -86,6 +111,7 @@ PROFILES: dict[str, tuple[str, int, str]] = {
     "jashu": ("Microsoft David Desktop", 1, "asetrate=22050*1.07,atempo=0.95,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "nour": ("Microsoft Zira Desktop", 1, "highpass=f=120,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "shield": ("Microsoft David Desktop", -2, "asetrate=22050*0.78,atempo=1.22,bandpass=f=1100:width_type=h:w=1400,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
+    "kareem": ("Microsoft David Desktop", -1, "asetrate=22050*0.90,atempo=1.08,bandpass=f=1450:width_type=h:w=2200,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
 }
 
 

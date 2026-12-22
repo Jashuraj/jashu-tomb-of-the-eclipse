@@ -9,6 +9,7 @@ const SPEAKER_PORTRAIT_PATHS: Dictionary = {
 	"tariq": "res://assets/sprites/ui/tariq_portrait.png",
 	"khaled": "res://assets/sprites/ui/khaled_portrait.png",
 	"nour": "res://assets/sprites/ui/nour_portrait.png",
+	"kareem": "res://assets/sprites/ui/kareem_portrait.png",
 }
 
 var is_showing: bool = false

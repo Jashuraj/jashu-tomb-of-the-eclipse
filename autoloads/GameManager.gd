@@ -18,6 +18,7 @@ const TEST_ROOM_SCENE_PATH: String = "res://scenes/levels/test_room.tscn"
 const LEVEL_1_SCENE_PATH: String = "res://scenes/levels/s1_l01_pier_nine.tscn"
 const LEVEL_2_SCENE_PATH: String = "res://scenes/levels/s1_l02_cairo_museum.tscn"
 const LEVEL_3_SCENE_PATH: String = "res://scenes/levels/s1_l03_viaduct_chase.tscn"
+const LEVEL_4_SCENE_PATH: String = "res://scenes/levels/s1_l04_auction_ship.tscn"
 
 ## Public spoiler-free season titles ONLY.
 const SEASON_TITLES: Dictionary = {
@@ -30,6 +31,7 @@ const LEVEL_SCENES: Dictionary = {
 	1: LEVEL_1_SCENE_PATH,
 	2: LEVEL_2_SCENE_PATH,
 	3: LEVEL_3_SCENE_PATH,
+	4: LEVEL_4_SCENE_PATH,
 }
 
 const POWER_ORDER: Array[StringName] = [
@@ -46,7 +48,12 @@ var current_objective: String = "TEST MOVEMENT, WALL-RUN, LANE HOP, AND PARRY"
 var active_power: StringName = &"stone_recall"
 var touch_hud_forced: bool = false
 var checkpoint_scene_path: String = TEST_ROOM_SCENE_PATH
-var checkpoint_position: Vector3 = Vector3(0.0, 0.5, 0.0)
+var checkpoint_position: Vector3 = Vector3.ZERO
+var active_checkpoint_pos: Vector3 = Vector3.ZERO
+var has_active_checkpoint: bool = false
+var current_zone_index: int = 0
+var defeated_enemy_ids: Array[String] = []
+var triggered_flags: Dictionary = {}
 var last_death_tip: String = "Tip: Fire your pistol when a foe flashes red."
 var pending_level_summary: Dictionary = {}
 var current_mind_lies_broken: int = 0
@@ -124,6 +131,18 @@ func set_level_info(season: int, level: int, title: String, objective: String) -
 func set_checkpoint(scene_path: String, spawn_pos: Vector3) -> void:
 	checkpoint_scene_path = scene_path
 	checkpoint_position = spawn_pos
+	active_checkpoint_pos = spawn_pos
+	has_active_checkpoint = true
+
+
+func clear_level_run_state() -> void:
+	active_checkpoint_pos = Vector3.ZERO
+	checkpoint_position = Vector3.ZERO
+	has_active_checkpoint = false
+	current_zone_index = 0
+	defeated_enemy_ids.clear()
+	triggered_flags.clear()
+	reset_level_mind_lies()
 
 
 func reset_level_mind_lies() -> void:
@@ -141,7 +160,7 @@ func record_mind_lie_broken(lie_id: String) -> bool:
 
 
 func start_new_game() -> Error:
-	reset_level_mind_lies()
+	clear_level_run_state()
 	SaveManager.reset_for_new_game()
 	return load_scene(INTRO_SCENE_PATH)
 
@@ -154,29 +173,36 @@ func continue_game() -> Error:
 func start_level(level_num: int) -> Error:
 	var target: String = str(LEVEL_SCENES.get(level_num, ""))
 	if target.is_empty() or not ResourceLoader.exists(target):
-		# Clean fallback until Step 2B builds s1_l01_pier_nine.tscn.
+		# Clean fallback until level scene is built.
 		push_warning("GameManager: level %d scene not built yet; loading Test Room fallback" % level_num)
 		set_level_info(
 			get_season_for_level(level_num),
 			0,
 			"TEST ROOM",
-			"LEVEL %d ARRIVES IN STEP 2B - EXPLORE TEST ROOM" % level_num
+			"LEVEL %d NOT BUILT YET - EXPLORE TEST ROOM" % level_num
 		)
 		return load_scene(TEST_ROOM_SCENE_PATH)
-	reset_level_mind_lies()
+	clear_level_run_state()
 	checkpoint_scene_path = target
 	return load_scene(target)
 
 
 func start_test_room() -> Error:
-	reset_level_mind_lies()
+	clear_level_run_state()
 	checkpoint_scene_path = TEST_ROOM_SCENE_PATH
 	return load_scene(TEST_ROOM_SCENE_PATH)
 
 
-func restart_checkpoint() -> Error:
+func restart_level() -> Error:
 	var target: String = checkpoint_scene_path if ResourceLoader.exists(checkpoint_scene_path) else TEST_ROOM_SCENE_PATH
+	clear_level_run_state()
+	checkpoint_scene_path = target
 	return load_scene(target)
+
+
+func restart_checkpoint() -> Error:
+	# Always restart cleanly at Zone 1 SpawnPoint on Retry / Restart.
+	return restart_level()
 
 
 func compute_rank(time_sec: float, gold_earned: int, mind_lies_broken: int, mind_lies_total: int) -> String:

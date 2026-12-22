@@ -77,7 +77,7 @@ text = "RESUME"
 [node name="RestartBtn" type="Button" parent="SafeArea/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "RESTART CHECKPOINT"
+text = "RESTART LEVEL"
 
 [node name="ControlsBtn" type="Button" parent="SafeArea/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 48)

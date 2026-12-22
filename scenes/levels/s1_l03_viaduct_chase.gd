@@ -56,23 +56,18 @@ var _mat_train: StandardMaterial3D = null
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	GameManager.clear_level_run_state()
 	var current_path: String = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_3_SCENE_PATH
-	var is_retry: bool = (GameManager.checkpoint_scene_path == current_path and GameManager.checkpoint_position.x > 1.0)
-	if not is_retry:
-		GameManager.set_checkpoint(current_path, Vector3(2.0, 0.5, 0.0))
-		GameManager.reset_level_mind_lies()
-
+	GameManager.checkpoint_scene_path = current_path
 	GameManager.set_level_info(1, 3, "VIADUCT CHASE", "RACE TO THE NILE FREIGHTER PIER")
 	hud.bind_player(player)
-	if is_retry:
-		player.respawn_at(GameManager.checkpoint_position, 100, 70)
-	else:
-		player.global_position = Vector3(2.0, 0.5, 0.0)
+	player.global_position = Vector3(2.0, 0.5, 0.0)
 	player.died.connect(_on_player_died)
 	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
 	SaveManager.settings_changed.connect(_on_settings_changed)
 
 	_init_materials()
+	_build_backdrop()
 	_build_geometry()
 	_build_metro_train()
 	_build_rain_multimesh()
@@ -81,7 +76,8 @@ func _ready() -> void:
 	_build_interactables()
 	_spawn_enemies()
 	_play_opening_dialogue()
-	AudioManager.play_music(AudioManager.MUSIC_L1_COMBAT, 0.9)
+	var chase_track: String = AudioManager.MUSIC_L3_CHASE if ResourceLoader.exists(AudioManager.MUSIC_L3_CHASE) else AudioManager.MUSIC_L1_COMBAT
+	AudioManager.play_music(chase_track, 0.9)
 	AudioManager.set_rain_ambience(true)
 	AudioManager.set_harbor_alarm(false)
 
@@ -157,6 +153,13 @@ func _make_material(tex_path: String, fallback_path: String, fallback_col: Color
 	else:
 		mat.albedo_color = fallback_col
 	return mat
+
+
+func _build_backdrop() -> void:
+	var bg := BackdropLayer.new()
+	bg.name = "BackdropLayer"
+	add_child(bg)
+	bg.setup(&"viaduct", player, "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png")
 
 
 func _init_materials() -> void:
