@@ -42,6 +42,8 @@ var _execute_label: Label3D = null
 var _knockback_vx: float = 0.0
 var _glint_phase: float = 0.0
 var _steel_cue_played: bool = false
+var _audio: EnemyAudioComponent = null
+var _aggro_audio_played: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -55,6 +57,10 @@ func _ready() -> void:
 	_configure_sprite()
 	_setup_overhead_bars()
 	_setup_telegraph_fx()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"knife_flanker", false)
 	CombatDirector.register_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
@@ -207,6 +213,8 @@ func try_sword_deflect() -> bool:
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 4.4
 	sprite.play(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_sync_bars()
 	posture_broken.emit(self)
 	return true
@@ -226,6 +234,8 @@ func apply_gun_parry(stun_duration: float) -> void:
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 4.8
 	sprite.play(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_sync_bars()
 	posture_broken.emit(self)
 
@@ -242,6 +252,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if _state == &"windup" or _state == &"hit1" or _state == &"hit2":
 		# Light interruption opens quick retaliate window if posture breaks.
 		if posture >= max_posture:
@@ -262,6 +274,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		_enter_stagger()
 	_sync_bars()
@@ -276,6 +290,8 @@ func _enter_stagger() -> void:
 		_amber_glint.visible = false
 	CombatDirector.release_attack_token(self)
 	sprite.play(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	posture_broken.emit(self)
 
 
@@ -297,6 +313,8 @@ func _die() -> void:
 	collision_mask = 0
 	_sync_bars()
 	sprite.play(&"death")
+	if _audio != null:
+		_audio.play_event(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 
 
@@ -344,6 +362,8 @@ func _physics_process(delta: float) -> void:
 			if _amber_glint != null:
 				_amber_glint.visible = true
 			AudioManager.play_sfx(&"sword_parry_clang", 0.35, -10.0)
+			if _audio != null:
+				_audio.play_event(&"windup")
 		if _state_timer <= 0.0:
 			if _amber_glint != null:
 				_amber_glint.visible = false
@@ -352,6 +372,8 @@ func _physics_process(delta: float) -> void:
 			_has_dealt_hit = false
 			sprite.play(&"hit1" if sprite.sprite_frames.has_animation(&"hit1") else &"slash_combo")
 			AudioManager.play_sfx(&"dagger_slash", 0.22, -4.0)
+			if _audio != null:
+				_audio.play_event(&"attack")
 			_try_hit_player()
 	elif _state == &"hit1":
 		velocity.x = float(_facing) * 2.4 + _knockback_vx
@@ -365,6 +387,8 @@ func _physics_process(delta: float) -> void:
 				_deflect_window_open = true
 				sprite.play(&"hit2" if sprite.sprite_frames.has_animation(&"hit2") else &"slash_combo")
 				AudioManager.play_sfx(&"dagger_slash", 0.35, -3.5)
+				if _audio != null:
+					_audio.play_event(&"attack")
 				_try_hit_player()
 			else:
 				_finish_attack()
@@ -410,6 +434,9 @@ func _process_flank_ai() -> void:
 			force_start_attack(false)
 			return
 		if dist <= aggro_range:
+			if not _aggro_audio_played and on_cam and _audio != null:
+				_aggro_audio_played = true
+				_audio.play_event(&"aggro")
 			# Actively seek opposite flank behind Jashu's current facing direction.
 			var flank_x: float = _player.global_position.x - float(_player.facing) * CombatDirector.SLOT_INNER_DIST
 			var slot_dx: float = flank_x - global_position.x

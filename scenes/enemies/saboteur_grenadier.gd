@@ -41,6 +41,8 @@ var _throw_target_x: float = 0.0
 var _bars: EnemyBars = null
 var _execute_label: Label3D = null
 var _active_canisters: Array[Dictionary] = []
+var _audio: EnemyAudioComponent = null
+var _aggro_audio_played: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -52,6 +54,10 @@ func _ready() -> void:
 	hp = max_hp
 	_configure_sprite()
 	_setup_overhead_bars()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"saboteur_grenadier", false)
 	CombatDirector.register_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
@@ -187,6 +193,8 @@ func apply_gun_parry(stun_duration: float) -> void:
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 4.0
 	sprite.play(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_sync_bars()
 	posture_broken.emit(self)
 
@@ -198,7 +206,8 @@ func force_start_throw() -> void:
 	_state_timer = THROW_WINDUP_SEC
 	_throw_target_x = _player.global_position.x if (_player != null and is_instance_valid(_player)) else (global_position.x + float(_facing) * 6.5)
 	sprite.play(&"throw_windup" if sprite.sprite_frames.has_animation(&"throw_windup") else &"throw")
-	AudioManager.play_sfx(&"dodge_swoosh", -0.2, -5.0)
+	if _audio != null:
+		_audio.play_event(&"windup")
 
 
 func take_melee_hit(dmg: int, posture_dmg: int) -> void:
@@ -219,11 +228,15 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		CombatDirector.release_attack_token(self)
 		_state = &"stagger"
 		_state_timer = 2.4
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
 
@@ -244,11 +257,15 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		CombatDirector.release_attack_token(self)
 		_state = &"stagger"
 		_state_timer = 2.4
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
 
@@ -325,6 +342,8 @@ func _spawn_canister(target_x: float, self_drop: bool) -> void:
 		"self_drop": self_drop,
 	})
 	canister_thrown.emit(target_x, self_drop)
+	if not self_drop and _audio != null:
+		_audio.play_event(&"attack")
 
 
 func _update_canisters(delta: float) -> void:
@@ -363,6 +382,8 @@ func _detonate_canister(c: Dictionary) -> void:
 	var fy: float = float(c["floor_y"])
 	var blast_pos := Vector3(tx, fy, 0.0)
 	AudioManager.play_sfx(&"gun_parry_boom", -0.1, 2.0)
+	if _audio != null:
+		_audio.play_event(&"blast")
 	CombatTelegraphFX.spawn_death_dust_puff(self, blast_pos, Color(1.0, 0.54, 0.20, 0.72))
 	if _player != null and is_instance_valid(_player) and _player.active_lane == 0:
 		if absf(_player.global_position.x - tx) <= BLAST_RADIUS_M and absf(_player.global_position.y - fy) <= 2.2:
@@ -385,6 +406,8 @@ func _die() -> void:
 	collision_mask = 0
 	_sync_bars()
 	sprite.play(&"death")
+	if _audio != null:
+		_audio.play_event(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 
 
@@ -461,6 +484,9 @@ func _process_spacing_ai() -> void:
 			_facing = 1 if dx > 0.0 else -1
 		if dist <= aggro_range:
 			var on_cam: bool = CombatDirector.is_visible_in_camera(self, 13.5)
+			if not _aggro_audio_played and on_cam and _audio != null:
+				_aggro_audio_played = true
+				_audio.play_event(&"aggro")
 			if dist >= 4.0 and dist <= 10.5 and _attack_cooldown <= 0.0 and on_cam and CombatDirector.request_attack_token(self):
 				force_start_throw()
 				return

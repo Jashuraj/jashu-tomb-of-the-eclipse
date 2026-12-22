@@ -52,6 +52,35 @@ const SFX_PATHS: Dictionary = {
 	&"sfx_mummy_groan": SFX_DIR + "sfx_mummy_groan.ogg",
 	&"sfx_crawler_hiss": SFX_DIR + "sfx_crawler_hiss.ogg",
 	&"sfx_turret_jam": SFX_DIR + "sfx_turret_jam.ogg",
+	&"sfx_sword_swing": SFX_DIR + "sfx_sword_swing.ogg",
+	&"sfx_hit_flesh": SFX_DIR + "sfx_hit_flesh.ogg",
+	&"sfx_hit_armor_clang": SFX_DIR + "sfx_hit_armor_clang.ogg",
+	&"sfx_parry_perfect": SFX_DIR + "sfx_parry_perfect.ogg",
+	&"sfx_gun_parry_flash": SFX_DIR + "sfx_gun_parry_flash.ogg",
+	&"sfx_finisher_impact": SFX_DIR + "sfx_finisher_impact.ogg",
+	&"sfx_player_hurt": SFX_DIR + "sfx_player_hurt.ogg",
+	&"sfx_enemy_aggro_male": SFX_DIR + "sfx_enemy_aggro_male.ogg",
+	&"sfx_knife_slash": SFX_DIR + "sfx_knife_slash.ogg",
+	&"sfx_shield_bash": SFX_DIR + "sfx_shield_bash.ogg",
+	&"sfx_enemy_rifle_lock": SFX_DIR + "sfx_enemy_rifle_lock.ogg",
+	&"sfx_enemy_rifle_shot": SFX_DIR + "sfx_enemy_rifle_shot.ogg",
+	&"sfx_shotgun_blast": SFX_DIR + "sfx_shotgun_blast.ogg",
+	&"sfx_shotgun_pump": SFX_DIR + "sfx_shotgun_pump.ogg",
+	&"sfx_grenade_throw": SFX_DIR + "sfx_grenade_throw.ogg",
+	&"sfx_grenade_boom": SFX_DIR + "sfx_grenade_boom.ogg",
+	&"sfx_brute_slam": SFX_DIR + "sfx_brute_slam.ogg",
+	&"sfx_enemy_hurt": SFX_DIR + "sfx_enemy_hurt.ogg",
+	&"sfx_enemy_death_thud": SFX_DIR + "sfx_enemy_death_thud.ogg",
+	&"sfx_mummy_lunge": SFX_DIR + "sfx_mummy_lunge.ogg",
+	&"sfx_mummy_death_crumble": SFX_DIR + "sfx_mummy_death_crumble.ogg",
+	&"sfx_khopesh_cleave": SFX_DIR + "sfx_khopesh_cleave.ogg",
+	&"sfx_scarab_scurry": SFX_DIR + "sfx_scarab_scurry.ogg",
+	&"sfx_scarab_crush": SFX_DIR + "sfx_scarab_crush.ogg",
+	&"sfx_boss_roar_stone": SFX_DIR + "sfx_boss_roar_stone.ogg",
+	&"sfx_gunship_burst": SFX_DIR + "sfx_gunship_burst.ogg",
+	&"sfx_gunship_missile_warn": SFX_DIR + "sfx_gunship_missile_warn.ogg",
+	&"sfx_boss_stagger": SFX_DIR + "sfx_boss_stagger.ogg",
+	&"sfx_boss_defeat": SFX_DIR + "sfx_boss_defeat.ogg",
 }
 
 var master_volume: float = 1.0
@@ -73,6 +102,10 @@ var _vo_player: AudioStreamPlayer = null
 var _vo_cache: Dictionary = {}
 var _music_override_prev: String = ""
 var _music_override_active: bool = false
+var _vo_duck_tween: Tween = null
+var _vo_duck_db: float = 0.0
+var _vo_duck_active: bool = false
+var last_vo_duration_sec: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -88,6 +121,9 @@ func _exit_tree() -> void:
 	if _music_tween != null and _music_tween.is_valid():
 		_music_tween.kill()
 		_music_tween = null
+	if _vo_duck_tween != null and _vo_duck_tween.is_valid():
+		_vo_duck_tween.kill()
+		_vo_duck_tween = null
 	for p: AudioStreamPlayer in [_music_a, _music_b, _rain_player, _alarm_player, _vo_player]:
 		if p != null and is_instance_valid(p):
 			p.stop()
@@ -126,6 +162,11 @@ func _ensure_buses() -> void:
 		var idx: int = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(idx, &"SFX")
 		AudioServer.set_bus_send(idx, &"Master")
+	if AudioServer.get_bus_index(&"VO") < 0:
+		AudioServer.add_bus()
+		var idx: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, &"VO")
+		AudioServer.set_bus_send(idx, &"Master")
 
 
 func _init_players() -> void:
@@ -156,9 +197,10 @@ func _init_players() -> void:
 
 	_vo_player = AudioStreamPlayer.new()
 	_vo_player.name = "VoiceOverPlayer"
-	_vo_player.bus = &"SFX"
+	_vo_player.bus = &"VO"
 	_vo_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	_vo_player.volume_db = 0.0
+	_vo_player.finished.connect(func() -> void: _set_vo_duck(false))
 	add_child(_vo_player)
 
 	for i: int in SFX_POOL_SIZE:
@@ -175,9 +217,46 @@ func apply_volume_settings(master: float, music: float, sfx: float) -> void:
 	music_volume = clampf(music, 0.0, 1.0)
 	sfx_volume = clampf(sfx, 0.0, 1.0)
 	_set_bus_linear(&"Master", master_volume)
-	_set_bus_linear(&"Music", music_volume)
 	_set_bus_linear(&"SFX", sfx_volume)
+	_set_bus_linear(&"VO", sfx_volume)
+	_apply_music_bus_db()
 	volumes_changed.emit(master_volume, music_volume, sfx_volume)
+
+
+func _apply_music_bus_db() -> void:
+	var idx: int = AudioServer.get_bus_index(&"Music")
+	if idx < 0:
+		return
+	var clamped: float = clampf(music_volume, 0.0, 1.0)
+	AudioServer.set_bus_mute(idx, clamped <= 0.001)
+	if clamped > 0.001:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(clamped) + _vo_duck_db)
+
+
+func _set_vo_duck(active: bool) -> void:
+	_vo_duck_active = active
+	var target_db: float = -5.5 if active else 0.0
+	var dur: float = 0.18 if active else 0.35
+	if _vo_duck_tween != null and _vo_duck_tween.is_valid():
+		_vo_duck_tween.kill()
+	if not is_inside_tree():
+		_vo_duck_db = target_db
+		_apply_music_bus_db()
+		return
+	_vo_duck_tween = create_tween()
+	_vo_duck_tween.set_ignore_time_scale(true)
+	_vo_duck_tween.tween_method(func(v: float) -> void:
+		_vo_duck_db = v
+		_apply_music_bus_db()
+	, _vo_duck_db, target_db, dur)
+
+
+func is_vo_ducking() -> bool:
+	return _vo_duck_active
+
+
+func get_vo_duck_db() -> float:
+	return _vo_duck_db
 
 
 func _set_bus_linear(bus_name: StringName, linear_val: float) -> void:
@@ -364,7 +443,9 @@ func play_vo(vo_path: String) -> void:
 	if _vo_player == null:
 		return
 	_vo_player.stop()
+	last_vo_duration_sec = 0.0
 	if vo_path.is_empty() or not ResourceLoader.exists(vo_path):
+		_set_vo_duck(false)
 		return
 	var stream: AudioStream = null
 	if _vo_cache.has(vo_path):
@@ -374,6 +455,8 @@ func play_vo(vo_path: String) -> void:
 		_vo_cache[vo_path] = stream
 	if stream != null:
 		_vo_player.stream = stream
+		last_vo_duration_sec = maxf(0.0, stream.get_length())
+		_set_vo_duck(true)
 		if _can_submit_playback():
 			_vo_player.play()
 
@@ -381,3 +464,5 @@ func play_vo(vo_path: String) -> void:
 func stop_vo() -> void:
 	if _vo_player != null:
 		_vo_player.stop()
+	last_vo_duration_sec = 0.0
+	_set_vo_duck(false)

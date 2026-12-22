@@ -80,6 +80,7 @@ var _crimson_glint: Node3D = null
 var _execute_label: Label3D = null
 var _base_tint: Color = Color.WHITE
 var _home_z: float = 0.0
+var _audio: EnemyAudioComponent = null
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -94,12 +95,12 @@ func _ready() -> void:
 	_configure_sprite()
 	_setup_bars()
 	_setup_telegraph_fx()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(variant, false)
 	CombatDirector.register_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
-	if variant == &"tomb_crawler":
-		AudioManager.play_sfx(&"sfx_crawler_hiss", 0.08, -9.0)
-	else:
-		AudioManager.play_sfx(&"sfx_mummy_groan", 0.08, -10.0)
 
 
 func _exit_tree() -> void:
@@ -277,7 +278,8 @@ func force_start_attack(is_red: bool) -> void:
 			_crimson_glint.position.x = float(_facing) * 0.74
 		if _amber_glint != null:
 			_amber_glint.visible = false
-		AudioManager.play_sfx(&"sfx_crawler_hiss" if variant == &"tomb_crawler" else &"sfx_mummy_groan", 0.08, -5.0)
+		if _audio != null:
+			_audio.play_event(&"windup")
 	attack_telegraphed.emit(is_red, self)
 
 
@@ -293,6 +295,8 @@ func try_sword_deflect() -> bool:
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 3.8
 	_play_anim(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_sync_bars()
 	posture_broken.emit(self)
 	return true
@@ -311,6 +315,8 @@ func apply_gun_parry(stun_duration: float) -> void:
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 5.0
 	_play_anim(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_sync_bars()
 	posture_broken.emit(self)
 
@@ -327,6 +333,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
 		_state_timer = 2.4
@@ -335,6 +343,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 		_hide_all_glints()
 		CombatDirector.release_attack_token(self)
 		_play_anim(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
 
@@ -350,6 +360,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
 		_state_timer = 2.4
@@ -358,6 +370,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 		_hide_all_glints()
 		CombatDirector.release_attack_token(self)
 		_play_anim(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
 
@@ -379,6 +393,8 @@ func _die() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	_play_anim(&"death")
+	if _audio != null:
+		_audio.play_event(&"death")
 	sprite.rotation_degrees = Vector3.ZERO
 	sprite.modulate = Color(0.75, 0.72, 0.68, 0.95)
 	_sync_bars()
@@ -440,6 +456,8 @@ func _physics_process(delta: float) -> void:
 			_state = &"lunge"
 			_state_timer = 0.20
 			velocity.x = float(_facing) * 6.5
+			if _audio != null:
+				_audio.play_event(&"attack")
 			if _player != null and is_instance_valid(_player):
 				var dx_h: float = _player.global_position.x - global_position.x
 				if absf(dx_h) <= attack_range + 0.8 and dx_h * float(_facing) >= -0.45 and absf(_player.global_position.z - global_position.z) < 1.2:
@@ -469,9 +487,10 @@ func _physics_process(delta: float) -> void:
 				force_start_attack(is_red)
 				pursued = true
 			elif dist <= aggro_range:
-				if not _aggro_sfx_played:
+				if not _aggro_sfx_played and CombatDirector.is_visible_in_camera(self, 13.5):
 					_aggro_sfx_played = true
-					AudioManager.play_sfx(&"sfx_crawler_hiss" if variant == &"tomb_crawler" else &"sfx_mummy_groan", 0.06, -6.0)
+					if _audio != null:
+						_audio.play_event(&"aggro")
 				_facing = 1 if dx >= 0.0 else -1
 				var slot_x: float = CombatDirector.get_assigned_slot_x(self, _player.global_position.x)
 				var sdx: float = slot_x - global_position.x

@@ -6,7 +6,7 @@ const SLIDES: Array[Dictionary] = [
 	{
 		"texture": "res://assets/sprites/intro/slide_01.png",
 		"duration": 18.0,
-		"subtitle": "Three thousand years ago, the sun went black over Egypt.",
+		"subtitle": "Three thousand years ago, the sky went black over Egypt.",
 		"scale_from": Vector2(1.06, 1.06),
 		"scale_to": Vector2(1.16, 1.16),
 		"pan_from": Vector2(0.0, 0.0),
@@ -15,7 +15,7 @@ const SLIDES: Array[Dictionary] = [
 	{
 		"texture": "res://assets/sprites/intro/slide_02.png",
 		"duration": 18.0,
-		"subtitle": "They called him Nesu-Nakht—Victorious King. Forty-seven days later, his own court cut his throat.",
+		"subtitle": "Forty-seven days after crowning Nesu-Nakht, his own court killed him.",
 		"scale_from": Vector2(1.15, 1.15),
 		"scale_to": Vector2(1.06, 1.06),
 		"pan_from": Vector2(18.0, 6.0),
@@ -24,7 +24,7 @@ const SLIDES: Array[Dictionary] = [
 	{
 		"texture": "res://assets/sprites/intro/slide_03.png",
 		"duration": 19.0,
-		"subtitle": "Some debts do not stay buried in the sand.",
+		"subtitle": "Some debts never stay buried in the sand.",
 		"scale_from": Vector2(1.06, 1.06),
 		"scale_to": Vector2(1.15, 1.15),
 		"pan_from": Vector2(-16.0, 8.0),

@@ -29,6 +29,8 @@ var _attack_cooldown: float = 0.0
 var _hit_flash_timer: float = 0.0
 var _knockback_vx: float = 0.0
 var _bars: EnemyBars = null
+var _audio: EnemyAudioComponent = null
+var _aggro_audio_played: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -40,6 +42,10 @@ func _ready() -> void:
 	hp = max_hp
 	_configure_sprite()
 	_setup_overhead_bars()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"scarab_swarm", false)
 	CombatDirector.register_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
@@ -143,6 +149,8 @@ func take_melee_hit(dmg: int, _posture_dmg: int) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	_sync_bars()
 
 
@@ -154,6 +162,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	_sync_bars()
 
 
@@ -170,6 +180,8 @@ func _die() -> void:
 	collision_mask = 0
 	_sync_bars()
 	sprite.play(&"scatter_death")
+	if _audio != null:
+		_audio.play_event(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 
 
@@ -191,6 +203,9 @@ func _physics_process(delta: float) -> void:
 		if absf(dx) > 0.08:
 			_facing = 1 if dx > 0.0 else -1
 		if dist <= aggro_range:
+			if not _aggro_audio_played and CombatDirector.is_visible_in_camera(self, 13.5) and _audio != null:
+				_aggro_audio_played = true
+				_audio.play_event(&"aggro")
 			var surging: bool = dist <= 3.4
 			var spd: float = move_speed * (1.25 if surging else 1.0)
 			velocity.x = signf(dx) * spd + sep_vx + _knockback_vx
@@ -198,6 +213,8 @@ func _physics_process(delta: float) -> void:
 			if dist <= 1.05 and absf(_player.global_position.y - global_position.y) <= 0.85 and _attack_cooldown <= 0.0:
 				if CombatDirector.is_visible_in_camera(self, 13.5):
 					_attack_cooldown = 0.90
+					if _audio != null:
+						_audio.play_event(&"attack")
 					_player.apply_damage(attack_damage, "Tip: Jump over or slash wide to scatter Scarab Swarms.")
 		else:
 			velocity.x = sep_vx + _knockback_vx

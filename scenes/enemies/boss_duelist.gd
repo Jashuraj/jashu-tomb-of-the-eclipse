@@ -66,6 +66,7 @@ var _steel_cue_played: bool = false
 var _amber_glint: Node3D = null
 var _crimson_glint: Node3D = null
 var _execute_label: Label3D = null
+var _audio: EnemyAudioComponent = null
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -78,6 +79,10 @@ func _ready() -> void:
 	if boss_title.to_lower().contains("kareem"):
 		unit_id = &"kareem"
 	_configure_sprite()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"boss_duelist", true)
 	_amber_glint = CombatTelegraphFX.create_glint_star("AmberParryGlint", Color(1.0, 0.82, 0.24, 0.96), 1.05, 0.10)
 	_amber_glint.position = Vector3(float(_facing) * 0.78, 1.55, 0.18)
 	add_child(_amber_glint)
@@ -149,6 +154,8 @@ func engage() -> void:
 	_state = &"idle"
 	_attack_cooldown = 0.9
 	_play_anim(&"idle")
+	if _audio != null:
+		_audio.play_event(&"aggro")
 	engaged.emit()
 	_emit_stats()
 
@@ -217,6 +224,8 @@ func force_attack(is_red: bool) -> void:
 	_play_anim(&"red" if is_red else &"slash")
 	if is_red:
 		AudioManager.play_sfx(&"gun_parry_boom", 0.05, -5.0)
+		if _audio != null:
+			_audio.play_event(&"windup")
 
 
 func try_sword_deflect() -> bool:
@@ -245,6 +254,8 @@ func take_melee_hit(dmg: int, posture_dmg: int = 14) -> void:
 	var mult: float = 1.6 if _state == &"stagger" else 1.0
 	hp = maxi(0, hp - int(round(float(dmg) * mult)))
 	_hit_flash_timer = 0.08
+	if hp > 0 and _audio != null:
+		_audio.play_event(&"hurt")
 	if _player != null and is_instance_valid(_player):
 		_knockback_vx = signf(global_position.x - _player.global_position.x) * 2.8
 	posture = mini(max_posture, posture + posture_dmg)
@@ -258,6 +269,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool = false) -> void:
 	var mult: float = 1.4 if _state == &"stagger" else 1.0
 	hp = maxi(0, hp - int(round(float(dmg) * mult)))
 	_hit_flash_timer = 0.08
+	if hp > 0 and _audio != null:
+		_audio.play_event(&"hurt")
 	posture = mini(max_posture, posture + 12)
 	_check_phase_or_death()
 
@@ -267,6 +280,8 @@ func _enter_stagger(dur: float) -> void:
 	_state_timer = dur
 	posture = max_posture
 	_play_anim(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_emit_stats()
 
 
@@ -280,6 +295,8 @@ func _check_phase_or_death() -> void:
 	if phase == 1 and hp <= int(max_hp * 0.5):
 		phase = 2
 		AudioManager.play_sfx(&"gun_parry_boom", 0.06, -2.0)
+		if _audio != null:
+			_audio.play_event(&"phase2")
 		phase_changed.emit(2)
 	_emit_stats()
 
@@ -295,6 +312,8 @@ func _die() -> void:
 	_execute_label.visible = false
 	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
 	AudioManager.play_sfx(&"mind_lie_shatter", 0.05, -2.0)
+	if _audio != null:
+		_audio.play_event(&"death")
 	_play_anim(&"death")
 	sprite.rotation_degrees = Vector3.ZERO
 	_emit_stats()
@@ -358,6 +377,8 @@ func _physics_process(delta: float) -> void:
 			_crimson_glint.visible = false
 			_state = &"strike"
 			_state_timer = 0.22
+			if _audio != null:
+				_audio.play_event(&"attack")
 			var in_front: bool = (dx * float(_facing) >= -0.60) and absf(dx) <= 3.0
 			if not _has_dealt_hit and in_front and absf(_player.global_position.y - global_position.y) <= 2.2:
 				_has_dealt_hit = true

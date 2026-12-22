@@ -959,7 +959,7 @@ func _build_interactables_and_triggers() -> void:
 		0,
 		0,
 		"DOCK MANIFEST",
-		"Crate #09 — King Senet Dig, Dahshur. Keep sealed. Do not touch the iron inside bare-handed. Two dockhands quit after hearing knocking from inside."
+		"Crate 09, from Dahshur. Do not touch it bare-handed. Workers heard knocking inside."
 	)
 
 	# Checkpoint #1 at X = 82
@@ -1225,15 +1225,21 @@ func _play_opening_dialogue() -> void:
 	var lines: Array[Dictionary] = [
 		{
 			"speaker": "Old Khaled",
-			"line": "Drink it while it is hot, boy. Crowns are heavy. A smart man stays in the kitchen and lets someone else wear the gold.",
+			"line": "Drink your tea, Jashu. That Dahshur iron kills people. Stay away from it.",
+			"vo": "res://assets/audio/vo/l1_khaled_tea.wav",
+			"mode": "card",
 		},
 		{
 			"speaker": "Dr. Tariq",
-			"line": "Ignore him, Jashu. Kareem's crew unloaded a sealed box from Dahshur ten minutes ago. Get inside the barge, grab the relic, and don't let them see you.",
+			"line": "Kareem unloaded a sealed box from Dahshur. Grab the relic inside the barge.",
+			"vo": "res://assets/audio/vo/l1_tariq_lead.wav",
+			"mode": "card",
 		},
 		{
 			"speaker": "Jashu",
-			"line": "Easy job. Keep the engine warm.",
+			"line": "Easy job. Keep the van running.",
+			"vo": "res://assets/audio/vo/l1_jashu_start.wav",
+			"mode": "card",
 		},
 	]
 	dialogue.show_sequence(lines)

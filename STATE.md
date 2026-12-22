@@ -355,6 +355,16 @@
   - **Expedition Strip & Evidence Journal (`ui/components/expedition_map_overlay.tscn/.gd`):** Wired top-right Map icon and `[M]` / `[Esc]` in `HudMain` (pauses cleanly while open); renders 4-zone live strip, gate rules + hostiles left, and captured manifests/notes/Mind Lies via `GameManager.record_evidence()`, `DialogueManager`, and `LootChest`.
   - **L1–L20 Geometry, Gates & Roster Contract:** Split oversized wall-run zones on L5/L9/L10 (`<= 20.0 m`); added moored `8.0 m` center skiff + `WINCH LOCKS: 0/2` on L12; floor power conduit on L13; 2 lit `CELL LOCKS: 0/2` switches on L14; grounded `6.0 m` mine-track trestle island + `SEALS: 0/2` on L17; `[V] GUARDIAN LANE` portal signifier on L19; `ECLIPSE SEALS: 0/2` on L20. Verified Shards stay strictly `4/4` (L4, L9, L17, L19) and rosters match exact L1–L20 counts.
   - Added `tests/test_level_geometry_audit.tscn/.gd` (90-frame spawn + checkpoint settle, gap/wall-run caps, lane reach, map/journal open & close); verified `33/33` test suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
+- **Season 1 Storytelling, Plain-English Dialogue, VO & Enemy Audio Pass (COMPLETE):**
+  - Centralized `98` plain-English lines (`<= 18` words, spoiler-free, zero em-dashes) in `data/dialogue_s1.json` covering `intro_01..04` and 4-beat `open`/`mid`/`action`/`exit` hooks across Levels 1–20.
+  - Regenerated all `98` mono `44.1 kHz` WAV VO clips via `tools/gen_temp_vo.py` (`Windows SAPI David/Zira` + ffmpeg polish chain + `.vo_manifest.json`, `0` orphans).
+  - Added `VO` bus in `default_bus_layout.tres` and smooth `-5.5 dB` Music ducking (`0.18 s` attack, `0.35 s` release) in `autoloads/AudioManager.gd`.
+  - Updated `autoloads/DialogueManager.gd` and dual-mode `ui/dialogue_overlay.gd` (`"card"` with `NextBtn` / walk-away dismiss vs non-blocking `"pill"` auto-hiding `0.60 s` after VO end; direct calls clear stale queued lines).
+  - Added `systems/story_beats_director.gd` auto-mounted via `systems/backdrop_layer.gd` (infers level number from scene path `s1_lXX`) with `GameManager.played_beat_ids` dedupe/reset across all 20 levels.
+  - Synthesized `32` mono `44.1 kHz` `-2 dBFS` OGG SFX via `tools/gen_sfx_fallbacks.py` registered in `AudioManager.SFX_PATHS`.
+  - Built `systems/enemy_audio.gd` (`EnemyAudioComponent`, `AudioStreamPlayer3D`, `±5%` pitch jitter, `>= 0.08 s` cooldown, `6`-voice non-boss cap) wired into all `12` enemy/boss scripts (`smuggler_melee`, `knife_flanker`, `ironwing_shield`, `ironwing_rifle`, `breacher_shotgun`, `saboteur_grenadier`, `cultist_brute`, `mummy_enemy`, `scarab_swarm`, `boss_sand_warden`, `boss_gunship_rig`, `boss_duelist`).
+  - Added `tests/test_dialogue_and_audio.tscn/.gd`; updated `tests/test_m3_step3.gd:80` (case-insensitive speaker) and `tests/test_step2a.gd:91` (`"sky went black"`).
+  - Verified: `34/34` test suites PASSED (`27/34` in pipeline + `7/7` step2 re-run after subtitle check, `FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `SPOILER_HITS=0`.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

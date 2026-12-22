@@ -1,0 +1,414 @@
+{
+  "intro_01": {
+    "level": 0, "beat": "intro", "speaker": "Narrator", "profile": "whisper", "mode": "pill",
+    "text": "Three thousand years ago, the sky went black over Egypt."
+  },
+  "intro_02": {
+    "level": 0, "beat": "intro", "speaker": "Narrator", "profile": "whisper", "mode": "pill",
+    "text": "Forty-seven days after crowning Nesu-Nakht, his own court killed him."
+  },
+  "intro_03": {
+    "level": 0, "beat": "intro", "speaker": "Narrator", "profile": "whisper", "mode": "pill",
+    "text": "Some debts never stay buried in the sand."
+  },
+  "intro_04": {
+    "level": 0, "beat": "intro", "speaker": "Narrator", "profile": "whisper", "mode": "pill",
+    "text": "Alexandria Harbor. Midnight. Forty-seven days to the next eclipse."
+  },
+
+  "l1_khaled_tea": {
+    "level": 1, "beat": "open", "speaker": "Old Khaled", "profile": "khaled", "mode": "card",
+    "text": "Drink your tea, Jashu. That Dahshur iron kills people. Stay away from it."
+  },
+  "l1_tariq_lead": {
+    "level": 1, "beat": "open", "speaker": "Dr. Tariq", "profile": "tariq", "mode": "card",
+    "text": "Kareem unloaded a sealed box from Dahshur. Grab the relic inside the barge."
+  },
+  "l1_jashu_start": {
+    "level": 1, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Easy job. Keep the van running."
+  },
+  "l1_mid_crate": {
+    "level": 1, "beat": "mid", "speaker": "DOCK MANIFEST", "profile": "radio", "mode": "pill",
+    "text": "Crate 09, from Dahshur. Do not touch it bare-handed. Workers heard knocking inside."
+  },
+  "l1_action_ambush": {
+    "level": 1, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Iron Wing guards are sweeping the dock. Shoot the laser sniper first."
+  },
+  "l1_exit_van": {
+    "level": 1, "beat": "exit", "speaker": "Dr. Tariq", "profile": "tariq", "mode": "pill",
+    "text": "Run for the van! We are checking the Cairo Museum next."
+  },
+
+  "l2_tariq_brief": {
+    "level": 2, "beat": "open", "speaker": "Dr. Tariq", "profile": "tariq", "mode": "card",
+    "text": "Kareem's crew hit this vault. Use Stone Recall on the cracked floor."
+  },
+  "l2_nour_intro": {
+    "level": 2, "beat": "open", "speaker": "Nour", "profile": "nour", "mode": "card",
+    "text": "My scanner spikes behind that wall. Every statue face is scraped off."
+  },
+  "l2_jashu_statues": {
+    "level": 2, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Not stolen. Erased. Someone wanted him completely forgotten."
+  },
+  "l2_nour_scan": {
+    "level": 2, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Fresh paint on the front lock, but the hinges sit inside."
+  },
+  "l2_jashu_recall": {
+    "level": 2, "beat": "mid", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Let me touch the stone and see the real break-in."
+  },
+  "l2_mind_reveal": {
+    "level": 2, "beat": "action", "speaker": "Dr. Tariq", "profile": "tariq", "mode": "pill",
+    "text": "Hinges on the inside? Hurry east before lockdown hits."
+  },
+  "l2_nour_exit": {
+    "level": 2, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "I have the Scarab signal. Meet me on the metro viaduct."
+  },
+
+  "l3_nour_cuff_plant": {
+    "level": 3, "beat": "open", "speaker": "Nour", "profile": "nour", "mode": "card",
+    "text": "Pack those gold wrist cuffs away. Metal bands make me uneasy."
+  },
+  "l3_jashu_cuff_reply": {
+    "level": 3, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Fair enough. Stay behind the pillars when the train passes."
+  },
+  "l3_nour_train_warn": {
+    "level": 3, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Snipers are riding the night train! Keep moving and roll past shields."
+  },
+  "l3_shield_bark": {
+    "level": 3, "beat": "action", "speaker": "Shield Guard", "profile": "shield", "mode": "pill",
+    "text": "Hold the line! Shields forward!"
+  },
+  "l3_nour_exit": {
+    "level": 3, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "There is the Nile pier ahead. Kareem's ship is still docked."
+  },
+
+  "l4_jashu_brief": {
+    "level": 4, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Quiet deck. Shard one must be inside the lower cargo hold."
+  },
+  "l4_nour_brief": {
+    "level": 4, "beat": "open", "speaker": "Nour", "profile": "nour", "mode": "card",
+    "text": "Take the catwalk or push the steel bay. Watch for shield guards."
+  },
+  "l4_kareem_pa": {
+    "level": 4, "beat": "mid", "speaker": "Kareem", "profile": "kareem", "mode": "pill",
+    "text": "Welcome aboard, thief. That shard sells at midnight. Lock the hold!"
+  },
+  "l4_jashu_shard": {
+    "level": 4, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Got Shard one. This clay tag is stamped with Nesu-Nakht."
+  },
+  "l4_nour_exit": {
+    "level": 4, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Boat is ready at the stern. Next stop is Dahshur."
+  },
+
+  "l5_jashu_brief": {
+    "level": 5, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Steep smooth stone everywhere. No wonder they bent this pyramid."
+  },
+  "l5_nour_brief": {
+    "level": 5, "beat": "open", "speaker": "Nour", "profile": "nour", "mode": "card",
+    "text": "Switch to Weight Shift and jump. It keeps your boots on walls."
+  },
+  "l5_nour_weight_hint": {
+    "level": 5, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Switch to Weight Shift and jump. It keeps your boots stuck on the wall."
+  },
+  "l5_warden_roar": {
+    "level": 5, "beat": "action", "speaker": "Sand Warden", "profile": "warden", "mode": "pill",
+    "text": "Leave Dahshur now, or be buried under the sand!"
+  },
+  "l5_nour_exit": {
+    "level": 5, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "North shaft is open. Watch for two sealed doors inside."
+  },
+
+  "l6_nour_brief": {
+    "level": 6, "beat": "open", "speaker": "Nour", "profile": "nour", "mode": "card",
+    "text": "Two doors ahead. One has gold leaf, one has cracked clay."
+  },
+  "l6_jashu_brief": {
+    "level": 6, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "I will use Stone Recall before opening the wrong door."
+  },
+  "l6_mid_doors": {
+    "level": 6, "beat": "mid", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Fresh spikes behind the clay door. Check the stone carefully."
+  },
+  "l6_jashu_lie_broken": {
+    "level": 6, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Dust rose upward. West door is trapped. North seal is safe."
+  },
+  "l6_nour_exit": {
+    "level": 6, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Crypt is clear. Follow the heat trail to the next tomb."
+  },
+
+  "l7_jashu_brief": {
+    "level": 7, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "The roof angle shifts here. Cracked pillars carry the whole weight."
+  },
+  "l7_stone_whisper": {
+    "level": 7, "beat": "mid", "speaker": "Stone Whisper", "profile": "whisper", "mode": "pill",
+    "text": "Count to forty-seven."
+  },
+  "l7_jashu_linen": {
+    "level": 7, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Fresh torn cloth in a sealed shaft? Someone was here."
+  },
+  "l7_nour_exit": {
+    "level": 7, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Daylight ahead. Meet Khaled and me at the Red Pyramid camp."
+  },
+
+  "l8_nour_camp": {
+    "level": 8, "beat": "open", "speaker": "Nour", "profile": "nour", "mode": "card",
+    "text": "Quiet night at last. Test the Cold-Weld bench before morning."
+  },
+  "l8_khaled_tea": {
+    "level": 8, "beat": "open", "speaker": "Old Khaled", "profile": "khaled", "mode": "card",
+    "text": "Drink hot tea first. I am just an old farmer with a kettle."
+  },
+  "l8_jashu_iron": {
+    "level": 8, "beat": "mid", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Khaled, pass me that bare iron strip for the weld."
+  },
+  "l8_khaled_refuse": {
+    "level": 8, "beat": "action", "speaker": "Old Khaled", "profile": "khaled", "mode": "pill",
+    "text": "No. Keep raw iron away. Stiff fingers cannot touch old metal."
+  },
+  "l8_nour_exit": {
+    "level": 8, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Red Pyramid sits east of camp. Go find Shard two."
+  },
+
+  "l9_jashu_brief": {
+    "level": 9, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Tall red stone halls. Watch the upper ledges for snipers."
+  },
+  "l9_jashu_mural": {
+    "level": 9, "beat": "mid", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "A hooded scribe leads a chained boy. The face is scraped off."
+  },
+  "l9_jashu_shard2": {
+    "level": 9, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Shard two secured! Two more left before the eclipse."
+  },
+  "l9_nour_exit": {
+    "level": 9, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Kareem moved heavy rigs south to Aswan quarry. Heading there now."
+  },
+
+  "l10_jashu_brief": {
+    "level": 10, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "That giant obelisk is cracked open. Follow the quartz line across."
+  },
+  "l10_mid_crane": {
+    "level": 10, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Crane floodlights are sweeping the pit. Stay low behind steel blocks."
+  },
+  "l10_nour_gunship": {
+    "level": 10, "beat": "action", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Gunship rig incoming! Watch the searchlight and shoot the rotor core!"
+  },
+  "l10_jashu_down": {
+    "level": 10, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Gunship is down. Moving into the deep granite trench."
+  },
+  "l10_nour_exit": {
+    "level": 10, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Kareem is just ahead in the canyon. Reload before dropping in."
+  },
+
+  "l11_jashu_brief": {
+    "level": 11, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Wet pink granite slopes down. Ricochet shots can clear corner cover."
+  },
+  "l11_mid_ramp": {
+    "level": 11, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Loose granite overhead! Watch the rock ceiling above the trench."
+  },
+  "l11_kareem_save": {
+    "level": 11, "beat": "action", "speaker": "Kareem", "profile": "kareem", "mode": "pill",
+    "text": "Stop trusting Tariq's stories! That block almost crushed you. Stay back!"
+  },
+  "l11_nour_exit": {
+    "level": 11, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Kareem shot the rock to save you. Reach the river dock."
+  },
+
+  "l12_jashu_brief": {
+    "level": 12, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Wet stone blocks Stone Recall. I need dry rock to check."
+  },
+  "l12_mid_barge": {
+    "level": 12, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Use the center skiff to cross safely. Stay out of the water."
+  },
+  "l12_jashu_lie": {
+    "level": 12, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "That jacket was fake. My own memory lied to me."
+  },
+  "l12_nour_exit": {
+    "level": 12, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Found a smelter kiln upriver. Keep your footing on deck."
+  },
+
+  "l13_jashu_brief": {
+    "level": 13, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Auto turrets guard the kiln. Cold-Weld will jam their guns."
+  },
+  "l13_mid_turret": {
+    "level": 13, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Follow the glowing floor cable to disable the smelter turret."
+  },
+  "l13_nour_spell30b": {
+    "level": 13, "beat": "action", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Wait. Spell 30B on Shard two is carved backward."
+  },
+  "l13_nour_exit": {
+    "level": 13, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Rail core secured. Head east into the granite shaft."
+  },
+
+  "l14_jashu_brief": {
+    "level": 14, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Gate locked tight. Flip both switches or clear the hunters."
+  },
+  "l14_mid_switches": {
+    "level": 14, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Two cell lock switches sit along the floor cables. Stay quiet."
+  },
+  "l14_jashu_claws": {
+    "level": 14, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Fresh claw marks in sealed rock. Something inside is waking up."
+  },
+  "l14_nour_exit": {
+    "level": 14, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Air shaft is open. Next stop is the Sinai cliffs."
+  },
+
+  "l15_jashu_brief": {
+    "level": 15, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "High winds on these cliffs. Keep moving along the ridge."
+  },
+  "l15_mid_ledge": {
+    "level": 15, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Iron Wing radar shows Captain Rashid waiting at the top."
+  },
+  "l15_rashid_intro": {
+    "level": 15, "beat": "action", "speaker": "Captain Rashid", "profile": "rashid", "mode": "pill",
+    "text": "Stand down! Dr. Tariq warned me you would lie your way here."
+  },
+  "l15_rashid_fall": {
+    "level": 15, "beat": "action", "speaker": "Captain Rashid", "profile": "rashid", "mode": "pill",
+    "text": "Count the days left. Ask Tariq who wrote the decree."
+  },
+  "l15_nour_exit": {
+    "level": 15, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Rashid worked for Tariq. Cross the stone field to the mines."
+  },
+
+  "l16_jashu_brief": {
+    "level": 16, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Tall standing stones everywhere. Snipers are hiding between the rows."
+  },
+  "l16_khaled_tea": {
+    "level": 16, "beat": "mid", "speaker": "Old Khaled", "profile": "khaled", "mode": "pill",
+    "text": "Bitter Sinai tea warms the chest before the mines. Drink up."
+  },
+  "l16_jashu_vision": {
+    "level": 16, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Hold on. That tin mug flashed like a gold banquet cup."
+  },
+  "l16_nour_exit": {
+    "level": 16, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Turquoise mine entry is just east. Watch your footing."
+  },
+
+  "l17_jashu_brief": {
+    "level": 17, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Old alphabet letters carved in turquoise rock. Very clean cuts."
+  },
+  "l17_mid_chasm": {
+    "level": 17, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Use the center trestle island to hop the collapsed track."
+  },
+  "l17_jashu_ward_break": {
+    "level": 17, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Got Shard three! The seals cracked. Something wrapped is waking up!"
+  },
+  "l17_jashu_miner_lie": {
+    "level": 17, "beat": "exit", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Wall note says two lives paid for one eclipse. Run inside!"
+  },
+
+  "l18_jashu_open": {
+    "level": 18, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Green turquoise glow lights the cave. Watch the ceiling crawlers."
+  },
+  "l18_kareem_ally": {
+    "level": 18, "beat": "mid", "speaker": "Kareem", "profile": "kareem", "mode": "pill",
+    "text": "Stop swinging at me! Back to back until these dead drop!"
+  },
+  "l18_jashu_electrum": {
+    "level": 18, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Electrum welded clean. Even the loot chests bite down here."
+  },
+  "l18_nour_exit": {
+    "level": 18, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Inner shrine ahead. Poison fumes are rising. Keep climbing fast!"
+  },
+
+  "l19_jashu_brief": {
+    "level": 19, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Khopesh guards on both lanes. Use Weight Shift across the bridge."
+  },
+  "l19_mid_portal": {
+    "level": 19, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Use the glowing portal to reach the rear lane guardian."
+  },
+  "l19_jashu_keycard": {
+    "level": 19, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Shard four! These dead cultists hold Dr. Tariq's museum keycards."
+  },
+  "l19_nour_exit": {
+    "level": 19, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Get to the summit Oath Stone now. A red storm is coming."
+  },
+
+  "l20_jashu_open": {
+    "level": 20, "beat": "open", "speaker": "Jashu", "profile": "jashu", "mode": "card",
+    "text": "Final climb in the red storm. Break the seals and finish this."
+  },
+  "l20_mid_storm": {
+    "level": 20, "beat": "mid", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Kareem is waiting near the Oath Stone. Watch for mummies!"
+  },
+  "l20_kareem_intro": {
+    "level": 20, "beat": "action", "speaker": "Kareem", "profile": "kareem", "mode": "pill",
+    "text": "One last fight! Then touch that stone and learn the truth."
+  },
+  "l20_oath_turn": {
+    "level": 20, "beat": "action", "speaker": "Jashu", "profile": "jashu", "mode": "pill",
+    "text": "Kareem tried to save me. Tariq drugged my cup and framed him!"
+  },
+  "l20_tariq_betray": {
+    "level": 20, "beat": "exit", "speaker": "Dr. Tariq", "profile": "tariq", "mode": "pill",
+    "text": "Sorry, Jashu. You were never meant to remember. Sleep in the mountain."
+  },
+  "l20_nour_finale": {
+    "level": 20, "beat": "exit", "speaker": "Nour", "profile": "nour", "mode": "pill",
+    "text": "Hold on, Jashu! Kareem and I are digging through the cave!"
+  }
+}

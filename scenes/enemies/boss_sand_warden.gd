@@ -54,6 +54,7 @@ var _execute_label: Label3D = null
 var _knockback_vx: float = 0.0
 var _steel_cue_played: bool = false
 var _flare_pulse: float = 0.0
+var _audio: EnemyAudioComponent = null
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -66,6 +67,10 @@ func _ready() -> void:
 	hp = max_hp
 	_configure_sprite()
 	_build_telegraph_cues()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"boss_sand_warden", true)
 	_hazard_root = Node3D.new()
 	_hazard_root.name = "SandWaveHazards"
 	_hazard_root.top_level = true
@@ -296,6 +301,8 @@ func engage() -> void:
 	_state = &"idle"
 	_attack_cooldown = 1.0
 	engaged.emit()
+	if _audio != null:
+		_audio.play_event(&"aggro")
 	_emit_stats()
 
 
@@ -366,6 +373,8 @@ func take_melee_hit(amount: int, posture_gain: int = 12) -> void:
 	var mult: float = 1.6 if _state == &"stagger" else 1.0
 	hp = maxi(0, hp - int(round(float(amount) * mult)))
 	_hit_flash_timer = 0.10
+	if hp > 0 and _audio != null:
+		_audio.play_event(&"hurt")
 	_add_posture(posture_gain)
 	_check_phase_or_death()
 
@@ -377,6 +386,8 @@ func take_bullet_hit(amount: int, _is_headshot: bool = false) -> void:
 	var mult: float = 1.4 if _state == &"stagger" else 1.0
 	hp = maxi(0, hp - int(round(float(amount) * mult)))
 	_hit_flash_timer = 0.08
+	if hp > 0 and _audio != null:
+		_audio.play_event(&"hurt")
 	_add_posture(10)
 	_check_phase_or_death()
 
@@ -397,6 +408,8 @@ func _enter_stagger(duration: float) -> void:
 	_set_red_telegraph_visible(false)
 	posture = max_posture
 	sprite.play(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_emit_stats()
 
 
@@ -421,6 +434,8 @@ func _trigger_phase_2() -> void:
 		_player.add_trauma(0.55)
 	DialogueManager.show_line("The Sand Warden", "Trespasser of Dahshur! Kneel beneath the weight of sand!", ROAR_VO_PATH)
 	AudioManager.play_sfx(&"gun_parry_boom", 0.08, -2.0)
+	if _audio != null:
+		_audio.play_event(&"phase2")
 	phase_changed.emit(2)
 	spawn_sand_wave_now([arena_min_x + 8.0, arena_min_x + 22.0, arena_min_x + 36.0])
 
@@ -439,6 +454,8 @@ func _die() -> void:
 	_state = &"death"
 	sprite.play(&"death")
 	AudioManager.play_sfx(&"mind_lie_shatter", 0.05, -2.0)
+	if _audio != null:
+		_audio.play_event(&"death")
 	_emit_stats()
 	defeated.emit(gold_drop)
 
@@ -538,6 +555,8 @@ func _start_attack(is_red: bool) -> void:
 	sprite.play(&"slam_red" if is_red else &"thrust")
 	if is_red:
 		AudioManager.play_sfx(&"gun_parry_boom", 0.05, -4.0)
+		if _audio != null:
+			_audio.play_event(&"windup")
 	else:
 		AudioManager.play_sfx(&"crowbar_swing", 0.08, -2.0)
 	sand_slam_telegraphed.emit(is_red)
@@ -640,6 +659,8 @@ func _physics_process(delta: float) -> void:
 		if _state_timer <= 0.0:
 			_state = &"strike"
 			_state_timer = 0.25
+			if _audio != null:
+				_audio.play_event(&"attack")
 			# Mirror melee/slam hitbox X offset strictly in facing direction.
 			var in_front: bool = (dx * float(_facing) >= -0.65) and (absf(dx) <= 3.35)
 			if not _has_dealt_hit and in_front and _player.global_position.y < 2.5 and absf(_player.global_position.z) < 1.2:

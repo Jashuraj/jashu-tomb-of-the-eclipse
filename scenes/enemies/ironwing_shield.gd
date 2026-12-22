@@ -47,6 +47,8 @@ var _execute_label: Label3D = null
 var _knockback_vx: float = 0.0
 var _glint_phase: float = 0.0
 var _steel_cue_played: bool = false
+var _audio: EnemyAudioComponent = null
+var _aggro_audio_played: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -59,6 +61,10 @@ func _ready() -> void:
 	_configure_sprite()
 	_setup_overhead_bars()
 	_setup_telegraph_fx()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"ironwing_shield", false)
 	CombatDirector.register_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
@@ -229,6 +235,8 @@ func force_start_attack(is_red: bool) -> void:
 		if _amber_glint != null:
 			_amber_glint.visible = false
 		AudioManager.play_sfx(&"gun_parry_boom", 0.05, -6.0)
+		if _audio != null:
+			_audio.play_event(&"windup")
 	elif _crimson_glint != null:
 		_crimson_glint.visible = false
 	sprite.play(&"shield_bash_red" if is_red else &"windup")
@@ -249,10 +257,14 @@ func try_sword_deflect() -> bool:
 		_state = &"stagger"
 		_state_timer = 2.4
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	else:
 		_state = &"idle"
 		_attack_cooldown = 0.65
+		if _audio != null:
+			_audio.play_event(&"armor")
 	_sync_bars()
 	return true
 
@@ -271,11 +283,15 @@ func apply_gun_parry(stun_duration: float) -> void:
 		_state = &"stagger"
 		_state_timer = maxf(stun_duration, 2.4)
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	else:
 		_state = &"stagger"
 		_state_timer = maxf(stun_duration * 0.65, 1.3)
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 	_sync_bars()
 
 
@@ -289,6 +305,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 		posture = mini(max_posture, posture + 6)
 		_knockback_vx = -float(_facing) * 1.4
 		AudioManager.play_sfx(&"sword_parry_clang", 0.08, -4.0)
+		if _audio != null:
+			_audio.play_event(&"armor")
 		shield_blocked.emit(false)
 		if hp <= 0:
 			_die()
@@ -305,6 +323,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
 		_state_timer = 2.4
@@ -313,6 +333,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 		_hide_all_glints()
 		CombatDirector.release_attack_token(self)
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
 
@@ -325,6 +347,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 		_shield_flash_timer = 0.12
 		posture = mini(max_posture, posture + 5)
 		AudioManager.play_sfx(&"sword_parry_clang", 0.10, -2.0)
+		if _audio != null:
+			_audio.play_event(&"armor")
 		shield_blocked.emit(true)
 		_sync_bars()
 		return
@@ -338,6 +362,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
 		_state_timer = 2.4
@@ -346,6 +372,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 		_hide_all_glints()
 		CombatDirector.release_attack_token(self)
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
 
@@ -367,6 +395,8 @@ func _die() -> void:
 	collision_mask = 0
 	_sync_bars()
 	sprite.play(&"death")
+	if _audio != null:
+		_audio.play_event(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 
 
@@ -431,6 +461,8 @@ func _physics_process(delta: float) -> void:
 			_state = &"hit"
 			_state_timer = 0.22
 			AudioManager.play_sfx(&"crowbar_swing", 0.06, -1.0)
+			if _audio != null:
+				_audio.play_event(&"attack")
 			if not _current_attack_is_red:
 				sprite.play(&"hit")
 			_try_hit_player()
@@ -467,6 +499,9 @@ func _process_guard_or_advance() -> void:
 			force_start_attack(is_red)
 			return
 		if dist <= aggro_range:
+			if not _aggro_audio_played and on_cam and _audio != null:
+				_aggro_audio_played = true
+				_audio.play_event(&"aggro")
 			if not _bark_played and ResourceLoader.exists(BARK_VO_PATH):
 				_bark_played = true
 				AudioManager.play_vo(BARK_VO_PATH)

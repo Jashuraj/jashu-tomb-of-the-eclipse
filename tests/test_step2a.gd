@@ -88,7 +88,7 @@ func _run_all() -> void:
 	await tree.process_frame
 	_assert(is_equal_approx(intro.get_total_duration(), 75.0), "Intro total duration must equal 75.0 s")
 	_assert(intro.slide_rect.texture != null, "Intro slide 1 texture failed to load")
-	_assert(intro.subtitle_label.text.contains("sun went black"), "Slide 1 subtitle mismatch")
+	_assert(intro.subtitle_label.text.contains("sky went black"), "Slide 1 subtitle mismatch")
 	for slide_i: int in range(1, 5):
 		_assert(ResourceLoader.exists("res://assets/sprites/intro/slide_%02d.png" % slide_i), "Missing slide_%02d.png" % slide_i)
 	intro.queue_free()

@@ -77,7 +77,7 @@ func _run_all() -> void:
 
 	lvl.player.global_position = Vector3(30.0, 0.2, 0.0)
 	lvl._update_zone_triggers_and_beacon()
-	_assert(lvl._whisper_played and DialogueManager.current_speaker == "STONE WHISPER", "Stone whisper must trigger at X>=28")
+	_assert(lvl._whisper_played and DialogueManager.current_speaker.to_upper() == "STONE WHISPER", "Stone whisper must trigger at X>=28")
 
 	var col: StressedColumn = lvl._stressed_col
 	_assert(col != null and not col.in_tension and not col.is_snapped, "StressedColumn must start under crushing load")

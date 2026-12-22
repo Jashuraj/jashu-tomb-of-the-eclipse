@@ -45,6 +45,8 @@ var _execute_label: Label3D = null
 var _knockback_vx: float = 0.0
 var _glint_phase: float = 0.0
 var _steel_cue_played: bool = false
+var _audio: EnemyAudioComponent = null
+var _aggro_audio_played: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -58,6 +60,10 @@ func _ready() -> void:
 	_configure_sprite()
 	_setup_overhead_bars()
 	_setup_telegraph_fx()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"smuggler", false)
 	CombatDirector.register_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
@@ -220,6 +226,8 @@ func force_start_attack(is_red: bool) -> void:
 		if _amber_glint != null:
 			_amber_glint.visible = false
 		AudioManager.play_sfx(&"gun_parry_boom", 0.05, -6.5)
+		if _audio != null:
+			_audio.play_event(&"windup")
 	else:
 		if _crimson_glint != null:
 			_crimson_glint.visible = false
@@ -239,6 +247,8 @@ func try_sword_deflect() -> bool:
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 3.8
 	sprite.play(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_sync_bars()
 	posture_broken.emit(self)
 	return true
@@ -257,6 +267,8 @@ func apply_gun_parry(stun_duration: float) -> void:
 	_hit_flash_timer = 0.08
 	_knockback_vx = -float(_facing) * 5.2
 	sprite.play(&"stagger")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_sync_bars()
 	posture_broken.emit(self)
 
@@ -275,6 +287,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
 		_state_timer = 2.4
@@ -283,6 +297,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 		_hide_all_glints()
 		CombatDirector.release_attack_token(self)
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
 
@@ -298,6 +314,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if hp <= 0:
 		_die()
 		return
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	if posture >= max_posture and _state != &"stagger":
 		_state = &"stagger"
 		_state_timer = 2.4
@@ -306,6 +324,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 		_hide_all_glints()
 		CombatDirector.release_attack_token(self)
 		sprite.play(&"stagger")
+		if _audio != null:
+			_audio.play_event(&"stagger")
 		posture_broken.emit(self)
 	_sync_bars()
 
@@ -327,6 +347,8 @@ func _die() -> void:
 	collision_mask = 0
 	_sync_bars()
 	sprite.play(&"death")
+	if _audio != null:
+		_audio.play_event(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 
 
@@ -391,6 +413,8 @@ func _physics_process(delta: float) -> void:
 			_state_timer = 0.20
 			sprite.play(&"hit")
 			AudioManager.play_sfx(&"crowbar_swing", 0.08, -2.0)
+			if _audio != null:
+				_audio.play_event(&"attack")
 			_try_hit_player()
 	elif _state == &"hit":
 		velocity.x = _knockback_vx
@@ -425,6 +449,9 @@ func _process_patrol_or_chase() -> void:
 			force_start_attack(is_red)
 			return
 		if dist <= aggro_range:
+			if not _aggro_audio_played and on_cam and _audio != null:
+				_aggro_audio_played = true
+				_audio.play_event(&"aggro")
 			_facing = 1 if dx >= 0.0 else -1
 			var slot_x: float = CombatDirector.get_assigned_slot_x(self, _player.global_position.x)
 			var slot_dx: float = slot_x - global_position.x

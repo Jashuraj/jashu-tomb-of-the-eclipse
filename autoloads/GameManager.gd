@@ -93,6 +93,7 @@ var current_mind_lie_ids: Array[String] = []
 var current_level_meta: Dictionary = {}
 var current_gate_status: String = ""
 var collected_evidence: Array[Dictionary] = []
+var played_beat_ids: Dictionary = {}
 var _hit_stop_token: int = 0
 
 
@@ -181,6 +182,7 @@ func clear_level_run_state() -> void:
 	current_level_meta.clear()
 	current_gate_status = ""
 	collected_evidence.clear()
+	played_beat_ids.clear()
 	var cd: Node = get_node_or_null("/root/CombatDirector")
 	if cd != null:
 		cd.call(&"reset")
@@ -197,6 +199,17 @@ func set_level_meta(meta: Dictionary) -> void:
 
 func set_gate_status(status_text: String) -> void:
 	current_gate_status = status_text
+
+
+func has_beat_played(beat_id: String) -> bool:
+	return played_beat_ids.has(beat_id)
+
+
+func mark_beat_played(beat_id: String) -> bool:
+	if beat_id.is_empty() or played_beat_ids.has(beat_id):
+		return false
+	played_beat_ids[beat_id] = true
+	return true
 
 
 func record_evidence(title: String, body: String, kind: String = "NOTE") -> void:

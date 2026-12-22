@@ -40,6 +40,7 @@ var _searchlight: MeshInstance3D = null
 var _searchlight_mat: StandardMaterial3D = null
 var _missile_glint: Node3D = null
 var _glint_phase: float = 0.0
+var _audio: EnemyAudioComponent = null
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -52,6 +53,10 @@ func _ready() -> void:
 	global_position.z = -4.0
 	_configure_sprite()
 	_build_searchlight()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"boss_gunship_rig", true)
 	_missile_glint = CombatTelegraphFX.create_glint_star("MissileRedGlint", Color(1.0, 0.22, 0.14, 0.98), 1.65, 0.14)
 	_missile_glint.position = Vector3(1.15, -0.35, 0.22)
 	add_child(_missile_glint)
@@ -155,6 +160,8 @@ func engage() -> void:
 	_state = &"hover"
 	_attack_cooldown = 1.4
 	_searchlight.visible = true
+	if _audio != null:
+		_audio.play_event(&"aggro")
 	engaged.emit()
 	_emit_stats()
 
@@ -192,7 +199,8 @@ func force_red_missile_telegraph() -> void:
 		_missile_glint.visible = true
 	sprite.play(&"red_missile")
 	AudioManager.play_sfx(&"gun_parry_boom", 0.04, -5.0)
-	AudioManager.play_sfx(&"laser_lock_beep", 0.05, -2.0)
+	if _audio != null:
+		_audio.play_event(&"windup")
 
 
 func apply_gun_parry(stun_duration: float) -> void:
@@ -206,6 +214,8 @@ func apply_gun_parry(stun_duration: float) -> void:
 	posture = max_posture
 	global_position.y = STUNNED_Y
 	sprite.play(&"stunned")
+	if _audio != null:
+		_audio.play_event(&"stagger")
 	_emit_stats()
 
 
@@ -216,6 +226,8 @@ func take_bullet_hit(amount: int, _is_headshot: bool = false) -> void:
 	var mult: float = 1.6 if _state == &"stunned" else 1.25
 	hp = maxi(0, hp - int(round(float(amount) * mult)))
 	_hit_flash_timer = 0.08
+	if hp > 0 and _audio != null:
+		_audio.play_event(&"hurt")
 	_add_posture(14)
 	_check_phase_or_death()
 
@@ -227,6 +239,8 @@ func take_melee_hit(amount: int, posture_gain: int = 16) -> void:
 	var mult: float = 1.8 if _state == &"stunned" else 1.0
 	hp = maxi(0, hp - int(round(float(amount) * mult)))
 	_hit_flash_timer = 0.08
+	if hp > 0 and _audio != null:
+		_audio.play_event(&"hurt")
 	_add_posture(posture_gain)
 	_check_phase_or_death()
 
@@ -246,6 +260,8 @@ func _check_phase_or_death() -> void:
 	if phase == 1 and hp <= int(max_hp * 0.5):
 		phase = 2
 		AudioManager.play_sfx(&"gun_parry_boom", 0.06, -2.0)
+		if _audio != null:
+			_audio.play_event(&"phase2")
 		phase_changed.emit(2)
 		reinforcement_requested.emit()
 	_emit_stats()
@@ -264,6 +280,8 @@ func _die() -> void:
 	_state = &"death"
 	sprite.play(&"death")
 	AudioManager.play_sfx(&"mind_lie_shatter", 0.06, -2.0)
+	if _audio != null:
+		_audio.play_event(&"death")
 	_emit_stats()
 	defeated.emit(gold_drop)
 
@@ -339,6 +357,7 @@ func _physics_process(delta: float) -> void:
 				force_red_missile_telegraph()
 			else:
 				_attack_cooldown = 2.8
-				AudioManager.play_sfx(&"pistol_shot", 0.12, -4.0)
+				if _audio != null:
+					_audio.play_event(&"attack")
 				if _player != null and absf(_player.global_position.x - global_position.x) <= 2.6:
 					_player.apply_damage(12, "Tip: Keep moving between cover and shoot the pulsing rotor weak point.")

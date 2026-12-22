@@ -1,17 +1,24 @@
 class_name DialogueOverlay
 extends CanvasLayer
-## Minimal speaker portrait + plain-English subtitle bubble clear of Android touch zones.
+## Dual-mode dialogue display clear of Android touch zones:
+##   - "card" (Zone 1 NPC briefings): interactive NEXT button + auto-dismiss on > 4.5 m walk-away.
+##   - "pill" (Zones 2-4 radio/boss callouts): compact non-blocking bar, zero NEXT click required,
+##     auto-hides ~0.6 s after VO clip ends.
 
 signal line_dismissed()
 
 const AUTO_DISMISS_SEC: float = 4.5
 const AUTO_DISMISS_DIST_M: float = 4.5
-const LORE_TOKENS: Array[String] = ["note", "manifest", "clue", "mural", "memory", "tablet", "journal", "fragment", "seal", "shard"]
+const PILL_VO_TAIL_SEC: float = 0.60
+const PILL_FALLBACK_SEC: float = 3.5
 
 var _queue: Array[Dictionary] = []
+var _dispatching_from_queue: bool = false
 var _active: bool = false
 var _is_auto_dismiss_line: bool = false
+var _is_pill_mode: bool = false
 var _auto_timer: float = 0.0
+var _auto_limit: float = AUTO_DISMISS_SEC
 var _origin_x: float = 0.0
 var _has_origin: bool = false
 
@@ -74,11 +81,18 @@ func _show_next() -> void:
 		DialogueManager.hide_line()
 		return
 	var entry: Dictionary = _queue.pop_front()
+	_dispatching_from_queue = true
 	DialogueManager.show_line(
 		str(entry.get("speaker", "")),
 		str(entry.get("line", "")),
-		str(entry.get("vo", ""))
+		str(entry.get("vo", "")),
+		str(entry.get("mode", "card"))
 	)
+	_dispatching_from_queue = false
+
+
+func is_pill_mode() -> bool:
+	return _is_pill_mode
 
 
 func _process(delta: float) -> void:
@@ -87,9 +101,9 @@ func _process(delta: float) -> void:
 	_auto_timer += delta
 	var p: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 	var moved_far: bool = false
-	if p != null and _has_origin:
+	if (not _is_pill_mode) and p != null and _has_origin:
 		moved_far = absf(p.global_position.x - _origin_x) > AUTO_DISMISS_DIST_M
-	if _auto_timer >= AUTO_DISMISS_SEC or moved_far:
+	if _auto_timer >= _auto_limit or moved_far:
 		_queue.clear()
 		_active = false
 		_is_auto_dismiss_line = false
@@ -99,17 +113,25 @@ func _process(delta: float) -> void:
 
 
 func _on_dialogue_started(speaker: String, line: String) -> void:
+	if not _dispatching_from_queue:
+		_queue.clear()
 	_active = true
 	_auto_timer = 0.0
-	var spk_low: String = speaker.to_lower()
-	_is_auto_dismiss_line = false
-	for tok: String in LORE_TOKENS:
-		if spk_low.contains(tok):
-			_is_auto_dismiss_line = true
-			break
-	# Also auto-dismiss standalone ambient single lines when no sequence queue remains.
-	if _queue.is_empty():
+	_is_pill_mode = (DialogueManager.current_mode == "pill")
+	if _is_pill_mode:
 		_is_auto_dismiss_line = true
+		var vo_len: float = AudioManager.last_vo_duration_sec
+		_auto_limit = (vo_len + PILL_VO_TAIL_SEC) if vo_len > 0.1 else PILL_FALLBACK_SEC
+		next_btn.visible = false
+		next_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.custom_minimum_size = Vector2(420, 66)
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		_is_auto_dismiss_line = _queue.is_empty()
+		_auto_limit = AUTO_DISMISS_SEC
+		next_btn.visible = true
+		next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+		panel.custom_minimum_size = Vector2(460, 88)
 	var p: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 	if p != null:
 		_origin_x = p.global_position.x
@@ -138,7 +160,7 @@ func _on_dialogue_ended() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _active and event.is_action_pressed(&"interact"):
+	if _active and (not _is_pill_mode) and event.is_action_pressed(&"interact"):
 		advance()
 		get_viewport().set_input_as_handled()
 

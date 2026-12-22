@@ -20,6 +20,7 @@ var _water_mat: StandardMaterial3D = null
 var _water_time: float = 0.0
 var _has_panorama: bool = false
 var _foreground_layer: ForegroundParallaxLayer = null
+var _story_beats: StoryBeatsDirector = null
 
 
 func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -> void:
@@ -53,7 +54,25 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		_foreground_layer.name = "ForegroundParallaxLayer"
 		add_child(_foreground_layer)
 		_foreground_layer.setup(mode, track_target)
+	# Auto-mount non-blocking spatial 4-beat story triggers (mid, action, exit) across Levels 1-20.
+	var resolved_lvl: int = _infer_level_num()
+	if _story_beats == null and resolved_lvl >= 1 and resolved_lvl <= 20:
+		_story_beats = StoryBeatsDirector.new()
+		_story_beats.name = "StoryBeatsDirector"
+		add_child(_story_beats)
+		_story_beats.setup(track_target, resolved_lvl)
 	_sync_parallax()
+
+
+func _infer_level_num() -> int:
+	var owner_node: Node = get_parent()
+	if owner_node != null and not owner_node.scene_file_path.is_empty():
+		var fn: String = owner_node.scene_file_path.get_file()
+		if fn.begins_with("s1_l") and fn.length() >= 6:
+			var num_str: String = fn.substr(4, 2)
+			if num_str.is_valid_int():
+				return int(num_str)
+	return GameManager.current_level
 
 
 func _process(delta: float) -> void:

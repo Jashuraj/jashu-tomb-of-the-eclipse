@@ -37,6 +37,8 @@ var _tracer_timer: float = 0.0
 var _crimson_ping_played: bool = false
 var _bars: EnemyBars = null
 var _stagger_timer: float = 0.0
+var _audio: EnemyAudioComponent = null
+var _aggro_audio_played: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 @onready var laser_beam: MeshInstance3D = $LaserBeam
@@ -51,6 +53,10 @@ func _ready() -> void:
 	_configure_sprite()
 	_configure_laser()
 	_setup_overhead_bars()
+	_audio = EnemyAudioComponent.new()
+	_audio.name = "EnemyAudio"
+	add_child(_audio)
+	_audio.configure(&"ironwing_rifle", false)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 	call_deferred("_snap_to_ground")
 
@@ -203,6 +209,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 		return
 	_stagger_timer = 0.25
 	sprite.play(&"hurt")
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	_sync_bars()
 
 
@@ -217,6 +225,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 		return
 	_stagger_timer = 0.22
 	sprite.play(&"hurt")
+	if _audio != null:
+		_audio.play_event(&"hurt")
 	_sync_bars()
 
 
@@ -235,6 +245,8 @@ func _die() -> void:
 	_sync_bars()
 	_snap_to_ground()
 	sprite.play(&"death")
+	if _audio != null:
+		_audio.play_event(&"death")
 	defeated.emit(gold_drop, ammo_drop)
 
 
@@ -283,11 +295,15 @@ func _physics_process(delta: float) -> void:
 		var in_crimson: bool = _lock_timer >= AMBER_SWEEP_SEC
 		if in_crimson and not _crimson_ping_played:
 			_crimson_ping_played = true
-			AudioManager.play_sfx(&"laser_lock_beep", 0.02, -3.0)
+			if _audio != null:
+				_audio.play_event(&"windup")
 		_update_laser(in_crimson)
 		if _lock_timer >= LASER_LOCK_DURATION:
 			_fire_shot()
 	elif dist_sq <= aggro_range * aggro_range and _cooldown_timer <= 0.0:
+		if not _aggro_audio_played and _audio != null:
+			_aggro_audio_played = true
+			_audio.play_event(&"aggro")
 		_state = &"locking"
 		_lock_timer = 0.0
 		_crimson_ping_played = false
@@ -319,7 +335,8 @@ func _fire_shot() -> void:
 	if not _is_visible_to_camera():
 		return
 	sprite.play(&"fire")
-	AudioManager.play_sfx(&"pistol_shot", 0.08, -3.0)
+	if _audio != null:
+		_audio.play_event(&"attack")
 	shot_fired.emit(self)
 	if _player != null and is_instance_valid(_player):
 		var start: Vector3 = global_position + Vector3(0.0, 1.25, 0.1)
