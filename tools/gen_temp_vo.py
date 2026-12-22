@@ -213,6 +213,26 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "I have a chopper bearing south toward Aswan. Kareem is moving heavy rigs into the rose granite quarry!",
     ),
+    (
+        "l10_jashu_brief",
+        "jashu",
+        "The Unfinished Obelisk is cracked right down the granite seam. Quartz sparks should light our way across.",
+    ),
+    (
+        "l10_nour_gunship",
+        "nour",
+        "Heads up! Iron Wing gunship rig on radar! Watch the red searchlight and shoot the rotor weak point!",
+    ),
+    (
+        "l10_jashu_down",
+        "jashu",
+        "Gunship rig down! Time to push into the deep granite trench.",
+    ),
+    (
+        "l10_nour_exit",
+        "nour",
+        "I am tracking Kareem inside the lower canyon ahead. Stay low and reload before moving in.",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {

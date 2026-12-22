@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/boss_gunship_rig.gd" id="1_gunship"]
+
+[sub_resource type="BoxShape3D" id="Box_gunship"]
+size = Vector3(3.8, 1.8, 1.8)
+
+[node name="BossGunshipRig" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_gunship")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("Box_gunship")
+
+[node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+pixel_size = 0.008
+alpha_cut = 1
+cast_shadow = 1
+texture_filter = 3
+shaded = true

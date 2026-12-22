@@ -255,7 +255,15 @@
   - Added `tests/test_m4_step1.tscn/.gd`.
   - Verified: `IMPORT_EXIT=0`, all 17 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
 
-- **Next Step:** Milestone 4, Step 2 (`The Unfinished Giant`, Aswan Rose Granite Quarry + Boss 2: Iron Wing Gunship Rig + Level 11 unlock flag).
+- **Milestone 4, Step 2 — Level 10: The Unfinished Giant + Boss 2: Iron Wing Gunship Rig (DONE — Milestone 4 Batch 1 Complete)**
+  - Registered `LEVEL_SCENES[10]` in `autoloads/GameManager.gd`, added `MUSIC_L10_BOSS` in `autoloads/AudioManager.gd`, and added `Level10Btn` (`"L10: Unfinished Giant"`) in `ui/title_screen.tscn/.gd`.
+  - Generated 4 spoken L10 VO clips via `tools/gen_temp_vo.py` (`l10_jashu_brief`, `l10_nour_gunship`, `l10_jashu_down`, `l10_nour_exit`).
+  - Built `scenes/enemies/boss_gunship_rig.tscn/.gd` (`BossGunshipRig`, `280 HP / 100 Posture`, Layer 2 aerial rig with sweeping red searchlight, procedural hull/rotor sprites + `boss_gunship_rig_sheet.png` auto-swap hook, Phase 1 weak-point `1.25x` bullet hits, Phase 2 `<= 50% HP` faster strafe + `reinforcement_requested` + red missile Gun-Parry stun lowering rig to `Y = 1.4`, full `reset_boss()`).
+  - Built `scenes/levels/s1_l10_aswan_quarry.tscn/.gd` (`X = 0..204 m`, rose-granite materials reusing cleaned dock/pyramid/container textures, `<= 4` active lights, `&"desert"` `BackdropLayer` with `bg_l10_aswan_quarry.png` hook, `WallRunQuarryA/B`, `CraneArenaFloor`, `QuarryGateBack`/`QuarryGateFront`, Boss Bar + pulsing lock-on beacon, Phase 2 `ReinforceSmuggler` + `ReinforceRifle`, `DeepTrenchExit` unlocking **Level 11**).
+  - Added `tests/test_m4_step2.tscn/.gd` verifying spoiler scan, L10 VO, `LEVEL_SCENES[10]`, L9->L10 handoff, Boss 2 weak-point damage, Phase 1->2 + 2 reinforcements, red missile Gun-Parry stun, defeat opening `QuarryGateFront` and hiding Boss Bar, Retry reset, and Level 11 unlock flag.
+  - Verified: `IMPORT_EXIT=0`, all 18 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility` (only pre-existing Dummy audio exit notice: 2 resources in use).
+
+- **Next Step:** Levels 1–10 AAA Menu, Visual & Combat Overhaul. Stopped cleanly before Level 11.
 
 ## Web Deployment Notes
 
