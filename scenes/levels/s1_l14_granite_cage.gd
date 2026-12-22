@@ -1,0 +1,167 @@
+class_name LevelGraniteCage
+extends Node3D
+## Season 1 Level 14: Granite Cage (Aswan Underground Shaft, X = 0..192 m).
+## High-tension horror sand-drain portcullis, silent stalkers, and fresh claw scratches clue.
+
+const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
+const LEVEL_COMPLETE_PATH: String = "res://ui/level_complete.tscn"
+const BG_PATH: String = "res://assets/textures/backgrounds/bg_l14_granite_cage.png"
+const BG_FALLBACK: String = "res://assets/textures/backgrounds/bg_l6_two_doors.png"
+const VO_DIR: String = "res://assets/audio/vo/"
+const SPAWN_POS: Vector3 = Vector3(2.0, 0.5, 0.0)
+
+var _elapsed_sec: float = 0.0
+var _level_done: bool = false
+var _death_shown: bool = false
+var _light_timer: float = 0.0
+var _claw_found: bool = false
+var _portcullis_open: bool = false
+var _zone_lights: Array[OmniLight3D] = []
+var _portcullis: StaticBody3D = null
+
+@onready var player: JashuPlayer = $Jashu
+@onready var hud: HudMain = $HudMain
+@onready var dialogue: DialogueOverlay = $DialogueOverlay
+@onready var world_root: Node3D = $Geometry
+@onready var interactables_root: Node3D = $Interactables
+@onready var enemies_root: Node3D = $Enemies
+
+
+func _ready() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	GameManager.clear_level_run_state()
+	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else GameManager.LEVEL_14_SCENE_PATH
+	GameManager.set_level_info(1, 14, "GRANITE CAGE", "SURVIVE PORTCULLIS & REACH AIR SHAFT")
+	hud.bind_player(player)
+	player.global_position = SPAWN_POS
+	player.died.connect(_on_player_died)
+
+	var bg := BackdropLayer.new()
+	bg.name = "BackdropLayer"
+	add_child(bg)
+	bg.setup(&"tomb", player, BG_PATH if ResourceLoader.exists(BG_PATH) else BG_FALLBACK)
+
+	_build_geometry()
+	_build_lights()
+	_spawn_enemies()
+	dialogue.show_sequence([{
+		"speaker": "Jashu",
+		"line": "Portcullis sealed tight. Masked cult hunters are stalking strictly by sound in here.",
+		"vo": VO_DIR + "l14_jashu_brief.wav",
+	}])
+	AudioManager.stop_all_ambience()
+	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L6_EXPLORE, AudioManager.MUSIC_L2_EXPLORE, 1.0)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	AudioManager.stop_vo()
+
+
+func _physics_process(delta: float) -> void:
+	if _level_done:
+		return
+	_elapsed_sec += delta
+	_light_timer += delta
+	if _light_timer >= 0.10:
+		_light_timer = 0.0
+		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+	if not _claw_found and player.global_position.x >= 96.0:
+		trigger_claw_scratches()
+	if not _portcullis_open and _all_stalkers_down():
+		open_portcullis()
+	if player.global_position.y < -12.0 and not _death_shown:
+		player.apply_damage(999, "Tip: Parry silent hunters and watch for the red bash glint.")
+
+
+func _all_stalkers_down() -> bool:
+	for ch: Node in enemies_root.get_children():
+		if "is_dead" in ch and not bool(ch.get("is_dead")):
+			return false
+	return true
+
+
+func open_portcullis() -> void:
+	if _portcullis_open:
+		return
+	_portcullis_open = true
+	if _portcullis != null:
+		_portcullis.visible = false
+		_portcullis.collision_layer = 0
+	dialogue.show_sequence([{
+		"speaker": "Nour",
+		"line": "Air shaft cleared! Next bearing leads straight into the Sinai cliffs.",
+		"vo": VO_DIR + "l14_nour_exit.wav",
+	}])
+
+
+func trigger_claw_scratches() -> void:
+	if _claw_found:
+		return
+	_claw_found = true
+	dialogue.show_sequence([{
+		"speaker": "Jashu",
+		"line": "Fresh claw scratches gouged inside solid sealed stone. Whatever made these is waking up.",
+		"vo": VO_DIR + "l14_jashu_claws.wav",
+	}])
+
+
+func _build_geometry() -> void:
+	var stone := S1LevelKit.make_mat(S1LevelKit.TEX_CRYPT, Color(0.46, 0.36, 0.34, 1.0), 3.6, 0.88)
+	var wall := S1LevelKit.make_mat(S1LevelKit.TEX_LIMESTONE, Color(0.38, 0.30, 0.28, 1.0), 3.4, 0.86)
+	var iron := S1LevelKit.make_mat(S1LevelKit.TEX_CONTAINER, Color(0.24, 0.22, 0.24, 1.0), 3.0, 0.56, 0.65)
+
+	S1LevelKit.add_solid_box(world_root, "CageFloor", Vector3(68.0, -0.5, 0.0), Vector3(148.0, 1.0, 4.8), stone)
+	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.8), wall)
+	S1LevelKit.add_solid_box(world_root, "ClawWall", Vector3(96.0, 2.2, -2.0), Vector3(4.5, 4.4, 0.6), wall)
+	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL14", 62.0, 14.0, wall, 0.0, 2.4)
+	_portcullis = S1LevelKit.add_solid_box(world_root, "SandDrainPortcullis", Vector3(136.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), iron)
+	S1LevelKit.add_solid_box(world_root, "ExitHall", Vector3(168.0, -0.5, 0.0), Vector3(52.0, 1.0, 4.6), stone)
+	S1LevelKit.add_loot_chest(interactables_root, "ShaftSupplyL14", 50.0, 0.0, 150, 12, 30)
+	S1LevelKit.add_brazier(world_root, "CageBrazier_1", 18.0, 0.0)
+	S1LevelKit.add_brazier(world_root, "CageBrazier_2", 96.0, 0.0)
+	S1LevelKit.add_brazier(world_root, "CageBrazier_3", 158.0, 0.0)
+	S1LevelKit.add_exit_area(interactables_root, "SinaiShaftExit", 184.0, 0.0, Color(0.95, 0.72, 0.34, 0.55), func(b: Node3D) -> void:
+		if b == player:
+			complete_level_14()
+	)
+
+
+func _build_lights() -> void:
+	for sp: Array in [
+		[Vector3(16.0, 4.0, 2.2), Color(0.95, 0.62, 0.30, 1.0), 2.2, 18.0],
+		[Vector3(96.0, 4.0, 2.2), Color(0.88, 0.54, 0.28, 1.0), 2.4, 18.0],
+		[Vector3(148.0, 4.0, 2.2), Color(0.92, 0.66, 0.34, 1.0), 2.4, 18.0],
+		[Vector3(182.0, 3.8, 2.0), Color(0.32, 0.86, 0.96, 1.0), 2.6, 18.0],
+	]:
+		var l := OmniLight3D.new()
+		l.position = sp[0]
+		l.light_color = sp[1]
+		l.light_energy = float(sp[2])
+		l.omni_range = float(sp[3])
+		add_child(l)
+		_zone_lights.append(l)
+	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+
+
+func _spawn_enemies() -> void:
+	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_1", 40.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_2", 78.0, 0.0, player, true)
+	S1LevelKit.spawn_shield(enemies_root, "Stalker_L14_3", 118.0, 0.0, player)
+
+
+func complete_level_14() -> void:
+	if _level_done:
+		return
+	_level_done = true
+	GameManager.prepare_level_complete(1, 14, "Granite Cage", _elapsed_sec, player.gold, player.shards, GameManager.current_mind_lies_broken, 0, GameManager.current_mind_lie_ids)
+	GameManager.load_scene(LEVEL_COMPLETE_PATH)
+
+
+func _on_player_died(tip: String) -> void:
+	if _death_shown or _level_done:
+		return
+	_death_shown = true
+	GameManager.last_death_tip = tip
+	add_child(DEATH_SCENE.instantiate() as DeathScreen)
