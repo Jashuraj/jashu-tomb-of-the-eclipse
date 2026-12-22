@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Generate temporary spoken English Voice-Over WAV clips via Windows SAPI + ffmpeg shaping.
+
+Creates distinct character voices:
+- Dr. Tariq: older warm baritone (David, pitched 0.86x)
+- Jashu: youthful crisp lead (David, pitched 1.07x)
+- Nour: crisp female engineer (Zira, natural pitch)
+"""
+
+from __future__ import annotations
+
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_VO = ROOT / "assets" / "audio" / "vo"
+
+# (clip_id, speaker_profile, text)
+LINES: list[tuple[str, str, str]] = [
+    (
+        "l2_tariq_brief",
+        "tariq",
+        "Kareem's crew hit the archive vault an hour ago. Touch the cracked limestone floor and use Stone Recall to see what they took.",
+    ),
+    (
+        "l2_nour_intro",
+        "nour",
+        "My signal scanner is spiking behind that sealed wall. Notice how every King Senet statue here has its face chiseled off?",
+    ),
+    (
+        "l2_jashu_statues",
+        "jashu",
+        "Not stolen. Erased. Like someone wanted nobody to remember who he was.",
+    ),
+    (
+        "l2_nour_scan",
+        "nour",
+        "Front lock has fresh crowbar paint, yet the hinges sit inside the wall. Something does not add up.",
+    ),
+    (
+        "l2_jashu_recall",
+        "jashu",
+        "Time to look inside the stone. Let's see the real break-in.",
+    ),
+    (
+        "l2_mind_reveal",
+        "tariq",
+        "Hidden hinges from the inside? That cannot be right. Hurry toward the east wing before security locks down.",
+    ),
+    (
+        "l2_nour_exit",
+        "nour",
+        "Got the Scarab frequency. Meet me up on the Cairo metro viaduct before sunrise.",
+    ),
+]
+
+PROFILES: dict[str, tuple[str, int, str]] = {
+    # (SAPI voice name, rate, ffmpeg filter chain)
+    "tariq": ("Microsoft David Desktop", -1, "asetrate=22050*0.86,atempo=1.14,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
+    "jashu": ("Microsoft David Desktop", 1, "asetrate=22050*1.07,atempo=0.95,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
+    "nour": ("Microsoft Zira Desktop", 1, "highpass=f=120,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
+}
+
+
+def synthesize_line(clip_id: str, profile: str, text: str, tmp_dir: Path) -> None:
+    voice, rate, af = PROFILES[profile]
+    raw_wav = tmp_dir / f"{clip_id}_raw.wav"
+    out_wav = OUT_VO / f"{clip_id}.wav"
+    safe_text = text.replace("'", "''")
+    ps = (
+        "Add-Type -AssemblyName System.Speech; "
+        "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        f"$s.SelectVoice('{voice}'); "
+        f"$s.Rate = {rate}; "
+        f"$s.SetOutputToWaveFile('{str(raw_wav)}'); "
+        f"$s.Speak('{safe_text}'); "
+        "$s.Dispose()"
+    )
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            str(raw_wav),
+            "-af",
+            af,
+            "-ac",
+            "1",
+            "-ar",
+            "22050",
+            str(out_wav),
+        ],
+        check=True,
+    )
+    print(f"wrote {out_wav.name} ({profile})")
+
+
+def main() -> None:
+    OUT_VO.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        tmp_dir = Path(td)
+        for clip_id, profile, text in LINES:
+            synthesize_line(clip_id, profile, text, tmp_dir)
+
+
+if __name__ == "__main__":
+    main()

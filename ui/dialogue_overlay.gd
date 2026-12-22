@@ -66,7 +66,11 @@ func _show_next() -> void:
 		DialogueManager.hide_line()
 		return
 	var entry: Dictionary = _queue.pop_front()
-	DialogueManager.show_line(str(entry.get("speaker", "")), str(entry.get("line", "")))
+	DialogueManager.show_line(
+		str(entry.get("speaker", "")),
+		str(entry.get("line", "")),
+		str(entry.get("vo", ""))
+	)
 
 
 func _on_dialogue_started(speaker: String, line: String) -> void:

@@ -8,6 +8,7 @@ const SPEAKER_PORTRAIT_PATHS: Dictionary = {
 	"jashu": "res://assets/sprites/ui/jashu_portrait_normal.png",
 	"tariq": "res://assets/sprites/ui/tariq_portrait.png",
 	"khaled": "res://assets/sprites/ui/khaled_portrait.png",
+	"nour": "res://assets/sprites/ui/nour_portrait.png",
 }
 
 var is_showing: bool = false
@@ -31,9 +32,13 @@ func get_portrait_for_speaker(speaker: String) -> Texture2D:
 	return null
 
 
-func show_line(speaker: String, line: String) -> void:
+func show_line(speaker: String, line: String, vo_path: String = "") -> void:
 	is_showing = true
 	current_speaker = speaker
+	if not vo_path.is_empty():
+		AudioManager.play_vo(vo_path)
+	else:
+		AudioManager.stop_vo()
 	dialogue_started.emit(speaker, line)
 
 
@@ -42,4 +47,5 @@ func hide_line() -> void:
 		return
 	is_showing = false
 	current_speaker = ""
+	AudioManager.stop_vo()
 	dialogue_ended.emit()

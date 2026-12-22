@@ -156,7 +156,19 @@
   - Added `tests/test_m2_step1.tscn/.gd` and relaxed `test_step2g.gd` SFX count check (`>= 14`).
   - Verified: headless import completed all 3 WAVs (note sporadic Godot 4.7 editor teardown exit code `-1073741819` post-`loading_editor_layout`); all 9 suites (`test_step1`, `test_step2a..2g`, `test_m2_step1`) and boot check passed under `gl_compatibility`.
 
-- **Next Step:** Approve Milestone 2, Step 2 plan (`Hall of Erased Faces`, Cairo Museum Archive Vaults + Nour intro + Mind Room #1).
+- **Milestone 2, Step 2 — Level 2: Hall of Erased Faces + Nour + Batch 5 Art & VO (DONE)**
+  - Built `tools/pack_batch5_assets.py` (with border-preserving museum tile mode so checkerboard marble, lotus frieze, hieroglyph blocks, and brass mahogany panels tile seamlessly with zero watermarks):
+    - Exported `assets/sprites/ui/nour_portrait.png` (`128x128` dark-museum gradient) and wired into `DialogueManager.gd`.
+    - Packed 6-frame `raw_art/batch_5b/strip_nour_idle_talk.png` into `assets/sprites/npcs/nour_sheet.png` (`2048x256`, upper-torso alignment, `y=248` baseline, zero neon-green leaks, Flow star dropped) + `nour_sheet_meta.json`.
+    - Cleaned all 4 `512x512` textures in `assets/textures/cairo_museum/` (`tex_museum_marble`, `tex_museum_wall`, `tex_museum_pillar`, `tex_museum_wood_case`); visually verified in `raw_art/batch5_check.png`.
+  - Converted 3 BGM tracks (`theme_mind_room.ogg`, `l2_museum_explore.ogg`, `l2_museum_combat.ogg`) via `ffmpeg` loudness-normalized OGG; added `push_music_override()`/`pop_music_override()` and `play_vo()`/`stop_vo()` in `AudioManager.gd`; wired `theme_mind_room.ogg` automatically into `MindRoomOverlay`.
+  - Built `tools/gen_temp_vo.py` (Windows SAPI + `ffmpeg` pitch shaping: Tariq `0.86x` baritone, Jashu `1.07x` lead, Nour crisp female Zira voice) generating 7 spoken `.wav` clips in `assets/audio/vo/`; wired through `DialogueManager.gd` and `DialogueOverlay.gd`.
+  - Built `scenes/levels/s1_l02_cairo_museum.tscn/.gd` (`X = 0..188 m`, max `4` active lights, `3` chiseled-face King Senet statues, calm `4.5/5.5 FPS` speaker-synced Nour & Tariq with `0.6 m` flip deadzone, carved sandstone `WallRunM2`, Mind Room #1 `"Vault Break-In"` unlocking `VaultGate` + `+200 Gold` secret relic case, Layer 2 sniper with pulsing beacon + 2-shot kill, optional `LanePortal` stealth flank, Stone Recall & Mind Room tutorial banners).
+  - Registered `LEVEL_SCENES[2]` in `GameManager.gd` so Level 1 `Next Level` button and Level Select #2 launch Level 2 directly.
+  - Added `tests/test_m2_step2.tscn/.gd`.
+  - Verified: `IMPORT_EXIT=0`, all 10 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1`, `test_m2_step2`), and boot check passed under `gl_compatibility`.
+
+- **Next Step:** Review Milestone 2, Step 3 plan (`Viaduct Chase`, Cairo Rainy Metro Viaducts + Iron Wing Shield Enforcer).
 
 ## Web Deployment Notes
 

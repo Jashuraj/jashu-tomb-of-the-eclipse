@@ -10,6 +10,9 @@ const SFX_DIR: String = "res://assets/audio/sfx/"
 const MUSIC_TITLE: String = "res://assets/audio/music/theme_title.ogg"
 const MUSIC_L1_EXPLORE: String = "res://assets/audio/music/l1_harbor_explore.ogg"
 const MUSIC_L1_COMBAT: String = "res://assets/audio/music/l1_harbor_combat.ogg"
+const MUSIC_MIND_ROOM: String = "res://assets/audio/music/theme_mind_room.ogg"
+const MUSIC_L2_EXPLORE: String = "res://assets/audio/music/l2_museum_explore.ogg"
+const MUSIC_L2_COMBAT: String = "res://assets/audio/music/l2_museum_combat.ogg"
 
 const SFX_PATHS: Dictionary = {
 	&"pistol_shot": SFX_DIR + "pistol_shot.wav",
@@ -46,6 +49,10 @@ var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_cursor: int = 0
 var _rain_player: AudioStreamPlayer = null
 var _alarm_player: AudioStreamPlayer = null
+var _vo_player: AudioStreamPlayer = null
+var _vo_cache: Dictionary = {}
+var _music_override_prev: String = ""
+var _music_override_active: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -61,7 +68,7 @@ func _exit_tree() -> void:
 	if _music_tween != null and _music_tween.is_valid():
 		_music_tween.kill()
 		_music_tween = null
-	for p: AudioStreamPlayer in [_music_a, _music_b, _rain_player, _alarm_player]:
+	for p: AudioStreamPlayer in [_music_a, _music_b, _rain_player, _alarm_player, _vo_player]:
 		if p != null:
 			p.stop()
 			p.stream = null
@@ -71,6 +78,7 @@ func _exit_tree() -> void:
 			p.stream = null
 	_music_cache.clear()
 	_sfx_cache.clear()
+	_vo_cache.clear()
 
 
 func _ensure_buses() -> void:
@@ -111,6 +119,13 @@ func _init_players() -> void:
 	_alarm_player.bus = &"SFX"
 	_alarm_player.volume_db = -14.0
 	add_child(_alarm_player)
+
+	_vo_player = AudioStreamPlayer.new()
+	_vo_player.name = "VoiceOverPlayer"
+	_vo_player.bus = &"SFX"
+	_vo_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_vo_player.volume_db = 0.0
+	add_child(_vo_player)
 
 	for i: int in SFX_POOL_SIZE:
 		var p := AudioStreamPlayer.new()
@@ -280,3 +295,44 @@ func set_harbor_alarm(active: bool) -> void:
 func stop_all_ambience() -> void:
 	set_rain_ambience(false)
 	set_harbor_alarm(false)
+
+
+func push_music_override(track_path: String, fade_sec: float = 0.7) -> void:
+	if track_path.is_empty():
+		return
+	if not _music_override_active:
+		_music_override_prev = current_music_path
+		_music_override_active = true
+	play_music(track_path, fade_sec)
+
+
+func pop_music_override(fade_sec: float = 0.7) -> void:
+	if not _music_override_active:
+		return
+	_music_override_active = false
+	var restore_path: String = _music_override_prev
+	_music_override_prev = ""
+	if not restore_path.is_empty():
+		play_music(restore_path, fade_sec)
+
+
+func play_vo(vo_path: String) -> void:
+	if _vo_player == null:
+		return
+	_vo_player.stop()
+	if vo_path.is_empty() or not ResourceLoader.exists(vo_path):
+		return
+	var stream: AudioStream = null
+	if _vo_cache.has(vo_path):
+		stream = _vo_cache[vo_path] as AudioStream
+	else:
+		stream = load(vo_path) as AudioStream
+		_vo_cache[vo_path] = stream
+	if stream != null:
+		_vo_player.stream = stream
+		_vo_player.play()
+
+
+func stop_vo() -> void:
+	if _vo_player != null:
+		_vo_player.stop()

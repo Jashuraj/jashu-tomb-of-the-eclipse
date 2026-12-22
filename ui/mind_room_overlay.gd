@@ -29,6 +29,7 @@ var _lie_sprites: Array[Sprite3D] = []
 var _time_sec: float = 0.0
 var _grade_mat: ShaderMaterial = null
 var _closing: bool = false
+var _music_pushed: bool = false
 
 @onready var grade_rect: ColorRect = $GradeRect
 @onready var flash_rect: ColorRect = $FlashRect
@@ -80,6 +81,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_cleanup_world_echoes()
+	if _music_pushed:
+		_music_pushed = false
+		AudioManager.pop_music_override(0.7)
 	if _player != null and is_instance_valid(_player):
 		_player.set_mind_room_active(false)
 		if _player.lucidity_changed.is_connected(_on_lucidity_changed):
@@ -102,6 +106,9 @@ func setup(player: JashuPlayer, zone: StoneRecallZone) -> void:
 		_on_lucidity_changed(_player.lucidity, _player.max_lucidity)
 
 	_ensure_echo_world_root()
+	if not _music_pushed:
+		_music_pushed = true
+		AudioManager.push_music_override(AudioManager.MUSIC_MIND_ROOM, 0.7)
 	timeline_slider.max_value = float(maxi(0, _steps.size() - 1))
 	set_step(0)
 	if _zone != null:
@@ -407,6 +414,9 @@ func close() -> void:
 	_closing = true
 	AudioManager.play_sfx(&"ui_click", 0.04)
 	_cleanup_world_echoes()
+	if _music_pushed:
+		_music_pushed = false
+		AudioManager.pop_music_override(0.7)
 	if _player != null and is_instance_valid(_player):
 		_player.set_mind_room_active(false)
 	if get_tree() != null:
