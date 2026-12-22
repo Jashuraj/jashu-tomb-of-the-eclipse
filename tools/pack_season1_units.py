@@ -53,6 +53,7 @@ class UnitSpec:
     protect_turquoise: bool
     align_by_width: bool
     strips: tuple[StripSpec, ...]
+    force_valley: bool = False
 
 
 UNITS: tuple[UnitSpec, ...] = (
@@ -175,6 +176,132 @@ UNITS: tuple[UnitSpec, ...] = (
     ),
 )
 
+NEW_ENEMY_UNITS: tuple[UnitSpec, ...] = (
+    UnitSpec(
+        unit_id="knife_flanker",
+        sheet_name="knife_flanker_sheet",
+        cell_size=256,
+        atlas_w=2048,
+        atlas_h=1024,
+        baseline_y=246,
+        target_ref_h=210.0,
+        protect_turquoise=True,
+        align_by_width=False,
+        force_valley=False,
+        strips=(
+            StripSpec("strip_knife_flanker_idle.png", 4, 0, (SliceDef("idle", (0, 1, 2, 3), 0, 0),)),
+            StripSpec("strip_knife_flanker_run.png", 6, 0, (SliceDef("run", (0, 1, 2, 3, 4, 5), 1, 0),)),
+            StripSpec("strip_knife_flanker_slash_combo.png", 5, 0, (SliceDef("slash_combo", (0, 1, 2, 3, 4), 2, 0),)),
+            StripSpec(
+                "strip_knife_flanker_stagger_death.png",
+                6,
+                0,
+                (SliceDef("stagger", (0, 1), 3, 0), SliceDef("death", (2, 3, 4, 5), 3, 2)),
+            ),
+        ),
+    ),
+    UnitSpec(
+        unit_id="breacher_shotgun",
+        sheet_name="breacher_shotgun_sheet",
+        cell_size=256,
+        atlas_w=2048,
+        atlas_h=1024,
+        baseline_y=246,
+        target_ref_h=216.0,
+        protect_turquoise=True,
+        align_by_width=False,
+        force_valley=False,
+        strips=(
+            StripSpec(
+                "strip_breacher_shotgun_idle_walk.png",
+                6,
+                0,
+                (SliceDef("idle", (0, 1), 0, 0), SliceDef("walk", (2, 3, 4, 5), 0, 2)),
+            ),
+            StripSpec("strip_breacher_shotgun_fire.png", 4, 0, (SliceDef("fire", (0, 1, 2, 3), 1, 0),)),
+            StripSpec("strip_breacher_shotgun_reload.png", 4, 0, (SliceDef("reload", (0, 1, 2, 3), 2, 0),)),
+            StripSpec(
+                "strip_breacher_shotgun_stagger_death.png",
+                6,
+                0,
+                (SliceDef("stagger", (0, 1), 3, 0), SliceDef("death", (2, 3, 4, 5), 3, 2)),
+            ),
+        ),
+    ),
+    UnitSpec(
+        unit_id="cultist_brute",
+        sheet_name="cultist_brute_sheet",
+        cell_size=320,
+        atlas_w=2048,
+        atlas_h=1024,
+        baseline_y=310,
+        target_ref_h=275.0,
+        protect_turquoise=True,
+        align_by_width=False,
+        force_valley=False,
+        strips=(
+            StripSpec(
+                "strip_cultist_brute_idle_walk.png",
+                6,
+                0,
+                (SliceDef("idle", (0, 1), 0, 0), SliceDef("walk", (2, 3, 4, 5), 0, 2)),
+            ),
+            StripSpec("strip_cultist_brute_heavy_slam_red.png", 5, 0, (SliceDef("heavy_slam_red", (0, 1, 2, 3, 4), 1, 0),)),
+            StripSpec(
+                "strip_cultist_brute_stagger_death.png",
+                6,
+                0,
+                (SliceDef("stagger", (0, 1), 2, 0), SliceDef("death", (2, 3, 4, 5), 2, 2)),
+                ref_divisor=1.22,
+            ),
+        ),
+    ),
+    UnitSpec(
+        unit_id="saboteur_grenadier",
+        sheet_name="saboteur_grenadier_sheet",
+        cell_size=256,
+        atlas_w=2048,
+        atlas_h=1024,
+        baseline_y=246,
+        target_ref_h=214.0,
+        protect_turquoise=True,
+        align_by_width=False,
+        force_valley=False,
+        strips=(
+            StripSpec(
+                "strip_saboteur_grenadier_idle_walk.png",
+                6,
+                0,
+                (SliceDef("idle", (0, 1), 0, 0), SliceDef("walk", (2, 3, 4, 5), 0, 2)),
+            ),
+            StripSpec("strip_saboteur_grenadier_throw.png", 5, 0, (SliceDef("throw", (0, 1, 2, 3, 4), 1, 0),)),
+            StripSpec(
+                "strip_saboteur_grenadier_stagger_death.png",
+                6,
+                0,
+                (SliceDef("stagger", (0, 1), 2, 0), SliceDef("death", (2, 3, 4, 5), 2, 2)),
+            ),
+        ),
+    ),
+    UnitSpec(
+        unit_id="scarab_swarm",
+        sheet_name="scarab_swarm_sheet",
+        cell_size=256,
+        atlas_w=2048,
+        atlas_h=1024,
+        baseline_y=246,
+        target_ref_h=88.0,
+        protect_turquoise=True,
+        align_by_width=True,
+        force_valley=True,
+        strips=(
+            StripSpec("strip_scarab_swarm_scurry.png", 6, 0, (SliceDef("scurry", (0, 1, 2, 3, 4, 5), 0, 0),)),
+            StripSpec("strip_scarab_swarm_surge.png", 4, 0, (SliceDef("surge", (0, 1, 2, 3), 1, 0),)),
+            StripSpec("strip_scarab_swarm_scatter_death.png", 4, 0, (SliceDef("scatter_death", (0, 1, 2, 3), 2, 0),)),
+        ),
+    ),
+)
+
 
 def _find_strip(filename: str) -> pathlib.Path:
     matches = [p for p in RAW_ROOT.rglob(filename) if p.is_file()]
@@ -272,8 +399,8 @@ def _x_valley_split(cleaned: np.ndarray, expected: int) -> list[np.ndarray]:
     return frames
 
 
-def _segment_frames(cleaned: np.ndarray, expected: int, label: str) -> list[np.ndarray]:
-    if "strip_rashid_stagger_death" in label:
+def _segment_frames(cleaned: np.ndarray, expected: int, label: str, force_valley: bool = False) -> list[np.ndarray]:
+    if force_valley or "strip_rashid_stagger_death" in label:
         return _x_valley_split(cleaned, expected)
     try:
         return segment_characters(cleaned, expected, label)
@@ -337,7 +464,7 @@ def pack_unit(unit: UnitSpec) -> dict[str, object]:
         src = _find_strip(st.filename)
         rgba = np.array(Image.open(src).convert("RGBA"), dtype=np.uint8)
         cleaned = key_chroma_green(rgba, protect_turquoise=unit.protect_turquoise)
-        frames = _segment_frames(cleaned, st.expected_count, f"{unit.unit_id}:{st.filename}")
+        frames = _segment_frames(cleaned, st.expected_count, f"{unit.unit_id}:{st.filename}", unit.force_valley)
         ref = frames[min(st.ref_index, len(frames) - 1)]
         if unit.align_by_width:
             scale = 188.0 / max(1.0, float(ref.shape[1]))
@@ -403,7 +530,19 @@ def pack_unit(unit: UnitSpec) -> dict[str, object]:
 
 
 def main() -> None:
-    results = [pack_unit(u) for u in UNITS]
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--new-only", action="store_true", help="Pack only the 5 new regular enemy archetypes.")
+    parser.add_argument("--unit", type=str, default="", help="Pack a single unit by unit_id.")
+    args = parser.parse_args()
+    all_units = UNITS + NEW_ENEMY_UNITS
+    if args.unit:
+        chosen = [u for u in all_units if u.unit_id == args.unit]
+    elif args.new_only:
+        chosen = list(NEW_ENEMY_UNITS)
+    else:
+        chosen = list(all_units)
+    results = [pack_unit(u) for u in chosen]
     print(json.dumps(results, indent=2))
 
 

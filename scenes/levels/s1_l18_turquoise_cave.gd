@@ -157,14 +157,14 @@ func _build_lights() -> void:
 
 func _spawn_enemies() -> void:
 	# Wave 1 (Shrine Entry) -> Wave 2 (Crypt Stand) -> Wave 3 (Exit Tunnel) = 8 enemies (+1 Mimic Crawler).
-	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L18_1", 28.0, 0.0, player, &"tomb_crawler")
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L18_1", 28.0, 0.0, player)
 	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L18_3", 48.0, 0.0, player, &"tomb_crawler")
 	S1LevelKit.spawn_mummy(enemies_root, "Husk_L18_2", 104.0, 0.0, player, &"linen_husk")
 	S1LevelKit.spawn_mummy(enemies_root, "Husk_L18_1", 116.0, 0.0, player, &"linen_husk")
 	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L18_2", 124.0, 0.0, player, &"tomb_crawler")
-	S1LevelKit.spawn_smuggler(enemies_root, "Cultist_L18_1", 136.0, 0.0, player, true)
-	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L18_1", 128.0, 2.4, player)
-	S1LevelKit.spawn_shield(enemies_root, "Shield_L18_1", 156.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L18_1", 136.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L18_2", 146.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L18_1", 156.0, 0.0, player)
 
 
 func trigger_mimic_trap() -> void:

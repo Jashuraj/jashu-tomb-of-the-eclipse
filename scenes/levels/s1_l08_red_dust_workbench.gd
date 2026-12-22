@@ -261,11 +261,11 @@ func _update_npc_facing() -> void:
 func _spawn_outer_raiders() -> void:
 	# Keep Zone 1 camp calm (X=0..30); patrol 6 raiders along eastern Red Pyramid approach.
 	S1LevelKit.spawn_smuggler(enemies_root, "Raider_L8_1", 52.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Raider_L8_2", 60.0, 0.0, player, true)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L8_1", 60.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L8_1", 68.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Raider_L8_3", 80.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Raider_L8_4", 88.0, 0.0, player, true)
-	S1LevelKit.spawn_shield(enemies_root, "Shield_L8_2", 96.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L8_1", 80.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L8_1", 88.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L8_1", 96.0, 0.0, player)
 
 
 func _build_zone_lights() -> void:

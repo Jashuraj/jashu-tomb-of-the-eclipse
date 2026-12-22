@@ -247,12 +247,13 @@ func _build_boss() -> void:
 	_boss.stats_changed.connect(_on_boss_stats_changed)
 	_boss.reinforcement_requested.connect(_on_boss_reinforcements)
 	_boss.defeated.connect(_on_boss_defeated)
-	# Wave 1 (Quarry Approach) + Wave 2 (Exit Guard) + Boss 2 = 6 enemies on load (+2 Phase 2 reinforcements).
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L10_1", 22.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L10_2", 30.0, 0.0, player, true)
+	# Wave 1 (Quarry Approach) + Wave 2 (Exit Guard) + Boss 2 = 7 enemies on load (+2 Phase 2 reinforcements).
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L10_1", 20.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L10_1", 26.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L10_1", 32.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L10_1", 38.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L10_3", 170.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L10_4", 178.0, 0.0, player, true)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L10_1", 170.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L10_1", 178.0, 0.0, player)
 
 
 func _on_boss_engaged() -> void:

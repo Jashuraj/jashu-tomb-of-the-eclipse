@@ -493,6 +493,11 @@ func _build_boss() -> void:
 	_boss.engaged.connect(_on_boss_engaged)
 	_boss.stats_changed.connect(_on_boss_stats_changed)
 	_boss.defeated.connect(_on_boss_defeated)
+	# Desert approach beat: Scarab Swarms + Knife Flanker + Breacher before Boss 1.
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L5_1", 26.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L5_1", 34.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L5_1", 78.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L5_2", 86.0, 0.0, player)
 
 
 func _on_boss_engaged() -> void:

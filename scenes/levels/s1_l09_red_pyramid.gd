@@ -319,28 +319,13 @@ func collect_shard_2() -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Corbel Entry) -> Wave 2 (Ambush Gallery) -> Wave 3 (Sanctuary Guard) = 7 enemies.
-	for cfg: Array in [
-		["Smuggler_L9_2", Vector3(28.0, 0.2, 0.0), false],
-		["Smuggler_L9_3", Vector3(36.0, 0.2, 0.0), true],
-		["Smuggler_L9_1", Vector3(138.0, 0.2, 0.0), false],
-		["Smuggler_L9_4", Vector3(166.0, 0.2, 0.0), true],
-	]:
-		var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
-		sm.name = str(cfg[0])
-		sm.position = cfg[1]
-		sm.force_red_first = bool(cfg[2])
-		enemies_root.add_child(sm)
-		sm.set_player_ref(player)
-	for sh_cfg: Array in [
-		["Shield_L9_2", Vector3(112.0, 0.2, 0.0)],
-		["Shield_L9_1", Vector3(122.0, 0.2, 0.0)],
-	]:
-		var shield := SHIELD_SCENE.instantiate() as IronWingShield
-		shield.name = str(sh_cfg[0])
-		shield.position = sh_cfg[1]
-		enemies_root.add_child(shield)
-		shield.set_player_ref(player)
+	# Wave 1 (Scarab Entry) -> Wave 2 (Gallery Shield/Saboteur/Sniper) -> Wave 3 (Brute Sanctuary) = 7 enemies.
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L9_1", 28.0, 0.0, player)
+	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L9_1", 36.0, 0.0, player, true)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L9_1", 112.0, 0.0, player)
+	S1LevelKit.spawn_shield(enemies_root, "Shield_L9_1", 122.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L9_2", 138.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L9_1", 166.0, 0.0, player)
 
 	_rifle_l9_1 = RIFLE_SCENE.instantiate() as IronWingRifle
 	_rifle_l9_1.name = "Rifle_L9_1"

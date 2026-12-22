@@ -7,6 +7,11 @@ const SMUGGLER_SCENE: PackedScene = preload("res://scenes/enemies/smuggler_melee
 const RIFLE_SCENE: PackedScene = preload("res://scenes/enemies/ironwing_rifle.tscn")
 const SHIELD_SCENE: PackedScene = preload("res://scenes/enemies/ironwing_shield.tscn")
 const MUMMY_SCENE: PackedScene = preload("res://scenes/enemies/mummy_enemy.tscn")
+const FLANKER_SCENE: PackedScene = preload("res://scenes/enemies/knife_flanker.tscn")
+const BREACHER_SCENE: PackedScene = preload("res://scenes/enemies/breacher_shotgun.tscn")
+const BRUTE_SCENE: PackedScene = preload("res://scenes/enemies/cultist_brute.tscn")
+const SABOTEUR_SCENE: PackedScene = preload("res://scenes/enemies/saboteur_grenadier.tscn")
+const SCARAB_SCENE: PackedScene = preload("res://scenes/enemies/scarab_swarm.tscn")
 
 const TEX_CONCRETE: String = "res://assets/textures/pier_nine/tex_dock_concrete.png"
 const TEX_BRICK: String = "res://assets/textures/pier_nine/tex_warehouse_brick.png"
@@ -284,6 +289,71 @@ static func spawn_mummy(enemies_root: Node3D, node_name: String, x: float, floor
 	en.name = node_name
 	en.variant = variant
 	en.position = Vector3(x, floor_top_y + 0.05, lane_z)
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func spawn_flanker(enemies_root: Node3D, node_name: String, x: float, floor_top_y: float, player: JashuPlayer) -> KnifeFlanker:
+	var en := FLANKER_SCENE.instantiate() as KnifeFlanker
+	en.name = node_name
+	en.position = Vector3(x, floor_top_y + 0.05, 0.0)
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func spawn_breacher(enemies_root: Node3D, node_name: String, x: float, floor_top_y: float, player: JashuPlayer) -> BreacherShotgun:
+	var en := BREACHER_SCENE.instantiate() as BreacherShotgun
+	en.name = node_name
+	en.position = Vector3(x, floor_top_y + 0.05, 0.0)
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func spawn_brute(enemies_root: Node3D, node_name: String, x: float, floor_top_y: float, player: JashuPlayer) -> CultistBrute:
+	var en := BRUTE_SCENE.instantiate() as CultistBrute
+	en.name = node_name
+	en.position = Vector3(x, floor_top_y + 0.05, 0.0)
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func spawn_saboteur(enemies_root: Node3D, node_name: String, x: float, floor_top_y: float, player: JashuPlayer) -> SaboteurGrenadier:
+	var en := SABOTEUR_SCENE.instantiate() as SaboteurGrenadier
+	en.name = node_name
+	en.position = Vector3(x, floor_top_y + 0.05, 0.0)
+	enemies_root.add_child(en)
+	en.set_player_ref(player)
+	en.defeated.connect(func(g: int, a: int) -> void:
+		player.add_gold(g)
+		player.add_ammo(a)
+	)
+	return en
+
+
+static func spawn_scarab(enemies_root: Node3D, node_name: String, x: float, floor_top_y: float, player: JashuPlayer) -> ScarabSwarm:
+	var en := SCARAB_SCENE.instantiate() as ScarabSwarm
+	en.name = node_name
+	en.position = Vector3(x, floor_top_y + 0.05, 0.0)
 	enemies_root.add_child(en)
 	en.set_player_ref(player)
 	en.defeated.connect(func(g: int, a: int) -> void:

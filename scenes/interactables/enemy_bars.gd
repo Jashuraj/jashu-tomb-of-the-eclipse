@@ -31,6 +31,7 @@ var _hp_ratio: float = 1.0
 var _trail_ratio: float = 1.0
 var _trail_hold_timer: float = 0.0
 var _posture_ratio: float = 0.0
+var _posture_hidden: bool = false
 var _fade_alpha: float = 1.0
 var _fading_out: bool = false
 
@@ -161,6 +162,14 @@ func is_hiding_or_dead() -> bool:
 	return (not visible) or _fading_out
 
 
+func set_posture_visible(show: bool) -> void:
+	_posture_hidden = not show
+	if _posture_fill != null:
+		_posture_fill.visible = show and _posture_ratio > 0.001
+	if _frame_bg != null and _posture_hidden:
+		_frame_bg.scale = Vector3(1.0, 0.72, 1.0)
+
+
 func update_bars(hp_ratio: float, posture_ratio: float, posture_broken: bool) -> void:
 	var new_hp: float = clampf(hp_ratio, 0.0, 1.0)
 	if new_hp < _hp_ratio - 0.001:
@@ -175,6 +184,10 @@ func update_bars(hp_ratio: float, posture_ratio: float, posture_broken: bool) ->
 		_apply_alpha(1.0)
 	_apply_fill_quad(_hp_fill, _hp_ratio)
 	_apply_fill_quad(_trail_fill, maxf(_trail_ratio, _hp_ratio))
-	_apply_fill_quad(_posture_fill, _posture_ratio)
+	if _posture_hidden:
+		if _posture_fill != null:
+			_posture_fill.visible = false
+	else:
+		_apply_fill_quad(_posture_fill, _posture_ratio)
 	if _posture_mat != null:
 		_posture_mat.albedo_color = Color(1.0, 0.92, 0.36, 0.98 * _fade_alpha) if posture_broken else Color(0.92, 0.62, 0.18, 0.96 * _fade_alpha)

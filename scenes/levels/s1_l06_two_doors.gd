@@ -365,28 +365,22 @@ func _on_mind_lie_broken(_echo_id: StringName, _clue_id: StringName, _secret_not
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Descent) -> Wave 2 (Twin-Door Crypt) -> Wave 3 (Pit Exit Ambush) = 6 enemies.
-	for cfg: Array in [
-		["Smuggler_L6_2", Vector3(26.0, 0.2, 0.0), false],
-		["Smuggler_L6_3", Vector3(36.0, 0.2, 0.0), true],
-		["Smuggler_L6_4", Vector3(70.0, 0.2, 0.0), false],
-		["Smuggler_L6_1", Vector3(145.0, 0.2, 0.0), false],
-	]:
-		var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
-		sm.name = str(cfg[0])
-		sm.position = cfg[1]
-		sm.force_red_first = bool(cfg[2])
-		enemies_root.add_child(sm)
-		sm.set_player_ref(player)
-	for sh_cfg: Array in [
-		["Shield_L6_2", Vector3(78.0, 0.2, 0.0)],
-		["Shield_L6_1", Vector3(138.0, 0.2, 0.0)],
-	]:
-		var shield := SHIELD_SCENE.instantiate() as IronWingShield
-		shield.name = str(sh_cfg[0])
-		shield.position = sh_cfg[1]
-		enemies_root.add_child(shield)
-		shield.set_player_ref(player)
+	# Wave 1 (Scarab Crypt + Flanker) -> Wave 2 (Cultist Brute elite) -> Wave 3 (Shield + Smuggler) = 6 enemies.
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L6_1", 26.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L6_1", 36.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L6_2", 70.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L6_1", 78.0, 0.0, player)
+	var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
+	sm.name = "Smuggler_L6_1"
+	sm.position = Vector3(145.0, 0.2, 0.0)
+	sm.force_red_first = false
+	enemies_root.add_child(sm)
+	sm.set_player_ref(player)
+	var shield := SHIELD_SCENE.instantiate() as IronWingShield
+	shield.name = "Shield_L6_1"
+	shield.position = Vector3(138.0, 0.2, 0.0)
+	enemies_root.add_child(shield)
+	shield.set_player_ref(player)
 
 
 func _build_exit() -> void:

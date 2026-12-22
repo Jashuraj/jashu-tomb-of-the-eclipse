@@ -171,12 +171,12 @@ func _build_lights() -> void:
 func _spawn_enemies() -> void:
 	# Wave 1 (Upper Shaft) -> Wave 2 (Claw Hall) -> Wave 3 (Portcullis Guard) = 7 stalkers.
 	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_4", 26.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_1", 40.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_5", 54.0, 0.0, player, true)
-	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_2", 78.0, 0.0, player, true)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L14_1", 40.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L14_1", 54.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L14_1", 78.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Stalker_L14_6", 104.0, 0.0, player)
-	S1LevelKit.spawn_shield(enemies_root, "Stalker_L14_3", 118.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Stalker_L14_7", 126.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L14_1", 118.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L14_2", 126.0, 0.0, player)
 	_total_stalkers = enemies_root.get_child_count()
 
 

@@ -134,13 +134,13 @@ func _build_lights() -> void:
 func _spawn_enemies() -> void:
 	# Wave 1 (Entry Stelae) -> Wave 2 (Sniper Alley) -> Wave 3 (Camp Approach) = 8 enemies.
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L16_2", 34.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L16_3", 48.0, 0.0, player, true)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L16_1", 48.0, 0.0, player)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L16_1", 56.0, 2.2, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L16_1", 68.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L16_1", 68.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L16_2", 88.0, 0.0, player)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L16_2", 108.0, 2.4, player)
-	S1LevelKit.spawn_shield(enemies_root, "Shield_L16_1", 118.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L16_4", 132.0, 0.0, player, true)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L16_1", 118.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L16_1", 132.0, 0.0, player)
 
 
 func complete_level_16() -> void:

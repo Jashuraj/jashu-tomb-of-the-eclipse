@@ -56,7 +56,10 @@ PROOF_TITLE_MENU_PATH = RAW_ROOT / "menu_mummy_check.png"
 AUDIO_EXTS = {".mp3", ".ogg", ".wav", ".m4a", ".flac"}
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 SKIP_DIR_NAMES = {"fails", "__pycache__", "_audit_sheets"}
-SKIP_PORTRAIT_STEMS = {"jashu", "smuggler", "rifleman", "ironwing_shield", "tomb_crawler", "khopesh", "rashid"}
+SKIP_PORTRAIT_STEMS = {
+    "jashu", "smuggler", "rifleman", "ironwing_shield", "tomb_crawler", "khopesh", "rashid",
+    "knife_flanker", "breacher_shotgun", "cultist_brute", "saboteur_grenadier", "scarab_swarm",
+}
 SKIP_AUDIO_STEMS = {"l15_sinai_cliff1", "l17_turquoise_tombs1"}
 
 EXPLORE_BGM_STEMS = {"l7_bent_interior", "l9_red_kiln", "l12_nile_barge", "l15_sinai_cliff", "l17_turquoise_tombs"}
@@ -104,6 +107,11 @@ STRIP_FAMILY_PREFIXES = (
     "strip_khopesh_guardian_",
     "strip_rashid_",
     "strip_kareem_",
+    "strip_knife_flanker_",
+    "strip_breacher_shotgun_",
+    "strip_cultist_brute_",
+    "strip_saboteur_grenadier_",
+    "strip_scarab_swarm_",
 )
 GROUPED_BGM_STEMS = {
     "l7_bent_interior",
@@ -826,6 +834,28 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
             stats["up_to_date"] += 1
         else:
             _process_audio(src, dst, ffmpeg_path, dry_run)
+            stats["updated"] += 1
+
+    # Auto-pack the 5 new regular enemy strip families when present and newer than output atlas.
+    from pack_season1_units import NEW_ENEMY_UNITS, pack_unit
+    for unit in NEW_ENEMY_UNITS:
+        dst_png = OUT_ENEMIES / f"{unit.sheet_name}.png"
+        dst_meta = OUT_ENEMIES / f"{unit.sheet_name}_meta.json"
+        strip_srcs: list[Path] = []
+        for st in unit.strips:
+            key = _normalize_stem(Path(st.filename).stem) + ".png"
+            if key in images:
+                strip_srcs.append(images[key])
+        if len(strip_srcs) != len(unit.strips):
+            continue
+        newest_src = max(s.stat().st_mtime for s in strip_srcs)
+        if (not force) and dst_png.exists() and dst_meta.exists() and newest_src <= dst_png.stat().st_mtime:
+            stats["up_to_date"] += 1
+        elif dry_run:
+            print(f"[DRY] ENEMY ATLAS: {unit.unit_id} -> {dst_png.relative_to(ROOT)}")
+            stats["updated"] += 1
+        else:
+            pack_unit(unit)
             stats["updated"] += 1
 
     if not dry_run:

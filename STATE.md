@@ -344,6 +344,12 @@
   - All `7` biome BGM OGGs integrated (`l7_bent_interior`, `l9_red_kiln`, `l10_aswan_quarry`, `l12_nile_barge`, `l15_sinai_cliff`, `l17_turquoise_tombs`, `boss_duel_finale`) plus `3` synthesized OGG SFX (`sfx_mummy_groan`, `sfx_crawler_hiss`, `sfx_turret_jam`) via `tools/gen_sfx_fallbacks.py`.
   - Updated `tools/run_pipeline.py` to tolerate Godot 4.7 editor import teardown code `3221225477`, `tools/sync_raw_art.py` to skip duplicate `*_1` audio stems, `tests/test_step2g.gd` to accept WAV/OGG SFX, and `tests/test_passability_l1_l20.gd` to verify all integrated assets.
   - Verified: `31/31` test suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `SPOILER_HITS=0`, `PIPELINE OK`.
+- **5 New Regular Enemy Archetypes Integration (COMPLETE — 11 Regular Types + 4 Bosses):**
+  - Added auto-pack hook in `tools/sync_raw_art.py` + `NEW_ENEMY_UNITS` in `tools/pack_season1_units.py` (`green_leaks=0`, connected-component grouping for humanoids, X-valley split for Scarab Swarm, proof sheets in `raw_art/_audit_sheets/`):
+    - `knife_flanker_sheet.png` (`256`, `y=246`), `breacher_shotgun_sheet.png` (`256`, `y=246`), `cultist_brute_sheet.png` (`320`, `y=310`, `~275 px`), `saboteur_grenadier_sheet.png` (`256`, `y=246`), `scarab_swarm_sheet.png` (`256`, `y=246` flat).
+  - Built `knife_flanker`, `breacher_shotgun`, `cultist_brute`, `saboteur_grenadier`, and `scarab_swarm` under `scenes/enemies/` with `CombatDirector`, `CombatTelegraphFX`, `ALPHA_CUT_DISCARD`, `EnemyBars` (`set_posture_visible(false)` on Scarab Swarm), camera-frustum firing gates, and Arkham Medium chunk-damage finishers.
+  - Added `S1LevelKit.spawn_flanker/breacher/brute/saboteur/scarab` and redistributed L1–L20 waves cleanly while keeping all test anchors intact.
+  - Added `tests/test_new_enemies.tscn/.gd`; verified `32/32` test suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `SPOILER_HITS=0`, `PIPELINE OK`.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

@@ -199,12 +199,12 @@ func _on_stone_recall_requested(zone: Node) -> void:
 func _spawn_enemies() -> void:
 	# Wave 1 (Barge A) -> Wave 2 (Freighter Deck) -> Wave 3 (Stern Exit) = 7 enemies.
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_1", 26.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_2", 36.0, 0.0, player, true)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_3", 96.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L12_1", 36.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L12_1", 96.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L12_1", 124.0, 0.0, player, true)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L12_1", 132.0, 2.4, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L12_4", 164.0, 0.0, player)
-	S1LevelKit.spawn_shield(enemies_root, "Shield_L12_2", 174.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L12_1", 164.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L12_2", 174.0, 0.0, player)
 
 
 func complete_level_12() -> void:

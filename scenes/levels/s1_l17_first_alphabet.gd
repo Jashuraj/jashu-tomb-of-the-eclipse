@@ -191,12 +191,13 @@ func _build_mind_room_echo() -> void:
 
 func _spawn_enemies() -> void:
 	# Wave 1 (Mine Tunnel) -> Wave 2 (Vault) -> Wave 3 (Exit Shaft) = 6 enemies (+2 ward-break Husks).
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L17_1", 26.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L17_2", 36.0, 0.0, player, true)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L17_1", 26.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L17_1", 36.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L17_1", 74.0, 0.0, player)
 	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_0", 86.0, 0.0, player, &"linen_husk")
 	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_3", 124.0, 0.0, player, &"tomb_crawler")
-	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_4", 162.0, 0.0, player, &"linen_husk")
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L17_3", 172.0, 0.0, player)
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L17_2", 150.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L17_1", 172.0, 0.0, player)
 
 
 func trigger_ward_break() -> void:

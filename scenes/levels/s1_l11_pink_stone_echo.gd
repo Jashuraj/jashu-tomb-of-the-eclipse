@@ -134,12 +134,12 @@ func _build_lights() -> void:
 func _spawn_enemies() -> void:
 	# Wave 1 (Approach) -> Wave 2 (Ricochet Hall) -> Wave 3 (Exit Terrace) = 7 enemies.
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L11_3", 28.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L11_4", 40.0, -1.1, player, true)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L11_1", 84.0, -1.1, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L11_1", 40.0, -1.1, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L11_1", 84.0, -1.1, player)
 	_ricochet_target = S1LevelKit.spawn_shield(enemies_root, "Shield_L11_1", 98.0, -1.1, player)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L11_1", 104.0, 1.4, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L11_2", 162.0, -1.1, player, true)
-	S1LevelKit.spawn_shield(enemies_root, "Shield_L11_2", 172.0, -1.1, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L11_1", 162.0, -1.1, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L11_2", 172.0, -1.1, player)
 
 
 func trigger_kareem_rock_save() -> void:

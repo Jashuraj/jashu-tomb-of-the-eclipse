@@ -163,12 +163,12 @@ func _build_lights() -> void:
 func _spawn_enemies() -> void:
 	# Wave 1 (Kiln Entry) -> Wave 2 (Smelter Yard) -> Wave 3 (Exit Deck) = 7 enemies.
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_2", 20.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_1", 32.0, 0.0, player, true)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_3", 88.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L13_1", 32.0, 0.0, player)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L13_1", 88.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L13_1", 104.0, 0.0, player)
 	S1LevelKit.spawn_rifle(enemies_root, "Rifle_L13_1", 112.0, 2.4, player)
-	S1LevelKit.spawn_shield(enemies_root, "Shield_L13_2", 124.0, 0.0, player, true)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L13_4", 164.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L13_1", 124.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L13_1", 164.0, 0.0, player)
 
 
 func jam_smelter_turret() -> void:

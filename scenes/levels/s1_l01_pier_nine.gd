@@ -1109,6 +1109,9 @@ func _spawn_enemies() -> void:
 	enemies_root.add_child(s3)
 	s3.set_player_ref(player)
 
+	var kf := S1LevelKit.spawn_flanker(enemies_root, "KnifeFlanker_L1_1", 156.0, 0.25, player)
+	kf.defeated.connect(_on_enemy_defeated)
+
 	var r2 := RIFLE_SCENE.instantiate() as IronWingRifle
 	r2.name = "Rifle_Z5_1"
 	r2.position = Vector3(189.0, 1.986, -4.0)

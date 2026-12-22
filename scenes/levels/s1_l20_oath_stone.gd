@@ -215,12 +215,13 @@ func _build_oath_stone_echo() -> void:
 
 func _spawn_enemies() -> void:
 	# Wave 1 (Red Sandstorm Approach) -> Wave 2 (Exit Ridge) + Boss 4 Kareem = 7 enemies.
-	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L20_1", 20.0, 0.0, player, &"tomb_crawler")
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L20_1", 20.0, 0.0, player)
 	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L20_1", 28.0, 0.0, player, &"linen_husk")
-	S1LevelKit.spawn_mummy(enemies_root, "Husk_L20_3", 36.0, 0.0, player, &"linen_husk")
+	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L20_1", 36.0, 0.0, player, &"tomb_crawler")
 	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L20_2", 44.0, 0.0, player, &"linen_husk")
 	S1LevelKit.spawn_mummy(enemies_root, "Khopesh_L20_1", 52.0, 0.0, player, &"khopesh_guardian")
-	S1LevelKit.spawn_mummy(enemies_root, "Crawler_L20_2", 166.0, 0.0, player, &"tomb_crawler")
+	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L20_2", 60.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L20_1", 166.0, 0.0, player)
 
 
 func _build_boss() -> void:

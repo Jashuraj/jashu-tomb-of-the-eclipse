@@ -142,10 +142,11 @@ func _build_boss() -> void:
 	_boss.defeated.connect(_on_boss_defeated)
 	# Wave 1 (Cliff Approach) + Mid-Slab Guard + Exit Guard + Boss 3 = 6 enemies.
 	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L15_1", 20.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L15_2", 30.0, 0.0, player, true)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L15_1", 29.0, 0.0, player)
 	S1LevelKit.spawn_shield(enemies_root, "Shield_L15_1", 38.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L15_3", 72.0, 0.0, player)
-	S1LevelKit.spawn_smuggler(enemies_root, "Smuggler_L15_4", 166.0, 0.0, player, true)
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_L15_1", 68.0, 0.0, player)
+	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L15_1", 76.0, 0.0, player)
+	S1LevelKit.spawn_brute(enemies_root, "Brute_L15_1", 166.0, 0.0, player)
 
 
 func _on_boss_engaged() -> void:

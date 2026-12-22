@@ -600,7 +600,6 @@ func _spawn_enemies() -> void:
 	for def: Array in [
 		["Smuggler_M2_1", Vector3(98.0, 0.3, 0.0), false],
 		["Smuggler_M2_2", Vector3(114.0, 0.3, 0.0), true],
-		["Smuggler_M2_3", Vector3(136.0, 0.3, 0.0), false],
 	]:
 		var sm := SMUGGLER_SCENE.instantiate() as SmugglerMelee
 		sm.name = str(def[0])
@@ -609,6 +608,10 @@ func _spawn_enemies() -> void:
 		sm.defeated.connect(_on_enemy_defeated)
 		enemies_root.add_child(sm)
 		sm.set_player_ref(player)
+
+	# Knife Flanker debut in Cairo Museum gallery.
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_M2_1", 106.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_M2_2", 136.0, 0.0, player)
 
 	_rifle_m2_1 = RIFLE_SCENE.instantiate() as IronWingRifle
 	_rifle_m2_1.name = "Rifle_M2_1"

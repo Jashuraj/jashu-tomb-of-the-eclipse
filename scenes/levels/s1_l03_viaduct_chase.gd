@@ -679,6 +679,10 @@ func _spawn_enemies() -> void:
 	enemies_root.add_child(sh2)
 	sh2.set_player_ref(player)
 
+	# Breacher Shotgun debut + Knife Flanker ambush on viaduct decks.
+	S1LevelKit.spawn_breacher(enemies_root, "Breacher_V3_1", 118.0, 0.0, player)
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_V3_1", 145.0, 0.0, player)
+
 
 func _on_enemy_defeated(gold_drop: int, ammo_drop: int) -> void:
 	player.add_gold(gold_drop)
