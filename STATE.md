@@ -196,6 +196,18 @@
   - Updated `tests/test_step1.gd` (asserts zero `VirtualJoystick`, `BtnParry`, `84x84` `BtnLeft`/`BtnRight`, real touch press + thumb-slide `-1.0 -> +1.0 -> 0.0`), `test_step2g.gd`, `test_step2f.gd`, `test_m2_step2.gd`, and `test_m2_step4.gd`.
   - Verified: `IMPORT_EXIT=0`, all 12 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..4`), and boot check passed (`FAILED_SUITES=0`, `BOOT_EXIT=0`) under `gl_compatibility`.
 
+- **Milestone 2, Batch 6 Panorama Sync & Parallax Upgrade (DONE)**
+  - Updated `tools/sync_raw_art.py` with exact per-level 16:9 watermark/foreground crops (`--rebuild-bg`) and proof contact sheet `raw_art/batch6_bg_check.png`:
+    - `bg_l1_pier_nine.png`: bottom/right 10% crop (`2448x1377 -> 1920x1080`, zero watermark).
+    - `bg_l2_cairo_museum.png`: bottom/right 11% crop (`2421x1362 -> 1920x1080`, zero watermark tip, balanced floor).
+    - `bg_l3_viaduct_chase.png`: bottom 26% crop (`2012x1132 -> 1920x1080`, zero parapet/handrail sliver or watermark).
+    - `bg_l4_auction_ship.png`: bottom 19% crop (`2203x1239 -> 1920x1080`, zero steel deck bollards or watermark).
+  - Visually verified all 4 cropped panoramas and `kareem_portrait.png` (`128x128`, wired in `DialogueManager.gd`) on `raw_art/batch6_bg_check.png`.
+  - Upgraded `systems/backdrop_layer.gd` `BackdropPlane` (`Z = -24.0`, `72x40.5 m` exact 16:9, unshaded `DEPTH_DRAW_OPAQUE_ONLY`, subtle `0.25x` bounded horizontal parallax drift, camera-matched vertical framing, zero extra lights, dark wet water planes preserved in L1 & L4).
+  - Verified direct-action `LEFT`/`RIGHT` pad (`84x84` dp thumb-slide, zero `VirtualJoystick`), `BtnParry`, single-tap auto-target `SHOOT`, and `controls_panel.gd` remain active.
+  - Updated `tests/test_m2_step4.gd` asserting `BackdropPlane` + `_has_panorama` on all 4 levels and zero legacy box silhouettes behind painted vistas.
+  - Verified: `IMPORT_EXIT=0`, all 12 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
+
 - **Next Step:** Review Milestone 3, Step 1 plan (`Fifty-Four Degrees`, Dahshur Bent Pyramid + Weight Shift + Boss 1: The Sand Warden).
 
 ## Web Deployment Notes

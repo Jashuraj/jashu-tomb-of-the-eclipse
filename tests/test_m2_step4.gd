@@ -79,9 +79,9 @@ func _run_all() -> void:
 	_assert(not GameManager.has_active_checkpoint and GameManager.defeated_enemy_ids.is_empty(), "clear_level_run_state failed to reset flags")
 	_assert(l1_retry.player.hp == 100 and l1_retry.player.lucidity == 100 and l1_retry.player.ammo_mag == 12, "Retry must restore full HP, Lucidity, and Ammo")
 
-	# 3. Urgent Fix 2: Level 1 backdrop nodes present (panorama hides box silhouettes cleanly)
+	# 3. Urgent Fix 2: Level 1-3 painted parallax BackdropPlanes (zero box silhouettes behind panoramas)
 	var l1_bg: BackdropLayer = l1_retry.get_node_or_null("BackdropLayer") as BackdropLayer
-	_assert(l1_bg != null and l1_bg.has_node("SkyBackdropQuad") and (l1_bg._has_panorama or l1_bg.has_node("HarborSkyline")) and l1_bg.has_node("HarborWaterPlane"), "L1 missing harbor backdrop layers")
+	_assert(l1_bg != null and l1_bg.has_node("BackdropPlane") and l1_bg._has_panorama and not l1_bg.has_node("HarborSkyline") and l1_bg.has_node("HarborWaterPlane"), "L1 missing painted harbor backdrop")
 	l1_retry.queue_free()
 	await tree.process_frame
 
@@ -89,7 +89,7 @@ func _run_all() -> void:
 	tree.root.add_child(l2_bg_chk)
 	await tree.process_frame
 	var l2_bg: BackdropLayer = l2_bg_chk.get_node_or_null("BackdropLayer") as BackdropLayer
-	_assert(l2_bg != null and l2_bg.has_node("SkyBackdropQuad") and (l2_bg._has_panorama or l2_bg.has_node("MuseumArches")), "L2 missing museum backdrop layers")
+	_assert(l2_bg != null and l2_bg.has_node("BackdropPlane") and l2_bg._has_panorama and not l2_bg.has_node("MuseumArches"), "L2 missing painted museum backdrop")
 	l2_bg_chk.queue_free()
 	await tree.process_frame
 
@@ -97,7 +97,7 @@ func _run_all() -> void:
 	tree.root.add_child(l3_bg_chk)
 	await tree.process_frame
 	var l3_bg: BackdropLayer = l3_bg_chk.get_node_or_null("BackdropLayer") as BackdropLayer
-	_assert(l3_bg != null and l3_bg.has_node("SkyBackdropQuad") and (l3_bg._has_panorama or l3_bg.has_node("CairoSkyline")), "L3 missing viaduct backdrop layers")
+	_assert(l3_bg != null and l3_bg.has_node("BackdropPlane") and l3_bg._has_panorama and not l3_bg.has_node("CairoSkyline"), "L3 missing painted viaduct backdrop")
 	l3_bg_chk.queue_free()
 	await tree.process_frame
 
@@ -117,7 +117,7 @@ func _run_all() -> void:
 	await tree.physics_frame
 
 	_assert(AudioManager.current_music_path == AudioManager.MUSIC_L4_EXPLORE, "L4 explore BGM must play")
-	_assert(lvl.has_node("BackdropLayer/SkyBackdropQuad") and lvl.has_node("BackdropLayer/HarborWaterPlane"), "L4 missing Nile backdrop layers")
+	_assert(lvl.has_node("BackdropLayer/BackdropPlane") and (lvl.get_node("BackdropLayer") as BackdropLayer)._has_panorama and lvl.has_node("BackdropLayer/HarborWaterPlane"), "L4 missing painted Nile backdrop layers")
 	for node_name: String in ["BoardingDeck", "HullBackZ1", "AuctionCarpetFloor"]:
 		var mat: StandardMaterial3D = ((lvl.world_root.get_node(node_name).get_child(1)) as MeshInstance3D).material_override as StandardMaterial3D
 		_assert(mat != null and mat.albedo_texture != null, node_name + " missing ship texture")

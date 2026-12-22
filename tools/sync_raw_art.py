@@ -20,7 +20,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from make_npc_portraits import OUT_SIZE as PORTRAIT_SIZE, make_midnight_dock_backdrop, remove_outer_bg_safe
 from pack_batch4_assets import make_seamless_tile, patch_watermark_by_template
@@ -45,6 +45,7 @@ CANONICAL_BG_PREFIXES: dict[str, str] = {
 
 BG_RE = re.compile(r"^(bg_l\d+)", re.IGNORECASE)
 AUDIO_RE = re.compile(r"^(l\d+_|theme_)", re.IGNORECASE)
+PROOF_BG_PATH = RAW_ROOT / "batch6_bg_check.png"
 
 
 def _should_skip_file(path: Path) -> bool:
@@ -106,6 +107,25 @@ def _resolve_bg_dest(filename: str) -> Path:
     return OUT_BG / filename.lower()
 
 
+def _crop_to_16_9(rgb: np.ndarray, box: tuple[int, int, int, int]) -> np.ndarray:
+    """Trim box symmetrically to exact 16:9 ratio without distortion."""
+    x0, y0, x1, y1 = box
+    cw = max(16, x1 - x0)
+    ch = max(9, y1 - y0)
+    target = 16.0 / 9.0
+    if (cw / float(ch)) > target:
+        new_w = int(round(ch * target))
+        dx = (cw - new_w) // 2
+        x0 += dx
+        x1 = x0 + new_w
+    else:
+        new_h = int(round(cw / target))
+        dy = (ch - new_h) // 2
+        y0 += dy
+        y1 = y0 + new_h
+    return rgb[y0:y1, x0:x1]
+
+
 def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
     if dry_run:
         print(f"[DRY] BG: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)}")
@@ -113,18 +133,63 @@ def _process_bg(src: Path, dst: Path, dry_run: bool) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     rgb = np.array(Image.open(src).convert("RGB"), dtype=np.uint8)
     h, w, _ = rgb.shape
-    # Patch Gemini bottom-right diamond watermark before 6% edge crop (search same horizon band to the left).
-    if w >= 1024 and h >= 576:
-        bx0, bx1 = int(w * 0.875), int(w * 0.945)
-        by0, by1 = int(h * 0.815), int(h * 0.945)
-        rgb = patch_watermark_by_template(rgb, (bx0, by0, bx1, by1))
-    mx = int(round(w * 0.06))
-    my = int(round(h * 0.06))
-    cropped = Image.fromarray(rgb[my:h - my, mx:w - mx], mode="RGB").resize(
-        (1920, 1080), Image.Resampling.LANCZOS
-    )
-    cropped.save(dst, "PNG")
-    print(f"[OK] BG: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (1920x1080)")
+    canon = dst.name.lower()
+
+    if canon == "bg_l1_pier_nine.png":
+        # Strip bottom & right 10% (keeps crisp 16:9 with zero Gemini sparkle).
+        crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.90)), int(round(h * 0.90))))
+    elif canon == "bg_l2_cairo_museum.png":
+        # Strip bottom & right 11% (removes entire diamond watermark + excess foreground floor edge).
+        crop = _crop_to_16_9(rgb, (0, 0, int(round(w * 0.89)), int(round(h * 0.89))))
+    elif canon == "bg_l3_viaduct_chase.png":
+        # Crop bottom 26% (removes full painted parapet/handrail top tube + watermark).
+        y1 = int(round(h * 0.74))
+        crop = _crop_to_16_9(rgb, (0, 0, w, y1))
+    elif canon == "bg_l4_auction_ship.png":
+        # Crop bottom 19% (removes painted steel deck bollards + watermark).
+        y1 = int(round(h * 0.81))
+        crop = _crop_to_16_9(rgb, (0, 0, w, y1))
+    else:
+        if w >= 1024 and h >= 576:
+            bx0, bx1 = int(w * 0.875), int(w * 0.945)
+            by0, by1 = int(h * 0.815), int(h * 0.945)
+            rgb = patch_watermark_by_template(rgb, (bx0, by0, bx1, by1))
+        mx = int(round(w * 0.06))
+        my = int(round(h * 0.06))
+        crop = _crop_to_16_9(rgb, (mx, my, w - mx, h - my))
+
+    Image.fromarray(crop, mode="RGB").resize((1920, 1080), Image.Resampling.LANCZOS).save(dst, "PNG")
+    print(f"[OK] BG: {src.relative_to(RAW_ROOT)} -> {dst.relative_to(ROOT)} (1920x1080, src_crop={crop.shape[1]}x{crop.shape[0]})")
+
+
+def _write_bg_proof_sheet() -> None:
+    """Save dark-navy contact sheet showing L1-L4 cropped panoramas and kareem_portrait.png."""
+    bg_names = list(CANONICAL_BG_PREFIXES.values())
+    existing = [OUT_BG / n for n in bg_names if (OUT_BG / n).exists()]
+    kareem_path = OUT_UI / "kareem_portrait.png"
+    if not existing and not kareem_path.exists():
+        return
+    canvas = Image.new("RGBA", (1520, 820), (16, 20, 31, 255))
+    draw = ImageDraw.Draw(canvas)
+    positions = [(24, 38), (664, 38), (24, 434), (664, 434)]
+    for idx, fname in enumerate(bg_names):
+        p = OUT_BG / fname
+        ox, oy = positions[idx]
+        if p.exists():
+            thumb = Image.open(p).convert("RGB").resize((612, 344), Image.Resampling.LANCZOS)
+            canvas.paste(thumb, (ox, oy))
+            draw.text((ox, oy - 18), fname, fill=(230, 200, 120, 255))
+            # Draw small thin white frame around bottom-right corner check zone.
+            draw.rectangle([ox + 512, oy + 264, ox + 611, oy + 343], outline=(90, 200, 255, 180), width=1)
+        else:
+            draw.rectangle([ox, oy, ox + 612, oy + 344], outline=(80, 90, 110, 255), width=2)
+            draw.text((ox + 16, oy + 16), f"MISSING: {fname}", fill=(240, 120, 120, 255))
+    if kareem_path.exists():
+        kp = Image.open(kareem_path).convert("RGBA").resize((192, 192), Image.Resampling.NEAREST)
+        canvas.paste(kp, (1302, 54), kp)
+        draw.text((1302, 32), "kareem_portrait.png", fill=(230, 200, 120, 255))
+    canvas.save(PROOF_BG_PATH, "PNG")
+    print(f"[OK] PROOF: {PROOF_BG_PATH.relative_to(ROOT)}")
 
 
 def _process_crate_texture(src: Path, dst: Path) -> None:
@@ -241,7 +306,7 @@ def _process_audio(src: Path, dst: Path, ffmpeg_path: str | None, dry_run: bool)
         print(f"[OK] AUDIO: {src.relative_to(RAW_ROOT)} -> {copy_dst.relative_to(ROOT)} (copied)")
 
 
-def sync(force: bool = False, dry_run: bool = False) -> dict[str, int]:
+def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -> dict[str, int]:
     images, audio = _collect_newest_files()
     tex_map = _build_existing_texture_map()
     ffmpeg_path = shutil.which("ffmpeg")
@@ -250,7 +315,7 @@ def sync(force: bool = False, dry_run: bool = False) -> dict[str, int]:
     for fname_l, src in sorted(images.items()):
         if fname_l.startswith("bg_l"):
             dst = _resolve_bg_dest(fname_l)
-            if _is_up_to_date(src, dst, force):
+            if _is_up_to_date(src, dst, force or rebuild_bg):
                 stats["up_to_date"] += 1
             else:
                 _process_bg(src, dst, dry_run)
@@ -287,6 +352,9 @@ def sync(force: bool = False, dry_run: bool = False) -> dict[str, int]:
             _process_audio(src, dst, ffmpeg_path, dry_run)
             stats["updated"] += 1
 
+    if not dry_run:
+        _write_bg_proof_sheet()
+
     print(
         f"sync_raw_art summary: updated={stats['updated']} "
         f"up_to_date={stats['up_to_date']} skipped={stats['skipped']}"
@@ -297,9 +365,10 @@ def sync(force: bool = False, dry_run: bool = False) -> dict[str, int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scan raw_art/ and sync matching assets into res://assets/.")
     parser.add_argument("--force", action="store_true", help="Reprocess even when destination is newer.")
+    parser.add_argument("--rebuild-bg", action="store_true", help="Force re-crop all bg_l*.png panoramas.")
     parser.add_argument("--dry-run", action="store_true", help="Print planned actions without writing files.")
     args = parser.parse_args()
-    sync(force=args.force, dry_run=args.dry_run)
+    sync(force=args.force, dry_run=args.dry_run, rebuild_bg=args.rebuild_bg)
 
 
 if __name__ == "__main__":

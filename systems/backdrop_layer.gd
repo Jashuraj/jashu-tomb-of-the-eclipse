@@ -4,6 +4,10 @@ extends Node3D
 ## Supports painted 1920x1080 panoramas via auto-swap plus rich 3D atmospheric fallback layers.
 
 const SKY_SHADER: Shader = preload("res://shaders/sky_gradient.gdshader")
+const PANORAMA_Z: float = -24.0
+const PARALLAX_RATE: float = 0.25
+const PARALLAX_MAX_SHIFT: float = 9.0
+const LEVEL_MID_X: float = 96.0
 
 var _mode: StringName = &"harbor"
 var _target: Node3D = null
@@ -43,10 +47,13 @@ func _sync_parallax() -> void:
 	if _target == null or not is_instance_valid(_target):
 		return
 	var px: float = _target.global_position.x
+	var py: float = _target.global_position.y
 	if _sky_quad != null:
-		_sky_quad.position.x = px
+		# Subtle 0.25x relative horizontal parallax drift bounded inside quad width slack (zero edge gaps).
+		var drift_x: float = clampf((px - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
+		_sky_quad.position.x = px - drift_x
+		_sky_quad.position.y = (py + 3.2) if _has_panorama else 10.5
 	if _skyline_root != null:
-		# Subtle depth parallax so distant skyline drifts slower than foreground.
 		_skyline_root.position.x = px * 0.55
 	if _water_plane != null:
 		_water_plane.position.x = px
@@ -61,22 +68,24 @@ func _make_unshaded_mat(col: Color) -> StandardMaterial3D:
 
 func _build_sky_backdrop(panorama_path: String) -> void:
 	_sky_quad = MeshInstance3D.new()
-	_sky_quad.name = "SkyBackdropQuad"
+	_sky_quad.name = "BackdropPlane"
 	var qm := QuadMesh.new()
-	qm.size = Vector2(92.0, 44.0)
-	_sky_quad.mesh = qm
-	_sky_quad.position = Vector3(0.0, 10.5, -28.0)
 	_sky_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	if not panorama_path.is_empty() and ResourceLoader.exists(panorama_path):
 		_has_panorama = true
+		qm.size = Vector2(72.0, 40.5)
+		_sky_quad.position = Vector3(0.0, 3.2, PANORAMA_Z)
 		var pm := StandardMaterial3D.new()
 		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
 		pm.albedo_texture = load(panorama_path)
 		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_sky_quad.material_override = pm
 	else:
 		_has_panorama = false
+		qm.size = Vector2(92.0, 44.0)
+		_sky_quad.position = Vector3(0.0, 10.5, -28.0)
 		var sm := ShaderMaterial.new()
 		sm.shader = SKY_SHADER
 		match _mode:
@@ -101,6 +110,7 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 				sm.set_shader_parameter("horizon_color", Color(0.26, 0.15, 0.12, 1.0))
 				sm.set_shader_parameter("show_moon", 1.0)
 		_sky_quad.material_override = sm
+	_sky_quad.mesh = qm
 	add_child(_sky_quad)
 
 
