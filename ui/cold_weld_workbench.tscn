@@ -1,0 +1,136 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/cold_weld_workbench.gd" id="1_wb"]
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.05, 0.05, 0.08, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.74, 0.28, 0.96)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+
+[node name="ColdWeldWorkbench" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_wb")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.04, 0.74)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Center" type="CenterContainer" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="SafeArea/Center"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.34, 1)
+theme_override_font_sizes/font_size = 22
+text = "COLD-WELD WORKBENCH"
+horizontal_alignment = 1
+
+[node name="WeaponLabel" type="Label" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.32, 0.90, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "EQUIPPED: CRAFTED PISTOL"
+horizontal_alignment = 1
+
+[node name="GoldLabel" type="Label" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.65, 1)
+text = "CAMP GOLD: 0"
+horizontal_alignment = 1
+
+[node name="WarnLabel" type="Label" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.56, 0.38, 1)
+theme_override_font_sizes/font_size = 12
+text = "Bare steel cold-welds atom-to-atom on contact. Fusions are permanent."
+horizontal_alignment = 1
+
+[node name="RecipesVBox" type="VBoxContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="DartBtn" type="Button" parent="SafeArea/Center/Panel/VBox/RecipesVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "WELD AIR-DART CORE (100 GOLD)"
+
+[node name="BayonetBtn" type="Button" parent="SafeArea/Center/Panel/VBox/RecipesVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "WELD SKY-IRON BAYONET (150 GOLD)"
+
+[node name="BarrelBtn" type="Button" parent="SafeArea/Center/Panel/VBox/RecipesVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "WELD EXTENDED BARREL (120 GOLD)"
+
+[node name="SupplyRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="AmmoBtn" type="Button" parent="SafeArea/Center/Panel/VBox/SupplyRow"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+12 AMMO (50G)"
+
+[node name="MedBtn" type="Button" parent="SafeArea/Center/Panel/VBox/SupplyRow"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+50 HP MEDKIT (60G)"
+
+[node name="CloseBtn" type="Button" parent="SafeArea/Center/Panel/VBox"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "CLOSE (ESC)"

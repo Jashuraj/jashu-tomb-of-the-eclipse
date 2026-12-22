@@ -239,7 +239,15 @@
   - Added `tests/test_m3_step3.tscn/.gd`.
   - Verified: `IMPORT_EXIT=0`, all 15 test suites (`FAILED_SUITES=0`), and boot check (`BOOT_EXIT=0`) under `gl_compatibility`.
 
-- **Next Step:** Milestone 3, Step 4 (`Red Dust Workbench`, Red Pyramid Camp + Cold-Weld crafting unlock + Old Khaled `"stiff fingers"` Plant + Level 9 unlock).
+- **Milestone 3, Step 4 — Level 8: Red Dust Workbench + Cold-Weld Crafting (DONE — Milestone 3 Complete)**
+  - Upgraded `autoloads/CraftingDB.gd` with 4-slot Cold-Weld recipes (`air_dart_core`, `sky_iron_bayonet`, `extended_barrel`), permanent bond tracking, idempotent `weld_part()`, `buy_camp_supply()`, `reset_run_defaults()`, and `get_weapon_display_name()`.
+  - Built `ui/cold_weld_workbench.tscn/.gd` (obsidian/gold SafeArea overlay wired to `CRAFT` button and `[E]`).
+  - Registered `LEVEL_SCENES[8]` in `autoloads/GameManager.gd`, added `MUSIC_L8_CAMP` in `autoloads/AudioManager.gd`, added `Level8Btn` in `ui/title_screen.tscn/.gd`, and generated 5 spoken L8 voice clips (`khaled` profile) via `tools/gen_temp_vo.py`.
+  - Built `scenes/levels/s1_l08_red_dust_workbench.tscn/.gd` (`X=0..108 m` quiet relief camp, max `4` active lights, `280` salvage gold, speaker-synced Nour & Old Khaled `"stiff fingers"` Plant, interactive Cold-Weld Workbench, Red Pyramid exit unlocking **Level 9**).
+  - Added `tests/test_m3_step4.tscn/.gd`.
+  - Verified: `IMPORT_EXIT=0`, all 16 test suites (`test_step1`, `test_step2a..2g`, `test_m2_step1..4`, `test_m3_step1..4`), and boot check (`FAILED_SUITES=0`, `BOOT_EXIT=0`) under `gl_compatibility`.
+
+- **Next Step:** Milestone 4 (`Levels 9–12`: Red Pyramid Corbel Halls + Shard #2, Aswan Rose Granite Quarry + Boss 2 Gunship & Crane Rig, Pink Stone Echo + Kareem reveal).
 
 ## Web Deployment Notes
 

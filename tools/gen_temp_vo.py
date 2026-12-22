@@ -168,6 +168,31 @@ LINES: list[tuple[str, str, str]] = [
         "nour",
         "I see daylight at the ridge! Meet me and Old Khaled at the Red Pyramid camp.",
     ),
+    (
+        "l8_nour_camp",
+        "nour",
+        "Quiet night finally. Test the Cold-Weld bench before we enter the Red Pyramid corbel halls.",
+    ),
+    (
+        "l8_khaled_tea",
+        "khaled",
+        "Drink hot tea first, my boy. I am just the farmer who keeps the kettle warm.",
+    ),
+    (
+        "l8_jashu_iron",
+        "jashu",
+        "Khaled, pass me that bare iron bayonet strip for the weld.",
+    ),
+    (
+        "l8_khaled_refuse",
+        "khaled",
+        "No, keep raw iron away from my hands. Stiff fingers cannot touch old metal.",
+    ),
+    (
+        "l8_nour_exit",
+        "nour",
+        "Red Pyramid entrance lies just east of the ridge. Time to find Shard number two.",
+    ),
 ]
 
 PROFILES: dict[str, tuple[str, int, str]] = {
@@ -179,6 +204,7 @@ PROFILES: dict[str, tuple[str, int, str]] = {
     "kareem": ("Microsoft David Desktop", -1, "asetrate=22050*0.90,atempo=1.08,bandpass=f=1450:width_type=h:w=2200,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "warden": ("Microsoft David Desktop", -3, "asetrate=22050*0.64,atempo=1.32,lowpass=f=1600,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
     "whisper": ("Microsoft David Desktop", -3, "asetrate=22050*0.82,atempo=0.95,bandpass=f=900:width_type=h:w=1200,aresample=22050,loudnorm=I=-18:TP=-1.5:LRA=11"),
+    "khaled": ("Microsoft David Desktop", -2, "asetrate=22050*0.81,atempo=1.18,aresample=22050,loudnorm=I=-16:TP=-1.5:LRA=11"),
 }
 
 
