@@ -18,11 +18,16 @@ func _ready() -> void:
 func _run_all() -> void:
 	var tree: SceneTree = get_tree()
 
-	# 1. Verify all 9 painted props & 6 VFX RGBA textures exist and load cleanly
+	# 1. Verify all 23 painted props & 7 VFX RGBA textures exist and load cleanly
 	var props: Array[String] = [
 		"prop_escape_van.png", "prop_exit_zodiac_boat.png", "prop_tomb_arch_exit.png",
 		"prop_tomb_door.png", "prop_iron_gate.png", "prop_wall_sconce.png",
 		"prop_dock_lamp_wall.png", "prop_loot_chest.png", "prop_grenade_bomb.png",
+		"prop_wall_relief.png", "prop_brazier.png", "prop_checkpoint_lamp.png",
+		"prop_museum_statue.png", "prop_shipping_barrels.png", "prop_mooring_bollard.png",
+		"prop_padlock.png", "prop_stone_pillar.png", "prop_workbench.png",
+		"prop_cell_switch.png", "prop_oath_stone.png", "prop_ancient_crate.png",
+		"prop_wood_support.png", "prop_lane_portal_arch.png",
 	]
 	for pn: String in props:
 		var pp: String = "res://assets/sprites/props/" + pn
@@ -31,8 +36,9 @@ func _run_all() -> void:
 		_assert(tex != null and tex.get_width() > 64 and tex.get_height() > 64, "Invalid prop texture: " + pp)
 
 	var vfxs: Array[String] = [
-		"vfx_dust_cloud.png", "vfx_explosion_burst.png", "vfx_alert_flare.png",
-		"vfx_laser_beam.png", "vfx_blast_ring.png", "vfx_spark_streak.png",
+		"vfx_dust_cloud.png", "vfx_poison_gas.png", "vfx_explosion_burst.png",
+		"vfx_alert_flare.png", "vfx_laser_beam.png", "vfx_blast_ring.png",
+		"vfx_spark_streak.png", "vfx_sand_wave.png",
 	]
 	for vn: String in vfxs:
 		var vp: String = "res://assets/sprites/vfx/" + vn
@@ -44,11 +50,16 @@ func _run_all() -> void:
 	var tuning: TuningConfig = load("res://resources/tuning_config.tres") as TuningConfig
 	_assert(tuning != null and tuning.jump_height <= 2.45, "jump_height must be <= 2.45 m (got %.2f)" % (tuning.jump_height if tuning else -1.0))
 
-	# 3. Verify L1 (van exit + dock lamps + raised wall), L6 (tomb doors + arch exit + sconces), L11 (zodiac exit)
+	# 3. Verify dressed props across L1, L2, L6, L8, L11, L14, L19, L20
 	var checks: Array = [
-		["res://scenes/levels/s1_l01_pier_nine.tscn", "Interactables/TariqEscapeVan/ExitSpriteVisual", "Geometry/WallRunZ2_Wall"],
+		["res://scenes/levels/s1_l01_pier_nine.tscn", "Interactables/TariqEscapeVan/ExitSpriteVisual", "Geometry/BiomeFloorProps/Barrels_14"],
+		["res://scenes/levels/s1_l02_cairo_museum.tscn", "Geometry/ErasedStatue_0/StatueSpriteVisual", "Geometry/WallPropsLayer"],
 		["res://scenes/levels/s1_l06_two_doors.tscn", "Geometry/NorthGoldDoor/DoorSpriteVisual", "Geometry/WallPropsLayer"],
+		["res://scenes/levels/s1_l08_red_dust_workbench.tscn", "Interactables/ColdWeldWorkbenchArea/WorkbenchSpriteVisual", "Geometry/WallPropsLayer"],
 		["res://scenes/levels/s1_l11_pink_stone_echo.tscn", "Interactables/NileDockExit/ExitSpriteVisual", "Geometry/WallPropsLayer"],
+		["res://scenes/levels/s1_l14_granite_cage.tscn", "Geometry/CellSwitch_1/CellSwitchSprite", "Geometry/BiomeFloorProps/StonePillarProp_22"],
+		["res://scenes/levels/s1_l19_broken_seal.tscn", "Geometry/PoisonGasParticles", "Interactables/VaultLanePortalFG/PortalArchSprite"],
+		["res://scenes/levels/s1_l20_oath_stone.tscn", "Geometry/BiomeFloorProps/OathStoneBackdropProp", "Geometry/WallPropsLayer"],
 	]
 	for entry: Array in checks:
 		var lvl: Node = (load(str(entry[0])) as PackedScene).instantiate()

@@ -858,6 +858,12 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
             pack_unit(unit)
             stats["updated"] += 1
 
+    # Auto-slice the 4 credit-saving prop & VFX atlas sheets when present in raw_art/.
+    from pack_atlas_sheets import pack_all_sheets
+    if not dry_run:
+        packed_sheets = pack_all_sheets(images=images, force=force)
+        stats["updated"] += 0 if not packed_sheets else 0
+
     if not dry_run:
         _write_bg_proof_sheet()
         _write_title_parallax_proof()

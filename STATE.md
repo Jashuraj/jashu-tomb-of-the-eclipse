@@ -372,6 +372,12 @@
   - Tuned `resources/tuning_config.gd`: `jump_height = 2.35 m` (down from `3.2 m`), `wall_kick_up_speed = 10.4`.
   - Upgraded `CombatTelegraphFX`, `ForegroundParallaxLayer`, `S1LevelKit`, `ironwing_rifle.gd`, `saboteur_grenadier.gd`, `breacher_shotgun.gd`, and `s1_l01_pier_nine.gd` clues to use textured VFX sprites (zero colored square boxes).
   - Added `tests/test_props_vfx_and_jump.tscn/.gd`; verified `35/35` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
+- **4 Credit-Saving Atlas Sheets Sliced & Wired (14 Props + 6 Painted VFX — COMPLETE):**
+  - Built `tools/pack_atlas_sheets.py` hooked into `tools/sync_raw_art.py` (watermark deblend, island/valley split, outer-border + pure-neon cavity flood-fill keeping `prop_cell_switch` emerald lamp intact, 2-pass boundary despill, 6% black VFX feather, luminance-to-alpha RGBA).
+  - Sliced all `14` props into `assets/sprites/props/` (`wall_relief`, `museum_statue`, `stone_pillar`, `oath_stone`, `lane_portal_arch`, `shipping_barrels`, `ancient_crate`, `workbench`, `wood_support`, `brazier`, `checkpoint_lamp`, `mooring_bollard`, `padlock`, `cell_switch`) and all `6` painted VFX into `assets/sprites/vfx/` (`dust_cloud`, `poison_gas`, `explosion_burst`, `alert_flare`, `laser_beam`, `sand_wave`).
+  - Visually verified proof sheets `raw_art/_audit_sheets/props_batch_check.png` and `raw_art/_audit_sheets/vfx_batch_check.png`.
+  - Wired all `14` props (flush grounding, `ALPHA_CUT_DISCARD`) and `6` VFX across `WorldSpriteDresser`, `S1LevelKit`, and `BossSandWarden` (Phase 2 sand curtain + `vfx_blast_ring`, L18–L19 `vfx_poison_gas` plumes).
+  - Expanded `tests/test_props_vfx_and_jump.gd` covering all `23` props, `8` VFX textures, and dressed nodes across L1/L2/L6/L8/L11/L14/L19/L20; verified `35/35` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
 - **Next Step:** Playtest live from Title Screen, then run Android APK export when ready.
 

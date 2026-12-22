@@ -464,28 +464,35 @@ func spawn_sand_wave_now(x_positions: Array) -> void:
 	for x_val: Variant in x_positions:
 		var wx: float = float(x_val)
 		var warn := MeshInstance3D.new()
-		var wm := BoxMesh.new()
-		wm.size = Vector3(4.2, 0.14, 2.2)
+		var wm := PlaneMesh.new()
+		wm.size = Vector2(4.4, 4.4)
 		warn.mesh = wm
 		var wmat := StandardMaterial3D.new()
 		wmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		wmat.albedo_color = Color(1.0, 0.34, 0.12, 0.80)
+		wmat.albedo_color = Color(1.0, 0.42, 0.14, 0.86)
 		wmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		wmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if ResourceLoader.exists(CombatTelegraphFX.TEX_BLAST_RING):
+			wmat.albedo_texture = load(CombatTelegraphFX.TEX_BLAST_RING) as Texture2D
 		warn.material_override = wmat
-		warn.position = Vector3(wx, 0.08, 0.0)
+		warn.position = Vector3(wx, 0.06, 0.0)
 		warn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_hazard_root.add_child(warn)
 
 		var col := MeshInstance3D.new()
-		var cm := BoxMesh.new()
-		cm.size = Vector3(3.8, 12.0, 1.8)
+		var cm := QuadMesh.new()
+		cm.size = Vector2(4.8, 11.0)
 		col.mesh = cm
 		var cmat := StandardMaterial3D.new()
 		cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cmat.albedo_color = Color(0.88, 0.66, 0.32, 0.86)
+		cmat.albedo_color = Color(1.0, 0.88, 0.62, 0.90)
 		cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		cmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		const SAND_WAVE_TEX := "res://assets/sprites/vfx/vfx_sand_wave.png"
+		if ResourceLoader.exists(SAND_WAVE_TEX):
+			cmat.albedo_texture = load(SAND_WAVE_TEX) as Texture2D
 		col.material_override = cmat
-		col.position = Vector3(wx, 6.0, 0.0)
+		col.position = Vector3(wx, 5.4, 0.15)
 		col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		col.visible = false
 		_hazard_root.add_child(col)

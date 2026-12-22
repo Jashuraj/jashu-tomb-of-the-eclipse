@@ -207,24 +207,38 @@ static func add_brazier(parent: Node3D, node_name: String, x: float, floor_top_y
 	var root := Node3D.new()
 	root.name = node_name
 	root.position = Vector3(x, floor_top_y, z)
-	var bronze := StandardMaterial3D.new()
-	bronze.albedo_color = Color(0.36, 0.26, 0.16, 1.0)
-	bronze.metallic = 0.7
-	bronze.roughness = 0.45
-	var stand := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.34
-	cm.bottom_radius = 0.22
-	cm.height = 0.90
-	cm.radial_segments = 6
-	stand.mesh = cm
-	stand.material_override = bronze
-	stand.position = Vector3(0.0, 0.45, 0.0)
-	root.add_child(stand)
+	const BRAZIER_TEX := "res://assets/sprites/props/prop_brazier.png"
+	if ResourceLoader.exists(BRAZIER_TEX):
+		var bsp := Sprite3D.new()
+		bsp.name = "BrazierSpriteVisual"
+		var btex: Texture2D = load(BRAZIER_TEX) as Texture2D
+		bsp.texture = btex
+		bsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		bsp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		bsp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		bsp.shaded = true
+		bsp.pixel_size = 1.65 / maxf(float(btex.get_height()), 1.0)
+		bsp.position = Vector3(0.0, 0.825, 0.0)
+		root.add_child(bsp)
+	else:
+		var bronze := StandardMaterial3D.new()
+		bronze.albedo_color = Color(0.36, 0.26, 0.16, 1.0)
+		bronze.metallic = 0.7
+		bronze.roughness = 0.45
+		var stand := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.34
+		cm.bottom_radius = 0.22
+		cm.height = 0.90
+		cm.radial_segments = 6
+		stand.mesh = cm
+		stand.material_override = bronze
+		stand.position = Vector3(0.0, 0.45, 0.0)
+		root.add_child(stand)
 	var flame := CPUParticles3D.new()
 	flame.amount = 10
 	flame.lifetime = 0.72
-	flame.position = Vector3(0.0, 1.05, 0.0)
+	flame.position = Vector3(0.0, 1.68, 0.06)
 	var fqm := QuadMesh.new()
 	fqm.size = Vector2(0.75, 0.75)
 	fqm.material = CombatTelegraphFX.make_cloud_material(Color(1.0, 0.56, 0.16, 0.88), true)
@@ -369,7 +383,20 @@ static func add_lane_portal(interact_root: Node3D, node_name: String, pos: Vecto
 	sh.size = Vector3(2.4, 3.2, 1.8)
 	cs.shape = sh
 	p.add_child(cs)
-	var flare: Node3D = CombatTelegraphFX.create_glint_star("PortalGlow", Color(0.28, 0.90, 1.0, 0.88), 1.45)
+	const PORTAL_TEX := "res://assets/sprites/props/prop_lane_portal_arch.png"
+	if ResourceLoader.exists(PORTAL_TEX):
+		var psp := Sprite3D.new()
+		psp.name = "PortalArchSprite"
+		var ptex: Texture2D = load(PORTAL_TEX) as Texture2D
+		psp.texture = ptex
+		psp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		psp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		psp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		psp.shaded = true
+		psp.pixel_size = 3.25 / maxf(float(ptex.get_height()), 1.0)
+		psp.position = Vector3(0.0, -0.10 if pos.y > 0.5 else 1.625, -0.08)
+		p.add_child(psp)
+	var flare: Node3D = CombatTelegraphFX.create_glint_star("PortalGlow", Color(0.28, 0.90, 1.0, 0.72), 1.15)
 	flare.visible = true
 	flare.position = Vector3(0.0, 0.0, 0.08)
 	p.add_child(flare)
