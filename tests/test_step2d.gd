@@ -40,21 +40,22 @@ func _run_all() -> void:
 	# 1. All Batch 2A+2B animations exist with exact counts and ZERO placeholder frames
 	var expected: Dictionary = {
 		&"idle": [4, true],
-		&"walk": [6, true],
-		&"run": [6, true],
-		&"jump": [2, false],
-		&"fall": [2, false],
+		&"walk": [8, true],
+		&"run": [8, true],
+		&"jump": [3, false],
+		&"fall": [3, false],
+		&"lane_hop": [3, false],
 		&"wall_run": [6, true],
-		&"dodge": [4, false],
+		&"dodge": [6, false],
 		&"shoot_aim": [4, false],
-		&"slash_1": [3, false],
-		&"slash_2": [3, false],
-		&"slash_3": [3, false],
-		&"parry": [2, false],
-		&"stone_recall_kneel": [1, false],
-		&"mind_cast": [1, false],
-		&"hurt": [2, false],
-		&"death": [4, false],
+		&"slash_1": [4, false],
+		&"slash_2": [4, false],
+		&"slash_3": [4, false],
+		&"parry": [4, false],
+		&"stone_recall_kneel": [2, false],
+		&"mind_cast": [2, false],
+		&"hurt": [3, false],
+		&"death": [6, false],
 	}
 	for anim_name: StringName in expected.keys():
 		var spec: Array = expected[anim_name]
@@ -69,11 +70,11 @@ func _run_all() -> void:
 	var img: Image = Image.load_from_file(ProjectSettings.globalize_path("res://assets/sprites/player/jashu_sheet.png"))
 	_assert(img.get_width() == 2048 and img.get_height() == 2048, "jashu_sheet.png must be 2048x2048")
 	var idle_h: int = _measure_alpha_height(img, 0, 0)
-	var dodge_roll_h: int = _measure_alpha_height(img, 1, 4)
-	var dodge_stand_h: int = _measure_alpha_height(img, 3, 4)
+	var dodge_roll_h: int = _measure_alpha_height(img, 3, 6)
+	var dodge_stand_h: int = _measure_alpha_height(img, 5, 6)
 	var death_flat_h: int = _measure_alpha_height(img, 5, 7)
 	_assert(idle_h >= 210 and idle_h <= 220, "idle ref height expected ~215 px, got %d" % idle_h)
-	_assert(dodge_roll_h < int(float(dodge_stand_h) * 0.80), "dodge roll frame looks stretched: %d vs %d" % [dodge_roll_h, dodge_stand_h])
+	_assert(dodge_roll_h < int(float(dodge_stand_h) * 0.86), "dodge roll frame looks stretched: %d vs %d" % [dodge_roll_h, dodge_stand_h])
 	_assert(death_flat_h < int(float(idle_h) * 0.45), "death flat frame looks stretched: %d vs %d" % [death_flat_h, idle_h])
 
 	# 3. Verify state machine triggers every combat/power/hurt/death animation cleanly

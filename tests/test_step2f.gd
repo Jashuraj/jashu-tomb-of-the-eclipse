@@ -24,11 +24,11 @@ func _run_all() -> void:
 	var p: JashuPlayer = l1.player
 	var sp: AnimatedSprite3D = p.get_node("AnimatedSprite3D")
 
-	# 1. Verify slash combo overlapping 3-frame 15 FPS + run 12 FPS + buffering
-	_assert(is_equal_approx(sp.sprite_frames.get_animation_speed(&"run"), 12.0), "run must be 12 FPS")
+	# 1. Verify slash combo overlapping 4-frame 16 FPS + run 13 FPS + buffering
+	_assert(is_equal_approx(sp.sprite_frames.get_animation_speed(&"run"), 13.0), "run must be 13 FPS")
 	for s_name: StringName in [&"slash_1", &"slash_2", &"slash_3"]:
-		_assert(sp.sprite_frames.get_frame_count(s_name) == 3, "%s must have 3 overlapping frames" % s_name)
-		_assert(is_equal_approx(sp.sprite_frames.get_animation_speed(s_name), 15.0), "%s must be 15 FPS" % s_name)
+		_assert(sp.sprite_frames.get_frame_count(s_name) == 4, "%s must have 4 overlapping frames" % s_name)
+		_assert(is_equal_approx(sp.sprite_frames.get_animation_speed(s_name), 16.0), "%s must be 16 FPS" % s_name)
 
 	# 2. Verify point-blank melee kills overlapping Smuggler cleanly (even in attack/red_attack state)
 	var sm1: SmugglerMelee = l1.get_node("Enemies/Smuggler_Z3_1") as SmugglerMelee

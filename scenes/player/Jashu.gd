@@ -230,6 +230,7 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 			meta = parsed
 	var anims: Dictionary = meta.get("animations", {})
 
+	var atlas_cache: Dictionary = {}
 	var add_cells := func(anim_name: StringName, cells: Array, fps: float, loop_flag: bool) -> void:
 		if sf.has_animation(anim_name):
 			sf.remove_animation(anim_name)
@@ -237,48 +238,84 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 		sf.set_animation_speed(anim_name, fps)
 		sf.set_animation_loop(anim_name, loop_flag)
 		for pair: Variant in cells:
+			if typeof(pair) != TYPE_ARRAY or (pair as Array).size() < 2:
+				continue
 			var col_i: int = int(pair[0])
 			var row_i: int = int(pair[1])
-			var atlas := AtlasTexture.new()
-			atlas.atlas = sheet
-			atlas.region = Rect2(col_i * FRAME_SIZE, row_i * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+			if col_i < 0 or col_i >= 8 or row_i < 0 or row_i >= 8:
+				push_warning("JashuPlayer: out-of-bounds atlas cell [%d, %d] for '%s'" % [col_i, row_i, String(anim_name)])
+				continue
+			var key: Vector2i = Vector2i(col_i, row_i)
+			var atlas: AtlasTexture = atlas_cache.get(key) as AtlasTexture
+			if atlas == null:
+				atlas = AtlasTexture.new()
+				atlas.atlas = sheet
+				atlas.region = Rect2(col_i * FRAME_SIZE, row_i * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+				atlas_cache[key] = atlas
 			sf.add_frame(anim_name, atlas)
 
 	if anims.has("idle"):
 		add_cells.call(&"idle", anims["idle"]["frames"], 6.0, true)
 	if anims.has("run"):
-		add_cells.call(&"walk", anims["run"]["frames"], 8.0, true)
-		add_cells.call(&"run", anims["run"]["frames"], 12.0, true)
-	if anims.has("jump"):
+		var run_frames: Array = anims["run"]["frames"]
+		add_cells.call(&"walk", run_frames, 8.5, true)
+		add_cells.call(&"run", run_frames, 13.0 if run_frames.size() >= 8 else 12.0, true)
+	if anims.has("fall") and anims.has("jump"):
+		add_cells.call(&"jump", anims["jump"]["frames"], 11.0, false)
+		add_cells.call(&"fall", anims["fall"]["frames"], 11.0, false)
+		if anims.has("lane_hop"):
+			add_cells.call(&"lane_hop", anims["lane_hop"]["frames"], 10.0, false)
+		elif (anims["jump"]["frames"] as Array).size() >= 2:
+			add_cells.call(&"lane_hop", [anims["jump"]["frames"][1], anims["fall"]["frames"][0]], 10.0, false)
+	elif anims.has("jump"):
 		var j_frames: Array = anims["jump"]["frames"]
-		if j_frames.size() >= 4:
+		if j_frames.size() >= 6:
+			add_cells.call(&"jump", [j_frames[0], j_frames[1], j_frames[2]], 11.0, false)
+			add_cells.call(&"fall", [j_frames[3], j_frames[4], j_frames[5]], 11.0, false)
+			add_cells.call(&"lane_hop", [j_frames[1], j_frames[2], j_frames[3]], 10.0, false)
+		elif j_frames.size() >= 4:
 			add_cells.call(&"jump", [j_frames[0], j_frames[1]], 10.0, false)
 			add_cells.call(&"fall", [j_frames[2], j_frames[3]], 10.0, false)
 			add_cells.call(&"lane_hop", [j_frames[1], j_frames[2]], 8.0, false)
+	# Preserve existing wall_run FPS and mapping exactly as is.
 	if anims.has("wall_run"):
 		add_cells.call(&"wall_run", anims["wall_run"]["frames"], 11.0, true)
 	if anims.has("dodge"):
-		add_cells.call(&"dodge", anims["dodge"]["frames"], 12.0, false)
+		var d_frames: Array = anims["dodge"]["frames"]
+		add_cells.call(&"dodge", d_frames, 15.0 if d_frames.size() >= 6 else 12.0, false)
 	if anims.has("shoot_aim"):
-		add_cells.call(&"shoot_aim", anims["shoot_aim"]["frames"], 14.0, false)
+		add_cells.call(&"shoot_aim", anims["shoot_aim"]["frames"], 15.0, false)
 	if anims.has("slash_combo"):
 		var s_frames: Array = anims["slash_combo"]["frames"]
-		add_cells.call(&"slash_combo", s_frames, 15.0, false)
-		if s_frames.size() >= 6:
-			# Overlapping 3-frame fluid arcs at 15 FPS for smooth punchy swings.
+		add_cells.call(&"slash_combo", s_frames, 16.0 if s_frames.size() >= 8 else 15.0, false)
+		if anims.has("slash_1") and anims.has("slash_2") and anims.has("slash_3"):
+			add_cells.call(&"slash_1", anims["slash_1"]["frames"], 16.0, false)
+			add_cells.call(&"slash_2", anims["slash_2"]["frames"], 16.0, false)
+			add_cells.call(&"slash_3", anims["slash_3"]["frames"], 16.0, false)
+		elif s_frames.size() >= 8:
+			add_cells.call(&"slash_1", [s_frames[0], s_frames[1], s_frames[2], s_frames[3]], 16.0, false)
+			add_cells.call(&"slash_2", [s_frames[2], s_frames[3], s_frames[4], s_frames[5]], 16.0, false)
+			add_cells.call(&"slash_3", [s_frames[4], s_frames[5], s_frames[6], s_frames[7]], 16.0, false)
+		elif s_frames.size() >= 6:
+			# Overlapping 3-frame fluid arcs at 15 FPS for legacy 6-frame strips.
 			add_cells.call(&"slash_1", [s_frames[0], s_frames[1], s_frames[2]], 15.0, false)
 			add_cells.call(&"slash_2", [s_frames[2], s_frames[3], s_frames[4]], 15.0, false)
 			add_cells.call(&"slash_3", [s_frames[3], s_frames[4], s_frames[5]], 15.0, false)
 	if anims.has("parry"):
-		add_cells.call(&"parry", anims["parry"]["frames"], 10.0, false)
+		var p_frames: Array = anims["parry"]["frames"]
+		add_cells.call(&"parry", p_frames, 13.0 if p_frames.size() >= 4 else 10.0, false)
 	if anims.has("stone_recall_kneel"):
-		add_cells.call(&"stone_recall_kneel", anims["stone_recall_kneel"]["frames"], 6.0, false)
+		var k_frames: Array = anims["stone_recall_kneel"]["frames"]
+		add_cells.call(&"stone_recall_kneel", k_frames, 9.0 if k_frames.size() >= 2 else 6.0, false)
 	if anims.has("mind_cast"):
-		add_cells.call(&"mind_cast", anims["mind_cast"]["frames"], 6.0, false)
+		var m_frames: Array = anims["mind_cast"]["frames"]
+		add_cells.call(&"mind_cast", m_frames, 9.0 if m_frames.size() >= 2 else 6.0, false)
 	if anims.has("hurt"):
-		add_cells.call(&"hurt", anims["hurt"]["frames"], 10.0, false)
+		var h_frames: Array = anims["hurt"]["frames"]
+		add_cells.call(&"hurt", h_frames, 11.0 if h_frames.size() >= 3 else 10.0, false)
 	if anims.has("death"):
-		add_cells.call(&"death", anims["death"]["frames"], 6.0, false)
+		var dt_frames: Array = anims["death"]["frames"]
+		add_cells.call(&"death", dt_frames, 9.0 if dt_frames.size() >= 6 else 6.0, false)
 	return sf
 
 
@@ -1869,10 +1906,12 @@ func _update_animation_state(input_axis: float) -> void:
 	if current_state == &"run" or current_state == &"walk":
 		sprite.speed_scale = clampf(absf(velocity.x) / maxf(tuning.sprint_speed, 1.0), 0.55, 1.25)
 		var f: int = sprite.frame
-		if (f == 1 or f == 4) and f != _last_run_dust_frame and is_on_floor():
+		var f_count: int = sprite.sprite_frames.get_frame_count(current_state) if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(current_state) else 0
+		var is_contact: bool = (f == 0 or f == 4) if f_count >= 8 else (f == 1 or f == 4)
+		if is_contact and f != _last_run_dust_frame and is_on_floor():
 			_last_run_dust_frame = f
 			_spawn_foot_dust()
-		elif f != 1 and f != 4:
+		elif not is_contact:
 			_last_run_dust_frame = -1
 	elif current_state == &"wall_run":
 		sprite.speed_scale = 1.0

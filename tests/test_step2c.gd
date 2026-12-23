@@ -85,8 +85,8 @@ func _run_all() -> void:
 	_assert(is_equal_approx(sprite.pixel_size, 0.008), "Jashu pixel_size must remain 0.008")
 	var frames: SpriteFrames = sprite.sprite_frames
 	_assert(frames.get_frame_count(&"idle") == 4, "idle must have 4 frames")
-	_assert(frames.get_frame_count(&"run") == 6, "run must have 6 frames")
-	_assert(frames.get_frame_count(&"jump") == 2 and frames.get_frame_count(&"fall") == 2, "jump/fall must each have 2 frames")
+	_assert(frames.get_frame_count(&"run") == 8, "run must have 8 frames")
+	_assert(frames.get_frame_count(&"jump") == 3 and frames.get_frame_count(&"fall") == 3, "jump/fall must each have 3 frames")
 	_assert(frames.get_frame_count(&"wall_run") == 6, "wall_run must have 6 frames from Jashu Wall Run.png")
 	for anim_c: StringName in [&"dodge", &"slash_1", &"slash_2", &"slash_3", &"parry", &"shoot_aim", &"hurt", &"death"]:
 		_assert(frames.has_animation(anim_c) and frames.get_frame_count(anim_c) >= 1, "Missing combat animation: " + String(anim_c))

@@ -836,6 +836,12 @@ def sync(force: bool = False, dry_run: bool = False, rebuild_bg: bool = False) -
             _process_audio(src, dst, ffmpeg_path, dry_run)
             stats["updated"] += 1
 
+    # Auto-pack smooth 6-8 frame Jashu grid sheets into fixed 2048x2048 atlas (wall_run strictly preserved).
+    from pack_jashu_smooth import sync_jashu_atlas
+    jashu_res = sync_jashu_atlas(images=images, force=force, dry_run=dry_run)
+    if jashu_res.get("updated"):
+        stats["updated"] += 1
+
     # Auto-pack the 5 new regular enemy strip families when present and newer than output atlas.
     from pack_season1_units import NEW_ENEMY_UNITS, pack_unit
     for unit in NEW_ENEMY_UNITS:
