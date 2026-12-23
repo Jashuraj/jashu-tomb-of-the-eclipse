@@ -55,6 +55,8 @@ class StripSpec:
     y_offsets: dict[int, int]
     non_upright_indices: tuple[int, ...]
     slices: tuple[SliceDef, ...]
+    grid_rows: int = 1
+    grid_cols: int = 1
 
 
 def remove_outer_background(rgba: np.ndarray) -> np.ndarray:
@@ -198,6 +200,45 @@ def segment_characters(
     return results
 
 
+def _unblend_wall_run_watermark(rgba: np.ndarray) -> None:
+    """Gently invert faint translucent Gemini astroid star overlapping cell 7 knee."""
+    h, w, _ = rgba.shape
+    cx, cy, radius = 2464.5, 1274.5, 52.0
+    y0, y1 = max(0, int(cy - radius)), min(h, int(cy + radius) + 1)
+    x0, x1 = max(0, int(cx - radius)), min(w, int(cx + radius) + 1)
+    if y1 <= y0 or x1 <= x0:
+        return
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    dx = np.abs(xx - cx) / radius
+    dy = np.abs(yy - cy) / radius
+    # Superellipse |dx|^0.55 + |dy|^0.55 <= 1 approximates the 4-point sparkle.
+    inside = (np.power(dx, 0.55) + np.power(dy, 0.55)) <= 0.96
+    patch = rgba[y0:y1, x0:x1, :3].astype(np.float32)
+    # Apply only onto opaque character pixels (never alter pure-white background).
+    fg = patch.min(axis=2) < 220.0
+    mask = inside & fg
+    if not mask.any():
+        return
+    a = 0.14
+    unblended = np.clip((patch - a * 255.0) / (1.0 - a), 0.0, 255.0)
+    patch[mask] = unblended[mask]
+    rgba[y0:y1, x0:x1, :3] = patch.astype(np.uint8)
+
+
+def _runs_above(arr: np.ndarray, thr: int = 10) -> list[tuple[int, int]]:
+    out: list[tuple[int, int]] = []
+    start: int | None = None
+    for i, v in enumerate(arr):
+        if int(v) > thr and start is None:
+            start = i
+        elif int(v) <= thr and start is not None:
+            out.append((start, i))
+            start = None
+    if start is not None:
+        out.append((start, len(arr)))
+    return out
+
+
 def pack_strip(
     sheet: np.ndarray,
     spec: StripSpec,
@@ -207,8 +248,18 @@ def pack_strip(
         raise FileNotFoundError(f"Missing strip: {spec.path}")
 
     raw = np.array(Image.open(spec.path).convert("RGBA"))
+    if spec.path.name == "Jashu Wall Run.png":
+        _unblend_wall_run_watermark(raw)
     cleaned = remove_outer_background(raw)
-    frames = segment_characters(cleaned, spec.expected_count, spec.label)
+    if spec.grid_rows > 1:
+        row_runs = _runs_above((cleaned[:, :, 3] > 0).sum(axis=1))
+        if len(row_runs) != spec.grid_rows:
+            raise RuntimeError(f"{spec.label}: expected {spec.grid_rows} rows, found {len(row_runs)}: {row_runs}")
+        frames = []
+        for ri, (ry0, ry1) in enumerate(row_runs):
+            frames.extend(segment_characters(cleaned[ry0:ry1, :, :], spec.grid_cols, f"{spec.label}_r{ri}"))
+    else:
+        frames = segment_characters(cleaned, spec.expected_count, spec.label)
 
     total_holes = 0
     total_fringe = 0
@@ -248,6 +299,9 @@ def pack_strip(
                 if spec.label == "run":
                     band_y0 = int(round(new_h * 0.45))
                     band_y1 = max(band_y0 + 1, int(round(new_h * 0.62)))
+                elif spec.label == "wall_run":
+                    band_y0 = int(round(new_h * 0.38))
+                    band_y1 = max(band_y0 + 1, int(round(new_h * 0.58)))
                 else:
                     band_y0 = int(round(new_h * 0.15))
                     band_y1 = max(band_y0 + 1, int(round(new_h * 0.50)))
@@ -347,13 +401,15 @@ def build_specs() -> Sequence[StripSpec]:
         ),
         StripSpec(
             label="wall_run",
-            path=RAW_2A / "strip_wall_run2.png",
-            expected_count=6,
+            path=ROOT / "raw_art" / "Jashu Wall Run.png",
+            expected_count=8,
             ref_index=0,
             ground_aligned=True,
             y_offsets={},
             non_upright_indices=(),
-            slices=(SliceDef("wall_run", (0, 1, 2, 3, 4, 5), 3, 0),),
+            slices=(SliceDef("wall_run", (0, 1, 3, 4, 7, 5), 3, 0),),
+            grid_rows=2,
+            grid_cols=4,
         ),
         StripSpec(
             label="dodge",

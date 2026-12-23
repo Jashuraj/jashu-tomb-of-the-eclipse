@@ -127,13 +127,13 @@
           3
         ]
       ],
-      "source_strip": "strip_wall_run2.png",
+      "source_strip": "Jashu Wall Run.png",
       "source_indices": [
         0,
         1,
-        2,
         3,
         4,
+        7,
         5
       ]
     },

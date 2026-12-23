@@ -643,7 +643,8 @@ func _update_visual_juice(delta: float) -> void:
 		_stride_phase += dt * (8.0 + absf(velocity.x) * 1.6)
 		bob_y = absf(sin(_stride_phase)) * 0.018
 	elif _is_wall_running:
-		target_lean = -float(facing) * deg_to_rad(6.5)
+		# New Jashu Wall Run art already carries forward lean, so keep extra tilt subtle.
+		target_lean = -float(facing) * deg_to_rad(2.5)
 
 	var lean_w: float = 1.0 - exp(-14.0 * dt)
 	_visual_lean_rad = lerpf(_visual_lean_rad, target_lean, lean_w)
@@ -1874,7 +1875,7 @@ func _update_animation_state(input_axis: float) -> void:
 		elif f != 1 and f != 4:
 			_last_run_dust_frame = -1
 	elif current_state == &"wall_run":
-		sprite.speed_scale = 1.15
+		sprite.speed_scale = 1.0
 		var wf: int = sprite.frame
 		if (wf == 1 or wf == 4) and wf != _last_run_dust_frame:
 			_last_run_dust_frame = wf
