@@ -168,18 +168,6 @@ func _add_wall_run_zone(name_str: String, center: Vector3, sz: Vector3) -> WallR
 	bs.size = sz
 	cs.shape = bs
 	wz.add_child(cs)
-	var stripe := MeshInstance3D.new()
-	var sm := BoxMesh.new()
-	sm.size = Vector3(sz.x, 0.22, 0.08)
-	stripe.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.56, 0.30, 0.82)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	stripe.material_override = mat
-	stripe.position = Vector3(0.0, 0.0, -0.05)
-	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wz.add_child(stripe)
 	interactables_root.add_child(wz)
 	return wz
 
@@ -272,16 +260,14 @@ func _build_interactables() -> void:
 	sbs.size = Vector3(2.6, 2.6, 2.6)
 	scs.shape = sbs
 	_shard_node.add_child(scs)
-	var crystal := MeshInstance3D.new()
-	var cbm := BoxMesh.new()
-	cbm.size = Vector3(0.65, 0.95, 0.35)
-	crystal.mesh = cbm
-	var cmat := StandardMaterial3D.new()
-	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cmat.albedo_color = Color(0.24, 0.95, 1.0, 1.0)
-	crystal.material_override = cmat
-	crystal.rotation_degrees = Vector3(0.0, 0.0, 45.0)
-	_shard_node.add_child(crystal)
+	if ResourceLoader.exists("res://assets/sprites/ui/icon_scarab_shard.png"):
+		var csp := Sprite3D.new()
+		var ctex: Texture2D = load("res://assets/sprites/ui/icon_scarab_shard.png") as Texture2D
+		csp.texture = ctex
+		csp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		csp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		csp.pixel_size = 0.92 / maxf(float(ctex.get_height()), 1.0)
+		_shard_node.add_child(csp)
 	_shard_node.body_entered.connect(func(body: Node3D) -> void:
 		if body == player:
 			collect_shard_2()

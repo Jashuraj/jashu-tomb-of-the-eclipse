@@ -33,6 +33,7 @@ var _cooldown_timer: float = 0.9
 var _hit_flash_timer: float = 0.0
 var _laser_mat: StandardMaterial3D
 var _bullet_tracer: MeshInstance3D = null
+var _muzzle_flash: Node3D = null
 var _tracer_timer: float = 0.0
 var _crimson_ping_played: bool = false
 var _bars: EnemyBars = null
@@ -155,9 +156,9 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 
 
 func _configure_laser() -> void:
-	_laser_mat = CombatTelegraphFX.create_laser_material(Color(1.0, 0.72, 0.22, 0.78))
+	_laser_mat = CombatTelegraphFX.create_laser_material(Color(1.0, 0.72, 0.22, 0.86))
 	var quad := QuadMesh.new()
-	quad.size = Vector2(1.0, 0.24)
+	quad.size = Vector2(1.0, 0.055)
 	laser_beam.mesh = quad
 	laser_beam.material_override = _laser_mat
 	laser_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -174,14 +175,24 @@ func _configure_laser() -> void:
 	_bullet_tracer = MeshInstance3D.new()
 	_bullet_tracer.name = "SniperBulletTracer"
 	var tq := QuadMesh.new()
-	tq.size = Vector2(1.0, 0.18)
+	tq.size = Vector2(1.0, 0.036)
 	_bullet_tracer.mesh = tq
-	var tm := CombatTelegraphFX.create_laser_material(Color(1.0, 0.90, 0.48, 0.98))
+	var tm := StandardMaterial3D.new()
+	tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	tm.albedo_color = Color(1.0, 0.90, 0.48, 0.98)
 	_bullet_tracer.material_override = tm
 	_bullet_tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bullet_tracer.top_level = true
 	_bullet_tracer.visible = false
 	add_child(_bullet_tracer)
+
+	_muzzle_flash = CombatTelegraphFX.create_glint_star("SniperMuzzleFlash", Color(1.0, 0.84, 0.36, 1.0), 0.72)
+	_muzzle_flash.top_level = true
+	_muzzle_flash.visible = false
+	add_child(_muzzle_flash)
 
 
 func set_player_ref(p: JashuPlayer) -> void:
@@ -243,6 +254,8 @@ func _die() -> void:
 	laser_beam.visible = false
 	if _bullet_tracer != null:
 		_bullet_tracer.visible = false
+	if _muzzle_flash != null:
+		_muzzle_flash.visible = false
 	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
 	_sync_bars()
 	_snap_to_ground()
@@ -259,8 +272,11 @@ func _is_visible_to_camera() -> bool:
 func _physics_process(delta: float) -> void:
 	if _tracer_timer > 0.0:
 		_tracer_timer = maxf(0.0, _tracer_timer - delta)
-		if _tracer_timer <= 0.0 and _bullet_tracer != null:
-			_bullet_tracer.visible = false
+		if _tracer_timer <= 0.0:
+			if _bullet_tracer != null:
+				_bullet_tracer.visible = false
+			if _muzzle_flash != null:
+				_muzzle_flash.visible = false
 	if is_dead:
 		return
 	_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
@@ -316,16 +332,21 @@ func _physics_process(delta: float) -> void:
 		laser_beam.visible = false
 
 
+func _get_barrel_origin() -> Vector3:
+	var dir_x: float = -0.58 if sprite.flip_h else 0.58
+	return global_position + Vector3(dir_x, 1.32, 0.14)
+
+
 func _update_laser(solid_crimson: bool) -> void:
-	var start: Vector3 = global_position + Vector3(0.0, 1.25, 0.1)
-	var end_pos: Vector3 = _player.global_position + Vector3(0.0, 1.1, 0.0)
+	var start: Vector3 = _get_barrel_origin()
+	var end_pos: Vector3 = _player.global_position + Vector3(0.0, 1.15, 0.0)
 	var diff: Vector3 = end_pos - start
 	var dist: float = maxf(diff.length(), 0.5)
 	laser_beam.global_position = start + diff * 0.5
-	laser_beam.scale = Vector3(dist, 1.8 if solid_crimson else 0.9, 1.0)
+	laser_beam.scale = Vector3(dist, 1.45 if solid_crimson else 0.85, 1.0)
 	laser_beam.look_at(end_pos, Vector3.UP)
 	laser_beam.rotate_object_local(Vector3.UP, PI * 0.5)
-	_laser_mat.albedo_color = Color(1.0, 0.08, 0.08, 0.96) if solid_crimson else Color(1.0, 0.72, 0.22, 0.58)
+	_laser_mat.albedo_color = Color(1.0, 0.08, 0.08, 0.96) if solid_crimson else Color(1.0, 0.72, 0.22, 0.62)
 	laser_beam.visible = true
 
 
@@ -341,12 +362,15 @@ func _fire_shot() -> void:
 		_audio.play_event(&"attack")
 	shot_fired.emit(self)
 	if _player != null and is_instance_valid(_player):
-		var start: Vector3 = global_position + Vector3(0.0, 1.25, 0.1)
-		var end_pos: Vector3 = _player.global_position + Vector3(0.0, 1.1, 0.0)
+		var start: Vector3 = _get_barrel_origin()
+		var end_pos: Vector3 = _player.global_position + Vector3(0.0, 1.15, 0.0)
+		if _muzzle_flash != null:
+			_muzzle_flash.global_position = start
+			_muzzle_flash.visible = true
 		if _bullet_tracer != null:
 			var diff: Vector3 = end_pos - start
 			_bullet_tracer.global_position = start + diff * 0.5
-			_bullet_tracer.scale = Vector3(maxf(diff.length(), 0.5), 1.4, 1.4)
+			_bullet_tracer.scale = Vector3(maxf(diff.length(), 0.5), 1.0, 1.0)
 			_bullet_tracer.look_at(end_pos, Vector3.UP)
 			_bullet_tracer.rotate_object_local(Vector3.UP, PI * 0.5)
 			_bullet_tracer.visible = true

@@ -1297,8 +1297,8 @@ func _spawn_flashback_clues() -> void:
 		s.size = Vector3(1.1, 1.8, 2.2)
 		cs.shape = s
 		a.add_child(cs)
-		var flare: Node3D = CombatTelegraphFX.create_glint_star("ClueFlare", Color(1.0, 0.84, 0.32, 0.95), 0.78)
-		flare.visible = true
+		var flare: Node3D = CombatTelegraphFX.create_glint_star("ClueFlare", Color(1.0, 0.84, 0.32, 0.55), 0.32)
+		flare.visible = false
 		a.add_child(flare)
 		var note: String = str(d["text"])
 		a.body_entered.connect(func(b: Node3D) -> void:

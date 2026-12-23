@@ -117,18 +117,18 @@ func _build_geometry() -> void:
 	btn_lbl.outline_modulate = Color(0.05, 0.06, 0.09, 0.95)
 	btn_lbl.position = Vector3(0.0, 2.05, 0.25)
 	_turret_node.add_child(btn_lbl)
-	# Glowing floor power conduit linking turret control console (X=78) to KilnGate (X=138).
+	# Subtle recessed iron floor conduit linking turret console (X=78) to KilnGate (X=138).
 	var cable := MeshInstance3D.new()
 	cable.name = "TurretGateCable"
 	var cbm := BoxMesh.new()
-	cbm.size = Vector3(60.0, 0.06, 0.22)
+	cbm.size = Vector3(60.0, 0.03, 0.14)
 	cable.mesh = cbm
 	_cable_mat = StandardMaterial3D.new()
-	_cable_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_cable_mat.albedo_color = Color(1.0, 0.46, 0.14, 0.90)
-	_cable_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_cable_mat.albedo_color = Color(0.32, 0.22, 0.14, 0.72)
+	_cable_mat.metallic = 0.65
+	_cable_mat.roughness = 0.55
 	cable.material_override = _cable_mat
-	cable.position = Vector3(108.0, 0.05, -0.85)
+	cable.position = Vector3(108.0, 0.02, -1.42)
 	cable.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world_root.add_child(cable)
 	_kiln_gate = S1LevelKit.add_solid_box(world_root, "KilnGate", Vector3(138.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.4), steel)

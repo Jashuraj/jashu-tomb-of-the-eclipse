@@ -88,7 +88,7 @@ func _build_geometry() -> void:
 	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL11A", 64.5, 19.0, granite, -1.6, 1.4)
 	S1LevelKit.add_solid_box(world_root, "TrenchSafeStep", Vector3(64.5, -1.6, 0.0), Vector3(4.8, 1.0, 4.2), granite)
 	S1LevelKit.add_solid_box(world_root, "RicochetFloor", Vector3(95.0, -1.6, 0.0), Vector3(44.0, 1.0, 4.6), wet_sand)
-	S1LevelKit.add_solid_box(world_root, "AngledGraniteBank", Vector3(92.0, 2.2, -1.8), Vector3(5.2, 3.6, 0.8), granite)
+	S1LevelKit.add_solid_box(world_root, "AngledGraniteBank", Vector3(92.0, 1.45, -1.8), Vector3(5.2, 5.1, 0.8), granite)
 	S1LevelKit.add_catwalk(world_root, "SniperCatwalkL11", 104.0, 1.4, 8.5, iron, -2.5)
 	S1LevelKit.add_loot_chest(interactables_root, "QuarryStashL11", 80.0, -1.1, 140, 10, 25, "MINER LOG", "Granite echoes double down here. Check the ledges before rushing.")
 	# Zone 3: Kareem falling-rock reveal terrace + Zone 4 Nile dock exit (X = 118..194)

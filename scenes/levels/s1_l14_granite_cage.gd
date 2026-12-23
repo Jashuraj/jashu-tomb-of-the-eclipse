@@ -158,7 +158,6 @@ func _build_geometry() -> void:
 
 	S1LevelKit.add_solid_box(world_root, "CageFloor", Vector3(68.0, -0.5, 0.0), Vector3(148.0, 1.0, 4.8), stone)
 	S1LevelKit.add_solid_box(world_root, "BoundaryLeft", Vector3(-6.0, 3.0, 0.0), Vector3(1.4, 8.0, 4.8), wall)
-	S1LevelKit.add_solid_box(world_root, "ClawWall", Vector3(96.0, 2.2, -2.0), Vector3(4.5, 4.4, 0.6), wall)
 	S1LevelKit.add_wall_run_slab(world_root, interactables_root, "WallRunL14", 62.0, 14.0, wall, 0.0, 2.4)
 	_portcullis = S1LevelKit.add_solid_box(world_root, "SandDrainPortcullis", Vector3(136.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), iron)
 	_gate_ind = S1LevelKit.add_gate_indicator(_portcullis, 2, "CELL LOCKS")
@@ -181,14 +180,14 @@ func _build_geometry() -> void:
 		var cond := MeshInstance3D.new()
 		cond.name = "CellConduit_%d" % (idx + 1)
 		var cm := BoxMesh.new()
-		cm.size = Vector3(span, 0.05, 0.18)
+		cm.size = Vector3(span, 0.025, 0.12)
 		cond.mesh = cm
 		var cmat := StandardMaterial3D.new()
-		cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cmat.albedo_color = Color(1.0, 0.42, 0.16, 0.85)
-		cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		cmat.albedo_color = Color(0.32, 0.22, 0.16, 0.72)
+		cmat.metallic = 0.65
+		cmat.roughness = 0.55
 		cond.material_override = cmat
-		cond.position = Vector3(sx + span * 0.5, 0.04, -1.15 - float(idx) * 0.25)
+		cond.position = Vector3(sx + span * 0.5, 0.015, -1.52 - float(idx) * 0.18)
 		cond.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		world_root.add_child(cond)
 		_switch_conduits.append(cmat)

@@ -97,32 +97,16 @@ static func add_solid_box(parent: Node3D, node_name: String, pos: Vector3, sz: V
 
 static func add_wall_run_slab(world_root: Node3D, interact_root: Node3D, node_name: String, center_x: float, span_w: float, mat: Material, floor_base_y: float = 0.0, center_y: float = 2.3) -> WallRunZone:
 	var wall := add_solid_box(world_root, node_name + "_Wall", Vector3(center_x, center_y, -1.05), Vector3(span_w, 3.4, 0.50), mat, 32)
-	var pier_h: float = maxf(1.2, (center_y - 1.7) - (floor_base_y - 2.0))
-	for px_off: float in [-span_w * 0.42, 0.0, span_w * 0.42]:
-		var pier := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(1.1, pier_h, 0.6)
-		pier.mesh = pm
-		pier.material_override = mat
-		pier.position = Vector3(px_off, -1.7 - pier_h * 0.5, -0.04)
-		wall.add_child(pier)
-	# Subtle pale chalk grip scuffs (zero neon-cyan bars!).
-	var chalk := StandardMaterial3D.new()
-	chalk.albedo_color = Color(0.84, 0.80, 0.72, 0.44)
-	chalk.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	chalk.roughness = 0.96
-	var marks: int = maxi(4, int(span_w / 2.2))
-	for i: int in marks:
-		var t: float = float(i) / float(maxi(1, marks - 1)) - 0.5
-		var m := MeshInstance3D.new()
-		var mb := BoxMesh.new()
-		mb.size = Vector3(0.85, 0.055, 0.03)
-		m.mesh = mb
-		m.material_override = chalk
-		m.position = Vector3(t * (span_w - 1.8), -0.25 + float((i * 3) % 4) * 0.24, 0.27)
-		m.rotation_degrees = Vector3(0.0, 0.0, -3.5 if i % 2 == 0 else 3.0)
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		wall.add_child(m)
+	var pier_h: float = maxf(6.0, (center_y - 1.7) - (floor_base_y - 12.0))
+	var base_skirt := MeshInstance3D.new()
+	base_skirt.name = "WallRunBaseFoundation"
+	var bsm := BoxMesh.new()
+	bsm.size = Vector3(span_w, pier_h, 0.60)
+	base_skirt.mesh = bsm
+	base_skirt.material_override = mat
+	base_skirt.position = Vector3(0.0, -1.7 - pier_h * 0.5, -0.04)
+	base_skirt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wall.add_child(base_skirt)
 	var wz := WallRunZone.new()
 	wz.name = node_name
 	wz.position = Vector3(center_x, center_y, -0.45)
@@ -396,10 +380,6 @@ static func add_lane_portal(interact_root: Node3D, node_name: String, pos: Vecto
 		psp.pixel_size = 3.25 / maxf(float(ptex.get_height()), 1.0)
 		psp.position = Vector3(0.0, -0.10 if pos.y > 0.5 else 1.625, -0.08)
 		p.add_child(psp)
-	var flare: Node3D = CombatTelegraphFX.create_glint_star("PortalGlow", Color(0.28, 0.90, 1.0, 0.72), 1.15)
-	flare.visible = true
-	flare.position = Vector3(0.0, 0.0, 0.08)
-	p.add_child(flare)
 	interact_root.add_child(p)
 	return p
 

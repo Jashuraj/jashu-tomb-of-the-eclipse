@@ -150,7 +150,7 @@ static func _build_grounded_architecture(geo_root: Node, mode: StringName, level
 		if absf(sb.position.z) > 1.0:
 			continue
 		var nm: String = sb.name
-		if nm.contains("Breakaway") or nm.contains("Swinging") or nm.contains("Skylight") or nm.contains("Crate") or nm.contains("Table") or nm.contains("Cover") or nm.contains("Turret") or nm.contains("Gate") or nm.contains("Door") or nm.contains("Plinth") or nm.contains("Slab") and nm.contains("Wet"):
+		if nm.contains("Breakaway") or nm.contains("Swinging") or nm.contains("Skylight") or nm.contains("Ceiling") or nm.contains("Roof") or nm.contains("Soffit") or nm.contains("Canopy") or nm.contains("Overhang") or nm.contains("Crate") or nm.contains("Table") or nm.contains("Cover") or nm.contains("Turret") or nm.contains("Gate") or nm.contains("Door") or nm.contains("Plinth") or nm.contains("Slab") and nm.contains("Wet"):
 			continue
 		var bs: BoxShape3D = null
 		var src_mat: Material = null
@@ -164,6 +164,8 @@ static func _build_grounded_architecture(geo_root: Node, mode: StringName, level
 
 		var cx: float = sb.position.x
 		var top_y: float = sb.position.y + bs.size.y * 0.5
+		if top_y > 1.2:
+			continue
 		var bot_y: float = sb.position.y - bs.size.y * 0.5
 		var w: float = bs.size.x
 		var d: float = bs.size.z
@@ -296,19 +298,36 @@ static func _dress_exits(interact_root: Node, level_num: int) -> void:
 				box_bottom_local_y = -((sub as CollisionShape3D).shape as BoxShape3D).size.y * 0.5
 		var sp: Sprite3D = _make_sprite("ExitSpriteVisual", exit_tex, exit_h)
 		if sp != null:
-			# Ground exit flush onto floor (tucking 0.05 m transparent edge cleanly).
+			# Ground exit flush onto floor centered directly on Area3D trigger.
 			var floor_local_y: float = -ch.position.y
 			if absf(ch.position.y + box_bottom_local_y) < 1.35:
 				floor_local_y = box_bottom_local_y
-			var target_y: float = floor_local_y + exit_h * 0.5 - 0.05
-			sp.position = Vector3(0.0, target_y, -0.25 if exit_tex == PROP_ARCH_EXIT else 0.05)
+			var is_boat: bool = (exit_tex == PROP_ZODIAC)
+			var target_y: float = floor_local_y + (exit_h * 0.34 if is_boat else exit_h * 0.5) - 0.05
+			sp.position = Vector3(0.0, target_y, -0.18 if exit_tex == PROP_ARCH_EXIT else 0.05)
 			if exit_tex == PROP_ARCH_EXIT:
 				sp.modulate = Color(1.06, 1.0, 0.92, 1.0)
 			ch.add_child(sp)
-			var flare: Node3D = CombatTelegraphFX.create_glint_star("ExitBeaconFlare", Color(1.0, 0.86, 0.42, 0.68), 0.68)
-			flare.visible = true
-			flare.position = Vector3(0.0, target_y + exit_h * 0.22, 0.25)
-			ch.add_child(flare)
+			if is_boat and not ch.has_node("ExitWaterSlip"):
+				var water_slip := MeshInstance3D.new()
+				water_slip.name = "ExitWaterSlip"
+				var wpm := PlaneMesh.new()
+				wpm.size = Vector2(9.2, 4.2)
+				water_slip.mesh = wpm
+				var wmat: Material = null
+				if ResourceLoader.exists("res://shaders/harbor_water.gdshader"):
+					var sm := ShaderMaterial.new()
+					sm.shader = load("res://shaders/harbor_water.gdshader") as Shader
+					wmat = sm
+				else:
+					var bm_w := StandardMaterial3D.new()
+					bm_w.albedo_color = Color(0.04, 0.11, 0.18, 0.94)
+					bm_w.roughness = 0.22
+					wmat = bm_w
+				water_slip.material_override = wmat
+				water_slip.position = Vector3(0.0, floor_local_y + 0.04, -0.15)
+				water_slip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				ch.add_child(water_slip)
 
 
 static func _dress_loot_chests(interact_root: Node) -> void:
@@ -340,10 +359,6 @@ static func _dress_checkpoints(interact_root: Node) -> void:
 			# Grounded flush onto the floor directly beneath CheckpointLamp (center sits 1.2 m above floor).
 			sp.position = Vector3(0.0, -1.2 + 0.95, -0.45)
 			ch.add_child(sp)
-			var glow: Node3D = CombatTelegraphFX.create_glint_star("CheckpointGlow", Color(1.0, 0.78, 0.30, 0.62), 0.58)
-			glow.visible = true
-			glow.position = Vector3(0.0, -1.2 + 1.54, -0.32)
-			ch.add_child(glow)
 
 
 static func _dress_padlocks(interact_root: Node) -> void:
@@ -359,6 +374,19 @@ static func _dress_padlocks(interact_root: Node) -> void:
 		if sp != null:
 			sp.position = Vector3(0.0, 0.0, 0.18)
 			ch.add_child(sp)
+		if not ch.has_node("HitGatePrompt"):
+			var lbl := Label3D.new()
+			lbl.name = "HitGatePrompt"
+			lbl.text = "HIT TO OPEN"
+			lbl.position = Vector3(0.0, 1.45, 0.25)
+			lbl.font_size = 34
+			lbl.pixel_size = 0.0085
+			lbl.modulate = Color(1.0, 0.86, 0.42, 1.0)
+			lbl.outline_size = 6
+			lbl.outline_modulate = Color(0.04, 0.05, 0.08, 0.95)
+			lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			lbl.no_depth_test = true
+			ch.add_child(lbl)
 
 
 static func _dress_lane_portals(interact_root: Node) -> void:
@@ -476,7 +504,10 @@ static func _dress_gates_and_doors(geo_root: Node, level_num: int) -> void:
 				tex_p = PROP_TOMB_DOOR
 			var sp: Sprite3D = _make_sprite("DoorSpriteVisual", tex_p, door_h)
 			if sp != null:
-				sp.position = Vector3(0.0, -ch.position.y + door_h * 0.5 - 0.04, 0.05)
+				# Angle 3/4 toward approaching player (-X) so gates read in 2.5D and never swallow Jashu.
+				sp.double_sided = true
+				sp.position = Vector3(0.0, -ch.position.y + door_h * 0.5 - 0.04, -0.18)
+				sp.rotation_degrees = Vector3(0.0, -64.0, 0.0)
 				if nm.contains("Clay"):
 					sp.modulate = Color(0.76, 0.56, 0.44, 1.0)
 				elif nm.contains("Gold"):
@@ -526,6 +557,16 @@ static func _raise_wall_run_walls(geo_root: Node) -> void:
 			nbs.size = new_sz
 			cs.shape = nbs
 		ch.position.y += delta_h * 0.5
+		if not ch.has_node("WallRunFoundation"):
+			var fnd := MeshInstance3D.new()
+			fnd.name = "WallRunFoundation"
+			var fbm := BoxMesh.new()
+			fbm.size = Vector3(new_sz.x, 12.0, maxf(0.45, new_sz.z + 0.08))
+			fnd.mesh = fbm
+			fnd.material_override = mi.material_override
+			fnd.position = Vector3(0.0, -new_sz.y * 0.5 - 6.0, -0.02)
+			fnd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			ch.add_child(fnd)
 
 
 static func _dress_fume_gas(geo_root: Node, level_num: int) -> void:

@@ -142,8 +142,8 @@ static func _attach_lamp_support(nsp: Sprite3D, pid: String, x: float, y: float,
 	if nsp.has_node("LampSupportPost"):
 		return
 	if _has_back_wall_behind(geo_root, x, z):
-		# Mounted directly onto a real solid back-wall — add a subtle warm beacon flare only.
-		var glow_w: Node3D = CombatTelegraphFX.create_glint_star("LampWarmGlow", Color(1.0, 0.78, 0.36, 0.36), 0.48)
+		# Mounted directly onto a real solid back-wall — keep subtle warm tint only.
+		var glow_w: Node3D = CombatTelegraphFX.create_glint_star("LampWarmGlow", Color(1.0, 0.78, 0.36, 0.24), 0.24)
 		glow_w.visible = true
 		glow_w.position = Vector3(0.0, 0.16, 0.08)
 		nsp.add_child(glow_w)
@@ -197,7 +197,7 @@ static func _attach_lamp_support(nsp: Sprite3D, pid: String, x: float, y: float,
 		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		post_root.add_child(arm)
 
-	var glow: Node3D = CombatTelegraphFX.create_glint_star("LampWarmGlow", Color(1.0, 0.80, 0.38, 0.42), 0.54)
+	var glow: Node3D = CombatTelegraphFX.create_glint_star("LampWarmGlow", Color(1.0, 0.80, 0.38, 0.26), 0.26)
 	glow.visible = true
 	glow.position = Vector3(0.0, 0.06, 0.08)
 	post_root.add_child(glow)

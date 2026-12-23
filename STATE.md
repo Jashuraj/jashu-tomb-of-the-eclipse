@@ -472,8 +472,15 @@
   - Pushed rusted dock railings in `scenes/levels/s1_l01_pier_nine.gd` behind background props (`z = -1.86`).
   - Added reusable `tools/capture_all_levels.tscn/.gd` and captured `70` `1280x720` Start/Door/Mid/Exit screenshots plus 4 overview contact sheets (`overview_L01_L05.png` .. `overview_L16_L20.png`) in ignored `raw_art/_level_screenshots/`.
   - Verified `L01_start.png` visually, `SPOILER_HITS=0`, `37/37` suites PASSED (`24` + `13` post-restart), `BOOT_EXIT=0`. No online upload performed.
+- **L1–L20 Visual Audit Fixes (Doors, Ceiling Wall, Cubes, Stripes, Boat Water, Thin Laser & Flares — LOCAL ONLY):**
+  - Fixed `systems/world_sprite_dresser.gd`: skipped `Ceiling`/`Roof`/`Soffit`/`Canopy`/`Overhang` and `top_y > 1.2` from generating downward `FoundationPlinth` blocks (fixed `L05_exit` solid brown blocking wall); angled all blocking gates/doors `rotation_degrees.y = -64.0` (`double_sided = true`, `z = -0.18`) facing Jashu; added `"HIT TO OPEN"` prompt on `BreakableLock`; added animated `harbor_water.gdshader` water slip under `PROP_ZODIAC` exit boats (`L04`, `L11`, `L12`); grounded `WallRun` foundations to `Y = -12.0 m`; removed stuck `ExitBeaconFlare` and `CheckpointGlow` stars.
+  - Updated `systems/s1_level_kit.gd`: full-depth `WallRunBaseFoundation` skirt, removed loud chalk stripes and `PortalGlow` star.
+  - Removed all colored horizontal wall-run stripes across `s1_l05`, `s1_l06`, `s1_l07`, `s1_l09`, `s1_l10`; dimmed/recessed floor cables in `s1_l13` and `s1_l14`; removed blocking `ClawWall` brick slab in `s1_l14`; grounded `AngledGraniteBank` in `s1_l11`.
+  - Replaced placeholder colored cubes with real sprites: `s1_l02` yellow `SecretRelicCase` -> `prop_loot_chest.png` (with gold highlight on unlock); `s1_l04` cyan shard cube -> `icon_scarab_shard.png` and clay cube -> `prop_stela.png`; `s1_l07` white box -> `prop_stela.png`; `s1_l09` cyan cube -> `icon_scarab_shard.png`.
+  - Slimmed `scenes/enemies/ironwing_rifle.gd` laser (`0.055 m`, `vfx_laser_beam.png`) originating from rifle muzzle barrel with brief `0.09 s` `SniperMuzzleFlash` and slim `0.036 m` tracer; dimmed `LampWarmGlow` in `systems/level_json_applier.gd` and hid `ClueFlare` in `s1_l01`.
+  - Re-captured all `70` PNGs and `4` overview sheets inside `raw_art/_level_screenshots/`; verified `SPOILER_HITS=0`, `37/37` suites PASSED (`EXIT=0`), `BOOT_EXIT=0`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
-- **Next Step:** Review `raw_art/_level_screenshots/overview_*.png` and apply level layout/door/prop fixes requested by user.
+- **Next Step:** Generate any optional custom props from the missing prompts list (`Sniper Watchtower`, `Wooden Boarding Pier`, `Iron Wing Gunship Animated Strip`), confirm whether to enforce kill-all-enemies gate on exits, then export Android APK when ready.
 
 ## Web Deployment Notes
 

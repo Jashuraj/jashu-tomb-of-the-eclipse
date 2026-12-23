@@ -41,7 +41,7 @@ var _tariq_sprite: AnimatedSprite3D = null
 var _nour_sprite: AnimatedSprite3D = null
 var _recall_zone: StoneRecallZone = null
 var _vault_gate: StaticBody3D = null
-var _secret_case: MeshInstance3D = null
+var _secret_case: Node3D = null
 var _rifle_m2_1: IronWingRifle = null
 var _active_mind_room: MindRoomOverlay = null
 var _tut_recall_shown: bool = false
@@ -508,20 +508,22 @@ func _build_interactables_and_echo() -> void:
 	_recall_zone.mind_lie_broken.connect(_on_mind_lie_broken)
 	interactables_root.add_child(_recall_zone)
 
-	# Secret Relic Case revealed when Mind Lie #1 shatters
-	_secret_case = MeshInstance3D.new()
-	_secret_case.name = "SecretRelicCase"
-	var cbox := BoxMesh.new()
-	cbox.size = Vector3(1.5, 1.2, 1.2)
-	var cmat := StandardMaterial3D.new()
-	cmat.albedo_color = Color(0.95, 0.78, 0.30, 1.0)
-	cmat.emission_enabled = true
-	cmat.emission = Color(0.23, 0.91, 1.0, 1.0)
-	cmat.emission_energy_multiplier = 0.25
-	_secret_case.mesh = cbox
-	_secret_case.material_override = cmat
-	_secret_case.position = Vector3(74.2, 0.6, -1.2)
-	interactables_root.add_child(_secret_case)
+	# Secret Relic Case revealed when Mind Lie #1 shatters (real chest sprite, zero yellow box!).
+	var c_root := Node3D.new()
+	c_root.name = "SecretRelicCase"
+	c_root.position = Vector3(74.2, 0.0, -1.2)
+	if ResourceLoader.exists("res://assets/sprites/props/prop_loot_chest.png"):
+		var csp := Sprite3D.new()
+		var ctex: Texture2D = load("res://assets/sprites/props/prop_loot_chest.png") as Texture2D
+		csp.texture = ctex
+		csp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		csp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		csp.shaded = true
+		csp.pixel_size = 1.15 / maxf(float(ctex.get_height()), 1.0)
+		csp.position = Vector3(0.0, 0.56, 0.0)
+		c_root.add_child(csp)
+	_secret_case = c_root as Node3D
+	interactables_root.add_child(c_root)
 
 	# Lane portals for optional upper gallery stealth flank
 	for px: float in [92.0, 142.0]:
@@ -686,9 +688,9 @@ func _on_mind_lie_broken(_echo_id: StringName, _clue_id: StringName, _secret_not
 	player.add_gold(200)
 	AudioManager.play_sfx(&"gold_pickup", 0.04, -2.0)
 	if _secret_case != null:
-		var smat: StandardMaterial3D = _secret_case.material_override as StandardMaterial3D
-		if smat != null:
-			smat.emission_energy_multiplier = 1.4
+		for ch: Node in _secret_case.get_children():
+			if ch is Sprite3D:
+				(ch as Sprite3D).modulate = Color(1.32, 1.24, 0.96, 1.0)
 	if _vault_gate != null:
 		var tw: Tween = create_tween()
 		tw.set_ignore_time_scale(true)

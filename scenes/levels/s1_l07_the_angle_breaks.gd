@@ -177,18 +177,6 @@ func _add_wall_run_zone(name_str: String, center: Vector3, sz: Vector3) -> WallR
 	bs.size = sz
 	cs.shape = bs
 	wz.add_child(cs)
-	var stripe := MeshInstance3D.new()
-	var sm := BoxMesh.new()
-	sm.size = Vector3(sz.x, 0.22, 0.08)
-	stripe.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.28, 0.90, 1.0, 0.78)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	stripe.material_override = mat
-	stripe.position = Vector3(0.0, 0.0, -0.05)
-	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wz.add_child(stripe)
 	interactables_root.add_child(wz)
 	return wz
 
@@ -262,17 +250,15 @@ func _build_interactables() -> void:
 	lbs.size = Vector3(2.4, 2.6, 2.4)
 	lcs.shape = lbs
 	_linen_clue_node.add_child(lcs)
-	var strip := MeshInstance3D.new()
-	var sbm := BoxMesh.new()
-	sbm.size = Vector3(0.45, 1.1, 0.14)
-	strip.mesh = sbm
-	var smat := StandardMaterial3D.new()
-	smat.albedo_color = Color(0.92, 0.86, 0.72, 1.0)
-	smat.emission_enabled = true
-	smat.emission = Color(0.92, 0.86, 0.72, 1.0)
-	smat.emission_energy_multiplier = 0.35
-	strip.material_override = smat
-	_linen_clue_node.add_child(strip)
+	if ResourceLoader.exists("res://assets/sprites/props/prop_stela.png"):
+		var lsp := Sprite3D.new()
+		var ltex: Texture2D = load("res://assets/sprites/props/prop_stela.png") as Texture2D
+		lsp.texture = ltex
+		lsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		lsp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		lsp.pixel_size = 1.05 / maxf(float(ltex.get_height()), 1.0)
+		lsp.position = Vector3(0.0, -0.48, 0.0)
+		_linen_clue_node.add_child(lsp)
 	_linen_clue_node.body_entered.connect(func(body: Node3D) -> void:
 		if body == player:
 			inspect_dry_linen()

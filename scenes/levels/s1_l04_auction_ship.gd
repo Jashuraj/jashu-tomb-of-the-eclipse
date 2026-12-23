@@ -409,15 +409,14 @@ func _build_interactables() -> void:
 	ssh.size = Vector3(1.6, 2.0, 2.2)
 	scs.shape = ssh
 	_shard_node.add_child(scs)
-	var smi := MeshInstance3D.new()
-	var sbm := BoxMesh.new()
-	sbm.size = Vector3(0.65, 0.85, 0.35)
-	var smat := StandardMaterial3D.new()
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	smat.albedo_color = Color(0.23, 0.91, 1.0, 1.0)
-	smi.mesh = sbm
-	smi.material_override = smat
-	_shard_node.add_child(smi)
+	if ResourceLoader.exists("res://assets/sprites/ui/icon_scarab_shard.png"):
+		var ssp := Sprite3D.new()
+		var stex: Texture2D = load("res://assets/sprites/ui/icon_scarab_shard.png") as Texture2D
+		ssp.texture = stex
+		ssp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		ssp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		ssp.pixel_size = 0.92 / maxf(float(stex.get_height()), 1.0)
+		_shard_node.add_child(ssp)
 	_shard_node.body_entered.connect(func(b: Node3D) -> void:
 		if b is JashuPlayer:
 			collect_shard_1()
@@ -435,14 +434,16 @@ func _build_interactables() -> void:
 	ksh.size = Vector3(1.5, 2.0, 2.2)
 	kcs.shape = ksh
 	_clay_node.add_child(kcs)
-	var kmi := MeshInstance3D.new()
-	var kbm := BoxMesh.new()
-	kbm.size = Vector3(0.55, 0.45, 0.35)
-	var kmat := StandardMaterial3D.new()
-	kmat.albedo_color = Color(0.84, 0.56, 0.34, 1.0)
-	kmi.mesh = kbm
-	kmi.material_override = kmat
-	_clay_node.add_child(kmi)
+	if ResourceLoader.exists("res://assets/sprites/props/prop_stela.png"):
+		var ksp := Sprite3D.new()
+		var ktex: Texture2D = load("res://assets/sprites/props/prop_stela.png") as Texture2D
+		ksp.texture = ktex
+		ksp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		ksp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		ksp.shaded = true
+		ksp.pixel_size = 1.05 / maxf(float(ktex.get_height()), 1.0)
+		ksp.position = Vector3(0.0, -0.38, 0.0)
+		_clay_node.add_child(ksp)
 	_clay_node.body_entered.connect(func(b: Node3D) -> void:
 		if b is JashuPlayer:
 			inspect_clay_clue()

@@ -194,18 +194,6 @@ func _add_wall_run_zone(name_str: String, center: Vector3, sz: Vector3) -> WallR
 	bs.size = sz
 	cs.shape = bs
 	wz.add_child(cs)
-	var stripe := MeshInstance3D.new()
-	var sm := BoxMesh.new()
-	sm.size = Vector3(sz.x, 0.24, 0.08)
-	stripe.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.95, 0.80, 0.28, 0.82)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	stripe.material_override = mat
-	stripe.position = Vector3(0.0, 0.0, -0.05)
-	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wz.add_child(stripe)
 	interactables_root.add_child(wz)
 	return wz
 
