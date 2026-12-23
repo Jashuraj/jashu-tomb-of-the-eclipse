@@ -8,8 +8,14 @@ uniform float tile_x : hint_range(0.5, 8.0) = 1.8;
 uniform float intensity : hint_range(0.5, 2.0) = 1.15;
 uniform float is_boss : hint_range(0.0, 1.0) = 0.0;
 uniform float fill_ratio : hint_range(0.0, 1.0) = 1.0;
+uniform float bar_width_px : hint_range(16.0, 1024.0) = 269.0;
+uniform float bevel_px : hint_range(0.0, 32.0) = 0.0;
 
 void fragment() {
+	float x_bar_px = UV.x * bar_width_px * fill_ratio;
+	if (bevel_px > 0.0 && x_bar_px > (bar_width_px - UV.y * bevel_px)) {
+		discard;
+	}
 	float x_scaled = UV.x * max(fill_ratio, 0.001) * tile_x;
 	float t = TIME * flow_speed;
 	float wave = sin(x_scaled * 6.0 - t * 5.0) * 0.035 + cos(x_scaled * 11.0 + t * 3.4) * 0.018;

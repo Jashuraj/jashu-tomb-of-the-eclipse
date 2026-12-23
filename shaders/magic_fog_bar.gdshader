@@ -6,8 +6,14 @@ uniform sampler2D fog_tex : repeat_enable, filter_linear;
 uniform float flow_speed : hint_range(0.02, 1.0) = 0.14;
 uniform float tile_x : hint_range(0.5, 6.0) = 1.65;
 uniform float fill_ratio : hint_range(0.0, 1.0) = 1.0;
+uniform float bar_width_px : hint_range(16.0, 1024.0) = 217.0;
+uniform float bevel_px : hint_range(0.0, 32.0) = 0.0;
 
 void fragment() {
+	float x_bar_px = UV.x * bar_width_px * fill_ratio;
+	if (bevel_px > 0.0 && x_bar_px > (bar_width_px - UV.y * bevel_px)) {
+		discard;
+	}
 	float x_scaled = UV.x * max(fill_ratio, 0.001) * tile_x;
 	float t = TIME * flow_speed;
 	float drift = sin(x_scaled * 4.5 + t * 3.8) * 0.06;

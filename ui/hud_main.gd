@@ -50,6 +50,12 @@ const TEX_NOIR_ICON_GOLD: String = NOIR_DIR + "noir_icon_gold.png"
 const TEX_NOIR_ICON_SHARD: String = NOIR_DIR + "noir_icon_shard.png"
 const TEX_NOIR_HP_LIQUID: String = NOIR_DIR + "noir_hp_liquid.png"
 const TEX_NOIR_LUC_FOG: String = NOIR_DIR + "noir_lucidity_fog.png"
+const POWER_ICON_PATHS: Dictionary = {
+	&"stone_recall": NOIR_DIR + "power_icon_recall.png",
+	&"weight_shift": NOIR_DIR + "power_icon_weight.png",
+	&"self_blind": NOIR_DIR + "power_icon_blind.png",
+	&"cold_weld": NOIR_DIR + "power_icon_weld.png",
+}
 const SHADER_LIQUID_BAR: String = "res://shaders/liquid_bar.gdshader"
 const SHADER_FOG_BAR: String = "res://shaders/magic_fog_bar.gdshader"
 const LOW_PORTRAIT_THRESHOLD: int = 35
@@ -75,22 +81,31 @@ class _BarTrailOverlay extends Control:
 	var trail_ratio: float = 1.0
 	var phase_notches: PackedFloat32Array = PackedFloat32Array()
 	var trail_color: Color = Color(0.96, 0.82, 0.46, 0.92)
+	var bevel_px: float = 0.0
 
 	func _draw() -> void:
 		if size.x <= 2.0 or size.y <= 2.0:
 			return
-		var inner_x: float = 1.0
-		var inner_y: float = 1.0
-		var inner_w: float = maxf(0.0, size.x - 2.0)
-		var inner_h: float = maxf(0.0, size.y - 2.0)
+		var inner_x: float = 0.0 if bevel_px > 0.0 else 1.0
+		var inner_y: float = 0.0 if bevel_px > 0.0 else 1.0
+		var inner_w: float = maxf(0.0, size.x if bevel_px > 0.0 else (size.x - 2.0))
+		var inner_h: float = maxf(0.0, size.y if bevel_px > 0.0 else (size.y - 2.0))
+		var top_cap: float = inner_x + inner_w
+		var bot_cap: float = maxf(inner_x, top_cap - bevel_px)
 		if trail_ratio > fill_ratio + 0.002:
 			var x0: float = inner_x + inner_w * clampf(fill_ratio, 0.0, 1.0)
 			var x1: float = inner_x + inner_w * clampf(trail_ratio, 0.0, 1.0)
 			if x1 > x0:
-				draw_rect(Rect2(x0, inner_y, x1 - x0, inner_h), trail_color)
+				var pts := PackedVector2Array([
+					Vector2(minf(x0, top_cap), inner_y),
+					Vector2(minf(x1, top_cap), inner_y),
+					Vector2(minf(x1, bot_cap), inner_y + inner_h),
+					Vector2(minf(x0, bot_cap), inner_y + inner_h),
+				])
+				draw_colored_polygon(pts, trail_color)
 		# Crisp subtle top highlight sheen along filled bar.
 		var fill_w: float = inner_w * clampf(fill_ratio, 0.0, 1.0)
-		if fill_w > 2.0:
+		if fill_w > 2.0 and bevel_px <= 0.0:
 			draw_rect(Rect2(inner_x, inner_y, fill_w, 2.0), Color(1.0, 0.96, 0.88, 0.24))
 		# Optional boss phase threshold notches.
 		for notch: float in phase_notches:
@@ -123,7 +138,9 @@ var _aim_reticle: AimReticle = null
 # AAA combat feedback states
 var _vignette_rect: TextureRect = null
 var _hp_trail_overlay: _BarTrailOverlay = null
+var _luc_trail_overlay: _BarTrailOverlay = null
 var _boss_trail_overlay: _BarTrailOverlay = null
+var _power_icon_rect: TextureRect = null
 var _hp_ratio: float = 1.0
 var _hp_trail_ratio: float = 1.0
 var _hp_trail_hold: float = 0.0
@@ -349,6 +366,7 @@ func _setup_aaa_chrome() -> void:
 	_hp_fill_noir = _make_gradient_bar_style(Color(0.42, 0.06, 0.08, 1.0), Color(0.76, 0.12, 0.15, 1.0), Color(0.90, 0.24, 0.22, 1.0))
 	_luc_fill_noir = _make_gradient_bar_style(Color(0.05, 0.30, 0.40, 1.0), Color(0.14, 0.64, 0.78, 1.0), Color(0.46, 0.90, 0.98, 1.0))
 	_setup_noir_bar_fx()
+	_setup_power_icon_slot()
 	if ResourceLoader.exists(TEX_NOIR_BANNER):
 		var nb_tex: Texture2D = load(TEX_NOIR_BANNER) as Texture2D
 		var bn_sb := StyleBoxTexture.new()
@@ -386,6 +404,8 @@ func _setup_noir_bar_fx() -> void:
 		_hp_liquid_mat.set_shader_parameter("tile_x", 1.8)
 		_hp_liquid_mat.set_shader_parameter("is_boss", 0.0)
 		_hp_liquid_mat.set_shader_parameter("fill_ratio", 1.0)
+		_hp_liquid_mat.set_shader_parameter("bar_width_px", 269.0)
+		_hp_liquid_mat.set_shader_parameter("bevel_px", 8.0)
 		_hp_liquid_rect = TextureRect.new()
 		_hp_liquid_rect.name = "HpLiquidStream"
 		_hp_liquid_rect.texture = liq_tex
@@ -405,6 +425,8 @@ func _setup_noir_bar_fx() -> void:
 		_boss_liquid_mat.set_shader_parameter("tile_x", 2.6)
 		_boss_liquid_mat.set_shader_parameter("is_boss", 1.0)
 		_boss_liquid_mat.set_shader_parameter("fill_ratio", 1.0)
+		_boss_liquid_mat.set_shader_parameter("bar_width_px", 484.0)
+		_boss_liquid_mat.set_shader_parameter("bevel_px", 0.0)
 		_boss_liquid_rect = TextureRect.new()
 		_boss_liquid_rect.name = "BossLiquidStream"
 		_boss_liquid_rect.texture = liq_tex
@@ -425,6 +447,8 @@ func _setup_noir_bar_fx() -> void:
 		_luc_fog_mat.set_shader_parameter("flow_speed", 0.14)
 		_luc_fog_mat.set_shader_parameter("tile_x", 1.65)
 		_luc_fog_mat.set_shader_parameter("fill_ratio", 1.0)
+		_luc_fog_mat.set_shader_parameter("bar_width_px", 217.0)
+		_luc_fog_mat.set_shader_parameter("bevel_px", 5.5)
 		_luc_fog_rect = TextureRect.new()
 		_luc_fog_rect.name = "LucidityMagicFog"
 		_luc_fog_rect.texture = fog_tex
@@ -436,6 +460,19 @@ func _setup_noir_bar_fx() -> void:
 		_luc_fog_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		lucidity_bar.add_child(_luc_fog_rect)
 		lucidity_bar.move_child(_luc_fog_rect, 0)
+
+
+func _setup_power_icon_slot() -> void:
+	if ammo_label == null or ammo_label.has_node("PowerIconSlot"):
+		return
+	_power_icon_rect = TextureRect.new()
+	_power_icon_rect.name = "PowerIconSlot"
+	_power_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_power_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_power_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_power_icon_rect.position = Vector2(2.0, -2.0)
+	_power_icon_rect.size = Vector2(32.0, 32.0)
+	ammo_label.add_child(_power_icon_rect)
 
 
 func _sync_noir_bar_fx() -> void:
@@ -521,8 +558,11 @@ func _apply_hud_style(style_id: String) -> void:
 			st.set_border_width_all(0)
 			st.bg_color = Color(0.02, 0.02, 0.03, 0.0)
 		_portrait_style_gold.border_color = Color(0.784, 0.643, 0.365, 0.0)
-		hp_bar.custom_minimum_size = Vector2(261.0, 15.0)
-		lucidity_bar.custom_minimum_size = Vector2(211.0, 11.0)
+		hp_bar.custom_minimum_size = Vector2(269.0, 15.0)
+		lucidity_bar.custom_minimum_size = Vector2(217.0, 11.0)
+		if _hp_trail_overlay != null:
+			_hp_trail_overlay.bevel_px = 8.0
+			_hp_trail_overlay.queue_redraw()
 		lucidity_icon.custom_minimum_size = Vector2(0.0, 11.0)
 		lucidity_icon.modulate.a = 0.0
 		if luc_row != null:
@@ -571,6 +611,9 @@ func _apply_hud_style(style_id: String) -> void:
 		_portrait_style_gold.border_color = Color(0.88, 0.72, 0.36, 0.0)
 		hp_bar.custom_minimum_size = Vector2(218.0, 18.0)
 		lucidity_bar.custom_minimum_size = Vector2(200.0, 15.0)
+		if _hp_trail_overlay != null:
+			_hp_trail_overlay.bevel_px = 0.0
+			_hp_trail_overlay.queue_redraw()
 		lucidity_icon.custom_minimum_size = Vector2(0.0, 18.0)
 		lucidity_icon.modulate.a = 0.0
 		if luc_row != null:
@@ -614,6 +657,9 @@ func _apply_hud_style(style_id: String) -> void:
 		_portrait_style_gold.border_color = Color(0.84, 0.68, 0.36, 0.88)
 		hp_bar.custom_minimum_size = Vector2(186.0, 12.0)
 		lucidity_bar.custom_minimum_size = Vector2(164.0, 9.0)
+		if _hp_trail_overlay != null:
+			_hp_trail_overlay.bevel_px = 0.0
+			_hp_trail_overlay.queue_redraw()
 		lucidity_icon.custom_minimum_size = Vector2(16.0, 16.0)
 		lucidity_icon.modulate.a = 1.0
 		if luc_row != null:
@@ -683,15 +729,15 @@ func _apply_hud_style(style_id: String) -> void:
 		tac_sb.content_margin_right = 18.0
 		tac_sb.content_margin_top = 10.0
 		tac_sb.content_margin_bottom = 10.0
-		top_right_panel.custom_minimum_size = Vector2(188.0, 98.0)
+		top_right_panel.custom_minimum_size = Vector2(204.0, 98.0)
 		top_right_panel.add_theme_stylebox_override("panel", tac_sb)
 		ammo_label.custom_minimum_size = Vector2(0.0, 0.0)
 		ammo_label.size_flags_horizontal = Control.SIZE_FILL
-		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		ammo_label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		power_badge.custom_minimum_size = Vector2(0.0, 0.0)
 		power_badge.size_flags_horizontal = Control.SIZE_FILL
-		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		power_badge.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	else:
 		top_right_panel.custom_minimum_size = Vector2.ZERO
@@ -721,7 +767,12 @@ func _apply_hud_style(style_id: String) -> void:
 		b.add_theme_stylebox_override("pressed", icon_press)
 		b.add_theme_stylebox_override("focus", icon_hover)
 
+	if _power_icon_rect != null:
+		_power_icon_rect.visible = use_noir
+		_power_icon_rect.position = Vector2(0.0, 4.0)
+		_power_icon_rect.size = Vector2(34.0, 34.0)
 	_load_hud_icons()
+	_on_active_power_changed(GameManager.active_power)
 	_sync_noir_bar_fx()
 	_on_ammo_changed(_last_mag, _last_reserve, _last_reloading)
 
@@ -1306,6 +1357,15 @@ func _on_active_power_changed(power_id: StringName) -> void:
 	btn_power.label_text = short_name
 	btn_power.border_color = pcol
 	btn_power.active_color = Color(pcol.r, pcol.g, pcol.b, 0.92)
+	var icon_path: String = str(POWER_ICON_PATHS.get(power_id, ICON_MIND_POWER_PATH))
+	var icon_tex: Texture2D = load(icon_path) as Texture2D if ResourceLoader.exists(icon_path) else (load(ICON_MIND_POWER_PATH) as Texture2D if ResourceLoader.exists(ICON_MIND_POWER_PATH) else null)
+	if _power_icon_rect != null:
+		_power_icon_rect.texture = icon_tex
+		_power_icon_rect.visible = (_hud_style == "noir") and (icon_tex != null)
+	if icon_tex != null:
+		btn_power.icon_texture = icon_tex
+		btn_power.icon_scale = 0.82
+		btn_power.icon_modulate = Color.WHITE
 	btn_power.queue_redraw()
 
 

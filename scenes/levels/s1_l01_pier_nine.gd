@@ -627,7 +627,7 @@ func _build_dock_props() -> void:
 			bbm.size = Vector3(w, 0.045, 0.045)
 			bar.mesh = bbm
 			bar.material_override = rust_rail_mat
-			bar.position = Vector3(mid, ry, -1.52)
+			bar.position = Vector3(mid, ry, -1.86)
 			bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			props.add_child(bar)
 		var count: int = maxi(2, int(w / 2.8))
@@ -638,7 +638,7 @@ func _build_dock_props() -> void:
 			pm.size = Vector3(0.06, 0.96, 0.06)
 			post.mesh = pm
 			post.material_override = rust_rail_mat
-			post.position = Vector3(lerpf(sx, ex, t), 0.48, -1.52)
+			post.position = Vector3(lerpf(sx, ex, t), 0.48, -1.86)
 			post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			props.add_child(post)
 

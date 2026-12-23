@@ -466,8 +466,14 @@
   - Fixed Jashu portrait ring flush fit (`96x96`, `clip_children = CLIP_CHILDREN_DISABLED`, `shaders/circle_clip.gdshader` `0.486..0.50`, exact `124 px` frame height), centered `TopRight` icons (`32x32`, balanced `separation=10` inside `188x98` plaque), and wired `icon_parry.png` onto `btn_parry`.
   - Removed all 11 procedural `PierLampPost_*` (`CylinderMesh` + `SphereMesh` yellow bulbs) from `scenes/levels/s1_l01_pier_nine.gd`, plus removed the default glowing `CylinderMesh` lantern and upgraded `FireBrazier_*` to `prop_brazier.png` sprites in `scenes/levels/s1_l05_bent_pyramid.gd`.
   - Visually verified `1280x720` capture `raw_art/_audit_sheets/l1_noir_hud_v3.png` and verified `SPOILER_HITS=0`, `37/37` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
+- **Noir Bevel-Fill Bars, Power Emblems, Railing Depth & L1–L20 Screenshot Capture (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Extended `HealthBar` (`269x15`, `bevel_px=8.0`) and `LucidityBar` (`217x11`, `bevel_px=5.5`) with exact diagonal bevel discard inside `shaders/liquid_bar.gdshader`, `shaders/magic_fog_bar.gdshader`, and `_BarTrailOverlay` (`draw_colored_polygon`) so bars fill 100% into the slanted bronze frame tips.
+  - Generated and packed 4 power emblems via `tools/pack_noir_powers.py` (`power_icon_recall.png`, `power_icon_weight.png`, `power_icon_blind.png`, `power_icon_weld.png`) in `assets/sprites/ui/noir_hud/`; wired dynamic active power logo into `TopRight` (`PowerIconSlot`) and mobile `btn_power` inside `ui/hud_main.gd`.
+  - Pushed rusted dock railings in `scenes/levels/s1_l01_pier_nine.gd` behind background props (`z = -1.86`).
+  - Added reusable `tools/capture_all_levels.tscn/.gd` and captured `70` `1280x720` Start/Door/Mid/Exit screenshots plus 4 overview contact sheets (`overview_L01_L05.png` .. `overview_L16_L20.png`) in ignored `raw_art/_level_screenshots/`.
+  - Verified `L01_start.png` visually, `SPOILER_HITS=0`, `37/37` suites PASSED (`24` + `13` post-restart), `BOOT_EXIT=0`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
-- **Next Step:** Playtest animated Noir Relic HUD and cleaned Pier Nine, then export Android APK when ready.
+- **Next Step:** Review `raw_art/_level_screenshots/overview_*.png` and apply level layout/door/prop fixes requested by user.
 
 ## Web Deployment Notes
 
