@@ -25,6 +25,8 @@ var _open_tween: Tween = null
 @onready var touch_scale_slider: HSlider = $SafeArea/Center/Panel/VBox/Grid/TouchScaleSlider
 @onready var touch_sc_val: Label = $SafeArea/Center/Panel/VBox/Grid/TouchScVal
 @onready var subtitle_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/SubtitleOption
+@onready var hud_style_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/HudStyleOption
+@onready var touch_mode_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/TouchModeOption
 @onready var save_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/SaveBtn
 @onready var back_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/BackBtn
 
@@ -44,6 +46,7 @@ func _ready() -> void:
 	for c: Control in [
 		master_slider, music_slider, sfx_slider, graphics_opt,
 		touch_opacity_slider, touch_scale_slider, subtitle_opt,
+		hud_style_opt, touch_mode_opt,
 		save_btn, back_btn,
 	]:
 		c.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -57,6 +60,13 @@ func _ready() -> void:
 	subtitle_opt.clear()
 	subtitle_opt.add_item("Normal", 0)
 	subtitle_opt.add_item("Large", 1)
+	hud_style_opt.clear()
+	hud_style_opt.add_item("Minimal Obsidian (Default)", 0)
+	hud_style_opt.add_item("Sculpted Egyptian Gold", 1)
+	touch_mode_opt.clear()
+	touch_mode_opt.add_item("Auto (Mobile & Web)", 0)
+	touch_mode_opt.add_item("Always On", 1)
+	touch_mode_opt.add_item("Always Off", 2)
 
 	load_from_save()
 	master_slider.value_changed.connect(_on_audio_slider_changed)
@@ -95,6 +105,9 @@ func load_from_save() -> void:
 	touch_opacity_slider.set_value_no_signal(float(s.get("touch_opacity", 0.78)))
 	touch_scale_slider.set_value_no_signal(float(s.get("touch_scale", 1.0)))
 	subtitle_opt.selected = 1 if str(s.get("subtitle_size", "normal")) == "large" else 0
+	hud_style_opt.selected = 1 if str(s.get("hud_style", "minimal")) == "egyptian" else 0
+	var tm: String = str(s.get("touch_mode", "auto"))
+	touch_mode_opt.selected = 1 if tm == "on" else (2 if tm == "off" else 0)
 	_refresh_value_labels()
 
 
@@ -120,6 +133,8 @@ func collect_settings() -> Dictionary:
 		"touch_opacity": touch_opacity_slider.value,
 		"touch_scale": touch_scale_slider.value,
 		"subtitle_size": "large" if subtitle_opt.selected == 1 else "normal",
+		"hud_style": "egyptian" if hud_style_opt.selected == 1 else "minimal",
+		"touch_mode": "on" if touch_mode_opt.selected == 1 else ("off" if touch_mode_opt.selected == 2 else "auto"),
 	}
 
 

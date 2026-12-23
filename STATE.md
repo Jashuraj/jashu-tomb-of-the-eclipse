@@ -446,8 +446,15 @@
   - Replaced `LightShaftA/B` vertical-only gradient with soft horizontal + vertical feathered `ImageTexture` so no hard diagonal beam edge appears.
   - Preserved `EclipseAAATheme.format_tracked("NEW GAME")` clean word spacing and `"High"` graphics preset support.
   - Updated `tests/test_aaa_pass1.gd` and `tests/test_eclipse_menu.gd` to assert the sanctuary menu and removed pillar; verified live `1280x720` screenshot plus `5/5` menu suites (`test_eclipse_menu`, `test_aaa_pass1`, `test_step2a`, `test_step2c`, `test_step2g`) PASSED.
+- **HUD Overhaul, Keyboard Combat, Auto Web Touch & Slanted Rain Fix (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Added keyboard bindings `J` (`slash`), `K` (`dodge`), `L` (`shoot`), and `I` (`parry`) in `project.godot` alongside existing mouse/Shift/F bindings; updated `ui/components/controls_panel.gd` and L1/L3 tutorials.
+  - Added `hud_style` (`"minimal"` default | `"egyptian"`) and `touch_mode` (`"auto"` default | `"on"` | `"off"`) in `autoloads/SaveManager.gd` with live switching in `ui/settings_menu.tscn/.gd` and `ui/pause_menu.tscn/.gd`.
+  - Upgraded `ui/hud_main.gd` with sleek obsidian `"minimal"` default HUD, crisp `hud_icon_lucidity.png` bolt in both modes, fixed Egyptian `SHARDS: 0/4` bevel clipping, and web/Android mobile auto-detection via `OS.has_feature`, `DisplayServer.is_touchscreen_available()`, and safe `JavaScriptBridge.eval()`.
+  - Synced `ui/dialogue_overlay.gd` live to `hud_style` (`"minimal"` sleek card vs `"egyptian"` sculpted frame).
+  - Replaced static frozen `BoxMesh` rain sticks and flat untextured splash quads with animated slanted `CPUParticles3D` rain (`amount=180`, soft-tapered streaks, soft elliptical splash texture) in `scenes/levels/s1_l01_pier_nine.gd`, `scenes/levels/s1_l03_viaduct_chase.gd`, and `systems/foreground_parallax_layer.gd`.
+  - Visually inspected `1280x720` capture `raw_art/_audit_sheets/l1_after_minimal_fix.png` and verified `SPOILER_HITS=0`, `37/37` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
-- **Next Step:** Playtest restored sanctuary menu and Level 1 Egyptian HUD, then export Android APK when ready.
+- **Next Step:** Playtest minimal HUD, `J/K/L/I` combat keys, live HUD switcher, and falling harbor rain, then export Android APK when ready.
 
 ## Web Deployment Notes
 

@@ -124,6 +124,13 @@ var _fx_time: float = 0.0
 var _portrait_style_gold: StyleBoxFlat = null
 var _portrait_style_low_hp: StyleBoxFlat = null
 var _portrait_style_low_luc: StyleBoxFlat = null
+var _hud_style: String = "minimal"
+var _last_mag: int = 12
+var _last_reserve: int = 36
+var _last_reloading: bool = false
+var _crest_emblem: TextureRect = null
+var _boss_crest_emblem: TextureRect = null
+var _top_align_spacer: Control = null
 
 @onready var safe_area_hud: MarginContainer = $SafeAreaHUD
 @onready var top_left_panel: PanelContainer = $SafeAreaHUD/RootVBox/TopRow/TopLeft
@@ -209,9 +216,9 @@ func _ready() -> void:
 	)
 
 	_setup_touch_controls()
-	_touch_detected = OS.has_feature("mobile")
-	_refresh_touch_visibility()
+	_touch_detected = _detect_touch_platform()
 	_apply_hud_settings(SaveManager.get_settings())
+	_refresh_touch_visibility()
 	SaveManager.settings_changed.connect(_apply_hud_settings)
 
 	GameManager.level_changed.connect(_on_level_changed)
@@ -267,89 +274,139 @@ func _setup_aaa_chrome() -> void:
 	tutorial_label.add_theme_font_override("font", EclipseAAATheme.get_header_font())
 	boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(false))
 
-	_portrait_style_gold = _make_portrait_ring(Color(0.88, 0.72, 0.36, 0.0))
+	_portrait_style_gold = _make_portrait_ring(Color(0.88, 0.72, 0.36, 0.90))
 	_portrait_style_low_hp = _make_portrait_ring(EclipseAAATheme.CRIMSON_BRIGHT)
 	_portrait_style_low_luc = _make_portrait_ring(EclipseAAATheme.CYAN)
 
-	# --- PREMIUM EGYPTIAN GOLD HUD SKIN ---
-	if ResourceLoader.exists(TEX_HUD_TOPLEFT):
-		var tl_tex: Texture2D = load(TEX_HUD_TOPLEFT) as Texture2D
-		if tl_tex != null:
-			var tl_sb := StyleBoxTexture.new()
-			tl_sb.texture = tl_tex
-			tl_sb.content_margin_left = 29.0
-			tl_sb.content_margin_top = 12.0
-			tl_sb.content_margin_right = 20.0
-			tl_sb.content_margin_bottom = 35.0
-			top_left_panel.custom_minimum_size = Vector2(435.0, 151.0)
-			top_left_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			top_left_panel.add_theme_stylebox_override("panel", tl_sb)
-			top_left_hbox.add_theme_constant_override("separation", 53)
-			portrait_frame.custom_minimum_size = Vector2(104.0, 104.0)
-			portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			for st: StyleBoxFlat in [_portrait_style_gold, _portrait_style_low_hp, _portrait_style_low_luc]:
-				st.set_corner_radius_all(52)
-				st.bg_color = Color(0.03, 0.04, 0.06, 1.0)
-			hp_bar.custom_minimum_size = Vector2(218.0, 18.0)
-			lucidity_bar.custom_minimum_size = Vector2(200.0, 15.0)
-			# Keep LucidityIcon texture != null & MOUSE_FILTER_IGNORE for tests while letting
-			# the sculpted glowing bolt on hud_topleft_frame.png show cleanly without double icon.
-			lucidity_icon.custom_minimum_size = Vector2(0.0, 18.0)
-			lucidity_icon.modulate.a = 0.0
-			var luc_row: HBoxContainer = lucidity_bar.get_parent() as HBoxContainer
-			if luc_row != null:
-				luc_row.add_theme_constant_override("separation", 0)
-			gold_label.add_theme_font_size_override("font_size", 12)
-			shards_label.add_theme_font_size_override("font_size", 12)
-			var counters_row: HBoxContainer = gold_label.get_parent().get_parent() as HBoxContainer
-			if counters_row != null:
-				counters_row.custom_minimum_size.y = 28.0
-				counters_row.add_theme_constant_override("separation", 12)
-			var bars_v: VBoxContainer = hp_bar.get_parent() as VBoxContainer
-			if bars_v != null:
-				bars_v.size_flags_vertical = Control.SIZE_FILL
-				bars_v.add_theme_constant_override("separation", 14)
-				if not bars_v.has_node("TopAlignSpacer"):
-					var top_sp := Control.new()
-					top_sp.name = "TopAlignSpacer"
-					top_sp.custom_minimum_size = Vector2(0.0, 0.0)
-					top_sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-					bars_v.add_child(top_sp)
-					bars_v.move_child(top_sp, 0)
-			var empty_bg := StyleBoxEmpty.new()
-			hp_bar.add_theme_stylebox_override("background", empty_bg)
-			lucidity_bar.add_theme_stylebox_override("background", empty_bg)
-	portrait_frame.add_theme_stylebox_override("panel", _portrait_style_gold)
-
-	# Winged Egyptian Scarab Crest crowning TopCenterBanner & BossBarPanel
+	# Build optional crest emblems once and toggle visibility via _apply_hud_style().
 	if ResourceLoader.exists(TEX_HUD_CREST):
 		var crest_tex: Texture2D = load(TEX_HUD_CREST) as Texture2D
 		if crest_tex != null:
 			var bv: VBoxContainer = banner_title.get_parent() as VBoxContainer
 			if bv != null and not bv.has_node("CrestEmblem"):
-				var cr := TextureRect.new()
-				cr.name = "CrestEmblem"
-				cr.texture = crest_tex
-				cr.custom_minimum_size = Vector2(184.0, 42.0)
-				cr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				cr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				bv.add_child(cr)
-				bv.move_child(cr, 0)
+				_crest_emblem = TextureRect.new()
+				_crest_emblem.name = "CrestEmblem"
+				_crest_emblem.texture = crest_tex
+				_crest_emblem.custom_minimum_size = Vector2(184.0, 42.0)
+				_crest_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				_crest_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				_crest_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				bv.add_child(_crest_emblem)
+				bv.move_child(_crest_emblem, 0)
 			var bsv: VBoxContainer = boss_name_label.get_parent() as VBoxContainer
 			if bsv != null and not bsv.has_node("BossCrestEmblem"):
-				var bcr := TextureRect.new()
-				bcr.name = "BossCrestEmblem"
-				bcr.texture = crest_tex
-				bcr.custom_minimum_size = Vector2(210.0, 48.0)
-				bcr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				bcr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				bcr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				bsv.add_child(bcr)
-				bsv.move_child(bcr, 0)
+				_boss_crest_emblem = TextureRect.new()
+				_boss_crest_emblem.name = "BossCrestEmblem"
+				_boss_crest_emblem.texture = crest_tex
+				_boss_crest_emblem.custom_minimum_size = Vector2(210.0, 48.0)
+				_boss_crest_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				_boss_crest_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				_boss_crest_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				bsv.add_child(_boss_crest_emblem)
+				bsv.move_child(_boss_crest_emblem, 0)
 
-	# TopRight: Sculpted Gold Ammo Frame, Glowing Cyan Power Frame, and 3 Ornate Gold Buttons!
-	var has_tr_skin: bool = ResourceLoader.exists(TEX_HUD_AMMO) and ResourceLoader.exists(TEX_HUD_POWER)
+	var bars_v: VBoxContainer = hp_bar.get_parent() as VBoxContainer
+	if bars_v != null and not bars_v.has_node("TopAlignSpacer"):
+		_top_align_spacer = Control.new()
+		_top_align_spacer.name = "TopAlignSpacer"
+		_top_align_spacer.custom_minimum_size = Vector2(0.0, 0.0)
+		_top_align_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bars_v.add_child(_top_align_spacer)
+		bars_v.move_child(_top_align_spacer, 0)
+
+	_apply_hud_style(str(SaveManager.get_settings().get("hud_style", "minimal")))
+
+
+func _apply_hud_style(style_id: String) -> void:
+	_hud_style = "egyptian" if style_id == "egyptian" else "minimal"
+	var use_egypt: bool = (_hud_style == "egyptian") and ResourceLoader.exists(TEX_HUD_TOPLEFT)
+	var bars_v: VBoxContainer = hp_bar.get_parent() as VBoxContainer
+	var luc_row: HBoxContainer = lucidity_bar.get_parent() as HBoxContainer
+	var counters_row: HBoxContainer = gold_label.get_parent().get_parent() as HBoxContainer
+
+	if _crest_emblem != null:
+		_crest_emblem.visible = use_egypt
+	if _boss_crest_emblem != null:
+		_boss_crest_emblem.visible = use_egypt
+	if _top_align_spacer != null:
+		_top_align_spacer.visible = use_egypt
+
+	if use_egypt:
+		var tl_tex: Texture2D = load(TEX_HUD_TOPLEFT) as Texture2D
+		var tl_sb := StyleBoxTexture.new()
+		tl_sb.texture = tl_tex
+		tl_sb.content_margin_left = 29.0
+		tl_sb.content_margin_top = 12.0
+		tl_sb.content_margin_right = 20.0
+		tl_sb.content_margin_bottom = 35.0
+		top_left_panel.custom_minimum_size = Vector2(435.0, 151.0)
+		top_left_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		top_left_panel.add_theme_stylebox_override("panel", tl_sb)
+		top_left_hbox.add_theme_constant_override("separation", 53)
+		portrait_frame.custom_minimum_size = Vector2(104.0, 104.0)
+		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		for st: StyleBoxFlat in [_portrait_style_gold, _portrait_style_low_hp, _portrait_style_low_luc]:
+			st.set_corner_radius_all(52)
+			st.bg_color = Color(0.03, 0.04, 0.06, 1.0)
+		_portrait_style_gold.border_color = Color(0.88, 0.72, 0.36, 0.0)
+		hp_bar.custom_minimum_size = Vector2(218.0, 18.0)
+		lucidity_bar.custom_minimum_size = Vector2(200.0, 15.0)
+		lucidity_icon.custom_minimum_size = Vector2(0.0, 18.0)
+		lucidity_icon.modulate.a = 0.0
+		if luc_row != null:
+			luc_row.add_theme_constant_override("separation", 0)
+		gold_icon.custom_minimum_size = Vector2(14.0, 14.0)
+		shards_icon.custom_minimum_size = Vector2(14.0, 14.0)
+		gold_label.add_theme_font_size_override("font_size", 11)
+		shards_label.add_theme_font_size_override("font_size", 11)
+		if counters_row != null:
+			counters_row.custom_minimum_size.y = 28.0
+			counters_row.add_theme_constant_override("separation", 8)
+		if bars_v != null:
+			bars_v.size_flags_vertical = Control.SIZE_FILL
+			bars_v.add_theme_constant_override("separation", 14)
+		var empty_bg := StyleBoxEmpty.new()
+		hp_bar.add_theme_stylebox_override("background", empty_bg)
+		lucidity_bar.add_theme_stylebox_override("background", empty_bg)
+	else:
+		# Sleek Obsidian Minimal AAA HUD (default — zero oversized cartoon gold frames).
+		top_left_panel.custom_minimum_size = Vector2(292.0, 0.0)
+		top_left_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		top_left_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_hud_card_style(true, Color(0.784, 0.643, 0.365, 0.68), Color(0.024, 0.031, 0.048, 0.86)))
+		top_left_hbox.add_theme_constant_override("separation", 12)
+		portrait_frame.custom_minimum_size = Vector2(62.0, 62.0)
+		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		for st: StyleBoxFlat in [_portrait_style_gold, _portrait_style_low_hp, _portrait_style_low_luc]:
+			st.set_corner_radius_all(31)
+			st.bg_color = Color(0.04, 0.05, 0.08, 1.0)
+		_portrait_style_gold.border_color = Color(0.84, 0.68, 0.36, 0.88)
+		hp_bar.custom_minimum_size = Vector2(186.0, 12.0)
+		lucidity_bar.custom_minimum_size = Vector2(164.0, 9.0)
+		lucidity_icon.custom_minimum_size = Vector2(16.0, 16.0)
+		lucidity_icon.modulate.a = 1.0
+		if luc_row != null:
+			luc_row.add_theme_constant_override("separation", 6)
+		gold_icon.custom_minimum_size = Vector2(15.0, 15.0)
+		shards_icon.custom_minimum_size = Vector2(15.0, 15.0)
+		gold_label.add_theme_font_size_override("font_size", 12)
+		shards_label.add_theme_font_size_override("font_size", 12)
+		if counters_row != null:
+			counters_row.custom_minimum_size.y = 0.0
+			counters_row.add_theme_constant_override("separation", 14)
+		if bars_v != null:
+			bars_v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			bars_v.add_theme_constant_override("separation", 6)
+		var bar_bg := StyleBoxFlat.new()
+		bar_bg.bg_color = Color(0.018, 0.024, 0.038, 0.94)
+		bar_bg.set_border_width_all(1)
+		bar_bg.border_color = Color(0.784, 0.643, 0.365, 0.42)
+		bar_bg.set_corner_radius_all(2)
+		hp_bar.add_theme_stylebox_override("background", bar_bg)
+		lucidity_bar.add_theme_stylebox_override("background", bar_bg)
+
+	_refresh_portrait_texture()
+
+	var has_tr_skin: bool = use_egypt and ResourceLoader.exists(TEX_HUD_AMMO) and ResourceLoader.exists(TEX_HUD_POWER)
 	if has_tr_skin:
 		top_right_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		var ammo_sb := StyleBoxTexture.new()
@@ -360,7 +417,6 @@ func _setup_aaa_chrome() -> void:
 		ammo_sb.content_margin_bottom = 14.0
 		ammo_label.custom_minimum_size = Vector2(228.0, 78.0)
 		ammo_label.size_flags_horizontal = Control.SIZE_SHRINK_END
-		ammo_label.text = "12/36"
 		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ammo_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ammo_label.add_theme_stylebox_override("normal", ammo_sb)
@@ -376,9 +432,19 @@ func _setup_aaa_chrome() -> void:
 		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		power_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		power_badge.add_theme_stylebox_override("normal", pwr_sb)
+	else:
+		top_right_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_hud_card_style(false, Color(0.784, 0.643, 0.365, 0.56), Color(0.024, 0.031, 0.048, 0.84)))
+		ammo_label.custom_minimum_size = Vector2(0.0, 0.0)
+		ammo_label.size_flags_horizontal = Control.SIZE_FILL
+		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ammo_label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		power_badge.custom_minimum_size = Vector2(0.0, 0.0)
+		power_badge.size_flags_horizontal = Control.SIZE_FILL
+		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		power_badge.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 
-	var use_gold_btns: bool = ResourceLoader.exists(TEX_HUD_BTN_SETTINGS)
-	var icon_idle: StyleBox = StyleBoxEmpty.new() if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.055, 0.068, 0.100, 0.88), EclipseAAATheme.GOLD_MUTED, 1, 6.0, 6.0)
+	var use_gold_btns: bool = use_egypt and ResourceLoader.exists(TEX_HUD_BTN_SETTINGS)
+	var icon_idle: StyleBox = StyleBoxEmpty.new() if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.050, 0.064, 0.094, 0.88), EclipseAAATheme.GOLD_MUTED, 1, 6.0, 6.0)
 	var icon_hover: StyleBoxFlat = EclipseAAATheme.make_button_style(Color(0.88, 0.72, 0.32, 0.18), EclipseAAATheme.GOLD_BRIGHT, 1, 2.0, 2.0) if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.140, 0.118, 0.078, 0.96), EclipseAAATheme.GOLD_BRIGHT, 1, 6.0, 6.0)
 	var icon_press: StyleBoxFlat = EclipseAAATheme.make_button_style(Color(0.95, 0.78, 0.36, 0.30), EclipseAAATheme.GOLD_BRIGHT, 1, 2.0, 2.0) if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.200, 0.160, 0.090, 0.98), EclipseAAATheme.GOLD_BRIGHT, 1, 6.0, 6.0)
 	for b: Button in [settings_btn, pause_btn, map_btn]:
@@ -387,6 +453,9 @@ func _setup_aaa_chrome() -> void:
 		b.add_theme_stylebox_override("hover", icon_hover)
 		b.add_theme_stylebox_override("pressed", icon_press)
 		b.add_theme_stylebox_override("focus", icon_hover)
+
+	_load_hud_icons()
+	_on_ammo_changed(_last_mag, _last_reserve, _last_reloading)
 
 
 func _make_portrait_ring(border_col: Color) -> StyleBoxFlat:
@@ -695,6 +764,20 @@ func _apply_safe_area_margins() -> void:
 	boss_posture_bar.custom_minimum_size.x = boss_w - 36.0
 
 
+func _detect_touch_platform() -> bool:
+	if OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios"):
+		return true
+	if OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		return true
+	if DisplayServer.is_touchscreen_available():
+		return true
+	if OS.has_feature("web"):
+		var res: Variant = JavaScriptBridge.eval("Boolean(((navigator.maxTouchPoints||0)>0)||('ontouchstart' in window)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||''))")
+		if typeof(res) == TYPE_BOOL and bool(res):
+			return true
+	return false
+
+
 func _apply_hud_settings(settings: Dictionary) -> void:
 	var op: float = clampf(float(settings.get("touch_opacity", 0.78)), 0.30, 1.0)
 	var sc: float = clampf(float(settings.get("touch_scale", 1.0)), 0.75, 1.35)
@@ -705,6 +788,10 @@ func _apply_hud_settings(settings: Dictionary) -> void:
 	action_arc.offset_transform_enabled = true
 	action_arc.offset_transform_pivot_ratio = Vector2(1.0, 1.0)
 	action_arc.offset_transform_scale = Vector2(sc, sc)
+	var desired_style: String = str(settings.get("hud_style", "minimal"))
+	if desired_style != _hud_style:
+		_apply_hud_style(desired_style)
+	_refresh_touch_visibility()
 
 
 func open_pause() -> void:
@@ -770,6 +857,11 @@ func get_active_tutorial_id() -> StringName:
 
 
 func is_touch_hud_active() -> bool:
+	var mode: String = str(SaveManager.get_settings().get("touch_mode", "auto"))
+	if mode == "on":
+		return true
+	if mode == "off":
+		return GameManager.touch_hud_forced
 	return _touch_detected or GameManager.touch_hud_forced
 
 
@@ -787,7 +879,7 @@ func set_sniper_beacon(screen_pos: Vector2, active: bool) -> void:
 
 
 func _refresh_touch_visibility() -> void:
-	touch_root.visible = _touch_detected or GameManager.touch_hud_forced
+	touch_root.visible = is_touch_hud_active()
 	refresh_tutorial_text()
 
 
@@ -823,19 +915,20 @@ func _on_lucidity_changed(current: int, max_val: int) -> void:
 
 
 func _load_hud_icons() -> void:
+	var egypt: bool = (_hud_style == "egyptian")
 	if ResourceLoader.exists(TEX_HUD_ICON_LUCIDITY):
 		lucidity_icon.texture = load(TEX_HUD_ICON_LUCIDITY)
 	elif ResourceLoader.exists(ICON_LUCIDITY_PATH):
 		lucidity_icon.texture = load(ICON_LUCIDITY_PATH)
-	if ResourceLoader.exists(TEX_HUD_ICON_GOLD):
+	if egypt and ResourceLoader.exists(TEX_HUD_ICON_GOLD):
 		gold_icon.texture = load(TEX_HUD_ICON_GOLD)
 	elif ResourceLoader.exists(ICON_GOLD_PATH):
 		gold_icon.texture = load(ICON_GOLD_PATH)
-	if ResourceLoader.exists(TEX_HUD_ICON_SHARD):
+	if egypt and ResourceLoader.exists(TEX_HUD_ICON_SHARD):
 		shards_icon.texture = load(TEX_HUD_ICON_SHARD)
 	elif ResourceLoader.exists(ICON_SHARD_PATH):
 		shards_icon.texture = load(ICON_SHARD_PATH)
-	if ResourceLoader.exists(TEX_HUD_BTN_SETTINGS):
+	if egypt and ResourceLoader.exists(TEX_HUD_BTN_SETTINGS):
 		settings_btn.icon = load(TEX_HUD_BTN_SETTINGS)
 		settings_btn.text = ""
 	elif ResourceLoader.exists(ICON_SETTINGS_PATH):
@@ -843,7 +936,7 @@ func _load_hud_icons() -> void:
 		settings_btn.text = ""
 	else:
 		settings_btn.text = "OPT"
-	if ResourceLoader.exists(TEX_HUD_BTN_PAUSE):
+	if egypt and ResourceLoader.exists(TEX_HUD_BTN_PAUSE):
 		pause_btn.icon = load(TEX_HUD_BTN_PAUSE)
 		pause_btn.text = ""
 	elif ResourceLoader.exists(ICON_PAUSE_PATH):
@@ -851,7 +944,7 @@ func _load_hud_icons() -> void:
 		pause_btn.text = ""
 	else:
 		pause_btn.text = "||"
-	if ResourceLoader.exists(TEX_HUD_BTN_MAP):
+	if egypt and ResourceLoader.exists(TEX_HUD_BTN_MAP):
 		map_btn.icon = load(TEX_HUD_BTN_MAP)
 		map_btn.text = ""
 	elif ResourceLoader.exists(ICON_MAP_PATH):
@@ -903,7 +996,11 @@ func _on_shards_changed(current: int, total: int) -> void:
 
 
 func _on_ammo_changed(mag: int, reserve: int, reloading: bool) -> void:
-	ammo_label.text = "RELOAD..." if (reloading and ResourceLoader.exists(TEX_HUD_AMMO)) else ("RELOADING..." if reloading else ("%02d/%02d" % [mag, reserve] if ResourceLoader.exists(TEX_HUD_AMMO) else "%02d/%02d  [CRAFTED PISTOL]" % [mag, reserve]))
+	_last_mag = mag
+	_last_reserve = reserve
+	_last_reloading = reloading
+	var compact_ammo: bool = (_hud_style == "egyptian") and ResourceLoader.exists(TEX_HUD_AMMO)
+	ammo_label.text = "RELOAD..." if (reloading and compact_ammo) else ("RELOADING..." if reloading else ("%02d/%02d" % [mag, reserve] if compact_ammo else "%02d/%02d" % [mag, reserve]))
 	if reloading:
 		ammo_label.add_theme_color_override("font_color", EclipseAAATheme.GOLD_BRIGHT)
 	elif mag <= 2:

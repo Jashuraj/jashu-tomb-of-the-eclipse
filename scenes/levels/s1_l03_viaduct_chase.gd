@@ -24,7 +24,7 @@ const NPC_IDLE_FPS: float = 4.5
 const NPC_TALK_FPS: float = 5.5
 const NPC_FLIP_DEADZONE: float = 0.6
 
-const TUT_SHIELD_PC: String = "ARMORED SHIELD! [SHIFT] DODGE BEHIND TO FLANK  •  [F] GUN-PARRY RED BASH"
+const TUT_SHIELD_PC: String = "ARMORED SHIELD! [K / SHIFT] DODGE BEHIND TO FLANK  •  [F / L] GUN-PARRY RED BASH"
 const TUT_SHIELD_TOUCH: String = "ARMORED SHIELD! [DODGE] BEHIND TO FLANK  •  [SHOOT] RED BASH"
 
 var _elapsed_sec: float = 0.0
@@ -34,7 +34,7 @@ var _light_check_timer: float = 0.0
 var _train_x: float = 40.0
 var _train_telegraph_active: bool = false
 var _train_group: Node3D = null
-var _rain_mm: MultiMeshInstance3D = null
+var _rain_mm: Node3D = null
 var _zone_lights: Array[OmniLight3D] = []
 var _nour_sprite: AnimatedSprite3D = null
 var _shield_v3_1: IronWingShield = null
@@ -109,7 +109,7 @@ func _physics_process(delta: float) -> void:
 	_elapsed_sec += delta
 
 	if _rain_mm != null:
-		_rain_mm.global_position = Vector3(player.global_position.x, player.global_position.y + 4.5, 1.5)
+		_rain_mm.global_position = Vector3(player.global_position.x, player.global_position.y + 8.5, 0.8)
 
 	# Passing background metro train stays strictly on Layer 2 track (Z = -5.6), never instant-kills Layer 1.
 	_train_x += 16.0 * delta
@@ -486,25 +486,43 @@ func _build_metro_train() -> void:
 
 
 func _build_rain_multimesh() -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.instance_count = 40
-	var streak := BoxMesh.new()
-	streak.size = Vector3(0.025, 0.95, 0.025)
-	mm.mesh = streak
+	var img := Image.create(4, 32, false, Image.FORMAT_RGBA8)
+	for y: int in 32:
+		var vy: float = float(y) / 31.0
+		var v_fade: float = pow(sin(vy * PI), 1.35)
+		for x: int in 4:
+			var hx: float = sin((float(x) + 0.5) / 4.0 * PI)
+			img.set_pixel(x, y, Color(0.76, 0.86, 0.98, clampf(v_fade * hx * 0.55, 0.0, 1.0)))
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.65, 0.78, 0.92, 0.38)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	for i: int in 40:
-		var t := Transform3D(Basis(Vector3.FORWARD, 0.22), Vector3(-11.0 + float(i) * 0.58, float(i % 7) * 1.1 - 3.0, -float(i % 3)))
-		mm.set_instance_transform(i, t)
-	_rain_mm = MultiMeshInstance3D.new()
-	_rain_mm.name = "RainMultiMesh"
-	_rain_mm.multimesh = mm
-	_rain_mm.material_override = mat
-	_rain_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_rain_mm)
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.albedo_color = Color(0.80, 0.90, 1.0, 0.56)
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.030, 1.25)
+	qm.material = mat
+	var rain := CPUParticles3D.new()
+	rain.name = "ViaductRainParticles"
+	rain.mesh = qm
+	rain.amount = 180
+	rain.lifetime = 0.72
+	rain.preprocess = 1.0
+	rain.local_coords = false
+	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain.emission_box_extents = Vector3(14.5, 0.6, 2.2)
+	rain.particle_flag_align_y = true
+	rain.direction = Vector3(-0.28, -1.0, 0.0)
+	rain.spread = 2.0
+	rain.gravity = Vector3.ZERO
+	rain.initial_velocity_min = 17.5
+	rain.initial_velocity_max = 22.5
+	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rain.emitting = true
+	add_child(rain)
+	_rain_mm = rain
 
 
 func _build_nour() -> void:

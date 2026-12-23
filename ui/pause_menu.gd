@@ -20,6 +20,8 @@ var _open_tween: Tween = null
 @onready var resume_btn: Button = $SafeArea/Center/Panel/VBox/ResumeBtn
 @onready var restart_btn: Button = $SafeArea/Center/Panel/VBox/RestartBtn
 @onready var controls_btn: Button = $SafeArea/Center/Panel/VBox/ControlsBtn
+@onready var hud_style_btn: Button = $SafeArea/Center/Panel/VBox/HudStyleBtn
+@onready var touch_mode_btn: Button = $SafeArea/Center/Panel/VBox/TouchModeBtn
 @onready var settings_btn: Button = $SafeArea/Center/Panel/VBox/SettingsBtn
 @onready var title_btn: Button = $SafeArea/Center/Panel/VBox/TitleBtn
 
@@ -41,15 +43,19 @@ func _ready() -> void:
 	EclipseAAATheme.style_danger_button(title_btn)
 
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
-	for b: Button in [resume_btn, restart_btn, controls_btn, settings_btn, title_btn]:
+	for b: Button in [resume_btn, restart_btn, controls_btn, hud_style_btn, touch_mode_btn, settings_btn, title_btn]:
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
 	_apply_safe()
 	get_viewport().size_changed.connect(_apply_safe)
+	_refresh_hud_quick_labels()
+	SaveManager.settings_changed.connect(_on_settings_changed)
 
 	get_tree().paused = true
 	resume_btn.pressed.connect(_on_resume)
 	restart_btn.pressed.connect(_on_restart)
 	controls_btn.pressed.connect(_on_controls)
+	hud_style_btn.pressed.connect(_on_cycle_hud_style)
+	touch_mode_btn.pressed.connect(_on_cycle_touch_mode)
 	settings_btn.pressed.connect(_on_settings)
 	title_btn.pressed.connect(_on_quit_to_title)
 	_open_tween = EclipseAAATheme.animate_modal_open(panel, dim_rect)
@@ -62,8 +68,37 @@ func _exit_tree() -> void:
 	var vp: Viewport = get_viewport()
 	if vp != null and vp.size_changed.is_connected(_apply_safe):
 		vp.size_changed.disconnect(_apply_safe)
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
+
+
+func _on_settings_changed(_s: Dictionary) -> void:
+	_refresh_hud_quick_labels()
+
+
+func _refresh_hud_quick_labels() -> void:
+	var s: Dictionary = SaveManager.get_settings()
+	var hs: String = str(s.get("hud_style", "minimal"))
+	var tm: String = str(s.get("touch_mode", "auto"))
+	hud_style_btn.text = "HUD STYLE: EGYPTIAN" if hs == "egyptian" else "HUD STYLE: MINIMAL"
+	touch_mode_btn.text = "TOUCH HUD: ON" if tm == "on" else ("TOUCH HUD: OFF" if tm == "off" else "TOUCH HUD: AUTO")
+
+
+func _on_cycle_hud_style() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	var s: Dictionary = SaveManager.get_settings()
+	s["hud_style"] = "egyptian" if str(s.get("hud_style", "minimal")) == "minimal" else "minimal"
+	SaveManager.update_settings(s)
+
+
+func _on_cycle_touch_mode() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	var s: Dictionary = SaveManager.get_settings()
+	var cur: String = str(s.get("touch_mode", "auto"))
+	s["touch_mode"] = "on" if cur == "auto" else ("off" if cur == "on" else "auto")
+	SaveManager.update_settings(s)
 
 
 func _apply_safe() -> void:

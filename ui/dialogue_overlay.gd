@@ -22,10 +22,13 @@ var _auto_limit: float = AUTO_DISMISS_SEC
 var _origin_x: float = 0.0
 var _has_origin: bool = false
 var _card_style: StyleBox = null
+var _card_minimal_style: StyleBoxFlat = null
+var _card_egypt_style: StyleBox = null
 var _pill_style: StyleBoxFlat = null
 var _fade_tween: Tween = null
 var _gold_ring_overlay: TextureRect = null
 var _pyramid_spacer: Control = null
+var _hud_style: String = "minimal"
 
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var panel: PanelContainer = $SafeArea/VBox/BottomRow/Panel
@@ -41,6 +44,7 @@ func _ready() -> void:
 	EclipseAAATheme.apply_to(safe_area)
 	EclipseAAATheme.style_header(speaker_label, 12, EclipseAAATheme.GOLD_BRIGHT)
 	EclipseAAATheme.style_primary_button(next_btn)
+	_card_minimal_style = EclipseAAATheme.make_hud_card_style(true, Color(0.84, 0.68, 0.36, 0.86), Color(0.022, 0.028, 0.045, 0.92))
 	var dlg_tex_path: String = "res://assets/sprites/ui/egyptian_hud/hud_dialogue_frame.png"
 	if ResourceLoader.exists(dlg_tex_path):
 		var d_sb := StyleBoxTexture.new()
@@ -49,9 +53,11 @@ func _ready() -> void:
 		d_sb.content_margin_right = 32.0
 		d_sb.content_margin_top = 16.0
 		d_sb.content_margin_bottom = 16.0
-		_card_style = d_sb
+		_card_egypt_style = d_sb
 	else:
-		_card_style = EclipseAAATheme.make_hud_card_style(true, EclipseAAATheme.GOLD, Color(0.032, 0.042, 0.064, 0.93))
+		_card_egypt_style = _card_minimal_style
+	_hud_style = str(SaveManager.get_settings().get("hud_style", "minimal"))
+	_card_style = _card_egypt_style if _hud_style == "egyptian" else _card_minimal_style
 	_pill_style = EclipseAAATheme.make_pill_subtitle_style()
 	var clip_sh_path: String = "res://shaders/circle_clip.gdshader"
 	if ResourceLoader.exists(clip_sh_path):
@@ -129,6 +135,14 @@ func _apply_safe() -> void:
 
 func _on_settings_changed(s: Dictionary) -> void:
 	_apply_subtitle_size(str(s.get("subtitle_size", "normal")))
+	_hud_style = "egyptian" if str(s.get("hud_style", "minimal")) == "egyptian" else "minimal"
+	_card_style = _card_egypt_style if _hud_style == "egyptian" else _card_minimal_style
+	if _active and not _is_pill_mode:
+		panel.add_theme_stylebox_override("panel", _card_style)
+		if _gold_ring_overlay != null:
+			_gold_ring_overlay.visible = (_hud_style == "egyptian")
+		if _pyramid_spacer != null:
+			_pyramid_spacer.visible = (_hud_style == "egyptian")
 
 
 func show_sequence(lines: Array[Dictionary]) -> void:
@@ -213,14 +227,14 @@ func _on_dialogue_started(speaker: String, line: String) -> void:
 		_auto_limit = maxf(AUTO_DISMISS_SEC, card_vo_len + CARD_VO_TAIL_SEC) if card_vo_len > 0.1 else AUTO_DISMISS_SEC
 		next_btn.visible = true
 		next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-		panel.custom_minimum_size = Vector2(560, 104)
+		panel.custom_minimum_size = Vector2(560, 104 if _hud_style == "egyptian" else 88)
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_theme_stylebox_override("panel", _card_style)
 		portrait_frame.custom_minimum_size = Vector2(64, 64)
 		if _gold_ring_overlay != null:
-			_gold_ring_overlay.visible = true
+			_gold_ring_overlay.visible = (_hud_style == "egyptian")
 		if _pyramid_spacer != null:
-			_pyramid_spacer.visible = true
+			_pyramid_spacer.visible = (_hud_style == "egyptian")
 
 	var p: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 	if p != null:

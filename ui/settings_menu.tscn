@@ -193,6 +193,34 @@ size_flags_horizontal = 3
 layout_mode = 2
 mouse_filter = 2
 
+[node name="HudStyleLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "HUD Style"
+
+[node name="HudStyleOption" type="OptionButton" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HudStyleSpacer" type="Control" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TouchModeLbl" type="Label" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+text = "Touch Controls"
+
+[node name="TouchModeOption" type="OptionButton" parent="SafeArea/Center/Panel/VBox/Grid"]
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TouchModeSpacer" type="Control" parent="SafeArea/Center/Panel/VBox/Grid"]
+layout_mode = 2
+mouse_filter = 2
+
 [node name="FooterDivider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2

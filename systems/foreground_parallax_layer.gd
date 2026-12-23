@@ -123,23 +123,35 @@ func _build_biome_particles() -> void:
 
 	match _mode:
 		&"harbor", &"viaduct", &"ship":
-			mat.albedo_color = Color(0.68, 0.80, 0.94, 0.40)
+			# Crisp soft-tapered rain streaks aligned along slanted velocity (zero chunky boxes).
+			var rimg := Image.create(4, 32, false, Image.FORMAT_RGBA8)
+			for ry: int in 32:
+				var vy: float = float(ry) / 31.0
+				var vf: float = pow(sin(vy * PI), 1.4)
+				for rx: int in 4:
+					var hx: float = sin((float(rx) + 0.5) / 4.0 * PI)
+					rimg.set_pixel(rx, ry, Color(0.76, 0.86, 0.98, clampf(vf * hx * 0.55, 0.0, 1.0)))
+			mat.albedo_texture = ImageTexture.create_from_image(rimg)
+			mat.albedo_color = Color(0.78, 0.88, 1.0, 0.44)
+			mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			var rain_q := QuadMesh.new()
-			rain_q.size = Vector2(0.05, 0.72)
-			mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-			if ResourceLoader.exists(CombatTelegraphFX.TEX_SPARK):
-				mat.albedo_texture = load(CombatTelegraphFX.TEX_SPARK) as Texture2D
+			rain_q.size = Vector2(0.024, 0.95)
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 			rain_q.material = mat
 			_ambient_particles.mesh = rain_q
-			_ambient_particles.amount = 34
-			_ambient_particles.lifetime = 0.95
+			_ambient_particles.amount = 64
+			_ambient_particles.lifetime = 0.72
+			_ambient_particles.preprocess = 0.8
+			_ambient_particles.local_coords = false
+			_ambient_particles.particle_flag_align_y = true
 			_ambient_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-			_ambient_particles.emission_box_extents = Vector3(14.0, 2.0, 1.5)
-			_ambient_particles.direction = Vector3(-0.22, -1.0, 0.0)
-			_ambient_particles.spread = 4.0
+			_ambient_particles.emission_box_extents = Vector3(14.0, 1.2, 1.5)
+			_ambient_particles.direction = Vector3(-0.28, -1.0, 0.0)
+			_ambient_particles.spread = 2.0
 			_ambient_particles.gravity = Vector3.ZERO
-			_ambient_particles.initial_velocity_min = 9.0
-			_ambient_particles.initial_velocity_max = 12.5
+			_ambient_particles.initial_velocity_min = 16.0
+			_ambient_particles.initial_velocity_max = 21.0
 			# Soft mist splash puffs along wet floor.
 			_splash_particles = CPUParticles3D.new()
 			_splash_particles.name = "RainSplashTicks"

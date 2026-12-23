@@ -22,11 +22,11 @@ const TUT1_PC: String = "MOVE: [A / D]  •  JUMP: [SPACE]"
 const TUT1_TOUCH: String = "MOVE: [LEFT / RIGHT]  •  JUMP: [JUMP BUTTON]"
 const TUT2_PC: String = "WALL-RUN: JUMP AT THE CHALKED WALL + HOLD [D]  •  TAP [SPACE] TO WALL-KICK"
 const TUT2_TOUCH: String = "WALL-RUN: [JUMP] AT CHALKED WALL + HOLD [RIGHT]  •  TAP [JUMP] TO WALL-KICK"
-const TUT3_PC: String = "MELEE FIGHT: [LEFT CLICK] DAGGER SLASH  •  [RIGHT CLICK] PARRY  •  [SHIFT] DODGE"
+const TUT3_PC: String = "MELEE FIGHT: [J / L-CLICK] SLASH  •  [I / R-CLICK] PARRY  •  [K / SHIFT] DODGE"
 const TUT3_TOUCH: String = "MELEE FIGHT: [SLASH] ATTACK  •  [PARRY] DEFLECT  •  [DODGE] ROLL"
-const TUT4_PC: String = "RED ATTACK! PRESS [F] TO GUN-PARRY & STUN"
+const TUT4_PC: String = "RED ATTACK! PRESS [F / L] TO GUN-PARRY & STUN"
 const TUT4_TOUCH: String = "RED ATTACK! TAP [SHOOT] TO GUN-PARRY & STUN"
-const TUT5_PC: String = "BACKGROUND SNIPER! PRESS [F] OR CLICK TARGET TO SHOOT"
+const TUT5_PC: String = "BACKGROUND SNIPER! PRESS [F / L] OR CLICK TARGET TO SHOOT"
 const TUT5_TOUCH: String = "BACKGROUND SNIPER! TAP [SHOOT] TO AUTO-FIRE"
 
 var _elapsed_sec: float = 0.0
@@ -43,7 +43,8 @@ var _light_check_timer: float = 0.0
 var _tut_token: int = 0
 var _clue_nodes: Array[Area3D] = []
 var _zone_lights: Array[OmniLight3D] = []
-var _rain_mm: MultiMeshInstance3D = null
+var _rain_mm: Node3D = null
+var _rain_splashes: CPUParticles3D = null
 var _swing_beam: StaticBody3D = null
 var _swing_base_x: float = 212.0
 var _swing_time: float = 0.0
@@ -144,9 +145,11 @@ func _physics_process(delta: float) -> void:
 		return
 	_elapsed_sec += delta
 
-	# Keep lightweight rain MultiMesh centered on camera X (1 draw call).
+	# Keep animated harbor rain & wet-deck splashes centered on camera X.
 	if _rain_mm != null:
-		_rain_mm.global_position = Vector3(player.global_position.x, player.global_position.y + 4.5, 1.5)
+		_rain_mm.global_position = Vector3(player.global_position.x, player.global_position.y + 8.5, 0.8)
+	if _rain_splashes != null:
+		_rain_splashes.global_position = Vector3(player.global_position.x, 0.06, 0.0)
 
 	# Swing cargo beam gently in Zone 5.
 	if _swing_beam != null:
@@ -824,26 +827,92 @@ func _on_dialogue_ended_npcs() -> void:
 			hud.set_tutorial_prompt(&"tut_move_jump", TUT1_PC, TUT1_TOUCH)
 
 
+func _make_rain_streak_texture() -> ImageTexture:
+	var img := Image.create(4, 32, false, Image.FORMAT_RGBA8)
+	for y: int in 32:
+		var vy: float = float(y) / 31.0
+		var v_fade: float = pow(sin(vy * PI), 1.35)
+		for x: int in 4:
+			var hx: float = sin((float(x) + 0.5) / 4.0 * PI)
+			img.set_pixel(x, y, Color(0.76, 0.86, 0.98, clampf(v_fade * hx * 0.55, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
+
+
+func _make_splash_ellipse_texture() -> ImageTexture:
+	var img := Image.create(16, 8, false, Image.FORMAT_RGBA8)
+	for y: int in 8:
+		var ny: float = (float(y) + 0.5) / 8.0 * 2.0 - 1.0
+		for x: int in 16:
+			var nx: float = (float(x) + 0.5) / 16.0 * 2.0 - 1.0
+			var d: float = sqrt(nx * nx + ny * ny)
+			var a: float = clampf(1.0 - d, 0.0, 1.0)
+			img.set_pixel(x, y, Color(0.86, 0.94, 1.0, a * a * 0.48))
+	return ImageTexture.create_from_image(img)
+
+
 func _build_rain_multimesh() -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.instance_count = 40
-	var streak := BoxMesh.new()
-	streak.size = Vector3(0.025, 0.95, 0.025)
-	mm.mesh = streak
+	# Replaced static frozen BoxMesh sticks with real fast-falling slanted CPUParticles3D rain.
+	var streak_tex: ImageTexture = _make_rain_streak_texture()
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.65, 0.78, 0.92, 0.38)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	for i: int in 40:
-		var t := Transform3D(Basis(Vector3.FORWARD, 0.22), Vector3(-11.0 + float(i) * 0.58, float(i % 7) * 1.1 - 3.0, -float(i % 3)))
-		mm.set_instance_transform(i, t)
-	_rain_mm = MultiMeshInstance3D.new()
-	_rain_mm.name = "RainMultiMesh"
-	_rain_mm.multimesh = mm
-	_rain_mm.material_override = mat
-	_rain_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_rain_mm)
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_texture = streak_tex
+	mat.albedo_color = Color(0.80, 0.90, 1.0, 0.56)
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.030, 1.25)
+	qm.material = mat
+
+	var rain := CPUParticles3D.new()
+	rain.name = "HarborRainParticles"
+	rain.mesh = qm
+	rain.amount = 180
+	rain.lifetime = 0.72
+	rain.preprocess = 1.0
+	rain.local_coords = false
+	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain.emission_box_extents = Vector3(14.5, 0.6, 2.2)
+	rain.particle_flag_align_y = true
+	rain.direction = Vector3(-0.28, -1.0, 0.0)
+	rain.spread = 2.0
+	rain.gravity = Vector3.ZERO
+	rain.initial_velocity_min = 17.5
+	rain.initial_velocity_max = 22.5
+	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rain.emitting = true
+	add_child(rain)
+	_rain_mm = rain
+
+	var sp_mat := StandardMaterial3D.new()
+	sp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sp_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sp_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	sp_mat.albedo_texture = _make_splash_ellipse_texture()
+	sp_mat.albedo_color = Color(0.82, 0.90, 1.0, 0.30)
+	sp_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	var sp_qm := QuadMesh.new()
+	sp_qm.size = Vector2(0.18, 0.06)
+	sp_qm.material = sp_mat
+	var splashes := CPUParticles3D.new()
+	splashes.name = "HarborRainSplashes"
+	splashes.mesh = sp_qm
+	splashes.amount = 34
+	splashes.lifetime = 0.24
+	splashes.local_coords = false
+	splashes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	splashes.emission_box_extents = Vector3(13.0, 0.03, 1.2)
+	splashes.direction = Vector3(0.0, 1.0, 0.0)
+	splashes.spread = 58.0
+	splashes.gravity = Vector3(0.0, -5.0, 0.0)
+	splashes.initial_velocity_min = 0.8
+	splashes.initial_velocity_max = 1.6
+	splashes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	splashes.emitting = true
+	add_child(splashes)
+	_rain_splashes = splashes
 
 
 func _build_zone_lights() -> void:
