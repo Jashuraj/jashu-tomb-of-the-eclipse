@@ -39,6 +39,14 @@ const TEX_HUD_BTN_MAP: String = EGYPT_DIR + "hud_btn_map.png"
 const TEX_HUD_ICON_GOLD: String = EGYPT_DIR + "hud_icon_gold.png"
 const TEX_HUD_ICON_SHARD: String = EGYPT_DIR + "hud_icon_shard.png"
 const TEX_HUD_ICON_LUCIDITY: String = EGYPT_DIR + "hud_icon_lucidity.png"
+const NOIR_DIR: String = "res://assets/sprites/ui/noir_hud/"
+const TEX_NOIR_TOPLEFT: String = NOIR_DIR + "noir_topleft_frame.png"
+const TEX_NOIR_TACTICAL: String = NOIR_DIR + "noir_tactical_plaque.png"
+const TEX_NOIR_BANNER: String = NOIR_DIR + "noir_banner_frame.png"
+const TEX_NOIR_ICON_HP: String = NOIR_DIR + "noir_icon_hp.png"
+const TEX_NOIR_ICON_LUCIDITY: String = NOIR_DIR + "noir_icon_lucidity.png"
+const TEX_NOIR_ICON_GOLD: String = NOIR_DIR + "noir_icon_gold.png"
+const TEX_NOIR_ICON_SHARD: String = NOIR_DIR + "noir_icon_shard.png"
 const LOW_PORTRAIT_THRESHOLD: int = 35
 const TRAIL_HOLD_SEC: float = 0.30
 const TRAIL_DRAIN_RATE: float = 2.4
@@ -124,7 +132,14 @@ var _fx_time: float = 0.0
 var _portrait_style_gold: StyleBoxFlat = null
 var _portrait_style_low_hp: StyleBoxFlat = null
 var _portrait_style_low_luc: StyleBoxFlat = null
-var _hud_style: String = "minimal"
+var _hud_style: String = "noir"
+var _hp_fill_flat: StyleBox = null
+var _luc_fill_flat: StyleBox = null
+var _hp_fill_noir: StyleBox = null
+var _luc_fill_noir: StyleBox = null
+var _banner_noir_sb: StyleBox = null
+var _boss_noir_sb: StyleBox = null
+var _banner_minimal_sb: StyleBox = null
 var _last_mag: int = 12
 var _last_reserve: int = 36
 var _last_reloading: bool = false
@@ -314,12 +329,61 @@ func _setup_aaa_chrome() -> void:
 		bars_v.add_child(_top_align_spacer)
 		bars_v.move_child(_top_align_spacer, 0)
 
-	_apply_hud_style(str(SaveManager.get_settings().get("hud_style", "minimal")))
+	_hp_fill_flat = hp_bar.get_theme_stylebox("fill")
+	_luc_fill_flat = lucidity_bar.get_theme_stylebox("fill")
+	_banner_minimal_sb = banner_panel.get_theme_stylebox("panel")
+	_hp_fill_noir = _make_gradient_bar_style(Color(0.42, 0.06, 0.08, 1.0), Color(0.76, 0.12, 0.15, 1.0), Color(0.90, 0.24, 0.22, 1.0))
+	_luc_fill_noir = _make_gradient_bar_style(Color(0.05, 0.30, 0.40, 1.0), Color(0.14, 0.64, 0.78, 1.0), Color(0.46, 0.90, 0.98, 1.0))
+	if ResourceLoader.exists(TEX_NOIR_BANNER):
+		var nb_tex: Texture2D = load(TEX_NOIR_BANNER) as Texture2D
+		var bn_sb := StyleBoxTexture.new()
+		bn_sb.texture = nb_tex
+		bn_sb.content_margin_left = 26.0
+		bn_sb.content_margin_right = 26.0
+		bn_sb.content_margin_top = 15.0
+		bn_sb.content_margin_bottom = 11.0
+		_banner_noir_sb = bn_sb
+		var bs_sb := StyleBoxTexture.new()
+		bs_sb.texture = nb_tex
+		bs_sb.content_margin_left = 28.0
+		bs_sb.content_margin_right = 28.0
+		bs_sb.content_margin_top = 20.0
+		bs_sb.content_margin_bottom = 14.0
+		_boss_noir_sb = bs_sb
+	var clip_sh_path: String = "res://shaders/circle_clip.gdshader"
+	if ResourceLoader.exists(clip_sh_path):
+		var cmat := ShaderMaterial.new()
+		cmat.shader = load(clip_sh_path) as Shader
+		portrait_rect.material = cmat
+
+	_apply_hud_style(str(SaveManager.get_settings().get("hud_style", "noir")))
+
+
+func _make_gradient_bar_style(c0: Color, c1: Color, c2: Color) -> StyleBoxTexture:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.68, 1.0])
+	grad.colors = PackedColorArray([c0, c1, c2])
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.width = 128
+	gtex.height = 16
+	gtex.fill = GradientTexture2D.FILL_LINEAR
+	gtex.fill_from = Vector2(0.0, 0.0)
+	gtex.fill_to = Vector2(1.0, 0.0)
+	var sb := StyleBoxTexture.new()
+	sb.texture = gtex
+	return sb
 
 
 func _apply_hud_style(style_id: String) -> void:
-	_hud_style = "egyptian" if style_id == "egyptian" else "minimal"
+	if style_id == "egyptian":
+		_hud_style = "egyptian"
+	elif style_id == "minimal":
+		_hud_style = "minimal"
+	else:
+		_hud_style = "noir"
 	var use_egypt: bool = (_hud_style == "egyptian") and ResourceLoader.exists(TEX_HUD_TOPLEFT)
+	var use_noir: bool = (_hud_style == "noir") and ResourceLoader.exists(TEX_NOIR_TOPLEFT)
 	var bars_v: VBoxContainer = hp_bar.get_parent() as VBoxContainer
 	var luc_row: HBoxContainer = lucidity_bar.get_parent() as HBoxContainer
 	var counters_row: HBoxContainer = gold_label.get_parent().get_parent() as HBoxContainer
@@ -329,9 +393,54 @@ func _apply_hud_style(style_id: String) -> void:
 	if _boss_crest_emblem != null:
 		_boss_crest_emblem.visible = use_egypt
 	if _top_align_spacer != null:
-		_top_align_spacer.visible = use_egypt
+		_top_align_spacer.visible = use_egypt or use_noir
+		_top_align_spacer.custom_minimum_size = Vector2(0.0, 5.0 if use_noir else 0.0)
 
-	if use_egypt:
+	if use_noir:
+		# AAA Noir Relic HUD — antique engraved bronze bezel & dark basalt recessed bar tracks.
+		var n_sb := StyleBoxTexture.new()
+		n_sb.texture = load(TEX_NOIR_TOPLEFT) as Texture2D
+		n_sb.content_margin_left = 22.0
+		n_sb.content_margin_top = 14.0
+		n_sb.content_margin_right = 34.0
+		n_sb.content_margin_bottom = 20.0
+		top_left_panel.custom_minimum_size = Vector2(440.0, 124.0)
+		top_left_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		top_left_panel.add_theme_stylebox_override("panel", n_sb)
+		top_left_hbox.add_theme_constant_override("separation", 24)
+		portrait_frame.custom_minimum_size = Vector2(94.0, 94.0)
+		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		for st: StyleBoxFlat in [_portrait_style_gold, _portrait_style_low_hp, _portrait_style_low_luc]:
+			st.set_corner_radius_all(47)
+			st.bg_color = Color(0.03, 0.04, 0.06, 1.0)
+		_portrait_style_gold.border_color = Color(0.784, 0.643, 0.365, 0.0)
+		hp_bar.custom_minimum_size = Vector2(261.0, 15.0)
+		lucidity_bar.custom_minimum_size = Vector2(211.0, 11.0)
+		lucidity_icon.custom_minimum_size = Vector2(0.0, 11.0)
+		lucidity_icon.modulate.a = 0.0
+		if luc_row != null:
+			luc_row.add_theme_constant_override("separation", 0)
+		gold_icon.custom_minimum_size = Vector2(14.0, 14.0)
+		shards_icon.custom_minimum_size = Vector2(14.0, 14.0)
+		gold_label.add_theme_font_size_override("font_size", 11)
+		shards_label.add_theme_font_size_override("font_size", 11)
+		if counters_row != null:
+			counters_row.custom_minimum_size.y = 26.0
+			counters_row.add_theme_constant_override("separation", 14)
+		if bars_v != null:
+			bars_v.size_flags_vertical = Control.SIZE_FILL
+			bars_v.add_theme_constant_override("separation", 11)
+		var empty_nbg := StyleBoxEmpty.new()
+		hp_bar.add_theme_stylebox_override("background", empty_nbg)
+		lucidity_bar.add_theme_stylebox_override("background", empty_nbg)
+		hp_bar.add_theme_stylebox_override("fill", _hp_fill_noir)
+		lucidity_bar.add_theme_stylebox_override("fill", _luc_fill_noir)
+		if _banner_noir_sb != null:
+			banner_panel.add_theme_stylebox_override("panel", _banner_noir_sb)
+		if _boss_noir_sb != null:
+			boss_bar_panel.add_theme_stylebox_override("panel", _boss_noir_sb)
+		boss_bar_panel.self_modulate = Color.WHITE
+	elif use_egypt:
 		var tl_tex: Texture2D = load(TEX_HUD_TOPLEFT) as Texture2D
 		var tl_sb := StyleBoxTexture.new()
 		tl_sb.texture = tl_tex
@@ -368,8 +477,16 @@ func _apply_hud_style(style_id: String) -> void:
 		var empty_bg := StyleBoxEmpty.new()
 		hp_bar.add_theme_stylebox_override("background", empty_bg)
 		lucidity_bar.add_theme_stylebox_override("background", empty_bg)
+		if _hp_fill_flat != null:
+			hp_bar.add_theme_stylebox_override("fill", _hp_fill_flat)
+		if _luc_fill_flat != null:
+			lucidity_bar.add_theme_stylebox_override("fill", _luc_fill_flat)
+		if _banner_minimal_sb != null:
+			banner_panel.add_theme_stylebox_override("panel", _banner_minimal_sb)
+		boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(_boss_staggered))
+		boss_bar_panel.self_modulate = Color.WHITE
 	else:
-		# Sleek Obsidian Minimal AAA HUD (default — zero oversized cartoon gold frames).
+		# Sleek Obsidian Minimal AAA HUD.
 		top_left_panel.custom_minimum_size = Vector2(292.0, 0.0)
 		top_left_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		top_left_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_hud_card_style(true, Color(0.784, 0.643, 0.365, 0.68), Color(0.024, 0.031, 0.048, 0.86)))
@@ -403,11 +520,21 @@ func _apply_hud_style(style_id: String) -> void:
 		bar_bg.set_corner_radius_all(2)
 		hp_bar.add_theme_stylebox_override("background", bar_bg)
 		lucidity_bar.add_theme_stylebox_override("background", bar_bg)
+		if _hp_fill_flat != null:
+			hp_bar.add_theme_stylebox_override("fill", _hp_fill_flat)
+		if _luc_fill_flat != null:
+			lucidity_bar.add_theme_stylebox_override("fill", _luc_fill_flat)
+		if _banner_minimal_sb != null:
+			banner_panel.add_theme_stylebox_override("panel", _banner_minimal_sb)
+		boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(_boss_staggered))
+		boss_bar_panel.self_modulate = Color.WHITE
 
 	_refresh_portrait_texture()
 
 	var has_tr_skin: bool = use_egypt and ResourceLoader.exists(TEX_HUD_AMMO) and ResourceLoader.exists(TEX_HUD_POWER)
+	var has_noir_tr: bool = use_noir and ResourceLoader.exists(TEX_NOIR_TACTICAL)
 	if has_tr_skin:
+		top_right_panel.custom_minimum_size = Vector2.ZERO
 		top_right_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		var ammo_sb := StyleBoxTexture.new()
 		ammo_sb.texture = load(TEX_HUD_AMMO) as Texture2D
@@ -432,7 +559,25 @@ func _apply_hud_style(style_id: String) -> void:
 		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		power_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		power_badge.add_theme_stylebox_override("normal", pwr_sb)
+	elif has_noir_tr:
+		var tac_sb := StyleBoxTexture.new()
+		tac_sb.texture = load(TEX_NOIR_TACTICAL) as Texture2D
+		tac_sb.content_margin_left = 16.0
+		tac_sb.content_margin_right = 16.0
+		tac_sb.content_margin_top = 9.0
+		tac_sb.content_margin_bottom = 9.0
+		top_right_panel.custom_minimum_size = Vector2(182.0, 92.0)
+		top_right_panel.add_theme_stylebox_override("panel", tac_sb)
+		ammo_label.custom_minimum_size = Vector2(0.0, 0.0)
+		ammo_label.size_flags_horizontal = Control.SIZE_FILL
+		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ammo_label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		power_badge.custom_minimum_size = Vector2(0.0, 0.0)
+		power_badge.size_flags_horizontal = Control.SIZE_FILL
+		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		power_badge.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	else:
+		top_right_panel.custom_minimum_size = Vector2.ZERO
 		top_right_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_hud_card_style(false, Color(0.784, 0.643, 0.365, 0.56), Color(0.024, 0.031, 0.048, 0.84)))
 		ammo_label.custom_minimum_size = Vector2(0.0, 0.0)
 		ammo_label.size_flags_horizontal = Control.SIZE_FILL
@@ -664,7 +809,12 @@ func show_boss_bar(boss_name: String, hp_ratio: float, posture_ratio: float, sta
 	boss_hp_bar.value = clamped_hp * 100.0
 	boss_posture_bar.max_value = 100.0
 	boss_posture_bar.value = clampf(posture_ratio * 100.0, 0.0, 100.0)
-	boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(staggered))
+	if _hud_style == "noir" and _boss_noir_sb != null:
+		boss_bar_panel.add_theme_stylebox_override("panel", _boss_noir_sb)
+		boss_bar_panel.self_modulate = Color(1.16, 1.06, 0.84, 1.0) if staggered else Color.WHITE
+	else:
+		boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(staggered))
+		boss_bar_panel.self_modulate = Color.WHITE
 	if _boss_trail_overlay != null:
 		_boss_trail_overlay.fill_ratio = _boss_hp_ratio
 		_boss_trail_overlay.trail_ratio = maxf(_boss_trail_ratio, _boss_hp_ratio)
@@ -788,7 +938,7 @@ func _apply_hud_settings(settings: Dictionary) -> void:
 	action_arc.offset_transform_enabled = true
 	action_arc.offset_transform_pivot_ratio = Vector2(1.0, 1.0)
 	action_arc.offset_transform_scale = Vector2(sc, sc)
-	var desired_style: String = str(settings.get("hud_style", "minimal"))
+	var desired_style: String = str(settings.get("hud_style", "noir"))
 	if desired_style != _hud_style:
 		_apply_hud_style(desired_style)
 	_refresh_touch_visibility()
@@ -916,15 +1066,22 @@ func _on_lucidity_changed(current: int, max_val: int) -> void:
 
 func _load_hud_icons() -> void:
 	var egypt: bool = (_hud_style == "egyptian")
-	if ResourceLoader.exists(TEX_HUD_ICON_LUCIDITY):
+	var noir: bool = (_hud_style == "noir")
+	if noir and ResourceLoader.exists(TEX_NOIR_ICON_LUCIDITY):
+		lucidity_icon.texture = load(TEX_NOIR_ICON_LUCIDITY)
+	elif ResourceLoader.exists(TEX_HUD_ICON_LUCIDITY):
 		lucidity_icon.texture = load(TEX_HUD_ICON_LUCIDITY)
 	elif ResourceLoader.exists(ICON_LUCIDITY_PATH):
 		lucidity_icon.texture = load(ICON_LUCIDITY_PATH)
-	if egypt and ResourceLoader.exists(TEX_HUD_ICON_GOLD):
+	if noir and ResourceLoader.exists(TEX_NOIR_ICON_GOLD):
+		gold_icon.texture = load(TEX_NOIR_ICON_GOLD)
+	elif egypt and ResourceLoader.exists(TEX_HUD_ICON_GOLD):
 		gold_icon.texture = load(TEX_HUD_ICON_GOLD)
 	elif ResourceLoader.exists(ICON_GOLD_PATH):
 		gold_icon.texture = load(ICON_GOLD_PATH)
-	if egypt and ResourceLoader.exists(TEX_HUD_ICON_SHARD):
+	if noir and ResourceLoader.exists(TEX_NOIR_ICON_SHARD):
+		shards_icon.texture = load(TEX_NOIR_ICON_SHARD)
+	elif egypt and ResourceLoader.exists(TEX_HUD_ICON_SHARD):
 		shards_icon.texture = load(TEX_HUD_ICON_SHARD)
 	elif ResourceLoader.exists(ICON_SHARD_PATH):
 		shards_icon.texture = load(ICON_SHARD_PATH)

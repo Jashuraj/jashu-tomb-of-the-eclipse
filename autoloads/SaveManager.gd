@@ -25,7 +25,7 @@ func create_default_settings() -> Dictionary:
 		"touch_opacity": 0.78,
 		"touch_scale": 1.0,
 		"subtitle_size": "normal",
-		"hud_style": "minimal",
+		"hud_style": "noir",
 		"touch_mode": "auto",
 	}
 
@@ -112,8 +112,8 @@ func update_settings(new_settings: Dictionary, slot_path: String = DEFAULT_SLOT_
 		merged["graphics_preset"] = "medium"
 	if merged["subtitle_size"] != "normal" and merged["subtitle_size"] != "large":
 		merged["subtitle_size"] = "normal"
-	if merged["hud_style"] != "minimal" and merged["hud_style"] != "egyptian":
-		merged["hud_style"] = "minimal"
+	if merged["hud_style"] != "noir" and merged["hud_style"] != "minimal" and merged["hud_style"] != "egyptian":
+		merged["hud_style"] = "noir"
 	if merged["touch_mode"] != "auto" and merged["touch_mode"] != "on" and merged["touch_mode"] != "off":
 		merged["touch_mode"] = "auto"
 

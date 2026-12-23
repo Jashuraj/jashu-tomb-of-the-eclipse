@@ -453,8 +453,15 @@
   - Synced `ui/dialogue_overlay.gd` live to `hud_style` (`"minimal"` sleek card vs `"egyptian"` sculpted frame).
   - Replaced static frozen `BoxMesh` rain sticks and flat untextured splash quads with animated slanted `CPUParticles3D` rain (`amount=180`, soft-tapered streaks, soft elliptical splash texture) in `scenes/levels/s1_l01_pier_nine.gd`, `scenes/levels/s1_l03_viaduct_chase.gd`, and `systems/foreground_parallax_layer.gd`.
   - Visually inspected `1280x720` capture `raw_art/_audit_sheets/l1_after_minimal_fix.png` and verified `SPOILER_HITS=0`, `37/37` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
+- **Noir Relic HUD Generation & Integration (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Generated 4 cohesive realistic archaeological HUD plates on `#00FF00` via `image-generator` (originals archived under `raw_art/noir_hud/`): vitals frame, tactical plaque + eclipse banner sheet, dialogue frame, and 4 micro-icons.
+  - Built `tools/pack_noir_hud.py` with flood-fill chroma keying, border-only green despill, and dark-navy proof sheet `raw_art/_audit_sheets/noir_hud_check.png`.
+  - Exported 8 clean RGBA PNGs plus `noir_hud_metrics.json` to `res://assets/sprites/ui/noir_hud/`: `noir_topleft_frame.png`, `noir_tactical_plaque.png`, `noir_banner_frame.png`, `noir_dialogue_frame.png`, `noir_icon_hp.png`, `noir_icon_lucidity.png`, `noir_icon_gold.png`, `noir_icon_shard.png`.
+  - Added `"noir"` as the new default `hud_style` in `autoloads/SaveManager.gd`, `ui/settings_menu.gd` (`Noir Relic (Default)`), and `ui/pause_menu.gd` (`NOIR -> MINIMAL -> EGYPTIAN`).
+  - Wired all frames, metallic ruby/cyan gradient bars, circle-clipped portrait, eclipse banner/boss bar, and micro-icons into `ui/hud_main.gd` and `ui/dialogue_overlay.gd`.
+  - Visually verified `1280x720` captures `raw_art/_audit_sheets/l1_noir_hud.png` and `l1_noir_hud_boss.png` (`SPOILER_HITS=0`, `37/37` suites PASSED, `FAILED=0`, `LEAK=0`, `BOOT_EXIT=0`, `PIPELINE OK`). No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
-- **Next Step:** Playtest minimal HUD, `J/K/L/I` combat keys, live HUD switcher, and falling harbor rain, then export Android APK when ready.
+- **Next Step:** Playtest the new Noir Relic HUD live, then export Android APK when ready.
 
 ## Web Deployment Notes
 

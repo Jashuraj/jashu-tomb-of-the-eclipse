@@ -23,12 +23,14 @@ var _origin_x: float = 0.0
 var _has_origin: bool = false
 var _card_style: StyleBox = null
 var _card_minimal_style: StyleBoxFlat = null
+var _card_noir_style: StyleBox = null
 var _card_egypt_style: StyleBox = null
+var _portrait_ring_noir: StyleBoxFlat = null
 var _pill_style: StyleBoxFlat = null
 var _fade_tween: Tween = null
 var _gold_ring_overlay: TextureRect = null
 var _pyramid_spacer: Control = null
-var _hud_style: String = "minimal"
+var _hud_style: String = "noir"
 
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var panel: PanelContainer = $SafeArea/VBox/BottomRow/Panel
@@ -45,6 +47,23 @@ func _ready() -> void:
 	EclipseAAATheme.style_header(speaker_label, 12, EclipseAAATheme.GOLD_BRIGHT)
 	EclipseAAATheme.style_primary_button(next_btn)
 	_card_minimal_style = EclipseAAATheme.make_hud_card_style(true, Color(0.84, 0.68, 0.36, 0.86), Color(0.022, 0.028, 0.045, 0.92))
+	var noir_dlg_path: String = "res://assets/sprites/ui/noir_hud/noir_dialogue_frame.png"
+	if ResourceLoader.exists(noir_dlg_path):
+		var nd_sb := StyleBoxTexture.new()
+		nd_sb.texture = load(noir_dlg_path) as Texture2D
+		nd_sb.content_margin_left = 26.0
+		nd_sb.content_margin_right = 26.0
+		nd_sb.content_margin_top = 18.0
+		nd_sb.content_margin_bottom = 18.0
+		_card_noir_style = nd_sb
+	else:
+		_card_noir_style = _card_minimal_style
+	_portrait_ring_noir = StyleBoxFlat.new()
+	_portrait_ring_noir.bg_color = Color(0.04, 0.05, 0.08, 1.0)
+	_portrait_ring_noir.set_border_width_all(2)
+	_portrait_ring_noir.border_color = Color(0.784, 0.643, 0.365, 0.90)
+	_portrait_ring_noir.set_corner_radius_all(34)
+	_portrait_ring_noir.set_content_margin_all(0.0)
 	var dlg_tex_path: String = "res://assets/sprites/ui/egyptian_hud/hud_dialogue_frame.png"
 	if ResourceLoader.exists(dlg_tex_path):
 		var d_sb := StyleBoxTexture.new()
@@ -56,8 +75,8 @@ func _ready() -> void:
 		_card_egypt_style = d_sb
 	else:
 		_card_egypt_style = _card_minimal_style
-	_hud_style = str(SaveManager.get_settings().get("hud_style", "minimal"))
-	_card_style = _card_egypt_style if _hud_style == "egyptian" else _card_minimal_style
+	_hud_style = str(SaveManager.get_settings().get("hud_style", "noir"))
+	_card_style = _card_egypt_style if _hud_style == "egyptian" else (_card_minimal_style if _hud_style == "minimal" else _card_noir_style)
 	_pill_style = EclipseAAATheme.make_pill_subtitle_style()
 	var clip_sh_path: String = "res://shaders/circle_clip.gdshader"
 	if ResourceLoader.exists(clip_sh_path):
@@ -135,10 +154,13 @@ func _apply_safe() -> void:
 
 func _on_settings_changed(s: Dictionary) -> void:
 	_apply_subtitle_size(str(s.get("subtitle_size", "normal")))
-	_hud_style = "egyptian" if str(s.get("hud_style", "minimal")) == "egyptian" else "minimal"
-	_card_style = _card_egypt_style if _hud_style == "egyptian" else _card_minimal_style
+	var hs: String = str(s.get("hud_style", "noir"))
+	_hud_style = hs if (hs == "egyptian" or hs == "minimal" or hs == "noir") else "noir"
+	_card_style = _card_egypt_style if _hud_style == "egyptian" else (_card_minimal_style if _hud_style == "minimal" else _card_noir_style)
 	if _active and not _is_pill_mode:
 		panel.add_theme_stylebox_override("panel", _card_style)
+		panel.custom_minimum_size = Vector2(560, 104 if _hud_style == "egyptian" else (100 if _hud_style == "noir" else 88))
+		portrait_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if _hud_style == "egyptian" else _portrait_ring_noir)
 		if _gold_ring_overlay != null:
 			_gold_ring_overlay.visible = (_hud_style == "egyptian")
 		if _pyramid_spacer != null:
@@ -227,10 +249,11 @@ func _on_dialogue_started(speaker: String, line: String) -> void:
 		_auto_limit = maxf(AUTO_DISMISS_SEC, card_vo_len + CARD_VO_TAIL_SEC) if card_vo_len > 0.1 else AUTO_DISMISS_SEC
 		next_btn.visible = true
 		next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-		panel.custom_minimum_size = Vector2(560, 104 if _hud_style == "egyptian" else 88)
+		panel.custom_minimum_size = Vector2(560, 104 if _hud_style == "egyptian" else (100 if _hud_style == "noir" else 88))
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_theme_stylebox_override("panel", _card_style)
 		portrait_frame.custom_minimum_size = Vector2(64, 64)
+		portrait_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if _hud_style == "egyptian" else _portrait_ring_noir)
 		if _gold_ring_overlay != null:
 			_gold_ring_overlay.visible = (_hud_style == "egyptian")
 		if _pyramid_spacer != null:

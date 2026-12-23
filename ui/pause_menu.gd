@@ -80,16 +80,17 @@ func _on_settings_changed(_s: Dictionary) -> void:
 
 func _refresh_hud_quick_labels() -> void:
 	var s: Dictionary = SaveManager.get_settings()
-	var hs: String = str(s.get("hud_style", "minimal"))
+	var hs: String = str(s.get("hud_style", "noir"))
 	var tm: String = str(s.get("touch_mode", "auto"))
-	hud_style_btn.text = "HUD STYLE: EGYPTIAN" if hs == "egyptian" else "HUD STYLE: MINIMAL"
+	hud_style_btn.text = "HUD STYLE: EGYPTIAN" if hs == "egyptian" else ("HUD STYLE: MINIMAL" if hs == "minimal" else "HUD STYLE: NOIR")
 	touch_mode_btn.text = "TOUCH HUD: ON" if tm == "on" else ("TOUCH HUD: OFF" if tm == "off" else "TOUCH HUD: AUTO")
 
 
 func _on_cycle_hud_style() -> void:
 	AudioManager.play_sfx(&"ui_click", 0.04)
 	var s: Dictionary = SaveManager.get_settings()
-	s["hud_style"] = "egyptian" if str(s.get("hud_style", "minimal")) == "minimal" else "minimal"
+	var cur: String = str(s.get("hud_style", "noir"))
+	s["hud_style"] = "minimal" if cur == "noir" else ("egyptian" if cur == "minimal" else "noir")
 	SaveManager.update_settings(s)
 
 
