@@ -13,7 +13,9 @@ signal defeated(gold_drop: int)
 const SHEET_PATH: String = "res://assets/sprites/enemies/boss_gunship_rig_sheet.png"
 const SINGLE_SPRITE_PATH: String = "res://assets/sprites/enemies/boss_gunship_rig.png"
 const HOVER_Y: float = 4.2
+const HOVER_Z: float = -4.0
 const STUNNED_Y: float = 1.4
+const STUNNED_Z: float = 0.0
 const FRAME_W: int = 320
 const FRAME_H: int = 200
 
@@ -71,7 +73,7 @@ func _ready() -> void:
 	var fb: Dictionary = LevelJsonApplier.get_boss_tuning_fallback("s1_l10")
 	if not fb.is_empty() and not _tuning_applied:
 		apply_boss_tuning(fb)
-	global_position.z = -4.0
+	global_position.z = HOVER_Z
 	_configure_sprite()
 	_build_searchlight()
 	_audio = EnemyAudioComponent.new()
@@ -258,17 +260,21 @@ func _hide_p2_adds() -> void:
 			_set_add_active(add_n, false)
 
 
+func is_staggered_executable() -> bool:
+	return (not is_dead) and _state == &"stunned"
+
+
 func execute_finisher() -> bool:
 	if is_dead or _state != &"stunned":
 		return false
 	posture = 0
-	var capped: int = mini(90, maxi(20, int(roundf(float(max_hp) * _finisher_damage_cap_pct))))
+	var capped: int = mini(140, maxi(25, int(roundf(float(max_hp) * _finisher_damage_cap_pct))))
 	take_melee_hit(capped, 0)
 	return true
 
 
 func reset_boss(spawn_pos: Vector3) -> void:
-	global_position = Vector3(spawn_pos.x, HOVER_Y, -4.0)
+	global_position = Vector3(spawn_pos.x, HOVER_Y, HOVER_Z)
 	hp = max_hp
 	posture = 0
 	phase = 1
@@ -294,9 +300,10 @@ func is_red_unblockable_active() -> bool:
 func force_red_missile_telegraph() -> void:
 	if is_dead:
 		return
-	is_engaged = true
+	if not is_engaged:
+		engage()
 	_state = &"red_missile"
-	_state_timer = 1.0
+	_state_timer = 1.25
 	_missile_red_open = true
 	if _missile_glint != null:
 		_missile_glint.visible = true
@@ -313,9 +320,11 @@ func apply_gun_parry(stun_duration: float) -> void:
 	if _missile_glint != null:
 		_missile_glint.visible = false
 	_state = &"stunned"
-	_state_timer = minf(maxf(stun_duration, 1.0), _stagger_duration_s)
+	_state_timer = maxf(stun_duration, _stagger_duration_s)
 	posture = max_posture
+	# Drop into Layer 1 (Z = 0.0) so Jashu can rush in for melee combos and finishers.
 	global_position.y = STUNNED_Y
+	global_position.z = STUNNED_Z
 	sprite.play(&"stunned")
 	if _audio != null:
 		_audio.play_event(&"stagger")
@@ -325,20 +334,22 @@ func apply_gun_parry(stun_duration: float) -> void:
 func take_bullet_hit(amount: int, _is_headshot: bool = false) -> void:
 	if is_dead or amount <= 0:
 		return
-	is_engaged = true
+	if not is_engaged:
+		engage()
 	var mult: float = 1.6 if _state == &"stunned" else 1.25
 	hp = maxi(0, hp - int(round(float(amount) * mult)))
 	_hit_flash_timer = 0.08
 	if hp > 0 and _audio != null:
 		_audio.play_event(&"hurt")
-	_add_posture(14)
+	_add_posture(16)
 	_check_phase_or_death()
 
 
 func take_melee_hit(amount: int, posture_gain: int = 16) -> void:
 	if is_dead or amount <= 0:
 		return
-	is_engaged = true
+	if not is_engaged:
+		engage()
 	var mult: float = 1.8 if _state == &"stunned" else 1.0
 	hp = maxi(0, hp - int(round(float(amount) * mult)))
 	_hit_flash_timer = 0.08
@@ -387,6 +398,7 @@ func _die() -> void:
 	_searchlight.visible = false
 	CombatTelegraphFX.spawn_death_dust_puff(self, global_position)
 	global_position.y = STUNNED_Y
+	global_position.z = STUNNED_Z
 	_state = &"death"
 	sprite.play(&"death")
 	AudioManager.play_sfx(&"mind_lie_shatter", 0.06, -2.0)
@@ -427,6 +439,7 @@ func _physics_process(delta: float) -> void:
 	if _state == &"stunned":
 		_state_timer -= delta
 		global_position.y = move_toward(global_position.y, STUNNED_Y, 8.0 * delta)
+		global_position.z = move_toward(global_position.z, STUNNED_Z, 12.0 * delta)
 		if _state_timer <= 0.0:
 			posture = 0
 			_state = &"hover"
@@ -436,7 +449,8 @@ func _physics_process(delta: float) -> void:
 
 	# Hover strafe patrol across quarry airspace
 	global_position.y = move_toward(global_position.y, HOVER_Y + sin(float(Time.get_ticks_msec()) * 0.004) * 0.35, 6.0 * delta)
-	var spd: float = (3.8 if phase == 1 else (5.8 if phase == 2 else 7.2)) * _searchlight_sweep_mult
+	global_position.z = move_toward(global_position.z, HOVER_Z, 7.5 * delta)
+	var spd: float = (3.8 if phase == 1 else (5.4 if phase == 2 else 6.4)) * _searchlight_sweep_mult
 	global_position.x += _strafe_dir * spd * delta
 	if global_position.x >= arena_max_x:
 		global_position.x = arena_max_x
@@ -460,7 +474,7 @@ func _physics_process(delta: float) -> void:
 				_salvo_left -= 1
 			sprite.play(&"hover")
 			AudioManager.play_sfx(&"gun_parry_boom", 0.08, -2.0)
-			if _player != null and absf(_player.global_position.x - global_position.x) <= 4.5 and absf(_player.global_position.z) < 1.2:
+			if _player != null and absf(_player.global_position.x - global_position.x) <= 3.6 and absf(_player.global_position.z) < 1.2:
 				_player.apply_damage(_attack_damage + 8, "Tip: Shoot the Gunship during its red missile flash to stun it low!")
 	else:
 		_attack_cooldown -= delta

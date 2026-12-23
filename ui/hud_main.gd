@@ -954,7 +954,7 @@ func bind_player(player: JashuPlayer) -> void:
 	_player.reticle_updated.connect(_on_reticle_updated)
 	_player.weight_shift_changed.connect(_on_weight_shift_changed)
 	if _player.has_signal(&"gun_parry_fired"):
-		_player.connect(&"gun_parry_fired", func() -> void: pulse_parry_flash())
+		_player.connect(&"gun_parry_fired", func(_target_name: String) -> void: pulse_parry_flash())
 	_player.emit_all_hud_signals()
 
 

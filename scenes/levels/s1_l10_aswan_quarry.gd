@@ -30,6 +30,8 @@ var _gate_back: StaticBody3D = null
 var _gate_front: StaticBody3D = null
 var _boss: BossGunshipRig = null
 var _reinforcement_nodes: Array[Node] = []
+var _arena_ammo_crates: Array[LootChest] = []
+var _arena_crate_timers: PackedFloat32Array = PackedFloat32Array()
 
 var _mat_granite: StandardMaterial3D = null
 var _mat_concrete: StandardMaterial3D = null
@@ -66,6 +68,7 @@ func _ready() -> void:
 	_build_geometry()
 	_build_zone_lights()
 	_build_boss()
+	_build_supply_crates()
 	_build_exit()
 	_play_opening_dialogue()
 	AudioManager.stop_all_ambience()
@@ -95,6 +98,7 @@ func _physics_process(delta: float) -> void:
 		_light_check_timer = 0.0
 		_update_active_lights()
 	_update_triggers_and_beacon()
+	_update_arena_ammo_respawn(delta)
 
 	if player.global_position.y < -10.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Watch the red searchlight sweep and fire at the pulsing rotor weak point.")
@@ -249,7 +253,7 @@ func _build_boss() -> void:
 
 
 func _on_boss_engaged() -> void:
-	if not _arena_locked:
+	if not _arena_locked and player.global_position.x >= 101.2:
 		_arena_locked = true
 		_gate_back.visible = true
 		_gate_back.collision_layer = 1
@@ -304,6 +308,58 @@ func _on_boss_defeated(gold_drop: int) -> void:
 	GameManager.set_level_info(1, 10, "THE UNFINISHED GIANT", "PROCEED TO ASWAN DEEP TRENCH")
 
 
+func _make_supply_crate(nm: String, pos: Vector3, ammo_amt: int, heal_amt: int) -> LootChest:
+	var c := LootChest.new()
+	c.name = nm
+	c.position = pos
+	c.gold_reward = 0
+	c.ammo_reward = ammo_amt
+	c.heal_reward = heal_amt
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(1.3, 1.2, 1.6)
+	cs.shape = sh
+	c.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.95, 0.72, 0.95)
+	mi.mesh = bm
+	mi.material_override = _mat_steel
+	c.add_child(mi)
+	interactables_root.add_child(c)
+	return c
+
+
+func _build_supply_crates() -> void:
+	# Approach crate so Jashu enters the Quarry boss arena stocked.
+	_make_supply_crate("ApproachSupplyCrate", Vector3(41.0, 0.36, 0.0), 20, 30)
+	# Two respawning boss-arena crates prevent any out-of-ammo softlock vs the aerial Gunship.
+	var crate_positions: Array[Vector3] = [Vector3(110.0, 0.36, 0.0), Vector3(148.0, 0.36, 0.0)]
+	_arena_ammo_crates.clear()
+	_arena_crate_timers.clear()
+	for i: int in crate_positions.size():
+		var c: LootChest = _make_supply_crate("ArenaAmmoCrate_%d" % (i + 1), crate_positions[i], 24, 25)
+		var idx: int = i
+		c.loot_collected.connect(func(_g: int, _a: int, _h: int, _n: String) -> void:
+			if idx < _arena_crate_timers.size():
+				_arena_crate_timers[idx] = 10.0
+		)
+		_arena_ammo_crates.append(c)
+		_arena_crate_timers.append(0.0)
+
+
+func _update_arena_ammo_respawn(delta: float) -> void:
+	if _boss_defeated or _boss == null or _boss.is_dead:
+		return
+	for i: int in _arena_crate_timers.size():
+		if _arena_crate_timers[i] > 0.0:
+			_arena_crate_timers[i] = maxf(0.0, _arena_crate_timers[i] - delta)
+			if _arena_crate_timers[i] <= 0.0 and i < _arena_ammo_crates.size():
+				var c: LootChest = _arena_ammo_crates[i]
+				if is_instance_valid(c):
+					c.reset_chest()
+
+
 func _build_exit() -> void:
 	var exit_area := Area3D.new()
 	exit_area.name = "DeepTrenchExit"
@@ -335,8 +391,13 @@ func _build_exit() -> void:
 
 func _update_triggers_and_beacon() -> void:
 	var px: float = player.global_position.x
-	if _boss != null and not _boss.is_engaged and not _boss.is_dead and px >= 102.0:
-		_boss.engage()
+	if _boss != null and not _boss.is_dead and px >= 102.0:
+		if not _boss.is_engaged:
+			_boss.engage()
+		elif not _arena_locked:
+			_arena_locked = true
+			_gate_back.visible = true
+			_gate_back.collision_layer = 1
 	if _boss != null and is_instance_valid(_boss) and not _boss.is_dead and _boss.is_engaged and player.camera != null:
 		var tp: Vector3 = _boss.global_position + Vector3(0.0, 1.2, 0.0)
 		var vis: bool = not player.camera.is_position_behind(tp)

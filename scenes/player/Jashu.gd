@@ -1451,8 +1451,19 @@ func _emit_reticle(chest_pos: Vector3) -> void:
 
 func _find_auto_aim_target() -> Node3D:
 	var my_z: float = get_active_lane_z()
+	var max_d2: float = tuning.pistol_range * tuning.pistol_range
+	# Priority 1: any live enemy flashing red (including hovering Layer 2 gunship!) for Gun-Parries.
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+			continue
+		var is_red: bool = en.has_method(&"is_red_unblockable_active") and bool(en.call(&"is_red_unblockable_active"))
+		if is_red:
+			var rdx: float = en.global_position.x - global_position.x
+			if rdx * float(facing) >= -0.8 and global_position.distance_squared_to(en.global_position) <= max_d2:
+				return en
 	var best_fg: Node3D = null
-	var best_fg_d2: float = tuning.pistol_range * tuning.pistol_range
+	var best_fg_d2: float = max_d2
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
 		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
@@ -1461,9 +1472,6 @@ func _find_auto_aim_target() -> Node3D:
 			var dx: float = en.global_position.x - global_position.x
 			if dx * float(facing) >= -0.45:
 				var d2: float = global_position.distance_squared_to(en.global_position)
-				var is_red: bool = en.has_method(&"is_red_unblockable_active") and bool(en.call(&"is_red_unblockable_active"))
-				if is_red and d2 <= best_fg_d2:
-					return en
 				if d2 < best_fg_d2:
 					best_fg_d2 = d2
 					best_fg = en
@@ -1474,14 +1482,23 @@ func _find_auto_aim_target() -> Node3D:
 
 func _find_quick_tap_bg_target() -> Node3D:
 	var my_z: float = get_active_lane_z()
-	# If a live Layer 1 enemy is directly ahead within 12 m, prefer foreground.
+	# Always prioritize a red-flashing Layer 2 enemy/boss for instant Gun-Parry.
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+			continue
+		if absf(en.global_position.z - tuning.lane_back_z) < 1.2:
+			var is_red: bool = en.has_method(&"is_red_unblockable_active") and bool(en.call(&"is_red_unblockable_active"))
+			if is_red and global_position.distance_squared_to(en.global_position) <= AUTO_TARGET_BG_RANGE * AUTO_TARGET_BG_RANGE:
+				return en
+	# If a live Layer 1 enemy is directly ahead within 6.5 m, prefer foreground.
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
 		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
 			continue
 		if absf(en.global_position.z - my_z) < 1.2:
 			var dx: float = en.global_position.x - global_position.x
-			if absf(dx) <= 12.0 and dx * float(facing) >= -0.45:
+			if absf(dx) <= 6.5 and dx * float(facing) >= -0.45:
 				return null
 	# Otherwise pick nearest live Layer 2 background enemy in facing direction within 22 m.
 	var best: Node3D = null

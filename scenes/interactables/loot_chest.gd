@@ -71,3 +71,10 @@ func collect(player: JashuPlayer) -> void:
 	if not note_text.is_empty():
 		GameManager.record_evidence(note_speaker, note_text, "MANIFEST" if note_speaker.to_lower().contains("manifest") else "NOTE")
 		DialogueManager.show_line(note_speaker, note_text)
+
+
+func reset_chest() -> void:
+	_opened = false
+	visible = true
+	collision_layer = 16
+	collision_mask = 2

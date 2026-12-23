@@ -77,7 +77,19 @@ func _run_all() -> void:
 	_assert(active_lights <= 4, "Exceeded 4 active lights in L10: %d" % active_lights)
 
 	var boss: BossGunshipRig = lvl.enemies_root.get_node("BossGunshipRig") as BossGunshipRig
-	_assert(boss != null and boss.max_hp >= 280, "BossGunshipRig missing or wrong HP (%d)" % (boss.max_hp if boss else -1))
+	_assert(boss != null and boss.max_hp >= 280 and boss.max_hp <= 420, "BossGunshipRig missing or unbalanced HP (%d)" % (boss.max_hp if boss else -1))
+	_assert(lvl.interactables_root.get_node_or_null("ApproachSupplyCrate") != null, "L10 missing ApproachSupplyCrate ammo refill")
+	var arena_crate_1: LootChest = lvl.interactables_root.get_node_or_null("ArenaAmmoCrate_1") as LootChest
+	var arena_crate_2: LootChest = lvl.interactables_root.get_node_or_null("ArenaAmmoCrate_2") as LootChest
+	_assert(arena_crate_1 != null and arena_crate_2 != null and arena_crate_1.ammo_reward >= 20, "L10 missing boss arena ammo crates")
+
+	# Shooting boss before entering arena must NOT seal player outside QuarryGateBack
+	lvl.player.global_position = Vector3(95.0, 0.2, 0.0)
+	boss.take_bullet_hit(1, false)
+	_assert(not lvl._gate_back.visible and lvl._gate_back.collision_layer == 0, "QuarryGateBack must NOT trap player outside arena")
+	boss.reset_boss(Vector3(134.0, BossGunshipRig.HOVER_Y, BossGunshipRig.HOVER_Z))
+	lvl._arena_locked = false
+
 	lvl.player.global_position = Vector3(106.0, 0.2, 0.0)
 	lvl._update_triggers_and_beacon()
 	_assert(boss.is_engaged and lvl.hud.boss_bar_panel.visible, "Boss 2 engage must show Boss Bar")
@@ -91,11 +103,24 @@ func _run_all() -> void:
 	await tree.process_frame
 	_assert(boss.phase == 2 and lvl._reinforcements_spawned and lvl._reinforcement_nodes.size() == 2, "Phase 2 must spawn 2 reinforcements")
 
-	# Red missile Gun-Parry stun drops rig low for melee punish
+	# Arena ammo crate pickup + respawn timer
+	lvl.player.ammo_reserve = 0
+	arena_crate_1.collect(lvl.player)
+	_assert(lvl.player.ammo_reserve >= 20 and not arena_crate_1.visible, "Arena crate must refill reserve ammo")
+	lvl._update_arena_ammo_respawn(10.5)
+	_assert(arena_crate_1.visible and arena_crate_1.collision_layer == 16, "Arena ammo crate must respawn during boss fight")
+
+	# Red missile Gun-Parry stun via real player shoot prioritizes Layer 2 Gunship and drops rig to Z=0.0
+	lvl.player.facing = 1
+	lvl.player.ammo_mag = 8
+	lvl.player._fire_cooldown = 0.0
+	lvl.player._is_reloading = false
+	boss.global_position.x = 114.0
 	boss.force_red_missile_telegraph()
 	_assert(boss.is_red_unblockable_active(), "Red missile must open Gun-Parry window")
-	boss.apply_gun_parry(2.6)
-	_assert(boss._state == &"stunned" and boss.global_position.y <= 1.6, "Gun-Parry must stun Gunship low")
+	lvl.player.request_shoot()
+	_assert(boss._state == &"stunned" and boss.global_position.y <= 1.6 and absf(boss.global_position.z) <= 0.1, "Gun-Parry must stun Gunship low on Layer 1 (Z=0.0)")
+	_assert(boss.is_staggered_executable(), "Stunned Gunship must be executable for finishers")
 
 	# Defeat opens QuarryGateFront and hides Boss Bar
 	boss.take_melee_hit(999, 0)
