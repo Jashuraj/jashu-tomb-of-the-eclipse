@@ -23,6 +23,7 @@ const ICON_MIND_POWER_PATH: String = "res://assets/sprites/ui/icon_mind_power.pn
 const ICON_JUMP_PATH: String = "res://assets/sprites/ui/icon_jump.png"
 const ICON_SHOOT_PATH: String = "res://assets/sprites/ui/icon_shoot.png"
 const ICON_SWORD_PATH: String = "res://assets/sprites/ui/icon_sword.png"
+const ICON_PARRY_PATH: String = "res://assets/sprites/ui/icon_parry.png"
 const ICON_DODGE_PATH: String = "res://assets/sprites/ui/icon_dodge.png"
 const ICON_CRAFT_PATH: String = "res://assets/sprites/ui/icon_craft.png"
 const ICON_PAUSE_PATH: String = "res://assets/sprites/ui/icon_pause.png"
@@ -47,6 +48,10 @@ const TEX_NOIR_ICON_HP: String = NOIR_DIR + "noir_icon_hp.png"
 const TEX_NOIR_ICON_LUCIDITY: String = NOIR_DIR + "noir_icon_lucidity.png"
 const TEX_NOIR_ICON_GOLD: String = NOIR_DIR + "noir_icon_gold.png"
 const TEX_NOIR_ICON_SHARD: String = NOIR_DIR + "noir_icon_shard.png"
+const TEX_NOIR_HP_LIQUID: String = NOIR_DIR + "noir_hp_liquid.png"
+const TEX_NOIR_LUC_FOG: String = NOIR_DIR + "noir_lucidity_fog.png"
+const SHADER_LIQUID_BAR: String = "res://shaders/liquid_bar.gdshader"
+const SHADER_FOG_BAR: String = "res://shaders/magic_fog_bar.gdshader"
 const LOW_PORTRAIT_THRESHOLD: int = 35
 const TRAIL_HOLD_SEC: float = 0.30
 const TRAIL_DRAIN_RATE: float = 2.4
@@ -135,8 +140,15 @@ var _portrait_style_low_luc: StyleBoxFlat = null
 var _hud_style: String = "noir"
 var _hp_fill_flat: StyleBox = null
 var _luc_fill_flat: StyleBox = null
+var _boss_fill_flat: StyleBox = null
 var _hp_fill_noir: StyleBox = null
 var _luc_fill_noir: StyleBox = null
+var _hp_liquid_rect: TextureRect = null
+var _luc_fog_rect: TextureRect = null
+var _boss_liquid_rect: TextureRect = null
+var _hp_liquid_mat: ShaderMaterial = null
+var _luc_fog_mat: ShaderMaterial = null
+var _boss_liquid_mat: ShaderMaterial = null
 var _banner_noir_sb: StyleBox = null
 var _boss_noir_sb: StyleBox = null
 var _banner_minimal_sb: StyleBox = null
@@ -170,6 +182,7 @@ var _top_align_spacer: Control = null
 @onready var boss_name_label: Label = $SafeAreaHUD/RootVBox/BossBarPanel/BossVBox/BossNameLabel
 @onready var boss_hp_bar: ProgressBar = $SafeAreaHUD/RootVBox/BossBarPanel/BossVBox/BossHpBar
 @onready var boss_posture_bar: ProgressBar = $SafeAreaHUD/RootVBox/BossBarPanel/BossVBox/BossPostureBar
+@onready var btn_row: HBoxContainer = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow
 @onready var settings_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/SettingsBtn
 @onready var pause_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/PauseBtn
 @onready var map_btn: Button = $SafeAreaHUD/RootVBox/TopRow/TopRight/RightVBox/BtnRow/MapBtn
@@ -331,9 +344,11 @@ func _setup_aaa_chrome() -> void:
 
 	_hp_fill_flat = hp_bar.get_theme_stylebox("fill")
 	_luc_fill_flat = lucidity_bar.get_theme_stylebox("fill")
+	_boss_fill_flat = boss_hp_bar.get_theme_stylebox("fill")
 	_banner_minimal_sb = banner_panel.get_theme_stylebox("panel")
 	_hp_fill_noir = _make_gradient_bar_style(Color(0.42, 0.06, 0.08, 1.0), Color(0.76, 0.12, 0.15, 1.0), Color(0.90, 0.24, 0.22, 1.0))
 	_luc_fill_noir = _make_gradient_bar_style(Color(0.05, 0.30, 0.40, 1.0), Color(0.14, 0.64, 0.78, 1.0), Color(0.46, 0.90, 0.98, 1.0))
+	_setup_noir_bar_fx()
 	if ResourceLoader.exists(TEX_NOIR_BANNER):
 		var nb_tex: Texture2D = load(TEX_NOIR_BANNER) as Texture2D
 		var bn_sb := StyleBoxTexture.new()
@@ -355,8 +370,98 @@ func _setup_aaa_chrome() -> void:
 		var cmat := ShaderMaterial.new()
 		cmat.shader = load(clip_sh_path) as Shader
 		portrait_rect.material = cmat
+	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 
 	_apply_hud_style(str(SaveManager.get_settings().get("hud_style", "noir")))
+
+
+func _setup_noir_bar_fx() -> void:
+	if ResourceLoader.exists(SHADER_LIQUID_BAR) and ResourceLoader.exists(TEX_NOIR_HP_LIQUID):
+		var liq_tex: Texture2D = load(TEX_NOIR_HP_LIQUID) as Texture2D
+		var liq_sh: Shader = load(SHADER_LIQUID_BAR) as Shader
+		_hp_liquid_mat = ShaderMaterial.new()
+		_hp_liquid_mat.shader = liq_sh
+		_hp_liquid_mat.set_shader_parameter("liquid_tex", liq_tex)
+		_hp_liquid_mat.set_shader_parameter("flow_speed", 0.24)
+		_hp_liquid_mat.set_shader_parameter("tile_x", 1.8)
+		_hp_liquid_mat.set_shader_parameter("is_boss", 0.0)
+		_hp_liquid_mat.set_shader_parameter("fill_ratio", 1.0)
+		_hp_liquid_rect = TextureRect.new()
+		_hp_liquid_rect.name = "HpLiquidStream"
+		_hp_liquid_rect.texture = liq_tex
+		_hp_liquid_rect.material = _hp_liquid_mat
+		_hp_liquid_rect.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_hp_liquid_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_hp_liquid_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		_hp_liquid_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hp_liquid_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hp_bar.add_child(_hp_liquid_rect)
+		hp_bar.move_child(_hp_liquid_rect, 0)
+
+		_boss_liquid_mat = ShaderMaterial.new()
+		_boss_liquid_mat.shader = liq_sh
+		_boss_liquid_mat.set_shader_parameter("liquid_tex", liq_tex)
+		_boss_liquid_mat.set_shader_parameter("flow_speed", 0.34)
+		_boss_liquid_mat.set_shader_parameter("tile_x", 2.6)
+		_boss_liquid_mat.set_shader_parameter("is_boss", 1.0)
+		_boss_liquid_mat.set_shader_parameter("fill_ratio", 1.0)
+		_boss_liquid_rect = TextureRect.new()
+		_boss_liquid_rect.name = "BossLiquidStream"
+		_boss_liquid_rect.texture = liq_tex
+		_boss_liquid_rect.material = _boss_liquid_mat
+		_boss_liquid_rect.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_boss_liquid_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_boss_liquid_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		_boss_liquid_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_boss_liquid_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		boss_hp_bar.add_child(_boss_liquid_rect)
+		boss_hp_bar.move_child(_boss_liquid_rect, 0)
+
+	if ResourceLoader.exists(SHADER_FOG_BAR) and ResourceLoader.exists(TEX_NOIR_LUC_FOG):
+		var fog_tex: Texture2D = load(TEX_NOIR_LUC_FOG) as Texture2D
+		_luc_fog_mat = ShaderMaterial.new()
+		_luc_fog_mat.shader = load(SHADER_FOG_BAR) as Shader
+		_luc_fog_mat.set_shader_parameter("fog_tex", fog_tex)
+		_luc_fog_mat.set_shader_parameter("flow_speed", 0.14)
+		_luc_fog_mat.set_shader_parameter("tile_x", 1.65)
+		_luc_fog_mat.set_shader_parameter("fill_ratio", 1.0)
+		_luc_fog_rect = TextureRect.new()
+		_luc_fog_rect.name = "LucidityMagicFog"
+		_luc_fog_rect.texture = fog_tex
+		_luc_fog_rect.material = _luc_fog_mat
+		_luc_fog_rect.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_luc_fog_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_luc_fog_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		_luc_fog_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_luc_fog_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lucidity_bar.add_child(_luc_fog_rect)
+		lucidity_bar.move_child(_luc_fog_rect, 0)
+
+
+func _sync_noir_bar_fx() -> void:
+	var active: bool = (_hud_style == "noir")
+	var luc_ratio: float = clampf(float(_current_lucidity) / float(maxi(1, _max_lucidity)), 0.0, 1.0)
+	if _hp_liquid_rect != null:
+		_hp_liquid_rect.visible = active and (_hp_ratio > 0.002)
+		_hp_liquid_rect.anchor_right = clampf(_hp_ratio, 0.0, 1.0)
+		_hp_liquid_rect.offset_left = 0.0
+		_hp_liquid_rect.offset_right = 0.0
+		if _hp_liquid_mat != null:
+			_hp_liquid_mat.set_shader_parameter("fill_ratio", clampf(_hp_ratio, 0.001, 1.0))
+	if _luc_fog_rect != null:
+		_luc_fog_rect.visible = active and (luc_ratio > 0.002)
+		_luc_fog_rect.anchor_right = luc_ratio
+		_luc_fog_rect.offset_left = 0.0
+		_luc_fog_rect.offset_right = 0.0
+		if _luc_fog_mat != null:
+			_luc_fog_mat.set_shader_parameter("fill_ratio", maxf(luc_ratio, 0.001))
+	if _boss_liquid_rect != null:
+		_boss_liquid_rect.visible = active and (_boss_hp_ratio > 0.002)
+		_boss_liquid_rect.anchor_right = clampf(_boss_hp_ratio, 0.0, 1.0)
+		_boss_liquid_rect.offset_left = 0.0
+		_boss_liquid_rect.offset_right = 0.0
+		if _boss_liquid_mat != null:
+			_boss_liquid_mat.set_shader_parameter("fill_ratio", clampf(_boss_hp_ratio, 0.001, 1.0))
 
 
 func _make_gradient_bar_style(c0: Color, c1: Color, c2: Color) -> StyleBoxTexture:
@@ -394,25 +499,27 @@ func _apply_hud_style(style_id: String) -> void:
 		_boss_crest_emblem.visible = use_egypt
 	if _top_align_spacer != null:
 		_top_align_spacer.visible = use_egypt or use_noir
-		_top_align_spacer.custom_minimum_size = Vector2(0.0, 5.0 if use_noir else 0.0)
+		_top_align_spacer.custom_minimum_size = Vector2(0.0, 6.0 if use_noir else 0.0)
 
 	if use_noir:
-		# AAA Noir Relic HUD — antique engraved bronze bezel & dark basalt recessed bar tracks.
+		# AAA Noir Relic HUD — antique engraved bronze bezel & living blood/fog bars.
 		var n_sb := StyleBoxTexture.new()
 		n_sb.texture = load(TEX_NOIR_TOPLEFT) as Texture2D
-		n_sb.content_margin_left = 22.0
-		n_sb.content_margin_top = 14.0
+		n_sb.content_margin_left = 21.0
+		n_sb.content_margin_top = 13.0
 		n_sb.content_margin_right = 34.0
-		n_sb.content_margin_bottom = 20.0
+		n_sb.content_margin_bottom = 15.0
 		top_left_panel.custom_minimum_size = Vector2(440.0, 124.0)
 		top_left_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		top_left_panel.add_theme_stylebox_override("panel", n_sb)
-		top_left_hbox.add_theme_constant_override("separation", 24)
-		portrait_frame.custom_minimum_size = Vector2(94.0, 94.0)
+		top_left_hbox.add_theme_constant_override("separation", 23)
+		portrait_frame.custom_minimum_size = Vector2(96.0, 96.0)
 		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		portrait_frame.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
 		for st: StyleBoxFlat in [_portrait_style_gold, _portrait_style_low_hp, _portrait_style_low_luc]:
-			st.set_corner_radius_all(47)
-			st.bg_color = Color(0.03, 0.04, 0.06, 1.0)
+			st.set_corner_radius_all(48)
+			st.set_border_width_all(0)
+			st.bg_color = Color(0.02, 0.02, 0.03, 0.0)
 		_portrait_style_gold.border_color = Color(0.784, 0.643, 0.365, 0.0)
 		hp_bar.custom_minimum_size = Vector2(261.0, 15.0)
 		lucidity_bar.custom_minimum_size = Vector2(211.0, 11.0)
@@ -433,8 +540,10 @@ func _apply_hud_style(style_id: String) -> void:
 		var empty_nbg := StyleBoxEmpty.new()
 		hp_bar.add_theme_stylebox_override("background", empty_nbg)
 		lucidity_bar.add_theme_stylebox_override("background", empty_nbg)
-		hp_bar.add_theme_stylebox_override("fill", _hp_fill_noir)
-		lucidity_bar.add_theme_stylebox_override("fill", _luc_fill_noir)
+		hp_bar.add_theme_stylebox_override("fill", empty_nbg if _hp_liquid_rect != null else _hp_fill_noir)
+		lucidity_bar.add_theme_stylebox_override("fill", empty_nbg if _luc_fog_rect != null else _luc_fill_noir)
+		if _boss_liquid_rect != null:
+			boss_hp_bar.add_theme_stylebox_override("fill", empty_nbg)
 		if _banner_noir_sb != null:
 			banner_panel.add_theme_stylebox_override("panel", _banner_noir_sb)
 		if _boss_noir_sb != null:
@@ -454,8 +563,10 @@ func _apply_hud_style(style_id: String) -> void:
 		top_left_hbox.add_theme_constant_override("separation", 53)
 		portrait_frame.custom_minimum_size = Vector2(104.0, 104.0)
 		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		portrait_frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		for st: StyleBoxFlat in [_portrait_style_gold, _portrait_style_low_hp, _portrait_style_low_luc]:
 			st.set_corner_radius_all(52)
+			st.set_border_width_all(2)
 			st.bg_color = Color(0.03, 0.04, 0.06, 1.0)
 		_portrait_style_gold.border_color = Color(0.88, 0.72, 0.36, 0.0)
 		hp_bar.custom_minimum_size = Vector2(218.0, 18.0)
@@ -481,6 +592,8 @@ func _apply_hud_style(style_id: String) -> void:
 			hp_bar.add_theme_stylebox_override("fill", _hp_fill_flat)
 		if _luc_fill_flat != null:
 			lucidity_bar.add_theme_stylebox_override("fill", _luc_fill_flat)
+		if _boss_fill_flat != null:
+			boss_hp_bar.add_theme_stylebox_override("fill", _boss_fill_flat)
 		if _banner_minimal_sb != null:
 			banner_panel.add_theme_stylebox_override("panel", _banner_minimal_sb)
 		boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(_boss_staggered))
@@ -493,8 +606,10 @@ func _apply_hud_style(style_id: String) -> void:
 		top_left_hbox.add_theme_constant_override("separation", 12)
 		portrait_frame.custom_minimum_size = Vector2(62.0, 62.0)
 		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		portrait_frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		for st: StyleBoxFlat in [_portrait_style_gold, _portrait_style_low_hp, _portrait_style_low_luc]:
 			st.set_corner_radius_all(31)
+			st.set_border_width_all(2)
 			st.bg_color = Color(0.04, 0.05, 0.08, 1.0)
 		_portrait_style_gold.border_color = Color(0.84, 0.68, 0.36, 0.88)
 		hp_bar.custom_minimum_size = Vector2(186.0, 12.0)
@@ -524,6 +639,8 @@ func _apply_hud_style(style_id: String) -> void:
 			hp_bar.add_theme_stylebox_override("fill", _hp_fill_flat)
 		if _luc_fill_flat != null:
 			lucidity_bar.add_theme_stylebox_override("fill", _luc_fill_flat)
+		if _boss_fill_flat != null:
+			boss_hp_bar.add_theme_stylebox_override("fill", _boss_fill_flat)
 		if _banner_minimal_sb != null:
 			banner_panel.add_theme_stylebox_override("panel", _banner_minimal_sb)
 		boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(_boss_staggered))
@@ -562,19 +679,19 @@ func _apply_hud_style(style_id: String) -> void:
 	elif has_noir_tr:
 		var tac_sb := StyleBoxTexture.new()
 		tac_sb.texture = load(TEX_NOIR_TACTICAL) as Texture2D
-		tac_sb.content_margin_left = 16.0
-		tac_sb.content_margin_right = 16.0
-		tac_sb.content_margin_top = 9.0
-		tac_sb.content_margin_bottom = 9.0
-		top_right_panel.custom_minimum_size = Vector2(182.0, 92.0)
+		tac_sb.content_margin_left = 18.0
+		tac_sb.content_margin_right = 18.0
+		tac_sb.content_margin_top = 10.0
+		tac_sb.content_margin_bottom = 10.0
+		top_right_panel.custom_minimum_size = Vector2(188.0, 98.0)
 		top_right_panel.add_theme_stylebox_override("panel", tac_sb)
 		ammo_label.custom_minimum_size = Vector2(0.0, 0.0)
 		ammo_label.size_flags_horizontal = Control.SIZE_FILL
-		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ammo_label.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		power_badge.custom_minimum_size = Vector2(0.0, 0.0)
 		power_badge.size_flags_horizontal = Control.SIZE_FILL
-		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		power_badge.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	else:
 		top_right_panel.custom_minimum_size = Vector2.ZERO
@@ -589,17 +706,23 @@ func _apply_hud_style(style_id: String) -> void:
 		power_badge.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 
 	var use_gold_btns: bool = use_egypt and ResourceLoader.exists(TEX_HUD_BTN_SETTINGS)
-	var icon_idle: StyleBox = StyleBoxEmpty.new() if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.050, 0.064, 0.094, 0.88), EclipseAAATheme.GOLD_MUTED, 1, 6.0, 6.0)
-	var icon_hover: StyleBoxFlat = EclipseAAATheme.make_button_style(Color(0.88, 0.72, 0.32, 0.18), EclipseAAATheme.GOLD_BRIGHT, 1, 2.0, 2.0) if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.140, 0.118, 0.078, 0.96), EclipseAAATheme.GOLD_BRIGHT, 1, 6.0, 6.0)
-	var icon_press: StyleBoxFlat = EclipseAAATheme.make_button_style(Color(0.95, 0.78, 0.36, 0.30), EclipseAAATheme.GOLD_BRIGHT, 1, 2.0, 2.0) if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.200, 0.160, 0.090, 0.98), EclipseAAATheme.GOLD_BRIGHT, 1, 6.0, 6.0)
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER if use_noir else BoxContainer.ALIGNMENT_END
+	btn_row.add_theme_constant_override("separation", 10 if use_noir else 6)
+	var pad_val: float = 5.0 if use_noir else 6.0
+	var icon_idle: StyleBox = StyleBoxEmpty.new() if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.050, 0.064, 0.094, 0.88), EclipseAAATheme.GOLD_MUTED, 1, pad_val, pad_val)
+	var icon_hover: StyleBoxFlat = EclipseAAATheme.make_button_style(Color(0.88, 0.72, 0.32, 0.18), EclipseAAATheme.GOLD_BRIGHT, 1, 2.0, 2.0) if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.140, 0.118, 0.078, 0.96), EclipseAAATheme.GOLD_BRIGHT, 1, pad_val, pad_val)
+	var icon_press: StyleBoxFlat = EclipseAAATheme.make_button_style(Color(0.95, 0.78, 0.36, 0.30), EclipseAAATheme.GOLD_BRIGHT, 1, 2.0, 2.0) if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.200, 0.160, 0.090, 0.98), EclipseAAATheme.GOLD_BRIGHT, 1, pad_val, pad_val)
 	for b: Button in [settings_btn, pause_btn, map_btn]:
-		b.custom_minimum_size = Vector2(44.0, 44.0) if use_gold_btns else Vector2(36.0, 36.0)
+		b.custom_minimum_size = Vector2(44.0, 44.0) if use_gold_btns else (Vector2(32.0, 32.0) if use_noir else Vector2(36.0, 36.0))
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 		b.add_theme_stylebox_override("normal", icon_idle)
 		b.add_theme_stylebox_override("hover", icon_hover)
 		b.add_theme_stylebox_override("pressed", icon_press)
 		b.add_theme_stylebox_override("focus", icon_hover)
 
 	_load_hud_icons()
+	_sync_noir_bar_fx()
 	_on_ammo_changed(_last_mag, _last_reserve, _last_reloading)
 
 
@@ -819,6 +942,7 @@ func show_boss_bar(boss_name: String, hp_ratio: float, posture_ratio: float, sta
 		_boss_trail_overlay.fill_ratio = _boss_hp_ratio
 		_boss_trail_overlay.trail_ratio = maxf(_boss_trail_ratio, _boss_hp_ratio)
 		_boss_trail_overlay.queue_redraw()
+	_sync_noir_bar_fx()
 	boss_bar_panel.visible = true
 
 	if was_hidden and DisplayServer.get_name() != "headless":
@@ -1052,6 +1176,7 @@ func _on_health_changed(current: int, max_val: int) -> void:
 		_hp_trail_overlay.trail_ratio = maxf(_hp_trail_ratio, _hp_ratio)
 		_hp_trail_overlay.queue_redraw()
 	_refresh_portrait_texture()
+	_sync_noir_bar_fx()
 	_update_process_state()
 
 
@@ -1061,6 +1186,7 @@ func _on_lucidity_changed(current: int, max_val: int) -> void:
 	lucidity_bar.max_value = _max_lucidity
 	lucidity_bar.value = current
 	_refresh_portrait_texture()
+	_sync_noir_bar_fx()
 	_update_process_state()
 
 
@@ -1114,6 +1240,7 @@ func _load_hud_icons() -> void:
 		[btn_jump, ICON_JUMP_PATH, 0.58],
 		[btn_shoot, ICON_SHOOT_PATH, 0.62],
 		[btn_sword, ICON_SWORD_PATH, 0.62],
+		[btn_parry, ICON_PARRY_PATH, 0.64],
 		[btn_dodge, ICON_DODGE_PATH, 0.60],
 		[btn_craft, ICON_CRAFT_PATH, 0.58],
 		[btn_power, ICON_MIND_POWER_PATH, 0.90],

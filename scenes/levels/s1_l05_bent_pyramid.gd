@@ -279,15 +279,7 @@ func _build_desert_props() -> void:
 		cr.material_override = crate_mat
 		cr.position = c_pos
 		props.add_child(cr)
-	var lant := MeshInstance3D.new()
-	var lbm := CylinderMesh.new()
-	lbm.top_radius = 0.09
-	lbm.bottom_radius = 0.10
-	lbm.height = 0.24
-	lant.mesh = lbm
-	lant.material_override = lantern_mat
-	lant.position = Vector3(4.3, 0.84, -1.25)
-	props.add_child(lant)
+	# Removed default glowing CylinderMesh lantern prop.
 
 	# Weathered obelisk stumps & half-buried carved sandstone blocks (Zone 1 & Boss Arena).
 	for ox: float in [14.0, 29.0, 99.0, 138.0]:
@@ -336,26 +328,16 @@ func _build_desert_props() -> void:
 		var br := Node3D.new()
 		br.name = "FireBrazier_%d" % int(brx)
 		br.position = Vector3(brx, 0.0, -1.55)
-		var stand := MeshInstance3D.new()
-		var sm := CylinderMesh.new()
-		sm.top_radius = 0.36
-		sm.bottom_radius = 0.24
-		sm.height = 0.92
-		sm.radial_segments = 6
-		stand.mesh = sm
-		stand.material_override = bronze_mat
-		stand.position = Vector3(0.0, 0.46, 0.0)
-		br.add_child(stand)
-		var bowl := MeshInstance3D.new()
-		var bwm := CylinderMesh.new()
-		bwm.top_radius = 0.54
-		bwm.bottom_radius = 0.28
-		bwm.height = 0.34
-		bwm.radial_segments = 8
-		bowl.mesh = bwm
-		bowl.material_override = bronze_mat
-		bowl.position = Vector3(0.0, 1.04, 0.0)
-		br.add_child(bowl)
+		if ResourceLoader.exists("res://assets/sprites/props/prop_brazier.png"):
+			var bsp := Sprite3D.new()
+			var btex: Texture2D = load("res://assets/sprites/props/prop_brazier.png") as Texture2D
+			bsp.texture = btex
+			bsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			bsp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			bsp.shaded = true
+			bsp.pixel_size = 1.45 / maxf(float(btex.get_height()), 1.0)
+			bsp.position = Vector3(0.0, 0.725, 0.0)
+			br.add_child(bsp)
 		var fire := CPUParticles3D.new()
 		fire.amount = 14
 		fire.lifetime = 0.75

@@ -529,14 +529,10 @@ func _build_dock_props() -> void:
 	rust_rail_mat.albedo_color = Color(0.18, 0.13, 0.11, 1.0)
 	rust_rail_mat.metallic = 0.62
 	rust_rail_mat.roughness = 0.68
-	var bulb_mat := StandardMaterial3D.new()
-	bulb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bulb_mat.albedo_color = Color(1.0, 0.82, 0.44, 1.0)
 	var puddle_mat := StandardMaterial3D.new()
 	puddle_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	puddle_mat.albedo_color = Color(0.10, 0.16, 0.24, 0.34)
 	puddle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var halo_tex: GradientTexture2D = _make_lamp_halo_tex()
 
 	# 1. Heavy iron mooring bollards + rope coils flush on deck (Y = 0.0) along back edge.
 	for bx: float in [4.0, 18.0, 30.0, 44.0, 61.5, 78.0, 91.0, 114.0, 128.0, 174.0, 219.0, 232.0]:
@@ -646,53 +642,8 @@ func _build_dock_props() -> void:
 			post.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			props.add_child(post)
 
-	# 4. Warm-amber hanging pier lamp posts (emissive bulb + soft halo billboard, zero extra OmniLight3D).
-	for lx: float in [8.0, 21.0, 38.0, 68.0, 94.0, 108.0, 126.0, 156.0, 189.0, 206.0, 226.0]:
-		var lamp := Node3D.new()
-		lamp.name = "PierLampPost_%d" % int(lx)
-		var deck_y: float = 0.10 if (lx >= 136.0 and lx <= 170.0) else 0.0
-		lamp.position = Vector3(lx, deck_y, -1.42)
-		var pole := MeshInstance3D.new()
-		var pm := CylinderMesh.new()
-		pm.top_radius = 0.055
-		pm.bottom_radius = 0.08
-		pm.height = 4.3
-		pm.radial_segments = 8
-		pole.mesh = pm
-		pole.material_override = _mat_iron
-		pole.position = Vector3(0.0, 2.15, 0.0)
-		pole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		lamp.add_child(pole)
-		var arm := MeshInstance3D.new()
-		var abm := BoxMesh.new()
-		abm.size = Vector3(0.08, 0.08, 0.78)
-		arm.mesh = abm
-		arm.material_override = _mat_iron
-		arm.position = Vector3(0.0, 4.26, 0.34)
-		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		lamp.add_child(arm)
-		var bulb := MeshInstance3D.new()
-		var sbm := SphereMesh.new()
-		sbm.radius = 0.12
-		sbm.height = 0.24
-		sbm.radial_segments = 8
-		sbm.rings = 4
-		bulb.mesh = sbm
-		bulb.material_override = bulb_mat
-		bulb.position = Vector3(0.0, 4.02, 0.66)
-		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		lamp.add_child(bulb)
-		var halo := Sprite3D.new()
-		halo.texture = halo_tex
-		halo.pixel_size = 0.032
-		halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		halo.position = Vector3(0.0, 4.02, 0.68)
-		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		halo.modulate = Color(1.0, 0.80, 0.42, 0.56)
-		lamp.add_child(halo)
-		props.add_child(lamp)
-
-	# 5. Subtle damp concrete puddle reflections flush on Pier Nine deck.
+	# 4. Subtle damp concrete puddle reflections flush on Pier Nine deck.
+	# Removed default procedural CylinderMesh/SphereMesh PierLampPost poles.
 	for pdx: float in [6.5, 13.0, 32.0, 42.0, 67.0, 77.0, 99.0, 118.0, 126.0, 222.0]:
 		var pud := MeshInstance3D.new()
 		var qm := PlaneMesh.new()

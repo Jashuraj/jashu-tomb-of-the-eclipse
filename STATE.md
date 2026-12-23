@@ -460,8 +460,14 @@
   - Added `"noir"` as the new default `hud_style` in `autoloads/SaveManager.gd`, `ui/settings_menu.gd` (`Noir Relic (Default)`), and `ui/pause_menu.gd` (`NOIR -> MINIMAL -> EGYPTIAN`).
   - Wired all frames, metallic ruby/cyan gradient bars, circle-clipped portrait, eclipse banner/boss bar, and micro-icons into `ui/hud_main.gd` and `ui/dialogue_overlay.gd`.
   - Visually verified `1280x720` captures `raw_art/_audit_sheets/l1_noir_hud.png` and `l1_noir_hud_boss.png` (`SPOILER_HITS=0`, `37/37` suites PASSED, `FAILED=0`, `LEAK=0`, `BOOT_EXIT=0`, `PIPELINE OK`). No online upload performed.
+- **Noir Relic HUD FX Polish, Parry Icon & Default Lamp Removal (LOCAL ONLY — NOT PUSHED ONLINE):**
+  - Generated and packed via `tools/pack_noir_hud_fx.py`: `assets/sprites/ui/noir_hud/noir_hp_liquid.png` (seamless crimson liquid blood), `noir_lucidity_fog.png` (seamless cyan arcane mist), and `assets/sprites/ui/icon_parry.png` (white blade-deflect spark logo); originals archived in `raw_art/noir_hud/`.
+  - Added `gl_compatibility`-safe animated `shaders/liquid_bar.gdshader` and `shaders/magic_fog_bar.gdshader` (scaled by `fill_ratio` so ripples never squash as bars drain) wired behind trail overlays on `HealthBar`, `BossHpBar`, and `LucidityBar` inside `ui/hud_main.gd`.
+  - Fixed Jashu portrait ring flush fit (`96x96`, `clip_children = CLIP_CHILDREN_DISABLED`, `shaders/circle_clip.gdshader` `0.486..0.50`, exact `124 px` frame height), centered `TopRight` icons (`32x32`, balanced `separation=10` inside `188x98` plaque), and wired `icon_parry.png` onto `btn_parry`.
+  - Removed all 11 procedural `PierLampPost_*` (`CylinderMesh` + `SphereMesh` yellow bulbs) from `scenes/levels/s1_l01_pier_nine.gd`, plus removed the default glowing `CylinderMesh` lantern and upgraded `FireBrazier_*` to `prop_brazier.png` sprites in `scenes/levels/s1_l05_bent_pyramid.gd`.
+  - Visually verified `1280x720` capture `raw_art/_audit_sheets/l1_noir_hud_v3.png` and verified `SPOILER_HITS=0`, `37/37` suites PASSED (`FAILED=0`, `LEAK=0`), `BOOT_EXIT=0`, `PIPELINE OK`. No online upload performed.
 - **Android APK Readiness:** `gl_compatibility` (desktop & mobile), `import_etc2_astc = true`, `run/main_scene = res://ui/title_screen.tscn`, `raw_art/.gdignore`, `Uploads/.gdignore`, `.env` ignored. APK export not run yet.
-- **Next Step:** Playtest the new Noir Relic HUD live, then export Android APK when ready.
+- **Next Step:** Playtest animated Noir Relic HUD and cleaned Pier Nine, then export Android APK when ready.
 
 ## Web Deployment Notes
 
