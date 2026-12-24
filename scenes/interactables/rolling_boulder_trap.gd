@@ -31,32 +31,43 @@ func _build_visuals() -> void:
 	_boulder.position = Vector3(0.0, boulder_radius, 0.0)
 	add_child(_boulder)
 
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.50, 0.41, 0.31, 1.0)
-	mat.roughness = 0.88
-	var sm := SphereMesh.new()
-	sm.radius = boulder_radius
-	sm.height = boulder_radius * 2.0
-	sm.radial_segments = 12
-	sm.rings = 8
-	var mi := MeshInstance3D.new()
-	mi.mesh = sm
-	mi.material_override = mat
-	_boulder.add_child(mi)
+	const BOULDER_TEX := "res://assets/sprites/props/prop_rolling_boulder.png"
+	if ResourceLoader.exists(BOULDER_TEX):
+		var sp := Sprite3D.new()
+		var tex: Texture2D = load(BOULDER_TEX) as Texture2D
+		sp.texture = tex
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.shaded = true
+		sp.pixel_size = (boulder_radius * 2.15) / maxf(float(tex.get_height()), 1.0)
+		_boulder.add_child(sp)
+	else:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.50, 0.41, 0.31, 1.0)
+		mat.roughness = 0.88
+		var sm := SphereMesh.new()
+		sm.radius = boulder_radius
+		sm.height = boulder_radius * 2.0
+		sm.radial_segments = 12
+		sm.rings = 8
+		var mi := MeshInstance3D.new()
+		mi.mesh = sm
+		mi.material_override = mat
+		_boulder.add_child(mi)
 
-	# Carved bronze equatorial warning band so players read rotation clearly.
-	var band := MeshInstance3D.new()
-	var bm := CylinderMesh.new()
-	bm.top_radius = boulder_radius + 0.02
-	bm.bottom_radius = boulder_radius + 0.02
-	bm.height = 0.16
-	band.mesh = bm
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.86, 0.62, 0.24, 1.0)
-	bmat.metallic = 0.76
-	bmat.roughness = 0.36
-	band.material_override = bmat
-	_boulder.add_child(band)
+		var band := MeshInstance3D.new()
+		var bm := CylinderMesh.new()
+		bm.top_radius = boulder_radius + 0.02
+		bm.bottom_radius = boulder_radius + 0.02
+		bm.height = 0.16
+		band.mesh = bm
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = Color(0.86, 0.62, 0.24, 1.0)
+		bmat.metallic = 0.76
+		bmat.roughness = 0.36
+		band.material_override = bmat
+		_boulder.add_child(band)
 
 	_area = Area3D.new()
 	_area.collision_layer = 0

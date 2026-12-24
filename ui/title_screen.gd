@@ -526,7 +526,7 @@ func _setup_menu_items() -> void:
 		"quit": "res://assets/textures/title_menu/menu_icon_quit.png",
 	}
 	var entries: Array = [
-		[btn_continue, "CONTINUE", "LEVEL 01  •  RAIN ON PIER NINE", "ankh", true, false, false],
+		[btn_continue, "CONTINUE", "LEVEL 01  •  RAIN ON PIER NINE", "ankh", false, false, true],
 		[btn_new_game, "NEW GAME", "BEGIN YOUR EXPEDITION", "pyramid", false, false, true],
 		[btn_chapters, "CHAPTERS", "EXPLORE YOUR JOURNEY", "book", false, false, true],
 		[btn_settings, "SETTINGS", "GAMEPLAY  •  AUDIO  •  DISPLAY", "gear", false, false, true],
@@ -543,7 +543,7 @@ func _setup_menu_items() -> void:
 
 		btn.text = ""
 		btn.flat = true
-		btn.custom_minimum_size = Vector2(372.0, 74.0 if is_primary else 54.0)
+		btn.custom_minimum_size = Vector2(372.0, 68.0 if btn == btn_continue else 54.0)
 		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		btn.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
 		btn.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
@@ -552,8 +552,8 @@ func _setup_menu_items() -> void:
 
 		var bar := EclipseMenuBar.new()
 		bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		bar.is_active = is_primary
-		bar.glow_amount = 1.0 if is_primary else 0.0
+		bar.is_active = false
+		bar.glow_amount = 0.0
 		bar.show_top_divider = div_top
 		bar.show_bottom_divider = div_bot
 		btn.add_child(bar)
@@ -571,11 +571,11 @@ func _setup_menu_items() -> void:
 		var icon_p: String = str(ICON_PATHS.get(glyph_kind, ""))
 		if ResourceLoader.exists(icon_p):
 			icon_rect.texture = load(icon_p) as Texture2D
-		icon_rect.custom_minimum_size = Vector2(46.0, 46.0) if is_primary else Vector2(38.0, 38.0)
+		icon_rect.custom_minimum_size = Vector2(44.0, 44.0) if btn == btn_continue else Vector2(38.0, 38.0)
 		icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon_rect.modulate = Color(1.06, 1.02, 0.96, 1.0) if is_primary else Color(0.88, 0.84, 0.78, 0.92)
+		icon_rect.modulate = Color(0.90, 0.85, 0.78, 0.92)
 		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon_rect.pivot_offset = icon_rect.custom_minimum_size * 0.5
 		row.add_child(icon_rect)
@@ -589,8 +589,8 @@ func _setup_menu_items() -> void:
 
 		var main_lbl := Label.new()
 		main_lbl.text = caption
-		EclipseAAATheme.style_header(main_lbl, 19 if is_primary else 16, Color.WHITE)
-		main_lbl.self_modulate = EclipseAAATheme.IVORY if is_primary else Color(0.92, 0.88, 0.80, 0.94)
+		EclipseAAATheme.style_header(main_lbl, 19 if btn == btn_continue else 16, Color.WHITE)
+		main_lbl.self_modulate = Color(0.92, 0.88, 0.80, 0.94)
 		main_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		text_col.add_child(main_lbl)
 
@@ -599,7 +599,7 @@ func _setup_menu_items() -> void:
 			sub_lbl.name = "ContinueSub"
 		sub_lbl.text = sub_text
 		sub_lbl.add_theme_font_size_override("font_size", 9)
-		sub_lbl.add_theme_color_override("font_color", Color(0.96, 0.82, 0.50, 0.96) if is_primary else Color(0.78, 0.70, 0.56, 0.78))
+		sub_lbl.add_theme_color_override("font_color", Color(0.78, 0.70, 0.56, 0.82))
 		sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		text_col.add_child(sub_lbl)
 
@@ -619,7 +619,7 @@ func _setup_menu_items() -> void:
 			"label": main_lbl,
 			"sub": sub_lbl,
 			"chevron": chevron,
-			"primary": is_primary,
+			"primary": false,
 		}
 
 		btn.mouse_entered.connect(func() -> void: _on_item_hover(btn, true))

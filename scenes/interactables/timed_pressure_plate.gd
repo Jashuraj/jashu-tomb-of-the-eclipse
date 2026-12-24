@@ -50,13 +50,19 @@ func _build_visuals() -> void:
 	_plate_mesh.position = Vector3(0.0, 0.07, 0.0)
 	add_child(_plate_mesh)
 
-	var glow_rim := MeshInstance3D.new()
-	var gm := BoxMesh.new()
-	gm.size = Vector3(1.95, 0.06, 1.95)
-	glow_rim.mesh = gm
-	glow_rim.material_override = _ring_mat
-	glow_rim.position = Vector3(0.0, 0.02, 0.0)
-	add_child(glow_rim)
+	const PLATE_TEX := "res://assets/sprites/props/prop_pressure_plate.png"
+	if ResourceLoader.exists(PLATE_TEX):
+		var sp := Sprite3D.new()
+		var tex: Texture2D = load(PLATE_TEX) as Texture2D
+		sp.texture = tex
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.shaded = true
+		sp.pixel_size = 2.15 / maxf(float(tex.get_width()), 1.0)
+		sp.position = Vector3(0.0, 0.34, 0.20)
+		_plate_mesh.add_child(sp)
+		_plate_mesh.transparency = 1.0
 
 	_label = Label3D.new()
 	_label.text = "STEP TO OPEN"

@@ -63,30 +63,50 @@ func _build_visuals() -> void:
 	_spike_rig.position = Vector3(0.0, -0.78, 0.0)
 	add_child(_spike_rig)
 
-	var cols: int = maxi(3, int(round(width_m / 0.55)))
-	for i: int in cols:
-		var t: float = (float(i) / maxf(1.0, float(cols - 1))) - 0.5
-		var sx: float = t * (width_m - 0.52)
-		for sz: float in [-0.45, 0.45]:
-			var cone := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.012
-			cm.bottom_radius = 0.075
-			cm.height = 0.92
-			cm.radial_segments = 6
-			cone.mesh = cm
-			cone.material_override = blade_mat
-			cone.position = Vector3(sx, 0.46, sz)
-			_spike_rig.add_child(cone)
+	const SPIKE_TEX := "res://assets/sprites/props/prop_spike_trap.png"
+	if ResourceLoader.exists(SPIKE_TEX):
+		var sp := Sprite3D.new()
+		var tex: Texture2D = load(SPIKE_TEX) as Texture2D
+		sp.texture = tex
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.shaded = true
+		sp.pixel_size = width_m / maxf(float(tex.get_width()), 1.0)
+		sp.position = Vector3(0.0, 0.55, 0.08)
+		_spike_rig.add_child(sp)
+		var warn_bar := MeshInstance3D.new()
+		var wbm := BoxMesh.new()
+		wbm.size = Vector3(width_m * 0.85, 0.08, 0.14)
+		warn_bar.mesh = wbm
+		warn_bar.material_override = _tip_glow_mat
+		warn_bar.position = Vector3(0.0, 0.92, 0.18)
+		_spike_rig.add_child(warn_bar)
+	else:
+		var cols: int = maxi(3, int(round(width_m / 0.55)))
+		for i: int in cols:
+			var t: float = (float(i) / maxf(1.0, float(cols - 1))) - 0.5
+			var sx: float = t * (width_m - 0.52)
+			for sz: float in [-0.45, 0.45]:
+				var cone := MeshInstance3D.new()
+				var cm := CylinderMesh.new()
+				cm.top_radius = 0.012
+				cm.bottom_radius = 0.075
+				cm.height = 0.92
+				cm.radial_segments = 6
+				cone.mesh = cm
+				cone.material_override = blade_mat
+				cone.position = Vector3(sx, 0.46, sz)
+				_spike_rig.add_child(cone)
 
-			var warn_ring := MeshInstance3D.new()
-			var wm := SphereMesh.new()
-			wm.radius = 0.045
-			wm.height = 0.09
-			warn_ring.mesh = wm
-			warn_ring.material_override = _tip_glow_mat
-			warn_ring.position = Vector3(sx, 0.88, sz)
-			_spike_rig.add_child(warn_ring)
+				var warn_ring := MeshInstance3D.new()
+				var wm := SphereMesh.new()
+				wm.radius = 0.045
+				wm.height = 0.09
+				warn_ring.mesh = wm
+				warn_ring.material_override = _tip_glow_mat
+				warn_ring.position = Vector3(sx, 0.88, sz)
+				_spike_rig.add_child(warn_ring)
 
 
 func get_phase() -> StringName:

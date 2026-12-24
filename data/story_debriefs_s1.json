@@ -1,0 +1,102 @@
+{
+  "1": {
+    "beat": "CARGO RECOVERED",
+    "happened": "You fought through Kareem's armed dock guards on Pier Nine and escaped with Crate 09 in the harbor rain. Workers heard faint knocking from inside the sealed iron box before the alarm sounded.",
+    "next": "Bring Crate 09 to Cairo Museum so Nour can scan the seal without opening it."
+  },
+  "2": {
+    "beat": "THE FIRST ECHO",
+    "happened": "Nour scanned the Dahshur iron and triggered your first Stone Recall vision inside the museum hall. The room's timeline hid a lie about who erased the pharaoh's statues.",
+    "next": "Chase the thieves who snatched the manifest across Cairo's midnight metro viaduct."
+  },
+  "3": {
+    "beat": "NO TIME TO LOSE",
+    "happened": "You outran speeding trains and shielded guards along the viaduct while Nour tracked the stolen manifest signal. Kareem's men are loading relic shipments onto a river barge.",
+    "next": "Board the auction ship before the highest bidder leaves with the first shard."
+  },
+  "4": {
+    "beat": "THE FIRST SHARD",
+    "happened": "You crashed Kareem's black-market auction on the Nile and grabbed Heart Scarab Shard number one. Kareem fled south toward the Bent Pyramid at Dahshur.",
+    "next": "Follow Nour into the desert sands before Kareem unseals the outer tomb."
+  },
+  "5": {
+    "beat": "GUARDIAN OF THE SAND",
+    "happened": "You crossed the steep limestone wall and shattered the Sand Warden inside the pyramid entrance. Ancient markings prove this tomb was built to hide a second chamber.",
+    "next": "Descend past the twin clay doors beneath the Bent Pyramid."
+  },
+  "6": {
+    "beat": "TWO DOORS, ONE GRAVE",
+    "happened": "Your Stone Recall broke the lie guarding the twin doors. Only one entrance led to the real burial shaft; the other was a deadly trap set centuries ago.",
+    "next": "Climb deeper into the bend where the pyramid's architecture twists."
+  },
+  "7": {
+    "beat": "THE ANGLE BREAKS",
+    "happened": "Deep inside the shifting stone walls, you saw builders suddenly change the pyramid's slope mid-project. Someone panicked during construction and sealed something urgent below.",
+    "next": "Meet Nour and Old Khaled at the red dust camp to decode the inscription."
+  },
+  "8": {
+    "beat": "THE MAP TO RED STONE",
+    "happened": "Old Khaled kept the team steady while Nour pieced together the builder's notes. A matching seal waits inside the neighboring Red Pyramid.",
+    "next": "Enter the Red Pyramid's soaring corbelled halls and find Shard number two."
+  },
+  "9": {
+    "beat": "SHARD OF RED STONE",
+    "happened": "You survived rolling tomb boulders and pendulum blades to claim Heart Scarab Shard number two. The mural confirms two eclipses were tracked across forty-seven days.",
+    "next": "Intercept Kareem's extraction crew at the Aswan granite quarry tonight."
+  },
+  "10": {
+    "beat": "IRON WING DOWN",
+    "happened": "You grounded the Iron Wing gunship rig under the quarry floodlights. Captured radio chatter points to an illegal barge moving heavy pink granite down the Nile.",
+    "next": "Follow the granite trail before the river shipment disappears."
+  },
+  "11": {
+    "beat": "PINK STONE ECHO",
+    "happened": "Inside the flooded quarry ramp, Stone Recall revealed Kareem saving a trapped worker rather than killing him. His motives do not match the ruthless killer story.",
+    "next": "Board the granite barge moving downriver under cover of darkness."
+  },
+  "12": {
+    "beat": "LIES ON THE WATER",
+    "happened": "You cleared the moving Nile barge and broke another false memory on the deck. The stone was never meant for a museum; it matches the seal holding the eclipse tomb.",
+    "next": "Reach the quarry kilns where forged symbols are being burned onto new crates."
+  },
+  "13": {
+    "beat": "SPELL 30B",
+    "happened": "Nour decoded a burnt papyrus marked Spell 30B near the firing kilns. It warns the Heart Scarab weighs truth against fear when the sky goes dark.",
+    "next": "Break into the granite prison cage holding the quarry witnesses."
+  },
+  "14": {
+    "beat": "CLAW MARKS",
+    "happened": "You flipped the prison switches and found deep claw gouges scored inside solid granite. Something trapped in the dark wanted out long before Iron Wing arrived.",
+    "next": "Scale the high Sinai cliff road to reach the turquoise mines."
+  },
+  "15": {
+    "beat": "DUEL AT MEFKAT",
+    "happened": "Rashid challenged you along the cliff ledge and fell after a brutal blade duel. Before collapsing, he whispered that Dr. Tariq already knew where the final shard sleeps.",
+    "next": "Cross the forest of standing stones toward the mine entrance."
+  },
+  "16": {
+    "beat": "QUIET BEFORE DARK",
+    "happened": "Old Khaled poured tea beside the ancient stelae and warned you not to trust clean maps. A sudden vision showed shadows pouring out of the turquoise shafts.",
+    "next": "Enter the Proto-Sinaitic mines and secure Shard number three."
+  },
+  "17": {
+    "beat": "THE WARD BREAKS",
+    "happened": "Claiming Shard number three shattered the ancient tomb ward and woke the Linen Husks. A miner's wall lie proved a king paid two lives for one eclipse.",
+    "next": "Sprint through the breached seal toward Hathor's cave shrine."
+  },
+  "18": {
+    "beat": "UNLIKELY ALLY",
+    "happened": "Kareem stood beside you inside the turquoise cave to fight back the waking dead. He opened the inner electrum door and vowed to stop the ritual before dawn.",
+    "next": "Track the stolen keycard through the shattered seal corridors."
+  },
+  "19": {
+    "beat": "NO TURNING BACK",
+    "happened": "You recovered the final access keycard as portals began humming across the mine floor. Everything points straight to the Oath Stone chamber at the heart of the ridge.",
+    "next": "Face Dr. Tariq and the truth behind the forty-seven day countdown."
+  },
+  "20": {
+    "beat": "SEASON I FINALE",
+    "happened": "Dr. Tariq showed his true hand beside the Oath Stone while storm clouds choked the eclipse sky. You survived the final duel, yet the cave seal cracked wide open beneath your feet.",
+    "next": "Season II awaits: Forty-Seven Days."
+  }
+}

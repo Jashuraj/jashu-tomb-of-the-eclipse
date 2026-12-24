@@ -40,16 +40,19 @@ func _build_visuals() -> void:
 	_mesh.material_override = mat
 	add_child(_mesh)
 
-	# Thin amber hairline crack marker on front edge so players spot loose slabs fairly.
-	var crack := MeshInstance3D.new()
-	var cm := BoxMesh.new()
-	cm.size = Vector3(size_m.x * 0.92, 0.05, size_m.z + 0.06)
-	crack.mesh = cm
-	var cmat := StandardMaterial3D.new()
-	cmat.albedo_color = Color(0.86, 0.54, 0.20, 0.92)
-	crack.material_override = cmat
-	crack.position = Vector3(0.0, size_m.y * 0.5 - 0.04, 0.0)
-	add_child(crack)
+	const SLAB_TEX := "res://assets/sprites/props/prop_crumbling_slab.png"
+	if ResourceLoader.exists(SLAB_TEX):
+		var sp := Sprite3D.new()
+		var tex: Texture2D = load(SLAB_TEX) as Texture2D
+		sp.texture = tex
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.shaded = true
+		sp.pixel_size = (size_m.x * 1.12) / maxf(float(tex.get_width()), 1.0)
+		sp.position = Vector3(0.0, 0.08, size_m.z * 0.28)
+		_mesh.add_child(sp)
+		_mesh.transparency = 1.0
 
 	_sensor = Area3D.new()
 	_sensor.collision_layer = 0

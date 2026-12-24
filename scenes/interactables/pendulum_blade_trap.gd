@@ -52,32 +52,44 @@ func _build_visuals() -> void:
 	_pivot = Node3D.new()
 	add_child(_pivot)
 
-	var rod := MeshInstance3D.new()
-	var rm := CylinderMesh.new()
-	rm.top_radius = 0.055
-	rm.bottom_radius = 0.055
-	rm.height = arm_length_m
-	rod.mesh = rm
-	rod.material_override = iron
-	rod.position = Vector3(0.0, -arm_length_m * 0.5, 0.0)
-	_pivot.add_child(rod)
+	const BLADE_TEX := "res://assets/sprites/props/prop_pendulum_blade.png"
+	if ResourceLoader.exists(BLADE_TEX):
+		var sp := Sprite3D.new()
+		var tex: Texture2D = load(BLADE_TEX) as Texture2D
+		sp.texture = tex
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.shaded = true
+		sp.pixel_size = (arm_length_m + 0.48) / maxf(float(tex.get_height()), 1.0)
+		sp.position = Vector3(0.0, -(arm_length_m + 0.24) * 0.5, 0.0)
+		_pivot.add_child(sp)
+	else:
+		var rod := MeshInstance3D.new()
+		var rm := CylinderMesh.new()
+		rm.top_radius = 0.055
+		rm.bottom_radius = 0.055
+		rm.height = arm_length_m
+		rod.mesh = rm
+		rod.material_override = iron
+		rod.position = Vector3(0.0, -arm_length_m * 0.5, 0.0)
+		_pivot.add_child(rod)
 
-	# Heavy bronze crescent blade block with glowing blood-rust rim line.
-	var blade := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.14, 0.78, 1.75)
-	blade.mesh = bm
-	blade.material_override = steel
-	blade.position = Vector3(0.0, -arm_length_m, 0.0)
-	_pivot.add_child(blade)
+		var blade := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.14, 0.78, 1.75)
+		blade.mesh = bm
+		blade.material_override = steel
+		blade.position = Vector3(0.0, -arm_length_m, 0.0)
+		_pivot.add_child(blade)
 
-	var edge_strip := MeshInstance3D.new()
-	var em := BoxMesh.new()
-	em.size = Vector3(0.16, 0.08, 1.78)
-	edge_strip.mesh = em
-	edge_strip.material_override = edge_warn
-	edge_strip.position = Vector3(0.0, -arm_length_m - 0.36, 0.0)
-	_pivot.add_child(edge_strip)
+		var edge_strip := MeshInstance3D.new()
+		var em := BoxMesh.new()
+		em.size = Vector3(0.16, 0.08, 1.78)
+		edge_strip.mesh = em
+		edge_strip.material_override = edge_warn
+		edge_strip.position = Vector3(0.0, -arm_length_m - 0.36, 0.0)
+		_pivot.add_child(edge_strip)
 
 	_blade_area = Area3D.new()
 	_blade_area.collision_layer = 0

@@ -6,7 +6,7 @@ const SLIDES: Array[Dictionary] = [
 	{
 		"texture": "res://assets/sprites/intro/slide_01.png",
 		"duration": 13.0,
-		"subtitle": "Three thousand years ago, the sky went black over Egypt.",
+		"subtitle": "Three thousand years ago, a solar eclipse plunged Egypt into silence.",
 		"scale_from": Vector2(1.06, 1.06),
 		"scale_to": Vector2(1.16, 1.16),
 		"pan_from": Vector2(0.0, 0.0),
@@ -15,7 +15,7 @@ const SLIDES: Array[Dictionary] = [
 	{
 		"texture": "res://assets/sprites/intro/slide_02.png",
 		"duration": 13.0,
-		"subtitle": "Forty-seven days after crowning Nesu-Nakht, his own court killed him.",
+		"subtitle": "Forty-seven days after crowning Nesu-Nakht, his court murdered him and sealed his iron box.",
 		"scale_from": Vector2(1.15, 1.15),
 		"scale_to": Vector2(1.06, 1.06),
 		"pan_from": Vector2(18.0, 6.0),
@@ -24,7 +24,7 @@ const SLIDES: Array[Dictionary] = [
 	{
 		"texture": "res://assets/sprites/intro/slide_03.png",
 		"duration": 14.0,
-		"subtitle": "Some debts never stay buried in the sand.",
+		"subtitle": "Today, that sealed box surfaced on Kareem's smuggler barge at Alexandria's Pier Nine.",
 		"scale_from": Vector2(1.06, 1.06),
 		"scale_to": Vector2(1.15, 1.15),
 		"pan_from": Vector2(-16.0, 8.0),
@@ -33,7 +33,7 @@ const SLIDES: Array[Dictionary] = [
 	{
 		"texture": "res://assets/sprites/intro/slide_04.png",
 		"duration": 15.0,
-		"subtitle": "Alexandria Harbor. Midnight. Forty-seven days to the next eclipse.",
+		"subtitle": "Midnight. Dr. Tariq hired you to steal Crate 09 back before the eclipse hits in forty-seven days.",
 		"scale_from": Vector2(1.06, 1.06),
 		"scale_to": Vector2(1.18, 1.18),
 		"pan_from": Vector2(0.0, 12.0),

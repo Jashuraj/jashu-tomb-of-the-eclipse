@@ -3,8 +3,17 @@ extends Control
 ## AAA Mission Debrief screen with level backdrop, drifting dust motes,
 ## animated stat count-up, sculpted Rank Medallion stamp, and TransitionManager routing.
 
+const STORY_DEBRIEFS_PATH: String = "res://data/story_debriefs_s1.json"
+
 var _count_tween: Tween = null
 var _stamp_tween: Tween = null
+var _story_tween: Tween = null
+var _story_cache: Dictionary = {}
+var _story_panel: PanelContainer = null
+var _story_beat_lbl: Label = null
+var _story_body_lbl: Label = null
+var _story_next_lbl: Label = null
+var _ken_time: float = 0.0
 
 @onready var backdrop_tex: TextureRect = $BackdropTex
 @onready var vignette_rect: TextureRect = $Vignette
@@ -40,6 +49,9 @@ func _ready() -> void:
 	EclipseAAATheme.style_header(rank_label, 16, EclipseAAATheme.GOLD_BRIGHT)
 
 	_setup_vignette_and_dust()
+	_ensure_story_panel()
+	backdrop_tex.offset_transform_enabled = true
+	backdrop_tex.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	for b: Button in [next_btn, replay_btn, title_btn]:
@@ -57,7 +69,78 @@ func _ready() -> void:
 	)
 
 
+func _process(delta: float) -> void:
+	_ken_time += delta
+	if backdrop_tex != null:
+		var s: float = 1.06 + 0.03 * (0.5 + 0.5 * sin(_ken_time * 0.22))
+		backdrop_tex.offset_transform_scale = Vector2(s, s)
+		backdrop_tex.offset_transform_position = Vector2(sin(_ken_time * 0.16) * 14.0, cos(_ken_time * 0.13) * 6.0)
+
+
+func _ensure_story_panel() -> void:
+	if _story_panel != null:
+		return
+	var vbox: VBoxContainer = $SafeArea/Center/Panel/VBox as VBoxContainer
+	_story_panel = PanelContainer.new()
+	_story_panel.name = "StoryDebriefPanel"
+	_story_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.028, 0.022, 0.018, 0.88)
+	sb.border_width_left = 3
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.border_color = Color(0.90, 0.70, 0.32, 0.82)
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 18.0
+	sb.content_margin_right = 18.0
+	sb.content_margin_top = 12.0
+	sb.content_margin_bottom = 12.0
+	_story_panel.add_theme_stylebox_override("panel", sb)
+
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 6)
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_story_panel.add_child(inner)
+
+	_story_beat_lbl = Label.new()
+	EclipseAAATheme.style_header(_story_beat_lbl, 12, EclipseAAATheme.GOLD_BRIGHT)
+	_story_beat_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(_story_beat_lbl)
+
+	_story_body_lbl = Label.new()
+	_story_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_story_body_lbl.add_theme_font_size_override("font_size", 15)
+	_story_body_lbl.add_theme_color_override("font_color", EclipseAAATheme.IVORY)
+	_story_body_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(_story_body_lbl)
+
+	_story_next_lbl = Label.new()
+	_story_next_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_story_next_lbl.add_theme_font_size_override("font_size", 12)
+	_story_next_lbl.add_theme_color_override("font_color", Color(0.88, 0.78, 0.56, 0.96))
+	_story_next_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(_story_next_lbl)
+
+	vbox.add_child(_story_panel)
+	vbox.move_child(_story_panel, 1)
+
+
+func _get_story_debrief(lvl: int) -> Dictionary:
+	if _story_cache.is_empty() and FileAccess.file_exists(STORY_DEBRIEFS_PATH):
+		var f: FileAccess = FileAccess.open(STORY_DEBRIEFS_PATH, FileAccess.READ)
+		if f != null:
+			var parsed: Variant = JSON.parse_string(f.get_as_text())
+			f.close()
+			if parsed is Dictionary:
+				_story_cache = parsed as Dictionary
+	return _story_cache.get(str(lvl), {}) as Dictionary
+
+
 func _exit_tree() -> void:
+	if _story_tween != null and _story_tween.is_valid():
+		_story_tween.kill()
+		_story_tween = null
 	if _count_tween != null and _count_tween.is_valid():
 		_count_tween.kill()
 		_count_tween = null
@@ -158,6 +241,26 @@ func apply_summary(summary: Dictionary) -> void:
 	var rank: String = str(summary.get("rank", "B"))
 
 	backdrop_tex.texture = _resolve_level_backdrop(lvl)
+	_ensure_story_panel()
+	var story: Dictionary = _get_story_debrief(lvl)
+	if not story.is_empty():
+		_story_panel.visible = true
+		_story_beat_lbl.text = "CHAPTER %02d STORY  •  %s" % [lvl, str(story.get("beat", ""))]
+		var full_body: String = str(story.get("happened", ""))
+		_story_next_lbl.text = "NEXT LEAD: " + str(story.get("next", ""))
+		if DisplayServer.get_name() == "headless":
+			_story_body_lbl.text = full_body
+		else:
+			_story_body_lbl.text = ""
+			if _story_tween != null and _story_tween.is_valid():
+				_story_tween.kill()
+			_story_tween = create_tween()
+			_story_tween.set_ignore_time_scale(true)
+			_story_tween.tween_method(func(n: float) -> void:
+				_story_body_lbl.text = full_body.substr(0, int(round(n)))
+			, 0.0, float(full_body.length()), 1.4)
+	else:
+		_story_panel.visible = false
 	_style_medallion(rank)
 	rank_label.text = "RANK: %s" % rank
 
