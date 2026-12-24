@@ -23,9 +23,8 @@ func _run_all() -> void:
 		"res://assets/textures/title_menu/eclipse_menu_bg.png",
 		"res://assets/textures/title_menu/eclipse_menu_mummy.png",
 		"res://assets/textures/title_menu/eclipse_menu_jashu.png",
-		"res://assets/textures/title_menu/eclipse_fg_pillar.png",
-		"res://assets/textures/title_menu/eclipse_fg_pharaoh_head.png",
-		"res://assets/textures/title_menu/eclipse_fg_chest.png",
+		"res://assets/textures/title_menu/eclipse_fg_left.png",
+		"res://assets/textures/title_menu/eclipse_fg_right.png",
 		"res://assets/textures/title_menu/eclipse_title_logo.png",
 	]:
 		_assert(ResourceLoader.exists(p), "Missing eclipse menu asset: " + p)

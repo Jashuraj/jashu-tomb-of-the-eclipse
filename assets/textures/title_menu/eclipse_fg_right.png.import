@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dghsdg3ejm0qq"
-path="res://.godot/imported/eclipse_fg_chest.png-4e2f233041ccb031454224a1ddc5cac5.ctex"
+uid="uid://c3il51qbo0f8x"
+path="res://.godot/imported/eclipse_fg_right.png-3be9c3aef72fb83bf3c74ba3e8af16b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/title_menu/eclipse_fg_chest.png"
-dest_files=["res://.godot/imported/eclipse_fg_chest.png-4e2f233041ccb031454224a1ddc5cac5.ctex"]
+source_file="res://assets/textures/title_menu/eclipse_fg_right.png"
+dest_files=["res://.godot/imported/eclipse_fg_right.png-3be9c3aef72fb83bf3c74ba3e8af16b4.ctex"]
 
 [params]
 

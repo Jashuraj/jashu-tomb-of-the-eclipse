@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkwj7lfikl5qe"
-path="res://.godot/imported/eclipse_fg_pillar.png-840d7e7a3f44fcf691b1e6ef4acdbc85.ctex"
+uid="uid://te3v8qjt6wlv"
+path="res://.godot/imported/eclipse_fg_left.png-fbbdb37cefbdcff8b07f25aac581c1ea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/title_menu/eclipse_fg_pillar.png"
-dest_files=["res://.godot/imported/eclipse_fg_pillar.png-840d7e7a3f44fcf691b1e6ef4acdbc85.ctex"]
+source_file="res://assets/textures/title_menu/eclipse_fg_left.png"
+dest_files=["res://.godot/imported/eclipse_fg_left.png-fbbdb37cefbdcff8b07f25aac581c1ea.ctex"]
 
 [params]
 

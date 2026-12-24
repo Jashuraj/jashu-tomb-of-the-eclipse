@@ -6,47 +6,47 @@
 
 [sub_resource type="Environment" id="Env_title"]
 background_mode = 1
-background_color = Color(0.035, 0.028, 0.024, 1)
+background_color = Color(0.032, 0.025, 0.020, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.18, 0.14, 0.10, 1)
 ambient_light_energy = 1.0
 
 [sub_resource type="ShaderMaterial" id="Mat_bg"]
 shader = ExtResource("2_char")
-shader_parameter/tint_mul = Color(1, 0.97, 0.93, 1)
+shader_parameter/tint_mul = Color(1, 0.98, 0.94, 1)
 shader_parameter/rim_color = Color(1, 0.66, 0.22, 1)
-shader_parameter/rim_strength = 0.08
+shader_parameter/rim_strength = 0.06
 shader_parameter/exposure_boost = 0.0
 shader_parameter/eye_glow_pulse = 0.0
 shader_parameter/bottom_mist_fade = 0.0
-shader_parameter/shadow_edge_dark = 0.08
+shader_parameter/shadow_edge_dark = 0.06
 
 [sub_resource type="ShaderMaterial" id="Mat_mummy"]
 shader = ExtResource("2_char")
-shader_parameter/tint_mul = Color(0.92, 0.83, 0.72, 1)
-shader_parameter/rim_color = Color(1, 0.62, 0.18, 1)
-shader_parameter/rim_strength = 0.34
+shader_parameter/tint_mul = Color(0.95, 0.87, 0.78, 1)
+shader_parameter/rim_color = Color(1, 0.60, 0.16, 1)
+shader_parameter/rim_strength = 0.28
 shader_parameter/exposure_boost = 0.0
-shader_parameter/eye_glow_pulse = 0.55
-shader_parameter/bottom_mist_fade = 0.16
-shader_parameter/shadow_edge_dark = 0.12
+shader_parameter/eye_glow_pulse = 0.62
+shader_parameter/bottom_mist_fade = 0.10
+shader_parameter/shadow_edge_dark = 0.06
 
 [sub_resource type="ShaderMaterial" id="Mat_jashu"]
 shader = ExtResource("2_char")
-shader_parameter/tint_mul = Color(0.88, 0.82, 0.76, 1)
-shader_parameter/rim_color = Color(1, 0.7, 0.28, 1)
-shader_parameter/rim_strength = 0.28
+shader_parameter/tint_mul = Color(0.92, 0.86, 0.78, 1)
+shader_parameter/rim_color = Color(1, 0.68, 0.24, 1)
+shader_parameter/rim_strength = 0.24
 shader_parameter/exposure_boost = 0.0
 shader_parameter/eye_glow_pulse = 0.0
 shader_parameter/bottom_mist_fade = 0.0
-shader_parameter/shadow_edge_dark = 0.10
+shader_parameter/shadow_edge_dark = 0.06
 
 [sub_resource type="ShaderMaterial" id="Mat_mono"]
 shader = ExtResource("3_mono")
 shader_parameter/cursor_uv = Vector2(0.2, 0.5)
 shader_parameter/layer_size_px = Vector2(2112, 1188)
 shader_parameter/radius_px = 260.0
-shader_parameter/boost_amount = 0.24
+shader_parameter/boost_amount = 0.18
 shader_parameter/settle_dim = 0.0
 
 [sub_resource type="CanvasItemMaterial" id="Mat_add"]
@@ -95,9 +95,9 @@ mouse_filter = 2
 material = SubResource("Mat_add")
 layout_mode = 1
 anchors_preset = 0
-anchor_left = 0.28
+anchor_left = 0.45
 anchor_top = -0.14
-anchor_right = 0.72
+anchor_right = 0.85
 anchor_bottom = 0.44
 mouse_filter = 2
 expand_mode = 1
@@ -107,11 +107,11 @@ stretch_mode = 0
 material = SubResource("Mat_add")
 layout_mode = 1
 anchors_preset = 0
-offset_left = 480.0
+offset_left = 680.0
 offset_top = 40.0
-offset_right = 760.0
+offset_right = 920.0
 offset_bottom = 780.0
-rotation = 0.28
+rotation = 0.30
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
@@ -120,38 +120,38 @@ stretch_mode = 0
 material = SubResource("Mat_add")
 layout_mode = 1
 anchors_preset = 0
-offset_left = 610.0
+offset_left = 800.0
 offset_top = 40.0
-offset_right = 880.0
+offset_right = 1040.0
 offset_bottom = 780.0
-rotation = -0.24
+rotation = -0.22
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
 
 [node name="FarRainParticles" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer1Atmosphere"]
 position = Vector2(640, -30)
-amount = 34
-lifetime = 3.2
+amount = 32
+lifetime = 3.4
 preprocess = 2.0
 emission_shape = 3
 emission_rect_extents = Vector2(780, 20)
 direction = Vector2(-0.14, 1)
 spread = 8.0
-gravity = Vector2(0, 32)
-initial_velocity_min = 95.0
-initial_velocity_max = 175.0
-scale_amount_min = 0.45
-scale_amount_max = 0.85
+gravity = Vector2(0, 28)
+initial_velocity_min = 85.0
+initial_velocity_max = 160.0
+scale_amount_min = 0.40
+scale_amount_max = 0.80
 
 [node name="MummyTitan" type="TextureRect" parent="CanvasLayer/BgClip"]
 material = SubResource("Mat_mummy")
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.565
-anchor_top = 0.055
-anchor_right = 0.965
-anchor_bottom = 0.965
+anchor_left = 0.615
+anchor_top = 0.145
+anchor_right = 1.02
+anchor_bottom = 0.985
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -160,9 +160,9 @@ stretch_mode = 5
 material = SubResource("Mat_jashu")
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.345
-anchor_top = 0.375
-anchor_right = 0.575
+anchor_left = 0.305
+anchor_top = 0.385
+anchor_right = 0.535
 anchor_bottom = 0.965
 mouse_filter = 2
 expand_mode = 1
@@ -172,9 +172,9 @@ stretch_mode = 5
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.14
+anchor_left = 0.16
 anchor_top = 0.935
-anchor_right = 0.86
+anchor_right = 0.84
 anchor_bottom = 1.035
 mouse_filter = 2
 expand_mode = 1
@@ -192,69 +192,43 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
 
-[node name="LeftPillar" type="TextureRect" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
-modulate = Color(0.28, 0.22, 0.18, 1)
+[node name="LeftRuins" type="TextureRect" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
 layout_mode = 1
 anchors_preset = 15
-anchor_left = -0.045
-anchor_top = -0.06
-anchor_right = 0.125
+anchor_left = -0.055
+anchor_top = -0.04
+anchor_right = 0.215
 anchor_bottom = 1.04
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
-
-[node name="RightPillar" type="TextureRect" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
-modulate = Color(0.42, 0.31, 0.22, 1)
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 0.885
-anchor_top = -0.06
-anchor_right = 1.055
-anchor_bottom = 1.04
-flip_h = true
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
-
-[node name="FallenPharaohHead" type="TextureRect" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
-modulate = Color(0.72, 0.56, 0.38, 1)
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 0.61
-anchor_top = 0.67
-anchor_right = 0.88
-anchor_bottom = 1.01
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TreasureChest" type="TextureRect" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
-modulate = Color(0.92, 0.72, 0.42, 1)
+[node name="RightRuins" type="TextureRect" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
+modulate = Color(1.06, 0.90, 0.78, 1)
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.81
-anchor_top = 0.69
-anchor_right = 1.005
-anchor_bottom = 1.01
+anchor_left = 0.455
+anchor_top = 0.08
+anchor_right = 1.03
+anchor_bottom = 1.04
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="NearRainParticles" type="CPUParticles2D" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
 position = Vector2(640, 740)
-amount = 28
+amount = 34
 lifetime = 3.8
 preprocess = 2.0
 emission_shape = 3
-emission_rect_extents = Vector2(760, 40)
+emission_rect_extents = Vector2(780, 40)
 direction = Vector2(0.18, -1)
 spread = 28.0
 gravity = Vector2(12, -26)
-initial_velocity_min = 38.0
-initial_velocity_max = 92.0
+initial_velocity_min = 42.0
+initial_velocity_max = 98.0
 scale_amount_min = 0.35
-scale_amount_max = 0.9
+scale_amount_max = 0.90
 
 [node name="ScrimGradient" type="TextureRect" parent="CanvasLayer/BgClip"]
 layout_mode = 1
@@ -302,15 +276,15 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="MenuColumn" type="VBoxContainer" parent="CanvasLayer/SafeArea"]
-custom_minimum_size = Vector2(390, 0)
+custom_minimum_size = Vector2(378, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="TitleLogo" type="TextureRect" parent="CanvasLayer/SafeArea/MenuColumn"]
-custom_minimum_size = Vector2(376, 168)
+custom_minimum_size = Vector2(378, 226)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
@@ -324,6 +298,7 @@ mouse_filter = 2
 text = "JASHU: TOMB OF THE ECLIPSE"
 
 [node name="LogoDivider" type="ColorRect" parent="CanvasLayer/SafeArea/MenuColumn"]
+visible = false
 custom_minimum_size = Vector2(344, 1)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -331,12 +306,13 @@ mouse_filter = 2
 color = Color(0.84, 0.65, 0.30, 0.72)
 
 [node name="TaglineLabel" type="Label" parent="CanvasLayer/SafeArea/MenuColumn"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 text = "FORTY-SEVEN DAYS TO BREAK THE CURSE."
 
 [node name="MenuSpacer" type="Control" parent="CanvasLayer/SafeArea/MenuColumn"]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 mouse_filter = 2
 
@@ -344,7 +320,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 0
 
 [node name="ContinueBtn" type="Button" parent="CanvasLayer/SafeArea/MenuColumn/MenuStack"]
 layout_mode = 2
@@ -366,18 +342,45 @@ text = "SETTINGS"
 layout_mode = 2
 text = "QUIT"
 
+[node name="StudioLine" type="HBoxContainer" parent="CanvasLayer/SafeArea/MenuColumn"]
+custom_minimum_size = Vector2(354, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="RuleLeft" type="ColorRect" parent="CanvasLayer/SafeArea/MenuColumn/StudioLine"]
+custom_minimum_size = Vector2(64, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.84, 0.68, 0.36, 0.55)
+
+[node name="StudioName" type="Label" parent="CanvasLayer/SafeArea/MenuColumn/StudioLine"]
+layout_mode = 2
+mouse_filter = 2
+text = "JASHU RAJ STUDIOS"
+
+[node name="RuleRight" type="ColorRect" parent="CanvasLayer/SafeArea/MenuColumn/StudioLine"]
+custom_minimum_size = Vector2(64, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.84, 0.68, 0.36, 0.55)
+
 [node name="FooterSafe" type="MarginContainer" parent="CanvasLayer"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -46.0
-offset_right = 520.0
+offset_top = -34.0
+offset_right = 460.0
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="FooterLabel" type="Label" parent="CanvasLayer/FooterSafe"]
 layout_mode = 2
 mouse_filter = 2
-text = "JASHU RAJ STUDIOS  •  SEASON I  •  COMPATIBILITY BUILD"
+text = "SEASON I  •  COMPATIBILITY BUILD"
 horizontal_alignment = 0
 vertical_alignment = 2
