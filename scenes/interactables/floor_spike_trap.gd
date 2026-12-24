@@ -1,0 +1,136 @@
+class_name FloorSpikeTrap
+extends Area3D
+## Prince of Persia inspired rhythmic floor spike trap.
+## Cycles: retracted -> metallic rattle warning (tips peek) -> sharp bronze spikes snap up!
+
+@export var damage: int = 22
+@export var retracted_sec: float = 1.65
+@export var warning_sec: float = 0.55
+@export var extended_sec: float = 1.10
+@export var phase_offset_sec: float = 0.0
+@export var width_m: float = 2.6
+
+var _timer: float = 0.0
+var _phase: StringName = &"retracted"
+var _hit_cooldown: float = 0.0
+var _spike_rig: Node3D = null
+var _tip_glow_mat: StandardMaterial3D = null
+
+
+func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 2
+	monitoring = true
+	monitorable = false
+	_timer = maxf(phase_offset_sec, 0.0)
+	_build_visuals()
+
+
+func _build_visuals() -> void:
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(width_m * 0.88, 1.05, 1.8)
+	cs.shape = sh
+	cs.position = Vector3(0.0, 0.45, 0.0)
+	add_child(cs)
+
+	var grate_mat := StandardMaterial3D.new()
+	grate_mat.albedo_color = Color(0.14, 0.12, 0.10, 1.0)
+	grate_mat.metallic = 0.72
+	grate_mat.roughness = 0.55
+
+	var blade_mat := StandardMaterial3D.new()
+	blade_mat.albedo_color = Color(0.72, 0.62, 0.44, 1.0)
+	blade_mat.metallic = 0.85
+	blade_mat.roughness = 0.28
+
+	_tip_glow_mat = StandardMaterial3D.new()
+	_tip_glow_mat.albedo_color = Color(0.95, 0.36, 0.14, 1.0)
+	_tip_glow_mat.emission_enabled = true
+	_tip_glow_mat.emission = Color(1.0, 0.28, 0.08, 1.0)
+	_tip_glow_mat.emission_energy_multiplier = 0.0
+
+	# Iron grate bed flush on floor_top_y = 0.0.
+	var bed := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(width_m, 0.08, 1.85)
+	bed.mesh = bm
+	bed.material_override = grate_mat
+	bed.position = Vector3(0.0, 0.03, 0.0)
+	add_child(bed)
+
+	_spike_rig = Node3D.new()
+	_spike_rig.position = Vector3(0.0, -0.78, 0.0)
+	add_child(_spike_rig)
+
+	var cols: int = maxi(3, int(round(width_m / 0.55)))
+	for i: int in cols:
+		var t: float = (float(i) / maxf(1.0, float(cols - 1))) - 0.5
+		var sx: float = t * (width_m - 0.52)
+		for sz: float in [-0.45, 0.45]:
+			var cone := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.012
+			cm.bottom_radius = 0.075
+			cm.height = 0.92
+			cm.radial_segments = 6
+			cone.mesh = cm
+			cone.material_override = blade_mat
+			cone.position = Vector3(sx, 0.46, sz)
+			_spike_rig.add_child(cone)
+
+			var warn_ring := MeshInstance3D.new()
+			var wm := SphereMesh.new()
+			wm.radius = 0.045
+			wm.height = 0.09
+			warn_ring.mesh = wm
+			warn_ring.material_override = _tip_glow_mat
+			warn_ring.position = Vector3(sx, 0.88, sz)
+			_spike_rig.add_child(warn_ring)
+
+
+func get_phase() -> StringName:
+	return _phase
+
+
+func _physics_process(delta: float) -> void:
+	if _hit_cooldown > 0.0:
+		_hit_cooldown = maxf(_hit_cooldown - delta, 0.0)
+	_timer += delta
+	match _phase:
+		&"retracted":
+			_spike_rig.position.y = lerpf(_spike_rig.position.y, -0.78, minf(1.0, delta * 12.0))
+			_tip_glow_mat.emission_energy_multiplier = 0.0
+			if _timer >= retracted_sec:
+				_timer = 0.0
+				_phase = &"warning"
+				AudioManager.play_sfx(&"sword_parry_clang", 0.08, -14.0)
+		&"warning":
+			# Tips peek through the iron grate with subtle rattle warning.
+			var rattle: float = sin(_timer * 55.0) * 0.03
+			_spike_rig.position.y = lerpf(_spike_rig.position.y, -0.58 + rattle, minf(1.0, delta * 16.0))
+			_tip_glow_mat.emission_energy_multiplier = 1.6 + 0.9 * sin(_timer * 26.0)
+			if _timer >= warning_sec:
+				_timer = 0.0
+				_phase = &"extended"
+				AudioManager.play_sfx(&"sfx_knife_slash", 0.05, -6.0)
+		&"extended":
+			_spike_rig.position.y = lerpf(_spike_rig.position.y, 0.02, minf(1.0, delta * 28.0))
+			_tip_glow_mat.emission_energy_multiplier = 0.9
+			_check_player_hit()
+			if _timer >= extended_sec:
+				_timer = 0.0
+				_phase = &"retracted"
+
+
+func _check_player_hit() -> void:
+	if _hit_cooldown > 0.0:
+		return
+	for b: Node3D in get_overlapping_bodies():
+		if b is JashuPlayer:
+			var p: JashuPlayer = b as JashuPlayer
+			if p.current_state != &"death" and p.hp > 0:
+				p.apply_damage(damage, "Tip: Wait for the floor grate rattle to pass or jump over spikes.")
+				p.velocity.y = maxf(p.velocity.y, 6.2)
+				_hit_cooldown = 0.75
+				break

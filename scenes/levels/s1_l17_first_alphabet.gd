@@ -138,6 +138,13 @@ func _build_geometry() -> void:
 	_mine_seal_gate = S1LevelKit.add_solid_box(world_root, "MineSealGate", Vector3(148.0, 2.8, 0.0), Vector3(1.2, 6.2, 4.6), seal_mat)
 	_gate_ind = S1LevelKit.add_gate_indicator(_mine_seal_gate, 2, "SEALS")
 
+	# Prince of Persia inspired mine hazards: spikes, crumbling shortcut slab, boulder, timed bonus gate.
+	S1LevelKit.add_floor_spikes(interactables_root, "MineSpikes_L17", 18.0, 0.0, 2.6, 0.0)
+	S1LevelKit.add_crumbling_slab(interactables_root, "MineCrumbleSlab_L17", 67.0, 1.8, Vector3(3.4, 0.60, 3.4))
+	S1LevelKit.add_rolling_boulder(interactables_root, "MineBoulder_L17", 144.0, 0.0, 42.0, -1.0, -22.0)
+	var bonus_gate := S1LevelKit.add_solid_box(world_root, "TimedBonusGate_L17", Vector3(167.0, 2.2, 0.0), Vector3(0.9, 4.4, 3.6), seal_mat)
+	S1LevelKit.add_timed_plate(interactables_root, "TimedPlate_L17", 159.0, 0.0, bonus_gate, 6.5)
+
 	# Zone 4: Exit shaft to Hathor Cave Shrine
 	S1LevelKit.add_solid_box(world_root, "MineExitFloor", Vector3(174.0, -0.5, 0.0), Vector3(44.0, 1.0, 4.8), mine)
 	S1LevelKit.add_exit_area(interactables_root, "TurquoiseCaveExit", 184.0, 0.0, Color(0.22, 0.90, 0.80, 0.58), func(b: Node3D) -> void:

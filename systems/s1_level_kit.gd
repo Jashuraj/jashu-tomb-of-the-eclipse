@@ -468,3 +468,53 @@ static func cull_lights(lights: Array[OmniLight3D], px: float, cap: int = 3) -> 
 	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
 	for i: int in ranked.size():
 		(ranked[i]["light"] as OmniLight3D).visible = (i < cap)
+
+
+static func add_floor_spikes(parent: Node3D, node_name: String, x: float, floor_top_y: float = 0.0, width_m: float = 2.6, phase_offset: float = 0.0) -> FloorSpikeTrap:
+	var t := FloorSpikeTrap.new()
+	t.name = node_name
+	t.width_m = width_m
+	t.phase_offset_sec = phase_offset
+	t.position = Vector3(x, floor_top_y, 0.0)
+	parent.add_child(t)
+	return t
+
+
+static func add_pendulum_blade(parent: Node3D, node_name: String, x: float, pivot_y: float = 3.55, phase_offset: float = 0.0, period_sec: float = 2.6) -> PendulumBladeTrap:
+	var p := PendulumBladeTrap.new()
+	p.name = node_name
+	p.phase_offset = phase_offset
+	p.swing_period_sec = period_sec
+	p.position = Vector3(x, pivot_y, 0.0)
+	parent.add_child(p)
+	return p
+
+
+static func add_crumbling_slab(parent: Node3D, node_name: String, x: float, y: float, size_m: Vector3 = Vector3(3.0, 0.65, 3.6)) -> CrumblingSlab:
+	var s := CrumblingSlab.new()
+	s.name = node_name
+	s.size_m = size_m
+	s.position = Vector3(x, y, 0.0)
+	parent.add_child(s)
+	return s
+
+
+static func add_rolling_boulder(parent: Node3D, node_name: String, start_x: float, floor_top_y: float = 0.0, run_dist: float = 32.0, dir: float = -1.0, trig_off: float = -12.0) -> RollingBoulderTrap:
+	var b := RollingBoulderTrap.new()
+	b.name = node_name
+	b.run_distance_m = run_dist
+	b.direction = dir
+	b.trigger_x_offset = trig_off
+	b.position = Vector3(start_x, floor_top_y, 0.0)
+	parent.add_child(b)
+	return b
+
+
+static func add_timed_plate(parent: Node3D, node_name: String, x: float, floor_top_y: float, gate: StaticBody3D, duration_sec: float = 6.5) -> TimedPressurePlate:
+	var pl := TimedPressurePlate.new()
+	pl.name = node_name
+	pl.open_duration_sec = duration_sec
+	pl.linked_gate = gate
+	pl.position = Vector3(x, floor_top_y, 0.0)
+	parent.add_child(pl)
+	return pl

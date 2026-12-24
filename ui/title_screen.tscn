@@ -23,13 +23,15 @@ shader_parameter/shadow_edge_dark = 0.06
 
 [sub_resource type="ShaderMaterial" id="Mat_mummy"]
 shader = ExtResource("2_char")
-shader_parameter/tint_mul = Color(0.95, 0.87, 0.78, 1)
-shader_parameter/rim_color = Color(1, 0.60, 0.16, 1)
-shader_parameter/rim_strength = 0.28
+shader_parameter/tint_mul = Color(0.92, 0.82, 0.72, 1)
+shader_parameter/rim_color = Color(1, 0.56, 0.14, 1)
+shader_parameter/rim_strength = 0.32
 shader_parameter/exposure_boost = 0.0
-shader_parameter/eye_glow_pulse = 0.62
-shader_parameter/bottom_mist_fade = 0.10
-shader_parameter/shadow_edge_dark = 0.06
+shader_parameter/eye_glow_pulse = 0.85
+shader_parameter/scare_flare = 0.0
+shader_parameter/eye_track_offset = Vector2(0, 0)
+shader_parameter/bottom_mist_fade = 0.14
+shader_parameter/shadow_edge_dark = 0.08
 
 [sub_resource type="ShaderMaterial" id="Mat_jashu"]
 shader = ExtResource("2_char")
@@ -148,10 +150,10 @@ scale_amount_max = 0.80
 material = SubResource("Mat_mummy")
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.615
-anchor_top = 0.145
-anchor_right = 1.02
-anchor_bottom = 0.985
+anchor_left = 0.505
+anchor_top = 0.235
+anchor_right = 0.835
+anchor_bottom = 0.885
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5

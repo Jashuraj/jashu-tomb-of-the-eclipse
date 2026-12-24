@@ -199,6 +199,10 @@ func _build_geometry() -> void:
 	_add_solid_box("SanctuaryBack", Vector3(181.0, 5.0, -2.4), Vector3(42.0, 11.0, 1.4), _mat_red_wall)
 	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L9_1", S1LevelKit.PROP_SARCOPHAGUS, 18.0, 0.0, -1.6, 2.2)
 	S1LevelKit.add_prop_sprite(world_root, "Sarcophagus_L9_2", S1LevelKit.PROP_SARCOPHAGUS, 162.0, 0.0, -1.6, 2.2)
+	S1LevelKit.add_rolling_boulder(interactables_root, "RedHallBoulder_L9", 42.0, 0.0, 36.0, -1.0, -12.0)
+	S1LevelKit.add_pendulum_blade(interactables_root, "GalleryBladeA_L9", 114.0, 3.65, 0.0, 2.45)
+	S1LevelKit.add_pendulum_blade(interactables_root, "GalleryBladeB_L9", 122.0, 3.65, 1.2, 2.45)
+	S1LevelKit.add_floor_spikes(interactables_root, "SanctuarySpikes_L9", 170.0, 0.0, 2.6, 0.3)
 
 
 func _build_zone_lights() -> void:

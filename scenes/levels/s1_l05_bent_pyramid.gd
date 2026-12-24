@@ -229,6 +229,10 @@ func _build_geometry() -> void:
 	_arena_door_back.visible = false
 	_arena_door_back.collision_layer = 0
 
+	# Prince of Persia inspired rhythmic tomb traps across the approach.
+	S1LevelKit.add_floor_spikes(interactables_root, "ApproachSpikes_L5", 24.0, 0.0, 2.6, 0.0)
+	S1LevelKit.add_pendulum_blade(interactables_root, "ApproachBlade_L5", 33.0, 3.65, 0.0, 2.7)
+
 	_chamber_door_front = _add_solid_box("ChamberDoorFront", Vector3(145.0, 2.6, 0.0), Vector3(1.2, 6.2, 4.2), _mat_corbelled)
 
 	# Zone 4: Lower Corbelled Chamber Entry (X = 148..194)

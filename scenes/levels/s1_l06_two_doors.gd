@@ -199,6 +199,9 @@ func _build_geometry() -> void:
 	# Zone 2: Twin-Door Crypt (X=24..56, solid 1.6 m thick, top Y=0.0, Z=-2..+2)
 	_add_solid_box("CryptFloor", Vector3(40.0, -0.8, 0.0), Vector3(32.0, 1.6, 4.0), _mat_floor)
 	_add_solid_box("CryptBackWall", Vector3(40.0, 4.2, -2.6), Vector3(32.0, 9.4, 1.2), _mat_wall)
+	S1LevelKit.add_floor_spikes(interactables_root, "DescentSpikes_L6", 16.0, 0.0, 2.6, 0.0)
+	S1LevelKit.add_pendulum_blade(interactables_root, "CryptBlade_L6", 44.0, 3.65, 0.4, 2.5)
+	S1LevelKit.add_floor_spikes(interactables_root, "CryptSpikes_L6", 49.0, 0.0, 2.6, 0.9)
 
 	# West Door visual + marked 3.0 m spike trap recess (X=33.0..36.0, well away from spawn!)
 	_west_door_visual = MeshInstance3D.new()

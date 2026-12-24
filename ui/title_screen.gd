@@ -38,6 +38,9 @@ var _hover_shaft_boost: float = 0.0
 var _hover_zoom_boost: float = 0.0
 var _hover_settle_dim: float = 0.0
 var _hover_eye_pulse: float = 0.0
+var _scare_flare: float = 0.0
+var _quit_scare_active: bool = false
+var _scare_flash: ColorRect = null
 var _world_tween: Tween = null
 var _eye_tween: Tween = null
 
@@ -151,7 +154,7 @@ func _ready() -> void:
 	)
 	btn_exit.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
-		get_tree().quit(0)
+		trigger_quit_scare(true)
 	)
 
 
@@ -240,10 +243,11 @@ func _apply_parallax_transforms() -> void:
 	layer1_atmo.offset_transform_scale = Vector2(1.04 + z, 1.04 + z)
 	layer1_atmo.offset_transform_position = Vector2(-_mx * 22.0, -_my * 10.0)
 
-	# Layer 2A: Towering Pharaoh Mummy behind foreground ruins (34 px / 13 px + ominous sway).
-	var mb: float = 0.006 * sin(_time * 1.45)
-	mummy_titan.offset_transform_scale = Vector2(MUMMY_BASE_SCALE + z + mb * 0.3, MUMMY_BASE_SCALE + z + mb)
-	mummy_titan.offset_transform_position = Vector2(-_mx * 34.0 + sin(_time * 0.7) * 2.5, -_my * 13.0)
+	# Layer 2A: Towering Pharaoh Mummy standing left of the right column (34 px / 13 px + ominous sway).
+	if not _quit_scare_active:
+		var mb: float = 0.007 * sin(_time * 1.55)
+		mummy_titan.offset_transform_scale = Vector2(MUMMY_BASE_SCALE + z + mb * 0.3, MUMMY_BASE_SCALE + z + mb)
+		mummy_titan.offset_transform_position = Vector2(-_mx * 34.0 + sin(_time * 0.72) * 2.8, -_my * 13.0)
 
 	# Layer 2B: Grounded Jashu in foreground courtyard (48 px / 17 px + subtle chest breath).
 	var jb: float = 0.005 * sin(_time * 2.05)
@@ -272,8 +276,10 @@ func _update_shader_uniforms() -> void:
 
 	var m_mat: ShaderMaterial = mummy_titan.material as ShaderMaterial
 	if m_mat != null:
-		var eye_base: float = 0.48 + 0.26 * (0.5 + 0.5 * sin(_time * 2.4))
-		m_mat.set_shader_parameter("eye_glow_pulse", clampf(eye_base + _hover_eye_pulse * 0.65, 0.0, 1.0))
+		var eye_base: float = 0.68 + 0.34 * (0.5 + 0.5 * sin(_time * 2.7))
+		m_mat.set_shader_parameter("eye_glow_pulse", clampf(eye_base + _hover_eye_pulse * 0.70, 0.0, 1.5))
+		m_mat.set_shader_parameter("scare_flare", _scare_flare)
+		m_mat.set_shader_parameter("eye_track_offset", Vector2(_mx, _my))
 		m_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.16 - _hover_settle_dim * 0.24)
 
 	var j_mat: ShaderMaterial = layer2_jashu.material as ShaderMaterial
@@ -624,7 +630,10 @@ func _on_item_hover(btn: Button, hovered: bool) -> void:
 		elif btn == btn_chapters:
 			_tween_world_reaction(0.08, 0.005, 0.0)
 			_trigger_mummy_eye_pulse()
-		elif btn == btn_settings or btn == btn_exit:
+		elif btn == btn_exit:
+			_tween_world_reaction(0.0, 0.0, 0.22)
+			_trigger_mummy_eye_pulse(1.0)
+		elif btn == btn_settings:
 			_tween_world_reaction(0.0, 0.0, 0.18)
 	else:
 		_tween_world_reaction(0.0, 0.0, 0.0)
@@ -641,14 +650,56 @@ func _tween_world_reaction(shaft_boost: float, zoom_boost: float, settle_dim: fl
 	_world_tween.tween_property(self, "_hover_settle_dim", settle_dim, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-func _trigger_mummy_eye_pulse() -> void:
+func _trigger_mummy_eye_pulse(peak: float = 0.90) -> void:
 	if _eye_tween != null and _eye_tween.is_valid():
 		_eye_tween.kill()
 	_eye_tween = create_tween()
 	_eye_tween.set_ignore_time_scale(true)
-	_eye_tween.tween_property(self, "_hover_eye_pulse", 0.90, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_eye_tween.tween_property(self, "_hover_eye_pulse", 0.20, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_eye_tween.tween_property(self, "_hover_eye_pulse", peak, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_eye_tween.tween_property(self, "_hover_eye_pulse", 0.25, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_eye_tween.tween_property(self, "_hover_eye_pulse", 0.0, 0.45)
+
+
+func trigger_quit_scare(actually_quit: bool = true) -> void:
+	if _quit_scare_active:
+		return
+	_quit_scare_active = true
+	for b: Button in [btn_continue, btn_new_game, btn_chapters, btn_settings, btn_exit]:
+		b.disabled = true
+	# Pull Mummy straight in front of ruins and menu for a sudden pop-out lunge!
+	mummy_titan.reparent($CanvasLayer, true)
+	$CanvasLayer.move_child(mummy_titan, $CanvasLayer.get_child_count() - 1)
+	mummy_titan.offset_transform_pivot_ratio = Vector2(0.54, 0.26)
+
+	if _scare_flash == null:
+		_scare_flash = ColorRect.new()
+		_scare_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_scare_flash.color = Color(0.55, 0.04, 0.02, 0.0)
+		_scare_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		$CanvasLayer.add_child(_scare_flash)
+	$CanvasLayer.move_child(_scare_flash, $CanvasLayer.get_child_count() - 1)
+
+	AudioManager.play_sfx(&"menu_mummy_scream", 0.05, 4.0)
+	AudioManager.play_sfx(&"menu_mummy_rise", 0.06, 2.0)
+
+	var vp_c: Vector2 = get_viewport().get_visible_rect().size * 0.5
+	var m_cur_c: Vector2 = mummy_titan.global_position + mummy_titan.size * Vector2(0.54, 0.26)
+	var lunge_delta: Vector2 = (vp_c - m_cur_c) * 0.92
+	var scare_tw: Tween = create_tween()
+	scare_tw.set_ignore_time_scale(true)
+	scare_tw.set_parallel(true)
+	scare_tw.tween_property(self, "_scare_flare", 1.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	scare_tw.tween_property(mummy_titan, "offset_transform_scale", Vector2(3.15, 3.15), 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	scare_tw.tween_property(mummy_titan, "offset_transform_position", lunge_delta, 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	scare_tw.tween_property(_scare_flash, "color:a", 0.52, 0.12).set_trans(Tween.TRANS_CUBIC)
+	scare_tw.chain().tween_property($CanvasLayer/BgClip, "position", Vector2(-14.0, 8.0), 0.05)
+	scare_tw.chain().tween_property($CanvasLayer/BgClip, "position", Vector2(14.0, -8.0), 0.05)
+	scare_tw.chain().tween_property($CanvasLayer/BgClip, "position", Vector2(-8.0, 4.0), 0.05)
+	scare_tw.chain().tween_property(_scare_flash, "color:a", 0.88, 0.16)
+	scare_tw.chain().tween_callback(func() -> void:
+		if actually_quit and is_inside_tree():
+			get_tree().quit(0)
+	)
 
 
 func _animate_menu_item(btn: Button, hovered: bool) -> void:

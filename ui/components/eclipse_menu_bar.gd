@@ -1,8 +1,7 @@
 class_name EclipseMenuBar
 extends Control
-## Custom gl_compatibility-safe menu selection bar matching the Eclipse reference design.
-## Active/hovered bars render a pointed-right chamfered amber-gold glowing arrow frame;
-## inactive bars render sleek translucent obsidian backing with hairline gold dividers.
+## Smooth gl_compatibility-safe pointed-right molten-gold selection bar.
+## Zero hard vertical rectangle seams; uses a seamless radial-left + horizontal gradient wash.
 
 @export var is_active: bool = false:
 	set(v):
@@ -24,9 +23,28 @@ extends Control
 		show_bottom_divider = v
 		queue_redraw()
 
+var _wash_poly: PackedVector2Array = PackedVector2Array()
+static var _grad_tex: GradientTexture2D = null
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _grad_tex == null:
+		var grad := Gradient.new()
+		grad.offsets = PackedFloat32Array([0.0, 0.14, 0.34, 0.68, 1.0])
+		grad.colors = PackedColorArray([
+			Color(1.0, 0.68, 0.20, 0.42),
+			Color(0.86, 0.46, 0.10, 0.24),
+			Color(0.18, 0.10, 0.04, 0.72),
+			Color(0.06, 0.04, 0.025, 0.84),
+			Color(0.04, 0.025, 0.015, 0.62),
+		])
+		_grad_tex = GradientTexture2D.new()
+		_grad_tex.gradient = grad
+		_grad_tex.width = 256
+		_grad_tex.height = 4
+		_grad_tex.fill_from = Vector2(0.0, 0.5)
+		_grad_tex.fill_to = Vector2(1.0, 0.5)
 
 
 func _draw() -> void:
@@ -51,30 +69,37 @@ func _draw() -> void:
 		Vector2(2.0, h - 2.0),
 		Vector2(2.0, 2.0),
 	])
+	var uvs := PackedVector2Array([
+		Vector2(0.0, 0.0),
+		Vector2((w - arrow_tip) / w, 0.0),
+		Vector2(1.0, 0.5),
+		Vector2((w - arrow_tip) / w, 1.0),
+		Vector2(0.0, 1.0),
+	])
 
 	var g: float = maxf(glow_amount, 1.0 if is_active else 0.0)
 	if g > 0.01:
-		# Multi-ring warm amber halo around pointed arrow frame.
-		for step_i: int in [10, 6, 3]:
-			var off: float = float(step_i)
-			var halo_a: float = g * (0.05 if step_i == 10 else (0.10 if step_i == 6 else 0.16))
-			draw_polyline(closed, Color(1.0, 0.62, 0.16, halo_a), off * 1.4, true)
-		# Dark espresso-gold fill with bright warm left-side wash under the Ankh tile.
-		draw_colored_polygon(poly, Color(0.11, 0.068, 0.028, 0.86 * g + 0.08))
-		var left_glow_rect := Rect2(Vector2(2.0, 2.0), Vector2(w * 0.34, h - 4.0))
-		draw_rect(left_glow_rect, Color(0.96, 0.56, 0.14, 0.22 * g))
-		var left_core := Rect2(Vector2(2.0, 2.0), Vector2(68.0, h - 4.0))
-		draw_rect(left_core, Color(1.0, 0.68, 0.22, 0.28 * g))
-		# Crisp brushed-gold double bevel border.
-		draw_polyline(closed, Color(0.98, 0.78, 0.36, 0.94 * g), 1.8, true)
-		# Bright white-gold edge highlight near the left glowing icon anchor.
-		draw_line(Vector2(2.0, 2.0), Vector2(2.0, h - 2.0), Color(1.0, 0.90, 0.60, 0.95 * g), 2.4, true)
+		# Outer soft golden glow rings.
+		for step_w: float in [11.0, 6.0, 2.8]:
+			var a: float = g * (0.045 if step_w > 8.0 else (0.09 if step_w > 4.0 else 0.17))
+			draw_polyline(closed, Color(1.0, 0.62, 0.14, a), step_w, true)
+		# Seamless gradient fill with zero vertical hard seams.
+		draw_colored_polygon(poly, Color(0.055, 0.036, 0.020, 0.78 * g))
+		if _grad_tex != null:
+			var cols := PackedColorArray()
+			for _i: int in poly.size():
+				cols.append(Color(1.0, 1.0, 1.0, g))
+			draw_polygon(poly, cols, uvs, _grad_tex)
+		# Crisp sculpted bronze/gold outer bevel.
+		draw_polyline(closed, Color(0.96, 0.74, 0.30, 0.92 * g), 1.5, true)
+		# Subtle inner top specular hairline.
+		draw_line(Vector2(4.0, 3.5), Vector2(w - arrow_tip - 2.0, 3.5), Color(1.0, 0.88, 0.56, 0.28 * g), 1.0, true)
+		# Soft radial bloom right behind the left Ankh emblem.
+		draw_circle(Vector2(31.0, h * 0.5), h * 0.44, Color(1.0, 0.66, 0.18, 0.16 * g))
 	else:
-		# Subtle dark readability wash behind inactive row (no box border).
-		draw_rect(Rect2(Vector2(0.0, 0.0), Vector2(w - arrow_tip * 0.5, h)), Color(0.028, 0.022, 0.018, 0.34))
+		draw_rect(Rect2(Vector2(0.0, 0.0), Vector2(w - arrow_tip * 0.6, h)), Color(0.022, 0.016, 0.012, 0.26))
 
-	if show_top_divider and g < 0.5:
-		draw_line(Vector2(0.0, 0.5), Vector2(w - 18.0, 0.5), Color(0.82, 0.66, 0.38, 0.30), 1.0, true)
-		draw_line(Vector2(0.0, 0.5), Vector2(w * 0.45, 0.5), Color(0.92, 0.74, 0.40, 0.18), 1.0, true)
-	if show_bottom_divider and g < 0.5:
-		draw_line(Vector2(0.0, h - 0.5), Vector2(w - 18.0, h - 0.5), Color(0.82, 0.66, 0.38, 0.30), 1.0, true)
+	if show_top_divider and g < 0.45:
+		draw_line(Vector2(0.0, 0.5), Vector2(w - 20.0, 0.5), Color(0.82, 0.66, 0.38, 0.28), 1.0, true)
+	if show_bottom_divider and g < 0.45:
+		draw_line(Vector2(0.0, h - 0.5), Vector2(w - 20.0, h - 0.5), Color(0.82, 0.66, 0.38, 0.28), 1.0, true)
