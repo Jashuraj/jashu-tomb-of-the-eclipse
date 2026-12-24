@@ -139,40 +139,64 @@ def normalize_glb(src: Path, dst: Path, target_height_m: float = 1.85) -> None:
         out_attrs["TANGENT"] = _add_acc(tan, 5126, "VEC4", 34962)
     idx_acc = _add_acc(idx_raw, 5123, "SCALAR", 34963, include_minmax=True)
 
-    # Convert images (0=baseColor, 1=metallicRoughness, 2=normal).
+    # Read exact texture -> image indices from the source material (exports vary ordering!).
+    src_texs = g.get("textures", [])
+    def _tex_img_idx(tex_ref: dict | None) -> int | None:
+        if not tex_ref or "index" not in tex_ref:
+            return None
+        t = src_texs[int(tex_ref["index"])]
+        if "source" in t:
+            return int(t["source"])
+        ext = t.get("extensions", {}).get("EXT_texture_webp", {})
+        if "source" in ext:
+            return int(ext["source"])
+        return None
+
+    pbr_in = mat_in.get("pbrMetallicRoughness", {})
+    bc_img_i = _tex_img_idx(pbr_in.get("baseColorTexture"))
+    mr_img_i = _tex_img_idx(pbr_in.get("metallicRoughnessTexture"))
+    nm_img_i = _tex_img_idx(mat_in.get("normalTexture"))
+
+    # Convert images using each image's real semantic role (baseColor/normal 2048, MR 1024).
     for i, im_in in enumerate(g.get("images", [])):
         bv_in = g["bufferViews"][im_in["bufferView"]]
         bo = int(bv_in.get("byteOffset", 0))
         im_bytes = raw_bin[bo:bo + int(bv_in["byteLength"])]
         pic = Image.open(io.BytesIO(im_bytes)).convert("RGB")
-        max_dim = 1024 if i == 1 else 2048
+        is_normal = (i == nm_img_i)
+        is_mr = (i == mr_img_i)
+        max_dim = 1024 if is_mr else 2048
         if pic.width > max_dim or pic.height > max_dim:
             pic = pic.resize((max_dim, max_dim), Image.Resampling.LANCZOS)
         buf = io.BytesIO()
-        if i == 2:
-            # Lossless PNG for normal map avoids JPEG block artifacts on lit skin/leather!
+        if is_normal or is_mr:
+            # Lossless PNG preserves exact normal vectors AND exact linear metallic/roughness channels!
             pic.save(buf, format="PNG", optimize=True)
             mime = "image/png"
         else:
-            pic.save(buf, format="JPEG", quality=90, optimize=True)
+            pic.save(buf, format="JPEG", quality=92, optimize=True)
             mime = "image/jpeg"
         enc = buf.getvalue()
         img_bv = _add_bv(enc)
         images_out.append({"bufferView": img_bv, "mimeType": mime})
         textures_out.append({"source": i})
-        print(f"[IMG {i}] {pic.size} {mime} {len(enc) // 1024} KB")
+        role = "normal" if is_normal else ("mr" if is_mr else "baseColor")
+        print(f"[IMG {i} {role}] {pic.size} {mime} {len(enc) // 1024} KB")
 
-    new_mat = {
+    new_mat: dict = {
         "name": "JashuMat",
         "doubleSided": True,
         "pbrMetallicRoughness": {
-            "baseColorTexture": {"index": 0},
-            "metallicRoughnessTexture": {"index": 1},
-            "metallicFactor": 0.25,
-            "roughnessFactor": 0.90,
+            "metallicFactor": 1.0,
+            "roughnessFactor": 1.0,
         },
-        "normalTexture": {"index": 2, "scale": 0.65},
     }
+    if bc_img_i is not None:
+        new_mat["pbrMetallicRoughness"]["baseColorTexture"] = {"index": bc_img_i}
+    if mr_img_i is not None:
+        new_mat["pbrMetallicRoughness"]["metallicRoughnessTexture"] = {"index": mr_img_i}
+    if nm_img_i is not None:
+        new_mat["normalTexture"] = {"index": nm_img_i, "scale": 1.0}
 
     gltf = {
         "asset": {"version": "2.0", "generator": "jashu_normalize_glb"},
