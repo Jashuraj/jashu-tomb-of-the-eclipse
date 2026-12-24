@@ -104,7 +104,7 @@ func _physics_process(delta: float) -> void:
 			if _timer >= retracted_sec:
 				_timer = 0.0
 				_phase = &"warning"
-				AudioManager.play_sfx(&"sword_parry_clang", 0.08, -14.0)
+				AudioManager.play_sfx(&"sfx_trap_spike_warn", 0.08, -8.0)
 		&"warning":
 			# Tips peek through the iron grate with subtle rattle warning.
 			var rattle: float = sin(_timer * 55.0) * 0.03
@@ -113,7 +113,7 @@ func _physics_process(delta: float) -> void:
 			if _timer >= warning_sec:
 				_timer = 0.0
 				_phase = &"extended"
-				AudioManager.play_sfx(&"sfx_knife_slash", 0.05, -6.0)
+				AudioManager.play_sfx(&"sfx_trap_spike_snap", 0.05, -4.0)
 		&"extended":
 			_spike_rig.position.y = lerpf(_spike_rig.position.y, 0.02, minf(1.0, delta * 28.0))
 			_tip_glow_mat.emission_energy_multiplier = 0.9

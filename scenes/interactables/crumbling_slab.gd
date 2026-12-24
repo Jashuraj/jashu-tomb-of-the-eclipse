@@ -76,7 +76,7 @@ func _physics_process(delta: float) -> void:
 				if b is JashuPlayer:
 					_state = &"shaking"
 					_timer = 0.0
-					AudioManager.play_sfx(&"hit_thud", 0.08, -10.0)
+					AudioManager.play_sfx(&"sfx_trap_slab_crack", 0.08, -6.0)
 					break
 		&"shaking":
 			_timer += delta

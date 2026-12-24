@@ -518,6 +518,13 @@ func _make_icon_tile_style(active: bool) -> StyleBoxFlat:
 
 
 func _setup_menu_items() -> void:
+	const ICON_PATHS: Dictionary = {
+		"ankh": "res://assets/textures/title_menu/menu_icon_ankh.png",
+		"pyramid": "res://assets/textures/title_menu/menu_icon_pyramid.png",
+		"book": "res://assets/textures/title_menu/menu_icon_book.png",
+		"gear": "res://assets/textures/title_menu/menu_icon_gear.png",
+		"quit": "res://assets/textures/title_menu/menu_icon_quit.png",
+	}
 	var entries: Array = [
 		[btn_continue, "CONTINUE", "LEVEL 01  •  RAIN ON PIER NINE", "ankh", true, false, false],
 		[btn_new_game, "NEW GAME", "BEGIN YOUR EXPEDITION", "pyramid", false, false, true],
@@ -536,7 +543,7 @@ func _setup_menu_items() -> void:
 
 		btn.text = ""
 		btn.flat = true
-		btn.custom_minimum_size = Vector2(362.0, 62.0 if is_primary else 52.0)
+		btn.custom_minimum_size = Vector2(372.0, 74.0 if is_primary else 54.0)
 		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		btn.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
 		btn.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
@@ -553,26 +560,25 @@ func _setup_menu_items() -> void:
 
 		var row := HBoxContainer.new()
 		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		row.offset_left = 10.0
-		row.offset_right = -24.0
+		row.offset_left = 18.0
+		row.offset_right = -52.0
 		row.alignment = BoxContainer.ALIGNMENT_BEGIN
 		row.add_theme_constant_override("separation", 14)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.add_child(row)
 
-		var icon_tile := PanelContainer.new()
-		icon_tile.custom_minimum_size = Vector2(40.0, 40.0)
-		icon_tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		icon_tile.add_theme_stylebox_override("panel", _make_icon_tile_style(is_primary))
-		icon_tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(icon_tile)
-
-		var glyph := MenuGlyphIcon.new()
-		glyph.glyph_kind = glyph_kind
-		glyph.icon_color = Color(1.0, 0.98, 0.90, 1.0) if is_primary else Color(0.92, 0.78, 0.46, 0.96)
-		glyph.glow_strength = 1.0 if is_primary else 0.0
-		glyph.custom_minimum_size = Vector2(30.0, 30.0)
-		icon_tile.add_child(glyph)
+		var icon_rect := TextureRect.new()
+		var icon_p: String = str(ICON_PATHS.get(glyph_kind, ""))
+		if ResourceLoader.exists(icon_p):
+			icon_rect.texture = load(icon_p) as Texture2D
+		icon_rect.custom_minimum_size = Vector2(46.0, 46.0) if is_primary else Vector2(38.0, 38.0)
+		icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.modulate = Color(1.06, 1.02, 0.96, 1.0) if is_primary else Color(0.88, 0.84, 0.78, 0.92)
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon_rect.pivot_offset = icon_rect.custom_minimum_size * 0.5
+		row.add_child(icon_rect)
 
 		var text_col := VBoxContainer.new()
 		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -583,8 +589,8 @@ func _setup_menu_items() -> void:
 
 		var main_lbl := Label.new()
 		main_lbl.text = caption
-		EclipseAAATheme.style_header(main_lbl, 18 if is_primary else 16, Color.WHITE)
-		main_lbl.self_modulate = EclipseAAATheme.IVORY if is_primary else Color(0.94, 0.90, 0.82, 0.96)
+		EclipseAAATheme.style_header(main_lbl, 19 if is_primary else 16, Color.WHITE)
+		main_lbl.self_modulate = EclipseAAATheme.IVORY if is_primary else Color(0.92, 0.88, 0.80, 0.94)
 		main_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		text_col.add_child(main_lbl)
 
@@ -593,7 +599,7 @@ func _setup_menu_items() -> void:
 			sub_lbl.name = "ContinueSub"
 		sub_lbl.text = sub_text
 		sub_lbl.add_theme_font_size_override("font_size", 9)
-		sub_lbl.add_theme_color_override("font_color", Color(0.96, 0.82, 0.50, 0.96) if is_primary else Color(0.80, 0.72, 0.56, 0.78))
+		sub_lbl.add_theme_color_override("font_color", Color(0.96, 0.82, 0.50, 0.96) if is_primary else Color(0.78, 0.70, 0.56, 0.78))
 		sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		text_col.add_child(sub_lbl)
 
@@ -602,14 +608,14 @@ func _setup_menu_items() -> void:
 		chevron.icon_color = Color(1.0, 0.90, 0.58, 0.98)
 		chevron.custom_minimum_size = Vector2(18.0, 18.0)
 		chevron.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		chevron.modulate.a = 1.0 if is_primary else 0.0
+		chevron.modulate.a = 0.0
+		chevron.visible = false
 		row.add_child(chevron)
 
 		_item_visuals[btn] = {
 			"bar": bar,
 			"row": row,
-			"tile": icon_tile,
-			"glyph": glyph,
+			"icon": icon_rect,
 			"label": main_lbl,
 			"sub": sub_lbl,
 			"chevron": chevron,
@@ -680,7 +686,8 @@ func trigger_quit_scare(actually_quit: bool = true) -> void:
 	$CanvasLayer.move_child(_scare_flash, $CanvasLayer.get_child_count() - 1)
 
 	AudioManager.play_sfx(&"menu_mummy_scream", 0.05, 4.0)
-	AudioManager.play_sfx(&"menu_mummy_rise", 0.06, 2.0)
+	AudioManager.play_sfx(&"sfx_mummy_taunt_orig", 0.06, 2.5)
+	AudioManager.play_sfx(&"sfx_priest_wail_orig", 0.05, -2.0)
 
 	var vp_c: Vector2 = get_viewport().get_visible_rect().size * 0.5
 	var m_cur_c: Vector2 = mummy_titan.global_position + mummy_titan.size * Vector2(0.54, 0.26)
@@ -712,11 +719,7 @@ func _animate_menu_item(btn: Button, hovered: bool) -> void:
 	var is_primary: bool = bool(vis.get("primary", false))
 	var lit: bool = is_primary or hovered
 	var bar: EclipseMenuBar = vis["bar"] as EclipseMenuBar
-	var tile: PanelContainer = vis["tile"] as PanelContainer
-	var glyph: MenuGlyphIcon = vis["glyph"] as MenuGlyphIcon
-	tile.add_theme_stylebox_override("panel", _make_icon_tile_style(lit))
-	glyph.glow_strength = 1.0 if lit else 0.0
-	glyph.icon_color = Color(1.0, 0.98, 0.90, 1.0) if lit else Color(0.92, 0.78, 0.46, 0.96)
+	var icon_rect: TextureRect = vis["icon"] as TextureRect
 
 	var tw: Tween = create_tween()
 	tw.set_ignore_time_scale(true)
@@ -726,9 +729,11 @@ func _animate_menu_item(btn: Button, hovered: bool) -> void:
 	var chev: MenuGlyphIcon = vis["chevron"]
 	var lbl: Label = vis["label"]
 	tw.tween_property(bar, "glow_amount", 1.0 if lit else 0.0, dur)
-	tw.tween_property(row, "offset_left", 16.0 if hovered else 10.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(chev, "modulate:a", 1.0 if lit else 0.0, dur)
-	tw.tween_property(lbl, "self_modulate", EclipseAAATheme.IVORY if lit else Color(0.94, 0.90, 0.82, 0.96), dur)
+	tw.tween_property(icon_rect, "scale", Vector2(1.08, 1.08) if lit else Vector2.ONE, dur).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(icon_rect, "modulate", Color(1.08, 1.03, 0.96, 1.0) if lit else Color(0.88, 0.84, 0.78, 0.92), dur)
+	tw.tween_property(row, "offset_left", 24.0 if hovered else 18.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(chev, "modulate:a", 0.0, dur)
+	tw.tween_property(lbl, "self_modulate", EclipseAAATheme.IVORY if lit else Color(0.92, 0.88, 0.80, 0.94), dur)
 	_item_tweens[btn] = tw
 
 

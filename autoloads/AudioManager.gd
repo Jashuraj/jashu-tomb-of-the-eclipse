@@ -81,6 +81,13 @@ const SFX_PATHS: Dictionary = {
 	&"sfx_gunship_missile_warn": SFX_DIR + "sfx_gunship_missile_warn.ogg",
 	&"sfx_boss_stagger": SFX_DIR + "sfx_boss_stagger.ogg",
 	&"sfx_boss_defeat": SFX_DIR + "sfx_boss_defeat.ogg",
+	&"sfx_trap_spike_warn": SFX_DIR + "sfx_trap_spike_warn.wav",
+	&"sfx_trap_spike_snap": SFX_DIR + "sfx_trap_spike_snap.wav",
+	&"sfx_trap_blade_swoosh": SFX_DIR + "sfx_trap_blade_swoosh.wav",
+	&"sfx_trap_boulder_rumble": SFX_DIR + "sfx_trap_boulder_rumble.wav",
+	&"sfx_trap_slab_crack": SFX_DIR + "sfx_trap_slab_crack.wav",
+	&"sfx_mummy_taunt_orig": SFX_DIR + "sfx_mummy_taunt_orig.wav",
+	&"sfx_priest_wail_orig": SFX_DIR + "sfx_priest_wail_orig.wav",
 }
 
 var master_volume: float = 1.0

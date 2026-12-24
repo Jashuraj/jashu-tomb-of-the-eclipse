@@ -1,16 +1,21 @@
 class_name EclipseMenuBar
 extends Control
-## Smooth gl_compatibility-safe pointed-right molten-gold selection bar.
-## Zero hard vertical rectangle seams; uses a seamless radial-left + horizontal gradient wash.
+## Sculpted AAA Egyptian arrow selection bar powered by menu_bar_active.png.
+## Smoothly fades the hammered-gold ember-lit arrow frame on active/hover states;
+## inactive rows display subtle smoked obsidian backing with hairline gold dividers.
+
+const ACTIVE_BAR_PATH: String = "res://assets/textures/title_menu/menu_bar_active.png"
 
 @export var is_active: bool = false:
 	set(v):
 		is_active = v
+		_sync_bar()
 		queue_redraw()
 
 @export var glow_amount: float = 0.0:
 	set(v):
 		glow_amount = clampf(v, 0.0, 1.0)
+		_sync_bar()
 		queue_redraw()
 
 @export var show_top_divider: bool = false:
@@ -23,28 +28,35 @@ extends Control
 		show_bottom_divider = v
 		queue_redraw()
 
-var _wash_poly: PackedVector2Array = PackedVector2Array()
-static var _grad_tex: GradientTexture2D = null
+static var _bar_tex: Texture2D = null
+var _bar_rect: TextureRect = null
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if _grad_tex == null:
-		var grad := Gradient.new()
-		grad.offsets = PackedFloat32Array([0.0, 0.14, 0.34, 0.68, 1.0])
-		grad.colors = PackedColorArray([
-			Color(1.0, 0.68, 0.20, 0.42),
-			Color(0.86, 0.46, 0.10, 0.24),
-			Color(0.18, 0.10, 0.04, 0.72),
-			Color(0.06, 0.04, 0.025, 0.84),
-			Color(0.04, 0.025, 0.015, 0.62),
-		])
-		_grad_tex = GradientTexture2D.new()
-		_grad_tex.gradient = grad
-		_grad_tex.width = 256
-		_grad_tex.height = 4
-		_grad_tex.fill_from = Vector2(0.0, 0.5)
-		_grad_tex.fill_to = Vector2(1.0, 0.5)
+	if _bar_tex == null and ResourceLoader.exists(ACTIVE_BAR_PATH):
+		_bar_tex = load(ACTIVE_BAR_PATH) as Texture2D
+	_bar_rect = TextureRect.new()
+	_bar_rect.name = "SculptedBar"
+	_bar_rect.texture = _bar_tex
+	_bar_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bar_rect.offset_left = -8.0
+	_bar_rect.offset_top = -10.0
+	_bar_rect.offset_right = 20.0
+	_bar_rect.offset_bottom = 10.0
+	_bar_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bar_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_bar_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bar_rect)
+	_sync_bar()
+
+
+func _sync_bar() -> void:
+	if _bar_rect == null:
+		return
+	var g: float = maxf(glow_amount, 1.0 if is_active else 0.0)
+	_bar_rect.visible = g > 0.01 and _bar_tex != null
+	_bar_rect.modulate = Color(1.0, 1.0, 1.0, g)
 
 
 func _draw() -> void:
@@ -52,54 +64,10 @@ func _draw() -> void:
 	var h: float = size.y
 	if w < 10.0 or h < 10.0:
 		return
-
-	var arrow_tip: float = 16.0
-	var poly := PackedVector2Array([
-		Vector2(2.0, 2.0),
-		Vector2(w - arrow_tip, 2.0),
-		Vector2(w - 2.0, h * 0.5),
-		Vector2(w - arrow_tip, h - 2.0),
-		Vector2(2.0, h - 2.0),
-	])
-	var closed := PackedVector2Array([
-		Vector2(2.0, 2.0),
-		Vector2(w - arrow_tip, 2.0),
-		Vector2(w - 2.0, h * 0.5),
-		Vector2(w - arrow_tip, h - 2.0),
-		Vector2(2.0, h - 2.0),
-		Vector2(2.0, 2.0),
-	])
-	var uvs := PackedVector2Array([
-		Vector2(0.0, 0.0),
-		Vector2((w - arrow_tip) / w, 0.0),
-		Vector2(1.0, 0.5),
-		Vector2((w - arrow_tip) / w, 1.0),
-		Vector2(0.0, 1.0),
-	])
-
 	var g: float = maxf(glow_amount, 1.0 if is_active else 0.0)
-	if g > 0.01:
-		# Outer soft golden glow rings.
-		for step_w: float in [11.0, 6.0, 2.8]:
-			var a: float = g * (0.045 if step_w > 8.0 else (0.09 if step_w > 4.0 else 0.17))
-			draw_polyline(closed, Color(1.0, 0.62, 0.14, a), step_w, true)
-		# Seamless gradient fill with zero vertical hard seams.
-		draw_colored_polygon(poly, Color(0.055, 0.036, 0.020, 0.78 * g))
-		if _grad_tex != null:
-			var cols := PackedColorArray()
-			for _i: int in poly.size():
-				cols.append(Color(1.0, 1.0, 1.0, g))
-			draw_polygon(poly, cols, uvs, _grad_tex)
-		# Crisp sculpted bronze/gold outer bevel.
-		draw_polyline(closed, Color(0.96, 0.74, 0.30, 0.92 * g), 1.5, true)
-		# Subtle inner top specular hairline.
-		draw_line(Vector2(4.0, 3.5), Vector2(w - arrow_tip - 2.0, 3.5), Color(1.0, 0.88, 0.56, 0.28 * g), 1.0, true)
-		# Soft radial bloom right behind the left Ankh emblem.
-		draw_circle(Vector2(31.0, h * 0.5), h * 0.44, Color(1.0, 0.66, 0.18, 0.16 * g))
-	else:
-		draw_rect(Rect2(Vector2(0.0, 0.0), Vector2(w - arrow_tip * 0.6, h)), Color(0.022, 0.016, 0.012, 0.26))
-
+	if g < 0.85:
+		draw_rect(Rect2(Vector2(0.0, 0.0), Vector2(w - 14.0, h)), Color(0.022, 0.016, 0.012, 0.28 * (1.0 - g)))
 	if show_top_divider and g < 0.45:
-		draw_line(Vector2(0.0, 0.5), Vector2(w - 20.0, 0.5), Color(0.82, 0.66, 0.38, 0.28), 1.0, true)
+		draw_line(Vector2(2.0, 0.5), Vector2(w - 22.0, 0.5), Color(0.84, 0.68, 0.38, 0.28), 1.0, true)
 	if show_bottom_divider and g < 0.45:
-		draw_line(Vector2(0.0, h - 0.5), Vector2(w - 20.0, h - 0.5), Color(0.82, 0.66, 0.38, 0.28), 1.0, true)
+		draw_line(Vector2(2.0, h - 0.5), Vector2(w - 22.0, h - 0.5), Color(0.84, 0.68, 0.38, 0.28), 1.0, true)
