@@ -120,6 +120,7 @@ var _banner_tween: Tween = null
 var _boss_tween: Tween = null
 var _debug_visible: bool = false
 var _pause_overlay: PauseMenu = null
+var _modal_ui_blocked: bool = false
 var _settings_overlay: SettingsMenu = null
 var _controls_overlay: ControlsPanel = null
 var _map_overlay: ExpeditionMapOverlay = null
@@ -224,6 +225,7 @@ var _top_align_spacer: Control = null
 
 func _ready() -> void:
 	layer = 10
+	add_to_group("game_hud")
 	EclipseAAATheme.apply_to(safe_area_hud)
 	_setup_aaa_chrome()
 	_setup_combat_vignette()
@@ -1130,20 +1132,29 @@ func open_pause() -> void:
 func open_settings() -> void:
 	if _settings_overlay != null and is_instance_valid(_settings_overlay):
 		return
+	set_modal_overlay_active(true)
 	_settings_overlay = SETTINGS_SCENE.instantiate() as SettingsMenu
 	add_child(_settings_overlay)
-	_settings_overlay.closed.connect(func() -> void: _settings_overlay = null)
+	_settings_overlay.closed.connect(func() -> void:
+		_settings_overlay = null
+		set_modal_overlay_active(false)
+	)
 
 
 func toggle_controls_overlay() -> void:
 	if _controls_overlay != null and is_instance_valid(_controls_overlay):
 		_controls_overlay.queue_free()
 		_controls_overlay = null
+		set_modal_overlay_active(false)
 		return
 	AudioManager.play_sfx(&"ui_click", 0.04)
+	set_modal_overlay_active(true)
 	_controls_overlay = CONTROLS_SCENE.instantiate() as ControlsPanel
 	add_child(_controls_overlay)
-	_controls_overlay.closed.connect(func() -> void: _controls_overlay = null)
+	_controls_overlay.closed.connect(func() -> void:
+		_controls_overlay = null
+		set_modal_overlay_active(false)
+	)
 
 
 func toggle_expedition_map() -> ExpeditionMapOverlay:
@@ -1154,10 +1165,28 @@ func toggle_expedition_map() -> ExpeditionMapOverlay:
 	if _pause_overlay != null and is_instance_valid(_pause_overlay):
 		return null
 	AudioManager.play_sfx(&"ui_click", 0.04)
+	set_modal_overlay_active(true)
 	_map_overlay = EXPEDITION_MAP_SCENE.instantiate() as ExpeditionMapOverlay
 	add_child(_map_overlay)
-	_map_overlay.closed.connect(func() -> void: _map_overlay = null)
+	_map_overlay.closed.connect(func() -> void:
+		_map_overlay = null
+		set_modal_overlay_active(false)
+	)
 	return _map_overlay
+
+
+func set_modal_overlay_active(active: bool) -> void:
+	## Hides transient gameplay controls/prompts while a blocking modal is open.
+	## The persistent HUD remains visible beneath the modal dimmer.
+	_modal_ui_blocked = active
+	if _modal_ui_blocked:
+		tutorial_banner.visible = false
+		context_pill.visible = false
+		touch_root.visible = false
+	else:
+		refresh_tutorial_text()
+		context_pill.visible = not context_label.text.is_empty()
+		_refresh_touch_visibility()
 
 
 func set_tutorial_prompt(prompt_id: StringName, pc_text: String, touch_text: String) -> void:
@@ -1195,7 +1224,7 @@ func refresh_tutorial_text() -> void:
 		tutorial_banner.visible = false
 		return
 	tutorial_label.text = _tutorial_touch_text if is_touch_hud_active() else _tutorial_pc_text
-	tutorial_banner.visible = not tutorial_label.text.is_empty()
+	tutorial_banner.visible = not _modal_ui_blocked and not tutorial_label.text.is_empty()
 
 
 func set_sniper_beacon(screen_pos: Vector2, active: bool) -> void:
@@ -1204,7 +1233,7 @@ func set_sniper_beacon(screen_pos: Vector2, active: bool) -> void:
 
 
 func _refresh_touch_visibility() -> void:
-	touch_root.visible = is_touch_hud_active()
+	touch_root.visible = is_touch_hud_active() and not _modal_ui_blocked
 	refresh_tutorial_text()
 
 
@@ -1346,7 +1375,7 @@ func _on_ammo_changed(mag: int, reserve: int, reloading: bool) -> void:
 
 func _on_context_prompt_changed(text: String) -> void:
 	context_label.text = text
-	context_pill.visible = not text.is_empty()
+	context_pill.visible = not _modal_ui_blocked and not text.is_empty()
 
 
 func _on_active_power_changed(power_id: StringName) -> void:
@@ -1376,9 +1405,22 @@ func _on_level_changed(season: int, level: int, title: String, objective: String
 	else:
 		banner_title.text = "SEASON %d | LEVEL %d: %s" % [season, level, title]
 	banner_objective.text = "OBJECTIVE: %s" % objective
-	banner_panel.modulate.a = 1.0
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
+	call_deferred("_animate_level_banner")
+
+
+func _animate_level_banner() -> void:
+	if not is_instance_valid(banner_panel):
+		return
+	if _banner_tween != null and _banner_tween.is_valid():
+		_banner_tween.kill()
+	banner_panel.pivot_offset = banner_panel.size * 0.5
+	banner_panel.scale = Vector2(0.965, 0.965)
+	banner_panel.modulate.a = 0.0
 	_banner_tween = create_tween()
-	_banner_tween.tween_interval(4.4)
-	_banner_tween.tween_property(banner_panel, "modulate:a", 0.16, 0.75).set_trans(Tween.TRANS_CUBIC)
+	_banner_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_banner_tween.tween_property(banner_panel, "modulate:a", 1.0, 0.28)
+	_banner_tween.parallel().tween_property(banner_panel, "scale", Vector2.ONE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tween.tween_interval(3.9)
+	_banner_tween.tween_property(banner_panel, "modulate:a", 0.16, 0.72).set_trans(Tween.TRANS_CUBIC)

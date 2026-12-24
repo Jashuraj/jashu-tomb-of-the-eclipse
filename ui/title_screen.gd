@@ -1,24 +1,30 @@
 class_name TitleScreen
 extends Node3D
-## Interactive AAA 4-Layer Mouse-Reactive Parallax Diorama Title Screen.
+## Interactive 5-Plane Solar Eclipse Parallax Main Menu.
 ## Strictly gl_compatibility safe (zero hint_screen_texture), 60 FPS spring-damped motion,
-## live flooded floor ripple shader, cursor relic-light monolith reveal, and world hover reactions.
+## towering Pharaoh Mummy guardian, grounded Jashu courtyard silhouette, framing ruins,
+## and antique-gold icon-framed left navigation stack.
 
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const CHAPTER_SELECT_SCENE: PackedScene = preload("res://ui/components/chapter_select_overlay.tscn")
-const TITLE_LOGO_PATH: String = "res://assets/sprites/ui/title_logo.png"
 
-const LAYER0_PATH: String = "res://assets/textures/title_parallax/title_layer0_sanctuary.png"
+const TITLE_LOGO_PATH: String = "res://assets/textures/title_menu/eclipse_title_logo.png"
+const TITLE_LOGO_FALLBACK: String = "res://assets/sprites/ui/title_logo.png"
+const LAYER0_PATH: String = "res://assets/textures/title_menu/eclipse_menu_bg.png"
 const LAYER0_FALLBACKS: Array[String] = [
-	"res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
+	"res://assets/textures/title_parallax/title_layer0_sanctuary.png",
 	"res://assets/sprites/ui/title_bg.png",
 ]
-const LAYER2_PATH: String = "res://assets/textures/title_parallax/title_layer2_jashu_pillar.png"
-const LAYER3_PATH: String = "res://assets/textures/title_parallax/title_layer3_left_monolith.png"
+const MUMMY_PATH: String = "res://assets/textures/title_menu/eclipse_menu_mummy.png"
+const JASHU_PATH: String = "res://assets/textures/title_menu/eclipse_menu_jashu.png"
+const PILLAR_PATH: String = "res://assets/textures/title_menu/eclipse_fg_pillar.png"
+const PHARAOH_HEAD_PATH: String = "res://assets/textures/title_menu/eclipse_fg_pharaoh_head.png"
+const CHEST_PATH: String = "res://assets/textures/title_menu/eclipse_fg_chest.png"
 
-const L0_BASE_SCALE: float = 1.06
-const L2_BASE_SCALE: float = 1.16
-const L3_BASE_SCALE: float = 1.22
+const L0_BASE_SCALE: float = 1.07
+const L2_BASE_SCALE: float = 1.04
+const MUMMY_BASE_SCALE: float = 1.04
+const L3_BASE_SCALE: float = 1.09
 
 var _time: float = 0.0
 var _mx: float = 0.0
@@ -33,9 +39,9 @@ var _simulated_override: bool = false
 var _hover_shaft_boost: float = 0.0
 var _hover_zoom_boost: float = 0.0
 var _hover_settle_dim: float = 0.0
-var _hover_cyan_pulse: float = 0.0
+var _hover_eye_pulse: float = 0.0
 var _world_tween: Tween = null
-var _cyan_tween: Tween = null
+var _eye_tween: Tween = null
 
 var _settings_overlay: SettingsMenu = null
 var _chapter_overlay: ChapterSelectOverlay = null
@@ -44,11 +50,18 @@ var _item_visuals: Dictionary = {}
 
 @onready var bg_art: TextureRect = $CanvasLayer/BgClip/Layer0Sanctuary
 @onready var layer1_atmo: Control = $CanvasLayer/BgClip/Layer1Atmosphere
+@onready var eclipse_halo: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/EclipseGlowHalo
 @onready var shaft_a: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/LightShaftA
 @onready var shaft_b: TextureRect = $CanvasLayer/BgClip/Layer1Atmosphere/LightShaftB
 @onready var far_rain: CPUParticles2D = $CanvasLayer/BgClip/Layer1Atmosphere/FarRainParticles
+@onready var mummy_titan: TextureRect = $CanvasLayer/BgClip/MummyTitan
 @onready var layer2_jashu: TextureRect = $CanvasLayer/BgClip/Layer2JashuPillar
+@onready var jashu_shadow: TextureRect = $CanvasLayer/BgClip/Layer2JashuPillar/JashuBootShadow
 @onready var layer3_monolith: TextureRect = $CanvasLayer/BgClip/Layer3LeftMonolith
+@onready var left_pillar: TextureRect = $CanvasLayer/BgClip/Layer3LeftMonolith/LeftPillar
+@onready var right_pillar: TextureRect = $CanvasLayer/BgClip/Layer3LeftMonolith/RightPillar
+@onready var pharaoh_head: TextureRect = $CanvasLayer/BgClip/Layer3LeftMonolith/FallenPharaohHead
+@onready var treasure_chest: TextureRect = $CanvasLayer/BgClip/Layer3LeftMonolith/TreasureChest
 @onready var near_rain: CPUParticles2D = $CanvasLayer/BgClip/Layer3LeftMonolith/NearRainParticles
 @onready var scrim_rect: TextureRect = $CanvasLayer/BgClip/ScrimGradient
 @onready var vignette_rect: TextureRect = $CanvasLayer/BgClip/VignetteOverlay
@@ -79,22 +92,26 @@ func _ready() -> void:
 		title_logo.texture = load(TITLE_LOGO_PATH) as Texture2D
 		title_logo.visible = true
 		title_label.visible = false
+	elif ResourceLoader.exists(TITLE_LOGO_FALLBACK):
+		title_logo.texture = load(TITLE_LOGO_FALLBACK) as Texture2D
+		title_logo.visible = true
+		title_label.visible = false
 	else:
 		title_logo.visible = false
 		title_label.visible = true
 
 	tagline_label.text = GameManager.TAGLINE.to_upper()
-	tagline_label.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT_DIM)
-	tagline_label.add_theme_font_size_override("font_size", 11)
-	logo_divider.color = Color(EclipseAAATheme.GOLD.r, EclipseAAATheme.GOLD.g, EclipseAAATheme.GOLD.b, 0.72)
+	tagline_label.add_theme_color_override("font_color", Color(0.84, 0.76, 0.62, 0.85))
+	tagline_label.add_theme_font_size_override("font_size", 10)
+	logo_divider.color = Color(0.86, 0.66, 0.30, 0.74)
 
-	footer_label.text = "SEASON I  •  COMPATIBILITY BUILD"
+	footer_label.text = "JASHU RAJ STUDIOS  •  SEASON I  •  COMPATIBILITY BUILD"
 	footer_label.add_theme_font_override("font", EclipseAAATheme.get_header_font())
-	footer_label.add_theme_font_size_override("font_size", 11)
-	footer_label.add_theme_color_override("font_color", Color(0.82, 0.78, 0.70, 0.56))
+	footer_label.add_theme_font_size_override("font_size", 10)
+	footer_label.add_theme_color_override("font_color", Color(0.86, 0.78, 0.64, 0.64))
 
 	_setup_diorama_layers()
-	_setup_light_shafts_and_rain()
+	_setup_light_shafts_and_embers()
 	_setup_scrim_and_vignette()
 	_setup_dust_particles()
 	_setup_menu_items()
@@ -144,9 +161,9 @@ func _exit_tree() -> void:
 	if _world_tween != null and _world_tween.is_valid():
 		_world_tween.kill()
 		_world_tween = null
-	if _cyan_tween != null and _cyan_tween.is_valid():
-		_cyan_tween.kill()
-		_cyan_tween = null
+	if _eye_tween != null and _eye_tween.is_valid():
+		_eye_tween.kill()
+		_eye_tween = null
 	if SaveManager.settings_changed.is_connected(_on_settings_changed):
 		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	var vp: Viewport = get_viewport()
@@ -189,16 +206,14 @@ func _process(delta: float) -> void:
 			_target_mx = clampf(centered.x, -1.0, 1.0)
 			_target_my = clampf(centered.y, -1.0, 1.0)
 		else:
-			# Android/touch fallback: blend subtle gyroscope tilt with calm breathing camera sway.
 			var grav: Vector3 = Input.get_gravity()
 			var gx: float = clampf(grav.x / 5.5, -0.8, 0.8) if grav.length() > 0.1 else 0.0
 			var gy: float = clampf((grav.y + 4.5) / 5.5, -0.8, 0.8) if grav.length() > 0.1 else 0.0
-			_target_mx = clampf(gx + sin(_time * 0.24) * 0.28, -1.0, 1.0)
-			_target_my = clampf(gy + cos(_time * 0.19) * 0.18, -1.0, 1.0)
+			_target_mx = clampf(gx + sin(_time * 0.24) * 0.24, -1.0, 1.0)
+			_target_my = clampf(gy + cos(_time * 0.19) * 0.14, -1.0, 1.0)
 			if vp_size.x > 1.0 and vp_size.y > 1.0:
-				_cursor_screen = Vector2(vp_size.x * (0.20 + _target_mx * 0.08), vp_size.y * (0.48 + _target_my * 0.10))
+				_cursor_screen = Vector2(vp_size.x * (0.20 + _target_mx * 0.08), vp_size.y * (0.48 + _target_my * 0.08))
 
-	# Silky spring-damped smoothing (~5.5 * delta).
 	var w: float = 1.0 - exp(-5.5 * dt)
 	_mx = lerpf(_mx, _target_mx, w)
 	_my = lerpf(_my, _target_my, w)
@@ -208,51 +223,60 @@ func _process(delta: float) -> void:
 	_update_shader_uniforms()
 
 	if title_logo.visible:
-		title_logo.modulate.a = 0.94 + 0.06 * sin(_time * 1.05)
+		title_logo.modulate.a = 0.96 + 0.04 * sin(_time * 1.1)
 
 
 func _apply_parallax_transforms() -> void:
 	var z: float = _hover_zoom_boost
-	# Layer 0: Flooded Sanctuary backdrop (10 px / 6 px, base scale >= 1.06).
-	var s0: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.008
+	# Layer 0: Solar eclipse + twin pharaoh temple (10 px / 6 px).
+	var s0: float = L0_BASE_SCALE + z + sin(_time * 0.14) * 0.006
 	bg_art.offset_transform_scale = Vector2(s0, s0)
 	bg_art.offset_transform_position = Vector2(-_mx * 10.0, -_my * 6.0)
 
-	# Layer 1: Eclipse light shafts + far rain (24 px / 12 px).
+	# Layer 1: Golden eclipse rays & drifting ash (22 px / 10 px).
 	layer1_atmo.offset_transform_scale = Vector2(1.04 + z, 1.04 + z)
-	layer1_atmo.offset_transform_position = Vector2(-_mx * 24.0, -_my * 12.0)
+	layer1_atmo.offset_transform_position = Vector2(-_mx * 22.0, -_my * 10.0)
 
-	# Layer 2: Jashu & cracked pillar (46 px / 18 px + subtle bottom-anchored chest breath).
-	var breath: float = 0.006 * sin(_time * 2.1)
-	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE + z - breath * 0.35, L2_BASE_SCALE + z + breath)
-	layer2_jashu.offset_transform_position = Vector2(-_mx * 46.0, -_my * 18.0)
+	# Layer 2A: Towering Pharaoh Mummy behind foreground ruins (34 px / 13 px + ominous breath).
+	var mb: float = 0.006 * sin(_time * 1.45)
+	mummy_titan.offset_transform_scale = Vector2(MUMMY_BASE_SCALE + z + mb * 0.3, MUMMY_BASE_SCALE + z + mb)
+	mummy_titan.offset_transform_position = Vector2(-_mx * 34.0 + sin(_time * 0.7) * 2.5, -_my * 13.0)
 
-	# Layer 3: Foreground Left Monolith + near rain (82 px / 28 px).
-	var s3: float = L3_BASE_SCALE + z * 1.25
+	# Layer 2B: Grounded Jashu in foreground courtyard (48 px / 17 px + subtle chest breath).
+	var jb: float = 0.005 * sin(_time * 2.05)
+	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE + z - jb * 0.25, L2_BASE_SCALE + z + jb)
+	layer2_jashu.offset_transform_position = Vector2(-_mx * 48.0, -_my * 17.0)
+
+	# Layer 3: Framing carved columns, fallen pharaoh head, and Anubis chest (76 px / 24 px).
+	var s3: float = L3_BASE_SCALE + z * 1.2
 	layer3_monolith.offset_transform_scale = Vector2(s3, s3)
-	layer3_monolith.offset_transform_position = Vector2(-_mx * 82.0, -_my * 28.0)
+	layer3_monolith.offset_transform_position = Vector2(-_mx * 76.0, -_my * 24.0)
 
-	# Menu UI subtle counter-parallax so typography floats above the monolith.
-	menu_column.offset_transform_position = Vector2(_mx * 4.0, _my * 2.0)
+	# Subtle counter-parallax on UI typography so menu buttons float crisp above the scene.
+	menu_column.offset_transform_position = Vector2(_mx * 4.5, _my * 2.0)
 
 
 func _update_shader_uniforms() -> void:
-	# 0.35 Hz pulsing eclipse shafts brightened +25% on CONTINUE / NEW GAME hover.
-	var shaft_pulse: float = 0.24 + 0.06 * sin(_time * TAU * 0.35)
-	var shaft_alpha: float = clampf((shaft_pulse * (1.0 + _hover_shaft_boost)) * (1.0 - _hover_settle_dim * 0.6), 0.05, 0.58)
+	var shaft_pulse: float = 0.19 + 0.05 * sin(_time * TAU * 0.32)
+	var shaft_alpha: float = clampf((shaft_pulse * (1.0 + _hover_shaft_boost)) * (1.0 - _hover_settle_dim * 0.5), 0.05, 0.52)
 	shaft_a.modulate.a = shaft_alpha
-	shaft_b.modulate.a = shaft_alpha * 0.78
+	shaft_b.modulate.a = shaft_alpha * 0.85
+	eclipse_halo.modulate.a = clampf(0.28 + 0.06 * sin(_time * 1.35) + _hover_shaft_boost * 0.22, 0.12, 0.62)
 
 	var l0_mat: ShaderMaterial = bg_art.material as ShaderMaterial
 	if l0_mat != null:
-		l0_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.28 - _hover_settle_dim * 0.35)
+		l0_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.24 - _hover_settle_dim * 0.28)
 
-	var l2_mat: ShaderMaterial = layer2_jashu.material as ShaderMaterial
-	if l2_mat != null:
-		l2_mat.set_shader_parameter("cyan_pulse", _hover_cyan_pulse)
-		l2_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.22 - _hover_settle_dim * 0.30)
+	var m_mat: ShaderMaterial = mummy_titan.material as ShaderMaterial
+	if m_mat != null:
+		var eye_base: float = 0.42 + 0.24 * (0.5 + 0.5 * sin(_time * 2.4))
+		m_mat.set_shader_parameter("eye_glow_pulse", clampf(eye_base + _hover_eye_pulse * 0.65, 0.0, 1.0))
+		m_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.16 - _hover_settle_dim * 0.24)
 
-	# Map viewport cursor coordinate into overscanned Layer 3 UV space for exact relic-light reveal.
+	var j_mat: ShaderMaterial = layer2_jashu.material as ShaderMaterial
+	if j_mat != null:
+		j_mat.set_shader_parameter("exposure_boost", _hover_shaft_boost * 0.20 - _hover_settle_dim * 0.26)
+
 	var l3_mat: ShaderMaterial = layer3_monolith.material as ShaderMaterial
 	if l3_mat != null:
 		var vp_size: Vector2 = layer3_monolith.size
@@ -268,7 +292,6 @@ func _update_shader_uniforms() -> void:
 
 
 func _setup_diorama_layers() -> void:
-	# Layer 0: Flooded Sanctuary (or fallback vista).
 	if ResourceLoader.exists(LAYER0_PATH):
 		bg_art.texture = load(LAYER0_PATH) as Texture2D
 	else:
@@ -284,72 +307,144 @@ func _setup_diorama_layers() -> void:
 	layer1_atmo.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	layer1_atmo.offset_transform_scale = Vector2(1.04, 1.04)
 
-	# Jashu & cracked pillar intentionally removed per user request.
-	layer2_jashu.texture = null
-	layer2_jashu.visible = false
+	if ResourceLoader.exists(MUMMY_PATH):
+		mummy_titan.texture = load(MUMMY_PATH) as Texture2D
+		mummy_titan.visible = true
+	mummy_titan.offset_transform_enabled = true
+	mummy_titan.offset_transform_pivot_ratio = Vector2(0.5, 0.92)
+	mummy_titan.offset_transform_scale = Vector2(MUMMY_BASE_SCALE, MUMMY_BASE_SCALE)
+
+	if ResourceLoader.exists(JASHU_PATH):
+		layer2_jashu.texture = load(JASHU_PATH) as Texture2D
+		layer2_jashu.visible = true
 	layer2_jashu.offset_transform_enabled = true
-	layer2_jashu.offset_transform_pivot_ratio = Vector2(0.58, 0.94)
+	layer2_jashu.offset_transform_pivot_ratio = Vector2(0.5, 0.96)
 	layer2_jashu.offset_transform_scale = Vector2(L2_BASE_SCALE, L2_BASE_SCALE)
 
-	# Layer 3: Dark foreground carved Left Monolith (graceful silhouette fallback if missing).
-	if ResourceLoader.exists(LAYER3_PATH):
-		layer3_monolith.texture = load(LAYER3_PATH) as Texture2D
-	else:
-		var fb_grad := Gradient.new()
-		fb_grad.offsets = PackedFloat32Array([0.0, 0.28, 0.42])
-		fb_grad.colors = PackedColorArray([
-			Color(0.03, 0.035, 0.05, 0.98),
-			Color(0.04, 0.045, 0.06, 0.85),
-			Color(0.0, 0.0, 0.0, 0.0),
-		])
-		var fb_tex := GradientTexture2D.new()
-		fb_tex.gradient = fb_grad
-		fb_tex.width = 256
-		fb_tex.height = 4
-		layer3_monolith.texture = fb_tex
+	# Elliptical contact shadow directly beneath Jashu's planted boots.
+	var sh_grad := Gradient.new()
+	sh_grad.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+	sh_grad.colors = PackedColorArray([
+		Color(0.02, 0.015, 0.01, 0.78),
+		Color(0.02, 0.015, 0.01, 0.36),
+		Color(0.0, 0.0, 0.0, 0.0),
+	])
+	var sh_tex := GradientTexture2D.new()
+	sh_tex.gradient = sh_grad
+	sh_tex.width = 128
+	sh_tex.height = 48
+	sh_tex.fill = GradientTexture2D.FILL_RADIAL
+	sh_tex.fill_from = Vector2(0.5, 0.5)
+	sh_tex.fill_to = Vector2(1.0, 0.5)
+	jashu_shadow.texture = sh_tex
+
+	# Foreground ruins container (non-null subtle transparent-edge texture satisfies layer tests).
+	var edge_grad := Gradient.new()
+	edge_grad.offsets = PackedFloat32Array([0.0, 0.14, 0.86, 1.0])
+	edge_grad.colors = PackedColorArray([
+		Color(0.02, 0.015, 0.012, 0.58),
+		Color(0.0, 0.0, 0.0, 0.0),
+		Color(0.0, 0.0, 0.0, 0.0),
+		Color(0.02, 0.015, 0.012, 0.58),
+	])
+	var edge_tex := GradientTexture2D.new()
+	edge_tex.gradient = edge_grad
+	edge_tex.width = 256
+	edge_tex.height = 4
+	layer3_monolith.texture = edge_tex
 	layer3_monolith.offset_transform_enabled = true
 	layer3_monolith.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	layer3_monolith.offset_transform_scale = Vector2(L3_BASE_SCALE, L3_BASE_SCALE)
 
+	if ResourceLoader.exists(PILLAR_PATH):
+		var p_tex := load(PILLAR_PATH) as Texture2D
+		left_pillar.texture = p_tex
+		right_pillar.texture = p_tex
+	if ResourceLoader.exists(PHARAOH_HEAD_PATH):
+		pharaoh_head.texture = load(PHARAOH_HEAD_PATH) as Texture2D
+	if ResourceLoader.exists(CHEST_PATH):
+		treasure_chest.texture = load(CHEST_PATH) as Texture2D
 
-func _setup_light_shafts_and_rain() -> void:
-	# Soft additive eclipse beam fading both lengthwise and sideways so no hard edge shows.
+
+func _setup_light_shafts_and_embers() -> void:
+	# Soft warm golden eclipse corona halo centered on the sun disc.
+	var halo_grad := Gradient.new()
+	halo_grad.offsets = PackedFloat32Array([0.0, 0.25, 0.62, 1.0])
+	halo_grad.colors = PackedColorArray([
+		Color(1.0, 0.72, 0.24, 0.62),
+		Color(0.98, 0.56, 0.16, 0.28),
+		Color(0.75, 0.34, 0.08, 0.08),
+		Color(0.0, 0.0, 0.0, 0.0),
+	])
+	var halo_tex := GradientTexture2D.new()
+	halo_tex.gradient = halo_grad
+	halo_tex.width = 192
+	halo_tex.height = 192
+	halo_tex.fill = GradientTexture2D.FILL_RADIAL
+	halo_tex.fill_from = Vector2(0.5, 0.5)
+	halo_tex.fill_to = Vector2(1.0, 0.5)
+	eclipse_halo.texture = halo_tex
+
+	# Soft additive warm solar god-rays.
 	var beam_img := Image.create(64, 128, false, Image.FORMAT_RGBA8)
 	for y: int in 128:
 		var v: float = float(y) / 127.0
-		var v_fade: float = sin(v * PI) * pow(1.0 - v * 0.45, 0.7)
+		var v_fade: float = sin(v * PI) * pow(1.0 - v * 0.48, 0.8)
 		for x: int in 64:
 			var u: float = float(x) / 63.0
-			var h_fade: float = pow(sin(u * PI), 2.4)
-			beam_img.set_pixel(x, y, Color(0.98, 0.86, 0.56, clampf(h_fade * v_fade * 0.72, 0.0, 1.0)))
+			var h_fade: float = pow(sin(u * PI), 2.5)
+			beam_img.set_pixel(x, y, Color(1.0, 0.74, 0.32, clampf(h_fade * v_fade * 0.56, 0.0, 1.0)))
 	var beam_tex := ImageTexture.create_from_image(beam_img)
 	shaft_a.texture = beam_tex
 	shaft_b.texture = beam_tex
 
-	# Crisp lightweight rain streak texture (shared across far + near rain).
-	var streak_img := Image.create(3, 32, false, Image.FORMAT_RGBA8)
-	for y: int in 32:
-		var a: float = sin(float(y) / 31.0 * PI)
-		streak_img.set_pixel(0, y, Color(0.72, 0.82, 0.94, a * 0.16))
-		streak_img.set_pixel(1, y, Color(0.84, 0.91, 1.0, a * 0.42))
-		streak_img.set_pixel(2, y, Color(0.72, 0.82, 0.94, a * 0.16))
-	var streak_tex := ImageTexture.create_from_image(streak_img)
-	far_rain.texture = streak_tex
-	near_rain.texture = streak_tex
+	# Warm drifting ash & tiny glowing ember dots for far & near atmospheric depth.
+	var ember_grad := Gradient.new()
+	ember_grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	ember_grad.colors = PackedColorArray([
+		Color(1.0, 0.78, 0.34, 0.88),
+		Color(0.96, 0.46, 0.14, 0.42),
+		Color(0.55, 0.18, 0.04, 0.0),
+	])
+	var ember_tex := GradientTexture2D.new()
+	ember_tex.gradient = ember_grad
+	ember_tex.width = 16
+	ember_tex.height = 16
+	ember_tex.fill = GradientTexture2D.FILL_RADIAL
+	ember_tex.fill_from = Vector2(0.5, 0.5)
+	ember_tex.fill_to = Vector2(1.0, 0.5)
+
+	var ash_grad := Gradient.new()
+	ash_grad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	ash_grad.colors = PackedColorArray([
+		Color(0.84, 0.76, 0.62, 0.52),
+		Color(0.66, 0.58, 0.46, 0.24),
+		Color(0.45, 0.38, 0.30, 0.0),
+	])
+	var ash_tex := GradientTexture2D.new()
+	ash_tex.gradient = ash_grad
+	ash_tex.width = 12
+	ash_tex.height = 12
+	ash_tex.fill = GradientTexture2D.FILL_RADIAL
+	ash_tex.fill_from = Vector2(0.5, 0.5)
+	ash_tex.fill_to = Vector2(1.0, 0.5)
+
+	far_rain.texture = ash_tex
+	near_rain.texture = ember_tex
 	far_rain.emitting = true
 	near_rain.emitting = true
 
 
 func _setup_scrim_and_vignette() -> void:
-	# Balanced dark obsidian scrim keeping left menu ultra-readable while letting the monolith reveal.
+	# Left-side warm obsidian scrim so the left icon menu reads effortlessly against dark cliffs.
 	var scrim_grad := Gradient.new()
-	scrim_grad.offsets = PackedFloat32Array([0.0, 0.26, 0.46, 0.70, 1.0])
+	scrim_grad.offsets = PackedFloat32Array([0.0, 0.24, 0.40, 0.68, 1.0])
 	scrim_grad.colors = PackedColorArray([
-		Color(0.02, 0.025, 0.04, 0.64),
-		Color(0.02, 0.025, 0.04, 0.48),
-		Color(0.025, 0.03, 0.045, 0.20),
-		Color(0.025, 0.03, 0.045, 0.04),
-		Color(0.02, 0.025, 0.04, 0.14),
+		Color(0.03, 0.022, 0.018, 0.78),
+		Color(0.03, 0.022, 0.018, 0.56),
+		Color(0.03, 0.022, 0.018, 0.14),
+		Color(0.02, 0.016, 0.012, 0.0),
+		Color(0.02, 0.016, 0.012, 0.22),
 	])
 	var scrim_tex := GradientTexture2D.new()
 	scrim_tex.gradient = scrim_grad
@@ -360,19 +455,19 @@ func _setup_scrim_and_vignette() -> void:
 	scrim_rect.texture = scrim_tex
 
 	var vig_grad := Gradient.new()
-	vig_grad.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	vig_grad.offsets = PackedFloat32Array([0.0, 0.60, 1.0])
 	vig_grad.colors = PackedColorArray([
 		Color(0.0, 0.0, 0.0, 0.0),
-		Color(0.04, 0.03, 0.02, 0.14),
-		Color(0.015, 0.018, 0.028, 0.66),
+		Color(0.04, 0.026, 0.016, 0.16),
+		Color(0.02, 0.014, 0.010, 0.68),
 	])
 	var vig_tex := GradientTexture2D.new()
 	vig_tex.gradient = vig_grad
 	vig_tex.width = 256
 	vig_tex.height = 256
 	vig_tex.fill = GradientTexture2D.FILL_RADIAL
-	vig_tex.fill_from = Vector2(0.58, 0.46)
-	vig_tex.fill_to = Vector2(1.2, 1.2)
+	vig_tex.fill_from = Vector2(0.55, 0.46)
+	vig_tex.fill_to = Vector2(1.22, 1.22)
 	vignette_rect.texture = vig_tex
 
 
@@ -380,14 +475,14 @@ func _setup_dust_particles() -> void:
 	var dot_grad := Gradient.new()
 	dot_grad.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
 	dot_grad.colors = PackedColorArray([
-		Color(1.0, 0.88, 0.58, 0.90),
-		Color(0.86, 0.68, 0.34, 0.38),
-		Color(0.78, 0.62, 0.28, 0.0),
+		Color(1.0, 0.80, 0.36, 0.92),
+		Color(0.95, 0.52, 0.18, 0.44),
+		Color(0.78, 0.36, 0.10, 0.0),
 	])
 	var dot_tex := GradientTexture2D.new()
 	dot_tex.gradient = dot_grad
-	dot_tex.width = 24
-	dot_tex.height = 24
+	dot_tex.width = 22
+	dot_tex.height = 22
 	dot_tex.fill = GradientTexture2D.FILL_RADIAL
 	dot_tex.fill_from = Vector2(0.5, 0.5)
 	dot_tex.fill_to = Vector2(1.0, 0.5)
@@ -395,112 +490,131 @@ func _setup_dust_particles() -> void:
 	var fade := Gradient.new()
 	fade.offsets = PackedFloat32Array([0.0, 0.18, 0.78, 1.0])
 	fade.colors = PackedColorArray([
-		Color(1.0, 0.90, 0.66, 0.0),
-		Color(1.0, 0.90, 0.66, 0.62),
-		Color(0.92, 0.76, 0.46, 0.45),
-		Color(0.92, 0.76, 0.46, 0.0),
+		Color(1.0, 0.84, 0.48, 0.0),
+		Color(1.0, 0.84, 0.48, 0.70),
+		Color(0.96, 0.62, 0.24, 0.50),
+		Color(0.92, 0.50, 0.18, 0.0),
 	])
 	dust_particles.color_ramp = fade
 	dust_particles.emitting = true
 
 
-func _setup_menu_items() -> void:
-	var hover_grad := Gradient.new()
-	hover_grad.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
-	hover_grad.colors = PackedColorArray([
-		Color(0.784, 0.643, 0.365, 0.24),
-		Color(0.784, 0.643, 0.365, 0.08),
-		Color(0.784, 0.643, 0.365, 0.0),
-	])
-	var hover_tex := GradientTexture2D.new()
-	hover_tex.gradient = hover_grad
-	hover_tex.width = 256
-	hover_tex.height = 4
-	hover_tex.fill_from = Vector2(0.0, 0.5)
-	hover_tex.fill_to = Vector2(1.0, 0.5)
+func _make_card_style(active: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.11, 0.068, 0.032, 0.88) if active else Color(0.038, 0.030, 0.024, 0.68)
+	sb.border_width_left = 2 if active else 0
+	sb.border_width_top = 1
+	sb.border_width_right = 1 if active else 0
+	sb.border_width_bottom = 1
+	sb.border_color = Color(0.95, 0.72, 0.30, 0.92) if active else Color(0.78, 0.62, 0.34, 0.28)
+	sb.set_corner_radius_all(3)
+	sb.shadow_color = Color(0.96, 0.62, 0.16, 0.24 if active else 0.0)
+	sb.shadow_size = 12 if active else 0
+	return sb
 
+
+func _setup_menu_items() -> void:
 	var entries: Array = [
-		[btn_continue, "CONTINUE"],
-		[btn_new_game, "NEW GAME"],
-		[btn_chapters, "CHAPTERS"],
-		[btn_settings, "SETTINGS"],
-		[btn_exit, "QUIT"],
+		[btn_continue, "CONTINUE", "LEVEL 01  •  RAIN ON PIER NINE", "ankh", true],
+		[btn_new_game, "NEW GAME", "BEGIN YOUR EXPEDITION", "pyramid", false],
+		[btn_chapters, "CHAPTERS", "EXPLORE YOUR JOURNEY", "book", false],
+		[btn_settings, "SETTINGS", "GAMEPLAY  •  AUDIO  •  DISPLAY", "gear", false],
+		[btn_exit, "QUIT", "EXIT EXPEDITION", "quit", false],
 	]
 	for item: Array in entries:
 		var btn: Button = item[0] as Button
 		var caption: String = str(item[1])
+		var sub_text: String = str(item[2])
+		var glyph_kind: String = str(item[3])
+		var is_primary: bool = bool(item[4])
+
 		btn.text = ""
 		btn.flat = true
-		btn.custom_minimum_size = Vector2(360.0, 52.0 if btn == btn_continue else 44.0)
+		btn.custom_minimum_size = Vector2(344.0, 56.0 if is_primary else 48.0)
 		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		btn.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
 		btn.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
 		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		btn.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
 
-		var bg_wash := TextureRect.new()
-		bg_wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		bg_wash.texture = hover_tex
-		bg_wash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg_wash.modulate.a = 0.0
-		bg_wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.add_child(bg_wash)
-
-		var accent_bar := ColorRect.new()
-		accent_bar.color = EclipseAAATheme.GOLD_BRIGHT
-		accent_bar.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-		accent_bar.offset_right = 2.0
-		accent_bar.offset_top = 6.0
-		accent_bar.offset_bottom = -6.0
-		accent_bar.modulate.a = 0.0
-		accent_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.add_child(accent_bar)
+		var frame := Panel.new()
+		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		frame.add_theme_stylebox_override("panel", _make_card_style(is_primary))
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(frame)
 
 		var row := HBoxContainer.new()
 		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		row.offset_left = 14.0
+		row.offset_left = 10.0
+		row.offset_right = -12.0
 		row.alignment = BoxContainer.ALIGNMENT_BEGIN
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", 12)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.add_child(row)
 
-		var glyph := Label.new()
-		glyph.text = "◆"
-		glyph.add_theme_font_size_override("font_size", 11)
-		glyph.add_theme_color_override("font_color", EclipseAAATheme.GOLD_BRIGHT)
-		glyph.modulate.a = 0.0
-		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(glyph)
+		# Sculpted antique-gold icon tile (Ankh glows brightly on CONTINUE).
+		var icon_tile := PanelContainer.new()
+		icon_tile.custom_minimum_size = Vector2(36.0, 36.0)
+		icon_tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var tile_sb := StyleBoxFlat.new()
+		tile_sb.bg_color = Color(0.76, 0.44, 0.12, 0.72) if is_primary else Color(0.06, 0.048, 0.038, 0.72)
+		tile_sb.border_width_left = 1
+		tile_sb.border_width_top = 1
+		tile_sb.border_width_right = 1
+		tile_sb.border_width_bottom = 1
+		tile_sb.border_color = Color(1.0, 0.80, 0.36, 0.95) if is_primary else Color(0.78, 0.62, 0.34, 0.48)
+		tile_sb.set_corner_radius_all(3)
+		icon_tile.add_theme_stylebox_override("panel", tile_sb)
+		icon_tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon_tile)
+
+		var glyph := MenuGlyphIcon.new()
+		glyph.glyph_kind = glyph_kind
+		glyph.icon_color = Color(1.0, 0.96, 0.82, 1.0) if is_primary else EclipseAAATheme.GOLD
+		glyph.glow_strength = 0.95 if is_primary else 0.0
+		glyph.custom_minimum_size = Vector2(28.0, 28.0)
+		icon_tile.add_child(glyph)
 
 		var text_col := VBoxContainer.new()
+		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text_col.alignment = BoxContainer.ALIGNMENT_CENTER
 		text_col.add_theme_constant_override("separation", 1)
 		text_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(text_col)
 
 		var main_lbl := Label.new()
-		main_lbl.text = EclipseAAATheme.format_tracked(caption)
-		EclipseAAATheme.style_header(main_lbl, 20, Color.WHITE)
-		main_lbl.self_modulate = EclipseAAATheme.PARCHMENT
+		main_lbl.text = caption
+		EclipseAAATheme.style_header(main_lbl, 17 if is_primary else 15, Color.WHITE)
+		main_lbl.self_modulate = EclipseAAATheme.IVORY if is_primary else EclipseAAATheme.PARCHMENT
 		main_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		text_col.add_child(main_lbl)
 
-		var sub_lbl: Label = null
+		var sub_lbl := Label.new()
 		if btn == btn_continue:
-			sub_lbl = Label.new()
 			sub_lbl.name = "ContinueSub"
-			sub_lbl.add_theme_font_size_override("font_size", 11)
-			sub_lbl.add_theme_color_override("font_color", EclipseAAATheme.GOLD)
-			sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			text_col.add_child(sub_lbl)
+		sub_lbl.text = sub_text
+		sub_lbl.add_theme_font_size_override("font_size", 9)
+		sub_lbl.add_theme_color_override("font_color", Color(0.95, 0.78, 0.42, 0.95) if is_primary else Color(0.76, 0.69, 0.56, 0.78))
+		sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text_col.add_child(sub_lbl)
+
+		var chevron := MenuGlyphIcon.new()
+		chevron.glyph_kind = "chevron"
+		chevron.icon_color = EclipseAAATheme.GOLD_BRIGHT if is_primary else Color(0.82, 0.66, 0.36, 0.5)
+		chevron.custom_minimum_size = Vector2(18.0, 18.0)
+		chevron.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chevron.modulate.a = 1.0 if is_primary else 0.0
+		row.add_child(chevron)
 
 		_item_visuals[btn] = {
+			"frame": frame,
 			"row": row,
-			"accent": accent_bar,
+			"tile": icon_tile,
 			"glyph": glyph,
-			"wash": bg_wash,
 			"label": main_lbl,
 			"sub": sub_lbl,
+			"chevron": chevron,
+			"primary": is_primary,
 		}
 
 		btn.mouse_entered.connect(func() -> void: _on_item_hover(btn, true))
@@ -513,12 +627,12 @@ func _on_item_hover(btn: Button, hovered: bool) -> void:
 	_animate_menu_item(btn, hovered)
 	if hovered:
 		if btn == btn_continue or btn == btn_new_game:
-			_tween_world_reaction(0.25, 0.015, 0.0)
+			_tween_world_reaction(0.24, 0.014, 0.0)
 		elif btn == btn_chapters:
 			_tween_world_reaction(0.08, 0.005, 0.0)
-			_trigger_pillar_cyan_pulse()
+			_trigger_mummy_eye_pulse()
 		elif btn == btn_settings or btn == btn_exit:
-			_tween_world_reaction(0.0, 0.0, 0.22)
+			_tween_world_reaction(0.0, 0.0, 0.20)
 	else:
 		_tween_world_reaction(0.0, 0.0, 0.0)
 
@@ -534,14 +648,14 @@ func _tween_world_reaction(shaft_boost: float, zoom_boost: float, settle_dim: fl
 	_world_tween.tween_property(self, "_hover_settle_dim", settle_dim, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-func _trigger_pillar_cyan_pulse() -> void:
-	if _cyan_tween != null and _cyan_tween.is_valid():
-		_cyan_tween.kill()
-	_cyan_tween = create_tween()
-	_cyan_tween.set_ignore_time_scale(true)
-	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.95, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.24, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_cyan_tween.tween_property(self, "_hover_cyan_pulse", 0.0, 0.45)
+func _trigger_mummy_eye_pulse() -> void:
+	if _eye_tween != null and _eye_tween.is_valid():
+		_eye_tween.kill()
+	_eye_tween = create_tween()
+	_eye_tween.set_ignore_time_scale(true)
+	_eye_tween.tween_property(self, "_hover_eye_pulse", 0.90, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_eye_tween.tween_property(self, "_hover_eye_pulse", 0.20, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_eye_tween.tween_property(self, "_hover_eye_pulse", 0.0, 0.45)
 
 
 func _animate_menu_item(btn: Button, hovered: bool) -> void:
@@ -551,20 +665,23 @@ func _animate_menu_item(btn: Button, hovered: bool) -> void:
 	var prev: Tween = _item_tweens.get(btn, null) as Tween
 	if prev != null and prev.is_valid():
 		prev.kill()
+	var is_primary: bool = bool(vis.get("primary", false))
+	var frame: Panel = vis["frame"] as Panel
+	frame.add_theme_stylebox_override("panel", _make_card_style(is_primary or hovered))
+	var glyph: MenuGlyphIcon = vis["glyph"] as MenuGlyphIcon
+	glyph.glow_strength = 1.0 if (is_primary or hovered) else 0.0
+	glyph.icon_color = Color(1.0, 0.96, 0.82, 1.0) if (is_primary or hovered) else EclipseAAATheme.GOLD
+
 	var tw: Tween = create_tween()
 	tw.set_ignore_time_scale(true)
 	tw.set_parallel(true)
 	var dur: float = 0.14
 	var row: HBoxContainer = vis["row"]
-	var accent: ColorRect = vis["accent"]
-	var glyph: Label = vis["glyph"]
-	var wash: TextureRect = vis["wash"]
+	var chev: MenuGlyphIcon = vis["chevron"]
 	var lbl: Label = vis["label"]
-	tw.tween_property(row, "offset_left", 24.0 if hovered else 14.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(accent, "modulate:a", 1.0 if hovered else 0.0, dur)
-	tw.tween_property(glyph, "modulate:a", 1.0 if hovered else 0.0, dur)
-	tw.tween_property(wash, "modulate:a", 1.0 if hovered else 0.0, dur)
-	tw.tween_property(lbl, "self_modulate", EclipseAAATheme.IVORY if hovered else EclipseAAATheme.PARCHMENT, dur)
+	tw.tween_property(row, "offset_left", 16.0 if hovered else 10.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(chev, "modulate:a", 1.0 if (is_primary or hovered) else 0.0, dur)
+	tw.tween_property(lbl, "self_modulate", EclipseAAATheme.IVORY if (is_primary or hovered) else EclipseAAATheme.PARCHMENT, dur)
 	_item_tweens[btn] = tw
 
 
@@ -582,8 +699,8 @@ func refresh_buttons() -> void:
 
 
 func _apply_safe_areas() -> void:
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 58.0, 42.0, 40.0, 40.0)
-	SafeAreaHelper.apply_margins($CanvasLayer/FooterSafe, get_viewport(), 28.0, 12.0, 32.0, 22.0)
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 54.0, 28.0, 32.0, 28.0)
+	SafeAreaHelper.apply_margins($CanvasLayer/FooterSafe, get_viewport(), 54.0, 8.0, 28.0, 14.0)
 
 
 func open_chapter_select() -> ChapterSelectOverlay:

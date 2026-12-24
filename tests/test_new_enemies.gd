@@ -174,6 +174,35 @@ func _run_all() -> void:
 	_assert(ss.is_dead, "ScarabSwarm must scatter and die cleanly at 0 HP")
 	ss.queue_free()
 
+	# 8. Mummy archetypes: distinct combat cadence, reach, movement and emergence.
+	var mummy_specs: Array[Dictionary] = [
+		{"variant": &"linen_husk", "windup": 0.44, "speed": 6.5, "vertical": 0.0},
+		{"variant": &"tomb_crawler", "windup": 0.30, "speed": 8.6, "vertical": 5.0},
+		{"variant": &"khopesh_guardian", "windup": 0.58, "speed": 5.2, "vertical": 0.0},
+	]
+	for spec: Dictionary in mummy_specs:
+		var mummy: MummyEnemy = (load("res://scenes/enemies/mummy_enemy.tscn") as PackedScene).instantiate() as MummyEnemy
+		mummy.variant = spec["variant"]
+		mummy.position = Vector3(3.0, 0.1, 0.0)
+		tree.root.add_child(mummy)
+		await tree.physics_frame
+		_check_sprite_rules(mummy, "Mummy " + str(spec["variant"]))
+		_assert(is_equal_approx(mummy._attack_windup_duration(false), float(spec["windup"])), "Mummy windup mismatch: " + str(spec["variant"]))
+		_assert(is_equal_approx(mummy._attack_lunge_speed(), float(spec["speed"])), "Mummy lunge speed mismatch: " + str(spec["variant"]))
+		_assert(is_equal_approx(mummy._attack_vertical_impulse(), float(spec["vertical"])), "Mummy movement impulse mismatch: " + str(spec["variant"]))
+		mummy._attack_count = 1 if spec["variant"] == &"linen_husk" else (2 if spec["variant"] == &"tomb_crawler" else 3)
+		_assert(mummy._should_use_red_attack(), "Mummy unblockable cadence mismatch: " + str(spec["variant"]))
+		mummy._attack_count = 0
+		mummy.set_player_ref(p)
+		mummy.begin_emergence(0.20)
+		_assert(mummy._state == &"wake" and mummy.collision_layer == 0, "Mummy emergence must temporarily disable collision")
+		await tree.create_timer(0.28).timeout
+		_assert(mummy._state == &"idle" and mummy.collision_layer != 0, "Mummy emergence must restore collision and AI")
+		mummy.force_start_attack(false)
+		_assert(mummy._state == &"windup", "Mummy must enter a readable windup state")
+		_assert(mummy.try_sword_deflect() and mummy._state == &"stagger", "Mummy normal attack must remain parryable")
+		mummy.queue_free()
+
 	p.queue_free()
 	floor_body.queue_free()
 	await tree.process_frame
@@ -182,7 +211,7 @@ func _run_all() -> void:
 	AudioManager.stop_all_ambience()
 	AudioManager.stop_vo()
 	if _failures.is_empty():
-		print("PASS NEW ENEMIES (5/5)")
+		print("PASS NEW ENEMIES + MUMMY ARCHETYPES (8/8)")
 		tree.quit(0)
 	else:
 		print("FAIL NEW ENEMIES COUNT=%d" % _failures.size())

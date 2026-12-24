@@ -62,6 +62,8 @@ var _tut1_jumped: bool = false
 var _tut1_done: bool = false
 var _tut2_entered_wall_run: bool = false
 var _tut2_done: bool = false
+var _wallrun_story_shown: bool = false
+var _ambush_story_shown: bool = false
 var _tut3_done: bool = false
 var _tut4_active: bool = false
 var _tut4_done: bool = false
@@ -1138,6 +1140,15 @@ func _on_player_wall_run_changed(active: bool) -> void:
 	elif _tut2_entered_wall_run and not _tut2_done:
 		_tut2_done = true
 		hud.clear_tutorial_prompt(&"tut_wall_run")
+		# Story advances because the player has mastered the route, not on a timer.
+		if not _wallrun_story_shown:
+			_wallrun_story_shown = true
+			DialogueManager.show_line(
+				"DR. TARIQ • RADIO",
+				"Good. That service wall leads to the lower barge. Find crate 09. Bring it back sealed.",
+				"",
+				"pill"
+			)
 
 
 func _on_player_gun_parry_fired(_target_name: String) -> void:
@@ -1178,6 +1189,14 @@ func _update_level_tutorials() -> void:
 		if not s1_alive:
 			_tut3_done = true
 			hud.clear_tutorial_prompt(&"tut_melee_fight")
+			if not _ambush_story_shown and _smuggler_z3_1 != null and is_instance_valid(_smuggler_z3_1) and _smuggler_z3_1.is_dead:
+				_ambush_story_shown = true
+				DialogueManager.show_line(
+					"JASHU",
+					"They were guarding one crate in an empty dock. This was never a routine cargo theft.",
+					"",
+					"pill"
+				)
 		elif px >= 84.0 and not _tut4_active and hud.get_active_tutorial_id() != &"tut_bg_sniper":
 			if hud.get_active_tutorial_id() != &"tut_melee_fight":
 				hud.set_tutorial_prompt(&"tut_melee_fight", TUT3_PC, TUT3_TOUCH)

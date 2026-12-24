@@ -199,12 +199,11 @@ func _build_mind_room_echo() -> void:
 
 
 func _spawn_enemies() -> void:
-	# Wave 1 (Mine Tunnel) -> Wave 2 (Vault) -> Wave 3 (Exit Shaft) = 6 enemies (+2 ward-break Husks).
+	# Keep sarcophagi dormant until Shard #3 breaks the ward: 6 non-mummy patrols + 2 ward-break Husks.
 	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L17_1", 26.0, 0.0, player)
 	S1LevelKit.spawn_saboteur(enemies_root, "Saboteur_L17_1", 36.0, 0.0, player)
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L17_1", 74.0, 0.0, player)
-	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_0", 86.0, 0.0, player, &"linen_husk")
-	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_3", 124.0, 0.0, player, &"tomb_crawler")
+	S1LevelKit.spawn_flanker(enemies_root, "Flanker_L17_2", 122.0, 0.0, player)
 	S1LevelKit.spawn_scarab(enemies_root, "Scarab_L17_2", 150.0, 0.0, player)
 	S1LevelKit.spawn_brute(enemies_root, "Brute_L17_1", 172.0, 0.0, player)
 
@@ -214,14 +213,19 @@ func trigger_ward_break() -> void:
 		return
 	_ward_broken = true
 	SaveManager.current_data["scarab_shards"] = maxi(player.shards, 3)
-	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_1", 96.0, 0.0, player, &"linen_husk")
-	S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_2", 116.0, 0.0, player, &"linen_husk")
+	# Spawn both Linen Husks immediately with staggered emergence durations (0.72 s vs 1.35 s).
+	var m1: MummyEnemy = S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_1", 96.0, 0.0, player, &"linen_husk")
+	var m2: MummyEnemy = S1LevelKit.spawn_mummy(enemies_root, "Mummy_L17_2", 116.0, 0.0, player, &"linen_husk")
+	if m1 != null:
+		m1.begin_emergence(0.72)
+	if m2 != null:
+		m2.begin_emergence(1.35)
 	AudioManager.play_sfx(&"menu_mummy_rise", 0.06, -4.0)
 	AudioManager.play_music_with_fallback(AudioManager.MUSIC_L4_COMBAT, AudioManager.MUSIC_L1_COMBAT, 0.8)
-	player.set_external_prompt("TOMB WARD BROKEN — LINEN HUSKS AWAKENING!")
+	player.set_external_prompt("TOMB WARD BROKEN — SOMETHING IS WAKING UP!")
 	dialogue.show_sequence([{
 		"speaker": "Jashu",
-		"line": "Shard number three! Wait... the alcove seals just cracked! Something wrapped in linen is moving!",
+		"line": "Shard number three! The alcove seals just cracked! Something wrapped in linen is moving!",
 		"vo": VO_DIR + "l17_jashu_ward_break.wav",
 	}])
 

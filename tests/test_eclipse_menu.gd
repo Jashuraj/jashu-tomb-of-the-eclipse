@@ -18,13 +18,17 @@ func _run_all() -> void:
 	var tree: SceneTree = get_tree()
 	var backup_data: Dictionary = SaveManager.current_data.duplicate(true)
 
-	# 1. Required sanctuary plates, logo, and shaders exist with zero hint_screen_texture.
+	# 1. Required eclipse parallax plates, logo, and shaders exist with zero hint_screen_texture.
 	for p: String in [
-		"res://assets/textures/title_parallax/title_layer0_sanctuary.png",
-		"res://assets/textures/title_parallax/title_layer3_left_monolith.png",
-		"res://assets/sprites/ui/title_logo.png",
+		"res://assets/textures/title_menu/eclipse_menu_bg.png",
+		"res://assets/textures/title_menu/eclipse_menu_mummy.png",
+		"res://assets/textures/title_menu/eclipse_menu_jashu.png",
+		"res://assets/textures/title_menu/eclipse_fg_pillar.png",
+		"res://assets/textures/title_menu/eclipse_fg_pharaoh_head.png",
+		"res://assets/textures/title_menu/eclipse_fg_chest.png",
+		"res://assets/textures/title_menu/eclipse_title_logo.png",
 	]:
-		_assert(ResourceLoader.exists(p), "Missing sanctuary asset: " + p)
+		_assert(ResourceLoader.exists(p), "Missing eclipse menu asset: " + p)
 		_assert(load(p) is Texture2D, "Failed to load texture: " + p)
 
 	var sdir: DirAccess = DirAccess.open("res://shaders")
@@ -51,20 +55,22 @@ func _run_all() -> void:
 	await tree.process_frame
 
 	_assert(title.find_children("*", "VideoStreamPlayer", true, false).is_empty(), "No VideoStreamPlayer allowed")
-	_assert(title.bg_art.texture != null and title.layer3_monolith.texture != null, "Sanctuary or monolith texture missing")
-	_assert(not title.layer2_jashu.visible and title.layer2_jashu.texture == null, "Jashu and pillar layer must be removed")
+	_assert(title.bg_art.texture != null and title.layer3_monolith.texture != null, "Eclipse backdrop or ruins layer missing")
+	_assert(title.layer2_jashu.visible and title.layer2_jashu.texture != null, "Jashu layer must be visible")
+	_assert(title.mummy_titan.visible and title.mummy_titan.texture != null, "Mummy Titan layer must be visible")
 	_assert(title.title_logo.visible and title.title_logo.texture != null, "Title logo must display")
 	_assert(title.shaft_a.texture != null and title.shaft_b.texture != null, "Light shafts missing")
-	_assert(title.far_rain.emitting and title.near_rain.emitting and title.dust_particles.emitting, "Rain or dust not emitting")
+	_assert(title.far_rain.emitting and title.near_rain.emitting and title.dust_particles.emitting, "Ash/ember or dust not emitting")
 
-	# 3. Parallax depth separation across Layer 0, Layer 1, and Layer 3.
+	# 3. Parallax depth separation across Layer 0, Layer 1, Layer 2, and Layer 3.
 	title.set_simulated_cursor_norm(Vector2(1.0, 0.4))
 	for _i: int in 40:
 		title._process(0.03)
 	var ox0: float = title.get_layer_offset(0).x
 	var ox1: float = title.get_layer_offset(1).x
+	var ox2: float = title.get_layer_offset(2).x
 	var ox3: float = title.get_layer_offset(3).x
-	_assert(ox0 < -4.0 and ox1 < o0_safe(ox0) and ox3 < ox1, "Parallax order invalid: L0=%f L1=%f L3=%f" % [ox0, ox1, ox3])
+	_assert(ox0 < -4.0 and ox1 < o0_safe(ox0) and ox2 < ox1 and ox3 < ox2, "Parallax order invalid: L0=%f L1=%f L2=%f L3=%f" % [ox0, ox1, ox2, ox3])
 
 	# 4. Hover reactions & menu buttons.
 	for btn: Button in [title.btn_continue, title.btn_new_game, title.btn_chapters, title.btn_settings, title.btn_exit]:

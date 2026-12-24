@@ -74,6 +74,7 @@ var _attack_count: int = 0
 var _glint_phase: float = 0.0
 var _steel_cue_played: bool = false
 var _aggro_sfx_played: bool = false
+var _emergence_tween: Tween = null
 var _bars: EnemyBars = null
 var _amber_glint: Node3D = null
 var _crimson_glint: Node3D = null
@@ -104,6 +105,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _emergence_tween != null and _emergence_tween.is_valid():
+		_emergence_tween.kill()
+		_emergence_tween = null
 	CombatDirector.unregister_enemy(self)
 
 
@@ -128,6 +132,91 @@ func _apply_variant_stats() -> void:
 			move_speed = 3.4
 			attack_damage = 16
 			_base_tint = Color.WHITE
+
+
+func _attack_windup_duration(is_red: bool) -> float:
+	match variant:
+		&"tomb_crawler":
+			return 0.30
+		&"khopesh_guardian":
+			return 0.72 if is_red else 0.58
+		_:
+			return 0.58 if is_red else 0.44
+
+
+func _attack_lunge_duration() -> float:
+	match variant:
+		&"tomb_crawler":
+			return 0.38
+		&"khopesh_guardian":
+			return 0.30
+		_:
+			return 0.22
+
+
+func _attack_lunge_speed() -> float:
+	match variant:
+		&"tomb_crawler":
+			return 8.6
+		&"khopesh_guardian":
+			return 5.2
+		_:
+			return 6.5
+
+
+func _attack_vertical_impulse() -> float:
+	return 5.0 if variant == &"tomb_crawler" else 0.0
+
+
+func _attack_reach_bonus() -> float:
+	match variant:
+		&"tomb_crawler":
+			return 0.65
+		&"khopesh_guardian":
+			return 0.45
+		_:
+			return 0.0
+
+
+func _should_use_red_attack() -> bool:
+	if force_red_first and _attack_count == 0:
+		return true
+	match variant:
+		&"tomb_crawler":
+			return _attack_count > 0 and _attack_count % 3 == 2
+		&"khopesh_guardian":
+			return _attack_count > 0 and _attack_count % 3 == 0
+		_:
+			return _attack_count % 2 == 1
+
+
+func begin_emergence(duration: float = 0.72) -> void:
+	if is_dead or sprite == null:
+		return
+	if _emergence_tween != null and _emergence_tween.is_valid():
+		_emergence_tween.kill()
+	_state = &"wake"
+	_state_timer = maxf(duration, 0.2)
+	velocity = Vector3.ZERO
+	collision_layer = 0
+	collision_mask = 0
+	sprite.scale = Vector3(0.74, 0.74, 0.74)
+	sprite.modulate = Color(0.48, 0.42, 0.34, 0.0)
+	sprite.position.y = float(UNIT_ATLAS.get(variant, UNIT_ATLAS[&"linen_husk"]).get("pos_y", 0.96)) - 0.12
+	_emergence_tween = create_tween()
+	_emergence_tween.set_parallel(true)
+	_emergence_tween.tween_property(sprite, "scale", Vector3.ONE, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_emergence_tween.tween_property(sprite, "modulate", _base_tint, duration * 0.78).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_emergence_tween.tween_property(sprite, "position:y", float(UNIT_ATLAS.get(variant, UNIT_ATLAS[&"linen_husk"]).get("pos_y", 0.96)), duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_emergence_tween.chain().tween_callback(func() -> void:
+		if not is_inside_tree() or is_dead:
+			return
+		_state = &"idle"
+		_state_timer = 0.0
+		collision_layer = 8 if absf(_home_z) > 1.5 else 4
+		collision_mask = 1
+		_sync_bars()
+	)
 
 
 func _configure_sprite() -> void:
@@ -260,11 +349,11 @@ func execute_finisher() -> bool:
 
 
 func force_start_attack(is_red: bool) -> void:
-	if is_dead:
+	if is_dead or _state == &"wake":
 		return
 	_current_attack_is_red = is_red
 	_state = &"windup"
-	_state_timer = 0.58 if is_red else 0.44
+	_state_timer = _attack_windup_duration(is_red)
 	_red_window_open = is_red
 	_deflect_window_open = not is_red
 	_has_dealt_hit = false
@@ -281,6 +370,18 @@ func force_start_attack(is_red: bool) -> void:
 		if _audio != null:
 			_audio.play_event(&"windup")
 	attack_telegraphed.emit(is_red, self)
+
+
+func _try_lunge_hit() -> void:
+	if _has_dealt_hit or _player == null or not is_instance_valid(_player):
+		return
+	var dx: float = _player.global_position.x - global_position.x
+	var dy: float = absf(_player.global_position.y - global_position.y)
+	var dz: float = absf(_player.global_position.z - global_position.z)
+	var vertical_limit: float = 2.2 if variant == &"tomb_crawler" else 1.45
+	if absf(dx) <= attack_range + _attack_reach_bonus() and dx * float(_facing) >= -0.35 and dy <= vertical_limit and dz < 1.2:
+		_has_dealt_hit = true
+		_player.apply_damage(attack_damage, "Tip: Parry the amber glint or Gun-Parry the crimson attack. Watch the crawler's leap!")
 
 
 func try_sword_deflect() -> bool:
@@ -324,8 +425,12 @@ func apply_gun_parry(stun_duration: float) -> void:
 func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if is_dead:
 		return
-	var mult: int = 2 if posture >= max_posture else 1
-	hp = maxi(0, hp - dmg * mult)
+	var posture_open: bool = posture >= max_posture or _state == &"stagger"
+	var armor_mult: float = 1.0
+	if variant == &"khopesh_guardian" and not posture_open:
+		armor_mult = 0.82
+	var mult: int = 2 if posture_open else 1
+	hp = maxi(0, hp - maxi(1, int(round(float(dmg * mult) * armor_mult))))
 	posture = mini(max_posture, posture + posture_dmg)
 	_hit_flash_timer = 0.08
 	if _player != null and is_instance_valid(_player):
@@ -352,7 +457,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 	if is_dead:
 		return
-	hp = maxi(0, hp - dmg)
+	var armor_mult: float = 0.88 if variant == &"khopesh_guardian" and _state != &"stagger" else 1.0
+	hp = maxi(0, hp - maxi(1, int(round(float(dmg) * armor_mult))))
 	posture = mini(max_posture, posture + 10)
 	_hit_flash_timer = 0.08
 	if _player != null and is_instance_valid(_player):
@@ -379,6 +485,9 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 func _die() -> void:
 	if is_dead:
 		return
+	if _emergence_tween != null and _emergence_tween.is_valid():
+		_emergence_tween.kill()
+		_emergence_tween = null
 	is_dead = true
 	hp = 0
 	_state = &"death"
@@ -408,6 +517,14 @@ func _physics_process(delta: float) -> void:
 	_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
 	_knockback_vx = move_toward(_knockback_vx, 0.0, delta * 16.0)
 	_glint_phase += delta
+
+	if _state == &"wake":
+		velocity.x = 0.0
+		if not is_on_floor():
+			velocity.y -= GRAVITY * delta
+		move_and_slide()
+		global_position.z = _home_z
+		return
 
 	if _hit_flash_timer > 0.0:
 		sprite.modulate = Color(2.4, 2.4, 2.4, 1.0)
@@ -454,25 +571,22 @@ func _physics_process(delta: float) -> void:
 		if _state_timer <= 0.0:
 			_hide_all_glints()
 			_state = &"lunge"
-			_state_timer = 0.20
-			velocity.x = float(_facing) * 6.5
+			_state_timer = _attack_lunge_duration()
+			velocity.x = float(_facing) * _attack_lunge_speed()
+			velocity.y = _attack_vertical_impulse()
 			if _audio != null:
 				_audio.play_event(&"attack")
-			if _player != null and is_instance_valid(_player):
-				var dx_h: float = _player.global_position.x - global_position.x
-				if absf(dx_h) <= attack_range + 0.8 and dx_h * float(_facing) >= -0.45 and absf(_player.global_position.z - global_position.z) < 1.2:
-					_has_dealt_hit = true
-					_player.apply_damage(attack_damage, "Tip: Parry [Right Click] the amber glint or Gun-Parry [F] crimson attacks!")
 	elif _state == &"lunge":
 		_state_timer -= delta
-		velocity.x = move_toward(velocity.x, 0.0, delta * 20.0)
+		velocity.x = move_toward(velocity.x, 0.0, delta * (13.0 if variant == &"tomb_crawler" else 20.0))
+		_try_lunge_hit()
 		if _state_timer <= 0.0:
 			_red_window_open = false
 			_deflect_window_open = false
 			_hide_all_glints()
 			CombatDirector.release_attack_token(self)
 			_state = &"idle"
-			_attack_cooldown = 1.0
+			_attack_cooldown = 1.18 if variant == &"khopesh_guardian" else (0.82 if variant == &"tomb_crawler" else 1.0)
 			_play_anim(&"idle")
 	else:
 		var sep_vx: float = CombatDirector.get_separation_push(self)
@@ -482,7 +596,7 @@ func _physics_process(delta: float) -> void:
 			var dist: float = absf(dx)
 			if dist <= attack_range + 0.2 and _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 13.5) and CombatDirector.request_attack_token(self):
 				_facing = 1 if dx >= 0.0 else -1
-				var is_red: bool = (force_red_first and _attack_count == 0) or (_attack_count % 2 == 1)
+				var is_red: bool = _should_use_red_attack()
 				_attack_count += 1
 				force_start_attack(is_red)
 				pursued = true

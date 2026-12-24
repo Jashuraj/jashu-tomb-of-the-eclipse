@@ -86,15 +86,19 @@ func _run_all() -> void:
 	_assert(title.footer_label.text.contains("COMPATIBILITY BUILD"), "Studio footer missing")
 	_assert(title.bg_art.offset_transform_scale.x >= 1.0599, "Title backdrop scale must be >= 1.06")
 
-	# 3b. Flooded Sanctuary Parallax Title Screen checks (Jashu & pillar removed)
+	# 3b. Solar Eclipse 5-Plane Parallax Title Screen checks (Jashu, Mummy & Foreground Ruins)
 	for plate_p: String in [
-		"res://assets/textures/title_parallax/title_layer0_sanctuary.png",
-		"res://assets/textures/title_parallax/title_layer3_left_monolith.png",
-		"res://assets/sprites/ui/title_logo.png",
+		"res://assets/textures/title_menu/eclipse_menu_bg.png",
+		"res://assets/textures/title_menu/eclipse_menu_mummy.png",
+		"res://assets/textures/title_menu/eclipse_menu_jashu.png",
+		"res://assets/textures/title_menu/eclipse_fg_pillar.png",
+		"res://assets/textures/title_menu/eclipse_fg_pharaoh_head.png",
+		"res://assets/textures/title_menu/eclipse_fg_chest.png",
+		"res://assets/textures/title_menu/eclipse_title_logo.png",
 	]:
-		_assert(ResourceLoader.exists(plate_p), "Missing sanctuary menu plate: " + plate_p)
+		_assert(ResourceLoader.exists(plate_p), "Missing eclipse menu plate: " + plate_p)
 	for sh_p: String in [
-		"res://shaders/title_water_ripple.gdshader",
+		"res://shaders/title_eclipse_character.gdshader",
 		"res://shaders/title_monolith_light.gdshader",
 	]:
 		_assert(ResourceLoader.exists(sh_p), "Missing shader: " + sh_p)
@@ -104,17 +108,19 @@ func _run_all() -> void:
 			sf.close()
 			for rline: String in stxt.split("\n"):
 				_assert(not rline.split("//")[0].contains("hint_screen_texture"), "Forbidden hint_screen_texture in " + sh_p)
-	_assert(not title.layer2_jashu.visible and title.layer2_jashu.texture == null, "Jashu and pillar layer must remain removed")
+	_assert(title.layer2_jashu.visible and title.layer2_jashu.texture != null, "Jashu midground layer must be visible with texture")
+	_assert(title.mummy_titan.visible and title.mummy_titan.texture != null, "Mummy Titan layer must be visible with texture")
 	_assert(title.shaft_a.texture != null and title.shaft_b.texture != null, "Eclipse light shafts missing")
-	_assert(title.far_rain.emitting and title.near_rain.emitting, "Rain CPUParticles2D must emit")
+	_assert(title.far_rain.emitting and title.near_rain.emitting, "Atmospheric ash/ember CPUParticles2D must emit")
 	title.set_simulated_cursor_norm(Vector2(1.0, 0.5))
 	for _p: int in 40:
 		title._process(0.03)
 	var o0: Vector2 = title.get_layer_offset(0)
 	var o1: Vector2 = title.get_layer_offset(1)
+	var o2: Vector2 = title.get_layer_offset(2)
 	var o3: Vector2 = title.get_layer_offset(3)
 	var om: Vector2 = title.get_layer_offset(4)
-	_assert(o0.x < -4.0 and o1.x < o0.x and o3.x < o1.x, "Sanctuary parallax depth order invalid: L0=%s L1=%s L3=%s" % [o0, o1, o3])
+	_assert(o0.x < -4.0 and o1.x < o0.x and o2.x < o1.x and o3.x < o2.x, "Eclipse parallax depth order invalid: L0=%s L1=%s L2=%s L3=%s" % [o0, o1, o2, o3])
 	_assert(om.x > 1.0, "Menu column must counter-parallax right on +X cursor")
 	_assert(EclipseAAATheme.format_tracked("NEW GAME").contains("    "), "Wide-tracked word spacing must separate words cleanly")
 	_assert(EclipseAAATheme.format_tracked("LEVEL COMPLETE").contains("    "), "Level Complete header must keep clear word gaps")

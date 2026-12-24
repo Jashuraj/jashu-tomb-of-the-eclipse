@@ -9,6 +9,7 @@ const SLOW_MO_DURATION: float = 1.2
 
 var _token: int = 0
 var _collapse_tween: Tween = null
+var _hud_owner: Node = null
 
 @onready var fade_rect: ColorRect = $FadeRect
 @onready var safe_area: MarginContainer = $SafeArea
@@ -20,6 +21,9 @@ var _collapse_tween: Tween = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_hud_owner = get_tree().get_first_node_in_group("game_hud")
+	if is_instance_valid(_hud_owner) and _hud_owner.has_method("set_modal_overlay_active"):
+		_hud_owner.call("set_modal_overlay_active", true)
 	EclipseAAATheme.apply_to(self)
 	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
 	if header != null:
@@ -44,6 +48,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_hud_owner) and _hud_owner.has_method("set_modal_overlay_active"):
+		_hud_owner.call("set_modal_overlay_active", false)
+	_hud_owner = null
 	_token += 1
 	if _collapse_tween != null and _collapse_tween.is_valid():
 		_collapse_tween.kill()

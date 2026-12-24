@@ -389,11 +389,6 @@ theme_override_colors/font_color = Color(0.95, 0.92, 0.35, 1)
 theme_override_font_sizes/font_size = 12
 text = "DEBUG"
 
-[node name="MidSpacer" type="Control" parent="SafeAreaHUD/RootVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
 [node name="TutorialPromptBanner" type="PanelContainer" parent="SafeAreaHUD/RootVBox"]
 visible = false
 layout_mode = 2
@@ -408,6 +403,11 @@ theme_override_colors/font_color = Color(0.99, 0.95, 0.82, 1)
 theme_override_font_sizes/font_size = 14
 text = ""
 horizontal_alignment = 1
+
+[node name="MidSpacer" type="Control" parent="SafeAreaHUD/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
 
 [node name="BottomArea" type="Control" parent="SafeAreaHUD/RootVBox"]
 custom_minimum_size = Vector2(0, 256)

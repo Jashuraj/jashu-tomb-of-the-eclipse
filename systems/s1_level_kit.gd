@@ -286,6 +286,7 @@ static func spawn_mummy(enemies_root: Node3D, node_name: String, x: float, floor
 	en.position = Vector3(x, floor_top_y + 0.05, lane_z)
 	enemies_root.add_child(en)
 	en.set_player_ref(player)
+	en.begin_emergence(0.72 if variant == &"linen_husk" else 0.58)
 	en.defeated.connect(func(g: int, a: int) -> void:
 		player.add_gold(g)
 		player.add_ammo(a)
