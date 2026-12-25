@@ -517,3 +517,21 @@ After recording the audit above, ChatGPT went beyond the Antigravity handoff and
 The speaker-splitting logic was privately exercised against the five current text patterns and produced the expected turn order, but the generator has **not** been run against the complete workspace, and Godot tests have **not** been run against the new GDScript. The new test expectations will intentionally fail until Antigravity runs the local Windows generator and commits the resulting comic JSON/OGG assets. PC and Android audible tests are still outstanding.
 
 T-031 remains in progress. ChatGPT did not claim that any playback test passed. No additional documents were created; the existing task, bug, review and test records were updated.
+
+
+---
+
+## Independent Review — Commit 9276a7d + Act 1 Layout Delivery (2026-12-25)
+
+Reviewed Antigravity commit `9276a7dbc9b3e8720ccf89477ad8e9b3dd32ee34` and its changed-file inventory. The commit reports:
+- Audio cleanup across 19 music tracks, Prologue/L01 VO and 14 ambience beds; master limiter and ambience high-pass; delayed ambience during opening comics.
+- Unified VO manifest v2 with 162 entries and regenerated L02 multi-speaker turns.
+- L14 mummy canon corrected to Linen Husk only; Tomb Crawler and Khopesh Guardian debut in L15.
+- Reported headless test results include 1176 production-asset checks and 236 audio-pack checks, plus the listed campaign and progression suites. These are Antigravity-reported results; ChatGPT did not independently run Godot or audition PC/Android audio.
+- The commit's own report still leaves live PC/Android audio audition and real player timing telemetry pending.
+
+**Act 1 layout audit:** Existing L03 and L04 JSON still contained repeated generic `W2_`/`W3_` deck, wall, enemy and prop templates. The existing layout request also explicitly asked ChatGPT to deliver one act at a time.
+
+**Delivered to Antigravity:** Added the Act 1 package to the existing `AI_BRIDGE/LAYOUT_REQUEST_FOR_CHATGPT.md` (no new planning file). It preserves the bespoke L01/L02 scene foundations and supplies six named spatial beats for each of L03 and L04, coordinate ranges, encounter grammar, prop direction, story/canon locks and acceptance checks.
+
+**Status:** Act 1 layout design handoff is delivered. L03/L04 JSON implementation, Godot runtime verification, screenshots and measured playtime remain pending Antigravity. No claim of completed implementation or runtime QA is made. D08 remains protected.
