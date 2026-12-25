@@ -472,3 +472,34 @@ Merged ChatGPT's blocker commits (`3780e11`, `dddf2ba`) and fixed EVERY listed i
 **Confirmed silent examples:** L01 carry tutorial subtitle passes empty VO path; L02 reboot script has two direct Jashu lines with empty paths; L02/L03/L15 opening comic panels have empty `vo_path`; all six L16 ending comic panels have empty `vo_path`. Thus subtitle-only dialogue in these places is expected from current source behavior.
 
 **Required outcome:** execute T-029 in `TASK_QUEUE.md`: scan every active dialogue source (P00/L01–L16 gameplay, JSON story beats, direct callsites, NPC/boss lines, all comic scenes/panels and endings), create one stable-ID manifest, add speaker-matched local D10 TEMP_VO for every spoken line, route every line through that manifest, fail tests on empty/missing paths, add runtime checks for DialogueManager and ComicSequencePlayer, and audition PC + Android. No line may be declared voiced merely because a file exists elsewhere in the project. Do not alter canon text or protected D08.
+
+
+---
+
+## ChatGPT Independent Dialogue VO Audit & Direct Fixes — 2026-12-25
+
+Re-audited the current default branch after Antigravity's 152-entry v2 VO update. This review is based on repository source inspection; ChatGPT did **not** run Godot locally and did **not** perform an audible PC/Android test.
+
+### What is already present
+- `voice_manifest.json` v2 contains 152 records: 148 generated `TEMP_VO` OGGs and 4 existing L01 clips. No empty manifest `vo_path` values were found.
+- `DialogueManager.resolve_vo_path()` performs exact speaker + exact subtitle lookup. `show_line()` falls back to it when an explicit path is empty/missing and warns when unresolved.
+- `ComicSequencePlayer` has the same panel-level fallback and warning. `AudioManager.play_vo()` errors on missing/invalid/too-short clips, sets the Voice stream and starts playback on non-Dummy drivers.
+- Existing headless reports record 1093 checks in `test_s1_production_assets` and 233 in `test_s1_audio_pack`; these are historical results before the ChatGPT test additions below and do not constitute live audible verification.
+
+### New problems independently confirmed
+1. **L01 wrong clip reuse:** Two distinct Dr. Tariq extraction lines both explicitly used `S1_L01_EXTRACT_GO.ogg`, so exact subtitle fallback was bypassed. Added resolver-first routing to both callers, added the two missing unique entries to the local generator's `INLINE_SCRIPT_LINES`, and added regression assertions that both paths exist and differ. Antigravity must run the generator and commit the resulting OGGs/manifest before the new asset test passes.
+2. **L02 multi-speaker composites:** Five comic panels place multiple named speaker turns into one subtitle, one manifest record and one VO file. The panel renderer can only play that one voice. These must be split into ordered per-speaker lines/recordings; do not mark the coverage complete while these panels remain composite.
+3. **Voice identity:** The manifest's voice profile counts show the generated bank relies almost entirely on Microsoft David and Microsoft Zira, with rate adjustments. This is not yet the intended cast of clearly distinct character voices. Antigravity must enumerate the installed Windows SAPI voices before claiming separate speaker profiles.
+4. **Scanner completeness:** `tools/fix_audio_complete.py` uses a fixed manually maintained `INLINE_SCRIPT_LINES` list; its header overstates this as a source scan. All live dialogue callsites need a reproducible inventory and unresolved/dynamic-call report.
+
+### Direct source/test changes committed by ChatGPT
+- `60e611f` — L01 extraction dialogue now asks the exact manifest resolver before falling back to the older shared clip path.
+- `5feeae4` — added separate stable generator records for both L01 extraction subtitles.
+- `90bb338` — added production asset regressions requiring both exact L01 lines to resolve to loaded, different OGG paths.
+- `d627aa2` — strengthened audio test to assert VO acceptance, duration, assigned stream and player start when a real audio driver is present; Dummy/headless runs explicitly report that audibility is skipped.
+
+### Antigravity handoff
+Execute T-031 in `TASK_QUEUE.md`: pull latest branch, regenerate local L01 clips/manifest, split five L02 composite panels by speaker and play turns in order, enumerate installed free SAPI voice choices, audit all GDScript/dialogue/JSON callsites, run Godot tests, then audibly audition current PC and Android builds. Update evidence and exact test counts. Do not create another planning document. Do not touch D08.
+
+### Current status
+T-029/B-005 is **PARTIAL/OPEN**, not resolved. Asset existence and panel-level coverage must not be conflated with correct character-by-character VO. No claim is made that ChatGPT has tested actual speaker output on PC or Android.
