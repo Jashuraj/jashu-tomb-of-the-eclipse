@@ -346,10 +346,15 @@ def synthesize_score_stem(stem: str, cfg: dict) -> Path:
 VOICE_PROFILES = {
     "jashu": {"voice": "Microsoft David Desktop", "rate": 0, "pitch": 1.03, "tempo": 0.98},
     "nour": {"voice": "Microsoft Zira Desktop", "rate": 0, "pitch": 1.00, "tempo": 1.02},
+    "dr. tariq": {"voice": "Microsoft David Desktop", "rate": -1, "pitch": 0.97, "tempo": 0.96},
     "old khaled": {"voice": "Microsoft David Desktop", "rate": -2, "pitch": 0.86, "tempo": 1.12},
     "kareem": {"voice": "Microsoft David Desktop", "rate": -1, "pitch": 0.93, "tempo": 1.05},
     "captain rashid": {"voice": "Microsoft David Desktop", "rate": -1, "pitch": 0.82, "tempo": 1.16},
+    "security chief": {"voice": "Microsoft David Desktop", "rate": 1, "pitch": 0.90, "tempo": 1.10},
     "quarry worker 1": {"voice": "Microsoft David Desktop", "rate": 1, "pitch": 1.09, "tempo": 0.94},
+    "oath stone": {"voice": "Microsoft David Desktop", "rate": -3, "pitch": 0.76, "tempo": 1.18},
+    "stone whisper": {"voice": "Microsoft David Desktop", "rate": -2, "pitch": 0.80, "tempo": 1.12},
+    "whisper": {"voice": "Microsoft David Desktop", "rate": -2, "pitch": 0.80, "tempo": 1.12},
     "narrator": {"voice": "Microsoft David Desktop", "rate": -1, "pitch": 0.89, "tempo": 1.08},
 }
 
