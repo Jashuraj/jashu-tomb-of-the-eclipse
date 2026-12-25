@@ -2355,12 +2355,8 @@ func _spawn_foot_dust() -> void:
 	m.visible = true
 	_dust_timers[idx] = 0.22
 	if is_on_floor():
-		match floor_surface:
-			&"stone": AudioManager.play_sfx_3d(&"s1_player_footstep_stone", global_position, 0.05, -8.0)
-			&"sand": AudioManager.play_sfx_3d(&"s1_player_footstep_sand", global_position, 0.05, -8.0)
-			&"wood": AudioManager.play_sfx_3d(&"s1_player_footstep_wood", global_position, 0.05, -8.0)
-			&"metal": AudioManager.play_sfx_3d(&"s1_player_footstep_metal", global_position, 0.05, -8.0)
-			_: AudioManager.play_sfx(&"footstep_wet", 0.14, -10.0)
+		# Use the existing core footstep cue; generated material-specific pack was removed.
+		AudioManager.play_sfx(&"footstep_wet", 0.14, -10.0)
 
 
 func _update_vfx(delta: float) -> void:
