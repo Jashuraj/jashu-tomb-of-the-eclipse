@@ -1,7 +1,9 @@
 # Known Bugs & Deferred Polish Items
 
 ## Minor Technical Bugs
-None open in the active Season I Reboot code suites (`B-001`, `B-002`, `B-003` all resolved on 2026-12-25).
+- **`B-005` / `T-029` — Reboot dialogue VO coverage is incomplete (OPEN, P0):** T-025 only covers 31 selected L03–L16 story beats. Several subtitle dialogue callsites pass an empty VO path, causing `DialogueManager.show_line()` to call `AudioManager.stop_vo()`. `ComicSequencePlayer` only plays a panel's explicit `vo_path`, so empty comic paths are silent. See T-029 acceptance criteria in `TASK_QUEUE.md`.
+
+`B-001`, `B-002`, `B-003` remain resolved (2026-12-25).
 
 ## Resolved Recently (2026-12-25)
 - **`B-004` / `T-021` — L01 retryable van delivery trigger (RESOLVED, P0):** Fixed `scenes/interactables/level_exit_van.gd` so `_done = true` latches ONLY after the optional `validator` Callable approves delivery. Added continuous overlap re-evaluation in `_physics_process()`. Rejected early entries warn once and never consume the trigger. Verified in `test_l01_pilot.tscn` (**75 checks**, exit `0`): early entry (>6 m crate) rejected, duplicate rejected entry stays unlatched, moving crate within 6 m while still overlapping completes L01 exactly once and persists `reboot_resume_scene = s1r_l02`.
