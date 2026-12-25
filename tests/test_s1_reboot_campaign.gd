@@ -33,6 +33,55 @@ func _assert(cond: bool, msg: String) -> void:
 		push_error("ASSERT FAILED: " + msg)
 
 
+func _verify_surrendered_untargetable(lvl: S1RebootLevelBase, boss: BossDuelist, tag: String) -> void:
+	var p: JashuPlayer = lvl.player
+	p.global_position = Vector3(boss.global_position.x - 2.0, 0.2, 0.0)
+	p.facing = 1
+	p.ammo_mag = 12
+	p._fire_cooldown = 0.0
+	p._is_reloading = false
+	boss.is_engaged = true
+	await get_tree().physics_frame
+	_assert(p.get_valid_lock_targets().has(boss), "%s must be targetable before surrender" % tag)
+	p.cycle_target(1)
+	p._update_aim_direction()
+	_assert(p.get_locked_target() == boss, "%s must lock before surrender" % tag)
+
+	# Trigger non-lethal surrender.
+	boss.take_melee_hit(9999, 0)
+	_assert(boss.is_surrendered and not boss.is_dead and boss.hp >= 1, "%s must surrender ALIVE" % tag)
+	_assert(not boss._used_death_path, "%s must never enter _die()" % tag)
+	_assert(boss.sprite.animation == &"stagger" and boss.sprite.animation != &"death", "%s must not play death animation" % tag)
+	_assert(boss._dropped_weapon != null and is_instance_valid(boss._dropped_weapon), "%s must drop provisional weapon prop" % tag)
+
+	# Stale lock/snap references must clear immediately.
+	p._locked_target = boss
+	p._aim_snap_target = boss
+	_assert(p.get_locked_target() == null, "%s get_locked_target() must clear stale surrendered ref" % tag)
+	p._locked_target = boss
+	p._aim_snap_target = boss
+	p._update_aim_direction()
+	_assert(p._locked_target == null and p._aim_snap_target == null, "%s _update_aim_direction() must clear surrendered refs" % tag)
+	_assert(not p.get_valid_lock_targets().has(boss), "%s must be excluded from get_valid_lock_targets()" % tag)
+	p._try_snap_target_by_ray_dir(p.global_position + Vector3(0.0, 1.15, 0.0), Vector2(1.0, 0.0))
+	_assert(p._aim_snap_target != boss, "%s must be excluded from _try_snap_target_by_ray_dir()" % tag)
+	_assert(p._find_auto_aim_target() != boss, "%s must be excluded from _find_auto_aim_target()" % tag)
+	_assert(p._find_quick_tap_bg_target() != boss, "%s must be excluded from _find_quick_tap_bg_target()" % tag)
+	_assert(p._find_point_blank_enemy() != boss, "%s must be excluded from _find_point_blank_enemy()" % tag)
+	_assert(p._find_executable_target() != boss, "%s must be excluded from _find_executable_target()" % tag)
+	if p.camera != null and not p.camera.is_position_behind(boss.global_position + Vector3(0.0, 1.15, 0.0)):
+		var sp: Vector2 = p.camera.unproject_position(boss.global_position + Vector3(0.0, 1.15, 0.0))
+		_assert(p._find_screen_snap_enemy(sp) != boss, "%s must be excluded from _find_screen_snap_enemy()" % tag)
+
+	# Direct damage & gun shots must leave surrendered boss alive at HP == 1.
+	boss.take_melee_hit(50, 50)
+	boss.take_bullet_hit(50, true)
+	p._apply_pistol_hit_on_collider(boss, boss.global_position + Vector3(0.0, 1.2, 0.0), p.global_position, true)
+	p._aim_snap_target = boss
+	p.request_shoot()
+	_assert(boss.hp == 1 and not boss.is_dead and boss.is_surrendered, "%s must stay alive at hp=1 after post-surrender hits" % tag)
+
+
 func _ready() -> void:
 	call_deferred("_run_all")
 
@@ -121,7 +170,10 @@ func _run_all() -> void:
 		_assert(lvl.player.global_position.y >= -1.0, "L%02d pit fall did not recover player" % num)
 
 		# Interactable trigger sanity (levers, puzzles, shards, Oath Stone).
+		# Skip l12_cell_lever here so L12's dedicated block tests locked CellGate -> real lever pull -> yard march.
 		for t: Dictionary in lvl._interact_targets:
+			if num == 12 and str(t.get("id", "")) == "l12_cell_lever":
+				continue
 			lvl.player.global_position = Vector3(float(t["x"]), 0.5, 0.0)
 			lvl._refresh_contextual_prompt()
 			lvl.trigger_active_interaction()
@@ -138,37 +190,94 @@ func _run_all() -> void:
 			if lvl._boss_node != null:
 				_assert(lvl._boss_node.global_position.x >= 25.0 and lvl._boss_node.global_position.x <= 90.0, "L%02d boss escaped arena bounds (x=%.1f)" % [num, lvl._boss_node.global_position.x])
 
-		# Canon review checks: L12 workers + Rashid non-lethal surrender, L15 Kareem fighting ally, L16 Kareem non-lethal surrender.
+		# Canon review checks: L12 lever->workers->approach capture + Rashid non-lethal surrender,
+		# L15 Kareem follow/attack/no-block/no-friendly-dmg, L16 Kareem non-lethal surrender + OathGate.
 		if num == 12:
 			_assert(lvl._prison_workers.size() == 3, "L12 must include 3 quarry worker NPCs (got %d)" % lvl._prison_workers.size())
 			var w0: Dictionary = lvl._prison_workers[0]
 			_assert(w0.get("sprite") is AnimatedSprite3D, "L12 quarry workers must use AnimatedSprite3D")
+			var cell_gate: StaticBody3D = lvl._gates.get("CellGate", null) as StaticBody3D
+			_assert(cell_gate != null and cell_gate.collision_layer != 0, "L12 CellGate must start locked")
+			# Pull the real lever through the interaction path.
+			lvl.player.global_position = Vector3(22.0, 0.2, 0.0)
+			lvl._refresh_contextual_prompt()
+			lvl.trigger_active_interaction()
+			_assert(lvl.workers_freed, "L12 pulling l12_cell_lever must free workers")
+			_assert(cell_gate != null and cell_gate.collision_layer == 0, "L12 CellGate must open after lever pull")
+			await tree.create_timer(1.1).timeout
+			for wi: int in lvl._prison_workers.size():
+				var wn: Node3D = lvl._prison_workers[wi]["node"] as Node3D
+				_assert(wn != null and wn.position.x >= 38.0, "L12 worker %d must move into yard after lever pull (x=%.2f)" % [wi, wn.position.x if wn != null else -1.0])
 			var rashid: BossDuelist = lvl._boss_node as BossDuelist
 			_assert(rashid != null and rashid.non_lethal_defeat, "L12 Rashid must have non_lethal_defeat enabled")
 			if rashid != null:
-				rashid.take_melee_hit(9999, 0)
-				_assert(rashid.is_surrendered and not rashid.is_dead and rashid.hp >= 1, "L12 Rashid must surrender ALIVE (D04)")
-				_assert(rashid.sprite.animation == &"stagger", "L12 Rashid must not play death animation")
-				_assert(lvl.workers_freed and lvl.rashid_captured_by_workers, "L12 freed quarry workers must capture Rashid")
+				await _verify_surrendered_untargetable(lvl, rashid, "L12 Rashid")
+				# Confirm workers visibly approach over time (no instant frame-0 teleport).
+				var w0_node: Node3D = w0.get("node") as Node3D
+				_assert(w0_node != null and absf(w0_node.position.x - (rashid.global_position.x - 1.55)) > 1.0, "L12 workers must approach instead of teleporting on frame 0")
+				_assert(not lvl.workers_capture_arrived, "L12 capture arrival flag must wait until tween finishes")
+				_assert(DialogueManager.current_speaker == "Captain Rashid", "L12 Rashid surrender must emit his Tariq warning line")
+				var found_tariq_warn: bool = false
+				for ev: Dictionary in GameManager.collected_evidence:
+					if str(ev.get("body", "")).contains("Dr. Tariq paid for the gunship"):
+						found_tariq_warn = true
+						break
+				_assert(found_tariq_warn, "L12 Rashid warning about Dr. Tariq must be preserved")
+				await tree.create_timer(1.75).timeout
+				_assert(lvl.workers_capture_arrived and lvl.rashid_captured_by_workers, "L12 workers must reach capture formation around Rashid")
+				var cap_offsets: Array[float] = [-1.55, 1.55, 2.85]
+				for wi: int in lvl._prison_workers.size():
+					var wn: Node3D = lvl._prison_workers[wi]["node"] as Node3D
+					var expected_x: float = rashid.global_position.x + cap_offsets[wi]
+					_assert(wn != null and absf(wn.position.x - expected_x) <= 0.35, "L12 worker %d missed capture formation (x=%.2f expected=%.2f)" % [wi, wn.position.x if wn != null else -1.0, expected_x])
+				_assert(rashid.sprite.position.y < rashid._base_sprite_y - 0.10, "L12 Rashid must show lowered/disarmed posture")
+				_assert(rashid._dropped_weapon.position.y <= 0.25, "L12 Rashid dropped sabre must rest on floor")
+				_assert(rashid.hp >= 1 and not rashid.is_dead and not rashid._used_death_path and rashid.sprite.animation != &"death", "L12 Rashid must remain alive without death path")
 		elif num == 15:
 			_assert(lvl._allies.size() == 1, "L15 must include Kareem as a fighting ally")
 			var k_ally: Dictionary = lvl._allies[0]
 			_assert(k_ally.get("sprite") is AnimatedSprite3D, "L15 Kareem must use real AnimatedSprite3D, not capsule")
 			var k_node: Node3D = k_ally.get("node") as Node3D
+			_assert(k_node != null, "L15 Kareem node missing")
+			if k_node != null:
+				var blocking_cols: Array[Node] = k_node.find_children("*", "CollisionObject3D", true, false)
+				var has_blocker: bool = false
+				for bc: Node in blocking_cols:
+					if (bc as CollisionObject3D).collision_layer != 0:
+						has_blocker = true
+				_assert(not has_blocker, "L15 Kareem must not physically block Jashu")
+				# Follow test (no enemy within 8.5 m).
+				k_node.position.x = 14.0
+				lvl.player.global_position = Vector3(26.0, 0.2, 0.0)
+				lvl.player.facing = 1
+				var start_kx: float = k_node.position.x
+				for _step: int in 10:
+					lvl._update_allies(0.05)
+				_assert(k_node.position.x > start_kx + 0.8, "L15 Kareem must follow Jashu (start=%.2f end=%.2f)" % [start_kx, k_node.position.x])
 			var first_en: Node3D = lvl.enemies_root.get_child(0) as Node3D if lvl.enemies_root.get_child_count() > 0 else null
 			if k_node != null and first_en != null:
+				var en_hp_before: int = int(first_en.get("hp")) if "hp" in first_en else 0
+				var p_hp_before: int = lvl.player.hp
 				lvl.player.global_position = Vector3(first_en.global_position.x - 1.5, 0.2, 0.0)
 				k_node.global_position = Vector3(first_en.global_position.x - 1.8, 0.0, 0.0)
 				k_ally["cooldown"] = 0.0
 				lvl._update_allies(0.05)
-				_assert(lvl.ally_attacks_landed >= 1, "L15 Kareem ally must actively attack nearby enemies")
+				var en_hp_after: int = int(first_en.get("hp")) if "hp" in first_en else en_hp_before
+				_assert(lvl.ally_attacks_landed >= 1 and en_hp_after < en_hp_before, "L15 Kareem ally must actively attack and damage intended enemies")
+				_assert(lvl.player.hp == p_hp_before, "L15 Kareem ally must never damage Jashu")
 		elif num == 16:
+			var oath_gate: StaticBody3D = lvl._gates.get("OathGate", null) as StaticBody3D
+			_assert(oath_gate != null and oath_gate.collision_layer != 0, "L16 OathGate must start locked")
 			var kareem_b: BossDuelist = lvl._boss_node as BossDuelist
 			_assert(kareem_b != null and kareem_b.non_lethal_defeat, "L16 Kareem must have non_lethal_defeat enabled")
 			if kareem_b != null:
-				kareem_b.take_melee_hit(9999, 0)
-				_assert(kareem_b.is_surrendered and not kareem_b.is_dead and kareem_b.hp >= 1, "L16 Kareem duel must be non-lethal")
-				_assert(kareem_b.sprite.animation == &"stagger", "L16 Kareem must not play death animation")
+				await _verify_surrendered_untargetable(lvl, kareem_b, "L16 Kareem")
+				_assert(oath_gate != null and oath_gate.collision_layer == 0 and bool(lvl._gate_open_state.get("OathGate", false)), "L16 OathGate must open after Kareem surrenders")
+				await tree.create_timer(0.55).timeout
+				_assert(kareem_b.sprite.position.y < kareem_b._base_sprite_y - 0.10, "L16 Kareem must show lowered/disarmed posture")
+				_assert(kareem_b._dropped_weapon.position.y <= 0.25, "L16 Kareem dropped pistol must rest on floor")
+				_assert(lvl.find_child("KareemStandDownSign", true, false) != null, "L16 Kareem stand-down sign missing")
+				_assert(kareem_b.hp >= 1 and not kareem_b.is_dead and not kareem_b._used_death_path and kareem_b.sprite.animation != &"death", "L16 Kareem must stay alive without death path")
 
 		# Coins & upgrades loaded cleanly (puzzles may grant +30 bonus coins!).
 		_assert(lvl.player.gold >= 300 and lvl.player.gold == SaveManager.get_coins() and lvl.player.max_hp == 115, "L%02d lost seeded coins/upgrades (gold=%d, save=%d)" % [num, lvl.player.gold, SaveManager.get_coins()])

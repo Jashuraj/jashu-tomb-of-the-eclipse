@@ -885,8 +885,23 @@ func detach_carry_item() -> Node3D:
 	return item
 
 
+func _is_enemy_targetable(en: Node3D) -> bool:
+	if en == null or not is_instance_valid(en):
+		return false
+	if "is_dead" in en and bool(en.get("is_dead")):
+		return false
+	if "is_surrendered" in en and bool(en.get("is_surrendered")):
+		return false
+	return true
+
+
 func get_locked_target() -> Node3D:
-	return _locked_target if (_locked_target != null and is_instance_valid(_locked_target)) else null
+	if not _is_enemy_targetable(_locked_target):
+		_locked_target = null
+		if _aim_snap_target != null and not _is_enemy_targetable(_aim_snap_target):
+			_aim_snap_target = null
+		return null
+	return _locked_target
 
 
 func _has_line_of_sight_to_enemy(en: Node3D) -> bool:
@@ -909,11 +924,7 @@ func get_valid_lock_targets() -> Array[Node3D]:
 	var max_d2: float = tuning.pistol_range * tuning.pistol_range
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en) or not en.visible:
-			continue
-		if "is_dead" in en and bool(en.get("is_dead")):
-			continue
-		if "is_surrendered" in en and bool(en.get("is_surrendered")):
+		if not _is_enemy_targetable(en) or not en.visible:
 			continue
 		if global_position.distance_squared_to(en.global_position) > max_d2:
 			continue
@@ -1888,10 +1899,12 @@ func _update_aim_direction() -> void:
 		return
 
 	# Universal automatic target lock (PC, controller, and Android) with sticky selection & LOS check.
+	if _locked_target != null and not _is_enemy_targetable(_locked_target):
+		_locked_target = null
 	var valid_targets: Array[Node3D] = get_valid_lock_targets()
 	if _locked_target == null or not valid_targets.has(_locked_target):
 		_locked_target = _pick_best_initial_target(valid_targets)
-	if _locked_target != null and is_instance_valid(_locked_target):
+	if _is_enemy_targetable(_locked_target):
 		_aim_snap_target = _locked_target
 		_reticle_locked = true
 		_reticle_is_bg = absf(_locked_target.global_position.z - tuning.lane_back_z) < 1.0
@@ -1961,11 +1974,7 @@ func _find_screen_snap_enemy(screen_pt: Vector2) -> Node3D:
 	var best_d2: float = AIM_SNAP_SCREEN_PX * AIM_SNAP_SCREEN_PX
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en):
-			continue
-		if "is_dead" in en and bool(en.get("is_dead")):
-			continue
-		if "is_surrendered" in en and bool(en.get("is_surrendered")):
+		if not _is_enemy_targetable(en):
 			continue
 		var target_pt: Vector3 = en.global_position + Vector3(0.0, 1.15, 0.0)
 		if camera.is_position_behind(target_pt):
@@ -1983,7 +1992,7 @@ func _try_snap_target_by_ray_dir(chest_pos: Vector3, dir_2d: Vector2) -> void:
 	var best_dot: float = 0.86 # ~30 degree forgiving cone
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+		if not _is_enemy_targetable(en):
 			continue
 		if not chest_distance_ok(en):
 			continue
@@ -2010,6 +2019,8 @@ func chest_distance_ok(en: Node3D) -> bool:
 func _emit_reticle(chest_pos: Vector3) -> void:
 	if camera == null:
 		return
+	if _aim_snap_target != null and not _is_enemy_targetable(_aim_snap_target):
+		_aim_snap_target = null
 	if _aim_snap_target != null and is_instance_valid(_aim_snap_target):
 		var tp: Vector3 = _aim_snap_target.global_position + Vector3(0.0, 1.15, 0.0)
 		_reticle_screen_pos = camera.unproject_position(tp)
@@ -2028,7 +2039,7 @@ func _find_auto_aim_target() -> Node3D:
 	# Priority 1: any live enemy flashing red (including hovering Layer 2 gunship!) for Gun-Parries.
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+		if not _is_enemy_targetable(en):
 			continue
 		var is_red: bool = en.has_method(&"is_red_unblockable_active") and bool(en.call(&"is_red_unblockable_active"))
 		if is_red:
@@ -2039,7 +2050,7 @@ func _find_auto_aim_target() -> Node3D:
 	var best_fg_d2: float = max_d2
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+		if not _is_enemy_targetable(en):
 			continue
 		if absf(en.global_position.z - my_z) < 1.2:
 			var dx: float = en.global_position.x - global_position.x
@@ -2058,7 +2069,7 @@ func _find_quick_tap_bg_target() -> Node3D:
 	# Always prioritize a red-flashing Layer 2 enemy/boss for instant Gun-Parry.
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+		if not _is_enemy_targetable(en):
 			continue
 		if absf(en.global_position.z - tuning.lane_back_z) < 1.2:
 			var is_red: bool = en.has_method(&"is_red_unblockable_active") and bool(en.call(&"is_red_unblockable_active"))
@@ -2067,7 +2078,7 @@ func _find_quick_tap_bg_target() -> Node3D:
 	# If a live Layer 1 enemy is directly ahead within 6.5 m, prefer foreground.
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+		if not _is_enemy_targetable(en):
 			continue
 		if absf(en.global_position.z - my_z) < 1.2:
 			var dx: float = en.global_position.x - global_position.x
@@ -2078,7 +2089,7 @@ func _find_quick_tap_bg_target() -> Node3D:
 	var best_d2: float = AUTO_TARGET_BG_RANGE * AUTO_TARGET_BG_RANGE
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+		if not _is_enemy_targetable(en):
 			continue
 		if absf(en.global_position.z - tuning.lane_back_z) < 1.2:
 			var dx: float = en.global_position.x - global_position.x
@@ -2096,7 +2107,7 @@ func _find_executable_target() -> Node3D:
 	var my_z: float = get_active_lane_z()
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en):
+		if not _is_enemy_targetable(en):
 			continue
 		if absf(en.global_position.z - my_z) > 1.2:
 			continue
@@ -2160,6 +2171,8 @@ func _perform_slash_hit() -> void:
 		if collider == null or hit_ids.has(collider.get_instance_id()):
 			continue
 		hit_ids[collider.get_instance_id()] = true
+		if ("is_dead" in collider and bool(collider.get("is_dead"))) or ("is_surrendered" in collider and bool(collider.get("is_surrendered"))):
+			continue
 		if collider.has_method(&"take_melee_hit"):
 			var was_flank: bool = false
 			if collider is Node3D and "_facing" in collider:
@@ -2210,7 +2223,7 @@ func _find_point_blank_enemy() -> Node3D:
 	var best_d2: float = POINT_BLANK_RANGE * POINT_BLANK_RANGE
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var en: Node3D = node as Node3D
-		if en == null or not is_instance_valid(en) or ("is_dead" in en and bool(en.get("is_dead"))):
+		if not _is_enemy_targetable(en):
 			continue
 		if absf(en.global_position.z - my_z) > 1.2:
 			continue
@@ -2226,6 +2239,8 @@ func _find_point_blank_enemy() -> Node3D:
 
 func _apply_pistol_hit_on_collider(collider: Object, hit_pos: Vector3, _start_pos: Vector3, allow_headshot: bool = true) -> void:
 	if collider == null:
+		return
+	if ("is_dead" in collider and bool(collider.get("is_dead"))) or ("is_surrendered" in collider and bool(collider.get("is_surrendered"))):
 		return
 	if collider.has_method(&"is_red_unblockable_active") and bool(collider.call(&"is_red_unblockable_active")):
 		if collider.has_method(&"apply_gun_parry"):
@@ -2259,8 +2274,10 @@ func _fire_pistol_ray() -> void:
 		return
 
 	# 2. Snapped Layer 1 / Layer 2 target with strict wall LOS check (never shoots through solid walls!).
-	var locked_target: Node3D = _aim_snap_target
-	if locked_target != null and is_instance_valid(locked_target) and not ("is_dead" in locked_target and bool(locked_target.get("is_dead"))):
+	var locked_target: Node3D = _aim_snap_target if _is_enemy_targetable(_aim_snap_target) else null
+	if locked_target == null and _aim_snap_target != null:
+		_aim_snap_target = null
+	if locked_target != null:
 		if _has_line_of_sight_to_enemy(locked_target):
 			var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, 1.25, 0.0)
 			_apply_pistol_hit_on_collider(locked_target, target_pos, start, false)

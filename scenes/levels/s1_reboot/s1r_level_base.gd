@@ -92,7 +92,10 @@ var _has_oath_stone: bool = false
 var _oath_stone_echoed: bool = false
 var _oath_knock_count: int = 0
 var _prison_workers: Array[Dictionary] = []
+var _worker_tweens: Dictionary = {}
+var _worker_capture_pending: int = 0
 var workers_freed: bool = false
+var workers_capture_arrived: bool = false
 var rashid_captured_by_workers: bool = false
 var _allies: Array[Dictionary] = []
 var ally_attacks_landed: int = 0
@@ -927,6 +930,13 @@ func _on_gate_enemy_defeated(gid: String) -> void:
 		_show_toast("ROUTE CLEARED", 2.0)
 
 
+func _cancel_worker_tween(idx: int) -> void:
+	var prev: Tween = _worker_tweens.get(idx, null) as Tween
+	if prev != null and prev.is_valid():
+		prev.kill()
+	_worker_tweens.erase(idx)
+
+
 func _free_prison_workers() -> void:
 	if workers_freed:
 		return
@@ -935,10 +945,21 @@ func _free_prison_workers() -> void:
 		var w: Dictionary = _prison_workers[i]
 		w["freed"] = true
 		var n: Node3D = w["node"] as Node3D
+		var sp: AnimatedSprite3D = w["sprite"] as AnimatedSprite3D
 		if n != null:
+			_cancel_worker_tween(i)
 			var target_x: float = 39.2 + float(i) * 1.65
+			if sp != null:
+				sp.flip_h = (target_x < n.position.x)
+				if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"walk"):
+					sp.play(&"walk")
 			var tw: Tween = create_tween()
+			_worker_tweens[i] = tw
 			tw.tween_property(n, "position:x", target_x, 0.9).set_trans(Tween.TRANS_CUBIC)
+			tw.finished.connect(func() -> void:
+				if is_instance_valid(sp) and sp.sprite_frames != null and sp.sprite_frames.has_animation(&"idle"):
+					sp.play(&"idle")
+			)
 	if not _prison_workers.is_empty():
 		DialogueManager.show_line("Quarry Worker", "Gate's open! We'll help hold Rashid once you disarm him!", "", "pill")
 		_show_toast("QUARRY WORKERS FREED", 2.4)
@@ -950,19 +971,45 @@ func _escort_workers_to_capture_boss(boss_pos: Vector3) -> void:
 	if not workers_freed:
 		open_gate("CellGate")
 		workers_freed = true
+	workers_capture_arrived = false
+	rashid_captured_by_workers = false
+	_worker_capture_pending = 0
 	var offsets: Array[float] = [-1.55, 1.55, 2.85]
 	for i: int in _prison_workers.size():
 		var w: Dictionary = _prison_workers[i]
 		w["freed"] = true
 		var n: Node3D = w["node"] as Node3D
 		var sp: AnimatedSprite3D = w["sprite"] as AnimatedSprite3D
-		if n != null:
-			var dest_x: float = boss_pos.x + offsets[mini(i, offsets.size() - 1)]
-			n.position = Vector3(dest_x, 0.0, -0.30)
-			if sp != null:
+		if n == null:
+			continue
+		_cancel_worker_tween(i)
+		var dest_x: float = boss_pos.x + offsets[mini(i, offsets.size() - 1)]
+		var dist: float = absf(dest_x - n.position.x)
+		var dur: float = clampf(dist / 18.0, 0.80, 1.45)
+		if sp != null:
+			sp.flip_h = (dest_x < n.position.x)
+			if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"walk"):
+				sp.play(&"walk")
+		_worker_capture_pending += 1
+		var tw: Tween = create_tween()
+		_worker_tweens[i] = tw
+		tw.set_parallel(true)
+		tw.tween_property(n, "position:x", dest_x, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(n, "position:z", -0.30, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.finished.connect(func() -> void:
+			if not is_instance_valid(self) or not is_instance_valid(n):
+				return
+			if is_instance_valid(sp):
 				sp.flip_h = (dest_x > boss_pos.x)
-	rashid_captured_by_workers = true
-	_add_sign("RashidCapturedSign", "DISARMED & CAPTURED", Vector3(boss_pos.x, 2.75, 0.0), Color(0.98, 0.86, 0.40))
+				if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"idle"):
+					sp.play(&"idle")
+			_worker_capture_pending = maxi(0, _worker_capture_pending - 1)
+			if _worker_capture_pending == 0:
+				workers_capture_arrived = true
+				rashid_captured_by_workers = true
+				if find_child("RashidCapturedSign", true, false) == null:
+					_add_sign("RashidCapturedSign", "DISARMED & CAPTURED", Vector3(boss_pos.x, 3.05, 0.0), Color(0.98, 0.86, 0.40))
+		)
 
 
 func _floor_span_under_x(x_val: float) -> Vector2:
@@ -1046,6 +1093,8 @@ func _on_boss_defeated() -> void:
 		DialogueManager.show_line("Captain Rashid", "I surrender! Dr. Tariq paid for the gunship and signed the order.", "", "pill")
 		_show_toast("RASHID DISARMED & CAPTURED ALIVE", 3.0)
 	elif survived and level_num == 16:
+		if _boss_node != null and find_child("KareemStandDownSign", true, false) == null:
+			_add_sign("KareemStandDownSign", "STANDS DOWN", Vector3(_boss_node.global_position.x, 3.00, 0.0), Color(0.76, 0.90, 0.98))
 		DialogueManager.show_line("Kareem", "Enough. You're ready. Touch the Oath Stone — hear what Tariq buried.", "", "pill")
 		_show_toast("DUEL ENDED — KAREEM STANDS DOWN", 3.0)
 	else:

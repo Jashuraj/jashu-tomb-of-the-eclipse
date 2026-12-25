@@ -10,7 +10,7 @@
 | `tests/test_l01_to_l02_progression.tscn` | 41 | 0 | PASS | L01 -> TransitionManager -> L02 opening comic, coins/upgrades/unlocks persisted, Title Continue routes to reboot L02. Note: 2 nonfatal freed lambda capture errors logged |
 | `tests/test_l02_reboot.tscn` | 66 | 0 | PASS | L02 zones, Stone Recall, puzzle, Keeper Flame, 1 isolated knock (`D02`), zero mummies, `NextLevelBtn` -> L03 |
 | `tests/test_ledge_grip.tscn` | 37 | 0 | PASS | ClimbableLedge grab, shimmy, mantle, drop, chain transfers |
-| `tests/test_s1_reboot_campaign.tscn` | 221 | 0 | PASS | L02->L03 + ALL L03–L16 load, comics, exact `?` questions, Mummy Lock, 4-light cap, pit recovery, levers/puzzles/shards, L12 workers + non-lethal Rashid, L15 Kareem fighting ally, L16 non-lethal Kareem + 3-knock echo (`D02`), `D07` finale, boss arena bounds |
+| `tests/test_s1_reboot_campaign.tscn` | 275 | 0 | PASS | L02->L03 + ALL L03–L16 load, comics, exact `?` questions, Mummy Lock, 4-light cap, pit recovery, levers/puzzles/shards, L12 real lever -> yard march -> non-teleporting worker capture + non-lethal Rashid + Tariq warning + targeting exclusion, L15 Kareem follow/attack/no-block/no-friendly-dmg, L16 non-lethal Kareem + targeting exclusion + OathGate + 3-knock echo (`D02`), `D07` finale, boss arena bounds |
 | `tests/test_m4_l15.tscn` | — | 0 | PASS | Legacy L15 updated to assert Rashid surrenders alive (`is_surrendered && !is_dead`) |
 | `tests/test_m4_l20.tscn` | — | 0 | PASS | Legacy L20 Oath Stone duel & spoiler-free debrief verified |
 | `tests/test_shared_v2_systems.tscn` | 43 | 0 | PASS | Save v1->v2 migration, upgrades, coin anti-duplication, Keeper Flame (run before Part B commit) |

@@ -6,12 +6,12 @@
 3. **`ChapterSelectOverlay` routing:** Chapter Select cards still call `GameManager.start_level()` which loads legacy `s1_l01..s1_l20` scenes. Title `Continue` and level-complete `NextLevelBtn` buttons route cleanly through reboot L01–L16.
 4. **Old temp VO clip `S1_L01_COMIC_02.ogg`:** Still speaks `"my buyer won't wait"` while JSON subtitle reads `"There are people who may try to take it."` Also duplicated in `tools/gen_shared_v2_assets.py` lines 327 and 378.
 5. **L02 dialogue/prompt overlap:** Bottom `dialogue_pill` can briefly overlap the hang prompt on Zone 4 entry banter.
-6. **Dialogue preempt on instant boss surrender:** Pre-fight taunt line may briefly linger in `DialogueManager` queue if boss surrenders immediately upon engage (seen in synthetic test capture `canon_l12_rashid_captured.png`).
+6. **Dialogue preempt on instant boss surrender (verified fixed in L12/L16 fresh captures):** Surrender dialogue immediately replaces pre-fight taunt in fresh `canon_l12_rashid_captured.png` and `canon_l16_kareem_surrender.png`.
 
 ## Deferred Visual Redesign Items (Phase 2)
 1. Flat dark `_mat_steel` decks on L03 `ViaductMid` and L10 `GunshipArena` need biome-textured materials.
 2. Remaining L04/L11/L13 capsule NPC stand-ins need dedicated character sheets (`L12` workers provisionally reuse `hold_worker_sheet.png`; `L15` Kareem and `L16` Nour now use real sprites).
-3. Surrendered duelist pose currently holds `stagger` frame 0 (dedicated kneeling/disarmed frames pending final art).
+3. Surrendered duelist pose currently holds `stagger` frame 0 provisionally with a lowered/bowed tween and dropped `MeshInstance3D` weapon prop on the floor; sprite frames still show weapons in-hand until Phase 2 supplies dedicated empty-handed surrender/kneel frames (and Kareem's flat dark pistol prop reads small).
 3. L02–L16 custom comic panel art and final VO recordings are not started (`vo_path: ""`, backdrops reused).
 4. Jashu lacks a dedicated two-handed Crate 09 carry sprite animation (currently carries attached to `CarrySocket`).
 5. Boss bar placement during airborne spawn drop slightly overlaps upper silhouette in technical screenshots.

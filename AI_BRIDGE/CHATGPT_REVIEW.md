@@ -241,3 +241,16 @@ Addressed ChatGPT Review `CGR-001` items **A, B, and C** on `ai/season1-producti
 - **Remaining from `CGR-001` (queued in `TASK_QUEUE.md`):** `CGR-001-D` (L11 full Mind Room Lie Breaker), `CGR-001-E` (L16 Oath Stone betrayal/collapse/rescue sequence), `CGR-001-F` (L10 quarry arena & collapsing escape), `CGR-001-G/H` (distinct authored level loops/pickups/checkpoints across L03–L16).
 - **Protected file (`D08`):** `data/levels/s1_l02.json` was NEVER opened, read, edited, formatted, restored, migrated, renamed, or staged.
 
+---
+
+## Follow-up Resolution Update — CGR-001 A/B/C Complete Hardening (2026-12-25)
+
+Closed the remaining targeting, presentation, and regression-test gaps identified after `bee0173` / `c5d9cbe`:
+- **Complete `is_surrendered` filtering (`scenes/player/Jashu.gd`):** Added `_is_enemy_targetable()` and applied it to `get_locked_target()`, `get_valid_lock_targets()`, `_update_aim_direction()`, `_find_screen_snap_enemy()`, `_try_snap_target_by_ray_dir()`, `_emit_reticle()`, `_find_auto_aim_target()`, `_find_quick_tap_bg_target()`, `_find_executable_target()`, `_perform_slash_hit()`, `_find_point_blank_enemy()`, `_apply_pistol_hit_on_collider()`, and `_fire_pistol_ray()`. Stale `_locked_target` and `_aim_snap_target` clear immediately when surrendered.
+- **Surrender & capture presentation (`boss_duelist.gd`, `s1r_level_base.gd`):** Added lowered/bowed disarm tween, persistent muted non-hostile tint, provisional dropped sabre/pistol props, `_used_death_path` regression flag, and animated L12 worker approach tweens (zero frame-0 teleport, `"DISARMED & CAPTURED"` raised to `y=3.05`, `"STANDS DOWN"` on L16 Kareem).
+- **Strengthened regression tests (`tests/test_s1_reboot_campaign.gd` — now 275 checks, exit `0`):** Verified L12 real lever pull (`l12_cell_lever`) -> `CellGate` opens -> workers move into yard -> animated capture formation + Tariq warning; L15 Kareem follow + enemy damage + zero blocking + zero friendly fire; L16 Kareem alive + `OathGate` opens + 3-knock echo; surrendered Rashid & Kareem untargetable and undamageable across all selector/fire paths.
+- **Updated GPU screenshots:** Re-captured `AI_BRIDGE/VISUAL_REVIEW/canon_l12_rashid_captured.png` and `canon_l16_kareem_surrender.png` after tweens finish.
+- **Known provisional art limitation:** `boss_duelist.gd` still holds `stagger` frame 0 provisionally, so drawn sprite arms still display weapons while lowered/disarmed until Phase 2 supplies dedicated empty-handed surrender/kneel frames.
+- **Other suites re-run (`gl_compatibility`, headless):** `test_m4_l15` (`0`), `test_m4_l20` (`0`), `test_polish_fixes` (`39`, `0`), `test_l01_pilot` (`68`, `0`), `test_l02_reboot` (`66`, `0`), `test_l01_to_l02_progression` (`41`, `0`, 2 pre-existing nonfatal lambda errors).
+- **Protected file (`D08`):** `data/levels/s1_l02.json` untouched.
+

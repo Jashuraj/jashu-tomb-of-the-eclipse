@@ -91,6 +91,10 @@ var _light_hit_counter: int = 0
 var _p2_adds: Array[Node3D] = []
 var _p2_adds_activated: bool = false
 var _tuning_applied: bool = false
+var _surrender_tween: Tween = null
+var _dropped_weapon: Node3D = null
+var _base_sprite_y: float = 1.24
+var _used_death_path: bool = false
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -135,6 +139,7 @@ func _configure_sprite() -> void:
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.shaded = true
 	sprite.position.y = 1.24
+	_base_sprite_y = sprite.position.y
 	sprite.scale = Vector3.ONE
 	sprite.modulate = Color.WHITE
 	var cfg: Dictionary = BOSS_ATLAS.get(unit_id, BOSS_ATLAS[&"rashid"])
@@ -288,6 +293,15 @@ func reset_boss(spawn_pos: Vector3) -> void:
 	_crimson_glint.visible = false
 	_execute_label.visible = false
 	_hide_p2_adds()
+	if _surrender_tween != null and _surrender_tween.is_valid():
+		_surrender_tween.kill()
+		_surrender_tween = null
+	if _dropped_weapon != null and is_instance_valid(_dropped_weapon):
+		_dropped_weapon.queue_free()
+		_dropped_weapon = null
+	_used_death_path = false
+	sprite.position.y = _base_sprite_y
+	sprite.scale = Vector3.ONE
 	sprite.rotation_degrees = Vector3.ZERO
 	sprite.modulate = Color.WHITE
 	_play_anim(&"idle")
@@ -435,6 +449,69 @@ func _check_phase_or_death() -> void:
 	_emit_stats()
 
 
+func _spawn_dropped_weapon() -> void:
+	if _dropped_weapon != null and is_instance_valid(_dropped_weapon):
+		_dropped_weapon.queue_free()
+	var prop := Node3D.new()
+	prop.name = "DroppedWeapon_" + ("Kareem" if unit_id == &"kareem" else "Rashid")
+	var mat := StandardMaterial3D.new()
+	mat.roughness = 0.35
+	mat.metallic = 0.72
+	if unit_id == &"kareem":
+		mat.albedo_color = Color(0.24, 0.26, 0.30, 1.0)
+		var slide := MeshInstance3D.new()
+		var sm := BoxMesh.new()
+		sm.size = Vector3(0.40, 0.10, 0.07)
+		slide.mesh = sm
+		slide.material_override = mat
+		prop.add_child(slide)
+		var grip := MeshInstance3D.new()
+		var gm := BoxMesh.new()
+		gm.size = Vector3(0.11, 0.17, 0.06)
+		grip.mesh = gm
+		grip.position = Vector3(-0.12, -0.09, 0.0)
+		grip.rotation_degrees = Vector3(0.0, 0.0, 16.0)
+		grip.material_override = mat
+		prop.add_child(grip)
+	else:
+		mat.albedo_color = Color(0.76, 0.80, 0.86, 1.0)
+		var blade := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.86, 0.06, 0.04)
+		blade.mesh = bm
+		blade.position = Vector3(0.14, 0.0, 0.0)
+		blade.material_override = mat
+		prop.add_child(blade)
+		var guard := MeshInstance3D.new()
+		var gmat := StandardMaterial3D.new()
+		gmat.albedo_color = Color(0.82, 0.64, 0.24, 1.0)
+		gmat.metallic = 0.80
+		gmat.roughness = 0.30
+		var cgm := BoxMesh.new()
+		cgm.size = Vector3(0.07, 0.22, 0.06)
+		guard.mesh = cgm
+		guard.position = Vector3(-0.28, 0.0, 0.0)
+		guard.material_override = gmat
+		prop.add_child(guard)
+		var hilt := MeshInstance3D.new()
+		var hm := BoxMesh.new()
+		hm.size = Vector3(0.22, 0.06, 0.05)
+		hilt.mesh = hm
+		hilt.position = Vector3(-0.40, 0.0, 0.0)
+		hilt.material_override = gmat
+		prop.add_child(hilt)
+	var fdir: float = float(_facing) if _facing != 0 else -1.0
+	prop.position = Vector3(fdir * 0.48, 1.02, 0.16)
+	prop.rotation_degrees = Vector3(0.0, 0.0, fdir * 38.0)
+	add_child(prop)
+	_dropped_weapon = prop
+	var land_tw: Tween = create_tween()
+	land_tw.set_parallel(true)
+	land_tw.tween_property(prop, "position:x", fdir * 0.92, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	land_tw.tween_property(prop, "position:y", 0.06, 0.40).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	land_tw.tween_property(prop, "rotation_degrees:z", 0.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
 func _surrender() -> void:
 	if is_surrendered or is_dead:
 		return
@@ -443,6 +520,7 @@ func _surrender() -> void:
 	is_surrendered = true
 	is_defeated = true
 	is_engaged = false
+	_used_death_path = false
 	hp = 1
 	posture = 0
 	collision_layer = 0
@@ -460,14 +538,23 @@ func _surrender() -> void:
 		sprite.play(&"stagger")
 		sprite.pause()
 		sprite.frame = 0
-	sprite.rotation_degrees = Vector3.ZERO
-	sprite.modulate = Color(0.92, 0.90, 0.86, 1.0)
+	sprite.modulate = Color(0.90, 0.88, 0.84, 1.0)
+	_spawn_dropped_weapon()
+	if _surrender_tween != null and _surrender_tween.is_valid():
+		_surrender_tween.kill()
+	var bow_deg: float = -11.0 * float(_facing if _facing != 0 else -1)
+	_surrender_tween = create_tween()
+	_surrender_tween.set_parallel(true)
+	_surrender_tween.tween_property(sprite, "position:y", _base_sprite_y - 0.18, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_surrender_tween.tween_property(sprite, "scale", Vector3(1.02, 0.87, 1.0), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_surrender_tween.tween_property(sprite, "rotation_degrees:z", bow_deg, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_emit_stats()
 	surrendered.emit(gold_drop)
 	defeated.emit(gold_drop)
 
 
 func _die() -> void:
+	_used_death_path = true
 	is_dead = true
 	is_defeated = true
 	hp = 0
@@ -507,6 +594,8 @@ func _physics_process(delta: float) -> void:
 	elif _deflect_window_open:
 		sprite.modulate = Color(1.0, 0.90, 0.58, 1.0)
 		CombatTelegraphFX.pulse_glint(_amber_glint, Color(1.0, 0.82, 0.24, 1.0), _glint_phase, 24.0)
+	elif is_surrendered:
+		sprite.modulate = Color(0.90, 0.88, 0.84, 1.0)
 	else:
 		sprite.modulate = Color.WHITE
 	_execute_label.visible = is_staggered_executable()
