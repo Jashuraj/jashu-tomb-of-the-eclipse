@@ -8,25 +8,69 @@
   "scenes": [
     {
       "scene": 1,
-      "speaker": "NARRATOR",
-      "title": "THE OATH STONE",
+      "speaker": "OATH STONE",
+      "title": "THE THREE KNOCKS",
       "time_tag": "OATH STONE SUMMIT",
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "",
-      "subtitle": "Three slow knocks echoed from the Oath Stone. Tariq sealed the cave.",
-      "sfx": "comic_panel_hit",
-      "duration_sec": 5.0
+      "subtitle": "Knock. Knock. Knock. The exact rhythm from Pier Nine echoed from the stone.",
+      "sfx": "crate_knock_three",
+      "duration_sec": 4.6
     },
     {
       "scene": 2,
+      "speaker": "JASHU",
+      "title": "THE DRUGGED CUP",
+      "time_tag": "BETRAYAL REVEALED",
+      "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
+      "vo_path": "",
+      "subtitle": "Tariq spiked my drink and altered every memory I pulled from the stone.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 3,
+      "speaker": "KAREEM",
+      "title": "THE FRAMING",
+      "time_tag": "BETRAYAL REVEALED",
+      "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
+      "vo_path": "",
+      "subtitle": "He wrote the kill order Rashid carried. He framed me to hide his own hands.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 4,
+      "speaker": "DR. TARIQ",
+      "title": "THE SEAL",
+      "time_tag": "SUMMIT COLLAPSE",
+      "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
+      "vo_path": "",
+      "subtitle": "Tariq blew the charges at the mouth. Rock thundered down and sealed Jashu inside.",
+      "sfx": "gun_parry_boom",
+      "duration_sec": 5.0
+    },
+    {
+      "scene": 5,
+      "speaker": "NOUR",
+      "title": "WEST RIDGE RESCUE",
+      "time_tag": "OUTSIDE THE MOUNTAIN",
+      "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
+      "vo_path": "",
+      "subtitle": "Inside, the dead step closer. Outside, Nour and Kareem dig hard at the west ridge.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 5.0
+    },
+    {
+      "scene": 6,
       "speaker": "NARRATOR",
-      "title": "THE OATH STONE",
-      "time_tag": "OATH STONE SUMMIT",
+      "title": "THE SECOND CROWN",
+      "time_tag": "SEASON I FINALE",
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "",
       "subtitle": "Can Nour and Kareem save Jashu before the mountain closes?",
       "sfx": "comic_panel_hit",
-      "duration_sec": 5.0
+      "duration_sec": 5.4
     }
   ]
 }

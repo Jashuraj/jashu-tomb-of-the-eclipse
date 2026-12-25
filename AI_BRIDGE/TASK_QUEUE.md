@@ -7,10 +7,10 @@
 
 
 **Coordination rule:** Antigravity should execute T-010 through T-013 in order, update the bridge with evidence, and push after each coherent milestone. Do not wait for the user to paste review text or authorize the next already-approved campaign task. Keep D08 protected. Final comic art, final voice recording and broad Phase 2 visual redesign remain deferred.
-- [ ] **T-010 (`CGR-001-D` P0):** Add full 3-step Mind Room Lie Breaker false-memory reveal in L11 (`D05`; keep L02 subtle only).
-- [ ] **T-011 (`CGR-001-E` P0):** Expand L16 Oath Stone betrayal sequence (drugged drink, altered memories, death order, Kareem framing, explosives, cave seal, Nour & Kareem rescue start, exact 3-knock echo `D02`, `D07`).
-- [ ] **T-012 (`CGR-001-F` P1):** Expand L10 quarry/gunship environmental encounter (crane/chain traversal, power routing, collapsing escape, arena screenshots).
-- [ ] **T-013 (`CGR-001-G/H` P1):** Replace generic coin/checkpoint/layout templates across L03–L16 with distinct authored gameplay loops (without overwriting hand-edited files).
+- [x] **T-010 (`CGR-001-D` P0):** Added reusable `mind_rooms` loader in `s1r_level_base.gd` and L11 full 3-step Mind Room Lie Breaker false-memory reveal (`D05`; L02 kept subtle).
+- [x] **T-011 (`CGR-001-E` P0):** Expanded L16 Oath Stone betrayal sequence (5 Tariq revelations, `CaveSealBlock`, 6-panel collapse/rescue ending, exact 3-knock echo `D02`, exact `D07`).
+- [x] **T-012 (`CGR-001-F` P1):** Expanded L10 quarry/gunship encounter (cover walls, chain/ledge, wall-run, power lever, 5-slab gantry, post-boss collapsing escape, arena + escape screenshots).
+- [x] **T-013 (`CGR-001-G/H` P1):** Upgraded L03–L09 and L12–L15 to distinct authored loops, >=2 checkpoints, >=2 walls, varied coins/chests, traps/traversals, and zero capsule NPCs.
 - [ ] **T-002:** User manual playtest of L01–L02 and full PC + Android runs of L01–L16.
 - [ ] **T-003:** Resolve any gameplay, collision, combat, or boss-tuning issues logged in `CHATGPT_REVIEW.md` and `KNOWN_BUGS.md`.
 - [ ] **T-004:** Wire `ChapterSelectOverlay` to reboot scenes once approved (currently points to legacy `GameManager.LEVEL_SCENES`).
@@ -30,3 +30,4 @@
 - [x] **C-007:** Local branch `ai/season1-production` and `AI_BRIDGE/` created without touching `data/levels/s1_l02.json`.
 - [x] **C-008:** ChatGPT Review #1 resolved: non-lethal `boss_duelist.gd` surrender for Rashid & Kareem (`D04` + L16), 3 animated Quarry Workers in L12 capturing Rashid alive, real fighting ally Kareem sprite in L15, real Nour sprite in L16.
 - [x] **C-009:** CGR-001 A/B/C follow-up complete: `_is_enemy_targetable()` across all `Jashu.gd` selector/fire paths + stale lock clearing, provisional disarm/dropped-weapon tweens, animated L12 worker capture approach (no teleport), strengthened L12/L15/L16 tests (**275 checks**), fresh L12/L16 GPU captures.
+- [x] **C-010:** T-010 through T-013 completed (**331 campaign checks**, exit `0`): reusable `mind_rooms` + L11 Lie Breaker, L16 5-beat betrayal/seal/6-panel ending, L10 quarry arena + collapsing escape, L03–L15 distinct loops & zero capsule NPCs, 4 fresh GPU captures.

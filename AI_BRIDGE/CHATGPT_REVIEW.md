@@ -292,3 +292,16 @@ The changed source and test code now support marking A/B/C as **resolved at prot
 **Conclusion:** CGR-001 A/B/C are now closed at the provisional implementation/test level. Season 1 is **not yet a complete playable-first milestone**. Antigravity should continue T-010 through T-013 without waiting for the user to relay another prompt. Keep final comic art, final VO, and broad visual redesign deferred.
 
 **D08:** This review did not access `data/levels/s1_l02.json`.
+
+---
+
+## Resolution Update — T-010 through T-013 Playable-First Milestone (2026-12-25)
+
+Completed ChatGPT's ordered campaign queue (`T-010`, `T-011`, `T-012`, `T-013`) on `ai/season1-production`:
+- **`T-010` / `CGR-001-D` (RESOLVED — prototype level):** Reusable `mind_rooms` loader in `s1r_level_base.gd` reusing `StoneRecallZone` + `MindRoomOverlay`. L11 (`s1r_l11.json`) now has a full 3-step `BEFORE`/`EVENT`/`AFTER` Lie Breaker exposing the altered rockfall echo (`clue_winch_cut_lie`), unlocking `EchoSealGate`, recording `GameManager.record_mind_lie_broken()`, and updating `s1_l11_ending.json`. L02 stays subtle (`D05`).
+- **`T-011` / `CGR-001-E` (RESOLVED — prototype level):** L16 Oath Stone now echoes exact 3 knocks (`D02`), records all 5 Tariq betrayal revelations (drugged drink, altered memories, death order, Kareem framing, explosives), spawns solid `CaveSealBlock` behind Jashu (`seal_x=96.0`), and plays a 6-scene ending comic ending with exact `D07` question.
+- **`T-012` / `CGR-001-F` (RESOLVED — prototype level):** L10 Gunship arena now includes granite cover walls, crane chain + flanking ledge, wall-run ramp, `l10_power_lever` disabling `ArenaTurret_1`, 2 checkpoints, 5-slab collapsing gantry bridge, post-boss `collapsing_escape` with falling stone hazards, and subtle `D09` Cairo funding seal.
+- **`T-013` / `CGR-001-G/H` (RESOLVED — prototype level):** Upgraded L03–L09 and L12–L15 JSONs so every level L03–L16 has >=2 checkpoints, >=2 authored walls/pillars, distinct varied coin/chest routes, location-specific traversals/traps, continuity story beats, and real `AnimatedSprite3D` NPCs (added `khaled` & `tariq` sheet hooks; zero capsule NPCs left).
+- **Evidence:** `test_s1_reboot_campaign.tscn` (**331 checks**, exit `0`), `test_m4_l15` (`0`), `test_m4_l20` (`0`), `test_polish_fixes` (`39`, `0`), `test_l01_pilot` (`68`, `0`), `test_l02_reboot` (`66`, `0`), `test_aaa_pass1` (`0`). Fresh GPU captures saved under `AI_BRIDGE/VISUAL_REVIEW/`: `l10_gunship_arena.png`, `l10_collapsing_escape.png`, `l11_mind_room_reveal.png`, `l16_oath_stone_sealed.png`.
+- **Remaining:** `ChapterSelectOverlay` still routes to legacy scenes (`test_aaa_pass1.gd:134` asserts 20 cards); 2 nonfatal transition lambda logs remain; `hold_worker` walk cycle, empty-handed duelist surrender art, dark `_mat_steel` decks, final comic art, final VO, and user PC/Android playtesting remain pending.
+- **D08:** `data/levels/s1_l02.json` untouched.

@@ -53,10 +53,66 @@
       "style": "steel"
     }
   ],
-  "walls": [],
-  "wall_runs": [],
-  "ledges": [],
-  "chains": [],
+  "walls": [
+    {
+      "id": "ObeliskBlock_1",
+      "x": 16.0,
+      "y": 1.5,
+      "z": -1.7,
+      "w": 4.4,
+      "h": 3.0,
+      "d": 0.8,
+      "layer": 0
+    },
+    {
+      "id": "ObeliskCut_2",
+      "x": 58.0,
+      "y": 1.7,
+      "z": -1.7,
+      "w": 3.8,
+      "h": 3.4,
+      "d": 0.8,
+      "layer": 0
+    },
+    {
+      "id": "QuarryPost_3",
+      "x": 92.0,
+      "y": 1.9,
+      "z": -1.8,
+      "w": 1.8,
+      "h": 3.8,
+      "d": 0.7,
+      "layer": 0
+    }
+  ],
+  "wall_runs": [
+    {
+      "id": "QuarryCutRun",
+      "x_start": 44.0,
+      "x_end": 54.0,
+      "base_y": 0.6,
+      "height": 3.2,
+      "weight_shift_required": false
+    }
+  ],
+  "ledges": [
+    {
+      "id": "QuarryWinchLedge",
+      "x": 36.0,
+      "y": 2.6,
+      "width_m": 4.6
+    }
+  ],
+  "chains": [
+    {
+      "id": "QuarryLoadChain",
+      "x": 40.5,
+      "top_y": 6.4,
+      "length_m": 3.9,
+      "variant": "swing",
+      "linked_ledge_id": "QuarryWinchLedge"
+    }
+  ],
   "unstable_floors": [
     {
       "id": "TrolleyDeck_1",
@@ -93,7 +149,7 @@
     {
       "id": "QuarryTurret_1",
       "type": "turret",
-      "x": 42.0,
+      "x": 52.0,
       "y": 0.0,
       "range_m": 10.0,
       "phase_offset": 0.0
@@ -103,17 +159,32 @@
       "type": "turret",
       "x": 86.0,
       "y": 0.0,
-      "range_m": 10.0,
+      "range_m": 9.5,
       "phase_offset": 1.4
+    },
+    {
+      "id": "QuarryBoulder_1",
+      "type": "boulder",
+      "x": 74.0,
+      "y": 0.0,
+      "run_distance_m": 18.0,
+      "damage": 24
     }
   ],
   "checkpoints": [
     {
       "id": "s1r_l09_cp_1",
-      "x": 18.0,
+      "x": 20.0,
       "y": 0.0,
-      "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT ACTIVATED"
+      "skin": "WINCH_STATION",
+      "hud_label": "CHECKPOINT \u2014 TURRET CONTROL"
+    },
+    {
+      "id": "s1r_l09_cp_2",
+      "x": 64.0,
+      "y": 0.0,
+      "skin": "WINCH_STATION",
+      "hud_label": "CHECKPOINT \u2014 OBELISK RAMP"
     }
   ],
   "pickups": {
@@ -122,47 +193,67 @@
         "id": "s1r_l09_coin_01",
         "x": 10.0,
         "y": 1.0,
-        "value": 15
+        "value": 10
       },
       {
         "id": "s1r_l09_coin_02",
-        "x": 18.0,
+        "x": 24.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l09_coin_03",
-        "x": 26.0,
-        "y": 1.0,
-        "value": 15
+        "x": 36.0,
+        "y": 3.6,
+        "value": 25
       },
       {
         "id": "s1r_l09_coin_04",
-        "x": 34.0,
-        "y": 1.0,
-        "value": 15
+        "x": 49.0,
+        "y": 2.2,
+        "value": 20
       },
       {
         "id": "s1r_l09_coin_05",
-        "x": 42.0,
+        "x": 68.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l09_coin_06",
-        "x": 50.0,
+        "x": 80.0,
         "y": 1.0,
-        "value": 15
+        "value": 20
+      },
+      {
+        "id": "s1r_l09_coin_07",
+        "x": 96.0,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l09_coin_08",
+        "x": 110.0,
+        "y": 1.0,
+        "value": 20
       }
     ],
     "chests": [
       {
         "id": "s1r_l09_cache_01",
-        "x": 16.0,
+        "x": 22.0,
         "y": 0.45,
         "coins": 40,
-        "ammo": 12,
+        "ammo": 16,
         "heal": 35
+      },
+      {
+        "id": "s1r_l09_cache_02",
+        "x": 98.0,
+        "y": 0.45,
+        "coins": 30,
+        "ammo": 12,
+        "heal": 25
       }
     ],
     "shards": []
@@ -191,10 +282,16 @@
   ],
   "story_beats": [
     {
-      "id": "l09_b1",
-      "x_trigger": 16.0,
+      "id": "l09_start",
+      "x_trigger": 7.0,
+      "speaker": "Nour",
+      "line": "Those flipped stone shipments track right into Aswan Quarry. Watch the turrets."
+    },
+    {
+      "id": "l09_blocks",
+      "x_trigger": 62.0,
       "speaker": "Jashu",
-      "line": "Turret grid ahead. Hit that control lever to shut it down."
+      "line": "Massive cut blocks staged for a hidden vault... someone rich is paying for this."
     }
   ],
   "comics": {

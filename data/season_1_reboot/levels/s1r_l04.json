@@ -61,8 +61,48 @@
       "style": "floor"
     }
   ],
-  "walls": [],
-  "wall_runs": [],
+  "walls": [
+    {
+      "id": "HullRib_1",
+      "x": 14.0,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.0,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "AuctionCrate_1",
+      "x": 42.0,
+      "y": 1.0,
+      "z": -1.6,
+      "w": 3.2,
+      "h": 2.0,
+      "d": 0.7,
+      "layer": 0
+    },
+    {
+      "id": "VaultFrame_L",
+      "x": 84.0,
+      "y": 1.8,
+      "z": -1.8,
+      "w": 1.8,
+      "h": 3.6,
+      "d": 0.6,
+      "layer": 0
+    }
+  ],
+  "wall_runs": [
+    {
+      "id": "ShipSideRun",
+      "x_start": 48.0,
+      "x_end": 58.0,
+      "base_y": 0.6,
+      "height": 3.2,
+      "weight_shift_required": false
+    }
+  ],
   "ledges": [
     {
       "id": "ShipRigLedge",
@@ -125,63 +165,99 @@
       "label": "UNLOCK VAULT"
     }
   ],
-  "traps": [],
+  "traps": [
+    {
+      "id": "ShipSwingBlade",
+      "type": "pendulum",
+      "x": 64.0,
+      "y": 0.0,
+      "damage": 20,
+      "phase_offset": 0.5
+    }
+  ],
   "checkpoints": [
     {
       "id": "s1r_l04_cp_1",
       "x": 18.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT ACTIVATED"
+      "hud_label": "CHECKPOINT \u2014 FORE HOLD"
+    },
+    {
+      "id": "s1r_l04_cp_2",
+      "x": 79.0,
+      "y": 0.0,
+      "skin": "WINCH_STATION",
+      "hud_label": "CHECKPOINT \u2014 AUCTION VAULT"
     }
   ],
   "pickups": {
     "coins": [
       {
         "id": "s1r_l04_coin_01",
-        "x": 10.0,
+        "x": 8.0,
         "y": 1.0,
-        "value": 15
+        "value": 10
       },
       {
         "id": "s1r_l04_coin_02",
-        "x": 18.0,
+        "x": 22.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l04_coin_03",
-        "x": 26.0,
-        "y": 1.0,
-        "value": 15
+        "x": 33.5,
+        "y": 3.6,
+        "value": 25
       },
       {
         "id": "s1r_l04_coin_04",
-        "x": 34.0,
-        "y": 1.0,
-        "value": 15
+        "x": 38.0,
+        "y": 3.6,
+        "value": 25
       },
       {
         "id": "s1r_l04_coin_05",
-        "x": 42.0,
+        "x": 53.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l04_coin_06",
+        "x": 71.0,
         "y": 1.0,
         "value": 15
       },
       {
-        "id": "s1r_l04_coin_06",
-        "x": 50.0,
+        "id": "s1r_l04_coin_07",
+        "x": 96.0,
         "y": 1.0,
-        "value": 15
+        "value": 20
+      },
+      {
+        "id": "s1r_l04_coin_08",
+        "x": 109.0,
+        "y": 1.0,
+        "value": 20
       }
     ],
     "chests": [
       {
         "id": "s1r_l04_cache_01",
-        "x": 16.0,
+        "x": 26.0,
         "y": 0.45,
         "coins": 40,
+        "ammo": 14,
+        "heal": 30
+      },
+      {
+        "id": "s1r_l04_cache_02",
+        "x": 98.0,
+        "y": 0.45,
+        "coins": 30,
         "ammo": 12,
-        "heal": 35
+        "heal": 30
       }
     ],
     "shards": [
@@ -197,7 +273,8 @@
     {
       "name": "Kareem",
       "x": 108.0,
-      "y": 0.0
+      "y": 0.0,
+      "sprite_sheet": "kareem_ally"
     }
   ],
   "enemies": [
@@ -225,10 +302,16 @@
   ],
   "story_beats": [
     {
-      "id": "l04_b1",
-      "x_trigger": 98.0,
-      "speaker": "Kareem",
-      "line": "Leave that shard alone! You don't know what it wakes!"
+      "id": "l04_intro",
+      "x_trigger": 6.0,
+      "speaker": "Jashu",
+      "line": "The manifest pointed right here. Shard 1 is locked in Kareem's cargo vault."
+    },
+    {
+      "id": "l04_flee",
+      "x_trigger": 99.0,
+      "speaker": "Nour",
+      "line": "That clay tag reads Nesu-Nakht! And Kareem just ran \u2014 he looked terrified of it."
     }
   ],
   "comics": {

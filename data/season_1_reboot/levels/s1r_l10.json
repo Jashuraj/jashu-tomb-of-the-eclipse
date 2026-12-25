@@ -4,29 +4,25 @@
     "season_num": 1,
     "slug": "iron_wing_down",
     "title": "IRON WING DOWN",
-    "location": "Aswan Quarry \u2014 Gunship Pit",
-    "objective_start": "BRING DOWN THE GUNSHIP RIG",
+    "location": "Aswan Quarry — Gunship Pit",
+    "objective_start": "DISABLE PYLON & DOWN THE GUNSHIP RIG",
     "ending_question": "Who sent this machine to guard the quarry?",
-    "ending_summary": "Provisional Boss 2 aerial battle. Radio tag shows Cairo funding (subtle D09 clue).",
+    "ending_summary": "Aswan Quarry Gunship Rig arena with overhead chain, flanking ledge, cover walls, power-routing lever, and post-boss collapsing crane escape (subtle D09 Cairo funding tag).",
     "biome_mode": "desert",
     "backdrop_path": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "music_explore": "res://assets/audio/music/l10_aswan_quarry.ogg",
     "music_combat": "res://assets/audio/music/l10_aswan_quarry.ogg",
-    "spawn_point": [
-      3.0,
-      0.5,
-      0.0
-    ],
-    "exit_x": 100.0,
+    "spawn_point": [3.0, 0.5, 0.0],
+    "exit_x": 114.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l10_iron_wing_down.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
     "is_finale": false,
     "require_boss_for_exit": true,
     "require_shard_for_exit": false,
-    "boss_defeated_message": "Gunship Rig disabled. A Cairo funding seal lies in the wreck.",
+    "boss_defeated_message": "Gunship Rig crashed! A Cairo funding seal lies inside the wreck.",
     "provisional_story": true,
     "canon_locks": {
       "crate_09_sealed": true,
@@ -36,106 +32,68 @@
     }
   },
   "floors": [
-    {
-      "id": "GunshipEntry",
-      "x_start": -3.0,
-      "x_end": 22.0,
-      "top_y": 0.0,
-      "thickness": 1.2,
-      "style": "floor"
-    },
-    {
-      "id": "GunshipArena",
-      "x_start": 22.0,
-      "x_end": 82.0,
-      "top_y": 0.0,
-      "thickness": 1.4,
-      "style": "steel"
-    },
-    {
-      "id": "GunshipExit",
-      "x_start": 82.0,
-      "x_end": 106.0,
-      "top_y": 0.0,
-      "thickness": 1.2,
-      "style": "floor"
-    }
+    {"id": "GunshipEntry", "x_start": -3.0, "x_end": 24.0, "top_y": 0.0, "thickness": 1.2, "style": "floor"},
+    {"id": "GunshipArena", "x_start": 24.0, "x_end": 84.0, "top_y": 0.0, "thickness": 1.4, "style": "steel"},
+    {"id": "GunshipEscapeDeck", "x_start": 106.0, "x_end": 120.0, "top_y": 0.0, "thickness": 1.2, "style": "floor"}
   ],
-  "walls": [],
-  "wall_runs": [],
-  "ledges": [],
-  "chains": [],
-  "unstable_floors": [],
+  "walls": [
+    {"id": "QuarryCover_1", "x": 36.0, "y": 1.2, "z": -1.6, "w": 3.4, "h": 2.4, "d": 0.6, "layer": 0},
+    {"id": "QuarryCover_2", "x": 58.0, "y": 1.3, "z": -1.6, "w": 3.6, "h": 2.6, "d": 0.6, "layer": 0},
+    {"id": "CranePylon_R", "x": 76.0, "y": 2.1, "z": -1.8, "w": 1.6, "h": 4.2, "d": 0.7, "layer": 0}
+  ],
+  "wall_runs": [
+    {"id": "QuarryFlankWall", "x_start": 40.0, "x_end": 52.0, "base_y": 0.6, "height": 3.4, "weight_shift_required": false}
+  ],
+  "ledges": [
+    {"id": "QuarryCraneLedge", "x": 30.5, "y": 2.6, "width_m": 4.8}
+  ],
+  "chains": [
+    {"id": "QuarryRigChain", "x": 35.0, "top_y": 6.6, "length_m": 4.1, "variant": "swing", "linked_ledge_id": "QuarryCraneLedge"}
+  ],
+  "unstable_floors": [
+    {"id": "EscapeGantry_1", "x": 86.5, "y": -0.25, "w": 3.2, "h": 0.65, "delay_s": 0.65, "skin": "steel"},
+    {"id": "EscapeGantry_2", "x": 91.0, "y": -0.25, "w": 3.2, "h": 0.65, "delay_s": 0.65, "skin": "steel"},
+    {"id": "EscapeGantry_3", "x": 95.5, "y": -0.25, "w": 3.2, "h": 0.65, "delay_s": 0.65, "skin": "steel"},
+    {"id": "EscapeGantry_4", "x": 100.0, "y": -0.25, "w": 3.2, "h": 0.65, "delay_s": 0.65, "skin": "steel"},
+    {"id": "EscapeGantry_5", "x": 104.2, "y": -0.25, "w": 3.0, "h": 0.65, "delay_s": 0.65, "skin": "steel"}
+  ],
   "gates": [
-    {
-      "id": "GunshipExitGate",
-      "x": 84.0,
-      "y": 1.85,
-      "w": 0.5,
-      "h": 3.7,
-      "style": "iron"
-    }
+    {"id": "GunshipExitGate", "x": 83.2, "y": 1.85, "w": 0.5, "h": 3.7, "style": "iron"}
   ],
-  "levers": [],
+  "levers": [
+    {"id": "l10_power_lever", "x": 20.5, "y": 0.0, "disables_turrets": true, "label": "REROUTE QUARRY POWER"}
+  ],
   "puzzles": [],
-  "traps": [],
-  "checkpoints": [
-    {
-      "id": "s1r_l10_cp_1",
-      "x": 18.0,
-      "y": 0.0,
-      "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT ACTIVATED"
-    }
+  "traps": [
+    {"id": "ArenaTurret_1", "type": "turret", "x": 47.0, "y": 0.0, "range_m": 10.0, "phase_offset": 0.4},
+    {"id": "CraneStone_1", "type": "falling_stone", "x": 66.0, "y": 0.0, "damage": 20}
   ],
+  "checkpoints": [
+    {"id": "s1r_l10_cp_1", "x": 17.0, "y": 0.0, "skin": "PORT_RELAY", "hud_label": "CHECKPOINT — PIT ENTRY"},
+    {"id": "s1r_l10_cp_2", "x": 81.0, "y": 0.0, "skin": "WINCH_STATION", "hud_label": "CHECKPOINT — CRANE BRIDGE"}
+  ],
+  "collapsing_escape": {
+    "trigger": "boss_defeated",
+    "toast": "CRANE COLLAPSING — SPRINT TO THE SHAFT!",
+    "speaker": "Jashu",
+    "line": "The wreck snapped the crane cables! Cross the gantry before it drops!",
+    "camera_trauma": 0.48,
+    "falling_x": [89.0, 96.5, 103.5]
+  },
   "pickups": {
     "coins": [
-      {
-        "id": "s1r_l10_coin_01",
-        "x": 10.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l10_coin_02",
-        "x": 18.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l10_coin_03",
-        "x": 26.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l10_coin_04",
-        "x": 34.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l10_coin_05",
-        "x": 42.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l10_coin_06",
-        "x": 50.0,
-        "y": 1.0,
-        "value": 15
-      }
+      {"id": "s1r_l10_coin_01", "x": 8.0, "y": 1.0, "value": 10},
+      {"id": "s1r_l10_coin_02", "x": 29.0, "y": 3.6, "value": 25},
+      {"id": "s1r_l10_coin_03", "x": 32.0, "y": 3.6, "value": 25},
+      {"id": "s1r_l10_coin_04", "x": 45.0, "y": 2.2, "value": 20},
+      {"id": "s1r_l10_coin_05", "x": 58.0, "y": 1.0, "value": 15},
+      {"id": "s1r_l10_coin_06", "x": 72.0, "y": 1.0, "value": 15},
+      {"id": "s1r_l10_coin_07", "x": 91.0, "y": 1.3, "value": 25},
+      {"id": "s1r_l10_coin_08", "x": 100.0, "y": 1.3, "value": 25}
     ],
     "chests": [
-      {
-        "id": "s1r_l10_cache_01",
-        "x": 16.0,
-        "y": 0.45,
-        "coins": 40,
-        "ammo": 12,
-        "heal": 35
-      }
+      {"id": "s1r_l10_cache_01", "x": 15.0, "y": 0.45, "coins": 40, "ammo": 18, "heal": 35},
+      {"id": "s1r_l10_cache_02", "x": 108.5, "y": 0.45, "coins": 30, "ammo": 12, "heal": 25}
     ],
     "shards": []
   },
@@ -148,20 +106,16 @@
       "y": 4.2,
       "z": -4.0,
       "arena_min_x": 28.0,
-      "arena_max_x": 78.0,
+      "arena_max_x": 80.0,
       "is_boss": true,
       "boss_title": "IRON WING GUNSHIP RIG",
       "gate_unlock_id": "GunshipExitGate"
     }
   ],
   "story_beats": [
-    {
-      "id": "l10_engage",
-      "x_trigger": 26.0,
-      "speaker": "Jashu",
-      "line": "Gunship overhead! Stay out of the spotlight!",
-      "triggers_boss": true
-    }
+    {"id": "l10_power", "x_trigger": 18.0, "speaker": "Jashu", "line": "Kill that support turret from the power switch before jumping into the pit."},
+    {"id": "l10_engage", "x_trigger": 26.5, "speaker": "Jashu", "line": "Gunship overhead! Use the chains and shoot it during the red flare!", "triggers_boss": true},
+    {"id": "l10_cairo_tag", "x_trigger": 107.0, "speaker": "Nour", "line": "That radio tag isn't local — its funding seal came straight out of Cairo."}
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l10_opening.json",

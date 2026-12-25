@@ -61,9 +61,53 @@
       "style": "floor"
     }
   ],
-  "walls": [],
+  "walls": [
+    {
+      "id": "WardenCol_L",
+      "x": 38.0,
+      "y": 2.0,
+      "z": -1.7,
+      "w": 1.6,
+      "h": 4.0,
+      "d": 0.7,
+      "layer": 0
+    },
+    {
+      "id": "WardenCol_R",
+      "x": 68.0,
+      "y": 2.0,
+      "z": -1.7,
+      "w": 1.6,
+      "h": 4.0,
+      "d": 0.7,
+      "layer": 0
+    },
+    {
+      "id": "ClawWall_End",
+      "x": 88.0,
+      "y": 1.7,
+      "z": -1.7,
+      "w": 3.4,
+      "h": 3.4,
+      "d": 0.6,
+      "layer": 0
+    }
+  ],
   "wall_runs": [],
-  "ledges": [],
+  "ledges": [
+    {
+      "id": "WardenPerch_L",
+      "x": 35.0,
+      "y": 2.5,
+      "width_m": 4.2
+    },
+    {
+      "id": "WardenPerch_R",
+      "x": 70.0,
+      "y": 2.5,
+      "width_m": 4.2
+    }
+  ],
   "chains": [],
   "unstable_floors": [],
   "gates": [
@@ -78,14 +122,31 @@
   ],
   "levers": [],
   "puzzles": [],
-  "traps": [],
+  "traps": [
+    {
+      "id": "EntrySpikes",
+      "type": "spikes",
+      "x": 14.0,
+      "y": 0.0,
+      "width_m": 2.4,
+      "damage": 18,
+      "phase_offset": 0.3
+    }
+  ],
   "checkpoints": [
     {
       "id": "s1r_l06_cp_1",
-      "x": 18.0,
+      "x": 22.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT ACTIVATED"
+      "hud_label": "CHECKPOINT \u2014 WARDEN GATE"
+    },
+    {
+      "id": "s1r_l06_cp_2",
+      "x": 82.5,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT \u2014 CLAW ARCH"
     }
   ],
   "pickups": {
@@ -98,33 +159,39 @@
       },
       {
         "id": "s1r_l06_coin_02",
-        "x": 18.0,
-        "y": 1.0,
-        "value": 15
+        "x": 35.0,
+        "y": 3.5,
+        "value": 25
       },
       {
         "id": "s1r_l06_coin_03",
-        "x": 26.0,
+        "x": 46.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l06_coin_04",
-        "x": 34.0,
+        "x": 62.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l06_coin_05",
-        "x": 42.0,
-        "y": 1.0,
-        "value": 15
+        "x": 70.0,
+        "y": 3.5,
+        "value": 25
       },
       {
         "id": "s1r_l06_coin_06",
-        "x": 50.0,
+        "x": 86.0,
         "y": 1.0,
-        "value": 15
+        "value": 20
+      },
+      {
+        "id": "s1r_l06_coin_07",
+        "x": 94.0,
+        "y": 1.0,
+        "value": 20
       }
     ],
     "chests": [
@@ -156,16 +223,16 @@
   "story_beats": [
     {
       "id": "l06_engage",
-      "x_trigger": 30.0,
+      "x_trigger": 28.0,
       "speaker": "Jashu",
-      "line": "Watch that stone maul! It's waking up!",
+      "line": "Watch its shield slam \u2014 wait for the amber spark to deflect!",
       "triggers_boss": true
     },
     {
-      "id": "l06_claw",
-      "x_trigger": 88.0,
+      "id": "l06_claws",
+      "x_trigger": 84.0,
       "speaker": "Jashu",
-      "line": "Wait. Claw marks on the inside of a sealed wall. Not a pickaxe."
+      "line": "Look at those deep claw marks inside sealed rock... no tool carved that."
     }
   ],
   "comics": {

@@ -170,15 +170,73 @@ func _run_all() -> void:
 		_assert(lvl.player.global_position.y >= -1.0, "L%02d pit fall did not recover player" % num)
 
 		# Interactable trigger sanity (levers, puzzles, shards, Oath Stone).
-		# Skip l12_cell_lever here so L12's dedicated block tests locked CellGate -> real lever pull -> yard march.
+		# Skip l12_cell_lever and mind_room entries here so dedicated L11/L12 blocks test their full flows cleanly.
 		for t: Dictionary in lvl._interact_targets:
-			if num == 12 and str(t.get("id", "")) == "l12_cell_lever":
+			var t_id: String = str(t.get("id", ""))
+			if num == 12 and t_id == "l12_cell_lever":
+				continue
+			if t.get("kind", &"") == &"mind_room":
+				continue
+			if num == 10 and t_id == "l10_power_lever":
 				continue
 			lvl.player.global_position = Vector3(float(t["x"]), 0.5, 0.0)
 			lvl._refresh_contextual_prompt()
 			lvl.trigger_active_interaction()
 		if num == 16:
 			_assert(lvl._oath_stone_echoed and lvl._oath_knock_count == 3, "L16 Oath Stone must echo exact 3 knocks (D02)")
+			_assert(lvl.oath_betrayal_beats_recorded == 5, "L16 Oath Stone must record all 5 Tariq betrayal revelations (got %d)" % lvl.oath_betrayal_beats_recorded)
+			_assert(lvl.cave_sealed, "L16 Oath Stone must trigger cave collapse seal-in")
+			var seal_blk: StaticBody3D = lvl.find_child("CaveSealBlock", true, false) as StaticBody3D
+			_assert(seal_blk != null and seal_blk.collision_layer == 1, "L16 CaveSealBlock must physically seal cavern")
+			var end_f: FileAccess = FileAccess.open("res://data/season_1_reboot/comics/s1_l16_ending.json", FileAccess.READ)
+			var end_j: Variant = JSON.parse_string(end_f.get_as_text()) if end_f != null else {}
+			if end_f != null:
+				end_f.close()
+			var end_scenes: Array = (end_j as Dictionary).get("scenes", []) if typeof(end_j) == TYPE_DICTIONARY else []
+			_assert(end_scenes.size() == 6, "L16 ending comic must present 6 betrayal/seal/rescue scenes (got %d)" % end_scenes.size())
+
+		# T-013 checks: distinct authored walls, >= 2 checkpoints, zero capsule NPCs across L03-L16.
+		_assert(lvl.spawned_checkpoint_count >= 2, "L%02d must have >= 2 checkpoints (got %d)" % [num, lvl.spawned_checkpoint_count])
+		_assert((lvl.level_data.get("walls", []) as Array).size() >= 2, "L%02d must include authored walls/pillars" % num)
+		for npc_node: Node in lvl.npcs_root.get_children():
+			var has_anim_sp: bool = false
+			for nc: Node in npc_node.get_children():
+				if nc is AnimatedSprite3D:
+					has_anim_sp = true
+			_assert(has_anim_sp, "L%02d NPC '%s' must use AnimatedSprite3D, not capsule" % [num, npc_node.name])
+
+		# T-012 checks: L10 quarry traversal, power lever disabling turret, and post-boss collapsing escape.
+		if num == 10:
+			_assert(lvl.spawned_chain_count >= 1 and lvl.spawned_ledge_count >= 1 and lvl.spawned_wall_run_count >= 1, "L10 must include quarry chain, ledge, and wall-run")
+			_assert(lvl.spawned_unstable_count >= 5, "L10 must include collapsing gantry bridge slabs")
+			_assert(lvl._turrets.size() >= 1 and not bool(lvl._turrets[0]["disabled"]), "L10 turret must start armed")
+			lvl.player.global_position = Vector3(20.5, 0.2, 0.0)
+			lvl._refresh_contextual_prompt()
+			lvl.trigger_active_interaction()
+			_assert(bool(lvl._turrets[0]["disabled"]), "L10 l10_power_lever must disable quarry support turret")
+			_assert(not lvl.escape_sequence_active, "L10 collapsing escape must wait until gunship falls")
+			if lvl._boss_node != null and lvl._boss_node.has_method(&"take_bullet_hit"):
+				lvl._on_boss_defeated()
+			_assert(lvl.escape_sequence_active, "L10 gunship defeat must trigger collapsing crane escape")
+			_assert(lvl.find_child("CollapseStone_89", true, false) != null, "L10 collapsing escape must spawn falling stone hazards")
+
+		# T-010 checks: L11 full 3-step Mind Room Lie Breaker false-memory reveal (D05).
+		if num == 11:
+			var echo_gate: StaticBody3D = lvl._gates.get("EchoSealGate", null) as StaticBody3D
+			_assert(echo_gate != null and echo_gate.collision_layer != 0, "L11 EchoSealGate must start locked")
+			var mr: MindRoomOverlay = lvl.open_mind_room_by_id("l11_false_memory")
+			_assert(mr != null and mr._steps.size() == 3, "L11 Mind Room must open with 3 steps (BEFORE/EVENT/AFTER)")
+			if mr != null:
+				mr.set_step(1)
+				mr.select_clue(&"clue_winch_cut_lie")
+				var shattered: bool = mr.attempt_shatter_selected()
+				_assert(shattered, "L11 EVENT lie clue must shatter inside Mind Room")
+				_assert(lvl.mind_lies_broken_here >= 1, "L11 mind_lies_broken_here must increment")
+				_assert(GameManager.current_mind_lie_ids.has("clue_winch_cut_lie"), "L11 shattered lie must record in GameManager")
+				_assert(echo_gate != null and echo_gate.collision_layer == 0, "L11 EchoSealGate must unlock after shattering false memory")
+				mr.close()
+				await tree.process_frame
+				_assert(not tree.paused, "L11 closing Mind Room must unpause tree")
 
 		if spec.has("shard"):
 			var sh_num: int = int(spec["shard"])

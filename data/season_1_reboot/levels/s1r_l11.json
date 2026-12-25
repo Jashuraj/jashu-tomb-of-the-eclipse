@@ -5,21 +5,17 @@
     "slug": "pink_stone_echo",
     "title": "PINK STONE ECHO",
     "location": "Pink Granite Nile Barge",
-    "objective_start": "SURVIVE THE BARGE ROCKFALL",
+    "objective_start": "SURVIVE BARGE & BREAK THE FALSE MEMORY",
     "ending_question": "Why did Kareem save the man he was chasing?",
-    "ending_summary": "Provisional barge route. Falling rock save by Kareem and full false-memory reveal (D05).",
+    "ending_summary": "Pink granite barge trench with chains, rockfalls, Kareem's rescue, and full 3-step Mind Room false-memory reveal (D05).",
     "biome_mode": "ship",
     "backdrop_path": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/auction_ship/tex_ship_hull_panel.png",
     "music_explore": "res://assets/audio/music/l12_nile_barge.ogg",
     "music_combat": "res://assets/audio/music/l4_auction_combat.ogg",
-    "spawn_point": [
-      3.0,
-      0.5,
-      0.0
-    ],
-    "exit_x": 108.0,
+    "spawn_point": [3.0, 0.5, 0.0],
+    "exit_x": 114.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
@@ -36,151 +32,137 @@
     }
   },
   "floors": [
-    {
-      "id": "PinkDeckA",
-      "x_start": -3.0,
-      "x_end": 54.0,
-      "top_y": 0.0,
-      "thickness": 1.2,
-      "style": "floor"
-    },
-    {
-      "id": "PinkDeckB",
-      "x_start": 58.0,
-      "x_end": 114.0,
-      "top_y": 0.0,
-      "thickness": 1.2,
-      "style": "floor"
-    }
+    {"id": "PinkDeckA", "x_start": -3.0, "x_end": 54.0, "top_y": 0.0, "thickness": 1.2, "style": "floor"},
+    {"id": "PinkDeckB", "x_start": 58.0, "x_end": 120.0, "top_y": 0.0, "thickness": 1.2, "style": "floor"}
   ],
-  "walls": [],
-  "wall_runs": [],
-  "ledges": [],
-  "chains": [],
+  "walls": [
+    {"id": "BargeBulkhead_A", "x": 14.0, "y": 1.3, "z": -1.7, "w": 3.6, "h": 2.6, "d": 0.5, "layer": 0},
+    {"id": "GraniteCrate_A", "x": 45.0, "y": 1.0, "z": -1.5, "w": 3.0, "h": 2.0, "d": 0.7, "layer": 0},
+    {"id": "GranitePillar_B", "x": 81.5, "y": 1.5, "z": -1.8, "w": 2.0, "h": 3.0, "d": 0.6, "layer": 0}
+  ],
+  "wall_runs": [
+    {"id": "BargeHullRun", "x_start": 40.0, "x_end": 51.0, "base_y": 0.6, "height": 3.4, "weight_shift_required": false}
+  ],
+  "ledges": [
+    {"id": "BargeRigLedge", "x": 24.5, "y": 2.5, "width_m": 5.0}
+  ],
+  "chains": [
+    {"id": "BargeCraneChain", "x": 31.5, "top_y": 6.4, "length_m": 4.0, "variant": "swing", "linked_ledge_id": "BargeRigLedge"}
+  ],
   "unstable_floors": [
-    {
-      "id": "BargeLoad_1",
-      "x": 56.0,
-      "y": -0.25,
-      "w": 3.0,
-      "h": 0.65,
-      "delay_s": 0.72,
-      "skin": "wood"
-    }
+    {"id": "BargeLoad_1", "x": 56.0, "y": -0.25, "w": 3.2, "h": 0.65, "delay_s": 0.72, "skin": "wood"}
   ],
-  "gates": [],
+  "gates": [
+    {"id": "EchoSealGate", "x": 92.0, "y": 1.85, "w": 0.5, "h": 3.7, "style": "iron"}
+  ],
   "levers": [],
   "puzzles": [],
-  "traps": [
+  "mind_rooms": [
     {
-      "id": "FallingBlock_1",
-      "type": "falling_stone",
-      "x": 38.0,
+      "id": "l11_false_memory",
+      "x": 84.0,
       "y": 0.0,
-      "damage": 22
-    },
-    {
-      "id": "FallingBlock_2",
-      "type": "falling_stone",
-      "x": 76.0,
-      "y": 0.0,
-      "damage": 22
+      "title": "Pink Granite Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — EXPOSE FALSE MEMORY",
+      "unlocks_gate_id": "EchoSealGate",
+      "reward_coins": 45,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "That memory was edited! Kareem cut the winch rope to push me clear!",
+      "steps": [
+        {
+          "label": "BEFORE",
+          "summary": "Dock crew loads pink granite onto the barge. A Cairo courier passes a sealed order over the rail.",
+          "echoes": [
+            {"id": "l11_courier", "sheet": "npc", "cell": [0, 0], "world_pos": [82.0, 1.024, -0.8], "flip_h": false, "tint": [0.26, 0.94, 1.0, 1.0]},
+            {"id": "l11_worker", "sheet": "smuggler", "cell": [0, 0], "world_pos": [84.4, 1.024, -0.9], "flip_h": true, "tint": [0.24, 0.86, 0.98, 1.0]}
+          ],
+          "clues": [
+            {
+              "id": "clue_cairo_seal",
+              "title": "Cairo Freight Seal",
+              "note": "The rigging order came stamped from Cairo, not from Kareem's river crew.",
+              "world_pos": [82.2, 1.8, -0.4],
+              "is_mind_lie": false,
+              "lie_hint": "This seal is real. Scrub to EVENT to check the falling block."
+            }
+          ]
+        },
+        {
+          "label": "EVENT",
+          "summary": "Your memory shows Kareem shoving you into the slab. Look closer at the snapped winch cable.",
+          "echoes": [
+            {"id": "l11_kareem_lie", "sheet": "smuggler", "cell": [2, 2], "world_pos": [84.0, 1.024, -0.75], "flip_h": true, "tint": [0.26, 0.94, 1.0, 1.0], "is_lie_flicker": true},
+            {"id": "l11_jashu_echo", "sheet": "jashu", "cell": [0, 0], "world_pos": [85.8, 1.024, -0.85], "flip_h": true, "tint": [0.22, 0.82, 0.96, 1.0]}
+          ],
+          "clues": [
+            {
+              "id": "clue_winch_cut_lie",
+              "title": "Altered Rockfall Memory",
+              "note": "Your echo shows Kareem throwing you under the block, yet the dry pink stone remembers fresh knife marks on the winch and his hand pulling you clear.",
+              "world_pos": [84.2, 1.92, -0.4],
+              "is_mind_lie": true,
+              "reveal_note": "FALSE MEMORY SHATTERED: Someone altered this echo to frame Kareem. He cut the rope and saved Jashu!"
+            }
+          ]
+        },
+        {
+          "label": "AFTER",
+          "summary": "Dust settles around the split pink block. Kareem slips east toward the granite prison.",
+          "echoes": [
+            {"id": "l11_after_kareem", "sheet": "npc", "cell": [4, 0], "world_pos": [85.5, 1.024, -0.8], "flip_h": false, "tint": [0.28, 0.90, 1.0, 1.0]}
+          ],
+          "clues": [
+            {
+              "id": "clue_prison_warning",
+              "title": "Kareem's Scratched Arrow",
+              "note": "Chalk marks point toward the granite prison: 'Ask Rashid who signed the kill order.'",
+              "world_pos": [85.5, 1.55, -0.4],
+              "is_mind_lie": false,
+              "lie_hint": "That arrow is genuine. Check EVENT to shatter the altered memory."
+            }
+          ]
+        }
+      ]
     }
   ],
+  "traps": [
+    {"id": "FallingBlock_1", "type": "falling_stone", "x": 38.0, "y": 0.0, "damage": 22},
+    {"id": "FallingBlock_2", "type": "falling_stone", "x": 70.0, "y": 0.0, "damage": 22}
+  ],
   "checkpoints": [
-    {
-      "id": "s1r_l11_cp_1",
-      "x": 18.0,
-      "y": 0.0,
-      "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT ACTIVATED"
-    }
+    {"id": "s1r_l11_cp_1", "x": 16.0, "y": 0.0, "skin": "WINCH_STATION", "hud_label": "CHECKPOINT — FORE DECK"},
+    {"id": "s1r_l11_cp_2", "x": 77.0, "y": 0.0, "skin": "WINCH_STATION", "hud_label": "CHECKPOINT — ECHO BLOCK"}
   ],
   "pickups": {
     "coins": [
-      {
-        "id": "s1r_l11_coin_01",
-        "x": 10.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l11_coin_02",
-        "x": 18.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l11_coin_03",
-        "x": 26.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l11_coin_04",
-        "x": 34.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l11_coin_05",
-        "x": 42.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l11_coin_06",
-        "x": 50.0,
-        "y": 1.0,
-        "value": 15
-      }
+      {"id": "s1r_l11_coin_01", "x": 9.0, "y": 1.0, "value": 10},
+      {"id": "s1r_l11_coin_02", "x": 22.5, "y": 3.5, "value": 20},
+      {"id": "s1r_l11_coin_03", "x": 25.5, "y": 3.5, "value": 20},
+      {"id": "s1r_l11_coin_04", "x": 43.0, "y": 2.1, "value": 15},
+      {"id": "s1r_l11_coin_05", "x": 47.0, "y": 2.1, "value": 15},
+      {"id": "s1r_l11_coin_06", "x": 63.0, "y": 1.0, "value": 15},
+      {"id": "s1r_l11_coin_07", "x": 98.0, "y": 1.0, "value": 20},
+      {"id": "s1r_l11_coin_08", "x": 106.0, "y": 1.0, "value": 20}
     ],
     "chests": [
-      {
-        "id": "s1r_l11_cache_01",
-        "x": 16.0,
-        "y": 0.45,
-        "coins": 40,
-        "ammo": 12,
-        "heal": 35
-      }
+      {"id": "s1r_l11_cache_01", "x": 19.5, "y": 0.45, "coins": 40, "ammo": 14, "heal": 35},
+      {"id": "s1r_l11_cache_02", "x": 96.0, "y": 0.45, "coins": 35, "ammo": 10, "heal": 25}
     ],
     "shards": []
   },
   "npcs": [
-    {
-      "name": "Kareem",
-      "x": 86.0,
-      "y": 0.0
-    }
+    {"name": "Kareem", "x": 74.0, "y": 0.0, "sprite_sheet": "kareem_ally"}
   ],
   "enemies": [
-    {
-      "id": "l11_flank_1",
-      "archetype": "knife_flanker",
-      "x": 28.0,
-      "y": 0.12
-    },
-    {
-      "id": "l11_breach_1",
-      "archetype": "breacher_shotgun",
-      "x": 68.0,
-      "y": 0.12
-    },
-    {
-      "id": "l11_smug_1",
-      "archetype": "smuggler_melee",
-      "x": 96.0,
-      "y": 0.12
-    }
+    {"id": "l11_flank_1", "archetype": "knife_flanker", "x": 29.0, "y": 0.12},
+    {"id": "l11_rifle_1", "archetype": "ironwing_rifle", "x": 48.0, "y": 0.12},
+    {"id": "l11_breach_1", "archetype": "breacher_shotgun", "x": 66.0, "y": 0.12},
+    {"id": "l11_smug_1", "archetype": "smuggler_melee", "x": 102.0, "y": 0.12}
   ],
   "story_beats": [
-    {
-      "id": "l11_reveal",
-      "x_trigger": 84.0,
-      "speaker": "Kareem",
-      "line": "Get down! That rock's loose! The memory they showed you was fake!"
-    }
+    {"id": "l11_start", "x_trigger": 8.0, "speaker": "Jashu", "line": "That radio order came from Cairo. Check the dry pink granite ahead."},
+    {"id": "l11_save", "x_trigger": 72.0, "speaker": "Kareem", "line": "Get down! That rock's loose! Touch the dry stone — the memory they fed you is fake!"}
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l11_opening.json",

@@ -8,20 +8,31 @@
   "scenes": [
     {
       "scene": 1,
-      "speaker": "JASHU",
+      "speaker": "KAREEM",
       "title": "PINK STONE ECHO",
       "time_tag": "PINK GRANITE NILE BARGE",
       "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
       "vo_path": "",
-      "subtitle": "Kareem shoved me clear of the slab. And the memory on the stone was altered.",
+      "subtitle": "Get down! I cut the winch before the slab crushed you.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 5.0
+      "duration_sec": 4.5
     },
     {
       "scene": 2,
+      "speaker": "JASHU",
+      "title": "PINK STONE ECHO",
+      "time_tag": "MIND ROOM REVEAL",
+      "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+      "vo_path": "",
+      "subtitle": "My own echo lied to me. Someone altered it to blame Kareem.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 3,
       "speaker": "NARRATOR",
       "title": "PINK STONE ECHO",
-      "time_tag": "PINK GRANITE NILE BARGE",
+      "time_tag": "GRANITE PRISON ROAD",
       "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
       "vo_path": "",
       "subtitle": "Why did Kareem save the man he was chasing?",

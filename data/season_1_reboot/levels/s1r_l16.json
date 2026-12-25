@@ -5,20 +5,16 @@
     "slug": "the_oath_stone",
     "title": "THE OATH STONE",
     "location": "Oath Stone Summit",
-    "objective_start": "REACH THE OATH STONE",
+    "objective_start": "FACE KAREEM & TOUCH THE OATH STONE",
     "ending_question": "Can Nour and Kareem save Jashu before the mountain closes?",
-    "ending_summary": "Provisional Season 1 Finale. Exact 3-knock echo (D02) and locked D07 ending card.",
+    "ending_summary": "Season 1 Finale. Non-lethal Kareem duel, exact 3-knock echo (D02), full 5-part Tariq betrayal truth, cave collapse seal-in, Nour & Kareem rescue start, locked D07 ending card.",
     "biome_mode": "desert",
     "backdrop_path": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
     "floor_texture": "res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
     "wall_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
     "music_explore": "res://assets/audio/music/boss_duel_finale.ogg",
     "music_combat": "res://assets/audio/music/boss_duel_finale.ogg",
-    "spawn_point": [
-      3.0,
-      0.5,
-      0.0
-    ],
+    "spawn_point": [3.0, 0.5, 0.0],
     "exit_x": 118.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
@@ -36,135 +32,90 @@
     }
   },
   "floors": [
-    {
-      "id": "SummitStart",
-      "x_start": -3.0,
-      "x_end": 30.0,
-      "top_y": 0.0,
-      "thickness": 1.2,
-      "style": "floor"
-    },
-    {
-      "id": "SummitArena",
-      "x_start": 38.0,
-      "x_end": 92.0,
-      "top_y": 0.0,
-      "thickness": 1.4,
-      "style": "floor"
-    },
-    {
-      "id": "SummitOath",
-      "x_start": 92.0,
-      "x_end": 124.0,
-      "top_y": 0.0,
-      "thickness": 1.4,
-      "style": "floor"
-    }
+    {"id": "SummitStart", "x_start": -3.0, "x_end": 30.0, "top_y": 0.0, "thickness": 1.2, "style": "floor"},
+    {"id": "SummitArena", "x_start": 38.0, "x_end": 92.0, "top_y": 0.0, "thickness": 1.4, "style": "floor"},
+    {"id": "SummitOath", "x_start": 92.0, "x_end": 124.0, "top_y": 0.0, "thickness": 1.4, "style": "floor"}
   ],
-  "walls": [],
-  "wall_runs": [],
-  "ledges": [],
+  "walls": [
+    {"id": "SummitStelaL", "x": 12.0, "y": 1.8, "z": -1.8, "w": 1.4, "h": 3.6, "d": 0.6, "layer": 0},
+    {"id": "SummitPillarR", "x": 103.5, "y": 2.0, "z": -1.8, "w": 1.8, "h": 4.0, "d": 0.7, "layer": 0}
+  ],
+  "wall_runs": [
+    {"id": "SummitCliffRun", "x_start": 20.0, "x_end": 28.5, "base_y": 0.7, "height": 3.4, "weight_shift_required": false}
+  ],
+  "ledges": [
+    {"id": "SummitOverlook", "x": 16.0, "y": 2.5, "width_m": 4.6}
+  ],
   "chains": [],
   "unstable_floors": [
-    {
-      "id": "SummitRun_1",
-      "x": 32.0,
-      "y": -0.25,
-      "w": 3.0,
-      "h": 0.65,
-      "delay_s": 0.68,
-      "skin": "stone"
-    },
-    {
-      "id": "SummitRun_2",
-      "x": 35.5,
-      "y": -0.25,
-      "w": 3.0,
-      "h": 0.65,
-      "delay_s": 0.68,
-      "skin": "stone"
-    }
+    {"id": "SummitRun_1", "x": 32.0, "y": -0.25, "w": 3.0, "h": 0.65, "delay_s": 0.68, "skin": "stone"},
+    {"id": "SummitRun_2", "x": 35.5, "y": -0.25, "w": 3.0, "h": 0.65, "delay_s": 0.68, "skin": "stone"}
   ],
   "gates": [
-    {
-      "id": "OathGate",
-      "x": 92.0,
-      "y": 1.9,
-      "w": 0.6,
-      "h": 3.8,
-      "style": "tomb"
-    }
+    {"id": "OathGate", "x": 92.0, "y": 1.9, "w": 0.6, "h": 3.8, "style": "tomb"}
   ],
   "levers": [],
   "puzzles": [],
-  "traps": [],
-  "checkpoints": [
-    {
-      "id": "s1r_l16_cp_1",
-      "x": 18.0,
-      "y": 0.0,
-      "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT ACTIVATED"
-    }
+  "traps": [
+    {"id": "SummitTrap_1", "type": "falling_stone", "x": 24.0, "y": 0.0, "damage": 20}
   ],
-  "pickups": {
-    "coins": [
+  "checkpoints": [
+    {"id": "s1r_l16_cp_1", "x": 14.0, "y": 0.0, "skin": "ANCIENT_STATUE", "hud_label": "CHECKPOINT — SUMMIT RIDGE"},
+    {"id": "s1r_l16_cp_2", "x": 39.5, "y": 0.0, "skin": "ANCIENT_STATUE", "hud_label": "CHECKPOINT — OATH ARENA"}
+  ],
+  "oath_stone": {
+    "x": 112.0,
+    "y": 0.0,
+    "betrayal_beats": [
       {
-        "id": "s1r_l16_coin_01",
-        "x": 10.0,
-        "y": 1.0,
-        "value": 15
+        "evidence_title": "OATH TRUTH 1 — DRUGGED DRINK",
+        "speaker": "Oath Stone",
+        "line": "Tariq slipped poison into your cup before you reached the summit."
       },
       {
-        "id": "s1r_l16_coin_02",
-        "x": 18.0,
-        "y": 1.0,
-        "value": 15
+        "evidence_title": "OATH TRUTH 2 — ALTERED MEMORIES",
+        "speaker": "Oath Stone",
+        "line": "He tampered with your earlier Stone Recall echoes to steer you straight here."
       },
       {
-        "id": "s1r_l16_coin_03",
-        "x": 26.0,
-        "y": 1.0,
-        "value": 15
+        "evidence_title": "OATH TRUTH 3 — DEATH ORDER",
+        "speaker": "Oath Stone",
+        "line": "He signed the order Rashid carried — Jashu was never meant to leave alive."
       },
       {
-        "id": "s1r_l16_coin_04",
-        "x": 34.0,
-        "y": 1.0,
-        "value": 15
+        "evidence_title": "OATH TRUTH 4 — KAREEM FRAMED",
+        "speaker": "Oath Stone",
+        "line": "Tariq framed Kareem from the start to hide who paid for the gunship."
       },
       {
-        "id": "s1r_l16_coin_05",
-        "x": 42.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l16_coin_06",
-        "x": 50.0,
-        "y": 1.0,
-        "value": 15
+        "evidence_title": "OATH TRUTH 5 — EXPLOSIVES RIGGED",
+        "speaker": "Dr. Tariq",
+        "line": "Charges are set along the mouth! Stay down with your forgotten king!"
       }
     ],
+    "collapse_seal": {
+      "seal_x": 96.0,
+      "toast": "TARIQ SEALED THE CAVE!"
+    }
+  },
+  "pickups": {
+    "coins": [
+      {"id": "s1r_l16_coin_01", "x": 10.0, "y": 1.0, "value": 15},
+      {"id": "s1r_l16_coin_02", "x": 16.0, "y": 3.5, "value": 25},
+      {"id": "s1r_l16_coin_03", "x": 24.5, "y": 2.0, "value": 15},
+      {"id": "s1r_l16_coin_04", "x": 34.0, "y": 1.2, "value": 20},
+      {"id": "s1r_l16_coin_05", "x": 46.0, "y": 1.0, "value": 15},
+      {"id": "s1r_l16_coin_06", "x": 78.0, "y": 1.0, "value": 15},
+      {"id": "s1r_l16_coin_07", "x": 101.0, "y": 1.0, "value": 25}
+    ],
     "chests": [
-      {
-        "id": "s1r_l16_cache_01",
-        "x": 16.0,
-        "y": 0.45,
-        "coins": 40,
-        "ammo": 12,
-        "heal": 35
-      }
+      {"id": "s1r_l16_cache_01", "x": 18.0, "y": 0.45, "coins": 45, "ammo": 18, "heal": 40},
+      {"id": "s1r_l16_cache_02", "x": 94.0, "y": 0.45, "coins": 30, "ammo": 12, "heal": 40}
     ],
     "shards": []
   },
   "npcs": [
-    {
-      "name": "Nour",
-      "x": 114.0,
-      "y": 0.0,
-      "sprite_sheet": "nour"
-    }
+    {"name": "Nour", "x": 115.0, "y": 0.0, "sprite_sheet": "nour"}
   ],
   "enemies": [
     {
@@ -179,34 +130,17 @@
       "boss_title": "KAREEM",
       "gate_unlock_id": "OathGate"
     },
-    {
-      "id": "l16_husk_1",
-      "archetype": "linen_husk",
-      "x": 98.0,
-      "y": 0.12
-    },
-    {
-      "id": "l16_khopesh_1",
-      "archetype": "khopesh_guardian",
-      "x": 110.0,
-      "y": 0.12
-    }
+    {"id": "l16_husk_1", "archetype": "linen_husk", "x": 98.5, "y": 0.12},
+    {"id": "l16_crawler_1", "archetype": "tomb_crawler", "x": 104.5, "y": 0.12},
+    {"id": "l16_khopesh_1", "archetype": "khopesh_guardian", "x": 110.0, "y": 0.12}
   ],
   "story_beats": [
-    {
-      "id": "l16_engage",
-      "x_trigger": 44.0,
-      "speaker": "Kareem",
-      "line": "Show me you're ready for what Tariq buried.",
-      "triggers_boss": true
-    }
+    {"id": "l16_approach", "x_trigger": 11.0, "speaker": "Nour", "line": "All four shards hum together. Kareem waits on the summit shelf."},
+    {"id": "l16_engage", "x_trigger": 44.0, "speaker": "Kareem", "line": "Show me you're ready for what Tariq buried.", "triggers_boss": true},
+    {"id": "l16_oath_near", "x_trigger": 106.0, "speaker": "Jashu", "line": "The stone is pulsing... three slow knocks inside the rock."}
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l16_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l16_ending.json"
-  },
-  "oath_stone": {
-    "x": 106.0,
-    "y": 0.0
   }
 }

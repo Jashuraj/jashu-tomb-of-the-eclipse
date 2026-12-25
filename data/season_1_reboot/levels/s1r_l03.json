@@ -61,7 +61,38 @@
       "style": "floor"
     }
   ],
-  "walls": [],
+  "walls": [
+    {
+      "id": "ViaductPier_A",
+      "x": 16.0,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.4,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "TrainCar_Bulkhead",
+      "x": 50.0,
+      "y": 1.3,
+      "z": -1.7,
+      "w": 4.2,
+      "h": 2.6,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "SignalArch_B",
+      "x": 76.0,
+      "y": 1.9,
+      "z": -1.8,
+      "w": 1.8,
+      "h": 3.8,
+      "d": 0.6,
+      "layer": 0
+    }
+  ],
   "wall_runs": [
     {
       "id": "ViaductWallRun",
@@ -137,63 +168,113 @@
     }
   ],
   "puzzles": [],
-  "traps": [],
+  "traps": [
+    {
+      "id": "ViaductSparks_1",
+      "type": "spikes",
+      "x": 28.0,
+      "y": 0.0,
+      "width_m": 2.2,
+      "damage": 16,
+      "phase_offset": 0.0
+    },
+    {
+      "id": "ViaductFall_1",
+      "type": "falling_stone",
+      "x": 66.0,
+      "y": 0.0,
+      "damage": 18
+    }
+  ],
   "checkpoints": [
     {
       "id": "s1r_l03_cp_1",
-      "x": 18.0,
+      "x": 21.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT ACTIVATED"
+      "hud_label": "CHECKPOINT \u2014 PLATFORM"
+    },
+    {
+      "id": "s1r_l03_cp_2",
+      "x": 72.0,
+      "y": 0.0,
+      "skin": "METRO_RELAY",
+      "hud_label": "CHECKPOINT \u2014 SIGNAL BOX"
     }
   ],
   "pickups": {
     "coins": [
       {
         "id": "s1r_l03_coin_01",
-        "x": 10.0,
+        "x": 9.0,
         "y": 1.0,
-        "value": 15
+        "value": 10
       },
       {
         "id": "s1r_l03_coin_02",
-        "x": 18.0,
-        "y": 1.0,
+        "x": 14.5,
+        "y": 2.2,
         "value": 15
       },
       {
         "id": "s1r_l03_coin_03",
-        "x": 26.0,
+        "x": 24.0,
         "y": 1.0,
-        "value": 15
+        "value": 10
       },
       {
         "id": "s1r_l03_coin_04",
-        "x": 34.0,
-        "y": 1.0,
-        "value": 15
+        "x": 37.0,
+        "y": 3.6,
+        "value": 25
       },
       {
         "id": "s1r_l03_coin_05",
-        "x": 42.0,
+        "x": 41.5,
+        "y": 3.6,
+        "value": 25
+      },
+      {
+        "id": "s1r_l03_coin_06",
+        "x": 55.0,
+        "y": 1.4,
+        "value": 15
+      },
+      {
+        "id": "s1r_l03_coin_07",
+        "x": 63.5,
         "y": 1.0,
         "value": 15
       },
       {
-        "id": "s1r_l03_coin_06",
-        "x": 50.0,
+        "id": "s1r_l03_coin_08",
+        "x": 84.0,
+        "y": 2.4,
+        "value": 20
+      },
+      {
+        "id": "s1r_l03_coin_09",
+        "x": 103.0,
         "y": 1.0,
-        "value": 15
+        "value": 20
       }
     ],
     "chests": [
       {
         "id": "s1r_l03_cache_01",
-        "x": 16.0,
+        "x": 19.0,
         "y": 0.45,
-        "coins": 40,
-        "ammo": 12,
-        "heal": 35
+        "coins": 35,
+        "ammo": 14,
+        "heal": 30
+      },
+      {
+        "id": "s1r_l03_cache_02",
+        "x": 89.0,
+        "y": 0.45,
+        "coins": 25,
+        "ammo": 10,
+        "heal": 25
       }
     ],
     "shards": []
@@ -232,16 +313,22 @@
   ],
   "story_beats": [
     {
-      "id": "l03_b1",
-      "x_trigger": 12.0,
-      "speaker": "Nour (Radio)",
-      "line": "Keep moving. Shield guards patrol the center span."
+      "id": "l03_open_beat",
+      "x_trigger": 6.0,
+      "speaker": "Nour",
+      "line": "Shipping records show the stolen manifest left on tonight's viaduct train."
     },
     {
-      "id": "l03_b2",
-      "x_trigger": 100.0,
+      "id": "l03_mid_beat",
+      "x_trigger": 48.0,
       "speaker": "Jashu",
-      "line": "Manifest names Kareem's Nile barge."
+      "line": "Iron Wing guards locked the express car. Hit the signal lever ahead."
+    },
+    {
+      "id": "l03_manifest",
+      "x_trigger": 83.0,
+      "speaker": "Jashu",
+      "line": "Got the manifest! It names Kareem's auction barge on the Nile."
     }
   ],
   "comics": {
