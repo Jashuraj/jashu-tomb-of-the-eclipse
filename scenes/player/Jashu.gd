@@ -1453,7 +1453,8 @@ func request_dodge() -> void:
 		return
 	_end_wall_run()
 	_dodge_timer = tuning.dodge_duration
-	_iframe_timer = tuning.dodge_iframes
+	# Dodge invulnerability must cover the full dodge movement; shorter i-frames cause late-frame hazard hits.
+	_iframe_timer = maxf(tuning.dodge_iframes, tuning.dodge_duration)
 	_dodge_cooldown = tuning.dodge_duration + tuning.dodge_cooldown
 	_afterimage_spawn_step = 1
 	_pulse_squash(Vector2(1.12, 0.90))
