@@ -106,3 +106,10 @@ The user has played through the campaign and reports clearing all levels in roug
 - [ ] **T-032 — Replace temporary `W2_`/`W3_` layouts with ChatGPT per-level authored designs (`L01–L16`):** See `AI_BRIDGE/LAYOUT_REQUEST_FOR_CHATGPT.md`. Apply Act 1–4 JSON layouts preserving `D01–D10`, Mummy Canon Lock (`L14` = `linen_husk` only, `L15` = `tomb_crawler` + `khopesh_guardian` debut), and replacing L15 fume/keycard boxes.
 
 **ChatGPT commits already on this branch:** `60e611f` (L01 exact-line resolution), `5feeae4` (distinct L01 generator entries), `90bb338` (unique-clip regression), `d627aa2` (VO stream/playback assertions), `b077b31` (split composite captions into per-speaker turn records), `4dade24` (sequential comic VO playback), `80edbc7` (5-panel speaker-order asset tests), `73937d4` (panel-turn duration sync), `4e7e5ee` (speaker/subtitle display follows each turn), and `8f8a054` (asset test supports per-turn clips). Keep all changes. D08 remains protected.
+
+
+## ChatGPT Layout Delivery — Act 1 (2026-12-25)
+
+- [x] **Act 1 design handoff delivered:** Updated `AI_BRIDGE/LAYOUT_REQUEST_FOR_CHATGPT.md` with bespoke room-by-room layout direction for L01–L04, coordinate ranges for L03/L04, encounter grammar, story staging, approved canon boundaries, and an implementation acceptance gate.
+- [ ] **Act 1 implementation / runtime QA:** Antigravity to implement the L03/L04 route redesign (replace repeated `W2_`/`W3_` wings with authored station/trench/express-roof and ship/ballast/winch/vault spaces), preserve tested L01/L02 scenes, run Godot suites, capture 1280x720 evidence, and report real first-clear timings. Design handoff is not implementation completion.
+- **Commit:** `7d3f6a253ac129074dfd8d6f0313b5f66430b0bf` (documentation-only handoff; no gameplay JSON or scene files changed by ChatGPT).
