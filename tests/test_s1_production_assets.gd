@@ -101,7 +101,15 @@ func _run() -> void:
 					var sc: Dictionary = sc_raw as Dictionary
 					if not str(sc.get("subtitle", "")).strip_edges().is_empty():
 						var cvp: String = str(sc.get("vo_path", ""))
-						_assert(not cvp.is_empty() and ResourceLoader.exists(cvp), "Comic %s slide missing VO: %s" % [fn, str(sc.get("subtitle", "")).left(36)])
+						var panel_vo_lines: Array = sc.get("vo_lines", [])
+						if panel_vo_lines.is_empty():
+							_assert(not cvp.is_empty() and ResourceLoader.exists(cvp), "Comic %s slide missing VO: %s" % [fn, str(sc.get("subtitle", "")).left(36)])
+						else:
+							_assert(cvp.is_empty(), "Comic %s composite panel must not use a single-voice fallback" % fn)
+							for turn_raw: Variant in panel_vo_lines:
+								var turn: Dictionary = turn_raw as Dictionary
+								var turn_path: String = str(turn.get("vo_path", ""))
+								_assert(not turn_path.is_empty() and ResourceLoader.exists(turn_path), "Comic %s has a missing per-speaker VO turn" % fn)
 
 	# 4c. Multi-speaker L02 panels must have independent, ordered, valid speaker clips.
 	var required_multi_turns: Dictionary = {
