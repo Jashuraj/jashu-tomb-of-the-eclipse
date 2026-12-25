@@ -120,13 +120,10 @@ static func spawn_death_dust_puff(parent: Node, world_pos: Vector3, tint: Color 
 	root.add_child(p)
 	p.global_position = world_pos + Vector3(0.0, 0.35, 0.14)
 	p.emitting = true
-	var tree: SceneTree = root.get_tree()
-	if tree != null:
-		var t: SceneTreeTimer = tree.create_timer(0.95, true, false, true)
-		t.timeout.connect(func() -> void:
-			if is_instance_valid(p):
-				p.queue_free()
-		)
+	var p_tw: Tween = p.create_tween()
+	p_tw.set_ignore_time_scale(true)
+	p_tw.tween_interval(0.95)
+	p_tw.tween_callback(p.queue_free)
 
 
 static func spawn_explosion_burst(parent: Node, world_pos: Vector3, blast_scale: float = 3.2) -> void:
@@ -152,13 +149,10 @@ static func spawn_explosion_burst(parent: Node, world_pos: Vector3, blast_scale:
 	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(burst)
 	burst.global_position = world_pos + Vector3(0.0, blast_scale * 0.34, 0.25)
-	var tw: Tween = root.create_tween()
+	var tw: Tween = burst.create_tween()
 	tw.set_ignore_time_scale(true)
 	tw.set_parallel(true)
 	tw.tween_property(burst, "scale", Vector3(1.35, 1.35, 1.35), 0.32)
 	tw.tween_property(mat, "albedo_color:a", 0.0, 0.42)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(burst):
-			burst.queue_free()
-	)
+	tw.chain().tween_callback(burst.queue_free)
 	spawn_death_dust_puff(parent, world_pos, Color(0.28, 0.24, 0.22, 0.72))

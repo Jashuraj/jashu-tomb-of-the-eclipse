@@ -66,6 +66,25 @@ const LEVEL_SCENES: Dictionary = {
 	20: LEVEL_20_SCENE_PATH,
 }
 
+const REBOOT_LEVEL_SCENES: Dictionary = {
+	1: "res://scenes/levels/s1_reboot/s1r_l01_pier_nine.tscn",
+	2: "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn",
+	3: "res://scenes/levels/s1_reboot/s1r_l03_the_night_viaduct.tscn",
+	4: "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
+	5: "res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn",
+	6: "res://scenes/levels/s1_reboot/s1r_l06_the_sand_warden.tscn",
+	7: "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
+	8: "res://scenes/levels/s1_reboot/s1r_l08_forty_three_degrees.tscn",
+	9: "res://scenes/levels/s1_reboot/s1r_l09_the_unfinished_obelisk.tscn",
+	10: "res://scenes/levels/s1_reboot/s1r_l10_iron_wing_down.tscn",
+	11: "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
+	12: "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
+	13: "res://scenes/levels/s1_reboot/s1r_l13_the_bitter_cup.tscn",
+	14: "res://scenes/levels/s1_reboot/s1r_l14_the_first_alphabet.tscn",
+	15: "res://scenes/levels/s1_reboot/s1r_l15_the_broken_seal.tscn",
+	16: "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
+}
+
 const POWER_ORDER: Array[StringName] = [
 	&"stone_recall",
 	&"weight_shift",
@@ -258,6 +277,17 @@ func continue_game() -> Error:
 		return load_scene(reboot_target)
 	var lvl: int = int(SaveManager.current_data.get("current_level", 1))
 	return start_level(lvl)
+
+
+func start_reboot_level(level_num: int) -> Error:
+	var target: String = str(REBOOT_LEVEL_SCENES.get(level_num, ""))
+	if target.is_empty() or not ResourceLoader.exists(target):
+		return start_level(level_num)
+	clear_level_run_state()
+	checkpoint_scene_path = target
+	SaveManager.current_data["current_level"] = level_num
+	SaveManager.current_data["reboot_resume_scene"] = target
+	return load_scene(target)
 
 
 func start_level(level_num: int) -> Error:

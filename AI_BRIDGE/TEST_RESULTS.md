@@ -7,7 +7,7 @@
 | --- | --- | --- | --- | --- |
 | `tests/test_polish_fixes.tscn` | 39 | 0 | PASS | Crate tutorial, exact drop transform, unsafe drop block, no teleport, AABB crane dmg + i-frames, Crate 09 41% height, target lock/LOS, Android target buttons |
 | `tests/test_l01_pilot.tscn` | 68 | 0 | PASS | Full 7-zone L01, knocks, seal check, chief shield/flank, Crate 09 van load, enabled `NextLevelBtn`, L3 locked |
-| `tests/test_l01_to_l02_progression.tscn` | 41 | 0 | PASS | L01 -> TransitionManager -> L02 opening comic, coins/upgrades/unlocks persisted, Title Continue routes to reboot L02. Note: 2 nonfatal freed lambda capture errors logged |
+| `tests/test_l01_to_l02_progression.tscn` | 41 | 0 | PASS | L01 -> TransitionManager -> L02 opening comic, coins/upgrades/unlocks persisted, Title Continue routes to reboot L02. **Zero lambda errors** (fixed in `combat_telegraph_fx.gd`) |
 | `tests/test_l02_reboot.tscn` | 66 | 0 | PASS | L02 zones, Stone Recall, puzzle, Keeper Flame, 1 isolated knock (`D02`), zero mummies, `NextLevelBtn` -> L03 |
 | `tests/test_ledge_grip.tscn` | 37 | 0 | PASS | ClimbableLedge grab, shimmy, mantle, drop, chain transfers |
 | `tests/test_s1_audio_pack.tscn` | 220 | 0 | PASS | All 64 `AUDIO_MANIFEST.json` OGGs (14 ambience + 50 SFX) exist and load, all 5 buses (`Master`, `Music`, `SFX`, `VO`, `Ambience`) present, no-restart ambience crossfade, 3D SFX pool, `D02` Oath Stone 3-knock guard L16-only, unique L03–L16 ambience map |

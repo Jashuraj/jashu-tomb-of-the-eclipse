@@ -13,10 +13,10 @@
 - [x] **T-013 (`CGR-001-G/H` P1):** Upgraded L03–L09 and L12–L15 to distinct authored loops, >=2 checkpoints, >=2 walls, varied coins/chests, traps/traversals, and zero capsule NPCs.
 - [ ] **T-002:** User manual playtest of L01–L02 and full PC + Android runs of L01–L16.
 - [ ] **T-003:** Resolve any gameplay, collision, combat, or boss-tuning issues logged in `CHATGPT_REVIEW.md` and `KNOWN_BUGS.md`.
-- [ ] **T-004:** Wire `ChapterSelectOverlay` to reboot scenes once approved (currently points to legacy `GameManager.LEVEL_SCENES`).
-- [ ] **T-005:** Remove two nonfatal freed lambda capture errors during L01 -> L02 transition.
+- [x] **T-004:** Wired `ChapterSelectOverlay` cards 1–16 to `GameManager.start_reboot_level()` (`REBOOT_LEVEL_SCENES`) while keeping legacy `LEVEL_SCENES` and 20-card test intact.
+- [x] **T-005:** Fixed root cause of two freed lambda capture errors in `systems/combat_telegraph_fx.gd` using node-owned tweens. `test_l01_to_l02_progression.tscn` prints zero errors.
 - [ ] **T-006 (Deferred Phase 2):** Coordinated visual redesign across L01–L16 using user's complete layout JSON package.
-- [ ] **T-007 (Deferred):** Replace temp VO line `S1_L01_COMIC_02.ogg` and update `tools/gen_shared_v2_assets.py` lines 327/378 matching `"There are people who may try to take it."`.
+- [x] **T-007:** Replaced stale `"my buyer won't wait"` line in `tools/gen_shared_v2_assets.py` lines 327/378 and regenerated temp `S1_L01_COMIC_02.ogg` (`8.08s`, bumped `duration_sec` to `8.4`). Final human VO remains under `T-008`.
 - [ ] **T-008 (Deferred):** Final comic panel art (`L02–L16`) and approved voice recordings (`D10`).
 - [ ] **T-009:** Export and test PC and Android builds under `gl_compatibility`.
 
@@ -32,6 +32,7 @@
 - [x] **C-009:** CGR-001 A/B/C follow-up complete: `_is_enemy_targetable()` across all `Jashu.gd` selector/fire paths + stale lock clearing, provisional disarm/dropped-weapon tweens, animated L12 worker capture approach (no teleport), strengthened L12/L15/L16 tests (**275 checks**), fresh L12/L16 GPU captures.
 - [x] **C-010:** T-010 through T-013 completed (**331 campaign checks**, exit `0`): reusable `mind_rooms` + L11 Lie Breaker, L16 5-beat betrayal/seal/6-panel ending, L10 quarry arena + collapsing escape, L03–L15 distinct loops & zero capsule NPCs, 4 fresh GPU captures.
 - [x] **C-011:** T-015 audio pack generated & wired (14 ambience + 50 SFX, `Ambience` bus, crossfade, 3D pool, `D02` L16-only guard, `test_s1_audio_pack` **220 checks**), T-016 score stems audited, `_mat_steel` upgraded to `tex_ship_steel_deck.png`.
+- [x] **C-012:** Fixed remaining open code/audio bugs: regenerated `S1_L01_COMIC_02.ogg` + generator lines, fixed `combat_telegraph_fx.gd` freed lambda errors (zero errors on L01->L02), routed `ChapterSelectOverlay` 1–16 to reboot scenes, lifted HUD `ContextPill` above active dialogue.
 
 
 ## New User-Authorized Production Pass — execute directly

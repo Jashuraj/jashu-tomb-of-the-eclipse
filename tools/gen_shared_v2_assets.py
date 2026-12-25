@@ -324,7 +324,7 @@ def gen_l01_opening_comic() -> None:
     # Generate 4 short SAPI temp VO clips (total ~24 s -> inside 15-35 s Blueprint target).
     lines = [
         ("S1_L01_COMIC_01", "Narrator", "Alexandria Harbor. Rain hammers Pier Nine as Kareem's barge prepares to sail before dawn.", "Microsoft David Desktop", -1),
-        ("S1_L01_COMIC_02", "Dr. Tariq", "Jashu, my buyer won't wait. Get aboard that barge and recover Crate 09 tonight.", "Microsoft George Desktop", 0),
+        ("S1_L01_COMIC_02", "Dr. Tariq", "Jashu. There are people who may try to take it. Get aboard that barge and recover Crate 09 tonight.", "Microsoft George Desktop", 0),
         ("S1_L01_COMIC_03", "Dr. Tariq", "Do not open it. Keep the iron seal intact and bring it to my Cairo truck.", "Microsoft George Desktop", 0),
         ("S1_L01_COMIC_04", "Jashu", "Sealed box, fast extraction, full pay. The barge leaves soon. I'm going in.", "Microsoft Mark Desktop", 0),
     ]
@@ -375,7 +375,7 @@ def gen_l01_opening_comic() -> None:
                 "time_tag": "RADIO CALL",
                 "image": "res://assets/comics/season_1/level_01/opening_02.webp",
                 "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_02.ogg",
-                "subtitle": "Jashu, my buyer won't wait. Get aboard that barge and recover Crate 09 tonight.",
+                "subtitle": "Jashu. There are people who may try to take it. Get aboard that barge and recover Crate 09 tonight.",
                 "sfx": "comic_page_turn",
                 "duration_sec": 6.0,
             },

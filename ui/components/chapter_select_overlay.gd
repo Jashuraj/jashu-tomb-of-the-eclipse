@@ -426,7 +426,10 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 			AudioManager.play_sfx(&"ui_click", 0.04)
 			GameManager.clear_level_run_state()
 			chapter_selected.emit(lvl)
-			GameManager.start_level(lvl)
+			if lvl <= 16 and GameManager.REBOOT_LEVEL_SCENES.has(lvl):
+				GameManager.start_reboot_level(lvl)
+			else:
+				GameManager.start_level(lvl)
 		)
 	wrapper.add_child(hit)
 

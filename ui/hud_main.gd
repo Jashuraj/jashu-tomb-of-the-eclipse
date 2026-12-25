@@ -288,6 +288,9 @@ func _ready() -> void:
 	if _vignette_rect != null:
 		move_child(_vignette_rect, 0)
 	debug_label.visible = false
+	DialogueManager.dialogue_started.connect(_on_dialogue_visibility_changed)
+	DialogueManager.dialogue_ended.connect(_on_dialogue_visibility_ended)
+	_sync_context_pill_offset()
 	set_process(false)
 
 
@@ -309,6 +312,10 @@ func _exit_tree() -> void:
 		GameManager.active_power_changed.disconnect(_on_active_power_changed)
 	if GameManager.touch_hud_override_changed.is_connected(_on_touch_override_changed):
 		GameManager.touch_hud_override_changed.disconnect(_on_touch_override_changed)
+	if DialogueManager.dialogue_started.is_connected(_on_dialogue_visibility_changed):
+		DialogueManager.dialogue_started.disconnect(_on_dialogue_visibility_changed)
+	if DialogueManager.dialogue_ended.is_connected(_on_dialogue_visibility_ended):
+		DialogueManager.dialogue_ended.disconnect(_on_dialogue_visibility_ended)
 
 
 func _setup_aaa_chrome() -> void:
@@ -1411,8 +1418,28 @@ func _on_ammo_changed(mag: int, reserve: int, reloading: bool) -> void:
 		ammo_label.add_theme_color_override("font_color", EclipseAAATheme.IVORY)
 
 
+func _on_dialogue_visibility_changed(_speaker: String, _line: String) -> void:
+	_sync_context_pill_offset()
+
+
+func _on_dialogue_visibility_ended() -> void:
+	_sync_context_pill_offset()
+
+
+func _sync_context_pill_offset() -> void:
+	if context_pill == null:
+		return
+	if DialogueManager.is_showing:
+		context_pill.offset_top = -140.0
+		context_pill.offset_bottom = -102.0
+	else:
+		context_pill.offset_top = -44.0
+		context_pill.offset_bottom = -6.0
+
+
 func _on_context_prompt_changed(text: String) -> void:
 	context_label.text = text
+	_sync_context_pill_offset()
 	context_pill.visible = not _modal_ui_blocked and not text.is_empty()
 
 
