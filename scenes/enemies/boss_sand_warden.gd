@@ -86,6 +86,7 @@ func _ready() -> void:
 	var fb: Dictionary = LevelJsonApplier.get_boss_tuning_fallback("s1_l05")
 	if not fb.is_empty() and not _tuning_applied:
 		apply_boss_tuning(fb)
+	DifficultyConfig.apply_to_enemy(self)
 	_configure_sprite()
 	_build_telegraph_cues()
 	_audio = EnemyAudioComponent.new()
@@ -804,7 +805,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				_state = &"idle"
 				var base_cd: float = 1.05 if phase == 1 else (0.76 if phase == 2 else 0.56)
-				_attack_cooldown = base_cd / _attack_speed_mult
+				_attack_cooldown = DifficultyConfig.scale_recovery(self, base_cd / _attack_speed_mult)
 				sprite.play(&"idle")
 	else:
 		_attack_cooldown -= delta

@@ -15,6 +15,7 @@ var _phase: StringName = &"retracted"
 var _enabled: bool = true
 var _hit_cooldown: float = 0.0
 var _spike_rig: Node3D = null
+var _spike_sprite: Sprite3D = null
 var _tip_glow_mat: StandardMaterial3D = null
 
 
@@ -76,13 +77,7 @@ func _build_visuals() -> void:
 		sp.pixel_size = width_m / maxf(float(tex.get_width()), 1.0)
 		sp.position = Vector3(0.0, 0.55, 0.08)
 		_spike_rig.add_child(sp)
-		var warn_bar := MeshInstance3D.new()
-		var wbm := BoxMesh.new()
-		wbm.size = Vector3(width_m * 0.85, 0.08, 0.14)
-		warn_bar.mesh = wbm
-		warn_bar.material_override = _tip_glow_mat
-		warn_bar.position = Vector3(0.0, 0.92, 0.18)
-		_spike_rig.add_child(warn_bar)
+		_spike_sprite = sp
 	else:
 		var cols: int = maxi(3, int(round(width_m / 0.55)))
 		for i: int in cols:
@@ -141,22 +136,29 @@ func _physics_process(delta: float) -> void:
 		&"retracted":
 			_spike_rig.position.y = lerpf(_spike_rig.position.y, -0.78, minf(1.0, delta * 12.0))
 			_tip_glow_mat.emission_energy_multiplier = 0.0
+			if _spike_sprite != null:
+				_spike_sprite.modulate = Color.WHITE
 			if _timer >= retracted_sec:
 				_timer = 0.0
 				_phase = &"warning"
-				AudioManager.play_sfx(&"sfx_trap_spike_warn", 0.08, -8.0)
+				AudioManager.play_sfx_near(global_position, &"sfx_trap_spike_warn", 14.0, 0.08, -8.0)
 		&"warning":
 			# Tips peek through the iron grate with subtle rattle warning.
 			var rattle: float = sin(_timer * 55.0) * 0.03
 			_spike_rig.position.y = lerpf(_spike_rig.position.y, -0.58 + rattle, minf(1.0, delta * 16.0))
-			_tip_glow_mat.emission_energy_multiplier = 1.6 + 0.9 * sin(_timer * 26.0)
+			var pulse_w: float = 0.5 + 0.5 * sin(_timer * 26.0)
+			_tip_glow_mat.emission_energy_multiplier = 1.1 + 0.6 * pulse_w
+			if _spike_sprite != null:
+				_spike_sprite.modulate = Color(1.0 + 0.45 * pulse_w, 0.72, 0.44, 1.0)
 			if _timer >= warning_sec:
 				_timer = 0.0
 				_phase = &"extended"
-				AudioManager.play_sfx(&"sfx_trap_spike_snap", 0.05, -4.0)
+				AudioManager.play_sfx_near(global_position, &"sfx_trap_spike_snap", 14.0, 0.05, -4.0)
 		&"extended":
 			_spike_rig.position.y = lerpf(_spike_rig.position.y, 0.02, minf(1.0, delta * 28.0))
-			_tip_glow_mat.emission_energy_multiplier = 0.9
+			_tip_glow_mat.emission_energy_multiplier = 0.7
+			if _spike_sprite != null:
+				_spike_sprite.modulate = Color.WHITE
 			_check_player_hit()
 			if _timer >= extended_sec:
 				_timer = 0.0

@@ -24,6 +24,7 @@ func _ready() -> void:
 		collision_layer = 0
 		collision_mask = 0
 		return
+	DifficultyConfig.apply_to_chest(self)
 	body_entered.connect(_on_body_entered)
 	call_deferred("_snap_to_floor")
 

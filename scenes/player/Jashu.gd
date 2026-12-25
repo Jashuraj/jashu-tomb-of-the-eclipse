@@ -1029,16 +1029,19 @@ func _process_ledge_hang(delta: float) -> void:
 	if _mantle_active:
 		_mantle_timer += delta
 		var t: float = clampf(_mantle_timer / LEDGE_MANTLE_DURATION, 0.0, 1.0)
-		var eased: float = 1.0 - pow(1.0 - t, 3.0)
-		var lift_y: float = _mantle_target.y + 0.16 * sin(t * PI)
+		var eased_x: float = 1.0 - pow(1.0 - t, 3.0)
+		var eased_y: float = pow(t, 1.6)
 		global_position = Vector3(
-			lerpf(_mantle_start.x, _mantle_target.x, eased),
-			lerpf(_mantle_start.y, lift_y, eased),
+			lerpf(_mantle_start.x, _mantle_target.x, eased_x),
+			lerpf(_mantle_start.y, _mantle_target.y, eased_y),
 			_mantle_target.z
 		)
 		velocity = Vector3.ZERO
-		sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y
-		sprite.position.z = lerpf(_active_ledge.hang_visual_z_offset, 0.0, eased)
+		# Keep gripping hands visually anchored near the chalk bar while shoulders pull up and over.
+		var hand_anchor_bias: float = -0.50 * sin(t * PI)
+		sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y + hand_anchor_bias
+		var z_blend: float = smoothstep(0.75, 1.0, t)
+		sprite.position.z = lerpf(_active_ledge.hang_visual_z_offset, 0.0, z_blend)
 		_set_state(&"ledge_pull_up")
 		if t >= 1.0:
 			var finished_ledge: ClimbableLedge = _active_ledge
@@ -1229,6 +1232,22 @@ func heal(amount: int) -> void:
 		return
 	hp = clampi(hp + amount, 0, max_hp)
 	health_changed.emit(hp, max_hp)
+
+
+func revive_at_position(pos: Vector3, hp_restore: int, facing_dir: int = 1) -> void:
+	_is_dead = false
+	_hurt_anim_timer = 0.0
+	_iframe_timer = 1.2
+	_dodge_timer = 0.0
+	velocity = Vector3.ZERO
+	global_position = pos
+	facing = 1 if facing_dir >= 0 else -1
+	sprite.flip_h = facing < 0
+	hp = clampi(hp_restore, 1, max_hp)
+	lucidity = maxi(lucidity, 70)
+	_set_state(&"idle")
+	health_changed.emit(hp, max_hp)
+	lucidity_changed.emit(lucidity, max_lucidity)
 
 
 func add_ammo(reserve_delta: int) -> void:

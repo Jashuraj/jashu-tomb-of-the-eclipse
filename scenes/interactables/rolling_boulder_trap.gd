@@ -87,7 +87,7 @@ func trigger_roll() -> void:
 	_travel = 0.0
 	_boulder.position = Vector3(0.0, boulder_radius, 0.0)
 	_boulder.visible = true
-	AudioManager.play_sfx(&"sfx_trap_boulder_rumble", 0.06, -3.0)
+	AudioManager.play_sfx_near(global_position, &"sfx_trap_boulder_rumble", 18.0, 0.06, -3.0)
 
 
 func is_active() -> bool:

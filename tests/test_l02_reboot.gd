@@ -196,15 +196,21 @@ func _run_all() -> void:
 	var q_lbl: Label = lvl.find_child("FinalQuestionLabel", true, false) as Label
 	_assert(q_lbl != null and q_lbl.text == "Who wanted this king to be forgotten?", "Ending question mismatch")
 
-	# 8 & 12 & 20 (Reload verification): reload Level 02 -> puzzle solved, Keeper lit, coin gone!
+	# 8 & 12 & 20 (Reload verification): fresh L02 reload clears checkpoint and spawns at DEFAULT_SPAWN (3.0),
+	# while puzzle & coin stay persisted; mid-run Keeper Flame respawn returns to alcove (115.1).
 	lvl.queue_free()
 	await _wait_phys(tree, 3)
 	var lvl2: S1RebootL02HallOfErasedFaces = (load(L02_SCENE) as PackedScene).instantiate() as S1RebootL02HallOfErasedFaces
 	tree.root.add_child(lvl2)
 	await _wait_phys(tree, 4)
 	_assert(lvl2._puzzle_kit.is_solved and lvl2._sealed_puzzle_wall.collision_layer == 0, "Puzzle solved state did not persist across reload")
-	_assert(lvl2._keeper_statue.is_lit, "Keeper Flame lit state did not persist across reload")
-	_assert(absf(lvl2.player.global_position.x - 115.1) < 1.5, "Reload did not spawn player at lit Keeper Flame alcove (got %.2f)" % lvl2.player.global_position.x)
+	_assert(not lvl2._keeper_statue.is_lit, "Fresh L02 reload must clear previous run checkpoint state")
+	_assert(absf(lvl2.player.global_position.x - 3.0) < 0.5, "Fresh L02 reload must spawn at DEFAULT_SPAWN 3.0 (got %.2f)" % lvl2.player.global_position.x)
+	lvl2.player.global_position = lvl2._keeper_statue.global_position + Vector3(-1.5, 0.2, 0.0)
+	_assert(lvl2._keeper_statue.activate_by_player(&"melee"), "Keeper Flame mid-run activation failed")
+	lvl2.player.global_position = Vector3(130.0, 0.5, 0.0)
+	lvl2.respawn_at_active_checkpoint()
+	_assert(lvl2._keeper_statue.is_lit and absf(lvl2.player.global_position.x - 115.1) < 1.5, "Mid-run Keeper Flame respawn did not return to alcove (got %.2f)" % lvl2.player.global_position.x)
 	var c1_reloaded: CoinPickup = lvl2.find_child("CoinZ1_01", true, false) as CoinPickup
 	_assert(c1_reloaded == null or not c1_reloaded.collect(lvl2.player), "Collected coin respawned collectable after reload!")
 	lvl2.skip_active_comic()

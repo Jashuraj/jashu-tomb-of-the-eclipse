@@ -62,6 +62,7 @@ func _ready() -> void:
 	add_child(_audio)
 	_audio.configure(&"knife_flanker", false)
 	CombatDirector.register_enemy(self)
+	DifficultyConfig.apply_to_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
 
@@ -412,7 +413,7 @@ func _finish_attack() -> void:
 		_amber_glint.visible = false
 	CombatDirector.release_attack_token(self)
 	_state = &"patrol"
-	_attack_cooldown = 0.85
+	_attack_cooldown = DifficultyConfig.scale_recovery(self, 0.85)
 	sprite.play(&"idle")
 
 

@@ -101,6 +101,7 @@ func _ready() -> void:
 	add_child(_audio)
 	_audio.configure(variant, false)
 	CombatDirector.register_enemy(self)
+	DifficultyConfig.apply_to_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
 
@@ -586,7 +587,7 @@ func _physics_process(delta: float) -> void:
 			_hide_all_glints()
 			CombatDirector.release_attack_token(self)
 			_state = &"idle"
-			_attack_cooldown = 1.18 if variant == &"khopesh_guardian" else (0.82 if variant == &"tomb_crawler" else 1.0)
+			_attack_cooldown = DifficultyConfig.scale_recovery(self, 1.18 if variant == &"khopesh_guardian" else (0.82 if variant == &"tomb_crawler" else 1.0))
 			_play_anim(&"idle")
 	else:
 		var sep_vx: float = CombatDirector.get_separation_push(self)

@@ -58,6 +58,7 @@ func _ready() -> void:
 	_audio.name = "EnemyAudio"
 	add_child(_audio)
 	_audio.configure(&"ironwing_rifle", false)
+	DifficultyConfig.apply_to_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 	call_deferred("_snap_to_ground")
 

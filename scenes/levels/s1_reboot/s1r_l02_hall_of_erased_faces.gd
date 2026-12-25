@@ -128,6 +128,7 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	GameManager.clear_level_run_state()
+	CheckpointManager.clear_level_checkpoints(2, false)
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn"
 	GameManager.set_level_info(1, 2, "HALL OF ERASED FACES", "RESTORE POWER TO THE LOWER ARCHIVE")
 
@@ -769,7 +770,7 @@ func _build_zone5_intruder_chamber() -> void:
 	i1.position = Vector3(197.0, 0.12, 0.0)
 	i1.max_hp = 75
 	enemies_root.add_child(i1)
-	i1.defeated.connect(func(_g: int, _a: int) -> void: _on_intruder_down())
+	i1.defeated.connect(func(_g: int, _a: int) -> void: _on_intruder_down("L02_Intruder_Melee_1"))
 	_intruders.append(i1)
 
 	var i2: KnifeFlanker = FLANKER_SCENE.instantiate() as KnifeFlanker
@@ -777,14 +778,14 @@ func _build_zone5_intruder_chamber() -> void:
 	i2.position = Vector3(209.5, 0.12, 0.0)
 	i2.max_hp = 65
 	enemies_root.add_child(i2)
-	i2.defeated.connect(func(_g: int, _a: int) -> void: _on_intruder_down())
+	i2.defeated.connect(func(_g: int, _a: int) -> void: _on_intruder_down("L02_Intruder_Flanker_2"))
 	_intruders.append(i2)
 
 	var i3: IronWingRifle = RIFLE_SCENE.instantiate() as IronWingRifle
 	i3.name = "Intruder_Rifle_3"
 	i3.position = Vector3(212.0, 2.02, -4.0)
 	enemies_root.add_child(i3)
-	i3.defeated.connect(func(_g: int, _a: int) -> void: _on_intruder_down())
+	i3.defeated.connect(func(_g: int, _a: int) -> void: _on_intruder_down("L02_Intruder_Rifle_3"))
 	_intruders.append(i3)
 
 	_intruder_return_door = _add_box("ReturnServiceDoor", Vector3(221.5, 1.9, 0.0), Vector3(0.45, 3.8, 3.8), _mat_steel, 1)
@@ -969,12 +970,22 @@ func _set_combat_music(active: bool) -> void:
 	AudioManager.play_music(AudioManager.MUSIC_L2_COMBAT if active else AudioManager.MUSIC_L2_EXPLORE, 0.8)
 
 
-func _on_intruder_down() -> void:
-	encounter_remaining = maxi(0, encounter_remaining - 1)
-	var done_n: int = 3 - encounter_remaining
+const INTRUDER_IDS: Array[String] = ["L02_Intruder_Melee_1", "L02_Intruder_Flanker_2", "L02_Intruder_Rifle_3"]
+
+
+func _on_intruder_down(enemy_id: String = "") -> void:
+	if not enemy_id.is_empty() and not GameManager.record_enemy_defeated(enemy_id):
+		return
+	var rem: int = 0
+	for iid: String in INTRUDER_IDS:
+		if not GameManager.is_enemy_defeated(iid):
+			rem += 1
+	encounter_remaining = rem if not enemy_id.is_empty() else maxi(0, encounter_remaining - 1)
+	var done_n: int = INTRUDER_IDS.size() - encounter_remaining
 	GameManager.set_level_info(1, 2, "HALL OF ERASED FACES", "DEFEAT THE INTRUDERS (%d/3)" % done_n)
 	if encounter_remaining == 0 and not encounter_cleared:
 		encounter_cleared = true
+		GameManager.record_gate_opened("ReturnServiceDoor")
 		_set_combat_music(false)
 		if _intruder_return_door != null:
 			_intruder_return_door.collision_layer = 0
@@ -1266,15 +1277,29 @@ func _on_player_died(killer_tip: String) -> void:
 	if _death_shown or level_completed:
 		return
 	_death_shown = true
+	var rem_lives: int = GameManager.consume_life()
 	GameManager.last_death_tip = killer_tip
 	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
 	add_child(ds)
+	ds.configure_for_lives(rem_lives, GameManager.MAX_LIVES, Callable(self, "respawn_at_active_checkpoint"))
+
+
+func respawn_at_active_checkpoint() -> void:
+	if _trap_controller != null:
+		_trap_controller.reset_all()
+	CheckpointManager.respawn_player(player, 2, DEFAULT_SPAWN, 1.0)
+	if encounter_cleared and _intruder_return_door != null:
+		_intruder_return_door.collision_layer = 0
+	_death_shown = false
+	GameManager.unlock_death_lock()
+	_show_toast("RESPAWNED  •  LIVES: %d/%d" % [GameManager.lives, GameManager.MAX_LIVES], 2.2)
 
 
 func complete_level() -> void:
 	if level_completed:
 		return
 	level_completed = true
+	CheckpointManager.clear_level_checkpoints(2, false)
 	AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
 	SaveManager.record_level_complete(1, 2, 0, 0, [], "S")
 	SaveManager.current_data["current_level"] = 3
@@ -1344,7 +1369,7 @@ func _build_ending_card() -> void:
 	replay_btn.custom_minimum_size = Vector2(160.0, 44.0)
 	replay_btn.text = "REPLAY LEVEL 02"
 	EclipseAAATheme.style_primary_button(replay_btn)
-	replay_btn.pressed.connect(func() -> void: TransitionManager.transition_to_scene("res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn"))
+	replay_btn.pressed.connect(func() -> void: GameManager.restart_level())
 	row.add_child(replay_btn)
 
 	var next_btn := Button.new()

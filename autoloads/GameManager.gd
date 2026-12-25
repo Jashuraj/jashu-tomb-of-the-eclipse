@@ -6,6 +6,9 @@ signal level_changed(season: int, level: int, title: String, objective: String)
 signal touch_hud_override_changed(forced_visible: bool)
 signal active_power_changed(power_id: StringName)
 signal mind_lie_broken(lie_id: String, total_broken: int)
+signal lives_changed(new_lives: int, max_lives: int)
+
+const MAX_LIVES: int = 3
 
 const GAME_TITLE: String = "JASHU: TOMB OF THE ECLIPSE"
 const TAGLINE: String = "Forty-seven days to break the curse."
@@ -104,6 +107,9 @@ var active_checkpoint_pos: Vector3 = Vector3.ZERO
 var has_active_checkpoint: bool = false
 var current_zone_index: int = 0
 var defeated_enemy_ids: Array[String] = []
+var opened_gate_ids: Array[String] = []
+var lives: int = MAX_LIVES
+var _life_death_lock: bool = false
 var triggered_flags: Dictionary = {}
 var last_death_tip: String = "Tip: Fire your pistol when a foe flashes red."
 var pending_level_summary: Dictionary = {}
@@ -190,13 +196,70 @@ func set_checkpoint(scene_path: String, spawn_pos: Vector3) -> void:
 	has_active_checkpoint = true
 
 
+func reset_lives() -> void:
+	lives = MAX_LIVES
+	_life_death_lock = false
+	lives_changed.emit(lives, MAX_LIVES)
+
+
+func consume_life() -> int:
+	if _life_death_lock:
+		return lives
+	_life_death_lock = true
+	lives = maxi(0, lives - 1)
+	lives_changed.emit(lives, MAX_LIVES)
+	return lives
+
+
+func unlock_death_lock() -> void:
+	_life_death_lock = false
+
+
+func record_enemy_defeated(enemy_id: String) -> bool:
+	if enemy_id.is_empty() or defeated_enemy_ids.has(enemy_id):
+		return false
+	defeated_enemy_ids.append(enemy_id)
+	return true
+
+
+func is_enemy_defeated(enemy_id: String) -> bool:
+	return not enemy_id.is_empty() and defeated_enemy_ids.has(enemy_id)
+
+
+func record_gate_opened(gate_id: String) -> void:
+	if not gate_id.is_empty() and not opened_gate_ids.has(gate_id):
+		opened_gate_ids.append(gate_id)
+
+
+func is_gate_opened(gate_id: String) -> bool:
+	return not gate_id.is_empty() and opened_gate_ids.has(gate_id)
+
+
+func _clear_checkpoints_for_scene(scene_path: String) -> void:
+	var cp_mgr: Node = get_node_or_null("/root/CheckpointManager")
+	if cp_mgr == null:
+		return
+	for lvl_k: Variant in REBOOT_LEVEL_SCENES.keys():
+		if str(REBOOT_LEVEL_SCENES[lvl_k]) == scene_path:
+			cp_mgr.call(&"clear_level_checkpoints", int(lvl_k), false)
+			return
+	for lvl_k: Variant in LEVEL_SCENES.keys():
+		if str(LEVEL_SCENES[lvl_k]) == scene_path:
+			cp_mgr.call(&"clear_level_checkpoints", int(lvl_k), false)
+			return
+	if current_level > 0:
+		cp_mgr.call(&"clear_level_checkpoints", current_level, false)
+
+
 func clear_level_run_state() -> void:
 	active_checkpoint_pos = Vector3.ZERO
 	checkpoint_position = Vector3.ZERO
 	has_active_checkpoint = false
 	current_zone_index = 0
 	defeated_enemy_ids.clear()
+	opened_gate_ids.clear()
 	triggered_flags.clear()
+	reset_lives()
 	reset_level_mind_lies()
 	current_level_meta.clear()
 	current_gate_status = ""
@@ -263,7 +326,25 @@ func record_mind_lie_broken(lie_id: String, reveal_note: String = "") -> bool:
 	return true
 
 
-func start_new_game() -> Error:
+func get_difficulty() -> String:
+	return SaveManager.get_difficulty()
+
+
+func set_difficulty(diff_id: String) -> Error:
+	var err: Error = SaveManager.set_difficulty(diff_id)
+	var cur: Node = get_tree().current_scene if is_inside_tree() else null
+	if cur != null:
+		for en: Node in get_tree().get_nodes_in_group(&"enemy"):
+			DifficultyConfig.apply_to_enemy(en, diff_id)
+	return err
+
+
+func start_new_game(diff_id: String = "") -> Error:
+	if not diff_id.is_empty():
+		SaveManager.set_difficulty(diff_id)
+	var cp_mgr: Node = get_node_or_null("/root/CheckpointManager")
+	if cp_mgr != null:
+		cp_mgr.call(&"clear_all_checkpoints", false)
 	clear_level_run_state()
 	SaveManager.reset_for_new_game()
 	return load_scene(INTRO_SCENE_PATH)
@@ -272,6 +353,7 @@ func start_new_game() -> Error:
 func continue_game() -> Error:
 	var reboot_target: String = str(SaveManager.current_data.get("reboot_resume_scene", ""))
 	if not reboot_target.is_empty() and ResourceLoader.exists(reboot_target):
+		_clear_checkpoints_for_scene(reboot_target)
 		clear_level_run_state()
 		checkpoint_scene_path = reboot_target
 		return load_scene(reboot_target)
@@ -283,6 +365,7 @@ func start_reboot_level(level_num: int) -> Error:
 	var target: String = str(REBOOT_LEVEL_SCENES.get(level_num, ""))
 	if target.is_empty() or not ResourceLoader.exists(target):
 		return start_level(level_num)
+	_clear_checkpoints_for_scene(target)
 	clear_level_run_state()
 	checkpoint_scene_path = target
 	SaveManager.current_data["current_level"] = level_num
@@ -302,6 +385,7 @@ func start_level(level_num: int) -> Error:
 			"LEVEL %d NOT BUILT YET - EXPLORE TEST ROOM" % level_num
 		)
 		return load_scene(TEST_ROOM_SCENE_PATH)
+	_clear_checkpoints_for_scene(target)
 	clear_level_run_state()
 	checkpoint_scene_path = target
 	return load_scene(target)
@@ -315,6 +399,8 @@ func start_test_room() -> Error:
 
 func restart_level() -> Error:
 	var target: String = checkpoint_scene_path if ResourceLoader.exists(checkpoint_scene_path) else TEST_ROOM_SCENE_PATH
+	_clear_checkpoints_for_scene(target)
+	SaveManager.save_game(SaveManager.current_data)
 	clear_level_run_state()
 	checkpoint_scene_path = target
 	return load_scene(target)

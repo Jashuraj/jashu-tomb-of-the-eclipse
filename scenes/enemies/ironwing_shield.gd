@@ -66,6 +66,7 @@ func _ready() -> void:
 	add_child(_audio)
 	_audio.configure(&"ironwing_shield", false)
 	CombatDirector.register_enemy(self)
+	DifficultyConfig.apply_to_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
 
@@ -308,6 +309,8 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 		if _audio != null:
 			_audio.play_event(&"armor")
 		shield_blocked.emit(false)
+		if _player != null and is_instance_valid(_player) and _player.has_method(&"set_external_prompt"):
+			_player.set_external_prompt("SHIELD BLOCKED — DODGE BEHIND OR PARRY RED FLASH")
 		if hp <= 0:
 			_die()
 			return
@@ -350,6 +353,8 @@ func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
 		if _audio != null:
 			_audio.play_event(&"armor")
 		shield_blocked.emit(true)
+		if _player != null and is_instance_valid(_player) and _player.has_method(&"set_external_prompt"):
+			_player.set_external_prompt("SHIELD BLOCKED — DODGE BEHIND OR PARRY RED FLASH")
 		_sync_bars()
 		return
 
@@ -475,7 +480,7 @@ func _physics_process(delta: float) -> void:
 			_hide_all_glints()
 			CombatDirector.release_attack_token(self)
 			_state = &"idle"
-			_attack_cooldown = 1.2
+			_attack_cooldown = DifficultyConfig.scale_recovery(self, 1.2)
 			sprite.play(&"idle")
 	else:
 		_process_guard_or_advance()

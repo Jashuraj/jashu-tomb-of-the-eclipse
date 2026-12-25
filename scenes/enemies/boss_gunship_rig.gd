@@ -73,6 +73,7 @@ func _ready() -> void:
 	var fb: Dictionary = LevelJsonApplier.get_boss_tuning_fallback("s1_l10")
 	if not fb.is_empty() and not _tuning_applied:
 		apply_boss_tuning(fb)
+	DifficultyConfig.apply_to_enemy(self)
 	global_position.z = HOVER_Z
 	_configure_sprite()
 	_build_searchlight()
@@ -469,7 +470,7 @@ func _physics_process(delta: float) -> void:
 			if _missile_glint != null:
 				_missile_glint.visible = false
 			_state = &"hover"
-			_attack_cooldown = (0.85 if _salvo_left > 0 else 1.9) / _attack_speed_mult
+			_attack_cooldown = DifficultyConfig.scale_recovery(self, (0.85 if _salvo_left > 0 else 1.9) / _attack_speed_mult)
 			if _salvo_left > 0:
 				_salvo_left -= 1
 			sprite.play(&"hover")
@@ -484,7 +485,7 @@ func _physics_process(delta: float) -> void:
 					_salvo_left = maxi(0, (_missile_salvo_count if phase >= 3 else 2) - 1)
 				force_red_missile_telegraph()
 			else:
-				_attack_cooldown = (2.6 / _attack_speed_mult)
+				_attack_cooldown = DifficultyConfig.scale_recovery(self, 2.6 / _attack_speed_mult)
 				if _audio != null:
 					_audio.play_event(&"attack")
 				if _player != null and absf(_player.global_position.x - global_position.x) <= 2.6:

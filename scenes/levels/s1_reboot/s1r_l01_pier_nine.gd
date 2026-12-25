@@ -41,6 +41,17 @@ const FINAL_QUESTION: String = "Why is something knocking inside the box?"
 
 const DOCK_TIMER_SEC: float = 150.0 # 2:30
 const EXTRACT_TIMER_SEC: float = 135.0 # 2:15
+const DEFAULT_SPAWN: Vector3 = Vector3(3.0, 0.5, 0.0)
+const COMBAT1_IDS: Array[String] = [
+	"L01_Guard_Barge1",
+	"L01_Flanker_Barge1",
+	"L01_Guard_Barge2",
+	"L01_Sniper_Barge1",
+]
+const FINAL_IDS: Array[String] = [
+	"L01_BargeSecurityChief",
+	"L01_ChiefEscortFlanker",
+]
 
 @onready var world_root: Node3D = $Geometry
 @onready var interactables_root: Node3D = $Interactables
@@ -132,6 +143,7 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	GameManager.clear_level_run_state()
+	CheckpointManager.clear_level_checkpoints(1, false)
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else "res://scenes/levels/s1_reboot/s1r_l01_pier_nine.tscn"
 	GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "REACH THE BARGE (2:30)")
 
@@ -139,6 +151,7 @@ func _ready() -> void:
 	hud.set_coins_label_mode(true)
 	player.gold = SaveManager.get_coins()
 	player.gold_changed.emit(player.gold)
+	_checkpoint_pos = DEFAULT_SPAWN
 	player.global_position = _checkpoint_pos
 	player.died.connect(_on_player_died)
 	EclipseAAATheme.style_primary_button(interact_btn)
@@ -297,8 +310,7 @@ func _update_hazards(_delta: float) -> void:
 		var active: bool = cycle >= 2.2
 		if warning and not bool(sv.get("warned", false)):
 			sv["warned"] = true
-			if absf(px - sx) <= 15.0:
-				AudioManager.play_sfx(&"sfx_trap_spike_warn", 0.16, -9.0)
+			AudioManager.play_sfx_near(Vector3(sx, 0.5, 0.0), &"sfx_trap_spike_warn", 15.0, 0.16, -9.0)
 		elif not warning and not active:
 			sv["warned"] = false
 		if plume != null:
@@ -328,7 +340,7 @@ func _update_zone_triggers() -> void:
 		dock_cleared = true
 		active_timer_mode = &""
 		_checkpoint_pos = Vector3(86.0, 0.6, 0.0)
-		GameManager.set_checkpoint(GameManager.checkpoint_scene_path, _checkpoint_pos)
+		CheckpointManager.activate_checkpoint(1, "l01_dock_board", _checkpoint_pos, 1, "BARGE BOARDED", false)
 		GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "DEFEAT BARGE SECURITY (0/4)")
 		_set_combat_music(true)
 		combat1_started = true
@@ -346,7 +358,7 @@ func _update_zone_triggers() -> void:
 			var tw: Tween = create_tween()
 			tw.tween_property(_hold_blast_shutter, "position:y", 2.2, 0.35).set_trans(Tween.TRANS_BOUNCE)
 		_checkpoint_pos = Vector3(182.0, 0.6, 0.0)
-		GameManager.set_checkpoint(GameManager.checkpoint_scene_path, _checkpoint_pos)
+		CheckpointManager.activate_checkpoint(1, "l01_cargo_hold", _checkpoint_pos, 1, "CARGO HOLD REACHED", false)
 		GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "FIND CRATE 09 IN THE CARGO HOLD")
 
 	# Exact ONE-TIME three-knock beat at Crate 09 in Zone 5.
@@ -945,45 +957,71 @@ func _build_hold_worker() -> void:
 
 
 func _spawn_combat_1_guards() -> void:
-	combat1_remaining = 4
+	combat1_remaining = COMBAT1_IDS.size()
 	var s1: SmugglerMelee = SMUGGLER_SCENE.instantiate() as SmugglerMelee
 	s1.name = "Guard_Barge1"
+	s1.set_meta(&"enemy_id", COMBAT1_IDS[0])
 	s1.position = Vector3(102.0, 0.12, 0.0)
 	s1.max_hp = 80
 	enemies_root.add_child(s1)
-	s1.defeated.connect(func(_g: int, _a: int) -> void: _on_combat1_enemy_down())
+	s1.defeated.connect(func(_g: int, _a: int) -> void: register_combat1_enemy_down(COMBAT1_IDS[0]))
 	_combat1_enemies.append(s1)
 
 	var f1: KnifeFlanker = FLANKER_SCENE.instantiate() as KnifeFlanker
 	f1.name = "Flanker_Barge1"
+	f1.set_meta(&"enemy_id", COMBAT1_IDS[1])
 	f1.position = Vector3(110.0, 0.12, 0.0)
 	f1.max_hp = 70
 	enemies_root.add_child(f1)
-	f1.defeated.connect(func(_g: int, _a: int) -> void: _on_combat1_enemy_down())
+	f1.defeated.connect(func(_g: int, _a: int) -> void: register_combat1_enemy_down(COMBAT1_IDS[1]))
 	_combat1_enemies.append(f1)
 
 	var s2: SmugglerMelee = SMUGGLER_SCENE.instantiate() as SmugglerMelee
 	s2.name = "Guard_Barge2"
+	s2.set_meta(&"enemy_id", COMBAT1_IDS[2])
 	s2.position = Vector3(119.0, 0.12, 0.0)
 	s2.max_hp = 85
 	enemies_root.add_child(s2)
-	s2.defeated.connect(func(_g: int, _a: int) -> void: _on_combat1_enemy_down())
+	s2.defeated.connect(func(_g: int, _a: int) -> void: register_combat1_enemy_down(COMBAT1_IDS[2]))
 	_combat1_enemies.append(s2)
 
 	var r1: IronWingRifle = RIFLE_SCENE.instantiate() as IronWingRifle
 	r1.name = "Sniper_Barge1"
+	r1.set_meta(&"enemy_id", COMBAT1_IDS[3])
 	r1.position = Vector3(113.0, 2.30, -4.0)
 	enemies_root.add_child(r1)
-	r1.defeated.connect(func(_g: int, _a: int) -> void: _on_combat1_enemy_down())
+	r1.defeated.connect(func(_g: int, _a: int) -> void: register_combat1_enemy_down(COMBAT1_IDS[3]))
 	_combat1_enemies.append(r1)
 
 
+func get_combat1_remaining_count() -> int:
+	var rem: int = 0
+	for eid: String in COMBAT1_IDS:
+		if not GameManager.is_enemy_defeated(eid):
+			rem += 1
+	return rem
+
+
+func register_combat1_enemy_down(enemy_id: String) -> void:
+	if not GameManager.record_enemy_defeated(enemy_id):
+		return
+	_refresh_combat1_state()
+
+
 func _on_combat1_enemy_down() -> void:
-	combat1_remaining = maxi(0, combat1_remaining - 1)
-	var done_cnt: int = 4 - combat1_remaining
-	GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "DEFEAT BARGE SECURITY (%d/4)" % done_cnt)
+	for eid: String in COMBAT1_IDS:
+		if GameManager.record_enemy_defeated(eid):
+			break
+	_refresh_combat1_state()
+
+
+func _refresh_combat1_state() -> void:
+	combat1_remaining = get_combat1_remaining_count()
+	var done_cnt: int = COMBAT1_IDS.size() - combat1_remaining
+	GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "DEFEAT BARGE SECURITY (%d/%d)" % [done_cnt, COMBAT1_IDS.size()])
 	if combat1_remaining == 0 and not combat1_cleared:
 		combat1_cleared = true
+		GameManager.record_gate_opened("deck_combat_gate")
 		if _deck_combat_gate != null:
 			_deck_combat_gate.collision_layer = 0
 			var tw: Tween = create_tween()
@@ -1014,30 +1052,53 @@ func start_barge_chase() -> void:
 
 
 func _spawn_final_guards() -> void:
-	final_remaining = 2
+	final_remaining = FINAL_IDS.size()
 	var chief: IronWingShield = SHIELD_SCENE.instantiate() as IronWingShield
 	chief.name = "BargeSecurityChief"
+	chief.set_meta(&"enemy_id", FINAL_IDS[0])
 	chief.position = Vector3(231.0, 0.12, 0.0)
 	chief.max_hp = 180
 	chief.max_posture = 95
 	chief.attack_damage = 18
 	chief.force_red_first = true
 	enemies_root.add_child(chief)
-	chief.defeated.connect(func(_g: int, _a: int) -> void: _on_final_enemy_down())
+	chief.defeated.connect(func(_g: int, _a: int) -> void: register_final_enemy_down(FINAL_IDS[0]))
 	_chief_enemy = chief
 	_final_enemies.append(chief)
 
 	var flk: KnifeFlanker = FLANKER_SCENE.instantiate() as KnifeFlanker
 	flk.name = "ChiefEscortFlanker"
+	flk.set_meta(&"enemy_id", FINAL_IDS[1])
 	flk.position = Vector3(239.0, 0.12, 0.0)
 	flk.max_hp = 80
 	enemies_root.add_child(flk)
-	flk.defeated.connect(func(_g: int, _a: int) -> void: _on_final_enemy_down())
+	flk.defeated.connect(func(_g: int, _a: int) -> void: register_final_enemy_down(FINAL_IDS[1]))
 	_final_enemies.append(flk)
 
 
+func get_final_remaining_count() -> int:
+	var rem: int = 0
+	for eid: String in FINAL_IDS:
+		if not GameManager.is_enemy_defeated(eid):
+			rem += 1
+	return rem
+
+
+func register_final_enemy_down(enemy_id: String) -> void:
+	if not GameManager.record_enemy_defeated(enemy_id):
+		return
+	_refresh_final_state()
+
+
 func _on_final_enemy_down() -> void:
-	final_remaining = maxi(0, final_remaining - 1)
+	for eid: String in FINAL_IDS:
+		if GameManager.record_enemy_defeated(eid):
+			break
+	_refresh_final_state()
+
+
+func _refresh_final_state() -> void:
+	final_remaining = get_final_remaining_count()
 	if final_remaining == 0 and not final_combat_cleared:
 		final_combat_cleared = true
 		hud.hide_boss_bar()
@@ -1051,6 +1112,7 @@ func start_timed_extraction() -> void:
 	active_timer_mode = &"extract"
 	extract_time_remaining = EXTRACT_TIMER_SEC
 	if _extract_gate != null:
+		GameManager.record_gate_opened("extract_gate")
 		_extract_gate.collision_layer = 0
 		var tw: Tween = create_tween()
 		tw.tween_property(_extract_gate, "position:y", 6.2, 0.7).set_trans(Tween.TRANS_CUBIC)
@@ -1072,7 +1134,7 @@ func start_timed_extraction() -> void:
 		DialogueManager.show_line("Dr. Tariq", "Crate 09 is strapped! Sprint to the van before the dock locks!", extract_strapped_vo, "pill")
 		GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "EXTRACT TO VAN (2:15)")
 	_checkpoint_pos = Vector3(244.0, 0.6, 0.0)
-	GameManager.set_checkpoint(GameManager.checkpoint_scene_path, _checkpoint_pos)
+	CheckpointManager.activate_checkpoint(1, "l01_stern_extract", _checkpoint_pos, 1, "EXTRACTION CHECKPOINT", false)
 
 	# Spawn final extraction interceptors!
 	var ext_g: SmugglerMelee = SMUGGLER_SCENE.instantiate() as SmugglerMelee
@@ -1368,6 +1430,7 @@ func inspect_crate_09_seal() -> void:
 	]
 	dialogue.show_sequence(seq)
 	if _hold_exit_gate != null:
+		GameManager.record_gate_opened("hold_exit_gate")
 		_hold_exit_gate.collision_layer = 0
 		var tw: Tween = create_tween()
 		tw.tween_property(_hold_exit_gate, "position:y", 6.2, 0.7).set_trans(Tween.TRANS_CUBIC)
@@ -1398,9 +1461,38 @@ func _on_player_died(killer_tip: String) -> void:
 	if _death_shown or level_completed:
 		return
 	_death_shown = true
+	var rem_lives: int = GameManager.consume_life()
 	GameManager.last_death_tip = killer_tip
 	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
 	add_child(ds)
+	ds.configure_for_lives(rem_lives, GameManager.MAX_LIVES, Callable(self, "respawn_at_active_checkpoint"))
+
+
+func respawn_at_active_checkpoint() -> void:
+	if _trap_controller != null:
+		_trap_controller.reset_all()
+	var cp_info: Dictionary = CheckpointManager.get_latest_spawn(1, _checkpoint_pos, 1)
+	var spawn_pos: Vector3 = cp_info["pos"] as Vector3
+	if player != null and is_instance_valid(player):
+		if player.has_method(&"revive_at_position") and player._is_dead:
+			player.call(&"revive_at_position", spawn_pos, player.max_hp, int(cp_info.get("facing", 1)))
+		else:
+			player.global_position = spawn_pos
+			player.velocity = Vector3.ZERO
+			player.facing = int(cp_info.get("facing", 1))
+			player.hp = player.max_hp
+			player.health_changed.emit(player.hp, player.max_hp)
+	if not is_carrying_crate_09() and not crate_09_loaded_in_van and _crate_09_root != null and _crate_09_root.global_position.y < -4.0:
+		_crate_09_root.global_position = spawn_pos + Vector3(0.75, -0.24, -0.15)
+	if (combat1_cleared or GameManager.is_gate_opened("deck_combat_gate")) and _deck_combat_gate != null:
+		_deck_combat_gate.collision_layer = 0
+	if (seal_inspected or GameManager.is_gate_opened("hold_exit_gate")) and _hold_exit_gate != null:
+		_hold_exit_gate.collision_layer = 0
+	if (extraction_started or GameManager.is_gate_opened("extract_gate")) and _extract_gate != null:
+		_extract_gate.collision_layer = 0
+	_death_shown = false
+	GameManager.unlock_death_lock()
+	player.set_external_prompt("RESPAWNED  •  LIVES: %d/%d" % [GameManager.lives, GameManager.MAX_LIVES])
 
 
 func complete_level() -> void:
@@ -1411,6 +1503,7 @@ func complete_level() -> void:
 	active_timer_mode = &""
 	timer_pill.visible = false
 	interact_btn.visible = false
+	CheckpointManager.clear_level_checkpoints(1, false)
 	AudioManager.set_harbor_alarm(false)
 	AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
 	SaveManager.record_level_complete(1, 1, 0, 0, [], "S" if timer_failures == 0 else "A")
@@ -1488,7 +1581,7 @@ func _build_ending_card() -> void:
 	replay_btn.custom_minimum_size = Vector2(160.0, 44.0)
 	replay_btn.text = "REPLAY LEVEL 01"
 	EclipseAAATheme.style_primary_button(replay_btn)
-	replay_btn.pressed.connect(func() -> void: TransitionManager.transition_to_scene("res://scenes/levels/s1_reboot/s1r_l01_pier_nine.tscn"))
+	replay_btn.pressed.connect(func() -> void: GameManager.restart_level())
 	row.add_child(replay_btn)
 
 	var next_btn := Button.new()

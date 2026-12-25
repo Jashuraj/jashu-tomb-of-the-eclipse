@@ -484,6 +484,27 @@ func play_sfx(sfx_id: StringName, pitch_jitter: float = 0.0, volume_db: float = 
 		p.play()
 
 
+## Plays world-hazard/trap SFX only during active gameplay when player is within max_dist meters.
+## Suppresses trap audio during pause, spoken dialogue, and comic-novel sequences.
+func play_sfx_near(world_pos: Vector3, sfx_id: StringName, max_dist: float = 14.0, pitch_jitter: float = 0.06, base_db: float = 0.0) -> void:
+	if not is_inside_tree():
+		return
+	var tree: SceneTree = get_tree()
+	if tree == null or tree.paused:
+		return
+	var dm: Node = get_node_or_null("/root/DialogueManager")
+	if dm != null and bool(dm.get("is_showing")):
+		return
+	var p: Node3D = tree.get_first_node_in_group(&"player") as Node3D
+	if p == null or not is_instance_valid(p) or not p.is_physics_processing():
+		return
+	var dist: float = p.global_position.distance_to(world_pos)
+	if dist > maxf(max_dist, 0.5):
+		return
+	var ratio: float = clampf(dist / maxf(max_dist, 0.5), 0.0, 1.0)
+	play_sfx(sfx_id, pitch_jitter, base_db - ratio * 18.0)
+
+
 func play_sfx_3d(sfx_id: StringName, world_pos: Vector3, pitch_jitter: float = 0.04, volume_db: float = 0.0) -> void:
 	if _sfx3d_pool.is_empty():
 		return

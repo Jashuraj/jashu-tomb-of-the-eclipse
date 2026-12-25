@@ -120,6 +120,7 @@ func _ready() -> void:
 	var fb: Dictionary = LevelJsonApplier.get_boss_tuning_fallback(lvl_key)
 	if not fb.is_empty() and not _tuning_applied:
 		apply_boss_tuning(fb)
+	DifficultyConfig.apply_to_enemy(self)
 	_configure_sprite()
 	_audio = EnemyAudioComponent.new()
 	_audio.name = "EnemyAudio"
@@ -407,14 +408,14 @@ func take_melee_hit(dmg: int, posture_dmg: int = 14) -> void:
 	if is_dead or is_surrendered or dmg <= 0:
 		return
 	is_engaged = true
-	# Fair counter-parry on raw frontal light-attack spam while idle/walk (heavy hits/finishers bypass).
-	if _counter_parry_chance > 0.0 and dmg <= 45 and (_state == &"idle" or _state == &"walk"):
+	# Fair counter-parry on raw frontal light-attack spam while healthy & idle/walk (heavy hits/finishers bypass).
+	if _counter_parry_chance > 0.0 and dmg <= 45 and hp > int(float(max_hp) * 0.25) and (_state == &"idle" or _state == &"walk"):
 		_light_hit_counter += 1
-		var stride: int = maxi(2, int(roundf(1.0 / _counter_parry_chance)))
+		var stride: int = maxi(4, int(roundf(1.0 / _counter_parry_chance)))
 		if _light_hit_counter % stride == 0:
 			AudioManager.play_sfx(&"sword_parry_clang", 0.08, -3.0)
 			if _player != null and is_instance_valid(_player):
-				_knockback_vx = -signf(_player.global_position.x - global_position.x) * 2.0
+				_knockback_vx = -signf(_player.global_position.x - global_position.x) * 1.1
 			_attack_cooldown = minf(_attack_cooldown, 0.28)
 			return
 	var mult: float = 1.6 if _state == &"stagger" else 1.0
@@ -423,7 +424,7 @@ func take_melee_hit(dmg: int, posture_dmg: int = 14) -> void:
 	if hp > 0 and _audio != null:
 		_audio.play_event(&"hurt")
 	if _player != null and is_instance_valid(_player):
-		_knockback_vx = signf(global_position.x - _player.global_position.x) * 2.8
+		_knockback_vx = signf(global_position.x - _player.global_position.x) * 1.3
 	posture = mini(max_posture, posture + posture_dmg)
 	_check_phase_or_death()
 
@@ -697,17 +698,17 @@ func _physics_process(delta: float) -> void:
 			else:
 				_state = &"idle"
 				var base_cd: float = 0.90 if phase == 1 else (0.62 if phase == 2 else 0.46)
-				_attack_cooldown = base_cd / _attack_speed_mult
+				_attack_cooldown = DifficultyConfig.scale_recovery(self, base_cd / _attack_speed_mult)
 				_play_anim(&"idle")
 	else:
-		_attack_cooldown -= delta
+		_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 		var spd_mult: float = 1.0 if phase == 1 else (1.22 if phase == 2 else 1.38)
 		var punishing_dist: bool = (_heal_punish_dash or _quickdraw_punish_enabled) and phase >= 2 and absf(dx) > 5.0
 		velocity.x = signf(dx) * move_speed * (spd_mult * 1.45 if punishing_dist else spd_mult) if absf(dx) > 2.2 else 0.0
 		_play_anim(&"walk" if absf(velocity.x) > 0.25 else &"idle")
 		if _quickdraw_punish_enabled and phase >= 2 and absf(dx) > 5.5 and _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 16.0):
 			force_attack(true)
-		elif absf(dx) <= 2.8 and _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 15.0):
+		elif absf(dx) <= 3.1 and _attack_cooldown <= 0.0 and CombatDirector.is_visible_in_camera(self, 15.0):
 			_attack_count += 1
 			if phase >= 3:
 				_combo_remaining = maxi(0, _enrage_combo_chain - 1)

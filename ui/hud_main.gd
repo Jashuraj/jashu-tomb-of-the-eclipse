@@ -178,6 +178,9 @@ var _last_reloading: bool = false
 var _crest_emblem: TextureRect = null
 var _boss_crest_emblem: TextureRect = null
 var _top_align_spacer: Control = null
+var _lives_badge: PanelContainer = null
+var _lives_label: Label = null
+var _lives_pips: Array[ColorRect] = []
 
 @onready var safe_area_hud: MarginContainer = $SafeAreaHUD
 @onready var top_left_panel: PanelContainer = $SafeAreaHUD/RootVBox/TopRow/TopLeft
@@ -273,6 +276,9 @@ func _ready() -> void:
 	GameManager.level_changed.connect(_on_level_changed)
 	GameManager.active_power_changed.connect(_on_active_power_changed)
 	GameManager.touch_hud_override_changed.connect(_on_touch_override_changed)
+	GameManager.lives_changed.connect(_on_lives_changed)
+	_setup_lives_badge()
+	_on_lives_changed(GameManager.lives, GameManager.MAX_LIVES)
 
 	_on_level_changed(
 		GameManager.current_season,
@@ -308,6 +314,8 @@ func _exit_tree() -> void:
 		SaveManager.settings_changed.disconnect(_apply_hud_settings)
 	if GameManager.level_changed.is_connected(_on_level_changed):
 		GameManager.level_changed.disconnect(_on_level_changed)
+	if GameManager.lives_changed.is_connected(_on_lives_changed):
+		GameManager.lives_changed.disconnect(_on_lives_changed)
 	if GameManager.active_power_changed.is_connected(_on_active_power_changed):
 		GameManager.active_power_changed.disconnect(_on_active_power_changed)
 	if GameManager.touch_hud_override_changed.is_connected(_on_touch_override_changed):
@@ -968,6 +976,70 @@ func bind_player(player: JashuPlayer) -> void:
 	if _player.has_signal(&"gun_parry_fired"):
 		_player.connect(&"gun_parry_fired", func(_target_name: String) -> void: pulse_parry_flash())
 	_player.emit_all_hud_signals()
+	_on_lives_changed(GameManager.lives, GameManager.MAX_LIVES)
+
+
+func _setup_lives_badge() -> void:
+	if _lives_badge != null:
+		return
+	var badge := PanelContainer.new()
+	badge.name = "LivesBadge"
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.032, 0.04, 0.06, 0.86)
+	sb.border_color = Color(0.84, 0.68, 0.36, 0.72)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 4.0
+	sb.content_margin_bottom = 4.0
+	badge.add_theme_stylebox_override("panel", sb)
+
+	var hb := HBoxContainer.new()
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_theme_constant_override("separation", 6)
+	badge.add_child(hb)
+
+	var lbl := Label.new()
+	lbl.name = "LivesLabel"
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.text = "LIVES"
+	EclipseAAATheme.style_header(lbl, 11, EclipseAAATheme.GOLD_BRIGHT)
+	hb.add_child(lbl)
+
+	_lives_pips.clear()
+	for i: int in GameManager.MAX_LIVES:
+		var pip := ColorRect.new()
+		pip.name = "LifePip_%d" % i
+		pip.custom_minimum_size = Vector2(11.0, 11.0)
+		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pip.color = Color(0.92, 0.22, 0.20, 1.0)
+		hb.add_child(pip)
+		_lives_pips.append(pip)
+
+	_lives_badge = badge
+	_lives_label = lbl
+	var root_vbox: Node = safe_area_hud.get_node_or_null("RootVBox")
+	if root_vbox != null:
+		var holder := HBoxContainer.new()
+		holder.name = "LivesRowHolder"
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(badge)
+		var sp := Control.new()
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(sp)
+		root_vbox.add_child(holder)
+		root_vbox.move_child(holder, 1)
+
+
+func _on_lives_changed(new_lives: int, max_lives: int) -> void:
+	if _lives_label != null:
+		_lives_label.text = "LIVES %d/%d" % [new_lives, max_lives]
+	for i: int in _lives_pips.size():
+		_lives_pips[i].color = Color(0.92, 0.22, 0.20, 1.0) if i < new_lives else Color(0.18, 0.16, 0.18, 0.72)
 
 
 func _on_weight_shift_changed(active: bool, stamina: float, max_stamina: float) -> void:
@@ -1030,6 +1102,7 @@ func hide_boss_bar() -> void:
 
 func _on_reticle_updated(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: bool, is_red: bool) -> void:
 	if _aim_reticle != null:
+		_aim_reticle.set_suppressed(_modal_ui_blocked)
 		_aim_reticle.update_reticle(screen_pos, is_visible, locked, is_bg, is_red)
 
 
@@ -1216,9 +1289,11 @@ func toggle_expedition_map() -> ExpeditionMapOverlay:
 
 
 func set_modal_overlay_active(active: bool) -> void:
-	## Hides transient gameplay controls/prompts while a blocking modal is open.
+	## Hides transient gameplay controls/prompts and reticle while a blocking modal is open.
 	## The persistent HUD remains visible beneath the modal dimmer.
 	_modal_ui_blocked = active
+	if _aim_reticle != null:
+		_aim_reticle.set_suppressed(_modal_ui_blocked)
 	if _modal_ui_blocked:
 		tutorial_banner.visible = false
 		context_pill.visible = false
@@ -1269,6 +1344,7 @@ func refresh_tutorial_text() -> void:
 
 func set_sniper_beacon(screen_pos: Vector2, active: bool) -> void:
 	if _aim_reticle != null:
+		_aim_reticle.set_suppressed(_modal_ui_blocked)
 		_aim_reticle.set_sniper_beacon(screen_pos, active)
 
 

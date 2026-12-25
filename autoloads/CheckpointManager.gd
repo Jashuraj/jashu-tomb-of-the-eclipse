@@ -14,6 +14,22 @@ func clear_runtime_cache() -> void:
 	_runtime_spawns.clear()
 
 
+func clear_level_checkpoints(level_id: int, persist_now: bool = true) -> void:
+	var prefix: String = "%d:" % level_id
+	var stale: Array[String] = []
+	for k: Variant in _runtime_spawns.keys():
+		if str(k).begins_with(prefix):
+			stale.append(str(k))
+	for sk: String in stale:
+		_runtime_spawns.erase(sk)
+	SaveManager.clear_level_checkpoints(level_id, SaveManager.DEFAULT_SLOT_PATH, persist_now)
+
+
+func clear_all_checkpoints(persist_now: bool = true) -> void:
+	_runtime_spawns.clear()
+	SaveManager.clear_all_checkpoints(SaveManager.DEFAULT_SLOT_PATH, persist_now)
+
+
 func register_checkpoint_anchor(level_id: int, cp_id: String, spawn_pos: Vector3, facing_dir: int = 1) -> void:
 	var key: String = "%d:%s" % [level_id, cp_id]
 	_runtime_spawns[key] = {"pos": spawn_pos, "facing": facing_dir}
@@ -61,12 +77,17 @@ func get_latest_spawn(level_id: int, default_pos: Vector3, default_facing: int =
 func respawn_player(player: JashuPlayer, level_id: int, default_pos: Vector3, hp_restore_ratio: float = 0.75) -> Dictionary:
 	var info: Dictionary = get_latest_spawn(level_id, default_pos, 1)
 	if player != null and is_instance_valid(player):
-		player.global_position = info["pos"] as Vector3
-		player.velocity = Vector3.ZERO
-		player.facing = int(info.get("facing", 1))
 		var target_hp: int = maxi(1, int(round(float(player.max_hp) * clampf(hp_restore_ratio, 0.25, 1.0))))
-		player.hp = target_hp
-		player.health_changed.emit(player.hp, player.max_hp)
+		var sp_pos: Vector3 = info["pos"] as Vector3
+		var sp_face: int = int(info.get("facing", 1))
+		if player.has_method(&"revive_at_position") and player._is_dead:
+			player.call(&"revive_at_position", sp_pos, target_hp, sp_face)
+		else:
+			player.global_position = sp_pos
+			player.velocity = Vector3.ZERO
+			player.facing = sp_face
+			player.hp = target_hp
+			player.health_changed.emit(player.hp, player.max_hp)
 	var cd: Node = get_node_or_null("/root/CombatDirector")
 	if cd != null:
 		cd.call(&"reset")

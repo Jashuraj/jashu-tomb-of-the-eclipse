@@ -81,7 +81,7 @@ func trigger() -> void:
 	if linked_gate != null and is_instance_valid(linked_gate):
 		linked_gate.visible = false
 		linked_gate.collision_layer = 0
-	AudioManager.play_sfx(&"stone_recall_chime", 0.05, -8.0)
+	AudioManager.play_sfx_near(global_position, &"stone_recall_chime", 14.0, 0.05, -8.0)
 	plate_triggered.emit(open_duration_sec)
 
 
@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 		_label.text = "GATE OPEN: %.1fs" % _active_timer
 		if _tick_accum >= 0.75:
 			_tick_accum = 0.0
-			AudioManager.play_sfx(&"ui_click", 0.10, -10.0)
+			AudioManager.play_sfx_near(global_position, &"ui_click", 14.0, 0.10, -10.0)
 		if _active_timer <= 0.0:
 			_plate_mesh.position.y = 0.07
 			_ring_mat.emission = Color(0.20, 0.86, 0.96, 1.0)
@@ -109,5 +109,5 @@ func _physics_process(delta: float) -> void:
 			if linked_gate != null and is_instance_valid(linked_gate):
 				linked_gate.visible = true
 				linked_gate.collision_layer = 1
-			AudioManager.play_sfx(&"hit_thud", 0.06, -6.0)
+			AudioManager.play_sfx_near(global_position, &"hit_thud", 14.0, 0.06, -6.0)
 			plate_expired.emit()

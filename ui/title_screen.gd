@@ -6,6 +6,7 @@ extends Node3D
 
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const CHAPTER_SELECT_SCENE: PackedScene = preload("res://ui/components/chapter_select_overlay.tscn")
+const DIFFICULTY_SELECT_SCENE: PackedScene = preload("res://ui/difficulty_select_overlay.tscn")
 
 const TITLE_LOGO_PATH: String = "res://assets/textures/title_menu/eclipse_title_logo.png"
 const TITLE_LOGO_FALLBACK: String = "res://assets/sprites/ui/title_logo.png"
@@ -46,6 +47,7 @@ var _eye_tween: Tween = null
 
 var _settings_overlay: SettingsMenu = null
 var _chapter_overlay: ChapterSelectOverlay = null
+var _difficulty_overlay: DifficultySelectOverlay = null
 var _item_tweens: Dictionary = {}
 var _item_visuals: Dictionary = {}
 
@@ -142,7 +144,7 @@ func _ready() -> void:
 	)
 	btn_new_game.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
-		GameManager.start_new_game()
+		open_difficulty_select()
 	)
 	btn_chapters.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
@@ -753,6 +755,20 @@ func refresh_buttons() -> void:
 func _apply_safe_areas() -> void:
 	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 56.0, 22.0, 32.0, 34.0)
 	SafeAreaHelper.apply_margins($CanvasLayer/FooterSafe, get_viewport(), 56.0, 4.0, 24.0, 10.0)
+
+
+func open_difficulty_select() -> DifficultySelectOverlay:
+	if _difficulty_overlay != null and is_instance_valid(_difficulty_overlay):
+		return _difficulty_overlay
+	_difficulty_overlay = DIFFICULTY_SELECT_SCENE.instantiate() as DifficultySelectOverlay
+	$CanvasLayer.add_child(_difficulty_overlay)
+	_difficulty_overlay.cancelled.connect(func() -> void:
+		_difficulty_overlay = null
+	)
+	_difficulty_overlay.difficulty_confirmed.connect(func(_id: String) -> void:
+		_difficulty_overlay = null
+	)
+	return _difficulty_overlay
 
 
 func open_chapter_select() -> ChapterSelectOverlay:

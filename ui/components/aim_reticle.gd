@@ -14,6 +14,7 @@ var _is_red_target: bool = false
 var _beacon_active: bool = false
 var _beacon_pos: Vector2 = Vector2.ZERO
 var _pulse_time: float = 0.0
+var _suppressed: bool = false
 
 
 func _ready() -> void:
@@ -21,6 +22,15 @@ func _ready() -> void:
 	anchors_preset = Control.PRESET_FULL_RECT
 	visible = false
 	set_process(false)
+
+
+func set_suppressed(suppressed: bool) -> void:
+	_suppressed = suppressed
+	var show_now: bool = (not _suppressed) and (_reticle_visible or _beacon_active)
+	visible = show_now
+	set_process(show_now)
+	if show_now:
+		queue_redraw()
 
 
 func update_reticle(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: bool, is_red: bool) -> void:
@@ -32,7 +42,7 @@ func update_reticle(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: 
 	_locked = locked
 	_is_bg_target = is_bg
 	_is_red_target = is_red
-	visible = _reticle_visible or _beacon_active
+	visible = (not _suppressed) and (_reticle_visible or _beacon_active)
 	set_process(visible)
 	if visible:
 		queue_redraw()
@@ -41,7 +51,7 @@ func update_reticle(screen_pos: Vector2, is_visible: bool, locked: bool, is_bg: 
 func set_sniper_beacon(screen_pos: Vector2, active: bool) -> void:
 	_beacon_active = active
 	_beacon_pos = screen_pos
-	visible = _beacon_active or _reticle_visible
+	visible = (not _suppressed) and (_beacon_active or _reticle_visible)
 	set_process(visible)
 	if not active:
 		_pulse_time = 0.0

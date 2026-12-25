@@ -32,6 +32,7 @@ func create_default_settings() -> Dictionary:
 		"subtitle_size": "normal",
 		"hud_style": "noir",
 		"touch_mode": "auto",
+		"difficulty": "medium",
 	}
 
 
@@ -196,6 +197,28 @@ func get_active_checkpoint_id(level_id: int) -> String:
 	return str((active_map as Dictionary).get(str(level_id), ""))
 
 
+func clear_level_checkpoints(level_id: int, slot_path: String = DEFAULT_SLOT_PATH, persist_now: bool = true) -> void:
+	var k: String = str(level_id)
+	var all_cp: Dictionary = current_data.get("activated_checkpoints", {}) if typeof(current_data.get("activated_checkpoints", {})) == TYPE_DICTIONARY else {}
+	var active_map: Dictionary = current_data.get("active_checkpoint_id", {}) if typeof(current_data.get("active_checkpoint_id", {})) == TYPE_DICTIONARY else {}
+	all_cp.erase(k)
+	active_map.erase(k)
+	current_data["activated_checkpoints"] = all_cp
+	current_data["active_checkpoint_id"] = active_map
+	if int(current_data.get("current_level", 0)) == level_id:
+		current_data["checkpoint_id"] = "start"
+	if persist_now:
+		save_game(current_data, slot_path)
+
+
+func clear_all_checkpoints(slot_path: String = DEFAULT_SLOT_PATH, persist_now: bool = true) -> void:
+	current_data["activated_checkpoints"] = {}
+	current_data["active_checkpoint_id"] = {}
+	current_data["checkpoint_id"] = "start"
+	if persist_now:
+		save_game(current_data, slot_path)
+
+
 func set_puzzle_flag(level_id: int, flag_key: String, value: Variant, slot_path: String = DEFAULT_SLOT_PATH, persist_now: bool = true) -> void:
 	var all_p: Dictionary = current_data.get("persisted_puzzle_flags", {})
 	var lk: String = str(level_id)
@@ -272,11 +295,22 @@ func update_settings(new_settings: Dictionary, slot_path: String = DEFAULT_SLOT_
 		merged["hud_style"] = "noir"
 	if merged["touch_mode"] != "auto" and merged["touch_mode"] != "on" and merged["touch_mode"] != "off":
 		merged["touch_mode"] = "auto"
+	merged["difficulty"] = DifficultyConfig.normalize_id(str(merged.get("difficulty", "medium")))
 
 	current_data["settings"] = merged
 	var err: Error = save_game(current_data, slot_path)
 	_emit_and_apply_settings()
 	return err
+
+
+func get_difficulty() -> String:
+	return DifficultyConfig.normalize_id(str(get_settings().get("difficulty", DifficultyConfig.DEFAULT_ID)))
+
+
+func set_difficulty(diff_id: String, slot_path: String = DEFAULT_SLOT_PATH) -> Error:
+	var s: Dictionary = get_settings()
+	s["difficulty"] = DifficultyConfig.normalize_id(diff_id)
+	return update_settings(s, slot_path)
 
 
 func reset_for_new_game(slot_path: String = DEFAULT_SLOT_PATH) -> Error:

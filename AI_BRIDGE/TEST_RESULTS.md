@@ -89,16 +89,60 @@ Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
 - `polish_l02_keeper_nospirit.png`
 
 
-## T-034 Audio Pack Removal — Post-Change Verification (Pending)
+## T-034 Audio Pack Removal & Batch 1 Stability — Post-Change Verification
 
-The older audio-pack PASS rows above describe the **pre-removal** implementation only. They are historical results and are superseded for current status by this section.
+**Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `--rendering-method gl_compatibility` (headless)
+**Baseline:** `d6f3fa7` + local uncommitted Batch 1 & climbing fixes (`data/levels/s1_l02.json` untouched, `user_approved: false`).
 
-| Test / check | Status after T-034 | Expected verification |
-|---|---|---|
-| `tests/test_s1_audio_pack.tscn` | **PENDING** | Generated `assets/audio/generated_s1/` absent; no `s1_*` mappings; core SFX/music/VO still load; Oath Stone three-knock alias remains L16-only. |
-| `tests/test_dialogue_and_audio.tscn` | **PENDING** | VO playback, subtitles, duration, talk lifecycle and dialogue priority remain correct; core SFX duck while VO is active. |
-| Nine campaign Godot regression suites | **PENDING** | No missing-resource warnings, runtime errors or regression to L01–L16 flow. |
-| PC audio audition | **PENDING** | Score and spoken story are clear; core effects remain restrained and no generated-pack effects/ambience play. |
-| Android audio audition | **PENDING** | Same checks on Android output and touch gameplay. |
+The older audio-pack PASS rows above describe the **pre-removal** implementation only. Current status below:
 
-Do not mark these rows passed until Antigravity runs the post-T-034 project locally and records the actual exit codes/results.
+| Test / check | Checks / Details | Exit | Errors | Status |
+|---|---|---|---|---|
+| `tests/test_batch1_stability.tscn` | 49 checks (fresh spawn ignores stale cp, idempotent kills, gate persistence, CP A -> CP B, i-frames, 3-life Game Over, Restart Level, L02 stale cp & dup kill, L03 gate revisit + Oath guard, L16 3 knocks, New Game) | 0 | 0 | **PASS** |
+| `tests/test_s1_audio_pack.tscn` | 89 checks (generated `assets/audio/generated_s1/` absent; no `s1_*` mappings; core SFX/music/VO load; L16 Oath Stone knock alias intact) | 0 | 0 | **PASS** |
+| `tests/test_dialogue_and_audio.tscn` | 98 VO / 32 SFX / 12 UNITS / 20 LEVELS | 0 | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1119 checks | 0 | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 75 checks | 0 | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks (updated reload check: fresh load clears cp to X=3.0; mid-run Keeper Flame respawn returns to X=115.1) | 0 | 0 | **PASS** |
+| `tests/test_l01_to_l02_progression.tscn` | 75 checks | 0 | 0 | **PASS** |
+| `tests/test_t022_real_puzzles.tscn` | 26 checks | 0 | 0 | **PASS** |
+| `tests/test_aaa_pass1.tscn` | `run_hip_spread=0.68 px` | 0 | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 356 checks across L02-L16 | 0 | 0 | **PASS** |
+| `tests/test_ledge_grip.tscn` | 37 checks | 0 | 0 | **PASS** |
+| GPU UI review (`1280x720`, `gl_compatibility`) | `batch1_hud_lives.png`, `batch1_death_respawn.png`, `batch1_game_over.png` (zero overlap verified visually) | 0 | 0 | **CAPTURED** |
+| PC audio audition | Headless runs cannot verify speaker audibility | — | — | **NOT RUN** |
+| Android audio audition | Device build/audition not executed in Batch 1 | — | — | **NOT RUN** |
+
+Minor visual observation from Batch 1 (`AimReticle` overlapping `DeathScreen` button corner) is now **FIXED** in Batch 2 (`batch2_death_no_reticle.png`).
+
+## Batch 2 Difficulty System, Reticle Fix & Trap Audio Gating
+
+**Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `--rendering-method gl_compatibility` (headless)
+**Baseline:** `d6f3fa7` + local uncommitted Batch 1, climbing, and Batch 2 changes (`data/levels/s1_l02.json` untouched, `user_approved: false`).
+
+| Test / check | Checks / Details | Exit | Errors | Status |
+|---|---|---|---|---|
+| `tests/test_batch2_difficulty.tscn` | 49 checks (EASY/MEDIUM/HARD multipliers, default Medium, Cancel preserves save, Smuggler/Rifle/Rashid/LootChest scaling, zero compounding, save/load, PauseMenu/SettingsMenu display, death/respawn/restart/L02 persistence, AimReticle suppression on DeathScreen, trap proximity + dialogue/comic gating) | 0 | 0 | **PASS** |
+| `tests/test_batch1_stability.tscn` | 49 checks | 0 | 0 | **PASS** |
+| `tests/test_s1_audio_pack.tscn` | 89 checks | 0 | 0 | **PASS** |
+| `tests/test_dialogue_and_audio.tscn` | 98 VO / 32 SFX / 12 UNITS / 20 LEVELS | 0 | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1119 checks | 0 | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 75 checks | 0 | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks | 0 | 0 | **PASS** |
+| `tests/test_l01_to_l02_progression.tscn` | 75 checks | 0 | 0 | **PASS** |
+| `tests/test_t022_real_puzzles.tscn` | 26 checks | 0 | 0 | **PASS** |
+| `tests/test_aaa_pass1.tscn` | `run_hip_spread=0.68 px` | 0 | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 356 checks across L02-L16 | 0 | 0 | **PASS** |
+| `tests/test_ledge_grip.tscn` | 37 checks | 0 | 0 | **PASS** |
+| `tests/test_eclipse_menu.tscn` | Sanctuary menu layers & settings | 0 | 0 | **PASS** |
+| `tests/test_step2a.tscn` | SettingsMenu & PauseMenu lifecycle | 0 | 0 | **PASS** |
+| GPU UI captures (`1280x720`, `gl_compatibility`) | `batch2_difficulty_select.png`, `batch2_death_no_reticle.png`, `batch2_pause_menu.png`, `batch2_settings_menu.png`, `batch2_diff_easy.png`, `batch2_diff_medium.png`, `batch2_diff_hard.png` | 0 | 0 | **CAPTURED** |
+| PC & Android live audio audition | Headless runs cannot verify speaker audibility or device layout | — | — | **NOT RUN** |
+
+## Consolidated L12 Combat, Visual Parity & Full Campaign Run (15/15 Suites)
+
+See [FINAL_CONSOLIDATED_REVIEW.md](FINAL_CONSOLIDATED_REVIEW.md) for the complete review package, contact sheet (`VISUAL_REVIEW/final_contact_sheet_L01_L16.png`), and before/after sheet (`VISUAL_REVIEW/final_before_after_fixes.png`).
+
+- `tests/test_l12_fixes.tscn`: **20 checks**, exit `0`, errors `0` (10.0s).
+- All 14 prior suites re-run post-fix: **ALL exit `0`, errors `0`, zero timeouts**.
+- PC/Android live audio audition and physical mobile layout: **NOT RUN**.

@@ -127,7 +127,7 @@ func _physics_process(delta: float) -> void:
 	# Subtle swoosh cue as blade sweeps through the bottom kill arc.
 	if signf(s) != _last_sign:
 		_last_sign = signf(s)
-		AudioManager.play_sfx(&"sfx_trap_blade_swoosh", 0.06, -8.0)
+		AudioManager.play_sfx_near(global_position, &"sfx_trap_blade_swoosh", 14.0, 0.06, -8.0)
 
 	if _hit_cooldown <= 0.0:
 		for b: Node3D in _blade_area.get_overlapping_bodies():

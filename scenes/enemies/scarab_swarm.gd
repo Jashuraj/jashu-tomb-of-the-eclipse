@@ -47,6 +47,7 @@ func _ready() -> void:
 	add_child(_audio)
 	_audio.configure(&"scarab_swarm", false)
 	CombatDirector.register_enemy(self)
+	DifficultyConfig.apply_to_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
 
@@ -213,7 +214,7 @@ func _physics_process(delta: float) -> void:
 			sprite.play(&"surge" if surging else &"scurry")
 			if dist <= 1.05 and absf(_player.global_position.y - global_position.y) <= 0.85 and _attack_cooldown <= 0.0:
 				if CombatDirector.is_visible_in_camera(self, 13.5):
-					_attack_cooldown = 0.90
+					_attack_cooldown = DifficultyConfig.scale_recovery(self, 0.90)
 					if _audio != null:
 						_audio.play_event(&"attack")
 					_player.apply_damage(attack_damage, "Tip: Jump over or slash wide to scatter Scarab Swarms.")

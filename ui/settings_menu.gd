@@ -27,6 +27,7 @@ var _open_tween: Tween = null
 @onready var subtitle_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/SubtitleOption
 @onready var hud_style_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/HudStyleOption
 @onready var touch_mode_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/TouchModeOption
+@onready var difficulty_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/DifficultyOption
 @onready var save_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/SaveBtn
 @onready var back_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/BackBtn
 
@@ -106,7 +107,7 @@ func _ready() -> void:
 	for c: Control in [
 		master_slider, music_slider, sfx_slider, graphics_opt,
 		touch_opacity_slider, touch_scale_slider, subtitle_opt,
-		hud_style_opt, touch_mode_opt,
+		hud_style_opt, touch_mode_opt, difficulty_opt,
 		save_btn, back_btn,
 	]:
 		c.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -128,6 +129,10 @@ func _ready() -> void:
 	touch_mode_opt.add_item("Auto (Mobile & Web)", 0)
 	touch_mode_opt.add_item("Always On", 1)
 	touch_mode_opt.add_item("Always Off", 2)
+	difficulty_opt.clear()
+	difficulty_opt.add_item("Easy", 0)
+	difficulty_opt.add_item("Medium (Default)", 1)
+	difficulty_opt.add_item("Hard", 2)
 
 	load_from_save()
 	master_slider.value_changed.connect(_on_audio_slider_changed)
@@ -170,6 +175,8 @@ func load_from_save() -> void:
 	hud_style_opt.selected = 2 if hs == "egyptian" else (1 if hs == "minimal" else 0)
 	var tm: String = str(s.get("touch_mode", "auto"))
 	touch_mode_opt.selected = 1 if tm == "on" else (2 if tm == "off" else 0)
+	var diff_id: String = DifficultyConfig.normalize_id(str(s.get("difficulty", "medium")))
+	difficulty_opt.selected = 0 if diff_id == "easy" else (2 if diff_id == "hard" else 1)
 	_refresh_value_labels()
 
 
@@ -197,6 +204,7 @@ func collect_settings() -> Dictionary:
 		"subtitle_size": "large" if subtitle_opt.selected == 1 else "normal",
 		"hud_style": "egyptian" if hud_style_opt.selected == 2 else ("minimal" if hud_style_opt.selected == 1 else "noir"),
 		"touch_mode": "on" if touch_mode_opt.selected == 1 else ("off" if touch_mode_opt.selected == 2 else "auto"),
+		"difficulty": "easy" if difficulty_opt.selected == 0 else ("hard" if difficulty_opt.selected == 2 else "medium"),
 	}
 
 
@@ -210,7 +218,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_save_pressed() -> void:
 	AudioManager.play_sfx(&"ui_click", 0.04)
-	SaveManager.update_settings(collect_settings())
+	var collected: Dictionary = collect_settings()
+	SaveManager.update_settings(collected)
+	GameManager.set_difficulty(str(collected.get("difficulty", "medium")))
 	closed.emit()
 	queue_free()
 

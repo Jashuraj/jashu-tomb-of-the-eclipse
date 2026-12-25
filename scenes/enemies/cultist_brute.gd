@@ -59,6 +59,7 @@ func _ready() -> void:
 	add_child(_audio)
 	_audio.configure(&"cultist_brute", false)
 	CombatDirector.register_enemy(self)
+	DifficultyConfig.apply_to_enemy(self)
 	_player = get_tree().get_first_node_in_group(&"player") as JashuPlayer
 
 
@@ -385,7 +386,7 @@ func _physics_process(delta: float) -> void:
 			_red_window_open = false
 			CombatDirector.release_attack_token(self)
 			_state = &"idle"
-			_attack_cooldown = 1.45
+			_attack_cooldown = DifficultyConfig.scale_recovery(self, 1.45)
 			sprite.play(&"idle")
 	else:
 		_process_chase_ai()

@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 				_state = &"warning"
 				_timer = 0.0
 				_dust.emitting = true
-				AudioManager.play_sfx(&"sfx_trap_slab_crack", 0.08, -6.0)
+				AudioManager.play_sfx_near(global_position, &"sfx_trap_slab_crack", 16.0, 0.08, -6.0)
 		&"warning":
 			_timer += delta
 			if _timer >= warn_sec:
@@ -94,9 +94,9 @@ func _physics_process(delta: float) -> void:
 					(b as JashuPlayer).apply_damage(damage, "Tip: Watch for falling dust before stones drop.")
 					_state = &"done"
 					_rock.visible = false
-					AudioManager.play_sfx(&"crusher_slam", 0.06, -3.0)
+					AudioManager.play_sfx_near(global_position, &"crusher_slam", 16.0, 0.06, -3.0)
 					return
 			if _rock.position.y <= 0.6:
 				_state = &"done"
 				_rock.visible = false
-				AudioManager.play_sfx(&"crusher_slam", 0.06, -4.0)
+				AudioManager.play_sfx_near(global_position, &"crusher_slam", 16.0, 0.06, -4.0)

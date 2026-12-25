@@ -10,6 +10,8 @@ const SLOW_MO_DURATION: float = 1.2
 var _token: int = 0
 var _collapse_tween: Tween = null
 var _hud_owner: Node = null
+var is_game_over: bool = true
+var _respawn_cb: Callable = Callable()
 
 @onready var fade_rect: ColorRect = $FadeRect
 @onready var safe_area: MarginContainer = $SafeArea
@@ -44,7 +46,30 @@ func _ready() -> void:
 	camp_btn.pressed.connect(_on_load_camp)
 	fade_rect.color = Color(0.06, 0.018, 0.02, 0.0)
 	panel.modulate.a = 0.0
+	_apply_lives_ui()
 	_start_collapse_sequence()
+
+
+func configure_for_lives(lives_remaining: int, max_lives: int, respawn_cb: Callable = Callable()) -> void:
+	is_game_over = (lives_remaining <= 0)
+	_respawn_cb = respawn_cb
+	_apply_lives_ui(lives_remaining, max_lives)
+
+
+func _apply_lives_ui(lives_remaining: int = -1, max_lives: int = -1) -> void:
+	var rem: int = GameManager.lives if lives_remaining < 0 else lives_remaining
+	var mx: int = GameManager.MAX_LIVES if max_lives < 0 else max_lives
+	is_game_over = (rem <= 0) or not _respawn_cb.is_valid()
+	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
+	if header != null:
+		if not is_game_over:
+			header.text = EclipseAAATheme.format_tracked("FALLEN  •  LIVES: %d / %d" % [rem, mx])
+		else:
+			header.text = EclipseAAATheme.format_tracked("GAME OVER")
+	if retry_btn != null:
+		retry_btn.text = "RESTART LEVEL" if is_game_over else "RESPAWN AT CHECKPOINT (%d LEFT)" % rem
+	if camp_btn != null:
+		camp_btn.text = "MAIN MENU" if is_game_over else "RESTART LEVEL"
 
 
 func _exit_tree() -> void:
@@ -96,12 +121,20 @@ func _on_retry() -> void:
 	_token += 1
 	GameManager.cancel_time_scale_effects()
 	retry_requested.emit()
-	GameManager.restart_checkpoint()
+	if not is_game_over and _respawn_cb.is_valid():
+		var cb: Callable = _respawn_cb
+		queue_free()
+		cb.call()
+		return
+	GameManager.restart_level()
 
 
 func _on_load_camp() -> void:
 	AudioManager.play_sfx(&"ui_click", 0.04)
 	_token += 1
 	GameManager.cancel_time_scale_effects()
+	if not is_game_over:
+		GameManager.restart_level()
+		return
 	camp_requested.emit()
 	GameManager.load_scene(GameManager.TITLE_SCENE_PATH)

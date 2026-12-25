@@ -56,6 +56,12 @@ mouse_filter = 2
 text = ""
 horizontal_alignment = 1
 
+[node name="DifficultyBadge" type="Label" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+text = "DIFFICULTY: MEDIUM"
+horizontal_alignment = 1
+
 [node name="Divider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2

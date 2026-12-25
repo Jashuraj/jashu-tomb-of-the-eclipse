@@ -18,6 +18,7 @@ var _hud_owner: Node = null
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var panel: PanelContainer = $SafeArea/Center/Panel
 @onready var chapter_sub: Label = $SafeArea/Center/Panel/VBox/ChapterSub
+@onready var difficulty_badge: Label = $SafeArea/Center/Panel/VBox/DifficultyBadge
 @onready var resume_btn: Button = $SafeArea/Center/Panel/VBox/ResumeBtn
 @onready var restart_btn: Button = $SafeArea/Center/Panel/VBox/RestartBtn
 @onready var controls_btn: Button = $SafeArea/Center/Panel/VBox/ControlsBtn
@@ -43,6 +44,7 @@ func _ready() -> void:
 		chapter_sub.text = GameManager.current_level_title.to_upper()
 	chapter_sub.add_theme_font_size_override("font_size", 11)
 	chapter_sub.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT_DIM)
+	EclipseAAATheme.style_header(difficulty_badge, 12, EclipseAAATheme.GOLD_BRIGHT)
 	EclipseAAATheme.style_primary_button(resume_btn)
 	EclipseAAATheme.style_danger_button(title_btn)
 
@@ -91,6 +93,8 @@ func _refresh_hud_quick_labels() -> void:
 	var tm: String = str(s.get("touch_mode", "auto"))
 	hud_style_btn.text = "HUD STYLE: EGYPTIAN" if hs == "egyptian" else ("HUD STYLE: MINIMAL" if hs == "minimal" else "HUD STYLE: NOIR")
 	touch_mode_btn.text = "TOUCH HUD: ON" if tm == "on" else ("TOUCH HUD: OFF" if tm == "off" else "TOUCH HUD: AUTO")
+	if difficulty_badge != null:
+		difficulty_badge.text = "DIFFICULTY: %s" % DifficultyConfig.get_label(str(s.get("difficulty", DifficultyConfig.DEFAULT_ID)))
 
 
 func _on_cycle_hud_style() -> void:

@@ -67,14 +67,14 @@ func _physics_process(delta: float) -> void:
 			if _timer >= open_sec:
 				_timer = 0.0
 				_phase = &"warn"
-				AudioManager.play_sfx(&"sfx_trap_slab_crack", 0.05, -7.0)
+				AudioManager.play_sfx_near(global_position, &"sfx_trap_slab_crack", 15.0, 0.05, -7.0)
 		&"warn":
 			_slab.position.x = sin(_timer * 60.0) * 0.05
 			if _timer >= warn_sec:
 				_timer = 0.0
 				_slab.position.x = 0.0
 				_phase = &"slam"
-				AudioManager.play_sfx(&"crusher_slam", 0.04, -2.0)
+				AudioManager.play_sfx_near(global_position, &"crusher_slam", 15.0, 0.04, -2.0)
 		&"slam":
 			_slab.position.y = lerpf(_slab.position.y, closed_y, minf(1.0, delta * 24.0))
 			if _hit_cd <= 0.0:

@@ -94,6 +94,9 @@ var _gates: Dictionary = {} # gate_id -> StaticBody3D
 var _gate_open_offsets: Dictionary = {} # gate_id -> float
 var _gate_open_state: Dictionary = {} # gate_id -> bool
 var _gate_wave_counts: Dictionary = {} # gate_id -> int remaining enemies
+var _gate_required_enemy_ids: Dictionary = {} # gate_id -> Array[String]
+var _enemy_by_id: Dictionary = {} # enemy_id -> Node3D
+var _tracked_required_enemies: Array[String] = []
 var _puzzles: Dictionary = {} # puzzle_id -> PuzzleComponentKit
 var _puzzle_nodes: Array[Dictionary] = []
 var _shards: Array[Dictionary] = []
@@ -165,6 +168,7 @@ func _ready() -> void:
 	_load_level_data()
 	var meta: Dictionary = level_data.get("meta", {})
 	level_num = int(meta.get("level_num", 3))
+	CheckpointManager.clear_level_checkpoints(level_num, false)
 	level_title = str(meta.get("title", "LEVEL %02d" % level_num))
 	ending_question = str(meta.get("ending_question", ""))
 	next_level_scene = str(meta.get("next_level_scene", ""))
@@ -938,7 +942,8 @@ func _build_pickups_and_shards() -> void:
 		orb.modulate = Color(1.06, 1.12, 1.18, 1.0)
 		orb.position = Vector3(sx, sy, 0.0)
 		interactables_root.add_child(orb)
-		var sh_lbl: Label3D = _add_sign("ShardLabel_%d" % snum, "SHARD %d/4" % snum, Vector3(sx, sy + 0.72, 0.0), Color(0.55, 0.96, 0.90))
+		var lbl_col: Color = Color(1.0, 0.80, 0.30) if snum == 1 else Color(0.55, 0.96, 0.90)
+		var sh_lbl: Label3D = _add_sign("ShardLabel_%d" % snum, "SHARD %d/4" % snum, Vector3(sx, sy + 0.72, 0.0), lbl_col)
 		var rec: Dictionary = {"shard_num": snum, "node": orb, "label": sh_lbl, "x": sx, "base_y": sy, "collected": false}
 		_shards.append(rec)
 		_interact_targets.append({
@@ -1245,7 +1250,16 @@ func _build_enemies() -> void:
 			push_warning("S1RebootLevelBase: unknown enemy archetype '%s'" % arch)
 			continue
 		var inst: Node3D = (load(scene_p) as PackedScene).instantiate() as Node3D
-		inst.name = str(e.get("id", arch))
+		var base_eid: String = str(e.get("id", "")).strip_edges()
+		if base_eid.is_empty():
+			base_eid = "L%02d_%s_%d" % [level_num, arch, spawned_enemy_count + 1]
+		var eid: String = base_eid
+		var dup_idx: int = 2
+		while _enemy_by_id.has(eid):
+			eid = "%s_%d" % [base_eid, dup_idx]
+			dup_idx += 1
+		inst.name = eid
+		inst.set_meta(&"enemy_id", eid)
 		inst.position = Vector3(float(e.get("x", 0.0)), float(e.get("y", 0.12)), float(e.get("z", 0.0)))
 		if arch in MUMMY_ARCHETYPES:
 			inst.set("variant", StringName(arch))
@@ -1264,13 +1278,19 @@ func _build_enemies() -> void:
 			inst.set("unit_id", &"kareem")
 			inst.set("boss_title", str(e.get("boss_title", "KAREEM")))
 		enemies_root.add_child(inst)
+		_enemy_by_id[eid] = inst
+		if not bool(e.get("is_boss", false)):
+			_tracked_required_enemies.append(eid)
 		# Give elevated background snipers a grounded steel catwalk perch so none stand on air.
 		if arch == "ironwing_rifle" and inst.position.y >= 1.2 and inst.position.z <= -2.0:
 			var deck_y: float = _floor_top_y_under_x(inst.position.x)
 			var perch_y: float = inst.position.y - 0.13
 			_add_box(inst.name + "_Perch", Vector3(inst.position.x, perch_y, inst.position.z), Vector3(3.0, 0.26, 1.3), _mat_steel, 0)
-			var ph: float = maxf(0.4, (perch_y - 0.13) - deck_y)
-			_add_box(inst.name + "_PerchPost", Vector3(inst.position.x, deck_y + ph * 0.5, inst.position.z - 0.35), Vector3(0.28, ph, 0.28), _mat_steel, 0)
+			# Extend support column well below deck_y so background z=-4.0 perspective never leaves a floating stub.
+			var post_bottom_y: float = deck_y - 2.6
+			var post_top_y: float = perch_y - 0.13
+			var ph: float = maxf(1.2, post_top_y - post_bottom_y)
+			_add_box(inst.name + "_PerchPost", Vector3(inst.position.x, post_bottom_y + ph * 0.5, inst.position.z - 0.35), Vector3(0.32, ph, 0.32), _mat_steel, 0)
 		# Apply arena bounds & canon non-lethal flag AFTER add_child so boss _ready() cannot overwrite reboot config.
 		if e.has("arena_min_x") and "arena_min_x" in inst:
 			inst.set("arena_min_x", float(e["arena_min_x"]))
@@ -1282,9 +1302,12 @@ func _build_enemies() -> void:
 
 		var unlock_gid: String = str(e.get("gate_unlock_id", ""))
 		if not unlock_gid.is_empty():
-			_gate_wave_counts[unlock_gid] = int(_gate_wave_counts.get(unlock_gid, 0)) + 1
-			if inst.has_signal(&"defeated"):
-				inst.connect(&"defeated", func(_a: Variant = 0, _b: Variant = 0) -> void: _on_gate_enemy_defeated(unlock_gid))
+			if not _gate_required_enemy_ids.has(unlock_gid):
+				_gate_required_enemy_ids[unlock_gid] = []
+			(_gate_required_enemy_ids[unlock_gid] as Array).append(eid)
+			_gate_wave_counts[unlock_gid] = get_gate_remaining_enemy_count(unlock_gid)
+		if inst.has_signal(&"defeated"):
+			inst.connect(&"defeated", func(_a: Variant = 0, _b: Variant = 0) -> void: register_enemy_defeated(eid, unlock_gid))
 
 		if bool(e.get("is_boss", false)):
 			_boss_node = inst
@@ -1293,12 +1316,37 @@ func _build_enemies() -> void:
 				inst.connect(&"defeated", func(_g: Variant = 0) -> void: _on_boss_defeated())
 
 
-func _on_gate_enemy_defeated(gid: String) -> void:
-	if not _gate_wave_counts.has(gid):
+func get_gate_remaining_enemy_count(gid: String) -> int:
+	if not _gate_required_enemy_ids.has(gid):
+		return 0
+	var rem: int = 0
+	for eid_raw: Variant in (_gate_required_enemy_ids[gid] as Array):
+		var eid: String = str(eid_raw)
+		if not GameManager.is_enemy_defeated(eid):
+			var en: Node3D = _enemy_by_id.get(eid, null) as Node3D
+			if en != null and is_instance_valid(en) and "is_surrendered" in en and bool(en.get("is_surrendered")):
+				continue
+			rem += 1
+	return rem
+
+
+func register_enemy_defeated(enemy_id: String, unlock_gid: String = "") -> void:
+	if not GameManager.record_enemy_defeated(enemy_id):
 		return
-	var rem: int = maxi(0, int(_gate_wave_counts[gid]) - 1)
+	if not unlock_gid.is_empty():
+		_on_gate_enemy_defeated(unlock_gid)
+	for gid_v: Variant in _gate_required_enemy_ids.keys():
+		var gid: String = str(gid_v)
+		if gid != unlock_gid and (_gate_required_enemy_ids[gid] as Array).has(enemy_id):
+			_on_gate_enemy_defeated(gid)
+
+
+func _on_gate_enemy_defeated(gid: String) -> void:
+	if not _gate_required_enemy_ids.has(gid):
+		return
+	var rem: int = get_gate_remaining_enemy_count(gid)
 	_gate_wave_counts[gid] = rem
-	if rem == 0:
+	if rem == 0 and not GameManager.is_gate_opened(gid):
 		open_gate(gid)
 		_show_toast("ROUTE CLEARED", 2.0)
 
@@ -1675,9 +1723,17 @@ func _cull_lights_to_cap(cap: int) -> void:
 
 
 func open_gate(gid: String) -> void:
-	if not _gates.has(gid) or bool(_gate_open_state.get(gid, false)):
+	if not _gates.has(gid):
+		return
+	if bool(_gate_open_state.get(gid, false)) or GameManager.is_gate_opened(gid):
+		_gate_open_state[gid] = true
+		GameManager.record_gate_opened(gid)
+		var g_keep: StaticBody3D = _gates[gid] as StaticBody3D
+		if g_keep != null:
+			g_keep.collision_layer = 0
 		return
 	_gate_open_state[gid] = true
+	GameManager.record_gate_opened(gid)
 	var g: StaticBody3D = _gates[gid] as StaticBody3D
 	if g == null:
 		return
@@ -1735,7 +1791,8 @@ func _update_turrets_and_fumes(_delta: float) -> void:
 			if sh_lbl != null:
 				sh_lbl.position.y = float(sh_rec.get("base_y", 1.1)) + 0.72 + bob
 				var glow: float = 0.5 + 0.5 * sin(_hazard_time * 3.4)
-				sh_lbl.modulate = Color(0.55, 0.96, 0.90).lerp(Color(0.98, 0.86, 0.48), glow * 0.42)
+				var base_sh_col: Color = Color(1.0, 0.80, 0.30) if int(sh_rec.get("shard_num", 1)) == 1 else Color(0.55, 0.96, 0.90)
+				sh_lbl.modulate = base_sh_col.lerp(Color(1.0, 0.94, 0.66), glow * 0.38)
 	for kt: Dictionary in _interact_targets:
 		if kt.get("kind", &"") == &"key_item" and not bool(kt.get("used", false)):
 			var kn: Node3D = kt.get("node", null) as Node3D
@@ -1758,10 +1815,7 @@ func _update_story_beats() -> void:
 				if not vo_p.is_empty() and not ResourceLoader.exists(vo_p):
 					vo_p = ""
 				DialogueManager.show_line(spk, ln, vo_p, str(sb.get("mode", "pill")))
-			if bid == "l13_cup_vision":
-			elif bid == "l13_vision_2":
-			elif bid == "l14_husk":
-			elif bid == "l10_engage":
+			# T-034: generated one-shot stingers for l13/l14/l10 beats were removed; keep dialogue/power/boss hooks active.
 			var pwr: String = str(sb.get("unlocks_power", ""))
 			if not pwr.is_empty():
 				GameManager.set_active_power(StringName(pwr))
@@ -1779,6 +1833,9 @@ func get_alive_enemy_count() -> int:
 	for en_raw: Node in enemies_root.get_children():
 		var en: Node3D = en_raw as Node3D
 		if en == null or not is_instance_valid(en):
+			continue
+		var eid: String = str(en.get_meta(&"enemy_id", ""))
+		if not eid.is_empty() and GameManager.is_enemy_defeated(eid):
 			continue
 		if "is_dead" in en and bool(en.get("is_dead")):
 			continue
@@ -1829,7 +1886,8 @@ func _update_boss_bar() -> void:
 	var is_eng: bool = bool(_boss_node.get("is_engaged")) if "is_engaged" in _boss_node else false
 	var is_dead: bool = bool(_boss_node.get("is_dead")) if "is_dead" in _boss_node else false
 	var is_surr: bool = bool(_boss_node.get("is_surrendered")) if "is_surrendered" in _boss_node else false
-	if is_eng and not is_dead and not is_surr:
+	var near_boss: bool = absf(player.global_position.x - _boss_node.global_position.x) <= 34.0
+	if is_eng and near_boss and not is_dead and not is_surr:
 		var hp_r: float = float(_boss_node.get("hp")) / maxf(1.0, float(_boss_node.get("max_hp")))
 		var pos_r: float = float(_boss_node.get("posture")) / maxf(1.0, float(_boss_node.get("max_posture")))
 		var stag: bool = _boss_node.has_method(&"is_staggered_executable") and bool(_boss_node.call(&"is_staggered_executable"))
@@ -1950,7 +2008,7 @@ func trigger_oath_stone_echo() -> void:
 	_oath_stone_echoed = true
 	# D02 MANDATORY RULE: Level 16 Oath Stone echoes exact three-knock rhythm!
 	_oath_knock_count = 3
-			AudioManager.play_sfx(&"oath_stone_three_knocks", 0.0, 1.5)
+	AudioManager.play_sfx(&"oath_stone_three_knocks", 0.0, 1.5)
 	player.add_trauma(0.32)
 	var beats: Array = _oath_betrayal_cfg.get("betrayal_beats", [])
 	if beats.is_empty():
@@ -2075,17 +2133,35 @@ func _on_player_died(killer_tip: String) -> void:
 	if _death_shown or level_completed:
 		return
 	_death_shown = true
+	var rem_lives: int = GameManager.consume_life()
 	GameManager.last_death_tip = killer_tip
 	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
 	add_child(ds)
+	ds.configure_for_lives(rem_lives, GameManager.MAX_LIVES, Callable(self, "respawn_at_active_checkpoint"))
+
+
+func respawn_at_active_checkpoint() -> void:
+	if _trap_controller != null:
+		_trap_controller.reset_all()
+	CheckpointManager.respawn_player(player, level_num, default_spawn, 1.0)
+	# Preserve every gate already opened during this level run.
+	for gid: String in GameManager.opened_gate_ids:
+		if _gates.has(gid):
+			_gate_open_state[gid] = true
+			var g_open: StaticBody3D = _gates[gid] as StaticBody3D
+			if g_open != null:
+				g_open.collision_layer = 0
+	_death_shown = false
+	GameManager.unlock_death_lock()
+	_show_toast("RESPAWNED  •  LIVES: %d/%d" % [GameManager.lives, GameManager.MAX_LIVES], 2.2)
 
 
 func complete_level() -> void:
 	if level_completed:
 		return
 	level_completed = true
-	if is_finale:
-	else:
+	# T-034: finale/complete generated stingers were removed; proceed directly to completion persistence.
+	CheckpointManager.clear_level_checkpoints(level_num, false)
 	SaveManager.record_level_complete(1, level_num, 0, int(SaveManager.current_data.get("scarab_shards", 0)), [], "S")
 	if not is_finale and not next_level_scene.is_empty():
 		var nxt_num: int = mini(16, level_num + 1)
@@ -2163,7 +2239,7 @@ func _build_ending_card() -> void:
 	replay_btn.custom_minimum_size = Vector2(160.0, 44.0)
 	replay_btn.text = "REPLAY LEVEL %02d" % level_num
 	EclipseAAATheme.style_primary_button(replay_btn)
-	replay_btn.pressed.connect(func() -> void: TransitionManager.transition_to_scene(GameManager.checkpoint_scene_path))
+	replay_btn.pressed.connect(func() -> void: GameManager.restart_level())
 	row.add_child(replay_btn)
 
 	if not is_finale and not next_level_scene.is_empty():

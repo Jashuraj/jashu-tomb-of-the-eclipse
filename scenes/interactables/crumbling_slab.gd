@@ -135,7 +135,7 @@ func trigger_warning() -> void:
 	_timer = 0.0
 	if _dust != null:
 		_dust.emitting = true
-	AudioManager.play_sfx(&"sfx_trap_slab_crack", 0.08, -6.0)
+	AudioManager.play_sfx_near(global_position, &"sfx_trap_slab_crack", 14.0, 0.08, -6.0)
 	warning_started.emit(self)
 
 
@@ -171,7 +171,7 @@ func _physics_process(delta: float) -> void:
 				_mesh.visible = false
 				if _dust != null:
 					_dust.emitting = false
-				AudioManager.play_sfx(&"sfx_mummy_death_crumble", 0.06, -8.0)
+				AudioManager.play_sfx_near(global_position, &"sfx_mummy_death_crumble", 14.0, 0.06, -8.0)
 				collapsed.emit(self)
 		&"fallen":
 			if auto_reform:
