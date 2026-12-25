@@ -1,5 +1,5 @@
 extends Node
-## Audio manager for crossfading OGG music, looping ambience, pooled WAV SFX, and bus settings.
+## Audio manager for music, dialogue VO and the original core SFX library. Generated Season 1 SFX pack is decommissioned.
 
 signal music_changed(track_path: String)
 signal volumes_changed(master: float, music: float, sfx: float)
@@ -7,7 +7,6 @@ signal volumes_changed(master: float, music: float, sfx: float)
 const SFX_POOL_SIZE: int = 10
 const SFX3D_POOL_SIZE: int = 8
 const SFX_DIR: String = "res://assets/audio/sfx/"
-const GEN_S1_SFX_DIR: String = "res://assets/audio/generated_s1/sfx/"
 
 const MUSIC_TITLE: String = "res://assets/audio/music/theme_title.ogg"
 const MUSIC_L1_EXPLORE: String = "res://assets/audio/music/l1_harbor_explore.ogg"
@@ -89,6 +88,7 @@ const SFX_PATHS: Dictionary = {
 	&"sfx_mummy_taunt_orig": SFX_DIR + "sfx_mummy_taunt_orig.wav",
 	&"sfx_priest_wail_orig": SFX_DIR + "sfx_priest_wail_orig.wav",
 	&"crate_knock_three": SFX_DIR + "crate_knock_three.wav",
+	&"oath_stone_three_knocks": SFX_DIR + "crate_knock_three.wav",
 	&"crate_knock_single": SFX_DIR + "crate_knock_single.wav",
 	&"statue_ignite": SFX_DIR + "statue_ignite.wav",
 	&"coin_pickup": SFX_DIR + "coin_pickup.wav",
@@ -97,56 +97,7 @@ const SFX_PATHS: Dictionary = {
 	&"comic_page_turn": SFX_DIR + "comic_page_turn.wav",
 	&"comic_panel_hit": SFX_DIR + "comic_panel_hit.wav",
 	&"crusher_slam": SFX_DIR + "crusher_slam.wav",
-	&"s1_player_footstep_stone": GEN_S1_SFX_DIR + "player_footstep_stone.ogg",
-	&"s1_player_footstep_sand": GEN_S1_SFX_DIR + "player_footstep_sand.ogg",
-	&"s1_player_footstep_wood": GEN_S1_SFX_DIR + "player_footstep_wood.ogg",
-	&"s1_player_footstep_metal": GEN_S1_SFX_DIR + "player_footstep_metal.ogg",
-	&"s1_player_jump_takeoff": GEN_S1_SFX_DIR + "player_jump_takeoff.ogg",
-	&"s1_player_land_stone": GEN_S1_SFX_DIR + "player_land_stone.ogg",
-	&"s1_player_land_sand": GEN_S1_SFX_DIR + "player_land_sand.ogg",
-	&"s1_player_slide_grit": GEN_S1_SFX_DIR + "player_slide_grit.ogg",
-	&"s1_player_ledge_catch": GEN_S1_SFX_DIR + "player_ledge_catch.ogg",
-	&"s1_player_mantle": GEN_S1_SFX_DIR + "player_mantle.ogg",
-	&"s1_player_damage_impact": GEN_S1_SFX_DIR + "player_damage_impact.ogg",
-	&"s1_player_breath_exertion": GEN_S1_SFX_DIR + "player_breath_exertion.ogg",
-	&"s1_traversal_chain_swing": GEN_S1_SFX_DIR + "traversal_chain_swing.ogg",
-	&"s1_traversal_rope_tension": GEN_S1_SFX_DIR + "traversal_rope_tension.ogg",
-	&"s1_traversal_stone_drag": GEN_S1_SFX_DIR + "traversal_stone_drag.ogg",
-	&"s1_mechanism_lever_pull": GEN_S1_SFX_DIR + "mechanism_lever_pull.ogg",
-	&"s1_mechanism_gate_rumble": GEN_S1_SFX_DIR + "mechanism_gate_rumble.ogg",
-	&"s1_mechanism_glyph_rotate": GEN_S1_SFX_DIR + "mechanism_glyph_rotate.ogg",
-	&"s1_mechanism_glyph_lock": GEN_S1_SFX_DIR + "mechanism_glyph_lock.ogg",
-	&"s1_power_weight_shift": GEN_S1_SFX_DIR + "power_weight_shift.ogg",
-	&"s1_power_cold_weld": GEN_S1_SFX_DIR + "power_cold_weld.ogg",
-	&"s1_pickup_scarab_shard": GEN_S1_SFX_DIR + "pickup_scarab_shard.ogg",
-	&"s1_pickup_relic_coin": GEN_S1_SFX_DIR + "pickup_relic_coin.ogg",
-	&"s1_combat_blade_whoosh": GEN_S1_SFX_DIR + "combat_blade_whoosh.ogg",
-	&"s1_combat_blade_impact": GEN_S1_SFX_DIR + "combat_blade_impact.ogg",
-	&"s1_combat_pistol_shot": GEN_S1_SFX_DIR + "combat_pistol_shot.ogg",
-	&"s1_combat_bullet_ricochet": GEN_S1_SFX_DIR + "combat_bullet_ricochet.ogg",
-	&"s1_combat_shield_block": GEN_S1_SFX_DIR + "combat_shield_block.ogg",
-	&"s1_combat_explosion_heavy": GEN_S1_SFX_DIR + "combat_explosion_heavy.ogg",
-	&"s1_enemy_scarab_skitter": GEN_S1_SFX_DIR + "enemy_scarab_skitter.ogg",
-	&"s1_enemy_sand_warden_roar": GEN_S1_SFX_DIR + "enemy_sand_warden_roar.ogg",
-	&"s1_enemy_linen_husk_emerge": GEN_S1_SFX_DIR + "enemy_linen_husk_emerge.ogg",
-	&"s1_enemy_tomb_crawler_hiss": GEN_S1_SFX_DIR + "enemy_tomb_crawler_hiss.ogg",
-	&"s1_enemy_khopesh_sweep": GEN_S1_SFX_DIR + "enemy_khopesh_sweep.ogg",
-	&"s1_enemy_boss_kareem_swing": GEN_S1_SFX_DIR + "enemy_boss_kareem_swing.ogg",
-	&"s1_enemy_boss_rashid_surrender": GEN_S1_SFX_DIR + "enemy_boss_rashid_surrender.ogg",
-	&"s1_environment_crane_chain_load": GEN_S1_SFX_DIR + "environment_crane_chain_load.ogg",
-	&"s1_environment_steam_vent": GEN_S1_SFX_DIR + "environment_steam_vent.ogg",
-	&"s1_environment_falling_stone": GEN_S1_SFX_DIR + "environment_falling_stone.ogg",
-	&"s1_environment_collapse_rumble": GEN_S1_SFX_DIR + "environment_collapse_rumble.ogg",
-	&"s1_environment_sand_gust": GEN_S1_SFX_DIR + "environment_sand_gust.ogg",
-	&"s1_environment_gunship_engine_pass": GEN_S1_SFX_DIR + "environment_gunship_engine_pass.ogg",
-	&"s1_story_oath_stone_three_knocks": GEN_S1_SFX_DIR + "story_oath_stone_three_knocks.ogg",
-	&"s1_story_memory_reveal_stinger": GEN_S1_SFX_DIR + "story_memory_reveal_stinger.ogg",
-	&"s1_story_finale_cliffhanger_stinger": GEN_S1_SFX_DIR + "story_finale_cliffhanger_stinger.ogg",
-	&"s1_ui_checkpoint_activate": GEN_S1_SFX_DIR + "ui_checkpoint_activate.ogg",
-	&"s1_ui_objective_complete": GEN_S1_SFX_DIR + "ui_objective_complete.ogg",
-	&"s1_story_tea_pour_cup": GEN_S1_SFX_DIR + "story_tea_pour_cup.ogg",
-	&"s1_story_eclipse_vision_shimmer": GEN_S1_SFX_DIR + "story_eclipse_vision_shimmer.ogg",
-	&"s1_environment_quarry_turret_lock": GEN_S1_SFX_DIR + "environment_quarry_turret_lock.ogg",
+
 }
 
 var master_volume: float = 1.0
@@ -321,11 +272,22 @@ func apply_volume_settings(master: float, music: float, sfx: float) -> void:
 	music_volume = clampf(music, 0.0, 1.0)
 	sfx_volume = clampf(sfx, 0.0, 1.0)
 	_set_bus_linear(&"Master", master_volume)
-	_set_bus_linear(&"SFX", sfx_volume)
+	_apply_sfx_bus_db()
 	_set_bus_linear(&"VO", sfx_volume)
 	_apply_music_bus_db()
 	_apply_ambience_bus_db()
 	volumes_changed.emit(master_volume, music_volume, sfx_volume)
+
+
+func _apply_sfx_bus_db() -> void:
+	var idx: int = AudioServer.get_bus_index(&"SFX")
+	if idx < 0:
+		return
+	var clamped: float = clampf(sfx_volume, 0.0, 1.0)
+	AudioServer.set_bus_mute(idx, clamped <= 0.001)
+	if clamped > 0.001:
+		# Keep legacy gameplay effects below spoken dialogue while VO is active.
+		AudioServer.set_bus_volume_db(idx, linear_to_db(clamped) + _vo_duck_db)
 
 
 func _apply_ambience_bus_db() -> void:
@@ -358,6 +320,7 @@ func _set_vo_duck(active: bool) -> void:
 	if not is_inside_tree():
 		_vo_duck_db = target_db
 		_apply_music_bus_db()
+		_apply_sfx_bus_db()
 		_apply_ambience_bus_db()
 		return
 	_vo_duck_tween = create_tween()
@@ -365,6 +328,7 @@ func _set_vo_duck(active: bool) -> void:
 	_vo_duck_tween.tween_method(func(v: float) -> void:
 		_vo_duck_db = v
 		_apply_music_bus_db()
+		_apply_sfx_bus_db()
 		_apply_ambience_bus_db()
 	, _vo_duck_db, target_db, dur)
 
@@ -493,7 +457,7 @@ func _load_sfx_stream(sfx_id: StringName, make_loop: bool = false) -> AudioStrea
 
 
 func _guard_oath_knocks(sfx_id: StringName) -> bool:
-	if sfx_id != &"s1_story_oath_stone_three_knocks":
+	if sfx_id != &"oath_stone_three_knocks":
 		return true
 	if GameManager.current_level != 16:
 		push_warning("AudioManager: blocked L16-only Oath Stone 3-knock SFX outside Level 16 (lvl=%d)" % GameManager.current_level)
