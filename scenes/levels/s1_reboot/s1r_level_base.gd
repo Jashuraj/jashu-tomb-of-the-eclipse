@@ -615,7 +615,6 @@ func _build_gates_levers_puzzles() -> void:
 		var frees_workers: bool = bool(lv.get("frees_workers", false))
 		lever.lever_changed.connect(func(_id: String, state_idx: int) -> void:
 			if state_idx > 0:
-				AudioManager.play_sfx_3d(&"s1_mechanism_lever_pull", lever.global_position, 0.04, -2.0)
 				if not target_gid.is_empty():
 					open_gate(target_gid)
 				if frees_workers:
@@ -672,7 +671,6 @@ func _build_gates_levers_puzzles() -> void:
 					player.add_trauma(wrong_trauma)
 			)
 		kit.puzzle_solved.connect(func(_p: String) -> void:
-			AudioManager.play_sfx_3d(&"s1_mechanism_glyph_lock", Vector3(float(pz.get("x", 0.0)), float(pz.get("y", 0.0)), 0.0), 0.03, -2.0)
 			if not target_gid.is_empty():
 				open_gate(target_gid)
 			if _puzzle_counterweights.has(pid):
@@ -685,7 +683,6 @@ func _build_gates_levers_puzzles() -> void:
 					ctw.tween_property(snode, "position:y", float(cwr["s_end"]), 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 				if bnode != null:
 					ctw.tween_property(bnode, "position:y", float(cwr["b_end"]), 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-				AudioManager.play_sfx_3d(&"s1_traversal_stone_drag", Vector3(float(pz.get("x", 0.0)), 0.5, 0.0), 0.04, -1.5)
 			if reward_c > 0 and SaveManager.mark_coin_collected("s1r_l%02d_%s_bonus" % [level_num, pid], reward_c, SaveManager.DEFAULT_SLOT_PATH, true):
 				player.gold = SaveManager.get_coins()
 				player.gold_changed.emit(player.gold)
@@ -1465,12 +1462,10 @@ func _on_boss_defeated() -> void:
 	hud.hide_boss_bar()
 	var survived: bool = (_boss_node != null and "is_surrendered" in _boss_node and bool(_boss_node.get("is_surrendered")))
 	if survived and level_num == 12:
-		AudioManager.play_sfx_3d(&"s1_enemy_boss_rashid_surrender", _boss_node.global_position, 0.02, -1.0)
 		_escort_workers_to_capture_boss(_boss_node.global_position)
 		DialogueManager.show_line("Captain Rashid", "I surrender! Dr. Tariq paid for the gunship and signed the order.", "", "pill")
 		_show_toast("RASHID DISARMED & CAPTURED ALIVE", 3.0)
 	elif survived and level_num == 16:
-		AudioManager.play_sfx_3d(&"s1_enemy_boss_rashid_surrender", _boss_node.global_position, 0.02, -1.0)
 		if _boss_node != null and find_child("KareemStandDownSign", true, false) == null:
 			_add_sign("KareemStandDownSign", "STANDS DOWN", Vector3(_boss_node.global_position.x, 3.00, 0.0), Color(0.76, 0.90, 0.98))
 		DialogueManager.show_line("Kareem", "Enough. You're ready. Touch the Oath Stone — hear what Tariq buried.", "", "pill")
@@ -1587,7 +1582,6 @@ func _open_mind_room(zone: Node) -> void:
 
 func _on_mind_lie_broken(echo_id: StringName, clue_id: StringName, reveal_note: String) -> void:
 	mind_lies_broken_here += 1
-	AudioManager.play_sfx(&"s1_story_memory_reveal_stinger", 0.0, -1.5)
 	GameManager.record_mind_lie_broken(String(clue_id), reveal_note)
 	for rec: Dictionary in _mind_rooms:
 		if str(rec.get("id", "")) == String(echo_id):
@@ -1613,7 +1607,6 @@ func _start_collapsing_escape(cfg: Dictionary) -> void:
 		return
 	escape_sequence_active = true
 	player.add_trauma(float(cfg.get("camera_trauma", 0.45)))
-	AudioManager.play_sfx_3d(&"s1_environment_collapse_rumble", player.global_position, 0.04, 0.0)
 	var spk: String = str(cfg.get("speaker", "Jashu"))
 	var ln: String = str(cfg.get("line", "Everything's collapsing! Run for the exit!"))
 	DialogueManager.show_line(spk, ln, str(cfg.get("vo_path", "")), "pill")
@@ -1689,7 +1682,6 @@ func open_gate(gid: String) -> void:
 	if g == null:
 		return
 	g.collision_layer = 0
-	AudioManager.play_sfx_3d(&"s1_mechanism_gate_rumble", g.global_position, 0.04, -2.5)
 	var tw: Tween = create_tween()
 	tw.tween_property(g, "position:y", g.position.y + float(_gate_open_offsets.get(gid, 4.6)), 0.75).set_trans(Tween.TRANS_CUBIC)
 
@@ -1709,7 +1701,6 @@ func _update_turrets_and_fumes(_delta: float) -> void:
 		beam.visible = warn or fire
 		if warn and not bool(t.get("warn_played", false)):
 			t["warn_played"] = true
-			AudioManager.play_sfx_3d(&"s1_environment_quarry_turret_lock", Vector3(tx, float(t["y"]), 0.0), 0.03, -3.0)
 		elif not warn and not fire:
 			t["warn_played"] = false
 		if fire and _hazard_cd <= 0.0 and px >= tx - rng and px <= tx and absf(py - float(t["y"])) <= 2.1:
@@ -1768,13 +1759,9 @@ func _update_story_beats() -> void:
 					vo_p = ""
 				DialogueManager.show_line(spk, ln, vo_p, str(sb.get("mode", "pill")))
 			if bid == "l13_cup_vision":
-				AudioManager.play_sfx(&"s1_story_tea_pour_cup", 0.0, -2.0)
 			elif bid == "l13_vision_2":
-				AudioManager.play_sfx(&"s1_story_eclipse_vision_shimmer", 0.0, -2.0)
 			elif bid == "l14_husk":
-				AudioManager.play_sfx_3d(&"s1_enemy_linen_husk_emerge", player.global_position + Vector3(4.0, 0.0, 0.0), 0.03, -1.0)
 			elif bid == "l10_engage":
-				AudioManager.play_sfx_3d(&"s1_environment_gunship_engine_pass", player.global_position + Vector3(8.0, 4.0, -4.0), 0.03, -1.5)
 			var pwr: String = str(sb.get("unlocks_power", ""))
 			if not pwr.is_empty():
 				GameManager.set_active_power(StringName(pwr))
@@ -1903,7 +1890,6 @@ func trigger_active_interaction() -> void:
 			var tag_n: Label3D = world_root.get_node_or_null(kid + "_Tag") as Label3D
 			if tag_n != null:
 				tag_n.visible = false
-			AudioManager.play_sfx_3d(&"s1_pickup_relic_coin", Vector3(float(_active_prompt.get("x", 0.0)), 1.0, 0.0), 0.02, -1.5)
 			_show_toast("KEYCARD ACQUIRED", 2.4)
 			_active_prompt["used"] = true
 		&"shard":
@@ -1918,7 +1904,6 @@ func trigger_active_interaction() -> void:
 				sh_lbl_hide.visible = false
 			SaveManager.current_data["scarab_shards"] = maxi(int(SaveManager.current_data.get("scarab_shards", 0)), int(rec["shard_num"]))
 			SaveManager.save_game(SaveManager.current_data)
-			AudioManager.play_sfx_3d(&"s1_pickup_scarab_shard", Vector3(float(rec["x"]), 1.1, 0.0), 0.02, -1.5)
 			_show_toast("HEART SCARAB SHARD %d/4 COLLECTED" % int(rec["shard_num"]), 2.8)
 			_active_prompt["used"] = true
 		&"oath_stone":
@@ -1965,7 +1950,7 @@ func trigger_oath_stone_echo() -> void:
 	_oath_stone_echoed = true
 	# D02 MANDATORY RULE: Level 16 Oath Stone echoes exact three-knock rhythm!
 	_oath_knock_count = 3
-	AudioManager.play_sfx(&"s1_story_oath_stone_three_knocks", 0.0, 1.5)
+			AudioManager.play_sfx(&"oath_stone_three_knocks", 0.0, 1.5)
 	player.add_trauma(0.32)
 	var beats: Array = _oath_betrayal_cfg.get("betrayal_beats", [])
 	if beats.is_empty():
@@ -1997,7 +1982,6 @@ func trigger_oath_stone_echo() -> void:
 		var seal := _add_box("CaveSealBlock", Vector3(sx, 2.2, 0.0), Vector3(2.2, 4.4, 3.8), _mat_wall, 1)
 		CombatTelegraphFX.spawn_death_dust_puff(self, Vector3(sx, 0.6, 0.0))
 		_add_sign("CaveSealedSign", "CAVE SEALED", Vector3(sx, 4.8, 0.0), Color(1.0, 0.36, 0.24))
-		AudioManager.play_sfx_3d(&"s1_environment_collapse_rumble", Vector3(sx, 0.8, 0.0), 0.03, 0.5)
 		player.add_trauma(0.55)
 		_show_toast(str((seal_cfg as Dictionary).get("toast", "TARIQ SEALED THE CAVE!")), 3.6)
 		seal.visible = true
@@ -2071,7 +2055,6 @@ func _on_comic_finished(_seq_type: String, _completed: bool) -> void:
 
 func _on_checkpoint_activated(lvl: int, _cp_id: String, _pos: Vector3, label_txt: String) -> void:
 	if lvl == level_num:
-		AudioManager.play_sfx(&"s1_ui_checkpoint_activate", 0.02, -3.0)
 		_show_toast(label_txt, 2.6)
 
 
@@ -2102,9 +2085,7 @@ func complete_level() -> void:
 		return
 	level_completed = true
 	if is_finale:
-		AudioManager.play_sfx(&"s1_story_finale_cliffhanger_stinger", 0.0, -1.0)
 	else:
-		AudioManager.play_sfx(&"s1_ui_objective_complete", 0.0, -2.5)
 	SaveManager.record_level_complete(1, level_num, 0, int(SaveManager.current_data.get("scarab_shards", 0)), [], "S")
 	if not is_finale and not next_level_scene.is_empty():
 		var nxt_num: int = mini(16, level_num + 1)
