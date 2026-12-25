@@ -10,6 +10,7 @@ signal loot_collected(gold: int, ammo: int, heal_amount: int, note_text: String)
 @export var note_speaker: String = "NOTE"
 @export_multiline var note_text: String = ""
 @export var grants_shard: bool = false
+@export var pickup_id: String = ""
 
 var _opened: bool = false
 
@@ -17,6 +18,12 @@ var _opened: bool = false
 func _ready() -> void:
 	collision_layer = 16
 	collision_mask = 2
+	if not pickup_id.is_empty() and CheckpointManager.is_pickup_collected(pickup_id):
+		_opened = true
+		visible = false
+		collision_layer = 0
+		collision_mask = 0
+		return
 	body_entered.connect(_on_body_entered)
 	call_deferred("_snap_to_floor")
 
@@ -53,7 +60,15 @@ func take_melee_hit(_dmg: int, _posture: int) -> void:
 func collect(player: JashuPlayer) -> void:
 	if _opened:
 		return
+	if not pickup_id.is_empty() and CheckpointManager.is_pickup_collected(pickup_id):
+		_opened = true
+		visible = false
+		collision_layer = 0
+		collision_mask = 0
+		return
 	_opened = true
+	if not pickup_id.is_empty():
+		CheckpointManager.record_pickup(pickup_id, gold_reward, false)
 	if gold_reward > 0:
 		player.add_gold(gold_reward)
 		AudioManager.play_sfx(&"gold_pickup", 0.05, -2.0)

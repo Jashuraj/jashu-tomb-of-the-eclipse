@@ -1291,6 +1291,7 @@ func trigger_barge_flashback() -> void:
 	player.unlock_sky_iron_dagger()
 	player.adjust_lucidity(-22)
 	player.add_trauma(0.6)
+	AudioManager.play_sfx(&"crate_knock_three", 0.0, 2.0)
 	DialogueManager.show_line("MEMORY FLASH", "Nesu-Nakht. Forty-seven days left.")
 	flash_rect.color = Color(0.95, 0.72, 0.22, 0.75)
 	var tw: Tween = create_tween()

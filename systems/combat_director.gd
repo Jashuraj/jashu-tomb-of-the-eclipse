@@ -181,3 +181,27 @@ func get_separation_push(enemy: Node3D) -> float:
 			var strength: float = (MIN_SEPARATION_M - adx) / MIN_SEPARATION_M
 			push += dir * strength * SEPARATION_PUSH_SPEED
 	return clampf(push, -SEPARATION_PUSH_SPEED * 1.4, SEPARATION_PUSH_SPEED * 1.4)
+
+
+func has_floor_ahead(enemy: CharacterBody3D, dir_x: float, look_dist: float = 0.82, drop_depth: float = 1.65) -> bool:
+	if enemy == null or not enemy.is_inside_tree() or absf(dir_x) < 0.02:
+		return true
+	var space: PhysicsDirectSpaceState3D = enemy.get_world_3d().direct_space_state
+	if space == null:
+		return true
+	var probe_x: float = enemy.global_position.x + signf(dir_x) * look_dist
+	var from := Vector3(probe_x, enemy.global_position.y + 0.35, enemy.global_position.z)
+	var to := Vector3(probe_x, enemy.global_position.y - drop_depth, enemy.global_position.z)
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	q.exclude = [enemy.get_rid()]
+	return not space.intersect_ray(q).is_empty()
+
+
+func clamp_vx_to_edges(enemy: CharacterBody3D, desired_vx: float, look_dist: float = 0.82) -> float:
+	if absf(desired_vx) < 0.05:
+		return 0.0
+	if enemy != null and not enemy.is_on_floor():
+		return desired_vx
+	if has_floor_ahead(enemy, desired_vx, look_dist):
+		return desired_vx
+	return 0.0

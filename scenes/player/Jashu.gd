@@ -12,6 +12,7 @@ signal parry_triggered(perfect: bool)
 signal gun_parry_fired(target_name: String)
 signal finisher_executed(target_name: String)
 signal wall_run_state_changed(active: bool)
+signal ledge_state_changed(state_name: StringName, active: bool)
 signal lane_changed(lane_index: int, lane_z: float)
 signal active_state_changed(state_name: StringName)
 signal weapon_changed(weapon_name: String)
@@ -23,6 +24,8 @@ signal weight_shift_changed(active: bool, stamina: float, max_stamina: float)
 
 const SPRITE_SHEET_PATH: String = "res://assets/sprites/player/jashu_sheet.png"
 const SPRITE_META_PATH: String = "res://assets/sprites/player/jashu_sheet_meta.json"
+const LEDGE_ADDON_SHEET_PATH: String = "res://assets/sprites/player/jashu_ledge_addon_sheet.png"
+const LEDGE_ADDON_META_PATH: String = "res://assets/sprites/player/jashu_ledge_addon_meta.json"
 const FALLBACK_SHEET_PATH: String = "res://assets/sprites/player/jashu_placeholder_sheet.png"
 const FRAME_SIZE: int = 256
 const TOTAL_SHARDS: int = 4
@@ -42,6 +45,10 @@ const MASK_ENEMY_L1: int = 4
 const MASK_ENEMY_L2: int = 8
 const MASK_INTERACTABLES: int = 16
 const MASK_WALL_RUN: int = 32
+const LEDGE_SHIMMY_SPEED: float = 2.4
+const LEDGE_MANTLE_DURATION: float = 0.26
+const LEDGE_REGRAB_COOLDOWN: float = 0.38
+const LEDGE_GRAB_SETTLE_TIME: float = 0.08
 
 @export var tuning: TuningConfig = preload("res://resources/tuning_config.tres")
 
@@ -85,6 +92,22 @@ var _lane_hop_target_z: float = 0.0
 var _lane_hop_pending_lane: int = 0
 var _is_lane_hopping: bool = false
 var _overlapping_portals: Array[Node] = []
+var _overlapping_chains: Array[Node] = []
+var _active_chain: Node = null
+var _overlapping_ledges: Array[Node] = []
+var _active_ledge: ClimbableLedge = null
+var _is_ledge_hanging: bool = false
+var _ledge_state: StringName = &""
+var _ledge_hang_x: float = 0.0
+var _ledge_grab_timer: float = 0.0
+var _ledge_grabbed_frame: int = -1
+var _ledge_regrab_cooldown: float = 0.0
+var _ledge_bob_time: float = 0.0
+var _ledge_blocked_prompt_timer: float = 0.0
+var _mantle_active: bool = false
+var _mantle_timer: float = 0.0
+var _mantle_start: Vector3 = Vector3.ZERO
+var _mantle_target: Vector3 = Vector3.ZERO
 var _overlapping_wall_zones: Array[Node] = []
 var _overlapping_recall_zones: Array[Node] = []
 var _in_mind_room: bool = false
@@ -146,6 +169,9 @@ var _afterimages: Array[Sprite3D] = []
 var _afterimage_timers: PackedFloat32Array = PackedFloat32Array()
 var _afterimage_spawn_step: int = 0
 var _aim_snap_target: Node3D = null
+var _locked_target: Node3D = null
+var _carry_socket: Node3D = null
+var _carry_item: Node3D = null
 var _aim_mouse_active: bool = false
 var _last_mouse_pos: Vector2 = Vector2.ZERO
 var _reticle_screen_pos: Vector2 = Vector2.ZERO
@@ -164,6 +190,8 @@ func _ready() -> void:
 	add_to_group(&"player")
 	if tuning == null:
 		tuning = TuningConfig.new()
+	if CraftingDB != null:
+		CraftingDB.apply_upgrades_to_player(self)
 	max_hp = tuning.max_hp
 	hp = max_hp
 	max_lucidity = tuning.max_lucidity
@@ -182,6 +210,10 @@ func _ready() -> void:
 	_init_contact_shadow()
 	_init_afterimage_pool()
 	_init_aim_line()
+	_carry_socket = Node3D.new()
+	_carry_socket.name = "CarrySocket"
+	_carry_socket.position = Vector3(0.42, 0.90, 0.22)
+	add_child(_carry_socket)
 	emit_all_hud_signals()
 
 
@@ -316,7 +348,66 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 	if anims.has("death"):
 		var dt_frames: Array = anims["death"]["frames"]
 		add_cells.call(&"death", dt_frames, 9.0 if dt_frames.size() >= 6 else 6.0, false)
+	_load_ledge_animations(sf, anims, add_cells)
 	return sf
+
+
+func _load_ledge_animations(sf: SpriteFrames, base_anims: Dictionary, add_base_cells: Callable) -> void:
+	# Optional companion addon atlas; never modifies locked jashu_sheet.png.
+	if ResourceLoader.exists(LEDGE_ADDON_SHEET_PATH) and FileAccess.file_exists(LEDGE_ADDON_META_PATH):
+		var addon_sheet: Texture2D = load(LEDGE_ADDON_SHEET_PATH) as Texture2D
+		var af: FileAccess = FileAccess.open(LEDGE_ADDON_META_PATH, FileAccess.READ)
+		if addon_sheet != null and af != null:
+			var parsed: Variant = JSON.parse_string(af.get_as_text())
+			af.close()
+			if typeof(parsed) == TYPE_DICTIONARY:
+				var a_anims: Dictionary = (parsed as Dictionary).get("animations", {})
+				var cell_sz: int = int((parsed as Dictionary).get("cell_size", FRAME_SIZE))
+				for key: String in ["ledge_grab", "ledge_hang", "ledge_shimmy_left", "ledge_shimmy_right", "ledge_pull_up", "ledge_drop", "ledge_corner_transfer"]:
+					if not a_anims.has(key):
+						continue
+					var entry: Dictionary = a_anims[key]
+					var frames: Array = entry.get("frames", [])
+					if frames.is_empty():
+						continue
+					var sname := StringName(key)
+					if sf.has_animation(sname):
+						sf.remove_animation(sname)
+					sf.add_animation(sname)
+					sf.set_animation_speed(sname, float(entry.get("fps", 8.0)))
+					sf.set_animation_loop(sname, bool(entry.get("loop", key in ["ledge_hang", "ledge_shimmy_left", "ledge_shimmy_right"])))
+					for pair: Variant in frames:
+						if typeof(pair) != TYPE_ARRAY or (pair as Array).size() < 2:
+							continue
+						var at := AtlasTexture.new()
+						at.atlas = addon_sheet
+						at.region = Rect2(int(pair[0]) * cell_sz, int(pair[1]) * cell_sz, cell_sz, cell_sz)
+						sf.add_frame(sname, at)
+	# Clean fallback poses reusing existing packed sheet cells when addon atlas is absent.
+	if not sf.has_animation(&"ledge_grab"):
+		var f_grab: Array = [base_anims["jump"]["frames"][mini(2, (base_anims["jump"]["frames"] as Array).size() - 1)]] if base_anims.has("jump") else []
+		if not f_grab.is_empty():
+			add_base_cells.call(&"ledge_grab", f_grab, 8.0, false)
+	if not sf.has_animation(&"ledge_hang"):
+		var f_hang: Array = [base_anims["fall"]["frames"][0]] if base_anims.has("fall") else []
+		if not f_hang.is_empty():
+			add_base_cells.call(&"ledge_hang", f_hang, 4.0, true)
+	if not sf.has_animation(&"ledge_shimmy_left"):
+		var f_shim: Array = [base_anims["wall_run"]["frames"][0]] if base_anims.has("wall_run") else []
+		if not f_shim.is_empty():
+			add_base_cells.call(&"ledge_shimmy_left", f_shim, 8.0, true)
+	if not sf.has_animation(&"ledge_shimmy_right"):
+		var f_shim_r: Array = [base_anims["wall_run"]["frames"][0]] if base_anims.has("wall_run") else []
+		if not f_shim_r.is_empty():
+			add_base_cells.call(&"ledge_shimmy_right", f_shim_r, 8.0, true)
+	if not sf.has_animation(&"ledge_pull_up"):
+		var f_up: Array = base_anims["stone_recall_kneel"]["frames"] if base_anims.has("stone_recall_kneel") else []
+		if not f_up.is_empty():
+			add_base_cells.call(&"ledge_pull_up", f_up, 8.0, false)
+	if not sf.has_animation(&"ledge_drop"):
+		var f_drop: Array = base_anims["fall"]["frames"] if base_anims.has("fall") else []
+		if not f_drop.is_empty():
+			add_base_cells.call(&"ledge_drop", f_drop, 10.0, false)
 
 
 func _build_placeholder_frames(sheet: Texture2D) -> SpriteFrames:
@@ -686,14 +777,24 @@ func _update_visual_juice(delta: float) -> void:
 	var lean_w: float = 1.0 - exp(-14.0 * dt)
 	_visual_lean_rad = lerpf(_visual_lean_rad, target_lean, lean_w)
 
+	var visual_z: float = 0.0
+	if _is_ledge_hanging and _active_ledge != null and is_instance_valid(_active_ledge):
+		if _mantle_active:
+			var mt: float = clampf(_mantle_timer / LEDGE_MANTLE_DURATION, 0.0, 1.0)
+			var meased: float = 1.0 - pow(1.0 - mt, 3.0)
+			visual_z = lerpf(_active_ledge.hang_visual_z_offset, 0.0, meased)
+		else:
+			visual_z = _active_ledge.hang_visual_z_offset
 	# Anchor scale + lean strictly at Jashu's boot baseline without moving physics collider.
 	sprite.scale = Vector3(sx, sy, 1.0)
 	sprite.rotation = Vector3(0.0, 0.0, _visual_lean_rad)
 	sprite.position = Vector3(
 		-BASE_SPRITE_Y * sy * sin(_visual_lean_rad),
 		BOOT_BASELINE_OFFSET_Y + BASE_SPRITE_Y * sy * cos(_visual_lean_rad) + bob_y,
-		0.0
+		visual_z
 	)
+	if _carry_socket != null:
+		_carry_socket.position = Vector3(float(facing) * 0.38, 0.96 + bob_y, 0.32)
 
 
 func register_stone_recall_zone(zone: Node) -> void:
@@ -719,6 +820,353 @@ func set_mind_room_active(active: bool) -> void:
 func add_mind_lie_broken() -> void:
 	mind_lies_broken += 1
 	mind_lie_broken_changed.emit(mind_lies_broken)
+
+
+func register_chain(chain: Node) -> void:
+	if not _overlapping_chains.has(chain):
+		_overlapping_chains.append(chain)
+
+
+func unregister_chain(chain: Node) -> void:
+	_overlapping_chains.erase(chain)
+
+
+func clear_active_chain(chain: Node) -> void:
+	if _active_chain == chain:
+		_active_chain = null
+
+
+func is_on_chain() -> bool:
+	return _active_chain != null
+
+
+func register_ledge(ledge: Node) -> void:
+	if not _overlapping_ledges.has(ledge):
+		_overlapping_ledges.append(ledge)
+
+
+func unregister_ledge(ledge: Node) -> void:
+	_overlapping_ledges.erase(ledge)
+
+
+func is_hanging_on_ledge() -> bool:
+	return _is_ledge_hanging or _mantle_active
+
+
+func is_carrying_item() -> bool:
+	return _carry_item != null and is_instance_valid(_carry_item)
+
+
+func get_carried_item() -> Node3D:
+	return _carry_item if is_carrying_item() else null
+
+
+func attach_carry_item(item: Node3D) -> bool:
+	if item == null or not is_instance_valid(item) or _carry_socket == null:
+		return false
+	if item.get_parent() != _carry_socket:
+		if item.get_parent() != null:
+			item.reparent(_carry_socket, false)
+		else:
+			_carry_socket.add_child(item)
+	item.position = Vector3.ZERO
+	item.rotation = Vector3.ZERO
+	_carry_item = item
+	_locked_target = null
+	_aim_snap_target = null
+	_refresh_context_prompt()
+	return true
+
+
+func detach_carry_item() -> Node3D:
+	var item: Node3D = _carry_item
+	_carry_item = null
+	_refresh_context_prompt()
+	return item
+
+
+func get_locked_target() -> Node3D:
+	return _locked_target if (_locked_target != null and is_instance_valid(_locked_target)) else null
+
+
+func _has_line_of_sight_to_enemy(en: Node3D) -> bool:
+	if en == null or not is_instance_valid(en):
+		return false
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space == null:
+		return true
+	var from_pt: Vector3 = global_position + Vector3(0.0, 1.15, 0.0)
+	var to_pt: Vector3 = en.global_position + Vector3(0.0, 1.15, 0.0)
+	var q := PhysicsRayQueryParameters3D.create(from_pt, to_pt, MASK_WORLD)
+	q.exclude = [get_rid()]
+	if en is CollisionObject3D:
+		q.exclude.append((en as CollisionObject3D).get_rid())
+	return space.intersect_ray(q).is_empty()
+
+
+func get_valid_lock_targets() -> Array[Node3D]:
+	var valid: Array[Node3D] = []
+	var max_d2: float = tuning.pistol_range * tuning.pistol_range
+	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
+		var en: Node3D = node as Node3D
+		if en == null or not is_instance_valid(en) or not en.visible:
+			continue
+		if "is_dead" in en and bool(en.get("is_dead")):
+			continue
+		if global_position.distance_squared_to(en.global_position) > max_d2:
+			continue
+		if not _has_line_of_sight_to_enemy(en):
+			continue
+		valid.append(en)
+	valid.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		if is_equal_approx(a.global_position.x, b.global_position.x):
+			return a.get_instance_id() < b.get_instance_id()
+		return a.global_position.x < b.global_position.x
+	)
+	return valid
+
+
+func cycle_target(dir: int) -> Node3D:
+	if is_carrying_item():
+		return null
+	var list: Array[Node3D] = get_valid_lock_targets()
+	if list.is_empty():
+		_locked_target = null
+		return null
+	var step: int = 1 if dir >= 0 else -1
+	var cur_idx: int = list.find(_locked_target) if _locked_target != null else -1
+	if cur_idx == -1:
+		_locked_target = list[0] if step > 0 else list[list.size() - 1]
+	else:
+		var next_idx: int = (cur_idx + step + list.size()) % list.size()
+		_locked_target = list[next_idx]
+	_aim_snap_target = _locked_target
+	return _locked_target
+
+
+func get_active_ledge() -> ClimbableLedge:
+	return _active_ledge
+
+
+func attach_to_ledge(ledge: ClimbableLedge, hang_x: float = NAN) -> bool:
+	if ledge == null or not is_instance_valid(ledge) or _is_dead:
+		return false
+	_end_wall_run()
+	_dodge_timer = 0.0
+	_is_lane_hopping = false
+	_active_chain = null
+	_active_ledge = ledge
+	_is_ledge_hanging = true
+	_mantle_active = false
+	_ledge_grab_timer = LEDGE_GRAB_SETTLE_TIME
+	_ledge_grabbed_frame = Engine.get_physics_frames()
+	_ledge_bob_time = 0.0
+	_ledge_blocked_prompt_timer = 0.0
+	_ledge_hang_x = ledge.clamp_hang_x(global_position.x if is_nan(hang_x) else hang_x)
+	global_position = ledge.get_hang_pos(_ledge_hang_x)
+	velocity = Vector3.ZERO
+	_jump_buffer_timer = 0.0
+	_ledge_state = &"ledge_grab"
+	_pulse_squash(Vector2(0.92, 1.08))
+	_spawn_foot_dust()
+	AudioManager.play_sfx(&"chain_grab", 0.08, -6.0)
+	ledge.notify_grabbed()
+	ledge_state_changed.emit(_ledge_state, true)
+	_set_state(&"ledge_grab")
+	sprite.position.z = ledge.hang_visual_z_offset
+	_refresh_context_prompt()
+	return true
+
+
+func _try_catch_ledge() -> bool:
+	if _is_ledge_hanging or _mantle_active or _active_chain != null or _ledge_regrab_cooldown > 0.0:
+		return false
+	if is_on_floor() or _dodge_timer > 0.0 or _overlapping_ledges.is_empty():
+		return false
+	# Allow catch on late jump ascent near edge or while falling.
+	if velocity.y > 7.2:
+		return false
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var best: ClimbableLedge = null
+	var best_dist: float = INF
+	for n: Node in _overlapping_ledges:
+		var lg: ClimbableLedge = n as ClimbableLedge
+		if lg == null or not is_instance_valid(lg):
+			continue
+		if not lg.can_player_grab(self, space):
+			continue
+		var d: float = absf(global_position.x - lg.clamp_hang_x(global_position.x)) + absf((global_position.y + ClimbableLedge.HAND_OFFSET_Y) - lg.get_top_y())
+		if d < best_dist:
+			best_dist = d
+			best = lg
+	if best == null:
+		return false
+	return attach_to_ledge(best, global_position.x)
+
+
+func _process_ledge_hang(delta: float) -> void:
+	if _active_ledge == null or not is_instance_valid(_active_ledge):
+		_is_ledge_hanging = false
+		_mantle_active = false
+		_ledge_state = &""
+		ledge_state_changed.emit(&"", false)
+		return
+
+	if _mantle_active:
+		_mantle_timer += delta
+		var t: float = clampf(_mantle_timer / LEDGE_MANTLE_DURATION, 0.0, 1.0)
+		var eased: float = 1.0 - pow(1.0 - t, 3.0)
+		var lift_y: float = _mantle_target.y + 0.16 * sin(t * PI)
+		global_position = Vector3(
+			lerpf(_mantle_start.x, _mantle_target.x, eased),
+			lerpf(_mantle_start.y, lift_y, eased),
+			_mantle_target.z
+		)
+		velocity = Vector3.ZERO
+		sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y
+		sprite.position.z = lerpf(_active_ledge.hang_visual_z_offset, 0.0, eased)
+		_set_state(&"ledge_pull_up")
+		if t >= 1.0:
+			var finished_ledge: ClimbableLedge = _active_ledge
+			global_position = _mantle_target
+			sprite.position.z = 0.0
+			_mantle_active = false
+			_is_ledge_hanging = false
+			_active_ledge = null
+			_ledge_state = &""
+			_was_on_floor = true
+			_pulse_squash(Vector2(1.12, 0.90))
+			_spawn_foot_dust()
+			finished_ledge.notify_mantled()
+			ledge_state_changed.emit(&"ledge_pull_up", false)
+			_refresh_context_prompt()
+		return
+
+	_ledge_grab_timer = maxf(0.0, _ledge_grab_timer - delta)
+	_ledge_blocked_prompt_timer = maxf(0.0, _ledge_blocked_prompt_timer - delta)
+	_ledge_bob_time += delta
+	velocity = Vector3.ZERO
+
+	# Chain transfer via interact when connected_chain is wired.
+	var can_exit_ledge: bool = Engine.get_physics_frames() != _ledge_grabbed_frame
+	if can_exit_ledge and Input.is_action_just_pressed(&"interact") and _active_ledge.connected_chain != null and is_instance_valid(_active_ledge.connected_chain):
+		if _transfer_to_connected_chain():
+			return
+
+	# Controlled drop via dodge or move_down.
+	if can_exit_ledge and _active_ledge.allow_drop and (Input.is_action_just_pressed(&"dodge") or Input.is_action_just_pressed(&"move_down")):
+		_drop_from_ledge()
+		return
+
+	# Pull-up / mantle via jump or move_up (after brief settle).
+	if can_exit_ledge and _ledge_grab_timer <= 0.0 and (_jump_buffer_timer > 0.0 or Input.is_action_just_pressed(&"jump") or Input.is_action_just_pressed(&"move_up")):
+		_jump_buffer_timer = 0.0
+		_start_ledge_mantle()
+		if _mantle_active:
+			return
+
+	# Shimmy left/right along the chalked ledge edge.
+	var ax: float = Input.get_axis(&"move_left", &"move_right")
+	var pad: float = minf(0.20, _active_ledge.width_m * 0.25)
+	var min_x: float = _active_ledge.get_left_x() + pad
+	var max_x: float = _active_ledge.get_right_x() - pad
+	if absf(ax) > 0.12:
+		var spd: float = LEDGE_SHIMMY_SPEED * (CraftingDB.get_grip_climb_multiplier() if CraftingDB != null else 1.0)
+		var next_x: float = _ledge_hang_x + ax * spd * delta
+		if next_x < min_x and _active_ledge.connected_ledge_left != null and is_instance_valid(_active_ledge.connected_ledge_left):
+			_transfer_to_connected_ledge(_active_ledge.connected_ledge_left, _active_ledge.connected_ledge_left.get_right_x() - 0.25)
+			return
+		elif next_x > max_x and _active_ledge.connected_ledge_right != null and is_instance_valid(_active_ledge.connected_ledge_right):
+			_transfer_to_connected_ledge(_active_ledge.connected_ledge_right, _active_ledge.connected_ledge_right.get_left_x() + 0.25)
+			return
+		_ledge_hang_x = clampf(next_x, min_x, max_x)
+		facing = 1 if ax > 0.0 else -1
+		sprite.flip_h = facing < 0
+		_ledge_state = &"ledge_shimmy_right" if ax > 0.0 else &"ledge_shimmy_left"
+		_set_state(_ledge_state)
+	elif _ledge_grab_timer <= 0.0:
+		_ledge_state = &"ledge_hang"
+		_set_state(&"ledge_hang")
+
+	global_position = _active_ledge.get_hang_pos(_ledge_hang_x)
+	var bob: float = sin(_ledge_bob_time * 3.2) * 0.025 if _ledge_state == &"ledge_hang" else sin(_ledge_bob_time * 12.0) * 0.03
+	sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y + bob
+	sprite.position.z = _active_ledge.hang_visual_z_offset
+	_refresh_context_prompt()
+
+
+func _start_ledge_mantle() -> void:
+	if _active_ledge == null or not is_instance_valid(_active_ledge):
+		return
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if not _active_ledge.has_stand_clearance(_ledge_hang_x, space, [get_rid()]):
+		_ledge_blocked_prompt_timer = 0.9
+		_set_context_prompt("CEILING BLOCKED • SHIMMY CLEAR")
+		add_trauma(0.06)
+		return
+	_mantle_active = true
+	_mantle_timer = 0.0
+	_mantle_start = global_position
+	_mantle_target = _active_ledge.get_stand_pos(_ledge_hang_x)
+	_ledge_state = &"ledge_pull_up"
+	_set_state(&"ledge_pull_up")
+	AudioManager.play_sfx(&"dodge_swoosh", 0.10, -6.0)
+
+
+func _drop_from_ledge() -> void:
+	if _active_ledge == null:
+		return
+	var prev: ClimbableLedge = _active_ledge
+	_is_ledge_hanging = false
+	_mantle_active = false
+	_active_ledge = null
+	_ledge_state = &"ledge_drop"
+	_ledge_regrab_cooldown = LEDGE_REGRAB_COOLDOWN
+	velocity = Vector3(0.0, -2.2, 0.0)
+	sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y
+	sprite.position.z = 0.0
+	if is_instance_valid(prev):
+		prev.notify_dropped()
+	ledge_state_changed.emit(&"ledge_drop", false)
+	_set_state(&"ledge_drop")
+	_refresh_context_prompt()
+
+
+func _transfer_to_connected_ledge(target: ClimbableLedge, arrival_x: float) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var prev: ClimbableLedge = _active_ledge
+	if prev != null and is_instance_valid(prev):
+		prev.set_active_highlight(false)
+	attach_to_ledge(target, arrival_x)
+
+
+func _transfer_to_connected_chain() -> bool:
+	if _active_ledge == null or _active_ledge.connected_chain == null:
+		return false
+	var ch: ChainTraversal = _active_ledge.connected_chain
+	var hand_y: float = global_position.y + ClimbableLedge.HAND_OFFSET_Y
+	var chain_top_y: float = ch.global_position.y
+	var chain_bottom_y: float = chain_top_y - ch.length_m
+	if absf(global_position.x - ch.global_position.x) > 3.2:
+		return false
+	if hand_y < chain_bottom_y - 1.2 or hand_y > chain_top_y + 0.6:
+		return false
+	var prev: ClimbableLedge = _active_ledge
+	_is_ledge_hanging = false
+	_mantle_active = false
+	_active_ledge = null
+	_ledge_state = &""
+	_ledge_regrab_cooldown = LEDGE_REGRAB_COOLDOWN
+	sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y
+	sprite.position.z = 0.0
+	if is_instance_valid(prev):
+		prev.set_active_highlight(false)
+	ledge_state_changed.emit(&"ledge_corner_transfer", false)
+	_active_chain = ch
+	ch.grab_player(self)
+	_refresh_context_prompt()
+	return true
 
 
 func register_wall_run_zone(zone: Node) -> void:
@@ -800,6 +1248,14 @@ func respawn_at(pos: Vector3, new_hp: int, new_lucidity: int) -> void:
 	weight_stamina = tuning.weight_stamina_max
 	if _weight_aura_mesh != null:
 		_weight_aura_mesh.visible = false
+	if _active_ledge != null and is_instance_valid(_active_ledge):
+		_active_ledge.set_active_highlight(false)
+	_is_ledge_hanging = false
+	_mantle_active = false
+	_active_ledge = null
+	_ledge_state = &""
+	_ledge_regrab_cooldown = 0.0
+	sprite.position.z = 0.0
 	_end_wall_run()
 	weight_shift_changed.emit(false, weight_stamina, tuning.weight_stamina_max)
 	emit_all_hud_signals()
@@ -928,7 +1384,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_aim_mouse_active = true
 		_last_mouse_pos = (event as InputEventMouseMotion).position
 	elif event.is_action_pressed(&"interact"):
-		if try_execute_finisher():
+		if not _is_ledge_hanging and not _mantle_active and try_execute_finisher():
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"slash"):
 		request_slash()
@@ -961,6 +1417,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameManager.set_active_power(&"self_blind")
 	elif event.is_action_pressed(&"power_4"):
 		GameManager.set_active_power(&"cold_weld")
+	elif event.is_action_pressed(&"target_prev"):
+		cycle_target(-1)
+	elif event.is_action_pressed(&"target_next"):
+		cycle_target(1)
 
 
 func request_jump() -> void:
@@ -973,6 +1433,8 @@ func release_jump() -> void:
 
 
 func request_dodge() -> void:
+	if _is_ledge_hanging or _mantle_active:
+		return
 	if _is_lane_hopping or _dodge_timer > 0.0 or _dodge_cooldown > 0.0:
 		return
 	_end_wall_run()
@@ -988,8 +1450,22 @@ func request_dodge() -> void:
 	_spawn_afterimage(0)
 
 
+func _get_interact_key_hint() -> String:
+	if InputMap.has_action(&"interact"):
+		for ev: InputEvent in InputMap.action_get_events(&"interact"):
+			if ev is InputEventKey:
+				var ke: InputEventKey = ev
+				var kcode: Key = ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode
+				if kcode != KEY_NONE:
+					return OS.get_keycode_string(kcode).to_upper()
+	return "E"
+
+
 func request_slash() -> void:
-	if _is_dead or _is_lane_hopping:
+	if _is_dead or _is_lane_hopping or _is_ledge_hanging or _mantle_active:
+		return
+	if is_carrying_item():
+		_set_context_prompt("PRESS [%s] — PUT DOWN CRATE 09 TO FIGHT" % _get_interact_key_hint())
 		return
 	# 0.12 s attack input buffering so presses mid-swing or mid-dodge fire immediately on exit.
 	if _slash_timer > 0.04 or _dodge_timer > 0.0:
@@ -1034,7 +1510,10 @@ func _spawn_slash_arc(step: int) -> void:
 
 
 func request_parry() -> void:
-	if _is_lane_hopping or _parry_cooldown > 0.0:
+	if _is_ledge_hanging or _mantle_active or _is_lane_hopping or _parry_cooldown > 0.0:
+		return
+	if is_carrying_item():
+		_set_context_prompt("PRESS [%s] — PUT DOWN CRATE 09 TO PARRY" % _get_interact_key_hint())
 		return
 	_parry_timer = tuning.parry_window
 	_parry_cooldown = tuning.parry_window + tuning.parry_cooldown
@@ -1043,6 +1522,9 @@ func request_parry() -> void:
 
 
 func request_shoot() -> void:
+	if is_carrying_item():
+		_set_context_prompt("PRESS [%s] — PUT DOWN CRATE 09 TO SHOOT" % _get_interact_key_hint())
+		return
 	if _is_reloading or _fire_cooldown > 0.0:
 		return
 	if ammo_mag <= 0:
@@ -1060,7 +1542,7 @@ func request_shoot() -> void:
 
 
 func request_reload() -> void:
-	if _is_reloading or ammo_mag >= tuning.pistol_mag_size or ammo_reserve <= 0:
+	if is_carrying_item() or _is_reloading or ammo_mag >= tuning.pistol_mag_size or ammo_reserve <= 0:
 		return
 	_is_reloading = true
 	_reload_timer = tuning.pistol_reload_duration
@@ -1102,6 +1584,11 @@ func _physics_process(delta: float) -> void:
 	_update_vfx(delta)
 
 	if _is_dead:
+		_is_ledge_hanging = false
+		_mantle_active = false
+		_active_ledge = null
+		_ledge_state = &""
+		sprite.position.z = 0.0
 		velocity.x = 0.0
 		if not is_on_floor():
 			velocity.y = maxf(velocity.y - tuning.gravity * delta, -tuning.max_fall_speed)
@@ -1113,6 +1600,25 @@ func _physics_process(delta: float) -> void:
 
 	if _is_lane_hopping:
 		_process_lane_hop(delta)
+		_update_camera(delta)
+		return
+
+	if _active_chain != null:
+		if not is_instance_valid(_active_chain):
+			_active_chain = null
+		else:
+			_update_camera(delta)
+			return
+	elif not _overlapping_chains.is_empty() and Input.is_action_just_pressed(&"interact"):
+		var ch: Node = _overlapping_chains[_overlapping_chains.size() - 1]
+		if is_instance_valid(ch) and ch.has_method(&"grab_player"):
+			_active_chain = ch
+			ch.call(&"grab_player", self)
+			_update_camera(delta)
+			return
+
+	if _is_ledge_hanging or _mantle_active:
+		_process_ledge_hang(delta)
 		_update_camera(delta)
 		return
 
@@ -1158,6 +1664,10 @@ func _physics_process(delta: float) -> void:
 	if pre_vel_y > 0.0 and is_on_ceiling():
 		_apply_ceiling_corner_nudge()
 
+	if _try_catch_ledge():
+		_update_camera(delta)
+		return
+
 	if not _was_on_floor and is_on_floor() and pre_vel_y < -4.0:
 		_pulse_squash(Vector2(1.15, 0.85))
 		_spawn_foot_dust()
@@ -1177,6 +1687,7 @@ func _tick_timers(delta: float) -> void:
 	_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 	_skid_dust_cooldown = maxf(0.0, _skid_dust_cooldown - delta)
 	_wall_run_cooldown = maxf(0.0, _wall_run_cooldown - delta)
+	_ledge_regrab_cooldown = maxf(0.0, _ledge_regrab_cooldown - delta)
 	_dodge_timer = maxf(0.0, _dodge_timer - delta)
 	_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
 	_iframe_timer = maxf(0.0, _iframe_timer - delta)
@@ -1368,19 +1879,34 @@ func _update_aim_direction() -> void:
 	_reticle_is_red = false
 
 	var chest_pos: Vector3 = global_position + Vector3(0.0, 1.15, 0.0)
-	if _is_touch_mode():
-		var auto_target: Node3D = _find_auto_aim_target()
-		if auto_target != null:
-			_aim_snap_target = auto_target
-			_reticle_locked = true
-			_reticle_is_bg = absf(auto_target.global_position.z - tuning.lane_back_z) < 1.0
-			_reticle_is_red = auto_target.has_method(&"is_red_unblockable_active") and bool(auto_target.call(&"is_red_unblockable_active"))
-			var tp: Vector3 = auto_target.global_position + Vector3(0.0, 1.15, 0.0)
-			var dv := Vector2(tp.x - chest_pos.x, tp.y - chest_pos.y)
-			if dv.length_squared() > 0.01:
-				_aim_dir = dv.normalized()
+	if is_carrying_item():
+		_locked_target = null
+		_aim_dir = Vector2(float(facing), 0.0)
+		reticle_updated.emit(Vector2.ZERO, false, false, false, false)
+		return
+
+	# Universal automatic target lock (PC, controller, and Android) with sticky selection & LOS check.
+	var valid_targets: Array[Node3D] = get_valid_lock_targets()
+	if _locked_target == null or not valid_targets.has(_locked_target):
+		_locked_target = _pick_best_initial_target(valid_targets)
+	if _locked_target != null and is_instance_valid(_locked_target):
+		_aim_snap_target = _locked_target
+		_reticle_locked = true
+		_reticle_is_bg = absf(_locked_target.global_position.z - tuning.lane_back_z) < 1.0
+		_reticle_is_red = _locked_target.has_method(&"is_red_unblockable_active") and bool(_locked_target.call(&"is_red_unblockable_active"))
+		var tp: Vector3 = _locked_target.global_position + Vector3(0.0, 1.15, 0.0)
+		var dv := Vector2(tp.x - chest_pos.x, tp.y - chest_pos.y)
+		if dv.length_squared() > 0.01:
+			_aim_dir = dv.normalized()
+		if camera != null and not camera.is_position_behind(tp):
+			_reticle_screen_pos = camera.unproject_position(tp)
+			reticle_updated.emit(_reticle_screen_pos, true, true, _reticle_is_bg, _reticle_is_red)
 		else:
-			_aim_dir = Vector2(float(facing), 0.0)
+			_emit_reticle(chest_pos)
+		return
+
+	if _is_touch_mode():
+		_aim_dir = Vector2(float(facing), 0.0)
 		_emit_reticle(chest_pos)
 		return
 	var rx: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
@@ -1388,25 +1914,11 @@ func _update_aim_direction() -> void:
 	var stick := Vector2(rx, -ry)
 	if stick.length() > 0.25:
 		_aim_dir = stick.normalized()
-		_try_snap_target_by_ray_dir(chest_pos, _aim_dir)
 		_emit_reticle(chest_pos)
 		return
 
 	if camera != null:
 		var mpos: Vector2 = get_viewport().get_mouse_position()
-		var best_enemy: Node3D = _find_screen_snap_enemy(mpos)
-		if best_enemy != null:
-			_aim_snap_target = best_enemy
-			_reticle_locked = true
-			_reticle_is_bg = absf(best_enemy.global_position.z - tuning.lane_back_z) < 1.0
-			_reticle_is_red = best_enemy.has_method(&"is_red_unblockable_active") and bool(best_enemy.call(&"is_red_unblockable_active"))
-			var tp: Vector3 = best_enemy.global_position + Vector3(0.0, 1.15, 0.0)
-			var dv := Vector2(tp.x - chest_pos.x, tp.y - chest_pos.y)
-			if dv.length_squared() > 0.01:
-				_aim_dir = dv.normalized()
-			_reticle_screen_pos = camera.unproject_position(tp)
-			reticle_updated.emit(_reticle_screen_pos, true, true, _reticle_is_bg, _reticle_is_red)
-			return
 		var ray_origin: Vector3 = camera.project_ray_origin(mpos)
 		var ray_dir: Vector3 = camera.project_ray_normal(mpos)
 		if absf(ray_dir.z) > 0.0001:
@@ -1419,6 +1931,25 @@ func _update_aim_direction() -> void:
 				if v2.length_squared() > 0.01:
 					_aim_dir = v2.normalized()
 		_emit_reticle(chest_pos)
+
+
+func _pick_best_initial_target(candidates: Array[Node3D]) -> Node3D:
+	if candidates.is_empty():
+		return null
+	var best_fwd: Node3D = null
+	var best_fwd_d2: float = INF
+	var best_any: Node3D = null
+	var best_any_d2: float = INF
+	for en: Node3D in candidates:
+		var d2: float = global_position.distance_squared_to(en.global_position)
+		if d2 < best_any_d2:
+			best_any_d2 = d2
+			best_any = en
+		var dx: float = en.global_position.x - global_position.x
+		if dx * float(facing) >= -0.8 and d2 < best_fwd_d2:
+			best_fwd_d2 = d2
+			best_fwd = en
+	return best_fwd if best_fwd != null else best_any
 
 
 func _find_screen_snap_enemy(screen_pt: Vector2) -> Node3D:
@@ -1723,16 +2254,15 @@ func _fire_pistol_ray() -> void:
 		add_trauma(0.14)
 		return
 
-	# 2. Snapped Layer 1 / Layer 2 target or quick-tap auto-target (locked strictly to body dmg, no free auto-headshots!).
+	# 2. Snapped Layer 1 / Layer 2 target with strict wall LOS check (never shoots through solid walls!).
 	var locked_target: Node3D = _aim_snap_target
-	if locked_target == null:
-		locked_target = _find_auto_aim_target() if _is_touch_mode() else _find_quick_tap_bg_target()
 	if locked_target != null and is_instance_valid(locked_target) and not ("is_dead" in locked_target and bool(locked_target.get("is_dead"))):
-		var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, 1.25, 0.0)
-		_apply_pistol_hit_on_collider(locked_target, target_pos, start, false)
-		_spawn_tracer(start, target_pos)
-		add_trauma(0.14)
-		return
+		if _has_line_of_sight_to_enemy(locked_target):
+			var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, 1.25, 0.0)
+			_apply_pistol_hit_on_collider(locked_target, target_pos, start, false)
+			_spawn_tracer(start, target_pos)
+			add_trauma(0.14)
+			return
 
 	# 3. Free-aim raycast with hit_from_inside = true + Layer 2 camera snap fallback (rewards manual 1.3x headshots!).
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
@@ -1879,7 +2409,9 @@ func _update_camera(delta: float) -> void:
 
 
 func _update_animation_state(input_axis: float) -> void:
-	if _is_dead:
+	if _is_ledge_hanging or _mantle_active:
+		_set_state(_ledge_state if _ledge_state != &"" else &"ledge_hang")
+	elif _is_dead:
 		_set_state(&"death")
 	elif _hurt_anim_timer > 0.0:
 		_set_state(&"hurt")
@@ -1947,7 +2479,16 @@ func _set_state(next_state: StringName) -> void:
 
 func _refresh_context_prompt() -> void:
 	var next_prompt: String = ""
-	if _is_wall_running:
+	if is_carrying_item():
+		next_prompt = "CARRYING CRATE 09 • [E] SET DOWN TO FIGHT"
+	elif _is_ledge_hanging or _mantle_active:
+		if _ledge_blocked_prompt_timer > 0.0:
+			next_prompt = "CEILING BLOCKED • SHIMMY CLEAR"
+		elif _active_ledge != null and _active_ledge.connected_chain != null:
+			next_prompt = "LEDGE • [A/D] SHIMMY • [SPACE/W] CLIMB • [S] DROP • [E] CHAIN"
+		else:
+			next_prompt = "LEDGE • [A/D] SHIMMY • [SPACE/W] CLIMB • [S] DROP"
+	elif _is_wall_running:
 		next_prompt = "WALL-RUNNING • TAP [JUMP] TO LEAP"
 	elif not _overlapping_recall_zones.is_empty():
 		var rz: Node = _overlapping_recall_zones[0]

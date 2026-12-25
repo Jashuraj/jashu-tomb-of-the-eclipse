@@ -88,6 +88,15 @@ const SFX_PATHS: Dictionary = {
 	&"sfx_trap_slab_crack": SFX_DIR + "sfx_trap_slab_crack.wav",
 	&"sfx_mummy_taunt_orig": SFX_DIR + "sfx_mummy_taunt_orig.wav",
 	&"sfx_priest_wail_orig": SFX_DIR + "sfx_priest_wail_orig.wav",
+	&"crate_knock_three": SFX_DIR + "crate_knock_three.wav",
+	&"crate_knock_single": SFX_DIR + "crate_knock_single.wav",
+	&"statue_ignite": SFX_DIR + "statue_ignite.wav",
+	&"coin_pickup": SFX_DIR + "coin_pickup.wav",
+	&"lever_pull": SFX_DIR + "lever_pull.wav",
+	&"chain_grab": SFX_DIR + "chain_grab.wav",
+	&"comic_page_turn": SFX_DIR + "comic_page_turn.wav",
+	&"comic_panel_hit": SFX_DIR + "comic_panel_hit.wav",
+	&"crusher_slam": SFX_DIR + "crusher_slam.wav",
 }
 
 var master_volume: float = 1.0

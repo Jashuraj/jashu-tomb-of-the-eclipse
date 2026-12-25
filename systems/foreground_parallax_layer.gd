@@ -172,19 +172,40 @@ func _build_biome_particles() -> void:
 			_splash_particles.emitting = true
 			add_child(_splash_particles)
 		&"museum":
+			# Subtle non-additive drifting dust motes (replaces 0.90 m additive cloud that looked like a spirit orb).
+			var mote_grad := Gradient.new()
+			mote_grad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+			mote_grad.colors = PackedColorArray([
+				Color(0.92, 0.84, 0.66, 0.42),
+				Color(0.86, 0.78, 0.58, 0.16),
+				Color(0.86, 0.78, 0.58, 0.0),
+			])
+			var mote_tex := GradientTexture2D.new()
+			mote_tex.gradient = mote_grad
+			mote_tex.fill = GradientTexture2D.FILL_RADIAL
+			mote_tex.fill_from = Vector2(0.5, 0.5)
+			mote_tex.fill_to = Vector2(0.5, 0.0)
+			mote_tex.width = 16
+			mote_tex.height = 16
+			var mote_mat := StandardMaterial3D.new()
+			mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mote_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mote_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+			mote_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			mote_mat.albedo_texture = mote_tex
 			var dust_qm := QuadMesh.new()
-			dust_qm.size = Vector2(0.90, 0.90)
-			dust_qm.material = CombatTelegraphFX.make_cloud_material(Color(0.95, 0.82, 0.48, 0.18), true)
+			dust_qm.size = Vector2(0.08, 0.08)
+			dust_qm.material = mote_mat
 			_ambient_particles.mesh = dust_qm
-			_ambient_particles.amount = 20
+			_ambient_particles.amount = 16
 			_ambient_particles.lifetime = 4.6
 			_ambient_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 			_ambient_particles.emission_box_extents = Vector3(12.0, 3.2, 1.2)
 			_ambient_particles.direction = Vector3(0.3, -0.22, 0.0)
 			_ambient_particles.spread = 45.0
 			_ambient_particles.gravity = Vector3(0.0, -0.04, 0.0)
-			_ambient_particles.initial_velocity_min = 0.15
-			_ambient_particles.initial_velocity_max = 0.45
+			_ambient_particles.initial_velocity_min = 0.12
+			_ambient_particles.initial_velocity_max = 0.35
 		_:
 			# Desert / Tomb (L5-L20): billowing dust & gas cloud wisps + glowing amber embers.
 			var sand_qm := QuadMesh.new()

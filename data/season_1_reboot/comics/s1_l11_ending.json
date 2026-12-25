@@ -1,0 +1,32 @@
+{
+  "level": 11,
+  "sequence_type": "ending",
+  "title": "PINK STONE ECHO",
+  "music": "res://assets/audio/music/l12_nile_barge.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "JASHU",
+      "title": "PINK STONE ECHO",
+      "time_tag": "PINK GRANITE NILE BARGE",
+      "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+      "vo_path": "",
+      "subtitle": "Kareem shoved me clear of the slab. And the memory on the stone was altered.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.0
+    },
+    {
+      "scene": 2,
+      "speaker": "NARRATOR",
+      "title": "PINK STONE ECHO",
+      "time_tag": "PINK GRANITE NILE BARGE",
+      "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+      "vo_path": "",
+      "subtitle": "Why did Kareem save the man he was chasing?",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.0
+    }
+  ]
+}

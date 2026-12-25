@@ -1,47 +1,94 @@
 extends Node
-## Global scene transition manager with smooth 0.30 s fade-to-black and antique-gold eclipse ring.
+## Global scene transition & dynamic eclipse loading overlay.
+## Uses threaded scene loading so the counter-rotating eclipse ring, corona pulse,
+## orbiting embers, and progress bar animate smoothly instead of freezing on heavy loads.
 
 signal transition_started(target_path: String)
 signal transition_finished(target_path: String)
 
-const DEFAULT_FADE_DURATION: float = 0.30
-const GOLD_RING_COLOR: Color = Color(0.784, 0.643, 0.365, 1.0)
+const DEFAULT_FADE_DURATION: float = 0.36
+const GOLD_RING_COLOR: Color = Color(0.86, 0.68, 0.34, 1.0)
 const OBSIDIAN_BLACK: Color = Color(0.02, 0.024, 0.035, 1.0)
 
 var is_transitioning: bool = false
 var _token: int = 0
+var _threaded_path: String = ""
+var _threaded_dur: float = DEFAULT_FADE_DURATION
+var _threaded_token: int = -1
+var _load_progress: Array = [0.0]
+var _display_progress: float = 0.0
+var _load_elapsed: float = 0.0
+
 var _canvas: CanvasLayer = null
 var _fade_rect: ColorRect = null
-var _ring_holder: Control = null
-var _ring_node: _EclipseRingIndicator = null
+var _center_holder: VBoxContainer = null
+var _ring_node: _EclipseLoaderGraphic = null
+var _status_lbl: Label = null
 var _tween: Tween = null
 
 
-class _EclipseRingIndicator extends Control:
+class _EclipseLoaderGraphic extends Control:
 	var ring_alpha: float = 0.0:
 		set(v):
 			ring_alpha = v
 			queue_redraw()
-	var angle: float = 0.0:
+	var time_sec: float = 0.0:
 		set(v):
-			angle = v
+			time_sec = v
+			queue_redraw()
+	var progress: float = 0.0:
+		set(v):
+			progress = clampf(v, 0.0, 1.0)
 			queue_redraw()
 
 	func _draw() -> void:
 		if ring_alpha <= 0.01:
 			return
 		var center: Vector2 = size * 0.5
-		var radius: float = minf(size.x, size.y) * 0.38
-		var gold := Color(0.784, 0.643, 0.365, ring_alpha)
-		var dim := Color(0.784, 0.643, 0.365, ring_alpha * 0.25)
-		# Thin outer eclipse corona circle.
-		draw_arc(center, radius, 0.0, TAU, 48, dim, 1.5, true)
-		# Bright sweeping antique-gold arc.
-		draw_arc(center, radius, angle, angle + PI * 1.15, 36, gold, 2.2, true)
-		# Dark eclipse inner disc shifted subtly to create crescent silhouette.
-		draw_circle(center + Vector2(cos(angle) * 2.5, sin(angle) * 2.5), radius * 0.72, Color(0.02, 0.024, 0.035, ring_alpha))
-		# Subtle opposing hairline inner rim.
-		draw_arc(center, radius * 0.76, angle + PI, angle + PI * 1.65, 20, Color(1.0, 0.96, 0.85, ring_alpha * 0.55), 1.0, true)
+		var base_r: float = minf(size.x, size.y) * 0.36
+		var pulse: float = 0.5 + 0.5 * sin(time_sec * 3.6)
+		var outer_r: float = base_r * (1.0 + 0.045 * pulse)
+
+		# Soft layered solar corona bloom (pure lightweight circles, gl_compatibility safe).
+		for layer_i: int in 4:
+			var frac: float = float(layer_i + 1) / 4.0
+			var bloom_r: float = outer_r * (1.0 + frac * 0.42)
+			var bloom_a: float = ring_alpha * (0.11 - frac * 0.022) * (0.75 + 0.25 * pulse)
+			draw_circle(center, bloom_r, Color(0.95, 0.72, 0.30, maxf(bloom_a, 0.0)))
+
+		# Counter-rotating outer astrolabe dial ring with 12 carved gold ticks.
+		var tick_rot: float = -time_sec * 0.95
+		draw_arc(center, outer_r * 1.18, 0.0, TAU, 56, Color(0.78, 0.62, 0.32, ring_alpha * 0.26), 1.4, true)
+		for ti: int in 12:
+			var ang: float = tick_rot + float(ti) * (TAU / 12.0)
+			var major: bool = (ti % 3 == 0)
+			var r0: float = outer_r * (1.08 if major else 1.13)
+			var r1: float = outer_r * (1.27 if major else 1.22)
+			var dir := Vector2(cos(ang), sin(ang))
+			draw_line(center + dir * r0, center + dir * r1, Color(0.92, 0.76, 0.42, ring_alpha * (0.78 if major else 0.42)), 2.2 if major else 1.3, true)
+
+		# Background dim track + dual sweeping molten-gold eclipse arcs.
+		draw_arc(center, outer_r, 0.0, TAU, 56, Color(0.78, 0.64, 0.36, ring_alpha * 0.22), 2.0, true)
+		var spin_fast: float = time_sec * 3.4
+		draw_arc(center, outer_r, spin_fast, spin_fast + PI * 1.05, 36, Color(0.98, 0.80, 0.42, ring_alpha * 0.96), 3.4, true)
+		draw_arc(center, outer_r * 0.88, -spin_fast * 1.35, -spin_fast * 1.35 + PI * 0.72, 24, Color(1.0, 0.95, 0.78, ring_alpha * 0.70), 2.0, true)
+
+		# Progress crescent overlay around the rim when threaded loading advances.
+		if progress > 0.01:
+			draw_arc(center, outer_r * 1.34, -PI * 0.5, -PI * 0.5 + TAU * progress, 48, Color(0.96, 0.78, 0.38, ring_alpha * 0.90), 2.4, true)
+
+		# Dark eclipse inner disc shifted in smooth orbit for living shadow shimmer.
+		var wobble := Vector2(cos(time_sec * 2.2) * 2.8, sin(time_sec * 1.9) * 2.2)
+		draw_circle(center + wobble, base_r * 0.69, Color(0.015, 0.018, 0.028, ring_alpha))
+		draw_arc(center + wobble, base_r * 0.70, spin_fast + PI * 0.2, spin_fast + PI * 1.1, 24, Color(1.0, 0.90, 0.60, ring_alpha * 0.55), 1.4, true)
+
+		# 5 orbiting antique-gold eclipse embers.
+		for ei: int in 5:
+			var ea: float = time_sec * (1.8 + float(ei) * 0.32) + float(ei) * 1.25
+			var er: float = outer_r * (1.02 + 0.16 * sin(time_sec * 2.5 + float(ei) * 1.7))
+			var epos: Vector2 = center + Vector2(cos(ea), sin(ea)) * er
+			var ea_alpha: float = ring_alpha * (0.45 + 0.50 * (0.5 + 0.5 * sin(time_sec * 4.2 + float(ei))))
+			draw_circle(epos, 2.2 + float(ei % 2) * 0.9, Color(1.0, 0.88, 0.52, ea_alpha))
 
 
 func _ready() -> void:
@@ -59,30 +106,82 @@ func _ready() -> void:
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(_fade_rect)
 
-	_ring_holder = Control.new()
-	_ring_holder.name = "RingAnchor"
-	_ring_holder.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_ring_holder.offset_left = -84.0
-	_ring_holder.offset_top = -84.0
-	_ring_holder.offset_right = -28.0
-	_ring_holder.offset_bottom = -28.0
-	_ring_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_canvas.add_child(_ring_holder)
+	_center_holder = VBoxContainer.new()
+	_center_holder.name = "LoaderCenter"
+	_center_holder.set_anchors_preset(Control.PRESET_CENTER)
+	_center_holder.offset_left = -96.0
+	_center_holder.offset_top = -84.0
+	_center_holder.offset_right = 96.0
+	_center_holder.offset_bottom = 84.0
+	_center_holder.alignment = BoxContainer.ALIGNMENT_CENTER
+	_center_holder.add_theme_constant_override("separation", 10)
+	_center_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(_center_holder)
 
-	_ring_node = _EclipseRingIndicator.new()
+	_ring_node = _EclipseLoaderGraphic.new()
 	_ring_node.name = "EclipseRing"
-	_ring_node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ring_node.custom_minimum_size = Vector2(124.0, 124.0)
+	_ring_node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_ring_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ring_holder.add_child(_ring_node)
+	_center_holder.add_child(_ring_node)
+
+	_status_lbl = Label.new()
+	_status_lbl.name = "LoadingLabel"
+	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_lbl.add_theme_font_size_override("font_size", 12)
+	_status_lbl.add_theme_color_override("font_color", Color(0.92, 0.80, 0.54, 0.0))
+	_status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_lbl.text = "LOADING"
+	_center_holder.add_child(_status_lbl)
 
 
 func _process(delta: float) -> void:
-	if _ring_node != null and _ring_node.ring_alpha > 0.01:
-		_ring_node.angle = fmod(_ring_node.angle + delta * 3.8, TAU)
+	if _ring_node == null:
+		return
+	var active: bool = _ring_node.ring_alpha > 0.01 or not _threaded_path.is_empty()
+	if not active:
+		return
+	_ring_node.time_sec += delta
+	_load_elapsed += delta
+	var dots: int = int(floor(_load_elapsed * 3.2)) % 4
+	if _status_lbl != null:
+		_status_lbl.modulate.a = _ring_node.ring_alpha
+		_status_lbl.text = "LOADING" + ".".repeat(dots)
+
+	if not _threaded_path.is_empty() and _threaded_token == _token:
+		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(_threaded_path, _load_progress)
+		var raw_p: float = float(_load_progress[0]) if _load_progress.size() > 0 else 0.0
+		_display_progress = move_toward(_display_progress, raw_p, delta * 2.2)
+		_ring_node.progress = _display_progress
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			_ring_node.progress = 1.0
+			var packed: PackedScene = ResourceLoader.load_threaded_get(_threaded_path) as PackedScene
+			var path_done: String = _threaded_path
+			var tok: int = _threaded_token
+			var dur: float = _threaded_dur
+			_threaded_path = ""
+			_threaded_token = -1
+			if packed != null:
+				GameManager.cancel_time_scale_effects()
+				get_tree().paused = false
+				get_tree().change_scene_to_packed(packed)
+			else:
+				get_tree().change_scene_to_file(path_done)
+			_fade_in_after_swap(tok, path_done, dur)
+		elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			var fallback_path: String = _threaded_path
+			var tok_f: int = _threaded_token
+			var dur_f: float = _threaded_dur
+			_threaded_path = ""
+			_threaded_token = -1
+			push_error("TransitionManager: threaded load failed for '%s', falling back" % fallback_path)
+			get_tree().change_scene_to_file(fallback_path)
+			_fade_in_after_swap(tok_f, fallback_path, dur_f)
 
 
 func _exit_tree() -> void:
 	_token += 1
+	_threaded_path = ""
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 		_tween = null
@@ -99,6 +198,10 @@ func get_ring_alpha() -> float:
 	return _ring_node.ring_alpha if _ring_node != null else 0.0
 
 
+func get_loader_angle() -> float:
+	return _ring_node.time_sec if _ring_node != null else 0.0
+
+
 func transition_to_scene(path: String, fade_duration: float = DEFAULT_FADE_DURATION) -> Error:
 	if path.is_empty():
 		push_error("TransitionManager.transition_to_scene: empty path")
@@ -112,27 +215,38 @@ func transition_to_scene(path: String, fade_duration: float = DEFAULT_FADE_DURAT
 	is_transitioning = true
 	_token += 1
 	var my_token: int = _token
+	_load_elapsed = 0.0
+	_display_progress = 0.0
+	if _ring_node != null:
+		_ring_node.progress = 0.0
 	transition_started.emit(path)
 	if _fade_rect != null:
 		_fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 
-	var dur: float = maxf(fade_duration, 0.05)
+	var dur: float = maxf(fade_duration, 0.08)
+	# Begin background threaded scene loading immediately so the eclipse loader animates smoothly.
+	var req_err: Error = ResourceLoader.load_threaded_request(path, "PackedScene", false)
 	_tween = create_tween()
 	_tween.set_ignore_time_scale(true)
 	_tween.set_parallel(true)
 	_tween.tween_property(_fade_rect, "color:a", 1.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_ring_node, "ring_alpha", 1.0, dur * 0.8)
+	_tween.tween_property(_ring_node, "ring_alpha", 1.0, dur * 0.72)
 	_tween.chain().tween_callback(func() -> void:
 		if my_token != _token:
 			return
-		GameManager.cancel_time_scale_effects()
-		get_tree().paused = false
-		var err: Error = get_tree().change_scene_to_file(path)
-		if err != OK:
-			push_error("TransitionManager: failed to load '%s' (err=%d)" % [path, err])
-		_fade_in_after_swap(my_token, path, dur)
+		if req_err == OK:
+			_threaded_path = path
+			_threaded_dur = dur
+			_threaded_token = my_token
+		else:
+			GameManager.cancel_time_scale_effects()
+			get_tree().paused = false
+			var err: Error = get_tree().change_scene_to_file(path)
+			if err != OK:
+				push_error("TransitionManager: failed to load '%s' (err=%d)" % [path, err])
+			_fade_in_after_swap(my_token, path, dur)
 	)
 	return OK
 
@@ -152,6 +266,7 @@ func _fade_in_after_swap(my_token: int, path: String, dur: float) -> void:
 		if my_token != _token:
 			return
 		is_transitioning = false
+		_threaded_path = ""
 		if _fade_rect != null:
 			_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		transition_finished.emit(path)
@@ -162,11 +277,13 @@ func pulse_fade_in(fade_duration: float = DEFAULT_FADE_DURATION) -> void:
 	if _fade_rect == null or _ring_node == null:
 		return
 	_token += 1
+	_threaded_path = ""
 	var my_token: int = _token
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_fade_rect.color.a = 1.0
-	_ring_node.ring_alpha = 0.85
+	_ring_node.ring_alpha = 0.92
+	_load_elapsed = 0.0
 	_tween = create_tween()
 	_tween.set_ignore_time_scale(true)
 	_tween.set_parallel(true)

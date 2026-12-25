@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "level_num": 12,
+    "season_num": 1,
+    "slug": "the_captains_decree",
+    "title": "THE CAPTAIN'S DECREE",
+    "location": "Granite Prison",
+    "objective_start": "FREE WORKERS & DISARM RASHID",
+    "ending_question": "How long has Tariq been lying to Jashu?",
+    "ending_summary": "Provisional Boss 3 duel. Rashid SURVIVES, disarmed & captured by workers (D04). Confirms Tariq funded gunship (D09).",
+    "biome_mode": "tomb",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
+    "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
+    "wall_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
+    "music_explore": "res://assets/audio/music/l15_sinai_cliff.ogg",
+    "music_combat": "res://assets/audio/music/boss_duel_finale.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 108.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l13_the_bitter_cup.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": true,
+    "require_shard_for_exit": false,
+    "boss_defeated_message": "Rashid is disarmed and captured alive by the freed workers. He warns Jashu about Dr. Tariq.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "PrisonCells",
+      "x_start": -3.0,
+      "x_end": 36.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PrisonYard",
+      "x_start": 36.0,
+      "x_end": 92.0,
+      "top_y": 0.0,
+      "thickness": 1.4,
+      "style": "floor"
+    },
+    {
+      "id": "PrisonExit",
+      "x_start": 92.0,
+      "x_end": 114.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [],
+  "chains": [],
+  "unstable_floors": [],
+  "gates": [
+    {
+      "id": "CellGate",
+      "x": 34.0,
+      "y": 1.85,
+      "w": 0.5,
+      "h": 3.7,
+      "style": "iron"
+    },
+    {
+      "id": "YardExitGate",
+      "x": 92.0,
+      "y": 1.85,
+      "w": 0.5,
+      "h": 3.7,
+      "style": "iron"
+    }
+  ],
+  "levers": [
+    {
+      "id": "l12_cell_lever",
+      "x": 22.0,
+      "y": 0.0,
+      "unlocks_gate_id": "CellGate",
+      "label": "FREE QUARRY WORKERS"
+    }
+  ],
+  "puzzles": [],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l12_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l12_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l12_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l12_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l12_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l12_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l12_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l12_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": []
+  },
+  "npcs": [],
+  "enemies": [
+    {
+      "id": "BossRashid",
+      "archetype": "boss_rashid",
+      "x": 64.0,
+      "y": 0.12,
+      "arena_min_x": 39.0,
+      "arena_max_x": 88.0,
+      "is_boss": true,
+      "boss_title": "CAPTAIN RASHID",
+      "gate_unlock_id": "YardExitGate"
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l12_engage",
+      "x_trigger": 40.0,
+      "speaker": "Captain Rashid",
+      "line": "You should have stopped asking questions, scout.",
+      "triggers_boss": true
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l12_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l12_ending.json"
+  }
+}

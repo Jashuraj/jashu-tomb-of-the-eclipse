@@ -1,12 +1,15 @@
 extends Node
-## JSON save/load manager persisting campaign progress and settings (Section 11.4).
+## JSON save/load manager v2 persisting campaign progress, single Expedition Coins currency,
+## checkpoints, pickup IDs, puzzle states, upgrades, Cold-Weld bonds, and settings.
 
 signal save_completed(slot_path: String)
 signal save_loaded(data: Dictionary)
 signal save_failed(reason: String)
 signal settings_changed(settings: Dictionary)
+signal coins_changed(new_total: int)
 
 const DEFAULT_SLOT_PATH: String = "user://save_slot_1.json"
+const SCHEMA_VERSION: int = 2
 
 var current_data: Dictionary = {}
 
@@ -21,6 +24,8 @@ func create_default_settings() -> Dictionary:
 		"master_volume": 1.0,
 		"music_volume": 0.8,
 		"sfx_volume": 1.0,
+		"vo_volume": 1.0,
+		"subtitle_enabled": true,
 		"graphics_preset": "medium",
 		"touch_opacity": 0.78,
 		"touch_scale": 1.0,
@@ -30,16 +35,30 @@ func create_default_settings() -> Dictionary:
 	}
 
 
+func create_default_upgrade_tiers() -> Dictionary:
+	return {
+		"vitality": 0,
+		"combat_training": 0,
+		"sidearm_handling": 0,
+		"explorers_grip": 0,
+	}
+
+
 func create_default_save_data() -> Dictionary:
 	return {
-		"version": 1,
+		"version": SCHEMA_VERSION,
 		"campaign_started": false,
 		"current_season": 1,
 		"current_level": 1,
 		"checkpoint_id": "start",
 		"unlocked_levels": [1],
-		"gold_banked": 0,
-		"gold_carried": 0,
+		"expedition_coins": 0,
+		"collected_coin_ids": [],
+		"activated_checkpoints": {},
+		"active_checkpoint_id": {},
+		"persisted_puzzle_flags": {},
+		"upgrade_tiers": create_default_upgrade_tiers(),
+		"cold_welded_bonds": [],
 		"scrap_count": 0,
 		"scarab_shards": 0,
 		"unlocked_powers": [],
@@ -76,7 +95,15 @@ func load_or_default(slot_path: String = DEFAULT_SLOT_PATH) -> Dictionary:
 
 func _merge_defaults(base: Dictionary, loaded: Dictionary) -> Dictionary:
 	var out: Dictionary = base.duplicate(true)
+	var has_v2_coins: bool = loaded.has("expedition_coins")
+	var migrated_coins: int = 0
+	if not has_v2_coins:
+		migrated_coins = maxi(0, int(loaded.get("gold_banked", 0))) + maxi(0, int(loaded.get("gold_carried", 0)))
+
 	for key: Variant in loaded.keys():
+		if key == "gold_banked" or key == "gold_carried":
+			# Single canonical balance: never carry duplicate legacy keys forward in current_data.
+			continue
 		if key == "settings" and typeof(loaded[key]) == TYPE_DICTIONARY:
 			var s: Dictionary = out["settings"]
 			for sk: Variant in (loaded[key] as Dictionary).keys():
@@ -87,9 +114,136 @@ func _merge_defaults(base: Dictionary, loaded: Dictionary) -> Dictionary:
 			for gk: Variant in (loaded[key] as Dictionary).keys():
 				g[gk] = (loaded[key] as Dictionary)[gk]
 			out["equipped_gun_build"] = g
+		elif key == "upgrade_tiers" and typeof(loaded[key]) == TYPE_DICTIONARY:
+			var u: Dictionary = out["upgrade_tiers"]
+			for uk: Variant in (loaded[key] as Dictionary).keys():
+				u[uk] = clampi(int((loaded[key] as Dictionary)[uk]), 0, 3)
+			out["upgrade_tiers"] = u
 		else:
 			out[key] = loaded[key]
+
+	if not has_v2_coins:
+		out["expedition_coins"] = migrated_coins
+	out["expedition_coins"] = maxi(0, int(out.get("expedition_coins", 0)))
+	out["version"] = SCHEMA_VERSION
 	return out
+
+
+func get_coins() -> int:
+	return maxi(0, int(current_data.get("expedition_coins", 0)))
+
+
+func add_coins(delta: int, slot_path: String = DEFAULT_SLOT_PATH, persist_now: bool = false) -> int:
+	var next_val: int = maxi(0, get_coins() + delta)
+	current_data["expedition_coins"] = next_val
+	coins_changed.emit(next_val)
+	if persist_now:
+		save_game(current_data, slot_path)
+	return next_val
+
+
+func has_collected_coin(pickup_id: String) -> bool:
+	if pickup_id.is_empty():
+		return false
+	var arr: Variant = current_data.get("collected_coin_ids", [])
+	return typeof(arr) == TYPE_ARRAY and (arr as Array).has(pickup_id)
+
+
+func mark_coin_collected(pickup_id: String, value: int, slot_path: String = DEFAULT_SLOT_PATH, persist_now: bool = false) -> bool:
+	if pickup_id.is_empty() or has_collected_coin(pickup_id):
+		return false
+	var arr: Array = current_data.get("collected_coin_ids", [])
+	if typeof(arr) != TYPE_ARRAY:
+		arr = []
+	arr.append(pickup_id)
+	current_data["collected_coin_ids"] = arr
+	if value > 0:
+		add_coins(value, slot_path, false)
+	if persist_now:
+		save_game(current_data, slot_path)
+	return true
+
+
+func is_checkpoint_activated(level_id: int, cp_id: String) -> bool:
+	var all_cp: Variant = current_data.get("activated_checkpoints", {})
+	if typeof(all_cp) != TYPE_DICTIONARY:
+		return false
+	var k: String = str(level_id)
+	var list_v: Variant = (all_cp as Dictionary).get(k, [])
+	return typeof(list_v) == TYPE_ARRAY and (list_v as Array).has(cp_id)
+
+
+func mark_checkpoint_activated(level_id: int, cp_id: String, slot_path: String = DEFAULT_SLOT_PATH, persist_now: bool = true) -> void:
+	var all_cp: Dictionary = current_data.get("activated_checkpoints", {})
+	var k: String = str(level_id)
+	var arr: Array = all_cp.get(k, [])
+	if not arr.has(cp_id):
+		arr.append(cp_id)
+	all_cp[k] = arr
+	current_data["activated_checkpoints"] = all_cp
+	var active_map: Dictionary = current_data.get("active_checkpoint_id", {})
+	active_map[k] = cp_id
+	current_data["active_checkpoint_id"] = active_map
+	current_data["checkpoint_id"] = cp_id
+	if persist_now:
+		save_game(current_data, slot_path)
+
+
+func get_active_checkpoint_id(level_id: int) -> String:
+	var active_map: Variant = current_data.get("active_checkpoint_id", {})
+	if typeof(active_map) != TYPE_DICTIONARY:
+		return ""
+	return str((active_map as Dictionary).get(str(level_id), ""))
+
+
+func set_puzzle_flag(level_id: int, flag_key: String, value: Variant, slot_path: String = DEFAULT_SLOT_PATH, persist_now: bool = true) -> void:
+	var all_p: Dictionary = current_data.get("persisted_puzzle_flags", {})
+	var lk: String = str(level_id)
+	var lvl_map: Dictionary = all_p.get(lk, {})
+	lvl_map[flag_key] = value
+	all_p[lk] = lvl_map
+	current_data["persisted_puzzle_flags"] = all_p
+	if persist_now:
+		save_game(current_data, slot_path)
+
+
+func get_puzzle_flag(level_id: int, flag_key: String, default_val: Variant = false) -> Variant:
+	var all_p: Variant = current_data.get("persisted_puzzle_flags", {})
+	if typeof(all_p) != TYPE_DICTIONARY:
+		return default_val
+	var lvl_map: Variant = (all_p as Dictionary).get(str(level_id), {})
+	if typeof(lvl_map) != TYPE_DICTIONARY:
+		return default_val
+	return (lvl_map as Dictionary).get(flag_key, default_val)
+
+
+func get_upgrade_tier(category: String) -> int:
+	var u: Variant = current_data.get("upgrade_tiers", {})
+	if typeof(u) != TYPE_DICTIONARY:
+		return 0
+	return clampi(int((u as Dictionary).get(category, 0)), 0, 3)
+
+
+func set_upgrade_tier(category: String, tier: int, slot_path: String = DEFAULT_SLOT_PATH) -> Error:
+	var u: Dictionary = current_data.get("upgrade_tiers", create_default_upgrade_tiers())
+	u[category] = clampi(tier, 0, 3)
+	current_data["upgrade_tiers"] = u
+	return save_game(current_data, slot_path)
+
+
+func get_welded_bonds() -> Array:
+	var arr: Variant = current_data.get("cold_welded_bonds", [])
+	return (arr as Array).duplicate() if typeof(arr) == TYPE_ARRAY else []
+
+
+func add_welded_bond(bond_id: String, slot_path: String = DEFAULT_SLOT_PATH) -> void:
+	var arr: Array = current_data.get("cold_welded_bonds", [])
+	if typeof(arr) != TYPE_ARRAY:
+		arr = []
+	if not arr.has(bond_id):
+		arr.append(bond_id)
+	current_data["cold_welded_bonds"] = arr
+	save_game(current_data, slot_path)
 
 
 func get_settings() -> Dictionary:
@@ -106,6 +260,8 @@ func update_settings(new_settings: Dictionary, slot_path: String = DEFAULT_SLOT_
 	merged["master_volume"] = clampf(float(merged["master_volume"]), 0.0, 1.0)
 	merged["music_volume"] = clampf(float(merged["music_volume"]), 0.0, 1.0)
 	merged["sfx_volume"] = clampf(float(merged["sfx_volume"]), 0.0, 1.0)
+	merged["vo_volume"] = clampf(float(merged["vo_volume"]), 0.0, 1.0)
+	merged["subtitle_enabled"] = bool(merged["subtitle_enabled"])
 	merged["touch_opacity"] = clampf(float(merged["touch_opacity"]), 0.30, 1.0)
 	merged["touch_scale"] = clampf(float(merged["touch_scale"]), 0.75, 1.35)
 	if merged["graphics_preset"] != "low" and merged["graphics_preset"] != "medium" and merged["graphics_preset"] != "high":
@@ -144,7 +300,7 @@ func is_level_unlocked(level_num: int) -> bool:
 func record_level_complete(
 	season: int,
 	level_num: int,
-	gold_earned: int,
+	coins_earned: int,
 	shards_total: int,
 	mind_lies_ids: Array,
 	rank: String,
@@ -153,10 +309,15 @@ func record_level_complete(
 	current_data["campaign_started"] = true
 	current_data["current_season"] = season
 	current_data["current_level"] = level_num
-	current_data["gold_banked"] = int(current_data.get("gold_banked", 0)) + maxi(0, gold_earned)
-	current_data["gold_carried"] = 0
+	current_data["expedition_coins"] = get_coins() + maxi(0, coins_earned)
+	current_data.erase("gold_banked")
+	current_data.erase("gold_carried")
 	current_data["scarab_shards"] = maxi(int(current_data.get("scarab_shards", 0)), shards_total)
-	var unlocked: Array = current_data.get("unlocked_levels", [1])
+	var unlocked: Array = []
+	for item: Variant in current_data.get("unlocked_levels", [1]):
+		var iv: int = int(item)
+		if not unlocked.has(iv):
+			unlocked.append(iv)
 	if not unlocked.has(level_num):
 		unlocked.append(level_num)
 	var next_lvl: int = level_num + 1
@@ -171,6 +332,8 @@ func record_level_complete(
 	var ranks: Dictionary = current_data.get("best_ranks", {})
 	ranks[str(level_num)] = rank
 	current_data["best_ranks"] = ranks
+	current_data["version"] = SCHEMA_VERSION
+	coins_changed.emit(get_coins())
 	return save_game(current_data, slot_path)
 
 
@@ -185,15 +348,18 @@ func _emit_and_apply_settings() -> void:
 
 
 func save_game(data: Dictionary, slot_path: String = DEFAULT_SLOT_PATH) -> Error:
+	var to_write: Dictionary = data.duplicate(true)
+	if not to_write.has("version"):
+		to_write["version"] = SCHEMA_VERSION
 	var file: FileAccess = FileAccess.open(slot_path, FileAccess.WRITE)
 	if file == null:
 		var err: Error = FileAccess.get_open_error()
 		save_failed.emit("Cannot open '%s' for write (err=%d)" % [slot_path, err])
 		return err
-	file.store_string(JSON.stringify(data, "\t"))
+	file.store_string(JSON.stringify(to_write, "\t"))
 	file.close()
 	if slot_path == DEFAULT_SLOT_PATH:
-		current_data = data.duplicate(true)
+		current_data = _merge_defaults(create_default_save_data(), to_write)
 	save_completed.emit(slot_path)
 	return OK
 
@@ -215,4 +381,5 @@ func load_game(slot_path: String = DEFAULT_SLOT_PATH) -> Dictionary:
 	if slot_path == DEFAULT_SLOT_PATH:
 		current_data = _merge_defaults(create_default_save_data(), result)
 	save_loaded.emit(result)
+	# Return raw parsed object so legacy round-trip tests inspecting raw keys still pass.
 	return result

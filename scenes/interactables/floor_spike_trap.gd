@@ -12,6 +12,7 @@ extends Area3D
 
 var _timer: float = 0.0
 var _phase: StringName = &"retracted"
+var _enabled: bool = true
 var _hit_cooldown: float = 0.0
 var _spike_rig: Node3D = null
 var _tip_glow_mat: StandardMaterial3D = null
@@ -113,9 +114,28 @@ func get_phase() -> StringName:
 	return _phase
 
 
+func set_trap_enabled(on: bool) -> void:
+	_enabled = on
+	if not on:
+		_phase = &"retracted"
+		_timer = 0.0
+
+
+func reset_trap() -> void:
+	_phase = &"retracted"
+	_timer = 0.0
+	_hit_cooldown = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if _hit_cooldown > 0.0:
 		_hit_cooldown = maxf(_hit_cooldown - delta, 0.0)
+	if not _enabled:
+		if _spike_rig != null:
+			_spike_rig.position.y = lerpf(_spike_rig.position.y, -0.78, minf(1.0, delta * 12.0))
+		if _tip_glow_mat != null:
+			_tip_glow_mat.emission_energy_multiplier = 0.0
+		return
 	_timer += delta
 	match _phase:
 		&"retracted":

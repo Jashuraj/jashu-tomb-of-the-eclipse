@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "level_num": 10,
+    "season_num": 1,
+    "slug": "iron_wing_down",
+    "title": "IRON WING DOWN",
+    "location": "Aswan Quarry \u2014 Gunship Pit",
+    "objective_start": "BRING DOWN THE GUNSHIP RIG",
+    "ending_question": "Who sent this machine to guard the quarry?",
+    "ending_summary": "Provisional Boss 2 aerial battle. Radio tag shows Cairo funding (subtle D09 clue).",
+    "biome_mode": "desert",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+    "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
+    "wall_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
+    "music_explore": "res://assets/audio/music/l10_aswan_quarry.ogg",
+    "music_combat": "res://assets/audio/music/l10_aswan_quarry.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 100.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l10_iron_wing_down.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": true,
+    "require_shard_for_exit": false,
+    "boss_defeated_message": "Gunship Rig disabled. A Cairo funding seal lies in the wreck.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "GunshipEntry",
+      "x_start": -3.0,
+      "x_end": 22.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "GunshipArena",
+      "x_start": 22.0,
+      "x_end": 82.0,
+      "top_y": 0.0,
+      "thickness": 1.4,
+      "style": "steel"
+    },
+    {
+      "id": "GunshipExit",
+      "x_start": 82.0,
+      "x_end": 106.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [],
+  "chains": [],
+  "unstable_floors": [],
+  "gates": [
+    {
+      "id": "GunshipExitGate",
+      "x": 84.0,
+      "y": 1.85,
+      "w": 0.5,
+      "h": 3.7,
+      "style": "iron"
+    }
+  ],
+  "levers": [],
+  "puzzles": [],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l10_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "PORT_RELAY",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l10_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l10_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l10_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l10_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l10_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l10_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l10_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": []
+  },
+  "npcs": [],
+  "enemies": [
+    {
+      "id": "BossGunshipRig",
+      "archetype": "boss_gunship_rig",
+      "x": 52.0,
+      "y": 4.2,
+      "z": -4.0,
+      "arena_min_x": 28.0,
+      "arena_max_x": 78.0,
+      "is_boss": true,
+      "boss_title": "IRON WING GUNSHIP RIG",
+      "gate_unlock_id": "GunshipExitGate"
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l10_engage",
+      "x_trigger": 26.0,
+      "speaker": "Jashu",
+      "line": "Gunship overhead! Stay out of the spotlight!",
+      "triggers_boss": true
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l10_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l10_ending.json"
+  }
+}

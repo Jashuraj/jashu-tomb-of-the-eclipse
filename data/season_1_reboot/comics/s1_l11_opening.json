@@ -1,0 +1,32 @@
+{
+  "level": 11,
+  "sequence_type": "opening",
+  "title": "PINK STONE ECHO",
+  "music": "res://assets/audio/music/l12_nile_barge.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "NARRATOR",
+      "title": "PINK STONE ECHO",
+      "time_tag": "PINK GRANITE NILE BARGE",
+      "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+      "vo_path": "",
+      "subtitle": "The radio order originated in Cairo, far above Kareem's river crew.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 2,
+      "speaker": "JASHU",
+      "title": "PINK STONE ECHO",
+      "time_tag": "PINK GRANITE NILE BARGE",
+      "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+      "vo_path": "",
+      "subtitle": "Wet granite blocks Stone Recall. I need the dry blocks ahead.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    }
+  ]
+}

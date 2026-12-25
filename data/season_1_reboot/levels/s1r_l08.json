@@ -1,0 +1,214 @@
+{
+  "meta": {
+    "level_num": 8,
+    "season_num": 1,
+    "slug": "forty_three_degrees",
+    "title": "FORTY-THREE DEGREES",
+    "location": "Red Pyramid",
+    "objective_start": "RECOVER HEART SCARAB SHARD 2",
+    "ending_question": "Why was this warning carved backwards?",
+    "ending_summary": "Provisional trap chamber. Wrapped mural (hint #2, zero mummies), Shard 2, backwards Spell 30B.",
+    "biome_mode": "tomb",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png",
+    "floor_texture": "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
+    "wall_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
+    "music_explore": "res://assets/audio/music/l9_red_kiln.ogg",
+    "music_combat": "res://assets/audio/music/l1_harbor_combat.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 118.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l08_forty_three_degrees.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l09_the_unfinished_obelisk.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": false,
+    "require_shard_for_exit": true,
+    "boss_defeated_message": "Encounter cleared.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "RedEntry",
+      "x_start": -3.0,
+      "x_end": 52.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "RedBridge",
+      "x_start": 56.0,
+      "x_end": 92.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "RedShrine",
+      "x_start": 92.0,
+      "x_end": 124.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [],
+  "chains": [],
+  "unstable_floors": [
+    {
+      "id": "RedSlab_1",
+      "x": 54.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "skin": "stone"
+    }
+  ],
+  "gates": [],
+  "levers": [],
+  "puzzles": [],
+  "traps": [
+    {
+      "id": "RedSpikes_1",
+      "type": "spikes",
+      "x": 20.0,
+      "y": 0.0,
+      "width_m": 2.8,
+      "damage": 20
+    },
+    {
+      "id": "RedBlade_1",
+      "type": "pendulum",
+      "x": 36.0,
+      "y": 0.0,
+      "damage": 24
+    },
+    {
+      "id": "RedBoulder_1",
+      "type": "boulder",
+      "x": 78.0,
+      "y": 0.0,
+      "run_distance_m": 20.0,
+      "damage": 26
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "s1r_l08_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l08_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l08_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l08_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l08_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l08_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l08_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l08_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": [
+      {
+        "shard_num": 2,
+        "x": 106.0,
+        "y": 1.15,
+        "label": "TAKE SHARD 2/4"
+      }
+    ]
+  },
+  "npcs": [],
+  "enemies": [
+    {
+      "id": "l08_brute_1",
+      "archetype": "cultist_brute",
+      "x": 45.0,
+      "y": 0.12
+    },
+    {
+      "id": "l08_gren_1",
+      "archetype": "saboteur_grenadier",
+      "x": 85.0,
+      "y": 0.12
+    },
+    {
+      "id": "l08_sniper_1",
+      "archetype": "ironwing_rifle",
+      "x": 96.0,
+      "y": 2.2,
+      "z": -4.0
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l08_mural",
+      "x_trigger": 66.0,
+      "speaker": "Jashu",
+      "line": "A painted mural of wrapped figures in chains. Still just paint."
+    },
+    {
+      "id": "l08_spell",
+      "x_trigger": 108.0,
+      "speaker": "Jashu",
+      "line": "Spell 30B is carved backwards. Someone flipped the warning."
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l08_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l08_ending.json"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "deletions": [],
+  "level": 1,
+  "overrides": {
+    "Geometry/HoldBlastShutter": {
+      "behavior": {
+        "amp": 0.45,
+        "damage": 10,
+        "hidden_in_play": false,
+        "mode": "static",
+        "solid": false,
+        "speed": 1.8
+      },
+      "flip_h": false,
+      "pos": [
+        179.586,
+        2.312,
+        1.2
+      ],
+      "priority": 1,
+      "rot_deg": [
+        0.0,
+        52.0,
+        0.0
+      ],
+      "scale": [
+        0.88,
+        1.1,
+        0.935
+      ]
+    },
+    "Geometry/PierGate": {
+      "behavior": {
+        "amp": 0.45,
+        "damage": 10.0,
+        "hidden_in_play": false,
+        "mode": "static",
+        "solid": false,
+        "speed": 1.8
+      },
+      "flip_h": true,
+      "pos": [
+        35.555,
+        1.664,
+        0.7
+      ],
+      "priority": 0.0,
+      "rot_deg": [
+        1.0,
+        -74.0,
+        0.0
+      ],
+      "scale": [
+        0.75,
+        1.0,
+        0.8
+      ]
+    },
+    "Interactables/PortSafetyRelay": {
+      "behavior": {
+        "amp": 0.45,
+        "damage": 10.0,
+        "hidden_in_play": false,
+        "mode": "static",
+        "solid": false,
+        "speed": 1.8
+      },
+      "flip_h": true,
+      "pos": [
+        87.589,
+        -0.005,
+        -0.4
+      ],
+      "priority": 0.0,
+      "rot_deg": [
+        0.0,
+        35.0,
+        0.0
+      ],
+      "scale": [
+        0.59,
+        0.443,
+        0.59
+      ]
+    }
+  },
+  "scene": "res://scenes/levels/s1_reboot/s1r_l01_pier_nine.tscn",
+  "spawns": [],
+  "version": 1
+}

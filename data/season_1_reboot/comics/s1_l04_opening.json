@@ -1,0 +1,43 @@
+{
+  "level": 4,
+  "sequence_type": "opening",
+  "title": "THE AUCTION SHIP",
+  "music": "res://assets/audio/music/l4_auction_explore.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "NARRATOR",
+      "title": "THE AUCTION SHIP",
+      "time_tag": "NILE RIVER",
+      "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
+      "vo_path": "",
+      "subtitle": "The viaduct manifest led straight to a black-market auction ship.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 2,
+      "speaker": "JASHU",
+      "title": "THE AUCTION SHIP",
+      "time_tag": "NILE RIVER",
+      "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
+      "vo_path": "",
+      "subtitle": "Kareem is selling something taken from King Nesu-Nakht's past.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 3,
+      "speaker": "NOUR",
+      "title": "THE AUCTION SHIP",
+      "time_tag": "NILE RIVER",
+      "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
+      "vo_path": "",
+      "subtitle": "Get the shard before the ship clears the river bend.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    }
+  ]
+}

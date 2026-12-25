@@ -10,6 +10,7 @@ extends Node3D
 @export var phase_offset: float = 0.0
 
 var _time: float = 0.0
+var _enabled: bool = true
 var _hit_cooldown: float = 0.0
 var _last_sign: float = 1.0
 var _pivot: Node3D = null
@@ -105,9 +106,20 @@ func _build_visuals() -> void:
 	_pivot.add_child(_blade_area)
 
 
+func set_trap_enabled(on: bool) -> void:
+	_enabled = on
+
+
+func reset_trap() -> void:
+	_time = phase_offset
+	_hit_cooldown = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if _hit_cooldown > 0.0:
 		_hit_cooldown = maxf(_hit_cooldown - delta, 0.0)
+	if not _enabled:
+		return
 	_time += delta
 	var omega: float = TAU / maxf(swing_period_sec, 0.8)
 	var s: float = sin(_time * omega)

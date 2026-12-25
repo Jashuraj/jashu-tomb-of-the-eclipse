@@ -1,0 +1,32 @@
+{
+  "level": 10,
+  "sequence_type": "ending",
+  "title": "IRON WING DOWN",
+  "music": "res://assets/audio/music/l10_aswan_quarry.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "JASHU",
+      "title": "IRON WING DOWN",
+      "time_tag": "ASWAN QUARRY \u2014 GUNSHIP PIT",
+      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "vo_path": "",
+      "subtitle": "The shipment invoice carries a Cairo foundation stamp. No Kareem logo.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.0
+    },
+    {
+      "scene": 2,
+      "speaker": "NARRATOR",
+      "title": "IRON WING DOWN",
+      "time_tag": "ASWAN QUARRY \u2014 GUNSHIP PIT",
+      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "vo_path": "",
+      "subtitle": "Who sent this machine to guard the quarry?",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.0
+    }
+  ]
+}

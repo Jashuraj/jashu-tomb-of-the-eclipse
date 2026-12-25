@@ -1,0 +1,53 @@
+{
+  "level": 1,
+  "sequence_type": "opening",
+  "title": "RAIN ON PIER NINE",
+  "music": "res://assets/audio/music/l1_harbor_explore.ogg",
+  "art_status": "user_illustrated_panels",
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "NARRATOR",
+      "title": "ALEXANDRIA HARBOR",
+      "time_tag": "NIGHT  \u2022  PIER NINE",
+      "image": "res://assets/comics/season_1/level_01/opening_01.webp",
+      "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_01.ogg",
+      "subtitle": "Alexandria Harbor. Rain hammers Pier Nine as Kareem's barge prepares to sail before dawn.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 6.0
+    },
+    {
+      "scene": 2,
+      "speaker": "DR. TARIQ",
+      "title": "THE CONTRACT",
+      "time_tag": "RADIO CALL",
+      "image": "res://assets/comics/season_1/level_01/opening_02.webp",
+      "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_02.ogg",
+      "subtitle": "Jashu. There are people who may try to take it. Get aboard that barge and recover Crate 09 tonight.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 6.0
+    },
+    {
+      "scene": 3,
+      "speaker": "DR. TARIQ",
+      "title": "CRATE 09",
+      "time_tag": "SEALED ORDER",
+      "image": "res://assets/comics/season_1/level_01/opening_03.webp",
+      "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_03.ogg",
+      "subtitle": "Do not open it. Keep the iron seal intact and bring it to my Cairo truck.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.5
+    },
+    {
+      "scene": 4,
+      "speaker": "JASHU",
+      "title": "GOING IN",
+      "time_tag": "MISSION START",
+      "image": "res://assets/comics/season_1/level_01/opening_04.webp",
+      "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_04.ogg",
+      "subtitle": "Sealed box, fast extraction, full pay. The barge leaves soon. I'm going in.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 5.5
+    }
+  ]
+}

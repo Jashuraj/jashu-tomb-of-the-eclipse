@@ -251,6 +251,11 @@ func start_new_game() -> Error:
 
 
 func continue_game() -> Error:
+	var reboot_target: String = str(SaveManager.current_data.get("reboot_resume_scene", ""))
+	if not reboot_target.is_empty() and ResourceLoader.exists(reboot_target):
+		clear_level_run_state()
+		checkpoint_scene_path = reboot_target
+		return load_scene(reboot_target)
 	var lvl: int = int(SaveManager.current_data.get("current_level", 1))
 	return start_level(lvl)
 

@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "level_num": 13,
+    "season_num": 1,
+    "slug": "the_bitter_cup",
+    "title": "THE BITTER CUP",
+    "location": "Sinai Forest of Stones",
+    "objective_start": "CROSS THE STONES TO THE MINE",
+    "ending_question": "Why did Jashu see the golden cup?",
+    "ending_summary": "Provisional Sinai route. Khaled bitter tea vision with golden banquet cup & wrapped shadows (hint #3, zero mummies).",
+    "biome_mode": "desert",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png",
+    "floor_texture": "res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
+    "wall_texture": "res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
+    "music_explore": "res://assets/audio/music/l15_sinai_cliff.ogg",
+    "music_combat": "res://assets/audio/music/l1_harbor_combat.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 108.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l13_the_bitter_cup.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l14_the_first_alphabet.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": false,
+    "require_shard_for_exit": false,
+    "boss_defeated_message": "Encounter cleared.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "SinaiCamp",
+      "x_start": -3.0,
+      "x_end": 46.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "SinaiRidge",
+      "x_start": 52.0,
+      "x_end": 114.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [],
+  "chains": [],
+  "unstable_floors": [
+    {
+      "id": "SandShelf_1",
+      "x": 49.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.8,
+      "skin": "stone"
+    }
+  ],
+  "gates": [],
+  "levers": [],
+  "puzzles": [],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l13_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l13_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l13_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l13_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l13_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l13_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l13_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l13_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": []
+  },
+  "npcs": [
+    {
+      "name": "Khaled",
+      "x": 14.0,
+      "y": 0.0
+    }
+  ],
+  "enemies": [
+    {
+      "id": "l13_sniper_1",
+      "archetype": "ironwing_rifle",
+      "x": 38.0,
+      "y": 2.2,
+      "z": -4.0
+    },
+    {
+      "id": "l13_scarab_1",
+      "archetype": "scarab_swarm",
+      "x": 66.0,
+      "y": 0.12
+    },
+    {
+      "id": "l13_gren_1",
+      "archetype": "saboteur_grenadier",
+      "x": 86.0,
+      "y": 0.12
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l13_vision",
+      "x_trigger": 94.0,
+      "speaker": "Jashu",
+      "line": "A golden banquet cup... and wrapped shadows moving behind it."
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l13_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l13_ending.json"
+  }
+}

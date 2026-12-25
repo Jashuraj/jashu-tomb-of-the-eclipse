@@ -1,0 +1,31 @@
+{
+  "level": 2,
+  "sequence_type": "mid_stone_recall",
+  "title": "STONE RECALL",
+  "music": "res://assets/audio/music/theme_mind_room.ogg",
+  "art_status": "reused_backdrop_pending_custom_panels",
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "JASHU",
+      "title": "A CROWNED FIGURE",
+      "time_tag": "INCOMPLETE MEMORY",
+      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "vo_path": "",
+      "subtitle": "A crowned figure stands before shapes obscured by darkness.  Jashu: \"I've seen this place…\"",
+      "sfx": "stone_recall_chime",
+      "duration_sec": 5.5
+    },
+    {
+      "scene": 2,
+      "speaker": "JASHU",
+      "title": "THE BROKEN IMAGE",
+      "time_tag": "FRAGMENTED VISION",
+      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "vo_path": "",
+      "subtitle": "Whisper: \"Remember…\"  The image fractures and fades.  Jashu: \"No. That wasn't the whole memory.\"",
+      "sfx": "mind_lie_shatter",
+      "duration_sec": 6.0
+    }
+  ]
+}

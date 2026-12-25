@@ -1,0 +1,1226 @@
+class_name S1RebootLevelBase
+extends Node3D
+## Data-driven Season 1 Reboot playable campaign level engine (Levels 03-16).
+## Builds all floors, walls, traversals, traps, checkpoints, levers, puzzles, pickups,
+## enemies, bosses, story beats, comics, and transitions directly from JSON.
+## Preserves D01-D10, Mummy Lock (zero physical mummies before L14), gl_compatibility,
+## max 4 dynamic lights via 10 Hz culling, ALPHA_CUT_DISCARD, and PC + Android touch UI.
+
+const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
+const COMIC_PLAYER_SCENE: PackedScene = preload("res://ui/comic_player/comic_sequence_player.tscn")
+const UPGRADE_BENCH_SCENE: PackedScene = preload("res://ui/upgrade_bench/upgrade_bench.tscn")
+
+const ENEMY_SCENES: Dictionary = {
+	"smuggler_melee": "res://scenes/enemies/smuggler_melee.tscn",
+	"knife_flanker": "res://scenes/enemies/knife_flanker.tscn",
+	"ironwing_shield": "res://scenes/enemies/ironwing_shield.tscn",
+	"ironwing_rifle": "res://scenes/enemies/ironwing_rifle.tscn",
+	"breacher_shotgun": "res://scenes/enemies/breacher_shotgun.tscn",
+	"cultist_brute": "res://scenes/enemies/cultist_brute.tscn",
+	"saboteur_grenadier": "res://scenes/enemies/saboteur_grenadier.tscn",
+	"scarab_swarm": "res://scenes/enemies/scarab_swarm.tscn",
+	"linen_husk": "res://scenes/enemies/mummy_enemy.tscn",
+	"tomb_crawler": "res://scenes/enemies/mummy_enemy.tscn",
+	"khopesh_guardian": "res://scenes/enemies/mummy_enemy.tscn",
+	"boss_sand_warden": "res://scenes/enemies/boss_sand_warden.tscn",
+	"boss_gunship_rig": "res://scenes/enemies/boss_gunship_rig.tscn",
+	"boss_rashid": "res://scenes/enemies/boss_duelist.tscn",
+	"boss_kareem": "res://scenes/enemies/boss_duelist.tscn",
+}
+const MUMMY_ARCHETYPES: Array[String] = ["linen_husk", "tomb_crawler", "khopesh_guardian"]
+
+@export var level_data_path: String = ""
+
+@onready var world_root: Node3D = $Geometry
+@onready var interactables_root: Node3D = $Interactables
+@onready var enemies_root: Node3D = $Enemies
+@onready var npcs_root: Node3D = $NPCs
+@onready var player: JashuPlayer = $Jashu
+@onready var hud: HudMain = $HudMain
+@onready var dialogue: DialogueOverlay = $DialogueOverlay
+@onready var status_pill: PanelContainer = $LevelUI/StatusPill
+@onready var status_label: Label = $LevelUI/StatusPill/StatusLabel
+@onready var interact_btn: Button = $LevelUI/InteractBtn
+@onready var fade_rect: ColorRect = $LevelUI/FadeRect
+
+var level_data: Dictionary = {}
+var level_num: int = 3
+var level_title: String = ""
+var ending_question: String = ""
+var next_level_scene: String = ""
+var is_finale: bool = false
+var default_spawn: Vector3 = Vector3(3.0, 0.5, 0.0)
+var kill_y: float = -7.0
+var exit_x: float = 120.0
+var require_boss_for_exit: bool = false
+var require_shard_for_exit: bool = false
+
+var _mat_floor: StandardMaterial3D = null
+var _mat_wall: StandardMaterial3D = null
+var _mat_steel: StandardMaterial3D = null
+var _mat_chalk: StandardMaterial3D = null
+var _mat_hazard: StandardMaterial3D = null
+
+var _zone_lights: Array[OmniLight3D] = []
+var _light_timer: float = 0.0
+var _toast_timer: float = 0.0
+var _hazard_time: float = 0.0
+var _hazard_cd: float = 0.0
+var _combat_music_on: bool = false
+var _music_explore: String = AudioManager.MUSIC_L5_EXPLORE
+var _music_combat: String = AudioManager.MUSIC_L1_COMBAT
+
+var _gates: Dictionary = {} # gate_id -> StaticBody3D
+var _gate_open_offsets: Dictionary = {} # gate_id -> float
+var _gate_open_state: Dictionary = {} # gate_id -> bool
+var _gate_wave_counts: Dictionary = {} # gate_id -> int remaining enemies
+var _puzzles: Dictionary = {} # puzzle_id -> PuzzleComponentKit
+var _puzzle_nodes: Array[Dictionary] = []
+var _shards: Array[Dictionary] = []
+var _turrets: Array[Dictionary] = []
+var _fume_vents: Array[Dictionary] = []
+var _story_beats: Array[Dictionary] = []
+var _triggered_beats: Dictionary = {}
+var _interact_targets: Array[Dictionary] = []
+var _active_prompt: Dictionary = {}
+var _boss_node: Node3D = null
+var _boss_title: String = ""
+var _boss_defeated: bool = false
+var _shard_collected: bool = false
+var _oath_stone_pos: Vector3 = Vector3.ZERO
+var _has_oath_stone: bool = false
+var _oath_stone_echoed: bool = false
+var _oath_knock_count: int = 0
+
+var _trap_controller: TrapSequenceController = null
+var _comic_layer: CanvasLayer = null
+var _active_comic: ComicSequencePlayer = null
+var _active_comic_kind: StringName = &""
+var _comic_active: bool = false
+var _ending_overlay: Control = null
+var _upgrade_bench: UpgradeBenchUI = null
+var _next_level_btn: Button = null
+var _advancing_to_next: bool = false
+var _death_shown: bool = false
+var level_completed: bool = false
+var spawned_enemy_count: int = 0
+var spawned_coin_count: int = 0
+var spawned_checkpoint_count: int = 0
+var spawned_trap_count: int = 0
+var spawned_wall_run_count: int = 0
+var spawned_ledge_count: int = 0
+var spawned_chain_count: int = 0
+var spawned_unstable_count: int = 0
+
+
+func _ready() -> void:
+	set_meta(&"skip_legacy_dressing", true)
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	GameManager.clear_level_run_state()
+
+	_load_level_data()
+	var meta: Dictionary = level_data.get("meta", {})
+	level_num = int(meta.get("level_num", 3))
+	level_title = str(meta.get("title", "LEVEL %02d" % level_num))
+	ending_question = str(meta.get("ending_question", ""))
+	next_level_scene = str(meta.get("next_level_scene", ""))
+	is_finale = bool(meta.get("is_finale", false))
+	kill_y = float(meta.get("kill_y", -7.0))
+	exit_x = float(meta.get("exit_x", 120.0))
+	require_boss_for_exit = bool(meta.get("require_boss_for_exit", false))
+	require_shard_for_exit = bool(meta.get("require_shard_for_exit", false))
+	_music_explore = str(meta.get("music_explore", AudioManager.MUSIC_L5_EXPLORE))
+	_music_combat = str(meta.get("music_combat", AudioManager.MUSIC_L1_COMBAT))
+
+	var sp_arr: Array = meta.get("spawn_point", [3.0, 0.5, 0.0])
+	if sp_arr.size() >= 3:
+		default_spawn = Vector3(float(sp_arr[0]), float(sp_arr[1]), float(sp_arr[2]))
+
+	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else str(meta.get("scene_path", ""))
+	GameManager.set_level_info(1, level_num, level_title, str(meta.get("objective_start", "REACH THE EXIT")))
+
+	hud.bind_player(player)
+	hud.set_coins_label_mode(true)
+	player.gold = SaveManager.get_coins()
+	player.gold_changed.emit(player.gold)
+	player.died.connect(_on_player_died)
+	EclipseAAATheme.style_primary_button(interact_btn)
+	EclipseAAATheme.style_header(status_label, 14, EclipseAAATheme.GOLD_BRIGHT)
+	interact_btn.pressed.connect(trigger_active_interaction)
+	CheckpointManager.checkpoint_activated.connect(_on_checkpoint_activated)
+
+	_trap_controller = TrapSequenceController.new()
+	_trap_controller.name = "TrapSequenceController"
+	add_child(_trap_controller)
+
+	_init_materials(meta)
+	_build_backdrop(meta)
+	_build_geometry()
+	_build_traversals()
+	_build_gates_levers_puzzles()
+	_build_traps_and_hazards()
+	_build_checkpoints()
+	_build_pickups_and_shards()
+	_build_npcs_and_oath_stone()
+	_build_enemies()
+	_build_exit_marker()
+	_build_zone_lights()
+	_story_beats = []
+	for sb: Variant in level_data.get("story_beats", []):
+		if typeof(sb) == TYPE_DICTIONARY:
+			_story_beats.append(sb as Dictionary)
+
+	var spawn_info: Dictionary = CheckpointManager.get_latest_spawn(level_num, default_spawn, 1)
+	player.global_position = spawn_info["pos"] as Vector3
+	player.facing = int(spawn_info.get("facing", 1))
+	player.velocity = Vector3.ZERO
+
+	if ResourceLoader.exists(_music_explore):
+		AudioManager.play_music(_music_explore, 0.85)
+	AudioManager.stop_all_ambience()
+
+	var comics: Dictionary = level_data.get("comics", {})
+	var open_json: String = str(comics.get("opening", ""))
+	if not open_json.is_empty() and ResourceLoader.exists(open_json):
+		_start_comic_sequence(open_json, &"opening", "START LEVEL %02d" % level_num)
+
+
+func _load_level_data() -> void:
+	if level_data_path.is_empty() or not FileAccess.file_exists(level_data_path):
+		push_error("S1RebootLevelBase: missing level_data_path '%s'" % level_data_path)
+		return
+	var f: FileAccess = FileAccess.open(level_data_path, FileAccess.READ)
+	if f == null:
+		push_error("S1RebootLevelBase: failed to open '%s'" % level_data_path)
+		return
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("S1RebootLevelBase: invalid JSON object in '%s'" % level_data_path)
+		return
+	level_data = parsed as Dictionary
+
+
+func _exit_tree() -> void:
+	if CheckpointManager.checkpoint_activated.is_connected(_on_checkpoint_activated):
+		CheckpointManager.checkpoint_activated.disconnect(_on_checkpoint_activated)
+	AudioManager.stop_vo()
+	Engine.time_scale = 1.0
+	if hud != null and is_instance_valid(hud):
+		hud.hide_boss_bar()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if level_completed or _comic_active:
+		return
+	if event.is_action_pressed(&"interact") and not _active_prompt.is_empty():
+		trigger_active_interaction()
+		get_viewport().set_input_as_handled()
+
+
+func _physics_process(delta: float) -> void:
+	if _toast_timer > 0.0:
+		_toast_timer = maxf(0.0, _toast_timer - delta)
+		if _toast_timer <= 0.0:
+			status_pill.visible = false
+	if level_completed or _death_shown or _comic_active:
+		return
+
+	_hazard_time += delta
+	_hazard_cd = maxf(0.0, _hazard_cd - delta)
+	_update_turrets_and_fumes(delta)
+	_update_story_beats()
+	_update_boss_bar()
+	_refresh_contextual_prompt()
+
+	_light_timer += delta
+	if _light_timer >= 0.1:
+		_light_timer = 0.0
+		_cull_lights_to_cap(4)
+
+	if player.global_position.y < kill_y:
+		_on_pit_fall()
+		return
+
+	if player.global_position.x >= exit_x:
+		_try_complete_at_exit()
+
+
+func _init_materials(meta: Dictionary) -> void:
+	_mat_floor = _make_mat(str(meta.get("floor_texture", "")), Color(0.30, 0.28, 0.25, 1.0), 4.0, 0.72)
+	_mat_wall = _make_mat(str(meta.get("wall_texture", "")), Color(0.24, 0.22, 0.19, 1.0), 4.2, 0.84)
+	_mat_steel = StandardMaterial3D.new()
+	_mat_steel.albedo_color = Color(0.22, 0.25, 0.30, 1.0)
+	_mat_steel.metallic = 0.62
+	_mat_steel.roughness = 0.44
+	_mat_chalk = StandardMaterial3D.new()
+	_mat_chalk.albedo_color = Color(0.88, 0.80, 0.48, 0.92)
+	_mat_chalk.roughness = 0.9
+	_mat_hazard = StandardMaterial3D.new()
+	_mat_hazard.albedo_color = Color(0.92, 0.30, 0.16, 1.0)
+	_mat_hazard.emission_enabled = true
+	_mat_hazard.emission = Color(1.0, 0.26, 0.10, 1.0)
+	_mat_hazard.emission_energy_multiplier = 0.9
+
+
+func _make_mat(path: String, fallback: Color, tile_m: float, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.roughness = rough
+	m.metallic = 0.06
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if not path.is_empty() and ResourceLoader.exists(path):
+		m.albedo_texture = load(path) as Texture2D
+		m.albedo_color = Color(0.84, 0.82, 0.78, 1.0)
+		m.uv1_triplanar = true
+		var inv: float = 1.0 / maxf(tile_m, 0.25)
+		m.uv1_scale = Vector3(inv, inv, inv)
+	else:
+		m.albedo_color = fallback
+	return m
+
+
+func _build_backdrop(meta: Dictionary) -> void:
+	var bg := BackdropLayer.new()
+	bg.name = "BackdropLayer"
+	add_child(bg)
+	var mode: StringName = StringName(str(meta.get("biome_mode", "desert")))
+	var pano: String = str(meta.get("backdrop_path", ""))
+	bg.setup(mode, player, pano)
+
+
+func _add_box(node_name: String, pos: Vector3, sz: Vector3, mat: StandardMaterial3D, layer: int = 1) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.collision_layer = layer
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = sz
+	cs.shape = s
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	body.add_child(mi)
+	world_root.add_child(body)
+	return body
+
+
+func _add_sign(node_name: String, txt: String, pos: Vector3, col: Color = Color(0.96, 0.84, 0.44)) -> Label3D:
+	var lbl := Label3D.new()
+	lbl.name = node_name
+	lbl.text = txt
+	lbl.position = pos
+	lbl.font_size = 30
+	lbl.pixel_size = 0.0058
+	lbl.modulate = col
+	lbl.outline_size = 7
+	lbl.outline_modulate = Color(0.02, 0.03, 0.05, 0.95)
+	world_root.add_child(lbl)
+	return lbl
+
+
+func _build_geometry() -> void:
+	var max_x: float = exit_x + 8.0
+	var l_bnd := _add_box("LeftBound", Vector3(-3.5, 4.0, 0.0), Vector3(0.6, 10.0, 4.0), _mat_steel, 1)
+	var r_bnd := _add_box("RightBound", Vector3(max_x, 4.0, 0.0), Vector3(0.6, 10.0, 4.0), _mat_steel, 1)
+	for b_node: StaticBody3D in [l_bnd, r_bnd]:
+		for ch: Node in b_node.get_children():
+			if ch is MeshInstance3D:
+				(ch as MeshInstance3D).visible = false
+
+	for f_raw: Variant in level_data.get("floors", []):
+		var f: Dictionary = f_raw as Dictionary
+		var xs: float = float(f.get("x_start", 0.0))
+		var xe: float = float(f.get("x_end", 10.0))
+		var top_y: float = float(f.get("top_y", 0.0))
+		var thk: float = float(f.get("thickness", 1.2))
+		var z0: float = float(f.get("z_min", -2.0))
+		var z1: float = float(f.get("z_max", 2.0))
+		var style: String = str(f.get("style", "floor"))
+		var mat: StandardMaterial3D = _mat_steel if style == "steel" else _mat_floor
+		var body := _add_box(
+			str(f.get("id", "Floor")),
+			Vector3((xs + xe) * 0.5, top_y - thk * 0.5, (z0 + z1) * 0.5),
+			Vector3(xe - xs, thk, z1 - z0),
+			mat,
+			1
+		)
+		# Add simple grounded substructure pier columns below elevated decks.
+		if xe - xs >= 8.0:
+			var span: float = xe - xs
+			var count: int = maxi(2, int(span / 16.0))
+			for pi: int in count:
+				var px: float = xs + 2.0 + (span - 4.0) * (float(pi) / maxf(1.0, float(count - 1)))
+				_add_box("%s_Pier_%d" % [body.name, pi], Vector3(px, top_y - thk - 2.2, -0.4), Vector3(1.1, 4.4, 2.4), _mat_wall, 0)
+
+	for w_raw: Variant in level_data.get("walls", []):
+		var w: Dictionary = w_raw as Dictionary
+		_add_box(
+			str(w.get("id", "Wall")),
+			Vector3(float(w.get("x", 0.0)), float(w.get("y", 1.2)), float(w.get("z", -1.9))),
+			Vector3(float(w.get("w", 4.0)), float(w.get("h", 2.2)), float(w.get("d", 0.45))),
+			_mat_wall,
+			int(w.get("layer", 0))
+		)
+
+
+func _build_traversals() -> void:
+	for wr_raw: Variant in level_data.get("wall_runs", []):
+		var wr: Dictionary = wr_raw as Dictionary
+		var xs: float = float(wr.get("x_start", 0.0))
+		var xe: float = float(wr.get("x_end", 10.0))
+		var base_y: float = float(wr.get("base_y", 0.5))
+		var h: float = float(wr.get("height", 3.6))
+		var cx: float = (xs + xe) * 0.5
+		var w: float = xe - xs
+		var wall := _add_box(str(wr.get("id", "WallRun")), Vector3(cx, base_y + h * 0.5, -0.95), Vector3(w, h, 0.42), _mat_wall, 32)
+		var scuff := MeshInstance3D.new()
+		var sm := BoxMesh.new()
+		sm.size = Vector3(w - 0.6, 0.14, 0.06)
+		scuff.mesh = sm
+		scuff.material_override = _mat_chalk
+		scuff.position = Vector3(0.0, 0.15, 0.24)
+		wall.add_child(scuff)
+		var zone := WallRunZone.new()
+		zone.name = str(wr.get("id", "WallRun")) + "_Zone"
+		zone.position = Vector3(cx, base_y + h * 0.5, -0.45)
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(w, h, 1.5)
+		cs.shape = sh
+		zone.add_child(cs)
+		world_root.add_child(zone)
+		if bool(wr.get("weight_shift_required", false)):
+			_add_sign(zone.name + "_Sign", "WEIGHT SHIFT [Q]", Vector3(cx, base_y + h + 0.5, -0.8), Color(0.55, 0.88, 1.0))
+		spawned_wall_run_count += 1
+
+	var ledge_map: Dictionary = {}
+	for lg_raw: Variant in level_data.get("ledges", []):
+		var lg: Dictionary = lg_raw as Dictionary
+		var lid: String = str(lg.get("id", "ledge"))
+		var lx: float = float(lg.get("x", 0.0))
+		var ly: float = float(lg.get("y", 2.6))
+		var lw: float = float(lg.get("width_m", 4.5))
+		var plat := _add_box(lid + "_Platform", Vector3(lx, ly - 0.2, -0.35), Vector3(lw, 0.4, 1.3), _mat_steel, 1)
+		_add_box(lid + "_LegL", Vector3(lx - lw * 0.42, (ly - 0.4) * 0.5, -0.85), Vector3(0.26, maxf(0.5, ly - 0.4), 0.26), _mat_steel, 0)
+		_add_box(lid + "_LegR", Vector3(lx + lw * 0.42, (ly - 0.4) * 0.5, -0.85), Vector3(0.26, maxf(0.5, ly - 0.4), 0.26), _mat_steel, 0)
+		var ledge := ClimbableLedge.new()
+		ledge.name = lid
+		ledge.ledge_id = lid
+		ledge.position = Vector3(lx, ly, 0.0)
+		ledge.width_m = lw
+		ledge.platform_body = plat
+		interactables_root.add_child(ledge)
+		ledge_map[lid] = ledge
+		spawned_ledge_count += 1
+
+	for ch_raw: Variant in level_data.get("chains", []):
+		var ch: Dictionary = ch_raw as Dictionary
+		var cid: String = str(ch.get("id", "chain"))
+		var cx: float = float(ch.get("x", 0.0))
+		var top_y: float = float(ch.get("top_y", 6.0))
+		var length_m: float = float(ch.get("length_m", 4.2))
+		_add_box(cid + "_Post", Vector3(cx + 0.65, top_y * 0.5, -0.9), Vector3(0.24, top_y, 0.24), _mat_steel, 0)
+		_add_box(cid + "_Boom", Vector3(cx + 0.30, top_y, -0.45), Vector3(1.1, 0.24, 0.9), _mat_steel, 0)
+		var chain := ChainTraversal.new()
+		chain.name = cid
+		chain.position = Vector3(cx, top_y, 0.0)
+		var v_str: String = str(ch.get("variant", "vertical"))
+		chain.variant = ChainTraversal.ChainVariant.HANGING_SWING if v_str == "swing" else ChainTraversal.ChainVariant.VERTICAL
+		chain.length_m = length_m
+		var linked_lid: String = str(ch.get("linked_ledge_id", ""))
+		if not linked_lid.is_empty() and ledge_map.has(linked_lid):
+			var lg_node: ClimbableLedge = ledge_map[linked_lid] as ClimbableLedge
+			chain.connected_ledge = lg_node
+			lg_node.connected_chain = chain
+		interactables_root.add_child(chain)
+		spawned_chain_count += 1
+
+	for uf_raw: Variant in level_data.get("unstable_floors", []):
+		var uf: Dictionary = uf_raw as Dictionary
+		var seg := CrumblingSlab.new()
+		seg.name = str(uf.get("id", "UnstableSlab"))
+		seg.position = Vector3(float(uf.get("x", 0.0)), float(uf.get("y", -0.25)), 0.0)
+		seg.size_m = Vector3(float(uf.get("w", 3.0)), float(uf.get("h", 0.65)), 3.6)
+		seg.crumble_delay_sec = float(uf.get("delay_s", 0.72))
+		seg.auto_reform = bool(uf.get("auto_reform", false))
+		seg.visual_skin = StringName(str(uf.get("skin", "stone")))
+		world_root.add_child(seg)
+		if _trap_controller != null:
+			_trap_controller.register_unstable_segment(seg)
+		spawned_unstable_count += 1
+
+
+func _build_gates_levers_puzzles() -> void:
+	for g_raw: Variant in level_data.get("gates", []):
+		var g: Dictionary = g_raw as Dictionary
+		var gid: String = str(g.get("id", "gate"))
+		var w: float = float(g.get("w", 0.5))
+		var h: float = float(g.get("h", 3.6))
+		var gx: float = float(g.get("x", 0.0))
+		var gy: float = float(g.get("y", h * 0.5))
+		var body := _add_box(gid, Vector3(gx, gy, 0.0), Vector3(w, h, 3.8), _mat_steel, 1)
+		var g_tex_path: String = "res://assets/sprites/props/prop_tomb_door_side.png" if str(g.get("style", "iron")) == "tomb" else "res://assets/sprites/props/prop_iron_gate_side.png"
+		if ResourceLoader.exists(g_tex_path):
+			var sp := Sprite3D.new()
+			sp.texture = load(g_tex_path) as Texture2D
+			sp.pixel_size = 0.0064
+			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			body.add_child(sp)
+			for c: Node in body.get_children():
+				if c is MeshInstance3D:
+					(c as MeshInstance3D).visible = false
+		_gates[gid] = body
+		_gate_open_offsets[gid] = float(g.get("open_offset_y", 4.6))
+		_gate_open_state[gid] = false
+
+	for lv_raw: Variant in level_data.get("levers", []):
+		var lv: Dictionary = lv_raw as Dictionary
+		var lvid: String = str(lv.get("id", "lever"))
+		var lever := LeverMechanism.new()
+		lever.name = lvid
+		lever.level_id = level_num
+		lever.lever_id = lvid
+		lever.position = Vector3(float(lv.get("x", 0.0)), float(lv.get("y", 0.0)), -0.35)
+		var target_gid: String = str(lv.get("unlocks_gate_id", ""))
+		var disable_turrets: bool = bool(lv.get("disables_turrets", false))
+		lever.lever_changed.connect(func(_id: String, state_idx: int) -> void:
+			if state_idx > 0:
+				if not target_gid.is_empty():
+					open_gate(target_gid)
+				if disable_turrets:
+					for t: Dictionary in _turrets:
+						t["disabled"] = true
+						(t["beam"] as MeshInstance3D).visible = false
+					_show_toast("TURRETS DISABLED", 2.4)
+		)
+		interactables_root.add_child(lever)
+		_interact_targets.append({
+			"id": lvid,
+			"kind": &"lever",
+			"node": lever,
+			"x": lever.position.x,
+			"label": str(lv.get("label", "PULL LEVER")),
+			"used": false,
+		})
+
+	for pz_raw: Variant in level_data.get("puzzles", []):
+		var pz: Dictionary = pz_raw as Dictionary
+		var pid: String = str(pz.get("id", "puzzle"))
+		var kit := PuzzleComponentKit.new()
+		kit.name = pid
+		kit.level_id = level_num
+		kit.puzzle_id = pid
+		var seq: Array[String] = []
+		for s: Variant in pz.get("sequence", ["crown", "seal"]):
+			seq.append(str(s))
+		kit.required_sequence = seq
+		var target_gid: String = str(pz.get("unlocks_gate_id", ""))
+		var reward_c: int = int(pz.get("reward_coins", 30))
+		kit.puzzle_solved.connect(func(_p: String) -> void:
+			if not target_gid.is_empty():
+				open_gate(target_gid)
+			if reward_c > 0 and SaveManager.mark_coin_collected("s1r_l%02d_%s_bonus" % [level_num, pid], reward_c, SaveManager.DEFAULT_SLOT_PATH, true):
+				player.gold = SaveManager.get_coins()
+				player.gold_changed.emit(player.gold)
+			_show_toast("PUZZLE SOLVED", 2.5)
+		)
+		add_child(kit)
+		_puzzles[pid] = kit
+		var px: float = float(pz.get("x", 0.0))
+		var py: float = float(pz.get("y", 0.0))
+		var ped := _add_box(pid + "_Console", Vector3(px, py + 0.65, -0.7), Vector3(1.2, 1.3, 0.7), _mat_chalk, 0)
+		_add_sign(pid + "_Hint", str(pz.get("hint_text", "PUZZLE")), Vector3(px, py + 1.8, -0.6), Color(0.65, 0.90, 1.0))
+		_puzzle_nodes.append({"id": pid, "kit": kit, "x": px, "seq": seq, "node": ped})
+		_interact_targets.append({
+			"id": pid,
+			"kind": &"puzzle",
+			"kit": kit,
+			"seq": seq,
+			"x": px,
+			"label": str(pz.get("label", "SOLVE MECHANISM")),
+			"used": kit.is_solved,
+		})
+
+
+func _build_traps_and_hazards() -> void:
+	for tr_raw: Variant in level_data.get("traps", []):
+		var tr: Dictionary = tr_raw as Dictionary
+		var t_type: String = str(tr.get("type", "spikes"))
+		var tid: String = str(tr.get("id", "Trap"))
+		var tx: float = float(tr.get("x", 0.0))
+		var ty: float = float(tr.get("y", 0.0))
+		match t_type:
+			"spikes":
+				var sp := FloorSpikeTrap.new()
+				sp.name = tid
+				sp.position = Vector3(tx, ty, 0.0)
+				sp.width_m = float(tr.get("width_m", 2.6))
+				sp.damage = int(tr.get("damage", 20))
+				sp.phase_offset_sec = float(tr.get("phase_offset", 0.0))
+				interactables_root.add_child(sp)
+				_trap_controller.register_trap(sp)
+			"pendulum":
+				var pb := PendulumBladeTrap.new()
+				pb.name = tid
+				pb.position = Vector3(tx, ty + 3.8, 0.0)
+				pb.damage = int(tr.get("damage", 24))
+				pb.phase_offset = float(tr.get("phase_offset", 0.0))
+				interactables_root.add_child(pb)
+				_trap_controller.register_trap(pb)
+			"boulder":
+				var rb := RollingBoulderTrap.new()
+				rb.name = tid
+				rb.position = Vector3(tx, ty, 0.0)
+				rb.run_distance_m = float(tr.get("run_distance_m", 22.0))
+				rb.damage = int(tr.get("damage", 26))
+				interactables_root.add_child(rb)
+				_trap_controller.register_trap(rb)
+			"falling_stone":
+				var fs := FallingStoneTrap.new()
+				fs.name = tid
+				fs.position = Vector3(tx, ty, 0.0)
+				fs.damage = int(tr.get("damage", 22))
+				fs.drop_height_m = float(tr.get("drop_height_m", 6.5))
+				interactables_root.add_child(fs)
+				_trap_controller.register_trap(fs)
+			"turret":
+				var t_body := _add_box(tid, Vector3(tx, ty + 0.9, -0.5), Vector3(0.9, 1.8, 0.9), _mat_steel, 0)
+				if ResourceLoader.exists("res://assets/sprites/props/prop_turret.png"):
+					var tsp := Sprite3D.new()
+					tsp.texture = load("res://assets/sprites/props/prop_turret.png") as Texture2D
+					tsp.pixel_size = 0.0042
+					tsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+					t_body.add_child(tsp)
+				var beam := MeshInstance3D.new()
+				var qm := QuadMesh.new()
+				qm.size = Vector2(float(tr.get("range_m", 9.0)), 0.14)
+				beam.mesh = qm
+				beam.material_override = _mat_hazard
+				beam.position = Vector3(tx - float(tr.get("range_m", 9.0)) * 0.5, ty + 1.05, 0.05)
+				beam.visible = false
+				world_root.add_child(beam)
+				_turrets.append({
+					"id": tid,
+					"x": tx,
+					"y": ty,
+					"range_m": float(tr.get("range_m", 9.0)),
+					"phase": float(tr.get("phase_offset", 0.0)),
+					"beam": beam,
+					"disabled": false,
+				})
+			"fumes":
+				var plume := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = Vector3(2.2, 2.4, 1.4)
+				plume.mesh = bm
+				var fmat := StandardMaterial3D.new()
+				fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				fmat.albedo_color = Color(0.32, 0.85, 0.45, 0.36)
+				plume.material_override = fmat
+				plume.position = Vector3(tx, ty + 1.2, 0.0)
+				plume.visible = false
+				world_root.add_child(plume)
+				_fume_vents.append({"id": tid, "x": tx, "y": ty, "phase": float(tr.get("phase_offset", 0.0)), "plume": plume})
+		spawned_trap_count += 1
+
+
+func _build_checkpoints() -> void:
+	for cp_raw: Variant in level_data.get("checkpoints", []):
+		var cp: Dictionary = cp_raw as Dictionary
+		var st := KeeperFlameStatue.new()
+		st.name = str(cp.get("id", "Checkpoint"))
+		st.level_id = level_num
+		st.checkpoint_id = str(cp.get("id", "cp_%d" % level_num))
+		st.position = Vector3(float(cp.get("x", 0.0)), float(cp.get("y", 0.0)), -0.55)
+		st.hud_label_override = str(cp.get("hud_label", "CHECKPOINT ACTIVATED"))
+		match str(cp.get("skin", "ANCIENT_STATUE")):
+			"PORT_RELAY": st.skin = KeeperFlameStatue.CheckpointSkin.PORT_RELAY
+			"METRO_RELAY": st.skin = KeeperFlameStatue.CheckpointSkin.METRO_RELAY
+			"WINCH_STATION": st.skin = KeeperFlameStatue.CheckpointSkin.WINCH_STATION
+			"CAMP_BRAZIER": st.skin = KeeperFlameStatue.CheckpointSkin.CAMP_BRAZIER
+			"MUSEUM_STATUE": st.skin = KeeperFlameStatue.CheckpointSkin.MUSEUM_STATUE
+			_: st.skin = KeeperFlameStatue.CheckpointSkin.ANCIENT_STATUE
+		interactables_root.add_child(st)
+		spawned_checkpoint_count += 1
+
+
+func _build_pickups_and_shards() -> void:
+	var pickups: Dictionary = level_data.get("pickups", {})
+	for c_raw: Variant in pickups.get("coins", []):
+		var c: Dictionary = c_raw as Dictionary
+		var coin := CoinPickup.new()
+		coin.name = str(c.get("id", "Coin"))
+		coin.pickup_id = str(c.get("id", ""))
+		coin.coin_value = int(c.get("value", 10))
+		coin.position = Vector3(float(c.get("x", 0.0)), float(c.get("y", 1.0)), 0.0)
+		interactables_root.add_child(coin)
+		spawned_coin_count += 1
+
+	for ch_raw: Variant in pickups.get("chests", []):
+		var ch: Dictionary = ch_raw as Dictionary
+		var chest := LootChest.new()
+		chest.name = str(ch.get("id", "Chest"))
+		chest.pickup_id = str(ch.get("id", ""))
+		chest.gold_reward = int(ch.get("coins", 30))
+		chest.ammo_reward = int(ch.get("ammo", 12))
+		chest.heal_reward = int(ch.get("heal", 35))
+		chest.position = Vector3(float(ch.get("x", 0.0)), float(ch.get("y", 0.45)), 0.0)
+		var cs := CollisionShape3D.new()
+		var s := BoxShape3D.new()
+		s.size = Vector3(1.4, 1.4, 2.0)
+		cs.shape = s
+		chest.add_child(cs)
+		interactables_root.add_child(chest)
+
+	for sh_raw: Variant in pickups.get("shards", []):
+		var sh: Dictionary = sh_raw as Dictionary
+		var snum: int = int(sh.get("shard_num", 1))
+		var sx: float = float(sh.get("x", 0.0))
+		var sy: float = float(sh.get("y", 1.1))
+		var orb := MeshInstance3D.new()
+		orb.name = "HeartScarabShard_%d" % snum
+		var sm := SphereMesh.new()
+		sm.radius = 0.28
+		sm.height = 0.56
+		orb.mesh = sm
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(0.24, 0.92, 0.86, 1.0)
+		orb.material_override = mat
+		orb.position = Vector3(sx, sy, 0.0)
+		interactables_root.add_child(orb)
+		_add_sign("ShardLabel_%d" % snum, "SHARD %d/4" % snum, Vector3(sx, sy + 0.65, 0.0), Color(0.32, 0.95, 0.88))
+		var rec: Dictionary = {"shard_num": snum, "node": orb, "x": sx, "collected": false}
+		_shards.append(rec)
+		_interact_targets.append({
+			"id": "shard_%d" % snum,
+			"kind": &"shard",
+			"rec": rec,
+			"x": sx,
+			"label": str(sh.get("label", "TAKE HEART SCARAB SHARD %d/4" % snum)),
+			"used": false,
+		})
+
+
+func _build_npcs_and_oath_stone() -> void:
+	for n_raw: Variant in level_data.get("npcs", []):
+		var n: Dictionary = n_raw as Dictionary
+		var nx: float = float(n.get("x", 0.0))
+		var ny: float = float(n.get("y", 0.0))
+		var nname: String = str(n.get("name", "ALLY"))
+		var tag := _add_sign("NPC_" + nname, nname.to_upper(), Vector3(nx, ny + 2.35, -0.5), Color(0.96, 0.90, 0.72))
+		tag.font_size = 24
+		var fig := MeshInstance3D.new()
+		fig.name = "NPCBody_" + nname
+		var cm := CapsuleMesh.new()
+		cm.radius = 0.28
+		cm.height = 1.68
+		fig.mesh = cm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.46, 0.38, 0.28, 1.0)
+		fig.material_override = mat
+		fig.position = Vector3(nx, ny + 0.84, -0.55)
+		npcs_root.add_child(fig)
+
+	var os_raw: Variant = level_data.get("oath_stone", null)
+	if typeof(os_raw) == TYPE_DICTIONARY:
+		var osd: Dictionary = os_raw as Dictionary
+		var ox: float = float(osd.get("x", exit_x - 6.0))
+		var oy: float = float(osd.get("y", 0.0))
+		_oath_stone_pos = Vector3(ox, oy, -0.3)
+		_has_oath_stone = true
+		var stone := _add_box("OathStone", Vector3(ox, oy + 1.4, -0.5), Vector3(1.6, 2.8, 0.8), _mat_wall, 0)
+		if ResourceLoader.exists("res://assets/sprites/props/prop_oath_stone.png"):
+			var osp := Sprite3D.new()
+			osp.texture = load("res://assets/sprites/props/prop_oath_stone.png") as Texture2D
+			osp.pixel_size = 0.0046
+			osp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			stone.add_child(osp)
+			for c: Node in stone.get_children():
+				if c is MeshInstance3D:
+					(c as MeshInstance3D).visible = false
+		_add_sign("OathStoneSign", "OATH STONE", Vector3(ox, oy + 3.1, -0.3), Color(1.0, 0.88, 0.44))
+		_interact_targets.append({
+			"id": "oath_stone",
+			"kind": &"oath_stone",
+			"x": ox,
+			"label": "TOUCH THE OATH STONE",
+			"used": false,
+		})
+
+
+func _build_enemies() -> void:
+	for e_raw: Variant in level_data.get("enemies", []):
+		var e: Dictionary = e_raw as Dictionary
+		var arch: String = str(e.get("archetype", "smuggler_melee"))
+		# Canon enforcement: Mummy Lock (ZERO physical mummies before Level 14!).
+		if level_num < 14 and MUMMY_ARCHETYPES.has(arch):
+			push_error("S1RebootLevelBase: Mummy Lock violation in Level %02d (%s)" % [level_num, arch])
+			continue
+		var scene_p: String = str(ENEMY_SCENES.get(arch, ""))
+		if scene_p.is_empty() or not ResourceLoader.exists(scene_p):
+			push_warning("S1RebootLevelBase: unknown enemy archetype '%s'" % arch)
+			continue
+		var inst: Node3D = (load(scene_p) as PackedScene).instantiate() as Node3D
+		inst.name = str(e.get("id", arch))
+		inst.position = Vector3(float(e.get("x", 0.0)), float(e.get("y", 0.12)), float(e.get("z", 0.0)))
+		if arch in MUMMY_ARCHETYPES:
+			inst.set("variant", StringName(arch))
+		if e.has("hp"):
+			inst.set("max_hp", int(e["hp"]))
+		if e.has("posture"):
+			inst.set("max_posture", int(e["posture"]))
+		if e.has("damage") and "attack_damage" in inst:
+			inst.set("attack_damage", int(e["damage"]))
+		if e.has("aggro_range") and "aggro_range" in inst:
+			inst.set("aggro_range", float(e["aggro_range"]))
+		if arch == "boss_rashid":
+			inst.set("unit_id", &"rashid")
+			inst.set("boss_title", str(e.get("boss_title", "CAPTAIN RASHID")))
+		elif arch == "boss_kareem":
+			inst.set("unit_id", &"kareem")
+			inst.set("boss_title", str(e.get("boss_title", "KAREEM")))
+		enemies_root.add_child(inst)
+		# Apply arena bounds AFTER add_child so boss _ready() legacy fallbacks cannot overwrite reboot arena X range!
+		if e.has("arena_min_x") and "arena_min_x" in inst:
+			inst.set("arena_min_x", float(e["arena_min_x"]))
+		if e.has("arena_max_x") and "arena_max_x" in inst:
+			inst.set("arena_max_x", float(e["arena_max_x"]))
+		spawned_enemy_count += 1
+
+		var unlock_gid: String = str(e.get("gate_unlock_id", ""))
+		if not unlock_gid.is_empty():
+			_gate_wave_counts[unlock_gid] = int(_gate_wave_counts.get(unlock_gid, 0)) + 1
+			if inst.has_signal(&"defeated"):
+				inst.connect(&"defeated", func(_a: Variant = 0, _b: Variant = 0) -> void: _on_gate_enemy_defeated(unlock_gid))
+
+		if bool(e.get("is_boss", false)):
+			_boss_node = inst
+			_boss_title = str(e.get("boss_title", arch.to_upper()))
+			if inst.has_signal(&"defeated"):
+				inst.connect(&"defeated", func(_g: Variant = 0) -> void: _on_boss_defeated())
+
+
+func _on_gate_enemy_defeated(gid: String) -> void:
+	if not _gate_wave_counts.has(gid):
+		return
+	var rem: int = maxi(0, int(_gate_wave_counts[gid]) - 1)
+	_gate_wave_counts[gid] = rem
+	if rem == 0:
+		open_gate(gid)
+		_show_toast("ROUTE CLEARED", 2.0)
+
+
+func _on_boss_defeated() -> void:
+	_boss_defeated = true
+	hud.hide_boss_bar()
+	var after_msg: String = str(level_data.get("meta", {}).get("boss_defeated_message", "Encounter cleared!"))
+	DialogueManager.show_line("Narrator", after_msg, "", "pill")
+	_show_toast("ENCOUNTER CLEARED", 2.8)
+	AudioManager.play_music(_music_explore, 0.9)
+	for gid: String in _gates.keys():
+		if not bool(_gate_open_state.get(gid, false)):
+			open_gate(gid)
+
+
+func _build_exit_marker() -> void:
+	var arch := _add_box("LevelExitArch", Vector3(exit_x, 1.85, -0.55), Vector3(1.6, 3.7, 0.6), _mat_chalk, 0)
+	if ResourceLoader.exists("res://assets/sprites/props/prop_lane_portal_arch.png"):
+		var sp := Sprite3D.new()
+		sp.texture = load("res://assets/sprites/props/prop_lane_portal_arch.png") as Texture2D
+		sp.pixel_size = 0.0056
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		arch.add_child(sp)
+		for c: Node in arch.get_children():
+			if c is MeshInstance3D:
+				(c as MeshInstance3D).visible = false
+	_add_sign("ExitSign", "FINISH ->" if is_finale else "EXIT ->", Vector3(exit_x, 3.3, -0.3), Color(0.98, 0.88, 0.44))
+
+
+func _build_zone_lights() -> void:
+	var span: float = maxf(40.0, exit_x)
+	var cnt: int = clampi(int(span / 24.0) + 1, 3, 10)
+	for i: int in cnt:
+		var lx: float = 8.0 + (span - 12.0) * (float(i) / maxf(1.0, float(cnt - 1)))
+		var l := OmniLight3D.new()
+		l.position = Vector3(lx, 4.2, 2.0)
+		l.light_color = Color(0.96, 0.84, 0.62)
+		l.light_energy = 2.0
+		l.omni_range = 22.0
+		l.shadow_enabled = false
+		add_child(l)
+		_zone_lights.append(l)
+	_cull_lights_to_cap(4)
+
+
+func _cull_lights_to_cap(cap: int) -> void:
+	var px: float = player.global_position.x
+	var list: Array[Dictionary] = []
+	for l: OmniLight3D in _zone_lights:
+		if l != null and is_instance_valid(l):
+			list.append({"l": l, "d": absf(l.global_position.x - px)})
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
+	for i: int in list.size():
+		(list[i]["l"] as OmniLight3D).visible = (i < cap)
+
+
+func open_gate(gid: String) -> void:
+	if not _gates.has(gid) or bool(_gate_open_state.get(gid, false)):
+		return
+	_gate_open_state[gid] = true
+	var g: StaticBody3D = _gates[gid] as StaticBody3D
+	if g == null:
+		return
+	g.collision_layer = 0
+	var tw: Tween = create_tween()
+	tw.tween_property(g, "position:y", g.position.y + float(_gate_open_offsets.get(gid, 4.6)), 0.75).set_trans(Tween.TRANS_CUBIC)
+
+
+func _update_turrets_and_fumes(_delta: float) -> void:
+	var px: float = player.global_position.x
+	var py: float = player.global_position.y
+	for t: Dictionary in _turrets:
+		if bool(t.get("disabled", false)):
+			continue
+		var tx: float = float(t["x"])
+		var rng: float = float(t["range_m"])
+		var cyc: float = fmod(_hazard_time + float(t["phase"]), 3.4)
+		var warn: bool = cyc >= 1.8 and cyc < 2.4
+		var fire: bool = cyc >= 2.4
+		var beam: MeshInstance3D = t["beam"] as MeshInstance3D
+		beam.visible = warn or fire
+		if fire and _hazard_cd <= 0.0 and px >= tx - rng and px <= tx and absf(py - float(t["y"])) <= 2.1:
+			_hazard_cd = 0.85
+			player.apply_damage(14, "Tip: Disable quarry turrets with the nearby lever.")
+			player.add_trauma(0.22)
+	for fv: Dictionary in _fume_vents:
+		var fx: float = float(fv["x"])
+		var cyc2: float = fmod(_hazard_time + float(fv["phase"]), 4.0)
+		var active: bool = cyc2 >= 2.3
+		(fv["plume"] as MeshInstance3D).visible = cyc2 >= 1.8
+		if active and _hazard_cd <= 0.0 and absf(px - fx) <= 1.25 and py <= 2.4:
+			_hazard_cd = 0.85
+			player.apply_damage(12, "Tip: Wait for green shrine fumes to clear before crossing.")
+
+
+func _update_story_beats() -> void:
+	var px: float = player.global_position.x
+	for sb: Dictionary in _story_beats:
+		var bid: String = str(sb.get("id", ""))
+		if bid.is_empty() or _triggered_beats.has(bid):
+			continue
+		if px >= float(sb.get("x_trigger", 0.0)):
+			_triggered_beats[bid] = true
+			var spk: String = str(sb.get("speaker", "Narrator"))
+			var ln: String = str(sb.get("line", ""))
+			if not ln.is_empty():
+				DialogueManager.show_line(spk, ln, "", str(sb.get("mode", "pill")))
+			var pwr: String = str(sb.get("unlocks_power", ""))
+			if not pwr.is_empty():
+				GameManager.set_active_power(StringName(pwr))
+				_show_toast("POWER UNLOCKED: " + pwr.replace("_", " ").to_upper(), 2.6)
+			if bool(sb.get("triggers_boss", false)) and _boss_node != null and _boss_node.has_method(&"engage"):
+				_boss_node.call(&"engage")
+				if not _combat_music_on and ResourceLoader.exists(_music_combat):
+					_combat_music_on = true
+					AudioManager.play_music(_music_combat, 0.8)
+
+
+func _update_boss_bar() -> void:
+	if _boss_node == null or not is_instance_valid(_boss_node) or _boss_defeated:
+		hud.hide_boss_bar()
+		return
+	var is_eng: bool = bool(_boss_node.get("is_engaged")) if "is_engaged" in _boss_node else false
+	var is_dead: bool = bool(_boss_node.get("is_dead")) if "is_dead" in _boss_node else false
+	if is_eng and not is_dead:
+		var hp_r: float = float(_boss_node.get("hp")) / maxf(1.0, float(_boss_node.get("max_hp")))
+		var pos_r: float = float(_boss_node.get("posture")) / maxf(1.0, float(_boss_node.get("max_posture")))
+		var stag: bool = _boss_node.has_method(&"is_staggered_executable") and bool(_boss_node.call(&"is_staggered_executable"))
+		hud.show_boss_bar(_boss_title, hp_r, pos_r, stag)
+	else:
+		hud.hide_boss_bar()
+
+
+func _refresh_contextual_prompt() -> void:
+	var px: float = player.global_position.x
+	var chosen: Dictionary = {}
+	for t: Dictionary in _interact_targets:
+		if bool(t.get("used", false)):
+			continue
+		if absf(px - float(t["x"])) <= 3.2:
+			chosen = t
+			break
+	_active_prompt = chosen
+	if chosen.is_empty():
+		interact_btn.visible = false
+	else:
+		interact_btn.visible = true
+		interact_btn.text = "[E] " + str(chosen.get("label", "INTERACT"))
+
+
+func trigger_active_interaction() -> void:
+	if _active_prompt.is_empty():
+		return
+	var kind: StringName = _active_prompt.get("kind", &"") as StringName
+	match kind:
+		&"lever":
+			var lv: LeverMechanism = _active_prompt["node"] as LeverMechanism
+			if lv != null:
+				lv.pull()
+			_active_prompt["used"] = true
+		&"puzzle":
+			var kit: PuzzleComponentKit = _active_prompt["kit"] as PuzzleComponentKit
+			var seq: Array = _active_prompt["seq"] as Array
+			for step: Variant in seq:
+				kit.submit_step(str(step))
+			_active_prompt["used"] = true
+		&"shard":
+			var rec: Dictionary = _active_prompt["rec"] as Dictionary
+			rec["collected"] = true
+			_shard_collected = true
+			var orb: Node3D = rec["node"] as Node3D
+			if orb != null:
+				orb.visible = false
+			SaveManager.current_data["scarab_shards"] = maxi(int(SaveManager.current_data.get("scarab_shards", 0)), int(rec["shard_num"]))
+			SaveManager.save_game(SaveManager.current_data)
+			AudioManager.play_sfx(&"mind_lie_shatter", 0.04, -3.0)
+			_show_toast("HEART SCARAB SHARD %d/4 COLLECTED" % int(rec["shard_num"]), 2.8)
+			_active_prompt["used"] = true
+		&"oath_stone":
+			trigger_oath_stone_echo()
+			_active_prompt["used"] = true
+
+
+func trigger_oath_stone_echo() -> void:
+	if _oath_stone_echoed or not _has_oath_stone:
+		return
+	_oath_stone_echoed = true
+	# D02 MANDATORY RULE: Level 16 Oath Stone echoes exact three-knock rhythm!
+	_oath_knock_count = 3
+	AudioManager.play_sfx(&"crate_knock_three", 0.0, 3.0)
+	player.add_trauma(0.24)
+	DialogueManager.show_line("Narrator", "Three slow knocks echoed straight out of the Oath Stone. The exact rhythm from Pier Nine.", "", "pill")
+	_show_toast("OATH STONE ACTIVATED", 2.8)
+
+
+func _try_complete_at_exit() -> void:
+	if require_boss_for_exit and _boss_node != null and not _boss_defeated:
+		_show_toast("Defeat the boss first!", 1.8)
+		return
+	if require_shard_for_exit and not _shard_collected:
+		_show_toast("Collect the Heart Scarab Shard first!", 1.8)
+		return
+	if _has_oath_stone and not _oath_stone_echoed:
+		trigger_oath_stone_echo()
+	var end_json: String = str(level_data.get("comics", {}).get("ending", ""))
+	if not end_json.is_empty() and ResourceLoader.exists(end_json):
+		_start_comic_sequence(end_json, &"ending", "FINISH LEVEL %02d" % level_num)
+	else:
+		complete_level()
+
+
+func _start_comic_sequence(json_path: String, kind: StringName, cta_txt: String) -> void:
+	if _comic_layer != null and is_instance_valid(_comic_layer):
+		_comic_layer.queue_free()
+	_comic_active = true
+	_active_comic_kind = kind
+	player.set_physics_process(false)
+	_comic_layer = CanvasLayer.new()
+	_comic_layer.name = "ComicLayer_" + String(kind)
+	_comic_layer.layer = 40
+	add_child(_comic_layer)
+	_active_comic = COMIC_PLAYER_SCENE.instantiate() as ComicSequencePlayer
+	_comic_layer.add_child(_active_comic)
+	_active_comic.sequence_finished.connect(_on_comic_finished)
+	_active_comic.load_sequence(json_path, {
+		"sequence_type": String(kind),
+		"final_cta_text": cta_txt,
+		"auto_play": true,
+		"replay_mode": true,
+	})
+
+
+func skip_active_comic() -> void:
+	if _active_comic != null and is_instance_valid(_active_comic):
+		_active_comic.skip_sequence()
+	elif _comic_active:
+		_on_comic_finished(String(_active_comic_kind), false)
+
+
+func _on_comic_finished(_seq_type: String, _completed: bool) -> void:
+	if not _comic_active:
+		return
+	var kind: StringName = _active_comic_kind
+	_comic_active = false
+	_active_comic_kind = &""
+	if _comic_layer != null and is_instance_valid(_comic_layer):
+		_comic_layer.queue_free()
+		_comic_layer = null
+		_active_comic = null
+	player.set_physics_process(true)
+	if kind == &"ending":
+		complete_level()
+
+
+func _on_checkpoint_activated(lvl: int, _cp_id: String, _pos: Vector3, label_txt: String) -> void:
+	if lvl == level_num:
+		_show_toast(label_txt, 2.6)
+
+
+func _show_toast(msg: String, dur: float = 2.2) -> void:
+	status_label.text = msg
+	status_pill.visible = true
+	_toast_timer = dur
+
+
+func _on_pit_fall() -> void:
+	if _trap_controller != null:
+		_trap_controller.reset_all()
+	CheckpointManager.respawn_player(player, level_num, default_spawn, 0.75)
+	_show_toast("RETURNED TO CHECKPOINT", 2.0)
+
+
+func _on_player_died(killer_tip: String) -> void:
+	if _death_shown or level_completed:
+		return
+	_death_shown = true
+	GameManager.last_death_tip = killer_tip
+	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
+	add_child(ds)
+
+
+func complete_level() -> void:
+	if level_completed:
+		return
+	level_completed = true
+	AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
+	SaveManager.record_level_complete(1, level_num, 0, int(SaveManager.current_data.get("scarab_shards", 0)), [], "S")
+	if not is_finale and not next_level_scene.is_empty():
+		var nxt_num: int = mini(16, level_num + 1)
+		SaveManager.current_data["current_level"] = nxt_num
+		SaveManager.current_data["reboot_resume_scene"] = next_level_scene
+		SaveManager.save_game(SaveManager.current_data)
+	var tw: Tween = create_tween()
+	tw.tween_property(fade_rect, "color:a", 0.88, 0.65)
+	_build_ending_card()
+
+
+func _build_ending_card() -> void:
+	if _ending_overlay != null:
+		return
+	var root := CenterContainer.new()
+	root.name = "LevelEndingCard"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$LevelUI.add_child(root)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(780.0, 350.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.036, 0.052, 0.96)
+	sb.border_color = Color(0.84, 0.68, 0.36, 0.92)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 34.0
+	sb.content_margin_right = 34.0
+	sb.content_margin_top = 28.0
+	sb.content_margin_bottom = 28.0
+	panel.add_theme_stylebox_override("panel", sb)
+	root.add_child(panel)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(vb)
+
+	var tag := Label.new()
+	tag.text = "JASHU: TOMB OF THE ECLIPSE  •  THE SECOND CROWN" if is_finale else ("LEVEL %02d COMPLETE  •  %s" % [level_num, level_title])
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	EclipseAAATheme.style_header(tag, 13, EclipseAAATheme.GOLD_BRIGHT)
+	vb.add_child(tag)
+
+	var body := Label.new()
+	body.text = "THE TRUTH WAS BURIED.\nBUT THE CURSE IS NOT OVER..." if is_finale else str(level_data.get("meta", {}).get("ending_summary", "Provisional playable build — awaiting final script & art pass."))
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
+	body.add_theme_font_size_override("font_size", 15)
+	vb.add_child(body)
+
+	var q_lbl := Label.new()
+	q_lbl.name = "FinalQuestionLabel"
+	q_lbl.text = ending_question
+	q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	EclipseAAATheme.style_header(q_lbl, 22, Color(1.0, 0.94, 0.72, 1.0))
+	vb.add_child(q_lbl)
+
+	if is_finale:
+		var s2 := Label.new()
+		s2.text = "SEASON II — FORTY-SEVEN DAYS."
+		s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		EclipseAAATheme.style_header(s2, 13, EclipseAAATheme.GOLD)
+		vb.add_child(s2)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	vb.add_child(row)
+
+	var replay_btn := Button.new()
+	replay_btn.name = "ReplayBtn"
+	replay_btn.custom_minimum_size = Vector2(160.0, 44.0)
+	replay_btn.text = "REPLAY LEVEL %02d" % level_num
+	EclipseAAATheme.style_primary_button(replay_btn)
+	replay_btn.pressed.connect(func() -> void: TransitionManager.transition_to_scene(GameManager.checkpoint_scene_path))
+	row.add_child(replay_btn)
+
+	if not is_finale and not next_level_scene.is_empty():
+		var next_btn := Button.new()
+		next_btn.name = "NextLevelBtn"
+		next_btn.custom_minimum_size = Vector2(220.0, 44.0)
+		next_btn.text = "CONTINUE TO LEVEL %02d" % (level_num + 1)
+		next_btn.visible = true
+		next_btn.disabled = false
+		next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+		EclipseAAATheme.style_primary_button(next_btn)
+		_next_level_btn = next_btn
+		next_btn.pressed.connect(_on_continue_next_level)
+		row.add_child(next_btn)
+
+	var bench_btn := Button.new()
+	bench_btn.name = "UpgradesBtn"
+	bench_btn.custom_minimum_size = Vector2(136.0, 44.0)
+	bench_btn.text = "UPGRADES"
+	bench_btn.pressed.connect(func() -> void:
+		if _upgrade_bench == null:
+			_upgrade_bench = UPGRADE_BENCH_SCENE.instantiate() as UpgradeBenchUI
+			$LevelUI.add_child(_upgrade_bench)
+		_upgrade_bench.open_bench(player)
+	)
+	row.add_child(bench_btn)
+
+	var menu_btn := Button.new()
+	menu_btn.name = "MenuBtn"
+	menu_btn.custom_minimum_size = Vector2(136.0, 44.0)
+	menu_btn.text = "MAIN MENU"
+	menu_btn.pressed.connect(func() -> void: TransitionManager.transition_to_scene(GameManager.TITLE_SCENE_PATH))
+	row.add_child(menu_btn)
+
+	_ending_overlay = root
+
+
+func _on_continue_next_level() -> void:
+	if _advancing_to_next or next_level_scene.is_empty():
+		return
+	_advancing_to_next = true
+	if _next_level_btn != null and is_instance_valid(_next_level_btn):
+		_next_level_btn.disabled = true
+	AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
+	TransitionManager.transition_to_scene(next_level_scene)

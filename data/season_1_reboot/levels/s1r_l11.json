@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "level_num": 11,
+    "season_num": 1,
+    "slug": "pink_stone_echo",
+    "title": "PINK STONE ECHO",
+    "location": "Pink Granite Nile Barge",
+    "objective_start": "SURVIVE THE BARGE ROCKFALL",
+    "ending_question": "Why did Kareem save the man he was chasing?",
+    "ending_summary": "Provisional barge route. Falling rock save by Kareem and full false-memory reveal (D05).",
+    "biome_mode": "ship",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+    "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
+    "wall_texture": "res://assets/textures/auction_ship/tex_ship_hull_panel.png",
+    "music_explore": "res://assets/audio/music/l12_nile_barge.ogg",
+    "music_combat": "res://assets/audio/music/l4_auction_combat.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 108.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": false,
+    "require_shard_for_exit": false,
+    "boss_defeated_message": "Encounter cleared.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "PinkDeckA",
+      "x_start": -3.0,
+      "x_end": 54.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PinkDeckB",
+      "x_start": 58.0,
+      "x_end": 114.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [],
+  "chains": [],
+  "unstable_floors": [
+    {
+      "id": "BargeLoad_1",
+      "x": 56.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "skin": "wood"
+    }
+  ],
+  "gates": [],
+  "levers": [],
+  "puzzles": [],
+  "traps": [
+    {
+      "id": "FallingBlock_1",
+      "type": "falling_stone",
+      "x": 38.0,
+      "y": 0.0,
+      "damage": 22
+    },
+    {
+      "id": "FallingBlock_2",
+      "type": "falling_stone",
+      "x": 76.0,
+      "y": 0.0,
+      "damage": 22
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "s1r_l11_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "WINCH_STATION",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l11_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l11_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l11_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l11_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l11_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l11_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l11_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": []
+  },
+  "npcs": [
+    {
+      "name": "Kareem",
+      "x": 86.0,
+      "y": 0.0
+    }
+  ],
+  "enemies": [
+    {
+      "id": "l11_flank_1",
+      "archetype": "knife_flanker",
+      "x": 28.0,
+      "y": 0.12
+    },
+    {
+      "id": "l11_breach_1",
+      "archetype": "breacher_shotgun",
+      "x": 68.0,
+      "y": 0.12
+    },
+    {
+      "id": "l11_smug_1",
+      "archetype": "smuggler_melee",
+      "x": 96.0,
+      "y": 0.12
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l11_reveal",
+      "x_trigger": 84.0,
+      "speaker": "Kareem",
+      "line": "Get down! That rock's loose! The memory they showed you was fake!"
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l11_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l11_ending.json"
+  }
+}

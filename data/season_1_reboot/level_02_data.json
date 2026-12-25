@@ -1,0 +1,43 @@
+{
+  "level_num": 2,
+  "season_num": 1,
+  "id": "s1r_l02_hall_of_erased_faces",
+  "title": "HALL OF ERASED FACES",
+  "location": "Cairo Museum — Lower Archive",
+  "time": "Morning after Level 01",
+  "ending_question": "Who wanted this king to be forgotten?",
+  "protected_legacy_file": "data/levels/s1_l02.json",
+  "canon_locks": {
+    "crate_09_sealed": true,
+    "exterior_scan_only": true,
+    "crate_09_knock_count_this_level": 1,
+    "mummies_present": false,
+    "supernatural_enemies_present": false,
+    "kareem_twist_revealed": false,
+    "stone_recall_unlocked_here": true,
+    "stone_recall_incomplete": true
+  },
+  "puzzle": {
+    "puzzle_id": "l02_symbol_puzzle",
+    "required_sequence": ["crown", "chisel", "empty_face"],
+    "reward_coins": 40
+  },
+  "checkpoint": {
+    "checkpoint_id": "l02_keeper_flame",
+    "skin": "MUSEUM_STATUE",
+    "activation_methods": ["chest_shot", "melee_bowl"]
+  },
+  "coin_pickups": {
+    "main_route": 70,
+    "optional_high_route": 40,
+    "gallery_chest": 30,
+    "puzzle_cache": 40,
+    "encounter_pickups": 30,
+    "total_available": 210
+  },
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l02_opening.json",
+    "mid_stone_recall": "res://data/season_1_reboot/comics/s1_l02_stone_recall_mid.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l02_ending.json"
+  }
+}

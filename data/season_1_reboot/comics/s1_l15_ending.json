@@ -1,0 +1,32 @@
+{
+  "level": 15,
+  "sequence_type": "ending",
+  "title": "THE BROKEN SEAL",
+  "music": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "JASHU",
+      "title": "THE BROKEN SEAL",
+      "time_tag": "INNER TURQUOISE SHRINE",
+      "image": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
+      "vo_path": "",
+      "subtitle": "These dead cultists carry Dr. Tariq's museum keycards.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.0
+    },
+    {
+      "scene": 2,
+      "speaker": "NARRATOR",
+      "title": "THE BROKEN SEAL",
+      "time_tag": "INNER TURQUOISE SHRINE",
+      "image": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
+      "vo_path": "",
+      "subtitle": "What will the Oath Stone show us?",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.0
+    }
+  ]
+}

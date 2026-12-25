@@ -376,7 +376,7 @@ func _physics_process(delta: float) -> void:
 				_audio.play_event(&"attack")
 			_try_hit_player()
 	elif _state == &"hit1":
-		velocity.x = float(_facing) * 2.4 + _knockback_vx
+		velocity.x = CombatDirector.clamp_vx_to_edges(self, float(_facing) * 2.4, 0.78) + _knockback_vx
 		_state_timer -= delta
 		if _state_timer <= 0.0:
 			if _second_strike_pending:
@@ -393,7 +393,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				_finish_attack()
 	elif _state == &"hit2":
-		velocity.x = float(_facing) * 2.0 + _knockback_vx
+		velocity.x = CombatDirector.clamp_vx_to_edges(self, float(_facing) * 2.0, 0.78) + _knockback_vx
 		_state_timer -= delta
 		if _state_timer <= 0.0:
 			_finish_attack()
@@ -441,16 +441,18 @@ func _process_flank_ai() -> void:
 			var flank_x: float = _player.global_position.x - float(_player.facing) * CombatDirector.SLOT_INNER_DIST
 			var slot_dx: float = flank_x - global_position.x
 			var desired_vx: float = signf(slot_dx) * move_speed if absf(slot_dx) > 0.28 else 0.0
-			velocity.x = desired_vx + sep_vx + _knockback_vx
+			var safe_vx: float = CombatDirector.clamp_vx_to_edges(self, desired_vx + sep_vx, 0.85)
+			velocity.x = safe_vx + _knockback_vx
 			_facing = 1 if dx >= 0.0 else -1
 			sprite.play(&"run" if absf(velocity.x) > 0.35 else &"idle")
 			return
-	if global_position.x > _spawn_x + patrol_half_width:
+	if global_position.x > _spawn_x + patrol_half_width or (is_on_floor() and not CombatDirector.has_floor_ahead(self, 1.0, 0.85)):
 		_facing = -1
-	elif global_position.x < _spawn_x - patrol_half_width:
+	elif global_position.x < _spawn_x - patrol_half_width or (is_on_floor() and not CombatDirector.has_floor_ahead(self, -1.0, 0.85)):
 		_facing = 1
-	velocity.x = float(_facing) * (move_speed * 0.42) + sep_vx + _knockback_vx
-	sprite.play(&"run")
+	var patrol_vx: float = CombatDirector.clamp_vx_to_edges(self, float(_facing) * (move_speed * 0.42) + sep_vx, 0.85)
+	velocity.x = patrol_vx + _knockback_vx
+	sprite.play(&"run" if absf(patrol_vx) > 0.1 else &"idle")
 
 
 func _try_hit_player() -> void:

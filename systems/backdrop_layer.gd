@@ -54,14 +54,17 @@ func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -
 		_foreground_layer.name = "ForegroundParallaxLayer"
 		add_child(_foreground_layer)
 		_foreground_layer.setup(mode, track_target)
-	# Auto-mount non-blocking spatial 4-beat story triggers (mid, action, exit) across Levels 1-20.
+	# Auto-mount non-blocking spatial 4-beat story triggers (mid, action, exit) across legacy Levels 1-20.
+	var owner_check: Node = get_parent()
+	var is_reboot_pilot: bool = (owner_check != null and owner_check.has_meta(&"skip_legacy_dressing"))
 	var resolved_lvl: int = _infer_level_num()
-	if _story_beats == null and resolved_lvl >= 1 and resolved_lvl <= 20:
+	if not is_reboot_pilot and _story_beats == null and resolved_lvl >= 1 and resolved_lvl <= 20:
 		_story_beats = StoryBeatsDirector.new()
 		_story_beats.name = "StoryBeatsDirector"
 		add_child(_story_beats)
 		_story_beats.setup(track_target, resolved_lvl)
-	call_deferred("_apply_world_sprite_dresser", resolved_lvl)
+	if not is_reboot_pilot:
+		call_deferred("_apply_world_sprite_dresser", resolved_lvl)
 	_sync_parallax()
 
 

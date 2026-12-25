@@ -1,0 +1,238 @@
+{
+  "meta": {
+    "level_num": 4,
+    "season_num": 1,
+    "slug": "the_auction_ship",
+    "title": "THE AUCTION SHIP",
+    "location": "Nile River",
+    "objective_start": "FIND SHARD 1 ON THE SHIP",
+    "ending_question": "Why does Kareem fear this old stone?",
+    "ending_summary": "Provisional playable route. Heart Scarab Shard 1 recovered with Nesu-Nakht tag.",
+    "biome_mode": "ship",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
+    "floor_texture": "res://assets/textures/auction_ship/tex_ship_steel_deck.png",
+    "wall_texture": "res://assets/textures/auction_ship/tex_ship_hull_panel.png",
+    "music_explore": "res://assets/audio/music/l4_auction_explore.ogg",
+    "music_combat": "res://assets/audio/music/l4_auction_combat.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 116.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": false,
+    "require_shard_for_exit": true,
+    "boss_defeated_message": "Encounter cleared.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "ShipStern",
+      "x_start": -3.0,
+      "x_end": 44.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "ShipMid",
+      "x_start": 48.0,
+      "x_end": 82.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "ShipVault",
+      "x_start": 86.0,
+      "x_end": 122.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [
+    {
+      "id": "ShipRigLedge",
+      "x": 28.0,
+      "y": 2.6,
+      "width_m": 4.8
+    }
+  ],
+  "chains": [
+    {
+      "id": "ShipRigChain",
+      "x": 31.6,
+      "top_y": 6.0,
+      "length_m": 4.0,
+      "linked_ledge_id": "ShipRigLedge"
+    }
+  ],
+  "unstable_floors": [
+    {
+      "id": "WetPlank_1",
+      "x": 45.8,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.85,
+      "skin": "wood"
+    },
+    {
+      "id": "WetPlank_2",
+      "x": 83.8,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.85,
+      "skin": "wood"
+    }
+  ],
+  "gates": [
+    {
+      "id": "AuctionVaultGate",
+      "x": 92.0,
+      "y": 1.85,
+      "w": 0.5,
+      "h": 3.7,
+      "style": "iron"
+    }
+  ],
+  "levers": [],
+  "puzzles": [
+    {
+      "id": "l04_cargo_lock",
+      "x": 88.5,
+      "y": 0.0,
+      "sequence": [
+        "seal",
+        "crown"
+      ],
+      "unlocks_gate_id": "AuctionVaultGate",
+      "hint_text": "SEAL -> CROWN",
+      "label": "UNLOCK VAULT"
+    }
+  ],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l04_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "WINCH_STATION",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l04_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l04_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l04_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l04_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l04_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l04_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l04_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": [
+      {
+        "shard_num": 1,
+        "x": 102.0,
+        "y": 1.15,
+        "label": "TAKE SHARD 1/4"
+      }
+    ]
+  },
+  "npcs": [
+    {
+      "name": "Kareem",
+      "x": 108.0,
+      "y": 0.0
+    }
+  ],
+  "enemies": [
+    {
+      "id": "l04_breacher_1",
+      "archetype": "breacher_shotgun",
+      "x": 30.0,
+      "y": 0.12,
+      "hp": 95
+    },
+    {
+      "id": "l04_flank_1",
+      "archetype": "knife_flanker",
+      "x": 58.0,
+      "y": 0.12,
+      "hp": 75
+    },
+    {
+      "id": "l04_shield_1",
+      "archetype": "ironwing_shield",
+      "x": 70.0,
+      "y": 0.12,
+      "hp": 115
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l04_b1",
+      "x_trigger": 98.0,
+      "speaker": "Kareem",
+      "line": "Leave that shard alone! You don't know what it wakes!"
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l04_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l04_ending.json"
+  }
+}

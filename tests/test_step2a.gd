@@ -80,17 +80,18 @@ func _run_all() -> void:
 	title.queue_free()
 	await tree.process_frame
 
-	# 3. Intro Sequence checks (4 slides, 75 s, subtitle sizing)
+	# 3. Intro / 8-Scene Prologue Comic checks
 	var intro_scene: PackedScene = load("res://ui/intro_sequence.tscn")
 	_assert(intro_scene != null, "intro_sequence.tscn missing")
 	var intro: IntroSequence = intro_scene.instantiate() as IntroSequence
 	tree.root.add_child(intro)
 	await tree.process_frame
-	_assert(is_equal_approx(intro.get_total_duration(), 75.0), "Intro total duration must equal 75.0 s")
-	_assert(intro.slide_rect.texture != null, "Intro slide 1 texture failed to load")
-	_assert(intro.subtitle_label.text.contains("sky went black"), "Slide 1 subtitle mismatch")
-	for slide_i: int in range(1, 5):
-		_assert(ResourceLoader.exists("res://assets/sprites/intro/slide_%02d.png" % slide_i), "Missing slide_%02d.png" % slide_i)
+	_assert(intro.get_scene_count() == 8, "Prologue must have 8 illustrated scenes")
+	_assert(intro.slide_rect.texture != null, "Prologue panel 1 texture failed to load")
+	_assert(intro.subtitle_label.text.contains("Three thousand years ago"), "Scene 1 subtitle mismatch")
+	for panel_i: int in range(1, 9):
+		_assert(ResourceLoader.exists("res://assets/comics/season_1/prologue/panel_%02d.webp" % panel_i), "Missing prologue panel_%02d.webp" % panel_i)
+		_assert(ResourceLoader.exists("res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_%03d.ogg" % panel_i), "Missing prologue VO %03d" % panel_i)
 	intro.queue_free()
 	await tree.process_frame
 

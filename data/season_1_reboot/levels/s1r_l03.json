@@ -1,0 +1,251 @@
+{
+  "meta": {
+    "level_num": 3,
+    "season_num": 1,
+    "slug": "the_night_viaduct",
+    "title": "THE NIGHT VIADUCT",
+    "location": "Cairo Metro Viaduct",
+    "objective_start": "CHASE THE STOLEN MANIFEST",
+    "ending_question": "Who is selling the king's secret tonight?",
+    "ending_summary": "Provisional playable route. Shipping records point to a Nile auction barge.",
+    "biome_mode": "viaduct",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
+    "floor_texture": "res://assets/textures/viaduct/tex_metro_concrete.png",
+    "wall_texture": "res://assets/textures/viaduct/tex_metro_pillar.png",
+    "music_explore": "res://assets/audio/music/l3_viaduct_chase.ogg",
+    "music_combat": "res://assets/audio/music/l3_viaduct_chase.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 110.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l03_the_night_viaduct.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": false,
+    "require_shard_for_exit": false,
+    "boss_defeated_message": "Encounter cleared.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "ViaductEntry",
+      "x_start": -3.0,
+      "x_end": 34.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "ViaductMid",
+      "x_start": 38.0,
+      "x_end": 62.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "ViaductRunEnd",
+      "x_start": 74.0,
+      "x_end": 116.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [
+    {
+      "id": "ViaductWallRun",
+      "x_start": 33.5,
+      "x_end": 39.0,
+      "base_y": 0.3,
+      "height": 3.6
+    }
+  ],
+  "ledges": [
+    {
+      "id": "ViaductLedge",
+      "x": 20.0,
+      "y": 2.6,
+      "width_m": 5.0
+    }
+  ],
+  "chains": [
+    {
+      "id": "ViaductChain",
+      "x": 23.8,
+      "top_y": 6.0,
+      "length_m": 4.0,
+      "linked_ledge_id": "ViaductLedge"
+    }
+  ],
+  "unstable_floors": [
+    {
+      "id": "TrainRoof_1",
+      "x": 64.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "skin": "train_roof"
+    },
+    {
+      "id": "TrainRoof_2",
+      "x": 68.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "skin": "train_roof"
+    },
+    {
+      "id": "TrainRoof_3",
+      "x": 71.5,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "skin": "train_roof"
+    }
+  ],
+  "gates": [
+    {
+      "id": "ViaductGate",
+      "x": 96.0,
+      "y": 1.85,
+      "w": 0.5,
+      "h": 3.7,
+      "style": "iron"
+    }
+  ],
+  "levers": [
+    {
+      "id": "l03_signal_lever",
+      "x": 80.0,
+      "y": 0.0,
+      "unlocks_gate_id": "ViaductGate",
+      "label": "OPEN SIGNAL GATE"
+    }
+  ],
+  "puzzles": [],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l03_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "METRO_RELAY",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l03_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l03_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l03_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l03_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l03_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l03_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l03_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": []
+  },
+  "npcs": [],
+  "enemies": [
+    {
+      "id": "l03_smug_1",
+      "archetype": "smuggler_melee",
+      "x": 24.0,
+      "y": 0.12,
+      "hp": 85
+    },
+    {
+      "id": "l03_shield_1",
+      "archetype": "ironwing_shield",
+      "x": 48.0,
+      "y": 0.12,
+      "hp": 110
+    },
+    {
+      "id": "l03_sniper_1",
+      "archetype": "ironwing_rifle",
+      "x": 54.0,
+      "y": 2.2,
+      "z": -4.0
+    },
+    {
+      "id": "l03_flank_1",
+      "archetype": "knife_flanker",
+      "x": 89.0,
+      "y": 0.12,
+      "hp": 75,
+      "gate_unlock_id": "ViaductGate"
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l03_b1",
+      "x_trigger": 12.0,
+      "speaker": "Nour (Radio)",
+      "line": "Keep moving. Shield guards patrol the center span."
+    },
+    {
+      "id": "l03_b2",
+      "x_trigger": 100.0,
+      "speaker": "Jashu",
+      "line": "Manifest names Kareem's Nile barge."
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l03_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l03_ending.json"
+  }
+}

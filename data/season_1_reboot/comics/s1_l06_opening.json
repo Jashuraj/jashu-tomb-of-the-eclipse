@@ -1,0 +1,32 @@
+{
+  "level": 6,
+  "sequence_type": "opening",
+  "title": "THE SAND WARDEN",
+  "music": "res://assets/audio/music/l6_crypt_explore.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "NARRATOR",
+      "title": "THE SAND WARDEN",
+      "time_tag": "BENT PYRAMID \u2014 BOSS ARENA",
+      "image": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+      "vo_path": "",
+      "subtitle": "Behind the bent seal waited an ancient guardian carved from limestone.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 2,
+      "speaker": "JASHU",
+      "title": "THE SAND WARDEN",
+      "time_tag": "BENT PYRAMID \u2014 BOSS ARENA",
+      "image": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+      "vo_path": "",
+      "subtitle": "Parry the thrust, then shoot during the red sand slam!",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    }
+  ]
+}

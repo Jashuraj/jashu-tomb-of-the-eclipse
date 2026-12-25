@@ -1,0 +1,32 @@
+{
+  "level": 16,
+  "sequence_type": "ending",
+  "title": "THE OATH STONE",
+  "music": "res://assets/audio/music/boss_duel_finale.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "NARRATOR",
+      "title": "THE OATH STONE",
+      "time_tag": "OATH STONE SUMMIT",
+      "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
+      "vo_path": "",
+      "subtitle": "Three slow knocks echoed from the Oath Stone. Tariq sealed the cave.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.0
+    },
+    {
+      "scene": 2,
+      "speaker": "NARRATOR",
+      "title": "THE OATH STONE",
+      "time_tag": "OATH STONE SUMMIT",
+      "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
+      "vo_path": "",
+      "subtitle": "Can Nour and Kareem save Jashu before the mountain closes?",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 5.0
+    }
+  ]
+}

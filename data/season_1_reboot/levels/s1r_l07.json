@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "level_num": 7,
+    "season_num": 1,
+    "slug": "the_red_dust_workbench",
+    "title": "THE RED DUST WORKBENCH",
+    "location": "Red Pyramid Camp",
+    "objective_start": "LEARN COLD-WELD AT CAMP",
+    "ending_question": "Why is Khaled so afraid of the old iron?",
+    "ending_summary": "Provisional camp chapter. Cold-Weld unlocked. Old Khaled refuses bare Dahshur iron.",
+    "biome_mode": "desert",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
+    "floor_texture": "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
+    "wall_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
+    "music_explore": "res://assets/audio/music/l7_bent_interior.ogg",
+    "music_combat": "res://assets/audio/music/l7_bent_interior.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 90.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l08_forty_three_degrees.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": false,
+    "require_shard_for_exit": false,
+    "boss_defeated_message": "Encounter cleared.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "CampFloor",
+      "x_start": -3.0,
+      "x_end": 96.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [],
+  "chains": [],
+  "unstable_floors": [],
+  "gates": [
+    {
+      "id": "CampPathGate",
+      "x": 76.0,
+      "y": 1.85,
+      "w": 0.5,
+      "h": 3.7,
+      "style": "iron"
+    }
+  ],
+  "levers": [],
+  "puzzles": [
+    {
+      "id": "l07_cold_weld_bench",
+      "x": 42.0,
+      "y": 0.0,
+      "sequence": [
+        "iron",
+        "weld",
+        "bind"
+      ],
+      "unlocks_gate_id": "CampPathGate",
+      "hint_text": "COLD-WELD BENCH",
+      "label": "CALIBRATE COLD-WELD"
+    }
+  ],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l07_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l07_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l07_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l07_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l07_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l07_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l07_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l07_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": []
+  },
+  "npcs": [
+    {
+      "name": "Nour",
+      "x": 22.0,
+      "y": 0.0
+    },
+    {
+      "name": "Khaled",
+      "x": 58.0,
+      "y": 0.0
+    }
+  ],
+  "enemies": [
+    {
+      "id": "l07_scarab_1",
+      "archetype": "scarab_swarm",
+      "x": 66.0,
+      "y": 0.12
+    },
+    {
+      "id": "l07_flank_1",
+      "archetype": "knife_flanker",
+      "x": 84.0,
+      "y": 0.12
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l07_b1",
+      "x_trigger": 18.0,
+      "speaker": "Nour",
+      "line": "Use the bench ahead to learn Cold-Weld.",
+      "unlocks_power": "cold_weld"
+    },
+    {
+      "id": "l07_b2",
+      "x_trigger": 54.0,
+      "speaker": "Old Khaled",
+      "line": "Wrap your hands first. That iron remembers bad nights."
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l07_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l07_ending.json"
+  }
+}

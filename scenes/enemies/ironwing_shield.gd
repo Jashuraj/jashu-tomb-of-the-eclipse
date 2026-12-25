@@ -511,10 +511,11 @@ func _process_guard_or_advance() -> void:
 			var slot_x: float = CombatDirector.get_assigned_slot_x(self, _player.global_position.x)
 			var slot_dx: float = slot_x - global_position.x
 			var desired_vx: float = signf(slot_dx) * move_speed if absf(slot_dx) > 0.22 else 0.0
-			velocity.x = desired_vx + sep_vx + _knockback_vx
+			var safe_vx: float = CombatDirector.clamp_vx_to_edges(self, desired_vx + sep_vx, 0.88)
+			velocity.x = safe_vx + _knockback_vx
 			sprite.play(&"walk" if absf(velocity.x) > 0.3 else &"idle")
 			return
-	velocity.x = sep_vx + _knockback_vx
+	velocity.x = CombatDirector.clamp_vx_to_edges(self, sep_vx, 0.88) + _knockback_vx
 	sprite.play(&"idle")
 
 

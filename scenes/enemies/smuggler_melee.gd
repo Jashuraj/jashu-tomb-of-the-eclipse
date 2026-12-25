@@ -458,19 +458,21 @@ func _process_patrol_or_chase() -> void:
 			var desired_vx: float = 0.0
 			if absf(slot_dx) > 0.22:
 				desired_vx = signf(slot_dx) * move_speed
-			velocity.x = desired_vx + sep_vx + _knockback_vx
+			var safe_move_vx: float = CombatDirector.clamp_vx_to_edges(self, desired_vx + sep_vx, 0.85)
+			velocity.x = safe_move_vx + _knockback_vx
 			if absf(velocity.x) > 0.35:
 				sprite.play(&"walk")
 			else:
 				sprite.play(&"idle")
 			return
-	# Simple patrol around spawn with enemy separation preserved.
-	if global_position.x > _spawn_x + patrol_half_width:
+	# Simple patrol around spawn with platform-edge reversal so guards never step off ledges.
+	if global_position.x > _spawn_x + patrol_half_width or (is_on_floor() and not CombatDirector.has_floor_ahead(self, 1.0, 0.85)):
 		_facing = -1
-	elif global_position.x < _spawn_x - patrol_half_width:
+	elif global_position.x < _spawn_x - patrol_half_width or (is_on_floor() and not CombatDirector.has_floor_ahead(self, -1.0, 0.85)):
 		_facing = 1
-	velocity.x = float(_facing) * (move_speed * 0.45) + sep_vx + _knockback_vx
-	sprite.play(&"walk")
+	var patrol_vx: float = CombatDirector.clamp_vx_to_edges(self, float(_facing) * (move_speed * 0.45) + sep_vx, 0.85)
+	velocity.x = patrol_vx + _knockback_vx
+	sprite.play(&"walk" if absf(patrol_vx) > 0.1 else &"idle")
 
 
 func _try_hit_player() -> void:

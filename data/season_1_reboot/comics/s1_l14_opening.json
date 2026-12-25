@@ -1,0 +1,32 @@
+{
+  "level": 14,
+  "sequence_type": "opening",
+  "title": "THE FIRST ALPHABET",
+  "music": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "NARRATOR",
+      "title": "THE FIRST ALPHABET",
+      "time_tag": "TURQUOISE MINES",
+      "image": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
+      "vo_path": "",
+      "subtitle": "Head spinning from the vision, Jashu entered the freezing turquoise mine.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 2,
+      "speaker": "JASHU",
+      "title": "THE FIRST ALPHABET",
+      "time_tag": "TURQUOISE MINES",
+      "image": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
+      "vo_path": "",
+      "subtitle": "Ancient letters cover every wall. Shard 3 sits straight ahead.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    }
+  ]
+}

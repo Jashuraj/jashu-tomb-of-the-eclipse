@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "level_num": 5,
+    "season_num": 1,
+    "slug": "the_bent_passage",
+    "title": "THE BENT PASSAGE",
+    "location": "Bent Pyramid, Dahshur",
+    "objective_start": "USE WEIGHT SHIFT TO CROSS",
+    "ending_question": "What is hidden behind the stone wall?",
+    "ending_summary": "Provisional playable route. Weight Shift learned and hidden chamber seal opened.",
+    "biome_mode": "desert",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
+    "floor_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
+    "wall_texture": "res://assets/textures/bent_pyramid/tex_corbelled_stone.png",
+    "music_explore": "res://assets/audio/music/l5_pyramid_explore.ogg",
+    "music_combat": "res://assets/audio/music/l1_harbor_combat.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 116.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l06_the_sand_warden.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": false,
+    "require_shard_for_exit": false,
+    "boss_defeated_message": "Encounter cleared.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "BentEntry",
+      "x_start": -3.0,
+      "x_end": 36.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "BentMid",
+      "x_start": 46.0,
+      "x_end": 78.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "BentSealDeck",
+      "x_start": 88.0,
+      "x_end": 122.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [
+    {
+      "id": "BentSteepWall",
+      "x_start": 35.5,
+      "x_end": 46.5,
+      "base_y": 0.3,
+      "height": 3.8,
+      "weight_shift_required": true
+    }
+  ],
+  "ledges": [],
+  "chains": [
+    {
+      "id": "BentChain",
+      "x": 62.0,
+      "top_y": 6.0,
+      "length_m": 4.2,
+      "variant": "swing"
+    }
+  ],
+  "unstable_floors": [
+    {
+      "id": "BentSlab_1",
+      "x": 80.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.78,
+      "skin": "stone"
+    },
+    {
+      "id": "BentSlab_2",
+      "x": 83.2,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.78,
+      "skin": "stone"
+    },
+    {
+      "id": "BentSlab_3",
+      "x": 86.2,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.78,
+      "skin": "stone"
+    }
+  ],
+  "gates": [
+    {
+      "id": "BentSealGate",
+      "x": 108.0,
+      "y": 1.9,
+      "w": 0.6,
+      "h": 3.8,
+      "style": "tomb"
+    }
+  ],
+  "levers": [
+    {
+      "id": "l05_seal_lever",
+      "x": 98.0,
+      "y": 0.0,
+      "unlocks_gate_id": "BentSealGate",
+      "label": "OPEN CHAMBER SEAL"
+    }
+  ],
+  "puzzles": [],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l05_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l05_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l05_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l05_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l05_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l05_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l05_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l05_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": []
+  },
+  "npcs": [],
+  "enemies": [
+    {
+      "id": "l05_scarab_1",
+      "archetype": "scarab_swarm",
+      "x": 22.0,
+      "y": 0.12
+    },
+    {
+      "id": "l05_gren_1",
+      "archetype": "saboteur_grenadier",
+      "x": 58.0,
+      "y": 0.12
+    },
+    {
+      "id": "l05_smug_1",
+      "archetype": "smuggler_melee",
+      "x": 94.0,
+      "y": 0.12
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l05_b1",
+      "x_trigger": 10.0,
+      "speaker": "Nour (Radio)",
+      "line": "Weight Shift is ready. Press [Q] to stick to steep walls.",
+      "unlocks_power": "weight_shift"
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l05_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l05_ending.json"
+  }
+}

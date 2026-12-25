@@ -1,0 +1,211 @@
+{
+  "meta": {
+    "level_num": 14,
+    "season_num": 1,
+    "slug": "the_first_alphabet",
+    "title": "THE FIRST ALPHABET",
+    "location": "Turquoise Mines",
+    "objective_start": "TAKE SHARD 3 & ESCAPE",
+    "ending_question": "What else has woken up beneath the mine?",
+    "ending_summary": "Provisional mine route. Shard 3 snaps ward -> FIRST PHYSICAL LINEN HUSK debut.",
+    "biome_mode": "tomb",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
+    "floor_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
+    "wall_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
+    "music_explore": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+    "music_combat": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 118.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l14_the_first_alphabet.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l15_the_broken_seal.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": false,
+    "require_shard_for_exit": true,
+    "boss_defeated_message": "Encounter cleared.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": true,
+      "mummies_present": true
+    }
+  },
+  "floors": [
+    {
+      "id": "MineStart",
+      "x_start": -3.0,
+      "x_end": 46.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "MineWard",
+      "x_start": 50.0,
+      "x_end": 94.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "MineEscape",
+      "x_start": 98.0,
+      "x_end": 124.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [],
+  "chains": [],
+  "unstable_floors": [
+    {
+      "id": "MineBridge_1",
+      "x": 48.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "skin": "wood"
+    },
+    {
+      "id": "MineBridge_2",
+      "x": 96.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "skin": "wood"
+    }
+  ],
+  "gates": [
+    {
+      "id": "AlphabetGate",
+      "x": 40.0,
+      "y": 1.9,
+      "w": 0.6,
+      "h": 3.8,
+      "style": "tomb"
+    }
+  ],
+  "levers": [],
+  "puzzles": [
+    {
+      "id": "l14_alphabet",
+      "x": 34.0,
+      "y": 0.0,
+      "sequence": [
+        "bird",
+        "crown",
+        "seal"
+      ],
+      "unlocks_gate_id": "AlphabetGate",
+      "hint_text": "BIRD -> CROWN -> SEAL",
+      "label": "ALIGN LETTERS"
+    }
+  ],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l14_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l14_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l14_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l14_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l14_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l14_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l14_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l14_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": [
+      {
+        "shard_num": 3,
+        "x": 74.0,
+        "y": 1.15,
+        "label": "TAKE SHARD 3/4"
+      }
+    ]
+  },
+  "npcs": [],
+  "enemies": [
+    {
+      "id": "l14_husk_first",
+      "archetype": "linen_husk",
+      "x": 86.0,
+      "y": 0.12,
+      "hp": 110
+    },
+    {
+      "id": "l14_husk_2",
+      "archetype": "linen_husk",
+      "x": 108.0,
+      "y": 0.12,
+      "hp": 100
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l14_debut",
+      "x_trigger": 78.0,
+      "speaker": "Jashu",
+      "line": "No... that isn't stone. It's breathing under those wrappings!"
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l14_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l14_ending.json"
+  }
+}

@@ -1,0 +1,175 @@
+class_name ChainTraversal
+extends Area3D
+## Reusable marked climbable/swinging/horizontal chain system (D15).
+## Only marked ChainTraversal nodes are grabbable; decorative ropes stay non-interactive.
+## Reuses existing Input Map: interact to grab/release, move_up/down/left/right to climb, jump to launch.
+
+signal player_grabbed(chain: ChainTraversal)
+signal player_released(chain: ChainTraversal)
+
+enum ChainVariant {
+	VERTICAL,
+	HANGING_SWING,
+	HORIZONTAL,
+}
+
+const TEX_CHAIN: String = "res://assets/sprites/props/prop_climb_chain.png"
+
+@export var variant: ChainVariant = ChainVariant.VERTICAL
+@export var length_m: float = 5.5
+@export var sway_angle_deg: float = 20.0
+@export var sway_period_sec: float = 2.8
+@export var climb_speed: float = 4.2
+@export var connected_ledge: ClimbableLedge = null
+
+var _pivot: Node3D = null
+var _time: float = 0.0
+var _holder: JashuPlayer = null
+var _grab_progress: float = 0.5 # 0 = anchor/top/left, 1 = end/bottom/right
+var _grabbed_physics_frame: int = -1
+
+
+func _ready() -> void:
+	collision_layer = 16
+	collision_mask = 2
+	monitoring = true
+	monitorable = false
+	_build_visuals()
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+
+func _build_visuals() -> void:
+	_pivot = Node3D.new()
+	add_child(_pivot)
+
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	var grab_mult: float = CraftingDB.get_grip_grab_multiplier() if CraftingDB != null else 1.0
+	if variant == ChainVariant.HORIZONTAL:
+		sh.size = Vector3(length_m, 1.45 * grab_mult, 2.0)
+		cs.position = Vector3(0.0, 0.0, 0.0)
+	else:
+		sh.size = Vector3(1.55 * grab_mult, length_m, 2.0)
+		cs.position = Vector3(0.0, -length_m * 0.5, 0.0)
+	cs.shape = sh
+	add_child(cs)
+
+	var chain_tex: Texture2D = load(TEX_CHAIN) as Texture2D if ResourceLoader.exists(TEX_CHAIN) else null
+	var px_sz: float = 0.0044
+	var seg_h: float = (float(chain_tex.get_height()) * px_sz) if chain_tex != null else 2.25
+	var seg_count: int = maxi(1, int(ceilf(length_m / maxf(seg_h * 0.80, 0.5))))
+	var span: float = maxf(0.0, length_m - seg_h)
+	for si: int in seg_count:
+		var sp := Sprite3D.new()
+		sp.texture = chain_tex
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.pixel_size = px_sz
+		sp.region_enabled = false
+		var t_pos: float = (float(si) / float(maxi(1, seg_count - 1))) if seg_count > 1 else 0.5
+		if variant == ChainVariant.HORIZONTAL:
+			sp.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+			sp.position = Vector3(-span * 0.5 + t_pos * span, 0.0, -0.08 + float(si % 2) * 0.004)
+		else:
+			var y_center: float = (-seg_h * 0.5 - t_pos * span) if seg_count > 1 else (-length_m * 0.5)
+			sp.position = Vector3(0.0, y_center, -0.08 + float(si % 2) * 0.004)
+		_pivot.add_child(sp)
+
+
+func _physics_process(delta: float) -> void:
+	if variant == ChainVariant.HANGING_SWING:
+		_time += delta
+		var omega: float = TAU / maxf(sway_period_sec, 1.0)
+		_pivot.rotation.z = deg_to_rad(sway_angle_deg) * sin(_time * omega)
+
+	if _holder != null and is_instance_valid(_holder):
+		var spd: float = climb_speed * CraftingDB.get_grip_climb_multiplier()
+		if variant == ChainVariant.HORIZONTAL:
+			var ax: float = Input.get_axis(&"move_left", &"move_right")
+			_grab_progress = clampf(_grab_progress + (ax * spd * delta) / maxf(length_m, 0.5), 0.05, 0.95)
+		else:
+			var ay: float = Input.get_axis(&"move_up", &"move_down")
+			_grab_progress = clampf(_grab_progress + (ay * spd * delta) / maxf(length_m, 0.5), 0.05, 0.95)
+		_holder.global_position = get_world_grip_position()
+		_holder.velocity = Vector3.ZERO
+		if Engine.get_physics_frames() == _grabbed_physics_frame:
+			return
+		if Input.is_action_just_pressed(&"jump"):
+			if connected_ledge != null and is_instance_valid(connected_ledge) and _try_transfer_to_connected_ledge(_holder):
+				return
+			var launch_dir: float = float(_holder.facing)
+			var swing_boost: float = 2.6 * cos(_time * (TAU / maxf(sway_period_sec, 1.0))) if variant == ChainVariant.HANGING_SWING else 0.0
+			release_player(Vector3(launch_dir * 6.8 + swing_boost, 9.6, 0.0))
+		elif Input.is_action_just_pressed(&"interact"):
+			release_player(Vector3.ZERO)
+
+
+func get_world_grip_position() -> Vector3:
+	if variant == ChainVariant.HORIZONTAL:
+		return global_position + Vector3((_grab_progress - 0.5) * length_m, -0.5, 0.0)
+	var local_pt := Vector3(0.0, -_grab_progress * length_m, 0.0)
+	var rotated: Vector3 = _pivot.transform.basis * local_pt
+	return global_position + Vector3(rotated.x, rotated.y, 0.0)
+
+
+func grab_player(p: JashuPlayer) -> void:
+	if p == null or _holder == p:
+		return
+	_holder = p
+	_grabbed_physics_frame = Engine.get_physics_frames()
+	if variant == ChainVariant.HORIZONTAL:
+		_grab_progress = clampf((p.global_position.x - global_position.x) / maxf(length_m, 0.5) + 0.5, 0.05, 0.95)
+	else:
+		_grab_progress = clampf((global_position.y - p.global_position.y) / maxf(length_m, 0.5), 0.05, 0.95)
+	p.set_external_prompt("[W/S] CLIMB  •  [SPACE] JUMP  •  [E] DROP")
+	AudioManager.play_sfx(&"chain_grab", 0.05, -3.0)
+	player_grabbed.emit(self)
+
+
+func release_player(launch_vel: Vector3) -> void:
+	if _holder == null:
+		return
+	var p: JashuPlayer = _holder
+	_holder = null
+	if is_instance_valid(p):
+		p.velocity = launch_vel
+		if p.has_method(&"clear_active_chain"):
+			p.call(&"clear_active_chain", self)
+	player_released.emit(self)
+
+
+func _try_transfer_to_connected_ledge(p: JashuPlayer) -> bool:
+	if p == null or connected_ledge == null or not is_instance_valid(connected_ledge):
+		return false
+	var grip_pos: Vector3 = get_world_grip_position()
+	var nearest_x: float = connected_ledge.clamp_hang_x(grip_pos.x)
+	var target_pt := Vector3(nearest_x, connected_ledge.get_top_y(), connected_ledge.safe_stand_z)
+	if grip_pos.distance_to(target_pt) > 3.6:
+		return false
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if not connected_ledge.has_line_of_sight(grip_pos, space, [p.get_rid()]):
+		return false
+	release_player(Vector3.ZERO)
+	if p.has_method(&"attach_to_ledge"):
+		return bool(p.call(&"attach_to_ledge", connected_ledge, nearest_x))
+	return false
+
+
+func is_holding_player() -> bool:
+	return _holder != null
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if body is JashuPlayer:
+		var p: JashuPlayer = body as JashuPlayer
+		if p != _holder:
+			p.set_external_prompt("[E] GRAB CHAIN")
+		if p.has_method(&"register_chain"):
+			p.call(&"register_chain", self)
+
+
+func _on_body_exited(body: Node3D) -> void:
+	if body is JashuPlayer and body != _holder:
+		if body.has_method(&"unregister_chain"):
+			body.call(&"unregister_chain", self)

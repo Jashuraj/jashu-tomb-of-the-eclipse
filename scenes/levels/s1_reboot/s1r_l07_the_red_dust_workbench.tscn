@@ -1,0 +1,105 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/s1_reboot/s1r_level_base.gd" id="1_lvl"]
+[ext_resource type="PackedScene" path="res://scenes/player/Jashu.tscn" id="2_jashu"]
+[ext_resource type="PackedScene" path="res://ui/hud_main.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_overlay.tscn" id="4_dlg"]
+
+[sub_resource type="Environment" id="Env_reboot"]
+background_mode = 1
+background_color = Color(0.06, 0.07, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.30, 0.26, 1)
+ambient_light_energy = 0.72
+tonemap_mode = 2
+glow_enabled = false
+
+[sub_resource type="StyleBoxFlat" id="Style_toast_pill"]
+bg_color = Color(0.04, 0.045, 0.065, 0.90)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.68, 0.34, 0.92)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+
+[node name="S1RebootL07TheRedDustWorkbench" type="Node3D"]
+script = ExtResource("1_lvl")
+level_data_path = "res://data/season_1_reboot/levels/s1r_l07.json"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_reboot")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.92, -0.28, 0.27, 0.0, 0.69, 0.72, -0.39, -0.66, 0.64, 0, 14, 12)
+light_color = Color(0.92, 0.84, 0.72, 1)
+light_energy = 0.76
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="Jashu" parent="." instance=ExtResource("2_jashu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, 0)
+
+[node name="HudMain" parent="." instance=ExtResource("3_hud")]
+
+[node name="DialogueOverlay" parent="." instance=ExtResource("4_dlg")]
+
+[node name="LevelUI" type="CanvasLayer" parent="."]
+layer = 18
+
+[node name="StatusPill" type="PanelContainer" parent="LevelUI"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -190.0
+offset_top = 92.0
+offset_right = 190.0
+offset_bottom = 128.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_toast_pill")
+
+[node name="StatusLabel" type="Label" parent="LevelUI/StatusPill"]
+layout_mode = 2
+mouse_filter = 2
+text = "OBJECTIVE"
+horizontal_alignment = 1
+
+[node name="InteractBtn" type="Button" parent="LevelUI"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -176.0
+offset_right = 170.0
+offset_bottom = -126.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "[E] INTERACT"
+
+[node name="FadeRect" type="ColorRect" parent="LevelUI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015, 0.02, 0.03, 0)

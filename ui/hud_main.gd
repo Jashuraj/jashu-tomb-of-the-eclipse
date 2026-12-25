@@ -152,6 +152,8 @@ var _boss_staggered: bool = false
 var _damage_flash: float = 0.0
 var _parry_flash: float = 0.0
 var _fx_time: float = 0.0
+var use_coins_label: bool = false
+var _last_gold_amount: int = 0
 var _portrait_style_gold: StyleBoxFlat = null
 var _portrait_style_low_hp: StyleBoxFlat = null
 var _portrait_style_low_luc: StyleBoxFlat = null
@@ -1064,6 +1066,36 @@ func _setup_touch_controls() -> void:
 	btn_power.long_pressed.connect(func() -> void:
 		GameManager.cycle_power()
 	)
+	_build_touch_target_switch_buttons()
+
+
+var _btn_tgt_prev: Button = null
+var _btn_tgt_next: Button = null
+
+
+func _build_touch_target_switch_buttons() -> void:
+	if action_arc == null:
+		return
+	var mk := func(bname: String, label_txt: String, offset_x: float, dir_val: int) -> Button:
+		var b := Button.new()
+		b.name = bname
+		b.text = label_txt
+		b.custom_minimum_size = Vector2(54.0, 32.0)
+		b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		b.offset_left = offset_x
+		b.offset_right = offset_x + 54.0
+		b.offset_top = -188.0
+		b.offset_bottom = -156.0
+		b.mouse_filter = Control.MOUSE_FILTER_STOP
+		EclipseAAATheme.style_primary_button(b)
+		b.pressed.connect(func() -> void:
+			if _player != null:
+				_player.cycle_target(dir_val)
+		)
+		action_arc.add_child(b)
+		return b
+	_btn_tgt_prev = mk.call("BtnTargetPrev", "< TGT", -122.0, -1)
+	_btn_tgt_next = mk.call("BtnTargetNext", "TGT >", -62.0, 1)
 
 
 func _enforce_mouse_filter_ignore(node: Node) -> void:
@@ -1352,7 +1384,13 @@ func _refresh_portrait_texture() -> void:
 
 
 func _on_gold_changed(amount: int) -> void:
-	gold_label.text = "GOLD: %d" % amount
+	_last_gold_amount = amount
+	gold_label.text = ("COINS: %d" if use_coins_label else "GOLD: %d") % amount
+
+
+func set_coins_label_mode(enabled: bool) -> void:
+	use_coins_label = enabled
+	gold_label.text = ("COINS: %d" if use_coins_label else "GOLD: %d") % _last_gold_amount
 
 
 func _on_shards_changed(current: int, total: int) -> void:

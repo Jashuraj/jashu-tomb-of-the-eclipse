@@ -1,0 +1,32 @@
+{
+  "level": 15,
+  "sequence_type": "opening",
+  "title": "THE BROKEN SEAL",
+  "music": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "NARRATOR",
+      "title": "THE BROKEN SEAL",
+      "time_tag": "INNER TURQUOISE SHRINE",
+      "image": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
+      "vo_path": "",
+      "subtitle": "Sounds echoed deeper beneath the mine. The shrine seal had cracked.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 2,
+      "speaker": "KAREEM",
+      "title": "THE BROKEN SEAL",
+      "time_tag": "INNER TURQUOISE SHRINE",
+      "image": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
+      "vo_path": "",
+      "subtitle": "Hold together! Crawlers and guardians are pouring out!",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    }
+  ]
+}

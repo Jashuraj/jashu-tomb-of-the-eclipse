@@ -208,7 +208,8 @@ func _physics_process(delta: float) -> void:
 				_audio.play_event(&"aggro")
 			var surging: bool = dist <= 3.4
 			var spd: float = move_speed * (1.25 if surging else 1.0)
-			velocity.x = signf(dx) * spd + sep_vx + _knockback_vx
+			var desired_vx: float = signf(dx) * spd + sep_vx
+			velocity.x = CombatDirector.clamp_vx_to_edges(self, desired_vx, 0.85) + _knockback_vx
 			sprite.play(&"surge" if surging else &"scurry")
 			if dist <= 1.05 and absf(_player.global_position.y - global_position.y) <= 0.85 and _attack_cooldown <= 0.0:
 				if CombatDirector.is_visible_in_camera(self, 13.5):

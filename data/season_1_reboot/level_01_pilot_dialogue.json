@@ -1,0 +1,80 @@
+{
+  "S1_L01_TARIQ_CALL1": {
+    "speaker": "Dr. Tariq",
+    "text": "Kareem's barge leaves Pier Nine soon. Find Crate 09. Bring it sealed to the Cairo truck. Good pay waits.",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_TARIQ_CALL1.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_JASHU_CALL1": {
+    "speaker": "Jashu",
+    "text": "Sealed and untouched, before it sails. Moving now.",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_JASHU_CALL1.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_WORKER_GATE": {
+    "speaker": "Dock Worker",
+    "text": "Pass checks out. Crew leaves before dawn. Watch your step on the wet deck.",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_WORKER_GATE.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_WORKER_DECK": {
+    "speaker": "Barge Worker",
+    "text": "Keep your hands off that old iron box in the hold. Nobody goes near it.",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_WORKER_DECK.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_WORKER_HOLD": {
+    "speaker": "Hold Worker",
+    "text": "I heard something from inside. Three slow knocks. Stay back.",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_WORKER_HOLD.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_ALARM_CHASE": {
+    "speaker": "Jashu",
+    "text": "Alarm is loud! Guards are closing in. Reach the cargo hold!",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_ALARM_CHASE.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_JASHU_KNOCK": {
+    "speaker": "Jashu",
+    "text": "Wait. Three knocks. From inside the sealed box.",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_JASHU_KNOCK.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_JASHU_SEAL": {
+    "speaker": "Jashu",
+    "text": "No lid hinge. No crack. I am not opening this.",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_JASHU_SEAL.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_TARIQ_CALL2": {
+    "speaker": "Dr. Tariq",
+    "text": "Do not break the seal, no matter what you hear. Move it to the Cairo truck.",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_TARIQ_CALL2.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_CHIEF_BLOCK": {
+    "speaker": "Security Chief",
+    "text": "Nobody leaves this barge with that box! Hold him!",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_CHIEF_BLOCK.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_EXTRACT_GO": {
+    "speaker": "Dr. Tariq",
+    "text": "Crate 09 is strapped! Sprint to the van before the dock locks!",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_EXTRACT_GO.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_JASHU_LIFT": {
+    "speaker": "Jashu",
+    "text": "Straps locked. Heading to the recovery van!",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_JASHU_LIFT.ogg",
+    "audio_status": "tts_placeholder"
+  },
+  "S1_L01_NARRATOR_END": {
+    "speaker": "Narrator",
+    "text": "Crate 09 left Pier Nine still sealed. By morning, it would reach Cairo Museum. Why is something knocking inside the box?",
+    "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_NARRATOR_END.ogg",
+    "audio_status": "tts_placeholder"
+  }
+}

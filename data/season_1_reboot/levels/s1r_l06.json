@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "level_num": 6,
+    "season_num": 1,
+    "slug": "the_sand_warden",
+    "title": "THE SAND WARDEN",
+    "location": "Bent Pyramid \u2014 Boss Arena",
+    "objective_start": "DEFEAT THE SAND WARDEN",
+    "ending_question": "What is hiding deeper inside the tomb?",
+    "ending_summary": "Provisional Boss 1 arena. Deep claw marks carved inside sealed stone (hint #1, zero mummies).",
+    "biome_mode": "tomb",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+    "floor_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
+    "wall_texture": "res://assets/textures/bent_pyramid/tex_corbelled_stone.png",
+    "music_explore": "res://assets/audio/music/l6_crypt_explore.ogg",
+    "music_combat": "res://assets/audio/music/boss_sand_warden.ogg",
+    "spawn_point": [
+      3.0,
+      0.5,
+      0.0
+    ],
+    "exit_x": 100.0,
+    "kill_y": -7.0,
+    "scene_path": "res://scenes/levels/s1_reboot/s1r_l06_the_sand_warden.tscn",
+    "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
+    "is_finale": false,
+    "require_boss_for_exit": true,
+    "require_shard_for_exit": false,
+    "boss_defeated_message": "The Sand Warden fell. Deep claw marks show along the sealed rock.",
+    "provisional_story": true,
+    "canon_locks": {
+      "crate_09_sealed": true,
+      "crate_09_knock_count_this_level": 0,
+      "mummies_allowed": false,
+      "mummies_present": false
+    }
+  },
+  "floors": [
+    {
+      "id": "WardenEntry",
+      "x_start": -3.0,
+      "x_end": 26.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "WardenArena",
+      "x_start": 26.0,
+      "x_end": 78.0,
+      "top_y": 0.0,
+      "thickness": 1.4,
+      "style": "floor"
+    },
+    {
+      "id": "WardenClueHall",
+      "x_start": 78.0,
+      "x_end": 106.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    }
+  ],
+  "walls": [],
+  "wall_runs": [],
+  "ledges": [],
+  "chains": [],
+  "unstable_floors": [],
+  "gates": [
+    {
+      "id": "WardenExitGate",
+      "x": 80.0,
+      "y": 1.9,
+      "w": 0.6,
+      "h": 3.8,
+      "style": "tomb"
+    }
+  ],
+  "levers": [],
+  "puzzles": [],
+  "traps": [],
+  "checkpoints": [
+    {
+      "id": "s1r_l06_cp_1",
+      "x": 18.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT ACTIVATED"
+    }
+  ],
+  "pickups": {
+    "coins": [
+      {
+        "id": "s1r_l06_coin_01",
+        "x": 10.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l06_coin_02",
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l06_coin_03",
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l06_coin_04",
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l06_coin_05",
+        "x": 42.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l06_coin_06",
+        "x": 50.0,
+        "y": 1.0,
+        "value": 15
+      }
+    ],
+    "chests": [
+      {
+        "id": "s1r_l06_cache_01",
+        "x": 16.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
+      }
+    ],
+    "shards": []
+  },
+  "npcs": [],
+  "enemies": [
+    {
+      "id": "BossSandWarden",
+      "archetype": "boss_sand_warden",
+      "x": 54.0,
+      "y": 0.12,
+      "arena_min_x": 30.0,
+      "arena_max_x": 74.0,
+      "is_boss": true,
+      "boss_title": "THE SAND WARDEN",
+      "gate_unlock_id": "WardenExitGate"
+    }
+  ],
+  "story_beats": [
+    {
+      "id": "l06_engage",
+      "x_trigger": 30.0,
+      "speaker": "Jashu",
+      "line": "Watch that stone maul! It's waking up!",
+      "triggers_boss": true
+    },
+    {
+      "id": "l06_claw",
+      "x_trigger": 88.0,
+      "speaker": "Jashu",
+      "line": "Wait. Claw marks on the inside of a sealed wall. Not a pickaxe."
+    }
+  ],
+  "comics": {
+    "opening": "res://data/season_1_reboot/comics/s1_l06_opening.json",
+    "ending": "res://data/season_1_reboot/comics/s1_l06_ending.json"
+  }
+}

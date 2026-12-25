@@ -1,0 +1,45 @@
+{
+  "cell_size": 256,
+  "columns": 4,
+  "rows": 1,
+  "baseline_y": 246,
+  "pixel_size": 0.008,
+  "animations": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "fps": 3.5,
+      "loop": true
+    },
+    "warn": {
+      "frames": [
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "fps": 4.0,
+      "loop": false
+    }
+  }
+}

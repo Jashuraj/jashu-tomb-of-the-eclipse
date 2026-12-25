@@ -1,0 +1,95 @@
+{
+  "scenes": [
+    {
+      "scene": 1,
+      "title": "THE BLACK SUN",
+      "time_tag": "Forty-seventh day after the coronation.",
+      "image": "res://assets/comics/season_1/prologue/panel_01.webp",
+      "vo_id": "S1_P00_NARRATOR_001",
+      "vo_path": "res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_001.ogg",
+      "narrator": "Three thousand years ago, Egypt stood beneath a great sun. Then a dark circle covered the sky. A total eclipse. The king's fate had changed in forty-seven days. To understand that day, we go back forty-seven days earlier.",
+      "subtitle": "Three thousand years ago, a dark circle covered the sun over Egypt. To understand that day, we return forty-seven days earlier.",
+      "duration_sec": 20.69
+    },
+    {
+      "scene": 2,
+      "title": "THE NEW KING",
+      "time_tag": "Forty-seven days before the eclipse.",
+      "image": "res://assets/comics/season_1/prologue/panel_02.webp",
+      "vo_id": "S1_P00_NARRATOR_002",
+      "vo_path": "res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_002.ogg",
+      "narrator": "The great temple filled with cheering people. A young man stepped toward the throne. His name was Nesu-Nakht. The priest placed the golden crown on his head. The people rejoiced. But behind smiling faces, the royal court was not happy.",
+      "subtitle": "A young king named Nesu-Nakht took the golden crown. The people cheered, but the royal court was not happy.",
+      "duration_sec": 21.61
+    },
+    {
+      "scene": 3,
+      "title": "HIS PROMISE",
+      "time_tag": "Later that day, the palace balcony.",
+      "image": "res://assets/comics/season_1/prologue/panel_03.webp",
+      "vo_id": "S1_P00_NARRATOR_003",
+      "vo_path": "res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_003.ogg",
+      "narrator": "Nesu-Nakht stepped onto the balcony and promised to listen to his people. No child should go hungry. The strong must help the weak. The crowd loved him. The royal court grew afraid of losing control.",
+      "subtitle": "Nesu-Nakht promised to protect the poor. The people loved him, and powerful men grew afraid.",
+      "duration_sec": 17.52
+    },
+    {
+      "scene": 4,
+      "title": "THE HEART SCARAB",
+      "time_tag": "That night, beneath the palace.",
+      "image": "res://assets/comics/season_1/prologue/panel_04.webp",
+      "vo_id": "S1_P00_NARRATOR_004",
+      "vo_path": "res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_004.ogg",
+      "narrator": "That night, the king met four loyal keepers in a hidden room. On the stone table glowed the Heart Scarab. It was made so the truth could survive. Keep it safe, the king whispered. Whatever happens, do not let the truth die.",
+      "subtitle": "With four loyal keepers, the king guarded the Heart Scarab. Whatever happens, do not let the truth die.",
+      "duration_sec": 20.18
+    },
+    {
+      "scene": 5,
+      "title": "THE FORTY-SEVENTH DAY",
+      "time_tag": "The day of the eclipse.",
+      "image": "res://assets/comics/season_1/prologue/panel_05.webp",
+      "vo_id": "S1_P00_NARRATOR_005",
+      "vo_path": "res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_005.ogg",
+      "narrator": "The eclipse swallowed the last light of the sun. Red shadows crossed the palace floor. Soldiers followed the court leader inside. You can take my crown, the king said, but you cannot make the truth yours. That day, his own court murdered him.",
+      "subtitle": "When the sun vanished, the royal court marched in. That day, Nesu-Nakht was murdered by his own court.",
+      "duration_sec": 21.6
+    },
+    {
+      "scene": 6,
+      "title": "THE ERASED KING",
+      "time_tag": "The days after the murder.",
+      "image": "res://assets/comics/season_1/prologue/panel_06.webp",
+      "vo_id": "S1_P00_NARRATOR_006",
+      "vo_path": "res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_006.ogg",
+      "narrator": "Orders spread across Egypt. Leave no trace. Workers smashed his statues and broke off his face. Scribes burned his records and scraped away his name. Only one thing still carried his truth. The Heart Scarab.",
+      "subtitle": "Workers smashed his statues and burned his name. Leave no trace. Only the Heart Scarab remained.",
+      "duration_sec": 20.1
+    },
+    {
+      "scene": 7,
+      "title": "FOUR PIECES",
+      "time_tag": "The hidden chamber beneath the palace.",
+      "image": "res://assets/comics/season_1/prologue/panel_07.webp",
+      "vo_id": "S1_P00_NARRATOR_007",
+      "vo_path": "res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_007.ogg",
+      "narrator": "Soldiers forced the four keepers back. The court leader shattered the Heart Scarab into four pieces. Take one each, he ordered. Hide them far apart. Never let them meet. Still, as long as the four shards survived, the truth lived on.",
+      "subtitle": "The court broke the Heart Scarab into four shards and hid them far apart. Never let them meet.",
+      "duration_sec": 22.51
+    },
+    {
+      "scene": 8,
+      "title": "THE LAST SECRET",
+      "time_tag": "Deep beneath Dahshur.",
+      "image": "res://assets/comics/season_1/prologue/panel_08.webp",
+      "vo_id": "S1_P00_NARRATOR_008",
+      "vo_path": "res://assets/audio/voice/s1/prologue/S1_P00_NARRATOR_008.ogg",
+      "narrator": "Far beneath Dahshur, the court buried a strange dark iron box. No name was carved on it. No one opened it. Heavy stones sealed the passage shut. Then came three slow knocks. Three thousand years later, that box left Dahshur under a new name. Crate zero-nine. What was still waiting inside the sealed iron box?",
+      "subtitle": "Deep below Dahshur, they sealed an unmarked iron box. Three thousand years later, it moved as CRATE 09.\nWhat was still waiting inside the sealed iron box?",
+      "knock_sfx": true,
+      "knock_delay_sec": 13.8,
+      "final_question": "What was still waiting inside the sealed iron box?",
+      "duration_sec": 30.63
+    }
+  ]
+}

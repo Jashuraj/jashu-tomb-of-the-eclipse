@@ -1,0 +1,32 @@
+{
+  "level": 9,
+  "sequence_type": "opening",
+  "title": "THE UNFINISHED OBELISK",
+  "music": "res://assets/audio/music/l10_aswan_quarry.ogg",
+  "art_status": "provisional_reused_backdrop",
+  "provisional_story": true,
+  "scenes": [
+    {
+      "scene": 1,
+      "speaker": "NARRATOR",
+      "title": "THE UNFINISHED OBELISK",
+      "time_tag": "ASWAN GRANITE QUARRY",
+      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "vo_path": "",
+      "subtitle": "Stone shipments south match the flipped inscription from the Red Pyramid.",
+      "sfx": "comic_panel_hit",
+      "duration_sec": 4.8
+    },
+    {
+      "scene": 2,
+      "speaker": "NOUR",
+      "title": "THE UNFINISHED OBELISK",
+      "time_tag": "ASWAN GRANITE QUARRY",
+      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "vo_path": "",
+      "subtitle": "Disable the automated turrets with the operator lever first.",
+      "sfx": "comic_page_turn",
+      "duration_sec": 4.8
+    }
+  ]
+}
