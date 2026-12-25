@@ -535,3 +535,56 @@ Reviewed Antigravity commit `9276a7dbc9b3e8720ccf89477ad8e9b3dd32ee34` and its c
 **Delivered to Antigravity:** Added the Act 1 package to the existing `AI_BRIDGE/LAYOUT_REQUEST_FOR_CHATGPT.md` (no new planning file). It preserves the bespoke L01/L02 scene foundations and supplies six named spatial beats for each of L03 and L04, coordinate ranges, encounter grammar, prop direction, story/canon locks and acceptance checks.
 
 **Status:** Act 1 layout design handoff is delivered. L03/L04 JSON implementation, Godot runtime verification, screenshots and measured playtime remain pending Antigravity. No claim of completed implementation or runtime QA is made. D08 remains protected.
+
+
+---
+
+## Full Campaign Review — All 16 Levels + Novel Production Setup (2026-12-25)
+
+**Reviewed branch:** `ai/season1-production`  
+**Latest inspected implementation commit:** `6f124c2988298b657ca0e85b4733b360bceb6cde`  
+**Story reference:** user-approved 16-level outline and canon D01–D10.  
+**Protected file:** `data/levels/s1_l02.json` was not accessed.
+
+### Overall findings
+
+- L01 and L02 remain bespoke scene-script levels with dedicated cinematic/comic flow. They are the strongest narrative foundation; retain their tested gameplay.
+- L03 and L04 now have distinct six-part authored floor routes. L03 has Platform 9, train roof, signal cabin, switchyard trench, express roof and manifest platform. L04 has stern boarding, crane rigging, auction hold, ballast crawlspace, winch gallery and Nesu-Nakht vault.
+- L05–L15 still contain generic `W2_*`/`W3_*` floor sections in the inspected JSON, even though their main landmarks and mechanics are present. L16 is a compact finale route. The remaining levels need the same individually authored layout treatment as L03/L04, one act at a time.
+- All 14 data-driven level JSONs (L03–L16) still set `meta.provisional_story: true`. Their comic JSONs also include provisional story/art status. Geometry completion must not be confused with final story approval.
+- The 162-entry voice manifest is useful temporary coverage, but the project report still lists full callsite coverage, voice-cast correctness and live PC/Android audition as pending. Current VO is TEMP_VO, not final human performance.
+- The current report lists strong headless test results and GPU captures, but whole-campaign first-clear timing, expert timing, full PC/Android playthrough and four-frame capture matrix for every chapter remain incomplete.
+- The existing campaign blueprint's target pacing is meaningful first-play chapters, not inflated enemy HP. User-reported five-minute completion remains the key acceptance risk.
+
+### Level-by-level snapshot
+
+| Level | Existing authored identity / mechanics | Current review concern |
+|---|---|---|
+| L01 Rain on Pier Nine | Bespoke seven-zone harbor action, crate carry/drop, crane/steam hazards, security chief, timed extraction, exact three knocks. | Preserve. Two crate-carry tutorial lines still call `show_line` with empty VO paths; opening/ending and PC/Android audio need coverage validation. |
+| L02 Hall of Erased Faces | Bespoke museum investigation, Nour, service/power route, subtle Stone Recall, exactly one isolated scan knock, no mummy. | Preserve. Two direct Jashu lines use empty VO paths. Full comic/Stone Recall panel voice mapping needs validation. D08 legacy file remains protected. |
+| L03 The Night Viaduct | Six distinct train/metro spaces; signal levers; human guards; manifest discovery. | Layout now authored. Explore music still points to harbor explore track in JSON; comics remain provisional reused-backdrop panels; verify the manifest trigger and first-clear pacing. |
+| L04 The Auction Ship | Six distinct ship spaces; cargo lock; shard 1; Kareem fear/escape. | Layout now authored. Combat music still points to museum combat track; comics remain provisional reused-backdrop panels; verify shard route and ship verticality in runtime. |
+| L05 The Bent Passage | Weight Shift, counterweight puzzle/gate, angled pyramid traversal, hidden seal. | Two generic wings remain. Chapter narrative and actual Weight Shift acquisition moment need manuscript-to-game traceability. |
+| L06 The Sand Warden | Boss-first arena, parry/dodge lesson, claw-mark clue only; no mummy. | Two generic wings remain around boss/clue. Preserve no-mummy rule and make the post-boss clue staging intentional. |
+| L07 The Red Dust Workbench | Camp breather, Cold-Weld puzzle/tutorial, Nour/Khaled story, three enemies. | One generic `W2_` deck remains; only two floors total. Verify Cold-Weld is truly unlocked/usable, not only described. Preserve breather pacing. |
+| L08 Forty-Three Degrees | Reversed Spell 30B puzzle, shard 2, wrapped-figure mural only. | Two generic wings remain. Preserve mural-only mummy foreshadow and verify puzzle clue is taught before its test. |
+| L09 The Unfinished Obelisk | Aswan quarry, turret/lever route, stone extraction, subtle funding clue. | Two generic wings remain. Current explore/combat references should be reconciled with the per-level score manifest; make quarry extraction visibly distinct. |
+| L10 Iron Wing Down | Gunship Rig boss, power lever, chain/ledge route, collapsing escape, Cairo funding seal. | Two generic wings remain. Ensure data and runtime boss/escape staging match the story and screenshots; avoid boss arena feeling like a short flat pit. |
+| L11 Pink Stone Echo | Kareem rescues Jashu; full three-step Mind Room Lie Breaker; rockfall/barged route. | Two generic wings remain. Mind Room exists, but the prose must clearly establish what memory was false and what is still uncertain. |
+| L12 The Captain's Decree | Prison lever, freed workers, non-lethal Rashid duel and living capture; Tariq warning. | Two generic wings remain. Preserve worker walk/capture staging and Rashid alive. Make the route to the yard and capture understandable in the novel. |
+| L13 The Bitter Cup | Sinai crossing, Khaled's tea, golden banquet cup and wrapped shadows vision only. | Two generic wings remain. Protect the vision-only boundary; no physical mummy or combat reveal. |
+| L14 The First Alphabet | Shard 3, glyph/ward puzzle, first physical Linen Husk reveal. | Two generic wings remain. First mummy reveal needs a controlled visual/audio beat; no Tomb Crawler or Khopesh Guardian before L15. |
+| L15 The Broken Seal | Shard 4, Tariq keycards, shrine glyph lock, Tomb Crawlers/Khopesh Guardians, Kareem ally. | Two generic wings remain. Preserve clear multi-chamber progression and safe ally/enemy separation. |
+| L16 The Oath Stone | Compact summit finale, non-lethal Kareem duel, exact three-knock echo, five-part Tariq betrayal, cave seal, Nour/Kareem rescue start. | Story question is correctly set to exact D07. Preserve cliffhanger; do not show rescue completion. Current finale route still needs full runtime timing and visual review. |
+
+### Story and implementation corrections to carry forward
+
+1. Treat the user's 16-level outline as the narrative canon baseline. Existing level JSON/comic text is implementation evidence, not a replacement Story Bible.
+2. Maintain one canonical manuscript per approved chapter in `story/season_1/novel/`. The novel is not pasted wholesale into runtime JSON. After approval, adapt scene-specific parts into comic JSON, gameplay story beats, dialogue IDs and VO manifest with traceable chapter/scene references.
+3. The story prompt pack has been added at `AI_BRIDGE/SEASON1_NOVEL_PROMPT_PACK.md`. It contains the master continuity prompt plus separate prompts for the Prologue and each of the 16 chapters. Generate one chapter at a time, starting with Prologue, then Act I.
+4. ChatGPT will supply/maintain the chapter prompts and review each generated manuscript for continuity. Only user-approved manuscripts become canon and get adapted into runtime content.
+5. Do not let Antigravity generate new prose that changes approved canon. Antigravity may implement approved story material and report missing technical links.
+6. Continue the level layout work by act: Act I L01–L04 delivered; next Act II L05–L08, then Act III L09–L12, then Act IV L13–L16.
+7. Preserve D08 exactly. Do not access `data/levels/s1_l02.json`.
+
+**Status:** All-level source review completed at data/script level. This is not a manual playthrough of every level. Novel prompt pack committed; no novel manuscripts have been generated or approved yet.

@@ -115,3 +115,15 @@ The user has played through the campaign and reports clearing all levels in roug
 - [x] **Act 1 design handoff delivered:** Updated `AI_BRIDGE/LAYOUT_REQUEST_FOR_CHATGPT.md` with bespoke room-by-room layout direction for L01–L04, coordinate ranges for L03/L04, encounter grammar, story staging, approved canon boundaries, and an implementation acceptance gate.
 - [ ] **Act 1 implementation / runtime QA:** Antigravity to implement the L03/L04 route redesign (replace repeated `W2_`/`W3_` wings with authored station/trench/express-roof and ship/ballast/winch/vault spaces), preserve tested L01/L02 scenes, run Godot suites, capture 1280x720 evidence, and report real first-clear timings. Design handoff is not implementation completion.
 - **Commit:** `7d3f6a253ac129074dfd8d6f0313b5f66430b0bf` (documentation-only handoff; no gameplay JSON or scene files changed by ChatGPT).
+
+
+## Story Production — Novel-first workflow (2026-12-25)
+
+- [x] **ST-001 — Full 16-level source review:** ChatGPT reviewed L01/L02 scene scripts and L03–L16 level data/story beats, comic references, voice manifest, campaign blueprint and parity brief. Findings recorded in `AI_BRIDGE/CHATGPT_REVIEW.md`. This is source inspection, not a full manual runtime playthrough.
+- [x] **ST-002 — Novel prompt pack:** Added `AI_BRIDGE/SEASON1_NOVEL_PROMPT_PACK.md` with one master continuity prompt plus Prologue and Chapter 01–16 prompts.
+- [ ] **ST-003 — Prologue manuscript:** Generate, review and approve `story/season_1/novel/00_prologue.md`.
+- [ ] **ST-004 — Act I manuscripts:** Generate/review/approve Chapters 01–04 one at a time; save each approved chapter under `story/season_1/novel/`.
+- [ ] **ST-005 — Adapt approved prose into game:** Map each approved chapter's scenes to opening/mid/ending comic panels, gameplay story beats, stable dialogue IDs and voice-manifest entries. Do not paste full novel prose into runtime JSON.
+- [ ] **ST-006 — Layouts:** Act I L03/L04 authored layout pass delivered; implement/QA status tracked separately. Next ChatGPT design package: Act II L05–L08.
+- **Important:** Existing L03–L16 data/comics remain provisional until user review. Temporary TTS remains TEMP_VO. D08 protected.
+
