@@ -292,3 +292,47 @@ The changed source and test code now support marking A/B/C as **resolved at prot
 **Conclusion:** CGR-001 A/B/C are now closed at the provisional implementation/test level. Season 1 is **not yet a complete playable-first milestone**. Antigravity should continue T-010 through T-013 without waiting for the user to relay another prompt. Keep final comic art, final VO, and broad visual redesign deferred.
 
 **D08:** This review did not access `data/levels/s1_l02.json`.
+
+
+---
+
+## Production Parity + Original Audio Audit — Branch `1edbb8e` (2026-12-25)
+
+**Scope:** Read-only audit of the actual reboot data paths `data/season_1_reboot/levels/s1r_l03.json` through `s1r_l16.json`, plus `LEVEL_STATUS.json`, `TASK_QUEUE.md`, and existing bridge evidence. The legacy `data/levels/s1_l03..s1_l20.json` files were not used as evidence for reboot-level design. D08 was not accessed.
+
+### Confirmed production gap
+
+The full 14-level reboot data set remains provisional:
+- Every L03–L16 `meta.provisional_story` is `true`; the bridge lists all as `playable_provisional`, story provisional, reused-backdrop art provisional and `user_approved:false`.
+- Every one of the 14 level files currently places its single checkpoint at x=18.
+- Every one currently has six coin pickups and one chest. This is a repeated reward template, not authored route/reward pacing.
+- All 14 contain zero authored `walls` entries. Ledges/chains/wall-runs are concentrated in L03–L05; most later levels have no such traversal feature in their data.
+- L10's level data has three floor sections, a checkpoint, one exit gate and the Gunship Rig boss, but no authored crane/chain traversal, power-routing interaction, trap, unstable floor, lever, ledge or collapse escape.
+- L11 has a single short story beat plus rockfall elements; the full three-step Mind Room Lie Breaker remains absent from its level data.
+- L13 has no puzzle, trap, lever or traversal feature in the data snapshot, so the Bitter Cup vision needs stronger intentional staging.
+- L14 has the first Linen Husk and one glyph puzzle; L15 has crawlers/Khopesh and Kareem ally; L16 has Kareem, two undead types, one OathGate and two unstable floors, but still requires the full betrayal/collapse/rescue sequence.
+
+### Soundtrack audit
+
+The explore/combat path assignments are not consistently level-specific:
+- L05, L08, L09 and L13 use the L01 harbor combat track for combat.
+- L11 uses L04 auction combat; L12 uses L15 exploration for exploration; L14/L15 use the same track for both explore and combat; L07 also uses one identical track for both states.
+- L03/L10/L16 also need explicit exploration/combat contrast reviewed in runtime.
+This is why the new original ambience layer is separate from existing music fields; do not claim it solves the score gap.
+
+### User-authorized production actions now queued
+
+The user explicitly asked to bring the rest of the campaign up to L01/L02 presentation quality and create sounds for Antigravity to import. Two new direct implementation tasks have been added:
+- **T-014:** Apply the per-level visual/gameplay parity gate in `AI_BRIDGE/LEVELS_03_16_PARITY_BRIEF.md` across L03–L16. This supersedes waiting for a new layout package as a prerequisite for this pass; use existing repository assets/refs, author the missing distinct geometry/props/lighting/camera and capture proof. Keep L01/L02 untouched. Do not generate final comics/VO unless explicitly requested.
+- **T-015:** Integrate the original audio pack according to `AI_BRIDGE/AUDIO_INTEGRATION_BRIEF.md`. A deterministic generator has been added at `tools/generate_s1_audio_pack.py`; it produces 14 unique L03–L16 ambience loops and 50 one-shot SFX (48 kHz stereo OGG Vorbis). Antigravity must run it in the project workspace, import the resources, wire cues, add path-load tests and verify PC/Android runtime playback. The generated OGG payload is supplied separately as a downloadable ZIP for inspection/reuse; the repository contains the generator and bridge brief so Antigravity can regenerate the exact asset set without user relay.
+
+### Verification boundary
+
+- I inspected the actual level JSON values and compared their repeated defaults and feature coverage; this was a data/bridge audit, not a Godot runtime or visual playthrough.
+- I generated and encoded the audio pack locally and verified the pack contains 14 ambience loops + 50 SFX, 48 kHz stereo OGG Vorbis. Antigravity has not yet imported or auditioned it.
+- Existing campaign test results are Antigravity-reported; ChatGPT did not run Godot locally.
+- The known legacy `test_m2_step2.tscn` failure, L01→L02 freed-lambda warnings, Chapter Select legacy route, PC/Android manual runs and screenshot-inspection limits remain open.
+
+**Conclusion:** L03–L16 are playable prototypes, not yet at L01/L02 production parity. T-014/T-015 are now explicitly authorized and queued. Do not mark any level user-approved or Season 1 complete before the required visual, gameplay, audio and platform evidence exists.
+
+**D08:** `data/levels/s1_l02.json` was not opened, read or changed.

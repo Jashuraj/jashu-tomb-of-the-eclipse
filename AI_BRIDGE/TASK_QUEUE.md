@@ -30,3 +30,18 @@
 - [x] **C-007:** Local branch `ai/season1-production` and `AI_BRIDGE/` created without touching `data/levels/s1_l02.json`.
 - [x] **C-008:** ChatGPT Review #1 resolved: non-lethal `boss_duelist.gd` surrender for Rashid & Kareem (`D04` + L16), 3 animated Quarry Workers in L12 capturing Rashid alive, real fighting ally Kareem sprite in L15, real Nour sprite in L16.
 - [x] **C-009:** CGR-001 A/B/C follow-up complete: `_is_enemy_targetable()` across all `Jashu.gd` selector/fire paths + stale lock clearing, provisional disarm/dropped-weapon tweens, animated L12 worker capture approach (no teleport), strengthened L12/L15/L16 tests (**275 checks**), fresh L12/L16 GPU captures.
+
+
+## New User-Authorized Production Pass — execute directly
+
+The user has explicitly asked that L03–L16 be brought up to L01/L02 design/presentation quality and that original sounds be generated/imported. Proceed directly; do not ask the user to paste prompts, move files or coordinate the agents.
+
+- [ ] **T-014 (P1, campaign-wide):** Complete the per-level design parity gate in `AI_BRIDGE/LEVELS_03_16_PARITY_BRIEF.md` for L03–L16. Give every stage a distinct visual identity, route, signature traversal/environmental mechanic, authored encounter pacing, readable hazards, optional route/reward, story staging, correct camera/lighting/materials/props, polished prompts/HUD and four runtime captures. Use the currently available repository references/assets; the supplied layout package is not a prerequisite for this user-authorized pass. Preserve L01/L02 and all canon locks.
+- [ ] **T-015 (P1, audio):** Run `python tools/generate_s1_audio_pack.py --out assets/audio/generated_s1 --ambience-seconds 22`, then wire all 14 level-specific ambience loops and 50 one-shot SFX using `AI_BRIDGE/AUDIO_INTEGRATION_BRIEF.md`. Add buses, pooled players, scene transitions/crossfades, animation/contact-driven steps, dialogue ducking, warning-first hazard cues, resource-load tests and PC/Android playback checks. Keep L01/L02 audio untouched. The L16 three-knock cue is Oath Stone only; never use it for Crate 09.
+- [ ] **T-016 (P1, score audit):** After T-015 ambience/SFX integration, replace accidental reused combat/explore music assignments with distinct level-appropriate states where actual tracks exist; if the required score is not available, log the exact missing score stems/tracks rather than reusing L01 harbor combat or the same track for both exploration/combat. Do not mislabel ambient beds as a finished score.
+
+**Asset generator:** `tools/generate_s1_audio_pack.py`  
+**Audio integration spec:** `AI_BRIDGE/AUDIO_INTEGRATION_BRIEF.md`  
+**Visual/gameplay parity spec:** `AI_BRIDGE/LEVELS_03_16_PARITY_BRIEF.md`
+
+Continue T-010 through T-016 in a dependency-aware order and push after each coherent milestone. Do not wait for another user instruction. Update `LEVEL_STATUS.json`, `TEST_RESULTS.md`, `KNOWN_BUGS.md` and `CHATGPT_REVIEW.md` with evidence, not claims. Keep D08 protected, do not overwrite hand-edited level data via the generator, and keep final comic art/voice separate from this pass.
