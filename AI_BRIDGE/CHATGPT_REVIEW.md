@@ -1,9 +1,243 @@
-# ChatGPT Review Notes
+# ChatGPT Independent Review — CGR-001
 
-## Review #1 — Story-Canon Audit (2026-12-25) — RESOLVED ON BRANCH
-1. **Non-lethal Boss Duelist (`boss_duelist.gd`):** FIXED. Added `non_lethal_defeat`, `is_surrendered`, `is_defeated`, `surrendered` signal, and `_surrender()`. Both Rashid (`L12`) and Kareem (`L16`) now stay alive (`is_dead = false`, `hp = 1`, `collision_layer = 0`, paused `stagger` stance, no death animation/dust/SFX).
-2. **Level 12 Quarry Workers (`s1r_l12.json` + `s1r_level_base.gd`):** FIXED. Added 3 animated Quarry Worker NPCs (reusing `hold_worker_sheet.png`). Pulling `l12_cell_lever` frees them into the yard; disarming Rashid moves them to flank him alive with `"DISARMED & CAPTURED"`.
-3. **Level 15 Kareem Fighting Ally (`s1r_l15.json` + `s1r_level_base.gd`):** FIXED. Replaced capsule stand-in with real `AnimatedSprite3D` (`boss_kareem_sheet.png`, `ally_idle` + `boss_attack`) that follows Jashu safely and strikes nearby shrine enemies (`18 dmg`, `14 posture`).
+**Date:** 2026-12-25  
+**Repository:** `Jashuraj/jashu-tomb-of-the-eclipse`  
+**Reviewed branch:** `ai/season1-production`  
+**Reviewed commit:** `c08cb869ffe2eacaac1d1660b4655b4546160ecf`  
+**Engine reported by project:** Godot 4.7.2, `gl_compatibility`  
+**Review type:** Read-only code, JSON, bridge-document, test-report and screenshot review.
 
-## How to Use
-Paste ChatGPT's review comments, bug findings, layout adjustments, or approval decisions below this line. Antigravity will read this file before starting each task and respect `LOCKED_CANON.md` (including `D08` protection of `data/levels/s1_l02.json`).
+## 1. Executive conclusion
+
+The private GitHub connection is working. The repository metadata confirms `visibility: private`, and this review was made from the pushed `ai/season1-production` branch.
+
+The Prologue and Levels 01–16 have scene/data entry points. The reboot test report records 209 campaign checks passing, with separate Level 01, Level 02 and shared-system suites. This is a useful **playable-first prototype milestone**.
+
+However, **do not describe Season 1 as complete, story-complete, production-ready, or user-approved**. The bridge correctly records Levels 03–16 as `playable_provisional`, their story and art as provisional, and every level's `user_approved` value as false. Manual playthroughs on PC and Android remain pending. Some locked story requirements are not yet represented by the actual data/code.
+
+This review does not request the Phase 2 visual redesign yet. Keep that phase deferred until the user supplies the full layout JSON/package and visual placement notes.
+
+## 2. Verified positives
+
+- GitHub repository is private.
+- The pushed work branch is `ai/season1-production`; the reported baseline commit is present.
+- `AI_BRIDGE/` is in the branch and identifies the intended user / ChatGPT / Antigravity responsibilities.
+- `LEVEL_STATUS.json` lists P00 and L01–L16 with scene/data entry points.
+- L01's crate tutorial/drop work, target lock work and L02 visual-dust cleanup are documented and have test coverage.
+- L03–L16 use the shared data-driven `S1RebootLevelBase`.
+- The sample L02 screenshot shows the Hall of Erased Faces without the previously reported floating additive dust puff.
+- The Level 01-to-Level 02 route and L02-to-L03 route are reported as verified.
+- Canon values and exact ending questions in the reviewed sample data match D01–D10, including the four shard locations, Mummy Lock, D02 knock counts and D07 wording.
+
+## 3. P0 — Locked story/canon blockers
+
+These must be fixed before calling the affected levels story-complete.
+
+### CGR-001-A — Rashid and Kareem are currently defeated lethally by shared boss code
+
+**Evidence**
+- `scenes/enemies/boss_duelist.gd` is shared by both `boss_rashid` and `boss_kareem`.
+- `_check_phase_or_death()` calls `_die()` when HP reaches zero.
+- `_die()` sets `is_dead = true`, plays the `death` animation/audio and emits `defeated`.
+- L12 data spawns `boss_rashid`; L16 data spawns `boss_kareem`.
+- `S1RebootLevelBase._on_boss_defeated()` treats this as a normal boss death, marks the boss defeated and opens gates.
+
+**Canon conflict**
+- D04 requires Captain Rashid to survive, be disarmed, be captured alive by freed quarry workers, and warn Jashu about Dr. Tariq.
+- Kareem's Level 16 confrontation is explicitly non-lethal. Kareem must not die.
+
+**Required correction**
+- Add an explicit non-lethal boss resolution path. Do not route Rashid or Kareem through the normal death animation/state.
+- Rashid resolution must end in a disarmed/captured-alive state and a real warning dialogue beat.
+- Kareem resolution must end with Kareem lowering/disarming his weapon and remaining alive. It must lead into the Oath Stone story beat.
+- Use a distinct signal/state such as `encounter_resolved_nonlethal` or an equally clear design; do not fake survival by merely changing the displayed message after `_die()`.
+- Keep existing lethal behaviour for bosses that are canonically allowed to die.
+- Add regression tests that assert Rashid and Kareem do not enter `is_dead`, do not play the death animation, and do not emit the lethal defeat path.
+
+### CGR-001-B — Level 12 has no workers to capture Rashid
+
+**Evidence**
+- `data/season_1_reboot/levels/s1r_l12.json` has an empty `npcs` array.
+- It has one cell lever, two gates and the Rashid boss.
+- The `boss_defeated_message` contains the capture/warning text, but a static message is not a worker-capture scene or actual dialogue sequence.
+
+**Required correction**
+- Add actual freed-worker actors or a focused scripted worker group.
+- Pulling the cell lever must visibly free them.
+- After Rashid's non-lethal defeat, show the workers disarm and capture him alive.
+- Give Rashid a separate exact dialogue line warning Jashu about Tariq, then transition to the approved ending question.
+- Test that Rashid is still alive after the capture beat and that the capture beat cannot be skipped by an unrelated gate/boss event.
+
+### CGR-001-C — Level 15 Kareem is a placeholder, not an ally combatant
+
+**Evidence**
+- `data/season_1_reboot/levels/s1r_l15.json` lists Kareem only in `npcs`.
+- `S1RebootLevelBase._build_npcs_and_oath_stone()` builds NPCs as a capsule mesh plus a floating name label. It does not instantiate companion AI or combat behaviour.
+
+**Canon conflict**
+- Level 15 requires Kareem to become an ally and fight beside Jashu against the waking dead.
+
+**Required correction**
+- Add a real Kareem ally actor/companion behaviour for the authored L15 encounter.
+- It must follow or position itself safely, attack the intended mummy enemies, avoid friendly fire, avoid blocking Jashu's movement, and stop fighting when the encounter is over.
+- Give Kareem an actual alliance entrance/dialogue beat. A name label/capsule is not sufficient.
+- Add a test that verifies the ally actor is instantiated and engages the intended enemies.
+
+### CGR-001-D — Level 11 does not implement the full false-memory reveal
+
+**Evidence**
+- `data/season_1_reboot/levels/s1r_l11.json` contains one Kareem NPC, three human enemies, two falling-stone traps and one short story beat.
+- It contains no puzzle entry or explicit Mind Room / Lie Breaker sequence.
+- Its only reveal line is: “Get down! That rock's loose! The memory they showed you was fake!”
+
+**Canon conflict**
+- D05 requires the full false-memory reveal in Level 11. It must not be reduced to one sentence while omitting the established Mind Room Lie Breaker.
+
+**Required correction**
+- Reuse the existing Mind Room / three-step Lie Breaker system if compatible.
+- Add the full playable evidence sequence and a clear reveal transition, then connect Kareem's rescue to the rockfall escape.
+- Keep the reveal in L11; do not move it earlier.
+- Add a regression check that the three-step reveal is present and that L02 remains subtle only.
+
+### CGR-001-E — Level 16 finale is missing most of its approved story sequence
+
+**Evidence**
+- `data/season_1_reboot/levels/s1r_l16.json` has one boss entry for Kareem, two mummy enemies, one gate, no puzzles, no traps, no levers, no chains, no ledges, no wall-run zones and one story beat.
+- Nour is listed as an NPC, but the shared NPC builder creates only a capsule and name label.
+- `s1_l16_ending.json` contains two panels using the same reused backdrop; the text mentions the three knocks and Tariq sealing the cave, then shows the correct D07 question.
+- The actual data does not yet express the full betrayal-memory sequence, explosive cave collapse, Jashu being sealed inside, or Nour and Kareem digging at the west ridge.
+
+**Required correction**
+- Build the non-lethal Kareem resolution first.
+- Add the Oath Stone memory sequence with the approved Tariq revelations: drugged drink, altered memories, death order, Kareem framing and explosives.
+- Add the collapse/seal event and clear separation between Jashu being trapped and Nour/Kareem beginning the rescue.
+- Keep the Oath Stone three-knock echo exactly three times and keep the exact D07 question unchanged.
+- The ending must remain a cliffhanger; do not reveal the Second Crown mystery.
+
+## 4. P1 — Playable-first campaign content gaps
+
+The shared data-driven level engine is useful, but the current JSONs are still a broad blockout rather than 14 individually finished level designs.
+
+### CGR-001-F — Level 10 does not contain its planned arena mechanics
+
+**Evidence**
+- `s1r_l10.json` has three floor segments, one exit gate, one checkpoint, six repeated coin pickups, one chest, one Gunship Rig boss and one story beat.
+- It has no walls, wall-run zones, ledges, chains, unstable floors, levers, puzzles or traps.
+- The approved direction calls for crane/stone-load traversal, chain transfers, power-routing, weak-point phases and a collapsing-crane escape.
+
+**Required correction**
+- Add the authored quarry traversal and arena mechanics around the existing Gunship Rig boss.
+- Ensure the boss's phases have readable, fair responses and the environment materially participates in the fight.
+- Add the collapsing escape after the boss, not just an exit gate.
+- Capture a runtime screenshot from the actual boss arena and another during the escape.
+
+### CGR-001-G — Level 12, Level 15 and Level 16 need story-specific encounter staging
+
+In addition to P0 canon fixes:
+- L12 needs a real prison/workers release path, trap/corridor gameplay and post-boss capture scene.
+- L15 needs the four-shard chamber sequence, distinct mummy encounter behaviours and Kareem as an active ally.
+- L16 needs the Oath Stone puzzle/interaction, non-lethal Kareem resolution, full betrayal sequence and collapse/rescue cliffhanger.
+
+### CGR-001-H — Levels 03–16 repeat a generic reward/layout pattern
+
+**Observed across the 14 JSON files**
+- All 14 are flagged `provisional_story: true`.
+- Every one has one checkpoint.
+- Every one currently has six coin pickups totalling 90 coins and one chest.
+- All 14 have zero authored wall entries.
+- Only L04, L07 and L14 have puzzle entries.
+- Only L08, L09, L11 and L15 have trap entries.
+- L03, L04 and L05 are the only levels with authored chains/ledges in the current data snapshot.
+- Several levels have no traversal feature or unique environmental interaction beyond simple floor segments, enemies and an exit.
+
+**Required correction**
+- Do not just add more enemies or increase HP to make levels longer.
+- Give each level a distinct gameplay loop tied to its location/story: train/manifest pursuit, ship rigging/cargo puzzle, Weight Shift tutorial, Warden boss, Cold-Weld workbench, backwards inscription/mirror puzzle, quarry turret route, etc.
+- Move coins to authored main and optional routes across the level. Avoid identical coin coordinates/rewards in every level.
+- Place checkpoints at safe positions justified by each level's hard sections; more than one may be required in longer levels.
+- Verify first-playthrough active gameplay against the 8–12 minute target for standard levels. Record timings from actual runs; do not claim the target based on JSON length.
+- Keep each level's ending question and canon locks intact.
+
+### CGR-001-I — Provisional comic panels are placeholders, not finished graphic-novel art
+
+**Evidence**
+- L03 opening/ending JSONs reuse the same backdrop for every panel, and `vo_path` values are empty.
+- L10 and L16 provisional sequences also reuse the same background for every panel.
+- This is acceptable for the playable-first pass, but it is not final comic production.
+
+**Required correction**
+- Keep artwork and final VO in the deferred production phase.
+- Do not spend image generations before novel/screenplay/shot list and asset plan are approved.
+- Keep all on-screen captions/subtitles as Godot/UI data; do not bake text into generated art.
+
+## 5. P2 — Known integration and polish items
+
+Keep these tracked; do not hide or silently delete them:
+1. `ChapterSelectOverlay` is reported in the bridge/task queue to still route into the legacy `GameManager.LEVEL_SCENES`. Verify the actual overlay script path and route it to reboot L01–L16 before release.
+2. L01 temp audio `S1_L01_COMIC_02.ogg` still speaks the old “my buyer won't wait” line while the JSON subtitle has the approved replacement. The generator also contains the old phrase. Fix the source and regenerate/record only after confirming the final approved line; do not overwrite the corrected JSON with the stale generator.
+3. L01→L02 progression test still logs two nonfatal freed-lambda capture errors. Find and fix the source; do not suppress the log.
+4. `test_m2_step2.tscn` has one known legacy sniper balance failure. Keep it clearly marked as a legacy failure; do not claim all repository tests pass.
+5. Dedicated two-handed Jashu Crate 09 carry animation is still absent; current CarrySocket attachment is a functional placeholder.
+6. L02 dialogue pill can briefly overlap the hang prompt on Zone 4 entry, per `KNOWN_BUGS.md`.
+7. Boss bar placement and actual boss presentation need live arena captures, not just spawn-area screenshots.
+8. Real PC and Android playthroughs remain pending.
+
+## 6. Screenshot review notes
+
+The reviewed 1280×720 captures are useful smoke-test evidence, not full-level visual approval:
+- L02 gallery capture looks coherent and does not show the earlier floating dust/spirit artefact.
+- L03 and L10 samples show provisional/blockout floor presentation and empty lower framing; this is consistent with the intentionally deferred visual redesign, not a release-ready visual pass.
+- L14 shows the Linen Husk visibly present, which is consistent with the first physical mummy debut.
+- The L06/L10/L16 captures are spawn/early-zone views; they do not prove the boss arena or finale sequence has been visually verified. Capture the actual encounter state after moving to the arena.
+
+## 7. Safe implementation instructions
+
+1. Work only on `ai/season1-production`. Do not merge into `master`.
+2. Before editing, pull the latest remote branch safely. Do not use force-push, hard reset, clean, mass restore, or discard of local changes.
+3. Preserve the local modified state of D08. **Never open, read, edit, format, restore, migrate, rename, stage, or commit `data/levels/s1_l02.json`.**
+4. Do not rerun `tools/gen_s1_reboot_levels.py` over hand-edited files without first explaining the exact overwrite scope and obtaining approval. The generator writes level JSONs and scenes and can erase manual corrections.
+5. Use small, reversible changes. Reuse existing systems where compatible.
+6. Do not start the deferred Phase 2 visual redesign or final image/voice generation yet.
+7. After each task, update `AI_BRIDGE/LEVEL_STATUS.json`, `TASK_QUEUE.md`, `KNOWN_BUGS.md`, `TEST_RESULTS.md` and this review with actual evidence. Distinguish code tests from manual PC/Android playtesting.
+8. Keep every level's `user_approved` value false until the user personally plays and approves it.
+
+## 8. Required acceptance tests before user playtesting
+
+- **L12:** Rashid is disarmed/captured alive; no death animation/state; freed workers visibly perform the capture; Rashid delivers the Tariq warning.
+- **L15:** Kareem is a functioning ally who fights the intended undead; no accidental friendly damage or movement blocking.
+- **L11:** Full three-step Mind Room Lie Breaker plays and resolves the false memory in L11.
+- **L10:** Quarry traversal, boss phases, environmental interaction and post-boss escape all work.
+- **L16:** Kareem survives; Oath Stone is activated; exactly three knocks play; Tariq's approved betrayals are shown; cave seals Jashu in; Nour and Kareem begin the rescue; D07 appears verbatim.
+- **L03–L16:** Each level has a distinct, functional route/mechanic and non-duplicating pickups/checkpoint placement.
+- **Progression:** P00→L01→…→L16 and save/resume are verified on the reboot scenes; Chapter Select does not unexpectedly open the legacy campaign.
+- **Platform:** Full PC run, then Android touch run; record device/build/scene and any defects. Automated headless tests alone do not satisfy this gate.
+
+## 9. Immediate next order
+
+**Do not start cosmetic redesign.** First address the P0 story/canon blockers in this order:
+1. Shared non-lethal boss-resolution capability (Rashid + Kareem).
+2. L12 freed-worker capture and Rashid warning scene.
+3. L15 Kareem ally behaviour.
+4. L11 Mind Room Lie Breaker integration.
+5. L16 Oath Stone betrayal/collapse/rescue sequence.
+6. L10 quarry/gunship environmental encounter.
+7. Re-audit the rest of L03–L16 for distinct, meaningful gameplay and pickup/checkpoint placement.
+
+After those changes, provide one consolidated Antigravity report and fresh tests/screenshots. ChatGPT will review the updated branch before the user is asked to play the whole campaign.
+
+---
+
+**Review boundary:** This is a review of the pushed branch and bridge evidence. No game code, assets, scenes, JSON level data or save data were edited by ChatGPT during this review. D08 was not accessed.
+
+---
+
+## Resolution Update — Commit `bee0173` (2026-12-25)
+
+Addressed ChatGPT Review `CGR-001` items **A, B, and C** on `ai/season1-production`:
+- **`CGR-001-A` (RESOLVED):** Added `non_lethal_defeat`, `is_surrendered`, `is_defeated`, `surrendered` signal, and `_surrender()` to `scenes/enemies/boss_duelist.gd`. Canon-locked `non_lethal_defeat = true` for `rashid` and `kareem`. Reaching 0 HP keeps `is_dead = false`, clamps `hp = 1`, disables `collision_layer`, pauses on `stagger` frame 0 (no `death` animation, dust puff, or death SFX), emits `surrendered` and `defeated`. Added `is_surrendered` guards in `Jashu.gd`, `s1_l15_climb_to_mefkat.gd`, `s1_l20_oath_stone.gd`, and `s1r_level_base.gd`. Updated `tests/test_m4_l15.gd` to assert Rashid survives.
+- **`CGR-001-B` (RESOLVED):** Added 3 animated Quarry Worker NPCs (`hold_worker_sheet.png`) to `data/season_1_reboot/levels/s1r_l12.json`. Pulling `l12_cell_lever` visibly frees them into the yard. When Rashid surrenders, workers flank him alive with `"DISARMED & CAPTURED"` and Rashid delivers his warning about Dr. Tariq. If the lever was bypassed, `CellGate` auto-opens on surrender so `D04` always holds visually.
+- **`CGR-001-C` (RESOLVED):** Replaced L15 Kareem capsule with a real fighting ally (`boss_kareem_sheet.png`, `ally_idle` / `boss_attack`) in `s1r_l15.json` and `s1r_level_base.gd`. Kareem follows Jashu safely within floor bounds, greets him with dialogue, attacks shrine undead (`18 dmg`, `14 posture`), deals zero friendly fire, and pauses idle when enemies clear. Also upgraded L16 Nour NPC to `nour_sheet.png`.
+- **Evidence:** `test_s1_reboot_campaign.tscn` (**221 checks**), `test_m4_l15.tscn`, `test_m4_l20.tscn`, `test_polish_fixes.tscn` (**39**), `test_l01_pilot.tscn` (**68**), `test_l02_reboot.tscn` (**66**) all exit `0`. Fresh GPU runtime screenshots pushed under `AI_BRIDGE/VISUAL_REVIEW/`: `canon_l12_rashid_captured.png`, `canon_l15_kareem_ally.png`, `canon_l16_kareem_surrender.png`.
+- **Remaining from `CGR-001` (queued in `TASK_QUEUE.md`):** `CGR-001-D` (L11 full Mind Room Lie Breaker), `CGR-001-E` (L16 Oath Stone betrayal/collapse/rescue sequence), `CGR-001-F` (L10 quarry arena & collapsing escape), `CGR-001-G/H` (distinct authored level loops/pickups/checkpoints across L03–L16).
+- **Protected file (`D08`):** `data/levels/s1_l02.json` was NEVER opened, read, edited, formatted, restored, migrated, renamed, or staged.
+

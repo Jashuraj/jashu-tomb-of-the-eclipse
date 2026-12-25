@@ -3,8 +3,12 @@
 ## Active / Blocking
 - [x] **T-001:** Connected `origin` (`https://github.com/Jashuraj/jashu-tomb-of-the-eclipse.git`) and pushed `ai/season1-production`.
 
-## Pending Campaign Execution (Wait for User/ChatGPT Instruction)
-- [ ] **T-002:** User manual playtest of L01–L02 and spot-check of L03–L16.
+## Pending Campaign Execution (Wait for User/ChatGPT Instruction — CGR-001 Order)
+- [ ] **T-010 (`CGR-001-D` P0):** Add full 3-step Mind Room Lie Breaker false-memory reveal in L11 (`D05`; keep L02 subtle only).
+- [ ] **T-011 (`CGR-001-E` P0):** Expand L16 Oath Stone betrayal sequence (drugged drink, altered memories, death order, Kareem framing, explosives, cave seal, Nour & Kareem rescue start, exact 3-knock echo `D02`, `D07`).
+- [ ] **T-012 (`CGR-001-F` P1):** Expand L10 quarry/gunship environmental encounter (crane/chain traversal, power routing, collapsing escape, arena screenshots).
+- [ ] **T-013 (`CGR-001-G/H` P1):** Replace generic coin/checkpoint/layout templates across L03–L16 with distinct authored gameplay loops (without overwriting hand-edited files).
+- [ ] **T-002:** User manual playtest of L01–L02 and full PC + Android runs of L01–L16.
 - [ ] **T-003:** Resolve any gameplay, collision, combat, or boss-tuning issues logged in `CHATGPT_REVIEW.md` and `KNOWN_BUGS.md`.
 - [ ] **T-004:** Wire `ChapterSelectOverlay` to reboot scenes once approved (currently points to legacy `GameManager.LEVEL_SCENES`).
 - [ ] **T-005:** Remove two nonfatal freed lambda capture errors during L01 -> L02 transition.
