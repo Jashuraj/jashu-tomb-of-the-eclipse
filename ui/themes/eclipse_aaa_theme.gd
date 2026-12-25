@@ -6,6 +6,9 @@ extends RefCounted
 ## Crisp Ivory (#FFF8EB), Blood Crimson (#C42828).
 
 const THEME_RES_PATH: String = "res://ui/themes/eclipse_aaa_theme.tres"
+const DISPLAY_FONT_PATH: String = "res://assets/fonts/CinzelDecorative-Bold.ttf"
+const HEADER_FONT_PATH: String = "res://assets/fonts/Cinzel-Variable.ttf"
+const BODY_FONT_PATH: String = "res://assets/fonts/CormorantGaramond-Variable.ttf"
 
 const OBSIDIAN: Color = Color(0.036, 0.047, 0.071, 0.92)
 const OBSIDIAN_SOLID: Color = Color(0.036, 0.047, 0.071, 0.96)
@@ -27,30 +30,73 @@ const CRIMSON_SOFT: Color = Color(0.769, 0.165, 0.165, 0.26)
 const SHADOW_TEXT: Color = Color(0.0, 0.0, 0.0, 0.82)
 
 static var _cached_theme: Theme = null
-static var _cached_header_font: SystemFont = null
-static var _cached_body_font: SystemFont = null
+static var _cached_display_font: Font = null
+static var _cached_header_font: Font = null
+static var _cached_body_font: Font = null
 
 
-static func get_header_font() -> SystemFont:
+static func get_display_font() -> Font:
+	if _cached_display_font == null:
+		if ResourceLoader.exists(DISPLAY_FONT_PATH):
+			var base: FontFile = load(DISPLAY_FONT_PATH) as FontFile
+			if base != null:
+				var fv := FontVariation.new()
+				fv.base_font = base
+				fv.spacing_glyph = 2
+				fv.spacing_space = 5
+				_cached_display_font = fv
+		if _cached_display_font == null:
+			_cached_display_font = get_header_font()
+	return _cached_display_font
+
+
+static func get_header_font() -> Font:
 	if _cached_header_font == null:
-		var f := SystemFont.new()
-		f.font_names = PackedStringArray(["Georgia", "Palatino Linotype", "Times New Roman", "Liberation Serif", "serif"])
-		f.font_weight = 600
-		f.allow_system_fallback = true
-		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
-		_cached_header_font = f
+		if ResourceLoader.exists(HEADER_FONT_PATH):
+			var base: FontFile = load(HEADER_FONT_PATH) as FontFile
+			if base != null:
+				var fv := FontVariation.new()
+				fv.base_font = base
+				fv.variation_opentype = {2003265652: 700}
+				fv.spacing_glyph = 1
+				_cached_header_font = fv
+		if _cached_header_font == null:
+			var f := SystemFont.new()
+			f.font_names = PackedStringArray(["Georgia", "Palatino Linotype", "Times New Roman", "Liberation Serif", "serif"])
+			f.font_weight = 600
+			f.allow_system_fallback = true
+			_cached_header_font = f
 	return _cached_header_font
 
 
-static func get_body_font() -> SystemFont:
+static func get_body_font() -> Font:
 	if _cached_body_font == null:
-		var f := SystemFont.new()
-		f.font_names = PackedStringArray(["Segoe UI", "Roboto", "Noto Sans", "DejaVu Sans", "sans-serif"])
-		f.font_weight = 400
-		f.allow_system_fallback = true
-		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
-		_cached_body_font = f
+		if ResourceLoader.exists(BODY_FONT_PATH):
+			var base: FontFile = load(BODY_FONT_PATH) as FontFile
+			if base != null:
+				var fv := FontVariation.new()
+				fv.base_font = base
+				fv.variation_opentype = {2003265652: 600}
+				_cached_body_font = fv
+		if _cached_body_font == null:
+			var f := SystemFont.new()
+			f.font_names = PackedStringArray(["Georgia", "Times New Roman", "Liberation Serif", "serif"])
+			f.font_weight = 500
+			f.allow_system_fallback = true
+			_cached_body_font = f
 	return _cached_body_font
+
+
+static func style_label_3d(lbl: Label3D, is_display: bool = false, col: Color = GOLD_BRIGHT) -> void:
+	if lbl == null:
+		return
+	lbl.font = get_display_font() if is_display else get_header_font()
+	lbl.modulate = col
+	lbl.outline_size = 9 if is_display else 8
+	lbl.outline_modulate = Color(0.03, 0.024, 0.014, 0.98)
+	lbl.uppercase = true
+	lbl.alpha_cut = Label3D.ALPHA_CUT_DISABLED
+	lbl.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 static func make_panel_style(border_color: Color = GOLD, border_w: int = 1, pad_h: float = 26.0, pad_v: float = 20.0, bg: Color = OBSIDIAN) -> StyleBoxFlat:
@@ -286,6 +332,7 @@ static func get_theme() -> Theme:
 
 static func clear_cache() -> void:
 	_cached_theme = null
+	_cached_display_font = null
 	_cached_header_font = null
 	_cached_body_font = null
 
@@ -296,15 +343,17 @@ static func apply_to(control: Control) -> void:
 	control.theme = get_theme()
 
 
-static func style_header(label: Label, font_size: int = 24, color: Color = IVORY) -> void:
+static func style_header(label: Label, font_size: int = 24, color: Color = IVORY, use_display: bool = false) -> void:
 	if label == null:
 		return
-	label.add_theme_font_override("font", get_header_font())
+	label.add_theme_font_override("font", get_display_font() if use_display else get_header_font())
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", SHADOW_TEXT)
+	label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.015, 0.92))
+	label.add_theme_constant_override("outline_size", 2)
+	label.add_theme_color_override("font_shadow_color", Color(0.10, 0.06, 0.01, 0.88))
 	label.add_theme_constant_override("shadow_offset_y", 2)
-	label.add_theme_constant_override("shadow_outline_size", 3)
+	label.add_theme_constant_override("shadow_outline_size", 4)
 
 
 static func style_danger_button(btn: Button) -> void:

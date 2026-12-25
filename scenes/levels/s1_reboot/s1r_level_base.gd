@@ -396,11 +396,10 @@ func _add_sign(node_name: String, txt: String, pos: Vector3, col: Color = Color(
 	lbl.name = node_name
 	lbl.text = txt
 	lbl.position = pos
-	lbl.font_size = 30
-	lbl.pixel_size = 0.0058
-	lbl.modulate = col
-	lbl.outline_size = 7
-	lbl.outline_modulate = Color(0.02, 0.03, 0.05, 0.95)
+	var is_shard: bool = txt.to_upper().begins_with("SHARD")
+	lbl.font_size = 34 if is_shard else 28
+	lbl.pixel_size = 0.0056 if is_shard else 0.0052
+	EclipseAAATheme.style_label_3d(lbl, is_shard, col)
 	world_root.add_child(lbl)
 	return lbl
 
@@ -930,8 +929,8 @@ func _build_pickups_and_shards() -> void:
 		orb.modulate = Color(1.06, 1.12, 1.18, 1.0)
 		orb.position = Vector3(sx, sy, 0.0)
 		interactables_root.add_child(orb)
-		_add_sign("ShardLabel_%d" % snum, "SHARD %d/4" % snum, Vector3(sx, sy + 0.68, 0.0), Color(0.32, 0.95, 0.88))
-		var rec: Dictionary = {"shard_num": snum, "node": orb, "x": sx, "base_y": sy, "collected": false}
+		var sh_lbl: Label3D = _add_sign("ShardLabel_%d" % snum, "SHARD %d/4" % snum, Vector3(sx, sy + 0.72, 0.0), Color(0.55, 0.96, 0.90))
+		var rec: Dictionary = {"shard_num": snum, "node": orb, "label": sh_lbl, "x": sx, "base_y": sy, "collected": false}
 		_shards.append(rec)
 		_interact_targets.append({
 			"id": "shard_%d" % snum,
@@ -1164,11 +1163,9 @@ func _build_npcs_and_oath_stone() -> void:
 		var tag := Label3D.new()
 		tag.text = nname.to_upper()
 		tag.position = Vector3(0.0, 2.38, 0.08)
-		tag.font_size = 22
-		tag.pixel_size = 0.0052
-		tag.modulate = Color(0.96, 0.90, 0.72)
-		tag.outline_size = 6
-		tag.outline_modulate = Color(0.02, 0.03, 0.05, 0.95)
+		tag.font_size = 24
+		tag.pixel_size = 0.0050
+		EclipseAAATheme.style_label_3d(tag, false, Color(0.96, 0.86, 0.50))
 		root.add_child(tag)
 		npcs_root.add_child(root)
 		if sp != null:
@@ -1715,8 +1712,14 @@ func _update_turrets_and_fumes(_delta: float) -> void:
 	for sh_rec: Dictionary in _shards:
 		if not bool(sh_rec.get("collected", false)):
 			var sh_node: Node3D = sh_rec.get("node", null) as Node3D
+			var bob: float = sin(_hazard_time * 2.8) * 0.09
 			if sh_node != null:
-				sh_node.position.y = float(sh_rec.get("base_y", 1.1)) + sin(_hazard_time * 2.8) * 0.09
+				sh_node.position.y = float(sh_rec.get("base_y", 1.1)) + bob
+			var sh_lbl: Label3D = sh_rec.get("label", null) as Label3D
+			if sh_lbl != null:
+				sh_lbl.position.y = float(sh_rec.get("base_y", 1.1)) + 0.72 + bob
+				var glow: float = 0.5 + 0.5 * sin(_hazard_time * 3.4)
+				sh_lbl.modulate = Color(0.55, 0.96, 0.90).lerp(Color(0.98, 0.86, 0.48), glow * 0.42)
 	for kt: Dictionary in _interact_targets:
 		if kt.get("kind", &"") == &"key_item" and not bool(kt.get("used", false)):
 			var kn: Node3D = kt.get("node", null) as Node3D
@@ -1885,6 +1888,9 @@ func trigger_active_interaction() -> void:
 			var orb: Node3D = rec["node"] as Node3D
 			if orb != null:
 				orb.visible = false
+			var sh_lbl_hide: Label3D = rec.get("label", null) as Label3D
+			if sh_lbl_hide != null:
+				sh_lbl_hide.visible = false
 			SaveManager.current_data["scarab_shards"] = maxi(int(SaveManager.current_data.get("scarab_shards", 0)), int(rec["shard_num"]))
 			SaveManager.save_game(SaveManager.current_data)
 			AudioManager.play_sfx_3d(&"s1_pickup_scarab_shard", Vector3(float(rec["x"]), 1.1, 0.0), 0.02, -1.5)

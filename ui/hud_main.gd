@@ -319,9 +319,10 @@ func _exit_tree() -> void:
 
 
 func _setup_aaa_chrome() -> void:
-	EclipseAAATheme.style_header(banner_title, 14, EclipseAAATheme.GOLD_BRIGHT)
+	EclipseAAATheme.style_header(banner_title, 15, EclipseAAATheme.GOLD_BRIGHT, true)
+	banner_objective.add_theme_font_override("font", EclipseAAATheme.get_header_font())
 	banner_objective.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
-	EclipseAAATheme.style_header(boss_name_label, 15, EclipseAAATheme.GOLD_BRIGHT)
+	EclipseAAATheme.style_header(boss_name_label, 16, EclipseAAATheme.GOLD_BRIGHT, true)
 	EclipseAAATheme.style_header(ammo_label, 16, EclipseAAATheme.IVORY)
 	EclipseAAATheme.style_header(gold_label, 13, EclipseAAATheme.GOLD_BRIGHT)
 	EclipseAAATheme.style_header(shards_label, 13, EclipseAAATheme.CYAN)

@@ -26,6 +26,12 @@
 
 ## GPU Runtime Screenshot Captures (`1280x720`, `gl_compatibility`)
 Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
+- `fonts_title_screen.png`
+- `fonts_l03_trench.png`
+- `fonts_l04_shard1.png`
+- `fonts_l08_shard2.png`
+- `fonts_l14_shard3.png`
+- `fonts_l15_shard4.png`
 - `prop_audit_l03_trench.png`
 - `prop_audit_l04_steam.png`
 - `prop_audit_l04_shard1.png`

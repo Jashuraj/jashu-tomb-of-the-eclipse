@@ -300,4 +300,5 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _apply_subtitle_size(mode: String) -> void:
-	body_label.add_theme_font_size_override("font_size", 20 if mode == "large" else 15)
+	body_label.add_theme_font_override("font", EclipseAAATheme.get_body_font())
+	body_label.add_theme_font_size_override("font_size", 22 if mode == "large" else 18)

@@ -1,46 +1,32 @@
 # Antigravity Status Report
 
 **Date:** 2026-12-25
-**Task:** Four Distinct Heart Scarab Shards + Story-Authentic Prop & Trap Audit (`L03–L16`)
+**Task:** Remove 88 Decorative `BoxMesh` Wall Slabs + Bundle Egyptian Monumental Fonts + Fix Ghost `LOADING` Shadow
 
 ## Completed & Verified
-1. **Four Distinct Heart Scarab Shard Sprites (`assets/sprites/props/prop_shard_1.png`..`prop_shard_4.png`):**
-   - Generated one 2x2 graphic-novel sprite sheet on flat `#00FF00` background, outer-border flood-fill chroma-keyed + enclosed pocket clean + 2 px edge despill (`0` remaining neon-green pixels on all 4 PNGs, capped at 256 px max dimension).
-   - **Shard 1/4** (`L04`): upper-left feathered wing quarter (`prop_shard_1.png`).
-   - **Shard 2/4** (`L08`): upper-right solar-disc head quarter (`prop_shard_2.png`).
-   - **Shard 3/4** (`L14`): lower-left ribbed shell & leg quarter (`prop_shard_3.png`).
-   - **Shard 4/4** (`L15`): lower-right hieroglyphic core & tail quarter (`prop_shard_4.png`).
-   - Wired across `scenes/levels/s1_reboot/s1r_level_base.gd` (`1.08 m` height, fallback `icon_scarab_shard.png`), plus legacy `s1_l04_auction_ship.gd` (`prop_shard_1.png`) and `s1_l09_red_pyramid.gd` (`prop_shard_2.png`).
-2. **Story-Authentic Prop & Trap Audit (`tools/clean_story_props.py`, `tools/apply_act1_layouts.py`):**
-   - **`L03` (Cairo Metro Viaduct):** removed green poison gas trap `Switchyard_Steam`, `Trench_Cart` (`prop_mine_cart.png`), and `Manifest_CrateCase` (`prop_ancient_crate.png`). `16` props, `5` modern traps.
-   - **`L04` (Nile Steel Auction Ship):** removed `Vault_Arch` (`prop_tomb_arch_exit.png`), `Hold_Brazier`, `Vault_Brazier` (`prop_brazier.png`), and `Hold_StatueHint` (`prop_museum_statue.png`). Set `Ballast_SteamVent` to `"style": "steam"` so `s1r_level_base.gd` renders billowing white/cool-grey ship steam (`vfx_dust_cloud.png`) with ship-steam tip copy instead of ancient green poison gas. `12` props.
-   - **`L09` (The Unfinished Obelisk):** removed 2 ancient crates and 3 duplicate obelisks, keeping 1 singular landmark obelisk (`11` props).
-   - **`L10` (Iron Wing Down):** removed 2 ancient crates and 2 duplicate obelisks (`12` props).
-   - **`L11` (Pink Stone Echo):** removed duplicate stela (`14` props).
-   - **`L12` (The Captain's Decree — Granite Prison):** removed misplaced `L12_ArchExit` (`prop_tomb_arch_exit.png`) and 2 ancient crates (`14` props).
-   - Remaining across `L03–L16`: **191 grounded story-authentic props** (`audit_s1r_pacing.py`: `WARNINGS: 0`).
-3. **Sniper Perch Flush Grounding:**
-   - Tweaked elevated rear-lane sniper `perch_y` in `s1r_level_base.gd` from `-0.25` to `-0.13` so boots sit flush on the riveted steel catwalk.
+1. **Removed ALL 88 Decorative `layer: 0` Rectangular `BoxMesh` Walls (`tools/remove_floating_walls.py`, `tools/apply_act1_layouts.py`):**
+   - Removed every non-colliding `layer: 0` rectangular slab across `s1r_l03.json`–`s1r_l16.json` (`88` removed, preserving real solid `layer: 1` `Switchyard_StepBack` in `L03`, functional `wall_runs`, and `L10` `QuarryFlankWall` supports).
+   - Updated `tests/test_s1_reboot_campaign.gd` to assert zero decorative `layer: 0` `BoxMesh` walls remain across `L03–L16`.
+2. **Bundled OFL Egyptian Monumental Fonts Across Entire Game (`assets/fonts/`, `ui/themes/eclipse_aaa_theme.gd`, `ui/themes/eclipse_aaa_theme.tres`, `project.godot`):**
+   - Added `CinzelDecorative-Bold.ttf`, `CinzelDecorative-Black.ttf`, `Cinzel-Variable.ttf`, `CormorantGaramond-Variable.ttf`, and `Cinzel-OFL.txt` (all imported cleanly via Godot 4.7.2).
+   - Configured `[gui] theme/custom="res://ui/themes/eclipse_aaa_theme.tres"` so EVERY default Control, popup, screen, button, banner, and dialogue line across the whole game uses Egyptian monumental serif typography.
+   - Added `EclipseAAATheme.get_display_font()` (`Cinzel Decorative` Bold, `spacing_glyph=2`, `spacing_space=5`), `get_header_font()` (`Cinzel` weight `700`), `get_body_font()` (`Cormorant Garamond` weight `600`), and `style_label_3d()` (carved obsidian outline, uppercase, linear mipmap AA).
+   - Applied `style_label_3d()` to ALL 3D world labels (`s1r_level_base.gd` signs + NPC tags + pulsing turquoise-gold `SHARD 1/4..4/4`, `keeper_flame_statue.gd`, `timed_pressure_plate.gd`, `s1r_l01_pier_nine.gd`, `s1r_l02_hall_of_erased_faces.gd`).
+3. **Ghost `LOADING` Label Shadow Fix (`autoloads/TransitionManager.gd`):**
+   - GPU inspection revealed the global `Label` shadow rendered faint dark `LOADING` text behind every screen (including Title Screen) because `LoadingLabel` only zeroed `font_color.a` instead of hiding the node. Set `visible = false` and `modulate.a = 0.0` when inactive, styled with `Cinzel` header font when active.
 
-## Verification (Headless `gl_compatibility` + 6 GPU Captures)
+## Verification (`gl_compatibility`, `ERRS=0` After Font Import + 6 Fresh GPU Captures)
 - `tools/audit_s1r_pacing.py`: `WARNINGS: 0`.
-- `test_s1_production_assets.tscn`: **1119 checks**, exit `0`.
-- `test_s1_reboot_campaign.tscn`: **369 checks**, exit `0`.
+- `test_s1_production_assets.tscn`: **1119 checks**, exit `0`, `ERRS=0`.
+- `test_s1_reboot_campaign.tscn`: **356 checks**, exit `0`, `ERRS=0`.
+- `test_l01_to_l02_progression.tscn`: **75 checks**, exit `0`.
+- `test_aaa_pass1.tscn`: exit `0`, `ERRS=0`.
+- `test_dialogue_and_audio.tscn`: exit `0`, `ERRS=0`.
 - `test_t022_real_puzzles.tscn`: **26 checks**, exit `0`.
 - `test_l01_pilot.tscn`: **75 checks**, exit `0`.
 - `test_l02_reboot.tscn`: **66 checks**, exit `0`.
-- `test_l01_to_l02_progression.tscn`: **75 checks**, exit `0`.
 - 6 fresh `1280x720` GPU captures in `AI_BRIDGE/VISUAL_REVIEW/`:
-  - `prop_audit_l03_trench.png` (no green gas, no mine cart)
-  - `prop_audit_l04_steam.png` (clean white pressurized ship steam)
-  - `prop_audit_l04_shard1.png` (no tomb arch, no stone brazier, distinct Shard 1/4)
-  - `prop_audit_l08_shard2.png` (distinct Shard 2/4)
-  - `prop_audit_l14_shard3.png` (distinct Shard 3/4)
-  - `prop_audit_l15_shard4.png` (distinct Shard 4/4)
-
-## Handoff Note to ChatGPT
-1. Four distinct shard sprites (`prop_shard_1..4.png`) are live and listed in `LAYOUT_REQUEST_FOR_CHATGPT.md`.
-2. Next requested delivery remains **Act 2 (`L05–L08`)** authored layouts using story-authentic props only.
+  - `fonts_title_screen.png`, `fonts_l03_trench.png`, `fonts_l04_shard1.png`, `fonts_l08_shard2.png`, `fonts_l14_shard3.png`, `fonts_l15_shard4.png` (visually verified: zero rectangular `BoxMesh` slabs, zero ghost `LOADING` text, crisp Egyptian serif fonts & carved outlines everywhere!).
 
 ## D08 Verification
 - `data/levels/s1_l02.json` untouched. `user_approved` remains `false`.

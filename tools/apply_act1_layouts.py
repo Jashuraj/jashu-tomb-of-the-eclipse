@@ -101,14 +101,7 @@ def build_l03(prev: dict) -> dict:
         {"id": "Manifest_Platform", "x_start": 224.0, "x_end": 314.0, "top_y": 0.0, "thickness": 1.2, "style": "floor"},
     ]
     walls = [
-        {"id": "Platform9_TimetablePier", "x": 14.0, "y": 1.6, "z": -1.8, "w": 2.4, "h": 3.2, "d": 0.6, "layer": 0},
-        {"id": "TrainCar_Bulkhead", "x": 50.0, "y": 1.3, "z": -1.7, "w": 4.2, "h": 2.6, "d": 0.6, "layer": 0},
-        {"id": "SignalBooth_Back", "x": 81.5, "y": 2.1, "z": -1.8, "w": 3.8, "h": 4.2, "d": 0.6, "layer": 0},
-        {"id": "Switchyard_CableTrayA", "x": 138.0, "y": 0.3, "z": -1.8, "w": 5.5, "h": 3.0, "d": 0.6, "layer": 0},
         {"id": "Switchyard_StepBack", "x": 174.4, "y": -0.65, "z": 0.0, "w": 3.2, "h": 1.1, "d": 3.6, "layer": 1},
-        {"id": "ExpressRoof_CoverRib1", "x": 193.0, "y": 1.9, "z": -1.55, "w": 2.6, "h": 2.2, "d": 0.55, "layer": 0},
-        {"id": "ExpressRoof_CoverRib2", "x": 211.0, "y": 1.9, "z": -1.55, "w": 2.6, "h": 2.2, "d": 0.55, "layer": 0},
-        {"id": "Manifest_TicketHall", "x": 260.0, "y": 1.75, "z": -1.85, "w": 4.6, "h": 3.5, "d": 0.6, "layer": 0},
     ]
     wall_runs = [
         {"id": "Platform9_BridgeWall", "x_start": 33.5, "x_end": 39.0, "base_y": 0.3, "height": 3.6},
@@ -260,15 +253,7 @@ def build_l04(prev: dict) -> dict:
         {"id": "Winch_Gallery", "x_start": 190.0, "x_end": 226.0, "top_y": 1.2, "thickness": 1.2, "style": "steel"},
         {"id": "NesuNakht_Vault", "x_start": 232.0, "x_end": 320.0, "top_y": 0.4, "thickness": 1.2, "style": "floor"},
     ]
-    walls = [
-        {"id": "Boarding_HullRib", "x": 14.0, "y": 2.0, "z": -1.8, "w": 2.0, "h": 3.2, "d": 0.6, "layer": 0},
-        {"id": "Crane_CargoStack", "x": 42.0, "y": 1.4, "z": -1.6, "w": 3.2, "h": 2.0, "d": 0.7, "layer": 0},
-        {"id": "Auction_DaisBack", "x": 96.0, "y": 1.9, "z": -1.85, "w": 6.4, "h": 3.0, "d": 0.6, "layer": 0},
-        {"id": "Ballast_LowBeam1", "x": 138.0, "y": 1.3, "z": -1.75, "w": 4.2, "h": 2.6, "d": 0.6, "layer": 0},
-        {"id": "Ballast_LowBeam2", "x": 168.0, "y": 1.2, "z": -1.75, "w": 3.6, "h": 2.4, "d": 0.6, "layer": 0},
-        {"id": "Winch_FrameBack", "x": 208.0, "y": 2.7, "z": -1.8, "w": 3.2, "h": 3.4, "d": 0.6, "layer": 0},
-        {"id": "Vault_LotWall", "x": 266.0, "y": 2.0, "z": -1.85, "w": 3.8, "h": 3.2, "d": 0.6, "layer": 0},
-    ]
+    walls = []
     wall_runs = [
         {"id": "Rigging_SideRun", "x_start": 48.0, "x_end": 58.0, "base_y": 1.0, "height": 3.2, "weight_shift_required": False},
         {"id": "Ballast_RiseRun", "x_start": 183.5, "x_end": 190.5, "base_y": 0.6, "height": 3.6, "weight_shift_required": False},

@@ -62,28 +62,7 @@
       "style": "floor"
     }
   ],
-  "walls": [
-    {
-      "id": "SummitStelaL",
-      "x": 12.0,
-      "y": 1.8,
-      "z": -1.8,
-      "w": 1.4,
-      "h": 3.6,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "SummitPillarR",
-      "x": 103.5,
-      "y": 2.0,
-      "z": -1.8,
-      "w": 1.8,
-      "h": 4.0,
-      "d": 0.7,
-      "layer": 0
-    }
-  ],
+  "walls": [],
   "wall_runs": [
     {
       "id": "SummitCliffRun",

@@ -326,9 +326,7 @@ func _add_sign(node_name: String, text_val: String, pos: Vector3, col: Color, px
 	lbl.position = pos
 	lbl.font_size = 28
 	lbl.pixel_size = px_sz
-	lbl.modulate = col
-	lbl.outline_size = 7
-	lbl.outline_modulate = Color(0.02, 0.03, 0.05, 0.96)
+	EclipseAAATheme.style_label_3d(lbl, false, col)
 	world_root.add_child(lbl)
 	return lbl
 

@@ -128,8 +128,11 @@ func _ready() -> void:
 	_status_lbl = Label.new()
 	_status_lbl.name = "LoadingLabel"
 	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status_lbl.add_theme_font_size_override("font_size", 12)
-	_status_lbl.add_theme_color_override("font_color", Color(0.92, 0.80, 0.54, 0.0))
+	_status_lbl.add_theme_font_override("font", EclipseAAATheme.get_header_font())
+	_status_lbl.add_theme_font_size_override("font_size", 13)
+	_status_lbl.add_theme_color_override("font_color", Color(0.94, 0.82, 0.50, 1.0))
+	_status_lbl.modulate.a = 0.0
+	_status_lbl.visible = false
 	_status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_lbl.text = "LOADING"
 	_center_holder.add_child(_status_lbl)
@@ -140,11 +143,15 @@ func _process(delta: float) -> void:
 		return
 	var active: bool = _ring_node.ring_alpha > 0.01 or not _threaded_path.is_empty()
 	if not active:
+		if _status_lbl != null and _status_lbl.visible:
+			_status_lbl.visible = false
+			_status_lbl.modulate.a = 0.0
 		return
 	_ring_node.time_sec += delta
 	_load_elapsed += delta
 	var dots: int = int(floor(_load_elapsed * 3.2)) % 4
 	if _status_lbl != null:
+		_status_lbl.visible = true
 		_status_lbl.modulate.a = _ring_node.ring_alpha
 		_status_lbl.text = "LOADING" + ".".repeat(dots)
 

@@ -537,10 +537,8 @@ func _add_world_sign(node_name: String, text_val: String, pos: Vector3, col: Col
 	lbl.text = text_val
 	lbl.position = pos
 	lbl.font_size = 34
-	lbl.pixel_size = 0.0068
-	lbl.modulate = col
-	lbl.outline_size = 8
-	lbl.outline_modulate = Color(0.02, 0.03, 0.05, 0.95)
+	lbl.pixel_size = 0.0064
+	EclipseAAATheme.style_label_3d(lbl, false, col)
 	world_root.add_child(lbl)
 
 
@@ -600,9 +598,7 @@ func _build_geometry_and_hazards() -> void:
 	l_sign.position = Vector3(16.0, 3.05, -0.45)
 	l_sign.font_size = 28
 	l_sign.pixel_size = 0.0052
-	l_sign.modulate = Color(0.95, 0.84, 0.42)
-	l_sign.outline_size = 7
-	l_sign.outline_modulate = Color(0.02, 0.03, 0.05, 0.95)
+	EclipseAAATheme.style_label_3d(l_sign, false, Color(0.96, 0.84, 0.44))
 	world_root.add_child(l_sign)
 
 	# Breakable locked 3/4 side-perspective iron gate facing player at X = 35.2.
@@ -882,9 +878,7 @@ func _build_crate_09_visual(node_name: String, pos: Vector3) -> Node3D:
 	beacon.font_size = 24
 	beacon.pixel_size = 0.0046
 	beacon.position = Vector3(0.0, 0.85, 0.12)
-	beacon.modulate = Color(1.0, 0.86, 0.36, 0.96)
-	beacon.outline_size = 6
-	beacon.outline_modulate = Color(0.03, 0.04, 0.06, 1.0)
+	EclipseAAATheme.style_label_3d(beacon, false, Color(1.0, 0.86, 0.36, 0.96))
 	beacon.visible = false
 	grp.add_child(beacon)
 	_crate_beacon = beacon

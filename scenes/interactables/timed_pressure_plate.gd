@@ -67,8 +67,7 @@ func _build_visuals() -> void:
 	_label = Label3D.new()
 	_label.text = "STEP TO OPEN"
 	_label.font_size = 26
-	_label.modulate = Color(0.96, 0.84, 0.48, 0.95)
-	_label.outline_size = 6
+	EclipseAAATheme.style_label_3d(_label, false, Color(0.96, 0.84, 0.48, 0.96))
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.position = Vector3(0.0, 1.45, 0.0)
 	add_child(_label)

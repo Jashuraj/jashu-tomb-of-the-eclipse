@@ -166,9 +166,7 @@ func _build_visuals() -> void:
 	_prompt_label.font_size = 24
 	_prompt_label.pixel_size = 0.0046
 	_prompt_label.position = Vector3(0.0, 3.30, -0.10)
-	_prompt_label.modulate = Color(0.96, 0.86, 0.56, 0.95)
-	_prompt_label.outline_size = 6
-	_prompt_label.outline_modulate = Color(0.02, 0.03, 0.05, 1.0)
+	EclipseAAATheme.style_label_3d(_prompt_label, false, Color(0.96, 0.86, 0.52, 0.96))
 	add_child(_prompt_label)
 
 

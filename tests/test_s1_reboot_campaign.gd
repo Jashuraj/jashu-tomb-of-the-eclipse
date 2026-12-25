@@ -215,9 +215,10 @@ func _run_all() -> void:
 			var end_scenes: Array = (end_j as Dictionary).get("scenes", []) if typeof(end_j) == TYPE_DICTIONARY else []
 			_assert(end_scenes.size() == 6, "L16 ending comic must present 6 betrayal/seal/rescue scenes (got %d)" % end_scenes.size())
 
-		# T-013 checks: distinct authored walls, >= 2 checkpoints, zero capsule NPCs across L03-L16.
+		# T-013 checks: >= 2 checkpoints, zero non-colliding BoxMesh wall slabs, zero capsule NPCs across L03-L16.
 		_assert(lvl.spawned_checkpoint_count >= 2, "L%02d must have >= 2 checkpoints (got %d)" % [num, lvl.spawned_checkpoint_count])
-		_assert((lvl.level_data.get("walls", []) as Array).size() >= 2, "L%02d must include authored walls/pillars" % num)
+		for w_raw: Variant in (lvl.level_data.get("walls", []) as Array):
+			_assert(int((w_raw as Dictionary).get("layer", 0)) != 0, "L%02d must not contain decorative layer=0 BoxMesh wall slabs" % num)
 		for npc_node: Node in lvl.npcs_root.get_children():
 			var has_anim_sp: bool = false
 			for nc: Node in npc_node.get_children():

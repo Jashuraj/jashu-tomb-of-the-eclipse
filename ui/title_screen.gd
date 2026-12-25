@@ -86,7 +86,7 @@ func _ready() -> void:
 	get_tree().paused = false
 
 	EclipseAAATheme.apply_to($CanvasLayer/SafeArea)
-	EclipseAAATheme.style_header(title_label, 30, EclipseAAATheme.IVORY)
+	EclipseAAATheme.style_header(title_label, 30, EclipseAAATheme.IVORY, true)
 	title_label.text = GameManager.GAME_TITLE
 	if ResourceLoader.exists(TITLE_LOGO_PATH):
 		title_logo.texture = load(TITLE_LOGO_PATH) as Texture2D
