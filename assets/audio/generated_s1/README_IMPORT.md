@@ -1,1 +1,0 @@
-# JASHU Season 1 Audio Starter Pack\n\nOriginal procedural 48 kHz stereo OGG. Ambience loops are under ambience/; one-shots under sfx/. See AUDIO_MANIFEST.json.\n\nUse the L16-only story_oath_stone_three_knocks.ogg only for the Oath Stone echo. Never use it for Crate 09. Preserve existing L01/L02 audio. This pack is not final orchestral music, recorded Foley or VO.\n
