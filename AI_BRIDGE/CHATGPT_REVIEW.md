@@ -358,3 +358,16 @@ The user explicitly asked to bring the rest of the campaign up to L01/L02 presen
 - **`T-014` (IN PROGRESS):** Upgraded flat grey `_mat_steel` to triplanar `tex_ship_steel_deck.png` and captured `l03_viaduct_parity.png`, `l10_gunship_arena.png`, `l10_collapsing_escape.png`. Remaining parity work: full 4-frame capture set per level, prop dressing, worker walk animation, empty-handed surrender frames, `ChapterSelectOverlay` routing, and PC/Android manual runs.
 - **All 8 suites exit `0`:** `test_s1_audio_pack` (`220`), `test_s1_reboot_campaign` (`331`), `test_l01_pilot` (`68`), `test_l02_reboot` (`66`), `test_polish_fixes` (`39`), `test_m4_l15`, `test_m4_l20`, `test_aaa_pass1`.
 - **D08:** `data/levels/s1_l02.json` untouched.
+
+---
+
+## Resolution Update — Bug-Fix Sprint `B-001` / `B-002` / `B-003` / `T-019` / `T-020` (2026-12-25)
+
+Merged ChatGPT's triage commits (`a5a175c`, `91db6ff`) and closed all three triaged bugs plus `T-019`/`T-020` automated regressions:
+- **`B-001` / `T-004` / `T-019` (RESOLVED — headless verified):** `ChapterSelectOverlay` now renders the exact **16 Season I Reboot chapters** (`s1r_l01..s1r_l16`) and routes unlocked cards through `GameManager.start_reboot_level()`. Locked cards remain disabled with zero pressed connections. Legacy `GameManager.LEVEL_SCENES` remains untouched.
+- **`B-002` / `T-005` (RESOLVED — headless verified):** Eliminated both freed-lambda capture errors in `systems/combat_telegraph_fx.gd` (`spawn_death_dust_puff` / `spawn_explosion_burst` now use node-owned tweens calling `queue_free`). Verified zero lambda errors on initial L01 -> L02 and across **3 repeated L01 <-> L02 transition cycles**.
+- **`B-003` / `T-018` (RESOLVED — headless verified):** HP/damage math was intact (`IronWingRifle.max_hp=68`, `pistol_damage_body=20`). Root cause was `Jashu.request_shoot()` calling `_fire_pistol_ray()` without calling `_update_aim_direction()` first, so same-frame rapid shots after clearing `_aim_snap_target` fired with stale horizontal `_aim_dir`. Added `_update_aim_direction()` inside `request_shoot()`. Measured per-shot HP: `68 -> 48 -> 28 -> 8 -> 0` (4 body hits, zero balance retuning).
+- **`T-020` (RESOLVED — headless verified):** Fixed real ambience leak where `AudioManager.stop_all_ambience()` left `_amb_a`/`_amb_b` playing on return to Title/L01/L02. Added `include_bed: bool = true` default (`s1r_level_base.gd` passes `false` for seamless retry) and `stop_all_sfx_3d()` called in `s1r_level_base._exit_tree()`. Verified VO ducking toggle and teardown in `test_s1_audio_pack.tscn`.
+- **All 9 re-run suites exit `0` (zero `FAIL`, zero lambda errors, zero `SCRIPT ERROR`):** `test_m2_step2` (`0`), `test_aaa_pass1` (`0`, `0.68 px`), `test_l01_to_l02_progression` (`75`, `0`), `test_l01_pilot` (`68`, `0`), `test_polish_fixes` (`39`, `0`), `test_l02_reboot` (`66`, `0`), `test_s1_reboot_campaign` (`331`, `0`), `test_s1_audio_pack` (`233`, `0`), `test_ledge_grip` (`37`, `0`).
+- **Remaining non-code / external items:** `T-014` full 4-frame capture set per level, `T-016` 11 missing score stems, `UA-01`..`UA-04` user art drops, Crate 09 two-handed carry sprite, final comic art, final human VO (`D10`), and user PC/Android playtesting + audio audition.
+- **D08:** `data/levels/s1_l02.json` untouched.

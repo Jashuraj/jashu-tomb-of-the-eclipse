@@ -229,7 +229,7 @@ func _ready() -> void:
 
 	if ResourceLoader.exists(_music_explore):
 		AudioManager.play_music(_music_explore, 0.85)
-	AudioManager.stop_all_ambience()
+	AudioManager.stop_all_ambience(false)
 	player.floor_surface = LEVEL_FLOOR_SURFACES.get(level_num, &"stone") as StringName
 	var amb_path: String = str(LEVEL_AMBIENCE_PATHS.get(level_num, ""))
 	if not amb_path.is_empty():
@@ -266,6 +266,7 @@ func _exit_tree() -> void:
 	if CheckpointManager.checkpoint_activated.is_connected(_on_checkpoint_activated):
 		CheckpointManager.checkpoint_activated.disconnect(_on_checkpoint_activated)
 	AudioManager.stop_vo()
+	AudioManager.stop_all_sfx_3d()
 	Engine.time_scale = 1.0
 	if hud != null and is_instance_valid(hud):
 		hud.hide_boss_bar()

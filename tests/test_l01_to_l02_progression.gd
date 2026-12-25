@@ -169,6 +169,57 @@ func _run_all() -> void:
 		title.queue_free()
 	await tree.process_frame
 
+	# 6b. B-002: Repeat L01 -> L02 TransitionManager swap 3 cycles (zero stale lambdas).
+	for cyc: int in 3:
+		var t_l1: Error = TransitionManager.transition_to_scene(L01_PATH, 0.08)
+		_assert(t_l1 == OK, "Cycle %d L01 transition failed" % (cyc + 1))
+		var c_l1: Node = await _wait_for_scene_class(L01_PATH)
+		_assert(c_l1 != null and c_l1.scene_file_path == L01_PATH, "Cycle %d did not land on L01" % (cyc + 1))
+		if c_l1 is S1RebootL01PierNine and (c_l1 as S1RebootL01PierNine).is_opening_comic_active():
+			(c_l1 as S1RebootL01PierNine).skip_opening_comic()
+		var t_l2: Error = TransitionManager.transition_to_scene(L02_PATH, 0.08)
+		_assert(t_l2 == OK, "Cycle %d L02 transition failed" % (cyc + 1))
+		var c_l2: Node = await _wait_for_scene_class(L02_PATH)
+		_assert(c_l2 != null and c_l2.scene_file_path == L02_PATH, "Cycle %d did not land on L02" % (cyc + 1))
+		if c_l2 is S1RebootL02HallOfErasedFaces:
+			(c_l2 as S1RebootL02HallOfErasedFaces).skip_active_comic()
+
+	# 6c. B-001 / T-019: Chapter Select launches reboot L03 when unlocked, blocks locked L04, keeps legacy intact.
+	if is_instance_valid(tree.current_scene) and tree.current_scene != self:
+		tree.current_scene.queue_free()
+		await tree.process_frame
+	var l03_path: String = str(GameManager.REBOOT_LEVEL_SCENES.get(3, ""))
+	for ri: int in range(1, 17):
+		var rp: String = str(GameManager.REBOOT_LEVEL_SCENES.get(ri, ""))
+		_assert(not rp.is_empty() and ResourceLoader.exists(rp), "Missing reboot scene for L%02d: %s" % [ri, rp])
+	SaveManager.current_data["unlocked_levels"] = [1, 2, 3]
+	var cs_host: TitleScreen = (load(GameManager.TITLE_SCENE_PATH) as PackedScene).instantiate() as TitleScreen
+	tree.root.add_child(cs_host)
+	tree.current_scene = cs_host
+	await tree.process_frame
+	var cs: ChapterSelectOverlay = cs_host.open_chapter_select()
+	await tree.process_frame
+	_assert(cs.cards_grid.get_child_count() == 16, "Chapter Select must render 16 reboot cards")
+	var btn4: Button = cs.get_card_button(4)
+	_assert(btn4 != null and btn4.disabled and btn4.pressed.get_connections().is_empty(), "Locked Chapter 4 card must be disabled with zero launch connections")
+	var btn3: Button = cs.get_card_button(3)
+	_assert(btn3 != null and not btn3.disabled, "Unlocked Chapter 3 card must be enabled")
+	btn3.pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	var cur3: Node = tree.current_scene
+	_assert(cur3 != null and cur3.scene_file_path == l03_path, "Chapter Select card 3 must load reboot L03 (got %s)" % [cur3.scene_file_path if cur3 != null else "null"])
+	_assert(str(SaveManager.current_data.get("reboot_resume_scene", "")) == l03_path, "Launching L03 must update reboot_resume_scene")
+	_assert(GameManager.LEVEL_SCENES.get(2, "") == "res://scenes/levels/s1_l02_cairo_museum.tscn", "Legacy LEVEL_SCENES[2] must remain unchanged")
+	if is_instance_valid(cur3) and cur3 != self:
+		cur3.queue_free()
+	AudioManager.stop_music(0.0)
+	AudioManager.stop_all_ambience()
+	await tree.process_frame
+	SaveManager.current_data["unlocked_levels"] = [1, 2]
+	SaveManager.current_data["reboot_resume_scene"] = L02_PATH
+	SaveManager.save_game(SaveManager.current_data, SaveManager.DEFAULT_SLOT_PATH)
+
 	# 7. Verify disk persistence across reload.
 	var reloaded: Dictionary = SaveManager.load_or_default(SaveManager.DEFAULT_SLOT_PATH)
 	_assert(int(reloaded.get("expedition_coins", -1)) == 240, "Disk save lost coins")

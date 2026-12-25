@@ -1544,6 +1544,7 @@ func request_shoot() -> void:
 	if ammo_mag <= 0:
 		request_reload()
 		return
+	_update_aim_direction()
 	ammo_mag -= 1
 	_fire_cooldown = tuning.pistol_fire_interval
 	_shoot_anim_timer = 0.28

@@ -157,9 +157,14 @@ func _run_all() -> void:
 	lvl.player._fire_cooldown = 0.0
 	lvl._update_tutorials_and_beacon()
 	_assert(lvl.hud.get_active_tutorial_id() == &"l2_bg_sniper", "L2 sniper tutorial missing")
-	for _si: int in 4:
+	var expected_hp: Array[int] = [48, 28, 8, 0]
+	var shot_hps: Array[int] = []
+	for si: int in 4:
 		lvl.player._fire_cooldown = 0.0
 		lvl.player.request_shoot()
+		shot_hps.append(rw.hp)
+		_assert(rw.hp == expected_hp[si], "Sniper HP after body shot %d mismatch (got %d, expected %d)" % [si + 1, rw.hp, expected_hp[si]])
+	print("M2 SNIPER BODY SHOTS: 68 -> %s (pistol_damage_body=%d)" % [" -> ".join(shot_hps.map(func(v: int) -> String: return str(v))), lvl.player.tuning.pistol_damage_body])
 	_assert(rw.is_dead, "Four body shots must kill 68-HP Wing 3 sniper")
 
 	# 6. Level Complete stats & unlock L3

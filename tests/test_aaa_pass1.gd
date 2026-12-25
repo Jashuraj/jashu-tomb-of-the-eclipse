@@ -131,9 +131,14 @@ func _run_all() -> void:
 	var cs: ChapterSelectOverlay = title.open_chapter_select()
 	await tree.process_frame
 	_assert(cs != null, "ChapterSelectOverlay failed to open")
-	_assert(cs.cards_grid.get_child_count() == 20, "ChapterSelect must have 20 Season I cards")
+	_assert(cs.cards_grid.get_child_count() == 16, "ChapterSelect must have 16 Reboot Season I cards")
 	_assert(not cs.get_card_button(1).disabled and not cs.get_card_button(2).disabled, "Chapters 1-2 must be unlocked")
 	_assert(cs.get_card_button(4).disabled, "Chapter 4 must be locked")
+	_assert(str(GameManager.REBOOT_LEVEL_SCENES.get(1, "")).ends_with("s1r_l01_pier_nine.tscn"), "Reboot L01 path mismatch")
+	_assert(str(GameManager.REBOOT_LEVEL_SCENES.get(2, "")).ends_with("s1r_l02_hall_of_erased_faces.tscn"), "Reboot L02 path mismatch")
+	_assert(str(GameManager.REBOOT_LEVEL_SCENES.get(3, "")).ends_with("s1r_l03_the_night_viaduct.tscn"), "Reboot L03 path mismatch")
+	_assert(str(GameManager.REBOOT_LEVEL_SCENES.get(16, "")).ends_with("s1r_l16_the_oath_stone.tscn"), "Reboot L16 path mismatch")
+	_assert(str(GameManager.LEVEL_SCENES.get(2, "")).ends_with("s1_l02_cairo_museum.tscn"), "Legacy LEVEL_SCENES[2] must stay intact")
 	var card1: Node = cs.cards_grid.get_child(0)
 	var rank_found: bool = false
 	for l: Node in card1.find_children("*", "Label", true, false):

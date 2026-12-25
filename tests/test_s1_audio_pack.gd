@@ -83,6 +83,19 @@ func _run() -> void:
 		_assert(not seen_amb.has(ap), "Duplicate ambience bed assigned on L%02d: %s" % [ln, ap])
 		seen_amb[ap] = true
 
+	AudioManager.play_ambience(l03_amb, 0.2, -15.0)
+	_assert(AudioManager.current_ambience_path == l03_amb, "Ambience path did not update to L03")
+	AudioManager.stop_all_ambience(false)
+	_assert(AudioManager.current_ambience_path == l03_amb, "stop_all_ambience(false) must preserve ambience bed across same-level retry")
+	AudioManager.stop_all_ambience()
+	_assert(AudioManager.current_ambience_path.is_empty(), "stop_all_ambience() must clear ambience bed on scene leave")
+	AudioManager.stop_all_sfx_3d()
+	for p3: AudioStreamPlayer3D in AudioManager._sfx3d_pool:
+		_assert(not p3.playing, "3D SFX pool player still playing after stop_all_sfx_3d()")
+	AudioManager.play_vo("res://assets/audio/voice/s1/l01/S1_L01_COMIC_02.ogg")
+	_assert(AudioManager.is_vo_ducking(), "play_vo() must enable ducking")
+	AudioManager.stop_vo()
+	_assert(not AudioManager.is_vo_ducking(), "stop_vo() must disable ducking")
 	AudioManager.stop_ambience_bed(0.0)
 	if _failures.is_empty():
 		print("ALL S1 AUDIO PACK TESTS PASSED (%d checks)" % _passed)

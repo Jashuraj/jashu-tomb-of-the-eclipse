@@ -643,9 +643,17 @@ func set_harbor_alarm(active: bool) -> void:
 		_alarm_player.stop()
 
 
-func stop_all_ambience() -> void:
+func stop_all_ambience(include_bed: bool = true) -> void:
 	set_rain_ambience(false)
 	set_harbor_alarm(false)
+	if include_bed:
+		stop_ambience_bed(0.0)
+
+
+func stop_all_sfx_3d() -> void:
+	for p3: AudioStreamPlayer3D in _sfx3d_pool:
+		if p3 != null:
+			p3.stop()
 
 
 func push_music_override(track_path: String, fade_sec: float = 0.7) -> void:

@@ -7,17 +7,17 @@
 | --- | --- | --- | --- | --- |
 | `tests/test_polish_fixes.tscn` | 39 | 0 | PASS | Crate tutorial, exact drop transform, unsafe drop block, no teleport, AABB crane dmg + i-frames, Crate 09 41% height, target lock/LOS, Android target buttons |
 | `tests/test_l01_pilot.tscn` | 68 | 0 | PASS | Full 7-zone L01, knocks, seal check, chief shield/flank, Crate 09 van load, enabled `NextLevelBtn`, L3 locked |
-| `tests/test_l01_to_l02_progression.tscn` | 41 | 0 | PASS | L01 -> TransitionManager -> L02 opening comic, coins/upgrades/unlocks persisted, Title Continue routes to reboot L02. **Zero lambda errors** (fixed in `combat_telegraph_fx.gd`) |
+| `tests/test_l01_to_l02_progression.tscn` | 75 | 0 | PASS | L01 -> TransitionManager -> L02 comic -> Title Continue -> L02, **3 repeated L01<->L02 transition cycles**, all 16 `REBOOT_LEVEL_SCENES` exist, Chapter Select card 3 launches `s1r_l03`, locked card 4 disabled with zero connections, legacy `LEVEL_SCENES[2]` intact. **Zero lambda errors** |
 | `tests/test_l02_reboot.tscn` | 66 | 0 | PASS | L02 zones, Stone Recall, puzzle, Keeper Flame, 1 isolated knock (`D02`), zero mummies, `NextLevelBtn` -> L03 |
 | `tests/test_ledge_grip.tscn` | 37 | 0 | PASS | ClimbableLedge grab, shimmy, mantle, drop, chain transfers |
-| `tests/test_s1_audio_pack.tscn` | 220 | 0 | PASS | All 64 `AUDIO_MANIFEST.json` OGGs (14 ambience + 50 SFX) exist and load, all 5 buses (`Master`, `Music`, `SFX`, `VO`, `Ambience`) present, no-restart ambience crossfade, 3D SFX pool, `D02` Oath Stone 3-knock guard L16-only, unique L03–L16 ambience map |
+| `tests/test_s1_audio_pack.tscn` | 233 | 0 | PASS | All 64 `AUDIO_MANIFEST.json` OGGs exist and load, 5 buses, no-restart ambience crossfade, `stop_all_ambience(false)` retry preserve vs `stop_all_ambience()` teardown clear, `stop_all_sfx_3d()`, VO ducking toggle, 3D SFX pool, `D02` Oath Stone 3-knock guard L16-only, unique L03–L16 ambience map |
 | `tests/test_s1_reboot_campaign.tscn` | 331 | 0 | PASS | L02->L03 + ALL L03–L16 load, comics, exact `?` questions, Mummy Lock, 4-light cap, pit recovery, >=2 checkpoints, >=2 walls, zero capsule NPCs, L10 power lever + collapsing crane escape, L11 3-step Mind Room Lie Breaker (`D05`) + `EchoSealGate`, L12 real lever -> animated worker capture + non-lethal Rashid + Tariq warning, L15 Kareem follow/attack/no-block/no-friendly-dmg, L16 non-lethal Kareem + OathGate + 3-knock echo (`D02`) + 5-part Tariq betrayal + `CaveSealBlock` + 6-panel rescue ending (`D07`) |
 | `tests/test_m4_l15.tscn` | — | 0 | PASS | Legacy L15 updated to assert Rashid surrenders alive (`is_surrendered && !is_dead`) |
 | `tests/test_m4_l20.tscn` | — | 0 | PASS | Legacy L20 Oath Stone duel & spoiler-free debrief verified |
 | `tests/test_shared_v2_systems.tscn` | 43 | 0 | PASS | Save v1->v2 migration, upgrades, coin anti-duplication, Keeper Flame (run before Part B commit) |
 | `tests/test_eclipse_menu.tscn` | — | 0 | PASS | Parallax menu layers, zero `hint_screen_texture` (run before Part B commit) |
-| `tests/test_aaa_pass1.tscn` | — | 0 | PASS | Menu/ChapterSelect 20 cards, run hip spread check |
-| `tests/test_m2_step2.tscn` | — | 1 | KNOWN LEGACY FAIL | 1 unrelated failure: `"Four body shots must kill 68-HP Wing 3 sniper"`; `LEVEL_SCENES[2]` check passed |
+| `tests/test_aaa_pass1.tscn` | — | 0 | PASS | Menu/ChapterSelect **16 Reboot Season I cards**, `REBOOT_LEVEL_SCENES` L01/L02/L03/L16 paths, legacy `LEVEL_SCENES[2]` intact, `run_hip_spread=0.68 px` |
+| `tests/test_m2_step2.tscn` | — | 0 | PASS | Fixed `Jashu.request_shoot()` missing `_update_aim_direction()`. Measured `68 -> 48 -> 28 -> 8 -> 0` (4 body hits, `pistol_damage_body=20`, zero balance retuning) |
 
 ## GPU Runtime Screenshot Captures (`1280x720`, `gl_compatibility`)
 Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
