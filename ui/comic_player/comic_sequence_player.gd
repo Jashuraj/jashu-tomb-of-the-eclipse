@@ -29,6 +29,10 @@ var _knock_played: bool = false
 var _paused: bool = false
 var _finished: bool = false
 var _next_scene_path: String = ""
+var _panel_vo_lines: Array[Dictionary] = []
+var _panel_vo_index: int = 0
+var _panel_vo_active: bool = false
+var _panel_vo_context: String = ""
 
 @onready var slide_rect: TextureRect = $SlideClip/SlideRect
 @onready var fade_rect: ColorRect = $FadeRect
@@ -74,10 +78,16 @@ func _ready() -> void:
 	slide_rect.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	_apply_settings(SaveManager.get_settings())
 	SaveManager.settings_changed.connect(_on_settings_changed)
+	if AudioManager._vo_player != null and not AudioManager._vo_player.finished.is_connected(_on_panel_vo_finished):
+		AudioManager._vo_player.finished.connect(_on_panel_vo_finished)
 
 
 func _exit_tree() -> void:
+	_panel_vo_active = false
+	_panel_vo_lines.clear()
 	AudioManager.stop_vo()
+	if AudioManager._vo_player != null and AudioManager._vo_player.finished.is_connected(_on_panel_vo_finished):
+		AudioManager._vo_player.finished.disconnect(_on_panel_vo_finished)
 	var vp: Viewport = get_viewport()
 	if vp != null and vp.size_changed.is_connected(_apply_safe):
 		vp.size_changed.disconnect(_apply_safe)
@@ -253,6 +263,8 @@ func finish_sequence(completed: bool) -> void:
 	if _finished:
 		return
 	_finished = true
+	_panel_vo_active = false
+	_panel_vo_lines.clear()
 	AudioManager.stop_vo()
 	sequence_finished.emit(_sequence_type, completed)
 	if not _replay_mode and not _next_scene_path.is_empty():
@@ -274,7 +286,48 @@ func get_current_slide_index() -> int:
 	return _slide_index
 
 
+func _start_panel_vo_turns(turns: Array, panel_index: int) -> void:
+	_panel_vo_lines.clear()
+	_panel_vo_index = 0
+	_panel_vo_active = false
+	for raw_turn: Variant in turns:
+		if typeof(raw_turn) == TYPE_DICTIONARY:
+			_panel_vo_lines.append(raw_turn as Dictionary)
+	if _panel_vo_lines.is_empty():
+		return
+	_panel_vo_context = "Comic '%s' panel %d" % [_sequence_title, panel_index + 1]
+	# Dummy audio drivers do not emit finished; headless suites validate assets separately.
+	if not AudioManager._can_submit_playback():
+		return
+	_panel_vo_active = true
+	_play_next_panel_vo_turn()
+
+
+func _play_next_panel_vo_turn() -> void:
+	while _panel_vo_index < _panel_vo_lines.size():
+		var turn: Dictionary = _panel_vo_lines[_panel_vo_index]
+		_panel_vo_index += 1
+		var speaker: String = str(turn.get("speaker", ""))
+		var line: String = str(turn.get("line", ""))
+		var path: String = str(turn.get("vo_path", ""))
+		if speaker.strip_edges().is_empty() or line.strip_edges().is_empty() or path.is_empty():
+			push_warning("ComicSequencePlayer: invalid VO turn. %s | speaker='%s' | line='%s' | path='%s'" % [_panel_vo_context, speaker, line, path])
+			continue
+		if AudioManager.play_vo(path, "%s | %s | %s" % [_panel_vo_context, speaker, line]):
+			return
+	_panel_vo_active = false
+
+
+func _on_panel_vo_finished() -> void:
+	if _panel_vo_active:
+		_play_next_panel_vo_turn()
+
+
 func _show_slide(idx: int) -> void:
+	_panel_vo_active = false
+	_panel_vo_lines.clear()
+	_panel_vo_index = 0
+	AudioManager.stop_vo()
 	if idx >= _scenes.size():
 		finish_sequence(true)
 		return
@@ -303,19 +356,26 @@ func _show_slide(idx: int) -> void:
 	if not sfx_id.is_empty():
 		AudioManager.play_sfx(StringName(sfx_id), 0.03, -6.0)
 
-	var vo_path: String = str(entry.get("vo_path", ""))
 	var panel_speaker: String = str(entry.get("speaker", "NARRATOR"))
 	var panel_subtitle: String = str(entry.get("subtitle", ""))
-	if vo_path.is_empty() or not ResourceLoader.exists(vo_path):
-		vo_path = DialogueManager.resolve_vo_path(panel_speaker, panel_subtitle)
-	if not vo_path.is_empty():
-		AudioManager.play_vo(vo_path, "Comic '%s' panel %d | %s | %s" % [_sequence_title, idx + 1, panel_speaker, panel_subtitle])
-	else:
-		AudioManager.stop_vo()
-		if not panel_subtitle.strip_edges().is_empty():
-			push_warning("ComicSequencePlayer: silent spoken panel. Sequence='%s' panel=%d speaker='%s' subtitle='%s'. Add a matching entry to %s." % [_sequence_title, idx + 1, panel_speaker, panel_subtitle, DialogueManager.VOICE_MANIFEST_PATH])
-	var vo_len: float = AudioManager.last_vo_duration_sec
+	var vo_turns: Array = entry.get("vo_lines", [])
+	var vo_len: float = 0.0
 	var fallback_dur: float = float(entry.get("duration_sec", 6.0))
+	if not vo_turns.is_empty():
+		for turn_raw: Variant in vo_turns:
+			if typeof(turn_raw) == TYPE_DICTIONARY:
+				vo_len += maxf(0.0, float((turn_raw as Dictionary).get("duration_sec", 0.0)))
+		_start_panel_vo_turns(vo_turns, idx)
+	else:
+		var vo_path: String = str(entry.get("vo_path", ""))
+		if vo_path.is_empty() or not ResourceLoader.exists(vo_path):
+			vo_path = DialogueManager.resolve_vo_path(panel_speaker, panel_subtitle)
+		if not vo_path.is_empty():
+			AudioManager.play_vo(vo_path, "Comic '%s' panel %d | %s | %s" % [_sequence_title, idx + 1, panel_speaker, panel_subtitle])
+			vo_len = AudioManager.last_vo_duration_sec
+		else:
+			if not panel_subtitle.strip_edges().is_empty():
+				push_warning("ComicSequencePlayer: silent spoken panel. Sequence='%s' panel=%d speaker='%s' subtitle='%s'. Add a matching entry to %s." % [_sequence_title, idx + 1, panel_speaker, panel_subtitle, DialogueManager.VOICE_MANIFEST_PATH])
 	_slide_display_dur = maxf(vo_len + VO_TAIL_SEC, fallback_dur) if vo_len > 0.1 else fallback_dur
 
 	var preset: Dictionary = MOTION_PRESETS[idx % MOTION_PRESETS.size()]
