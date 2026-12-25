@@ -3,7 +3,10 @@
 ## Active / Blocking
 - [x] **T-001:** Connected `origin` (`https://github.com/Jashuraj/jashu-tomb-of-the-eclipse.git`) and pushed `ai/season1-production`.
 
-## Pending Campaign Execution (Wait for User/ChatGPT Instruction — CGR-001 Order)
+## Active Campaign Execution — proceed without waiting for another user prompt
+
+
+**Coordination rule:** Antigravity should execute T-010 through T-013 in order, update the bridge with evidence, and push after each coherent milestone. Do not wait for the user to paste review text or authorize the next already-approved campaign task. Keep D08 protected. Final comic art, final voice recording and broad Phase 2 visual redesign remain deferred.
 - [ ] **T-010 (`CGR-001-D` P0):** Add full 3-step Mind Room Lie Breaker false-memory reveal in L11 (`D05`; keep L02 subtle only).
 - [ ] **T-011 (`CGR-001-E` P0):** Expand L16 Oath Stone betrayal sequence (drugged drink, altered memories, death order, Kareem framing, explosives, cave seal, Nour & Kareem rescue start, exact 3-knock echo `D02`, `D07`).
 - [ ] **T-012 (`CGR-001-F` P1):** Expand L10 quarry/gunship environmental encounter (crane/chain traversal, power routing, collapsing escape, arena screenshots).
