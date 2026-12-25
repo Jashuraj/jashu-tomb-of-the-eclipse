@@ -4,7 +4,7 @@ extends Node
 ## - L06 & L10 new arena backdrops + L09 unique quarry kiln backdrop
 ## - T-023: 99 non-colliding grounded decorative props across L03-L16
 ## - T-024: NPC talk animations synced to DialogueManager + L12 worker walk animation active during capture
-## - T-025: 31 local TEMP_VO clips matching voice_manifest.json & story_beats
+## - T-029: unified voice_manifest v2, manifest-backed comic/level dialogue, and exact inline lookup
 ## - T-026 / T-016: 11 new stereo score stems, zero l1_harbor_combat reuse, distinct explore/combat per level
 
 var _failures: Array[String] = []
@@ -160,6 +160,11 @@ func _run() -> void:
 	# 5b. Verify DialogueManager inline VO auto-resolution + L03 anti-skip exit gate & regular-combat music switching.
 	_assert(not DialogueManager.resolve_vo_path("Jashu", "I can't fight with this in my hands. I need to put it down.").is_empty(), "DialogueManager must resolve inline L01 carry line VO")
 	_assert(not DialogueManager.resolve_vo_path("Captain Rashid", "I surrender! Dr. Tariq paid for the gunship and signed the order.").is_empty(), "DialogueManager must resolve Rashid warning VO")
+	var extract_clear_vo: String = DialogueManager.resolve_vo_path("Dr. Tariq", "Stern deck is clear! Grab Crate 09 and get to the van!")
+	var extract_strapped_vo: String = DialogueManager.resolve_vo_path("Dr. Tariq", "Crate 09 is strapped! Sprint to the van before the dock locks!")
+	_assert(not extract_clear_vo.is_empty() and ResourceLoader.exists(extract_clear_vo), "L01 extraction-clear dialogue must have a loaded exact-match VO clip")
+	_assert(not extract_strapped_vo.is_empty() and ResourceLoader.exists(extract_strapped_vo), "L01 extraction-strapped dialogue must have a loaded exact-match VO clip")
+	_assert(extract_clear_vo != extract_strapped_vo, "Different L01 extraction subtitles must not share one VO clip")
 	var l03: S1RebootLevelBase = (load(str(GameManager.REBOOT_LEVEL_SCENES[3])) as PackedScene).instantiate() as S1RebootLevelBase
 	tree.root.add_child(l03)
 	await tree.physics_frame
