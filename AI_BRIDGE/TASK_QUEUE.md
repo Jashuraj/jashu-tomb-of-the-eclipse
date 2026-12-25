@@ -31,7 +31,7 @@
 - [x] **C-008:** ChatGPT Review #1 resolved: non-lethal `boss_duelist.gd` surrender for Rashid & Kareem (`D04` + L16), 3 animated Quarry Workers in L12 capturing Rashid alive, real fighting ally Kareem sprite in L15, real Nour sprite in L16.
 - [x] **C-009:** CGR-001 A/B/C follow-up complete: `_is_enemy_targetable()` across all `Jashu.gd` selector/fire paths + stale lock clearing, provisional disarm/dropped-weapon tweens, animated L12 worker capture approach (no teleport), strengthened L12/L15/L16 tests (**275 checks**), fresh L12/L16 GPU captures.
 - [x] **C-010:** T-010 through T-013 completed (**331 campaign checks**, exit `0`): reusable `mind_rooms` + L11 Lie Breaker, L16 5-beat betrayal/seal/6-panel ending, L10 quarry arena + collapsing escape, L03–L15 distinct loops & zero capsule NPCs, 4 fresh GPU captures.
-- [x] **C-011:** T-015 audio pack generated & wired (14 ambience + 50 SFX, `Ambience` bus, crossfade, 3D pool, `D02` L16-only guard, `test_s1_audio_pack` **220 checks**), T-016 score stems audited, `_mat_steel` upgraded to `tex_ship_steel_deck.png`.
+- [x] **C-011:** T-015 pack was generated historically, then decommissioned under user request T-034 (generated assets, mappings and triggers removed); T-016 score stems audited, `_mat_steel` upgraded to `tex_ship_steel_deck.png`.
 - [x] **C-012:** Fixed remaining open code/audio bugs: regenerated `S1_L01_COMIC_02.ogg` + generator lines, fixed `combat_telegraph_fx.gd` freed lambda errors (zero errors on L01->L02), routed `ChapterSelectOverlay` 1–16 to reboot scenes, lifted HUD `ContextPill` above active dialogue.
 
 
@@ -40,7 +40,7 @@
 The user has explicitly asked that L03–L16 be brought up to L01/L02 design/presentation quality and that original sounds be generated/imported. Proceed directly; do not ask the user to paste prompts, move files or coordinate the agents.
 
 - [ ] **T-014 (P1, campaign-wide — in progress):** Textured steel decks (`tex_ship_steel_deck.png`), distinct L03–L16 loops, >=2 checkpoints, >=2 walls, and zero capsule NPCs complete. Remaining: 4 runtime captures per level, prop dressing, and PC/Android manual playtest checks per `AI_BRIDGE/LEVELS_03_16_PARITY_BRIEF.md`.
-- [x] **T-015 (P1, audio — implemented & headless tested):** Generated 14 ambience loops + 50 SFX via `tools/generate_s1_audio_pack.py`, imported in Godot 4.7.2, added `Ambience` bus, crossfade ambience players, 3D SFX pool, surface footsteps, VO ducking, warning-first turret cue, L16-only Oath Stone 3-knock guard, and `tests/test_s1_audio_pack.tscn` (**220 checks**, exit `0`). Live PC/Android audio audition still pending.
+- [x] **T-015 (historical; superseded by T-034):** A 14-bed ambience + 50-effect generated pack was prototyped and headless-tested. The user later reported that these added sounds conflicted with storytelling/gameplay. T-034 removes the pack, its runtime triggers and generator. Do not restore it.
 - [~] **T-016 (P1, score audit — audited):** Exact 11 missing score stems logged in `KNOWN_BUGS.md` and `CHATGPT_REVIEW.md` (L05/L08/L09/L13 still temporarily reuse `l1_harbor_combat.ogg`). Do not mislabel ambience beds as finished score.
 - [x] **T-017 (user asset audit):** Audited Jashu/worker/Rashid/Kareem/Nour/Khaled metadata and all 20 backdrops; created `raw_art/user_generated_s1/` and pushed prompt-ready `AI_BRIDGE/USER_ASSET_REQUESTS.md` (`UA-01`..`UA-05`).
 
@@ -72,7 +72,7 @@ The user has played through the campaign and reports clearing all levels in roug
 - [x] **T-024 (P1 — player/NPC/enemy animation):** Processed & integrated all **6 user-dropped `raw_art/` PNGs** (`UA-01` Jashu 7-key ledge addon, `UA-02` worker walk + fixed `flip_h` direction, `UA-03` 6f empty-handed Rashid surrender, `UA-04` 6f empty-handed Kareem stand-down, `bg_l06_sand_warden_arena.png`, `bg_l10_gunship_rig_arena.png`) + `DialogueManager`-synced NPC `talk` animations. Visually verified in 4 fresh GPU captures.
 - [~] **T-025 (SUPERSEDED by T-029):** The original 31-clip selected-story-beat subset is no longer the active implementation; do not use the historical 31-clip completion note as proof of full voice coverage.
 - [x] **T-026 (UPGRADED to full orchestral score):** Replaced the 11 tiny 15.8s procedural synth loops with the **full-length 2–4 min orchestral tracks** already inside `assets/audio/music/` (`score_manifest.json` v2; zero `l1_harbor_combat.ogg` reuse; distinct explore/combat per level). Added **dynamic regular-combat music switching** in `s1r_level_base.gd` (`14.0 m` trigger + `4.0 s` calm hysteresis). Live PC/Android audition still pending.
-- [ ] **T-027 (P1 — campaign staging & audio events):** Integrated per-level ambience, SFX, props, `TEMP_VO`, and score hooks. Remaining: runtime per-chapter audio/timing verification alongside `T-022`.
+- [~] **T-027 (P1 — campaign audio staging):** Preserve original orchestral score, dialogue/TEMP_VO, subtitles and existing core gameplay SFX. Generated ambience/SFX layer was removed in T-034. Remaining: PC/Android audition of music, VO timing, dialogue priority and restrained legacy SFX.
 - [ ] **T-028 (P0 — whole-campaign QA):** Automated suite green (**10 suites**, all exit `0`). Remaining: 4-frame capture matrix for all 16 chapters, first-time/expert run timing telemetry, and PC/Android manual playtest builds.
 
 **Dependency order:** T-021 immediately; T-022 level data/gameplay; T-023 props builder/placements can proceed alongside non-overlapping content work; T-024 animation; T-025 VO; T-026 score; T-027 integrated staging; T-028 campaign QA. Commit each coherent milestone. Do not wait for another user prompt or ask the user to relay this section.
@@ -142,4 +142,19 @@ The user has played through the campaign and reports clearing all levels in roug
     * Added per-level `meta.visual_parity` comic-matched lighting, material tints, and biome-matched exits (`prop_metro_train`, `prop_exit_zodiac_boat`, `prop_escape_van`, `prop_blast_shutter_side`, `prop_iron_gate_side`, `prop_tomb_arch_exit`).
   - Built 5 paired review sheets in `AI_BRIDGE/VISUAL_REVIEW/` (`t033_before_after_highlights.png`, `t033_paired_act1..act4.png` covering 64 post-fix captures across L01–L16).
   - Verified ALL 9 Godot suites (`EXIT=0`) + `tools/audit_s1r_pacing.py` (`WARNINGS: 0`). D08 untouched; `user_approved` remains `false`.
+
+
+
+## User-Requested Audio Pack Removal — T-034
+
+- [x] **T-034 — Decommission generated Season 1 ambience/SFX pack (implementation pushed; post-change runtime QA pending):**
+  - Deleted all 102 files under `assets/audio/generated_s1/` (50 generated OGGs, 50 Godot import sidecars, manifest and README) and deleted `tools/generate_s1_audio_pack.py`.
+  - Removed all 50 generated `s1_*` mappings from `AudioManager.SFX_PATHS`.
+  - Removed 19 generated effect triggers from `s1r_level_base.gd`; L16 Oath Stone three-knock beat now uses the existing `crate_knock_three.wav` through the L16-gated `oath_stone_three_knocks` alias.
+  - Replaced Jashu's generated per-surface footsteps with the existing `footstep_wet` core cue.
+  - Remaining original orchestral music, dialogue/VO, subtitles and core gameplay/UI SFX are preserved. Core SFX now duck by 8 dB while VO is active, alongside Music.
+  - Rewrote `tests/test_s1_audio_pack.gd` as a pack-removal/preservation regression test. Updated `AI_BRIDGE/AUDIO_INTEGRATION_BRIEF.md` to mark the pack decommissioned.
+  - Commits: `3af9fcdf` (AudioManager), `5d362292` (reboot effects), `50838025` (player footsteps), `de830e98` (regression test), `67bf4857` (generated assets + generator deletion).
+  - **Pending:** run `test_s1_audio_pack.tscn`, `test_dialogue_and_audio.tscn`, all nine campaign suites, then perform PC + Android audio audition. Do not report post-removal tests as passed until they have run.
+  - D08 remains protected; `user_approved` remains `false`.
 
