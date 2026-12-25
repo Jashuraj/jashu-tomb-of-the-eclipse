@@ -157,6 +157,14 @@
       "w": 0.6,
       "h": 3.8,
       "style": "tomb"
+    },
+    {
+      "id": "CounterweightGate",
+      "x": 75.0,
+      "y": 1.9,
+      "w": 0.6,
+      "h": 3.8,
+      "style": "tomb"
     }
   ],
   "levers": [
@@ -168,7 +176,23 @@
       "label": "OPEN CHAMBER SEAL"
     }
   ],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l05_counterweight_puzzle",
+      "x": 71.0,
+      "y": 0.0,
+      "sequence": [
+        "sun",
+        "scale",
+        "weight"
+      ],
+      "unlocks_gate_id": "CounterweightGate",
+      "label": "SET COUNTERWEIGHT",
+      "hint_text": "COUNTERWEIGHT: SUN -> SCALE -> WEIGHT",
+      "sprite": "pressure",
+      "reward_coins": 40
+    }
+  ],
   "traps": [
     {
       "id": "BentSpikes_1",
@@ -263,6 +287,14 @@
         "coins": 35,
         "ammo": 14,
         "heal": 30
+      },
+      {
+        "id": "s1r_l05_opt_cache",
+        "x": 39.5,
+        "y": 2.85,
+        "coins": 30,
+        "ammo": 12,
+        "heal": 25
       }
     ],
     "shards": []

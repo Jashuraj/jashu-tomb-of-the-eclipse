@@ -113,9 +113,34 @@
       "skin": "stone"
     }
   ],
-  "gates": [],
+  "gates": [
+    {
+      "id": "MuralSealGate",
+      "x": 101.0,
+      "y": 1.9,
+      "w": 0.6,
+      "h": 3.8,
+      "style": "tomb"
+    }
+  ],
   "levers": [],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l08_reversed_puzzle",
+      "x": 96.0,
+      "y": 0.0,
+      "sequence": [
+        "seal",
+        "crown",
+        "bird"
+      ],
+      "unlocks_gate_id": "MuralSealGate",
+      "label": "DECODE REVERSED SEAL",
+      "hint_text": "REVERSED 30B: SEAL -> CROWN -> BIRD",
+      "sprite": "mirror",
+      "reward_coins": 50
+    }
+  ],
   "traps": [
     {
       "id": "RedSpikes_1",
@@ -218,6 +243,14 @@
         "coins": 40,
         "ammo": 12,
         "heal": 35
+      },
+      {
+        "id": "s1r_l08_opt_cache",
+        "x": 60.0,
+        "y": 0.45,
+        "coins": 30,
+        "ammo": 10,
+        "heal": 40
       }
     ],
     "shards": [

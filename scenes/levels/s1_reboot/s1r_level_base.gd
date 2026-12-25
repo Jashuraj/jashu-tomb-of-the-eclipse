@@ -422,13 +422,25 @@ func _build_geometry() -> void:
 			mat,
 			1
 		)
-		# Add simple grounded substructure pier columns below elevated decks.
+		# Ground every floor slab with a deep non-colliding foundation skirt so zero sky slivers show below the deck.
+		var skirt_bottom: float = -8.5
+		var slab_bottom: float = top_y - thk
+		if slab_bottom > skirt_bottom:
+			var skirt_h: float = slab_bottom - skirt_bottom
+			_add_box(
+				"%s_Skirt" % body.name,
+				Vector3((xs + xe) * 0.5, slab_bottom - skirt_h * 0.5, (z0 + z1) * 0.5 - 0.12),
+				Vector3(xe - xs, skirt_h, maxf(1.2, (z1 - z0) - 0.24)),
+				_mat_wall,
+				0
+			)
+		# Keep accent piers flush on the deck face for structural depth.
 		if xe - xs >= 8.0:
 			var span: float = xe - xs
 			var count: int = maxi(2, int(span / 16.0))
 			for pi: int in count:
 				var px: float = xs + 2.0 + (span - 4.0) * (float(pi) / maxf(1.0, float(count - 1)))
-				_add_box("%s_Pier_%d" % [body.name, pi], Vector3(px, top_y - thk - 2.2, -0.4), Vector3(1.1, 4.4, 2.4), _mat_wall, 0)
+				_add_box("%s_Pier_%d" % [body.name, pi], Vector3(px, top_y - thk - 2.2, -0.35), Vector3(1.1, 4.4, 2.45), _mat_steel if style == "steel" else _mat_wall, 0)
 
 	for w_raw: Variant in level_data.get("walls", []):
 		var w: Dictionary = w_raw as Dictionary
@@ -451,6 +463,12 @@ func _build_traversals() -> void:
 		var cx: float = (xs + xe) * 0.5
 		var w: float = xe - xs
 		var wall := _add_box(str(wr.get("id", "WallRun")), Vector3(cx, base_y + h * 0.5, -0.95), Vector3(w, h, 0.42), _mat_wall, 32)
+		# Ground elevated wall-run slabs down to deck level so zero panels visually float.
+		if base_y > 0.08:
+			var sup_mat: StandardMaterial3D = _mat_steel
+			_add_box(str(wr.get("id", "WallRun")) + "_SupportL", Vector3(xs + 0.55, base_y * 0.5, -0.95), Vector3(0.45, base_y, 0.36), sup_mat, 0)
+			_add_box(str(wr.get("id", "WallRun")) + "_SupportR", Vector3(xe - 0.55, base_y * 0.5, -0.95), Vector3(0.45, base_y, 0.36), sup_mat, 0)
+			_add_box(str(wr.get("id", "WallRun")) + "_SupportC", Vector3(cx, base_y * 0.5, -0.95), Vector3(0.45, base_y, 0.36), sup_mat, 0)
 		var scuff := MeshInstance3D.new()
 		var sm := BoxMesh.new()
 		sm.size = Vector3(w - 0.6, 0.14, 0.06)
@@ -611,7 +629,23 @@ func _build_gates_levers_puzzles() -> void:
 		_puzzles[pid] = kit
 		var px: float = float(pz.get("x", 0.0))
 		var py: float = float(pz.get("y", 0.0))
-		var ped := _add_box(pid + "_Console", Vector3(px, py + 0.65, -0.7), Vector3(1.2, 1.3, 0.7), _mat_chalk, 0)
+		var pz_skin: String = str(pz.get("sprite", "pressure"))
+		var pz_tex_p: String = "res://assets/sprites/props/prop_pressure_plate.png"
+		if pz_skin == "mirror":
+			pz_tex_p = "res://assets/sprites/props/prop_mirror_plate.png"
+		elif pz_skin == "switch":
+			pz_tex_p = "res://assets/sprites/props/prop_cell_switch.png"
+		var ped: Node3D = _add_box(pid + "_Console", Vector3(px, py + 0.65, -0.7), Vector3(1.2, 1.3, 0.7), _mat_chalk, 0)
+		if ResourceLoader.exists(pz_tex_p):
+			var psp := Sprite3D.new()
+			psp.texture = load(pz_tex_p) as Texture2D
+			psp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			psp.pixel_size = 0.0038
+			psp.position = Vector3(0.0, 0.08, 0.0)
+			ped.add_child(psp)
+			for ch: Node in ped.get_children():
+				if ch is MeshInstance3D:
+					(ch as MeshInstance3D).visible = false
 		_add_sign(pid + "_Hint", str(pz.get("hint_text", "PUZZLE")), Vector3(px, py + 1.8, -0.6), Color(0.65, 0.90, 1.0))
 		_puzzle_nodes.append({"id": pid, "kit": kit, "x": px, "seq": seq, "node": ped})
 		_interact_targets.append({

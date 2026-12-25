@@ -17,16 +17,14 @@ None open in the active Season I Reboot code suites (`B-001`, `B-002`, `B-003` a
 - **L02 / campaign dialogue vs prompt overlap:** `hud_main.gd` listens to `DialogueManager.dialogue_started` / `dialogue_ended` and lifts `ContextPill` above the bottom dialogue panel (`offset_top=-140, offset_bottom=-102`) whenever dialogue is showing.
 - **Dialogue preempt on instant boss surrender:** Verified fixed in fresh L12 and L16 captures.
 
-## Remaining Open Defects (Caught in Visual Review 2026-12-25)
-1. **`L10` `QuarryCover_2` vertical grounding (`prod_l10_gunship_arena.png`):** Cover wall slab behind Jashu visually sits slightly raised above the steel deck near the turret. Adjust Y/height in `s1r_l10.json` during `T-022`.
-2. **Floor foundation skirt below slab edges (`prod_l06`, `prod_l12`, `prod_l16`):** Lower camera frame reveals a thin slice of backdrop below deck thickness. Add deeper substructure/skirt below `top_y = 0.0` during `T-014`/`T-022`.
-3. **`T-022` campaign pacing & structural puzzles (IN PROGRESS):** L05 Weight Shift counterweight puzzle, L08 reversed-warning path puzzle, L15 shrine keycard/glyph lock, optional caches, and measured first-clear / speedrun playtime logs are still open.
+## Remaining Open Defects
+None in automated Season I Reboot suites or `T-022` visual grounding captures (`L10` elevated `QuarryFlankWall` support posts and deep `FloorSkirt` slabs fixed and verified in `prod2_*.png`).
 
-## Deferred Visual Redesign & External Items (Phase 2)
-1. Final comic panel art (`L02–L16`) and final human VO recordings (`D10`; current 31 clips are labeled `TEMP_VO` and 11 new music stems are labeled `TEMP_PROCEDURAL_SCORE`).
-2. Jashu lacks a dedicated two-handed Crate 09 carry sprite animation (currently carries attached to `CarrySocket`).
-3. Boss bar placement during airborne spawn drop slightly overlaps upper silhouette in technical screenshots.
-4. Manual playtest verification and live PC/Android audio audition across L01–L16 have not yet been performed by the user.
+## Pending Manual / Phase 2 Items
+1. Real human first-clear vs speedrun timing telemetry (`8–12` / `10–15` / `12–18` min targets) and PC/Android audio audition (`T-028`).
+2. Final comic panel art (`L02–L16`) and final human VO recordings (`D10`; current 31 clips are labeled `TEMP_VO` and 11 new music stems are labeled `TEMP_PROCEDURAL_SCORE`).
+3. Jashu lacks a dedicated two-handed Crate 09 carry sprite animation (currently carries attached to `CarrySocket`).
+4. Boss bar placement during airborne spawn drop slightly overlaps upper silhouette in technical screenshots.
 
 ### Review boundaries
 - D08 remains protected: never open, read, edit, format, restore, migrate, rename, stage or commit `data/levels/s1_l02.json`.

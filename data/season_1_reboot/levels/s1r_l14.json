@@ -236,6 +236,14 @@
         "coins": 40,
         "ammo": 12,
         "heal": 35
+      },
+      {
+        "id": "s1r_l14_opt_cache",
+        "x": 58.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 18,
+        "heal": 35
       }
     ],
     "shards": [

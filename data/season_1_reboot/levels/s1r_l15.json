@@ -105,9 +105,34 @@
       "skin": "stone"
     }
   ],
-  "gates": [],
+  "gates": [
+    {
+      "id": "ShrineVaultGate",
+      "x": 99.0,
+      "y": 1.9,
+      "w": 0.6,
+      "h": 3.8,
+      "style": "tomb"
+    }
+  ],
   "levers": [],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l15_shrine_lock",
+      "x": 93.5,
+      "y": 0.0,
+      "sequence": [
+        "keycard",
+        "scarab",
+        "seal"
+      ],
+      "unlocks_gate_id": "ShrineVaultGate",
+      "label": "OVERRIDE SHRINE LOCK",
+      "hint_text": "KEYCARD LOCK: KEYCARD -> SCARAB -> SEAL",
+      "sprite": "switch",
+      "reward_coins": 50
+    }
+  ],
   "traps": [
     {
       "id": "ShrineFumes_1",
@@ -210,6 +235,14 @@
         "coins": 30,
         "ammo": 14,
         "heal": 35
+      },
+      {
+        "id": "s1r_l15_opt_cache",
+        "x": 68.5,
+        "y": 2.95,
+        "coins": 40,
+        "ammo": 18,
+        "heal": 30
       }
     ],
     "shards": [

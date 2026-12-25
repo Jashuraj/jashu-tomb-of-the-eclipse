@@ -238,6 +238,19 @@ func _run_all() -> void:
 				await tree.process_frame
 				_assert(not tree.paused, "L11 closing Mind Room must unpause tree")
 
+		# T-022 checks: deep foundation skirts, optional caches, and real L05/L08/L15 puzzle gates.
+		_assert((lvl.level_data.get("pickups", {}).get("chests", []) as Array).size() >= 2, "L%02d must include >= 2 chests (main + optional discovery)" % num)
+		var first_floor_id: String = str((lvl.level_data.get("floors", [{}])[0] as Dictionary).get("id", ""))
+		_assert(lvl.world_root.has_node(first_floor_id + "_Skirt"), "L%02d missing deep foundation skirt under %s" % [num, first_floor_id])
+		if num == 5:
+			_assert(lvl._gates.has("CounterweightGate") and bool(lvl._gate_open_state.get("CounterweightGate", false)), "L05 CounterweightGate must exist and unlock via l05_counterweight_puzzle")
+		elif num == 8:
+			_assert(lvl._gates.has("MuralSealGate") and bool(lvl._gate_open_state.get("MuralSealGate", false)), "L08 MuralSealGate must exist and unlock via l08_reversed_puzzle")
+		elif num == 15:
+			_assert(lvl._gates.has("ShrineVaultGate") and bool(lvl._gate_open_state.get("ShrineVaultGate", false)), "L15 ShrineVaultGate must exist and unlock via l15_shrine_lock")
+		elif num == 10:
+			_assert(lvl.world_root.has_node("QuarryFlankWall_SupportL") and lvl.world_root.has_node("QuarryFlankWall_SupportR"), "L10 QuarryFlankWall must have grounded support posts")
+
 		if spec.has("shard"):
 			var sh_num: int = int(spec["shard"])
 			_assert(lvl._shard_collected and int(SaveManager.current_data.get("scarab_shards", 0)) >= sh_num, "L%02d shard %d did not collect/persist" % [num, sh_num])
