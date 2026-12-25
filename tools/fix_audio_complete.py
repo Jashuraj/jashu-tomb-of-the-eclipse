@@ -329,7 +329,7 @@ def main() -> None:
                 if total_turn_duration > 0.2:
                     sc["duration_sec"] = max(
                         float(sc.get("duration_sec", 4.5)),
-                        round(total_turn_duration + VO_TAIL_SEC if "VO_TAIL_SEC" in globals() else total_turn_duration + 0.5, 1),
+                        round(total_turn_duration + 0.5, 1),
                     )
             else:
                 spk = str(sc.get("speaker", "Narrator"))
