@@ -125,9 +125,9 @@ func load_sequence(json_path: String, opts: Dictionary = {}) -> bool:
 	_sequence_title = str(d.get("title", _sequence_type.to_upper()))
 	if not opts.has("final_cta_text"):
 		_final_cta_text = "PLAY LEVEL 1" if _sequence_type == "prologue" else ("START MISSION" if _sequence_type == "opening" else "CONTINUE")
-	var music_path: String = str(d.get("music", ""))
-	if not music_path.is_empty():
-		AudioManager.play_music(music_path, 0.8)
+	# Dialogue-only storytelling: silence ambience, rain, alarm, and background music.
+	AudioManager.stop_all_ambience()
+	AudioManager.stop_music(0.2)
 
 	var raw_list: Variant = d.get("scenes", d.get("panels", []))
 	if typeof(raw_list) == TYPE_ARRAY:
@@ -138,6 +138,9 @@ func load_sequence(json_path: String, opts: Dictionary = {}) -> bool:
 		finish_sequence(false)
 		return false
 
+	# Dialogue-only storytelling: silence ambience, rain, alarm, and background music.
+	AudioManager.stop_all_ambience()
+	AudioManager.stop_music(0.2)
 	_show_slide(0)
 	return true
 
@@ -157,6 +160,9 @@ func load_inline_sequence(entries: Array[Dictionary], title: String, seq_type: S
 	if _scenes.is_empty():
 		finish_sequence(false)
 		return
+	# Dialogue-only storytelling: silence ambience, rain, alarm, and background music.
+	AudioManager.stop_all_ambience()
+	AudioManager.stop_music(0.2)
 	_show_slide(0)
 
 
@@ -354,9 +360,7 @@ func _show_slide(idx: int) -> void:
 	else:
 		push_warning("ComicSequencePlayer: missing panel '%s'" % tex_path)
 
-	var sfx_id: String = str(entry.get("sfx", ""))
-	if not sfx_id.is_empty():
-		AudioManager.play_sfx(StringName(sfx_id), 0.03, -6.0)
+	# Panel SFX intentionally suppressed during storytelling so only dialogue VO plays.
 
 	var panel_speaker: String = str(entry.get("speaker", "NARRATOR"))
 	var panel_subtitle: String = str(entry.get("subtitle", ""))

@@ -155,6 +155,7 @@ const SFX_PATHS: Dictionary = {
 var master_volume: float = 1.0
 var music_volume: float = 0.8
 var sfx_volume: float = 1.0
+var background_noise_enabled: bool = false
 var current_music_path: String = ""
 var current_ambience_path: String = ""
 var last_sfx_id: StringName = &""
@@ -281,14 +282,14 @@ func _init_players() -> void:
 
 	_rain_player = AudioStreamPlayer.new()
 	_rain_player.name = "RainAmbiencePlayer"
-	_rain_player.bus = &"SFX"
-	_rain_player.volume_db = -12.0
+	_rain_player.bus = &"Ambience"
+	_rain_player.volume_db = -18.0
 	add_child(_rain_player)
 
 	_alarm_player = AudioStreamPlayer.new()
 	_alarm_player.name = "HarborAlarmPlayer"
-	_alarm_player.bus = &"SFX"
-	_alarm_player.volume_db = -14.0
+	_alarm_player.bus = &"Ambience"
+	_alarm_player.volume_db = -18.0
 	add_child(_alarm_player)
 
 	_vo_player = AudioStreamPlayer.new()
@@ -347,9 +348,10 @@ func _apply_ambience_bus_db() -> void:
 	if idx < 0:
 		return
 	var clamped: float = clampf(sfx_volume, 0.0, 1.0)
-	AudioServer.set_bus_mute(idx, clamped <= 0.001)
-	if clamped > 0.001:
-		AudioServer.set_bus_volume_db(idx, linear_to_db(clamped) + _vo_duck_db)
+	var muted: bool = (not background_noise_enabled) or clamped <= 0.001
+	AudioServer.set_bus_mute(idx, muted)
+	if not muted:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(clamped) + _vo_duck_db - 10.0)
 
 
 func _apply_music_bus_db() -> void:
@@ -557,7 +559,7 @@ func play_ambience(track_path: String, fade_sec: float = 1.4, base_db: float = -
 		return
 	if track_path == current_ambience_path and _active_amb_player != null and _active_amb_player.playing:
 		return
-	if track_path == current_ambience_path and not _can_submit_playback():
+	if track_path == current_ambience_path and (not _can_submit_playback() or not background_noise_enabled):
 		return
 	current_ambience_path = track_path
 	var stream: AudioStream = _load_music_stream(track_path)
@@ -569,6 +571,11 @@ func play_ambience(track_path: String, fade_sec: float = 1.4, base_db: float = -
 	new_p.stream = stream
 	if _amb_tween != null and _amb_tween.is_valid():
 		_amb_tween.kill()
+	if not background_noise_enabled:
+		if old_p != null:
+			old_p.stop()
+		new_p.stop()
+		return
 	var dur: float = maxf(fade_sec, 0.0)
 	if dur <= 0.01:
 		new_p.volume_db = base_db
@@ -620,7 +627,7 @@ func stop_ambience_bed(fade_sec: float = 1.2) -> void:
 func set_rain_ambience(active: bool) -> void:
 	if _rain_player == null:
 		return
-	if active:
+	if active and background_noise_enabled:
 		var stream: AudioStream = _load_sfx_stream(&"rain_ambience_loop", true)
 		if stream != null and (not _rain_player.playing or _rain_player.stream != stream):
 			_rain_player.stream = stream
@@ -633,7 +640,7 @@ func set_rain_ambience(active: bool) -> void:
 func set_harbor_alarm(active: bool) -> void:
 	if _alarm_player == null:
 		return
-	if active:
+	if active and background_noise_enabled:
 		var stream: AudioStream = _load_sfx_stream(&"harbor_alarm_loop", true)
 		if stream != null and (not _alarm_player.playing or _alarm_player.stream != stream):
 			_alarm_player.stream = stream
