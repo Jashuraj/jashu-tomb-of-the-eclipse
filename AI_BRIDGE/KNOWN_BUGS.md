@@ -20,7 +20,7 @@
 - **Dialogue preempt on instant boss surrender:** Verified fixed in fresh L12 and L16 captures.
 
 ## Remaining Open Defects
-None in automated Season I Reboot suites or `T-022` visual grounding captures (`L10` elevated `QuarryFlankWall` support posts and deep `FloorSkirt` slabs fixed and verified in `prod2_*.png`).
+- **`B-005` / `T-029` — full reboot dialogue VO coverage (OPEN, P0):** T-025 only voices 31 selected L03–L16 story beats. Inline subtitle calls with empty paths and comic panels with empty `vo_path` remain silent. See the T-029 coverage task in `TASK_QUEUE.md`.
 
 ## Pending Manual / Phase 2 Items
 1. Real human first-clear vs speedrun timing telemetry (`8–12` / `10–15` / `12–18` min targets) and PC/Android audio audition (`T-028`).
