@@ -2,15 +2,14 @@
   "level": 6,
   "sequence_type": "ending",
   "title": "THE SAND WARDEN",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE SAND WARDEN",
       "time_tag": "BENT PYRAMID — BOSS ARENA",
-      "image": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+      "image": "res://assets/comics/season_1/level_06/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_end_01_3e750b74.ogg",
       "subtitle": "Deep claw marks run along the inside of the sealed rock.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE SAND WARDEN",
       "time_tag": "BENT PYRAMID — BOSS ARENA",
-      "image": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+      "image": "res://assets/comics/season_1/level_06/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_end_02_d654aa2a.ogg",
       "subtitle": "What is hiding deeper inside the tomb?",
       "duration_sec": 5.0

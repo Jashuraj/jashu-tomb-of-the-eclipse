@@ -2,15 +2,14 @@
   "level": 10,
   "sequence_type": "ending",
   "title": "IRON WING DOWN",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "IRON WING DOWN",
       "time_tag": "ASWAN QUARRY WRECK",
-      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "image": "res://assets/comics/season_1/level_10/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_end_01_8af45461.ogg",
       "subtitle": "The crane bridge broke right behind me. Inside the wreck sits a stamped Cairo payment tag.",
       "duration_sec": 6.8
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "IRON WING DOWN",
       "time_tag": "ASWAN QUARRY",
-      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "image": "res://assets/comics/season_1/level_10/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_end_02_80533094.ogg",
       "subtitle": "Who sent this machine to guard the quarry?",
       "duration_sec": 5.0

@@ -2,15 +2,14 @@
   "level": 8,
   "sequence_type": "opening",
   "title": "FORTY-THREE DEGREES",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "FORTY-THREE DEGREES",
       "time_tag": "RED PYRAMID",
-      "image": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png",
+      "image": "res://assets/comics/season_1/level_08/opening_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_open_01_3370c074.ogg",
       "subtitle": "Nour traced the old iron straight into the Red Pyramid ahead.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "JASHU",
       "title": "FORTY-THREE DEGREES",
       "time_tag": "RED PYRAMID",
-      "image": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png",
+      "image": "res://assets/comics/season_1/level_08/opening_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_open_02_2f305b6a.ogg",
       "subtitle": "Old Khaled said nothing when she named the room.",
       "duration_sec": 4.8

@@ -2,15 +2,14 @@
   "level": 12,
   "sequence_type": "opening",
   "title": "THE CAPTAIN'S DECREE",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "THE CAPTAIN'S DECREE",
       "time_tag": "GRANITE PRISON",
-      "image": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
+      "image": "res://assets/comics/season_1/level_12/opening_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_open_01_836bb18a.ogg",
       "subtitle": "Jailed quarry workers know who gave the real kill orders.",
       "duration_sec": 4.8
@@ -20,7 +19,7 @@
       "speaker": "JASHU",
       "title": "THE CAPTAIN'S DECREE",
       "time_tag": "GRANITE PRISON",
-      "image": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
+      "image": "res://assets/comics/season_1/level_12/opening_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_open_02_71f1b2cd.ogg",
       "subtitle": "Flip the cell gate lever to free the workers first.",
       "duration_sec": 4.8

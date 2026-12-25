@@ -2,15 +2,14 @@
   "level": 7,
   "sequence_type": "ending",
   "title": "THE RED DUST WORKBENCH",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE RED DUST WORKBENCH",
       "time_tag": "RED PYRAMID CAMP",
-      "image": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
+      "image": "res://assets/comics/season_1/level_07/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_end_01_5463c256.ogg",
       "subtitle": "Khaled stepped back the second the old iron touched the bench.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE RED DUST WORKBENCH",
       "time_tag": "RED PYRAMID CAMP",
-      "image": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
+      "image": "res://assets/comics/season_1/level_07/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_end_02_ae91415e.ogg",
       "subtitle": "Why is Khaled so afraid of the old iron?",
       "duration_sec": 5.0

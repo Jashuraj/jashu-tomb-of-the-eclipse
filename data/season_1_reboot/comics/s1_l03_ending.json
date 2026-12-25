@@ -2,15 +2,14 @@
   "level": 3,
   "sequence_type": "ending",
   "title": "THE NIGHT VIADUCT",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE NIGHT VIADUCT",
       "time_tag": "CAIRO METRO VIADUCT",
-      "image": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
+      "image": "res://assets/comics/season_1/level_03/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_end_01_1821f579.ogg",
       "subtitle": "Got the manifest. It names Kareem's barge on the Nile.",
       "duration_sec": 5.1
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE NIGHT VIADUCT",
       "time_tag": "CAIRO METRO VIADUCT",
-      "image": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
+      "image": "res://assets/comics/season_1/level_03/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_end_02_3e4c7c1b.ogg",
       "subtitle": "Who is selling the king's secret tonight?",
       "duration_sec": 5.0

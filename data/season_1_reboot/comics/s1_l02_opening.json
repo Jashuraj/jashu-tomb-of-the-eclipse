@@ -2,14 +2,14 @@
   "level": 2,
   "sequence_type": "opening",
   "title": "HALL OF ERASED FACES",
-  "art_status": "reused_backdrop_pending_custom_panels",
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "A SEALED DELIVERY",
       "time_tag": "MORNING  •  CAIRO MUSEUM",
-      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "image": "res://assets/comics/season_1/level_02/opening_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_01_19e92891.ogg",
       "subtitle": "By morning, the box had reached Cairo. The job was supposed to end here.",
       "duration_sec": 7.0
@@ -19,7 +19,7 @@
       "speaker": "NOUR",
       "title": "THE ENGINEER",
       "time_tag": "STORAGE WING",
-      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "image": "res://assets/comics/season_1/level_02/opening_02.webp",
       "vo_path": "",
       "subtitle": "Nour: \"You're the one who brought it in?\"  Jashu: \"Depends who's asking.\"  Nour: \"Nour. Field engineering. I'm responsible for the scan.\"",
       "duration_sec": 12.6,
@@ -36,7 +36,7 @@
           "speaker": "Jashu",
           "line": "Depends who's asking.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_02_64dca2cd.ogg",
-          "duration_sec": 2.42
+          "duration_sec": 1.87
         },
         {
           "id": "comic_l02_open_02_turn_03",
@@ -52,7 +52,7 @@
       "speaker": "NOUR",
       "title": "ONE CONDITION",
       "time_tag": "SEALED ORDER",
-      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "image": "res://assets/comics/season_1/level_02/opening_03.webp",
       "vo_path": "",
       "subtitle": "Nour: \"I was told not to open it. Not even to loosen the outer seal.\"  Jashu: \"Good. That's the only instruction I was given.\"  Nour: \"Then let's find out what it is without breaking that rule.\"",
       "duration_sec": 15.6,
@@ -69,7 +69,7 @@
           "speaker": "Jashu",
           "line": "Good. That's the only instruction I was given.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_02_a942b669.ogg",
-          "duration_sec": 4.75
+          "duration_sec": 3.24
         },
         {
           "id": "comic_l02_open_03_turn_03",
@@ -85,7 +85,7 @@
       "speaker": "NARRATOR",
       "title": "BELOW THE MUSEUM",
       "time_tag": "LOWER ARCHIVE",
-      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "image": "res://assets/comics/season_1/level_02/opening_04.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_04_451a379a.ogg",
       "subtitle": "Beneath the museum, someone had tried to erase a king from history. The records were incomplete. The statues were worse.",
       "duration_sec": 10.6

@@ -2,15 +2,14 @@
   "level": 6,
   "sequence_type": "opening",
   "title": "THE SAND WARDEN",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "THE SAND WARDEN",
       "time_tag": "BENT PYRAMID — BOSS ARENA",
-      "image": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+      "image": "res://assets/comics/season_1/level_06/opening_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_open_01_fb4c6f6f.ogg",
       "subtitle": "Behind the bent seal waited an ancient guardian carved from limestone.",
       "duration_sec": 5.4
@@ -20,7 +19,7 @@
       "speaker": "JASHU",
       "title": "THE SAND WARDEN",
       "time_tag": "BENT PYRAMID — BOSS ARENA",
-      "image": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+      "image": "res://assets/comics/season_1/level_06/opening_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_open_02_e48a77b8.ogg",
       "subtitle": "Parry the thrust, then shoot during the red sand slam!",
       "duration_sec": 4.8

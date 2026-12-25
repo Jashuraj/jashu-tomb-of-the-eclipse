@@ -2,15 +2,14 @@
   "level": 5,
   "sequence_type": "opening",
   "title": "THE BENT PASSAGE",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "THE BENT PASSAGE",
       "time_tag": "BENT PYRAMID, DAHSHUR",
-      "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
+      "image": "res://assets/comics/season_1/level_05/opening_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_open_01_bdedf1b3.ogg",
       "subtitle": "Kareem's abandoned map pointed south to the Bent Pyramid at Dahshur.",
       "duration_sec": 5.3
@@ -20,7 +19,7 @@
       "speaker": "JASHU",
       "title": "THE BENT PASSAGE",
       "time_tag": "BENT PYRAMID, DAHSHUR",
-      "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
+      "image": "res://assets/comics/season_1/level_05/opening_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_open_02_6c645100.ogg",
       "subtitle": "These walls are angled steep. Normal running won't hold.",
       "duration_sec": 5.1
@@ -30,7 +29,7 @@
       "speaker": "NOUR",
       "title": "THE BENT PASSAGE",
       "time_tag": "BENT PYRAMID, DAHSHUR",
-      "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
+      "image": "res://assets/comics/season_1/level_05/opening_03.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_open_03_f011e01d.ogg",
       "subtitle": "Try Weight Shift to lock your boots onto the stone.",
       "duration_sec": 4.8

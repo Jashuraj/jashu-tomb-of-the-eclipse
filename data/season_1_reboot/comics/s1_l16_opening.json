@@ -2,15 +2,14 @@
   "level": 16,
   "sequence_type": "opening",
   "title": "THE OATH STONE",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "THE OATH STONE",
       "time_tag": "OATH STONE SUMMIT",
-      "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
+      "image": "res://assets/comics/season_1/level_16/opening_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_open_01_dc8c3399.ogg",
       "subtitle": "All four shards locked into place beneath the storming summit.",
       "duration_sec": 4.8
@@ -20,7 +19,7 @@
       "speaker": "KAREEM",
       "title": "THE OATH STONE",
       "time_tag": "OATH STONE SUMMIT",
-      "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
+      "image": "res://assets/comics/season_1/level_16/opening_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_open_02_40c907f3.ogg",
       "subtitle": "One last test, Jashu. Prove you can handle the truth.",
       "duration_sec": 5.7

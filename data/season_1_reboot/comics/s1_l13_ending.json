@@ -2,15 +2,14 @@
   "level": 13,
   "sequence_type": "ending",
   "title": "THE BITTER CUP",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE BITTER CUP",
       "time_tag": "SINAI FOREST OF STONES",
-      "image": "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png",
+      "image": "res://assets/comics/season_1/level_13/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_end_01_1b55fdd5.ogg",
       "subtitle": "A golden banquet cup flashed behind wrapped shadows. Just a vision.",
       "duration_sec": 6.0
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE BITTER CUP",
       "time_tag": "SINAI FOREST OF STONES",
-      "image": "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png",
+      "image": "res://assets/comics/season_1/level_13/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_end_02_350e7926.ogg",
       "subtitle": "Why did Jashu see the golden cup?",
       "duration_sec": 5.0

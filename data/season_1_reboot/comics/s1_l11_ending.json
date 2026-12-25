@@ -2,15 +2,14 @@
   "level": 11,
   "sequence_type": "ending",
   "title": "PINK STONE ECHO",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "KAREEM",
       "title": "PINK STONE ECHO",
       "time_tag": "PINK GRANITE NILE BARGE",
-      "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+      "image": "res://assets/comics/season_1/level_11/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_01_86d726be.ogg",
       "subtitle": "Get down! I cut the winch before the slab crushed you.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "JASHU",
       "title": "PINK STONE ECHO",
       "time_tag": "MIND ROOM REVEAL",
-      "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+      "image": "res://assets/comics/season_1/level_11/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_02_cf703613.ogg",
       "subtitle": "My own echo lied to me. Someone altered it to blame Kareem.",
       "duration_sec": 5.4
@@ -30,7 +29,7 @@
       "speaker": "NARRATOR",
       "title": "PINK STONE ECHO",
       "time_tag": "GRANITE PRISON ROAD",
-      "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+      "image": "res://assets/comics/season_1/level_11/ending_03.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_03_8d279406.ogg",
       "subtitle": "Why did Kareem save the man he was chasing?",
       "duration_sec": 5.0

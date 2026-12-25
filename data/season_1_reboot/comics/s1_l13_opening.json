@@ -2,15 +2,14 @@
   "level": 13,
   "sequence_type": "opening",
   "title": "THE BITTER CUP",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "THE BITTER CUP",
       "time_tag": "SINAI FOREST OF STONES",
-      "image": "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png",
+      "image": "res://assets/comics/season_1/level_13/opening_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_open_01_4284afa1.ogg",
       "subtitle": "Rashid's warning echoed across the desert ride into Sinai.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "OLD KHALED",
       "title": "THE BITTER CUP",
       "time_tag": "SINAI FOREST OF STONES",
-      "image": "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png",
+      "image": "res://assets/comics/season_1/level_13/opening_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_open_02_ae5c8d34.ogg",
       "subtitle": "Drink the bitter tea before the cold air catches you.",
       "duration_sec": 4.8

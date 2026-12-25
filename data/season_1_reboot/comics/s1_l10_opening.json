@@ -2,15 +2,14 @@
   "level": 10,
   "sequence_type": "opening",
   "title": "IRON WING DOWN",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "IRON WING DOWN",
       "time_tag": "ASWAN QUARRY — GUNSHIP PIT",
-      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "image": "res://assets/comics/season_1/level_10/opening_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_open_01_f55ce418.ogg",
       "subtitle": "Captured radio tags mark the quarry blocks for a secret sealed door.",
       "duration_sec": 5.6
@@ -20,7 +19,7 @@
       "speaker": "JASHU",
       "title": "IRON WING DOWN",
       "time_tag": "ASWAN QUARRY — GUNSHIP PIT",
-      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "image": "res://assets/comics/season_1/level_10/opening_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_open_02_e250e478.ogg",
       "subtitle": "Watch the searchlight and shoot the rotor during red missile lock!",
       "duration_sec": 4.8

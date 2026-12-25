@@ -2,15 +2,14 @@
   "level": 15,
   "sequence_type": "ending",
   "title": "THE BROKEN SEAL",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE BROKEN SEAL",
       "time_tag": "INNER TURQUOISE SHRINE",
-      "image": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
+      "image": "res://assets/comics/season_1/level_15/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l15_end_01_4eb01ac0.ogg",
       "subtitle": "These dead cultists carry Dr. Tariq's museum keycards.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE BROKEN SEAL",
       "time_tag": "INNER TURQUOISE SHRINE",
-      "image": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
+      "image": "res://assets/comics/season_1/level_15/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l15_end_02_6a3c1854.ogg",
       "subtitle": "What will the Oath Stone show us?",
       "duration_sec": 5.0

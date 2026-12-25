@@ -2,15 +2,14 @@
   "level": 4,
   "sequence_type": "ending",
   "title": "THE AUCTION SHIP",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE AUCTION SHIP",
       "time_tag": "NILE RIVER",
-      "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
+      "image": "res://assets/comics/season_1/level_04/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_end_01_51fd5def.ogg",
       "subtitle": "Kareem dropped the stone and ran. He looked terrified of it.",
       "duration_sec": 5.2
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE AUCTION SHIP",
       "time_tag": "NILE RIVER",
-      "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
+      "image": "res://assets/comics/season_1/level_04/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_end_02_ac7ea663.ogg",
       "subtitle": "Why does Kareem fear this old stone?",
       "duration_sec": 5.0

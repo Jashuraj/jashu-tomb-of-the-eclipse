@@ -2,15 +2,14 @@
   "level": 5,
   "sequence_type": "ending",
   "title": "THE BENT PASSAGE",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE BENT PASSAGE",
       "time_tag": "BENT PYRAMID, DAHSHUR",
-      "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
+      "image": "res://assets/comics/season_1/level_05/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_end_01_0773275b.ogg",
       "subtitle": "A sealed doorway lies behind the corbelled wall.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE BENT PASSAGE",
       "time_tag": "BENT PYRAMID, DAHSHUR",
-      "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
+      "image": "res://assets/comics/season_1/level_05/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_end_02_95801229.ogg",
       "subtitle": "What is hidden behind the stone wall?",
       "duration_sec": 5.0

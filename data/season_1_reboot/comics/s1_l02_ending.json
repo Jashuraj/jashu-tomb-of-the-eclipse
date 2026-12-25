@@ -2,14 +2,14 @@
   "level": 2,
   "sequence_type": "ending",
   "title": "HALL OF ERASED FACES",
-  "art_status": "reused_backdrop_pending_custom_panels",
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "NARRATOR",
       "title": "THE ERASED KING",
       "time_tag": "CAIRO ARCHIVE",
-      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "image": "res://assets/comics/season_1/level_02/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_01_b6972905.ogg",
       "subtitle": "The museum held thousands of names. But someone had made sure this one disappeared.",
       "duration_sec": 7.2
@@ -19,7 +19,7 @@
       "speaker": "NOUR",
       "title": "THE SEALED BOX",
       "time_tag": "SECURE STORAGE",
-      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "image": "res://assets/comics/season_1/level_02/ending_02.webp",
       "vo_path": "",
       "subtitle": "Nour: \"Whatever this is, somebody went to a lot of trouble to hide it.\"  Jashu: \"Then somebody is afraid of what we'll find.\"",
       "duration_sec": 9.7,
@@ -36,7 +36,7 @@
           "speaker": "Jashu",
           "line": "Then somebody is afraid of what we'll find.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_turn_02_79e43582.ogg",
-          "duration_sec": 3.96
+          "duration_sec": 2.76
         }
       ]
     },
@@ -45,7 +45,7 @@
       "speaker": "NARRATOR",
       "title": "THE UNANSWERED QUESTION",
       "time_tag": "TO BE CONTINUED",
-      "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
+      "image": "res://assets/comics/season_1/level_02/ending_03.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_03_a00c9010.ogg",
       "subtitle": "The king was gone. His name was gone. But the truth had not disappeared.  Who wanted this king to be forgotten?",
       "duration_sec": 10.3

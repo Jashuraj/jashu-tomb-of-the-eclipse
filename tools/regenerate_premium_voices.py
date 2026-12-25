@@ -28,7 +28,7 @@ CACHE_DIR = ROOT / "raw_art" / "_vo_neural_cache"
 # Every line spoken by the same character uses the exact same voice actor.
 VOICE_CAST: Dict[str, Tuple[str, int, int, str]] = {
     # normalized speaker -> (edge_voice, base_rate_pct, base_pitch_hz, post_fx_preset)
-    "jashu": ("en-IN-PrabhatNeural", 2, 0, "clean"),
+    "jashu": ("en-US-BrianMultilingualNeural", 2, -2, "clean"),
     "narrator": ("en-US-ChristopherNeural", -6, -5, "narrator"),
     "nour": ("en-US-AvaMultilingualNeural", 0, 0, "clean"),
     "nour (radio)": ("en-US-AvaMultilingualNeural", 2, 0, "radio"),

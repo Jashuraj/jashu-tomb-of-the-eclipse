@@ -2,15 +2,14 @@
   "level": 14,
   "sequence_type": "ending",
   "title": "THE FIRST ALPHABET",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE FIRST ALPHABET",
       "time_tag": "TURQUOISE MINES",
-      "image": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
+      "image": "res://assets/comics/season_1/level_14/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l14_end_01_bba30435.ogg",
       "subtitle": "When Shard 3 broke the ward, the linen stood up and moved.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE FIRST ALPHABET",
       "time_tag": "TURQUOISE MINES",
-      "image": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
+      "image": "res://assets/comics/season_1/level_14/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l14_end_02_002596a8.ogg",
       "subtitle": "What else has woken up beneath the mine?",
       "duration_sec": 5.0

@@ -2,15 +2,14 @@
   "level": 9,
   "sequence_type": "ending",
   "title": "THE UNFINISHED OBELISK",
-  "art_status": "provisional_reused_backdrop",
-  "provisional_story": true,
+  "art_status": "user_illustrated_panels",
   "scenes": [
     {
       "scene": 1,
       "speaker": "JASHU",
       "title": "THE UNFINISHED OBELISK",
       "time_tag": "ASWAN GRANITE QUARRY",
-      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "image": "res://assets/comics/season_1/level_09/ending_01.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_end_01_d5d9c678.ogg",
       "subtitle": "Fresh granite cut for a massive sealed doorway.",
       "duration_sec": 5.0
@@ -20,7 +19,7 @@
       "speaker": "NARRATOR",
       "title": "THE UNFINISHED OBELISK",
       "time_tag": "ASWAN GRANITE QUARRY",
-      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "image": "res://assets/comics/season_1/level_09/ending_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_end_02_933ca8b6.ogg",
       "subtitle": "What are they building with this stone?",
       "duration_sec": 5.0
