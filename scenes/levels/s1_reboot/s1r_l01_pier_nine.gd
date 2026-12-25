@@ -281,9 +281,12 @@ func _update_hazards(_delta: float) -> void:
 		var hit_y: bool = p_max_y >= (node.position.y - 0.72) and p_min_y <= (node.position.y + 0.68)
 		if _hazard_cd <= 0.0 and hit_x and hit_y and hit_z:
 			_hazard_cd = 0.85
+			var hp_before_crane: int = player.hp
 			player.apply_damage(12, "Tip: Dodge-roll or time jumps past swinging crane loads.")
-			player.velocity.x = -5.5 if px < node.position.x else 5.5
-			player.add_trauma(0.24)
+			# An active dodge/i-frame must pass through the crane cleanly. Do not apply residual knockback or shake if damage was blocked.
+			if player.hp < hp_before_crane:
+				player.velocity.x = -5.5 if px < node.position.x else 5.5
+				player.add_trauma(0.24)
 
 	for sv: Dictionary in _steam_vents:
 		var plume: Sprite3D = sv["plume"] as Sprite3D
@@ -305,9 +308,12 @@ func _update_hazards(_delta: float) -> void:
 		var vent_hit_y: bool = p_max_y >= 0.0 and p_min_y <= 2.3
 		if active and _hazard_cd <= 0.0 and absf(px - sx) <= 1.05 and vent_hit_y and absf(pz) <= 1.1:
 			_hazard_cd = 0.75
+			var hp_before_vent: int = player.hp
 			player.apply_damage(12, "Tip: Jump or dodge through steam vents when the hiss stops.")
-			player.velocity.x = -4.2 if px < sx else 4.2
-			player.add_trauma(0.18)
+			# Same rule as crane loads: a successful dodge must not be reversed by hidden knockback.
+			if player.hp < hp_before_vent:
+				player.velocity.x = -4.2 if px < sx else 4.2
+				player.add_trauma(0.18)
 
 
 func _update_zone_triggers() -> void:
