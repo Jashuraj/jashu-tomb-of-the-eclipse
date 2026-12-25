@@ -503,3 +503,17 @@ Execute T-031 in `TASK_QUEUE.md`: pull latest branch, regenerate local L01 clips
 
 ### Current status
 T-029/B-005 is **PARTIAL/OPEN**, not resolved. Asset existence and panel-level coverage must not be conflated with correct character-by-character VO. No claim is made that ChatGPT has tested actual speaker output on PC or Android.
+
+
+### Follow-up implementation committed by ChatGPT — 2026-12-25
+
+After recording the audit above, ChatGPT went beyond the Antigravity handoff and committed the following source support directly:
+- `b077b31` — `tools/fix_audio_complete.py` now parses the five known L02 composite panels into ordered `vo_lines` records (narrative segments as NARRATOR; each quoted speaker line as a distinct record) and leaves the old panel-level `vo_path` empty for those panels. It updates each turn's duration from the generated manifest and extends total panel duration.
+- `4dade24` — `ComicSequencePlayer` now plays the panel's `vo_lines` sequentially after each audio stream finishes, skips safely in Dummy/headless mode, and stops the queue on panel/sequence changes.
+- `4e7e5ee` — speaker and subtitle labels update for the currently playing turn.
+- `80edbc7` + `8f8a054` — asset tests now require the exact ordered speaker sequences and valid independent paths for all five identified panels, while allowing the new per-turn schema rather than falsely requiring a single panel path.
+- `73937d4` — generated composite-panel timing is calculated from the sum of the per-turn clip durations.
+
+The speaker-splitting logic was privately exercised against the five current text patterns and produced the expected turn order, but the generator has **not** been run against the complete workspace, and Godot tests have **not** been run against the new GDScript. The new test expectations will intentionally fail until Antigravity runs the local Windows generator and commits the resulting comic JSON/OGG assets. PC and Android audible tests are still outstanding.
+
+T-031 remains in progress. ChatGPT did not claim that any playback test passed. No additional documents were created; the existing task, bug, review and test records were updated.
