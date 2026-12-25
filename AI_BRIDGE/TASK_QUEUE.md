@@ -1,7 +1,7 @@
 # Task Queue
 
 ## Active / Blocking
-- [ ] **T-001 (User Action Required):** Create an empty **PRIVATE** GitHub repository (suggested name: `jashu-tomb-of-the-eclipse`) and provide its HTTPS URL. Then Antigravity configures `origin`, opens browser sign-in via Git Credential Manager, and pushes `ai/season1-production`.
+- [x] **T-001:** Connected `origin` (`https://github.com/Jashuraj/jashu-tomb-of-the-eclipse.git`) and pushed `ai/season1-production`.
 
 ## Pending Campaign Execution (Wait for User/ChatGPT Instruction)
 - [ ] **T-002:** User manual playtest of L01–L02 and spot-check of L03–L16.

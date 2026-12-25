@@ -6,7 +6,7 @@
 **Renderer:** `gl_compatibility` (desktop + mobile)
 **Base Commit (`master`):** `3fd30c5146797bb2b783ec87fa1a6fb879725f58`
 **Active Work Branch:** `ai/season1-production`
-**GitHub Remote:** PENDING — private repo creation & auth required (`gh` CLI not installed)
+**GitHub Remote:** `https://github.com/Jashuraj/jashu-tomb-of-the-eclipse.git` (connected as `origin`)
 
 ## Three-Party Workflow
 - **User:** Creative Director and final game tester.
@@ -31,4 +31,4 @@
 - **L03–L16:** Provisional data-driven playable scenes via `S1RebootLevelBase` + `data/season_1_reboot/levels/s1r_l03..l16.json`.
 - **Legacy 20-level campaign:** Preserved intact under `scenes/levels/s1_l01..s1_l20*.tscn` and `data/levels/`.
 - **Test Status:** Automated suites green (see `TEST_RESULTS.md`). Manual user playtesting pending on all 16 levels.
-- **Next Pending Task:** Connect private GitHub remote and push `ai/season1-production`, then await user playtest / ChatGPT review instructions.
+- **Next Pending Task:** Await user playtest notes and ChatGPT review instructions inside `CHATGPT_REVIEW.md`.
