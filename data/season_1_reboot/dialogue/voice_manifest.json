@@ -1,7 +1,7 @@
 {
   "version": 2,
   "policy": "D10 free/local natural Windows SAPI TEMP_VO (zero asetrate pitch distortion)",
-  "count": 152,
+  "count": 162,
   "entries": [
     {
       "id": "comic_l01_open_01",
@@ -54,13 +54,23 @@
       "status": "TEMP_VO"
     },
     {
-      "id": "comic_l02_end_02",
+      "id": "comic_l02_end_02_turn_01",
       "level": 2,
-      "speaker": "NOUR",
-      "subtitle": "Nour: \"Whatever this is, somebody went to a lot of trouble to hide it.\"  Jashu: \"Then somebody is afraid of what we'll find.\"",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_f39a43d4.ogg",
-      "duration_sec": 9.2,
+      "speaker": "Nour",
+      "subtitle": "Whatever this is, somebody went to a lot of trouble to hide it.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_turn_01_4f3c9e75.ogg",
+      "duration_sec": 4.5,
       "voice_profile": "Microsoft Zira Desktop|rate=0",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "comic_l02_end_02_turn_02",
+      "level": 2,
+      "speaker": "Jashu",
+      "subtitle": "Then somebody is afraid of what we'll find.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_turn_02_79e43582.ogg",
+      "duration_sec": 3.05,
+      "voice_profile": "Microsoft David Desktop|rate=0",
       "status": "TEMP_VO"
     },
     {
@@ -84,22 +94,62 @@
       "status": "TEMP_VO"
     },
     {
-      "id": "comic_l02_open_02",
+      "id": "comic_l02_open_02_turn_01",
       "level": 2,
-      "speaker": "NOUR",
-      "subtitle": "Nour: \"You're the one who brought it in?\"  Jashu: \"Depends who's asking.\"  Nour: \"Nour. Field engineering. I'm responsible for the scan.\"",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_03263d66.ogg",
-      "duration_sec": 12.1,
+      "speaker": "Nour",
+      "subtitle": "You're the one who brought it in?",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_01_00fda421.ogg",
+      "duration_sec": 2.1,
       "voice_profile": "Microsoft Zira Desktop|rate=0",
       "status": "TEMP_VO"
     },
     {
-      "id": "comic_l02_open_03",
+      "id": "comic_l02_open_02_turn_02",
       "level": 2,
-      "speaker": "NOUR",
-      "subtitle": "Nour: \"I was told not to open it. Not even to loosen the outer seal.\"  Jashu: \"Good. That's the only instruction I was given.\"  Nour: \"Then let's find out what it is without breaking that rule.\"",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_3fc68976.ogg",
-      "duration_sec": 15.1,
+      "speaker": "Jashu",
+      "subtitle": "Depends who's asking.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_02_64dca2cd.ogg",
+      "duration_sec": 1.91,
+      "voice_profile": "Microsoft David Desktop|rate=0",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "comic_l02_open_02_turn_03",
+      "level": 2,
+      "speaker": "Nour",
+      "subtitle": "Nour. Field engineering. I'm responsible for the scan.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_03_7b51706b.ogg",
+      "duration_sec": 5.5,
+      "voice_profile": "Microsoft Zira Desktop|rate=0",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "comic_l02_open_03_turn_01",
+      "level": 2,
+      "speaker": "Nour",
+      "subtitle": "I was told not to open it. Not even to loosen the outer seal.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_01_fe6f6940.ogg",
+      "duration_sec": 5.0,
+      "voice_profile": "Microsoft Zira Desktop|rate=0",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "comic_l02_open_03_turn_02",
+      "level": 2,
+      "speaker": "Jashu",
+      "subtitle": "Good. That's the only instruction I was given.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_02_a942b669.ogg",
+      "duration_sec": 4.1,
+      "voice_profile": "Microsoft David Desktop|rate=0",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "comic_l02_open_03_turn_03",
+      "level": 2,
+      "speaker": "Nour",
+      "subtitle": "Then let's find out what it is without breaking that rule.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_03_cf25ba48.ogg",
+      "duration_sec": 3.46,
       "voice_profile": "Microsoft Zira Desktop|rate=0",
       "status": "TEMP_VO"
     },
@@ -114,22 +164,52 @@
       "status": "TEMP_VO"
     },
     {
-      "id": "comic_l02_seq_01",
+      "id": "comic_l02_seq_01_turn_01",
       "level": 2,
-      "speaker": "JASHU",
-      "subtitle": "A crowned figure stands before shapes obscured by darkness.  Jashu: \"I've seen this place…\"",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_824282b4.ogg",
-      "duration_sec": 7.0,
+      "speaker": "NARRATOR",
+      "subtitle": "A crowned figure stands before shapes obscured by darkness.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_turn_01_cca7130e.ogg",
+      "duration_sec": 4.5,
+      "voice_profile": "Microsoft David Desktop|rate=-1",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "comic_l02_seq_01_turn_02",
+      "level": 2,
+      "speaker": "Jashu",
+      "subtitle": "I've seen this place…",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_turn_02_18e46be1.ogg",
+      "duration_sec": 1.9,
       "voice_profile": "Microsoft David Desktop|rate=0",
       "status": "TEMP_VO"
     },
     {
-      "id": "comic_l02_seq_02",
+      "id": "comic_l02_seq_02_turn_01",
       "level": 2,
-      "speaker": "JASHU",
-      "subtitle": "Whisper: \"Remember…\"  The image fractures and fades.  Jashu: \"No. That wasn't the whole memory.\"",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_d7d209dc.ogg",
-      "duration_sec": 9.1,
+      "speaker": "Whisper",
+      "subtitle": "Remember…",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_01_cec4b5ec.ogg",
+      "duration_sec": 1.26,
+      "voice_profile": "Microsoft David Desktop|rate=0",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "comic_l02_seq_02_turn_02",
+      "level": 2,
+      "speaker": "NARRATOR",
+      "subtitle": "The image fractures and fades.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_02_f3926014.ogg",
+      "duration_sec": 2.68,
+      "voice_profile": "Microsoft David Desktop|rate=-1",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "comic_l02_seq_02_turn_03",
+      "level": 2,
+      "speaker": "Jashu",
+      "subtitle": "No. That wasn't the whole memory.",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_03_a132c1ab.ogg",
+      "duration_sec": 3.3,
       "voice_profile": "Microsoft David Desktop|rate=0",
       "status": "TEMP_VO"
     },
@@ -1211,6 +1291,26 @@
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l01_carry_23c949af.ogg",
       "duration_sec": 4.8,
       "voice_profile": "Microsoft David Desktop|rate=0",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "inline_l01_extract_clear",
+      "level": 1,
+      "speaker": "Dr. Tariq",
+      "subtitle": "Stern deck is clear! Grab Crate 09 and get to the van!",
+      "vo_path": "res://assets/audio/voice/s1/unified/inline_l01_extract_clear_7096c8f5.ogg",
+      "duration_sec": 5.5,
+      "voice_profile": "Microsoft David Desktop|rate=-1",
+      "status": "TEMP_VO"
+    },
+    {
+      "id": "inline_l01_extract_strapped",
+      "level": 1,
+      "speaker": "Dr. Tariq",
+      "subtitle": "Crate 09 is strapped! Sprint to the van before the dock locks!",
+      "vo_path": "res://assets/audio/voice/s1/unified/inline_l01_extract_strapped_caa66da1.ogg",
+      "duration_sec": 5.7,
+      "voice_profile": "Microsoft David Desktop|rate=-1",
       "status": "TEMP_VO"
     },
     {

@@ -22,10 +22,26 @@
       "title": "THE SEALED BOX",
       "time_tag": "SECURE STORAGE",
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_f39a43d4.ogg",
+      "vo_path": "",
       "subtitle": "Nour: \"Whatever this is, somebody went to a lot of trouble to hide it.\"  Jashu: \"Then somebody is afraid of what we'll find.\"",
       "sfx": "comic_page_turn",
-      "duration_sec": 9.7
+      "duration_sec": 9.7,
+      "vo_lines": [
+        {
+          "id": "comic_l02_end_02_turn_01",
+          "speaker": "Nour",
+          "line": "Whatever this is, somebody went to a lot of trouble to hide it.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_turn_01_4f3c9e75.ogg",
+          "duration_sec": 4.5
+        },
+        {
+          "id": "comic_l02_end_02_turn_02",
+          "speaker": "Jashu",
+          "line": "Then somebody is afraid of what we'll find.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_turn_02_79e43582.ogg",
+          "duration_sec": 3.05
+        }
+      ]
     },
     {
       "scene": 3,

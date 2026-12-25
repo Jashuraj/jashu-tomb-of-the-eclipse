@@ -364,7 +364,7 @@ func _apply_music_bus_db() -> void:
 
 func _set_vo_duck(active: bool) -> void:
 	_vo_duck_active = active
-	var target_db: float = -5.5 if active else 0.0
+	var target_db: float = -8.0 if active else 0.0
 	var dur: float = 0.18 if active else 0.35
 	if _vo_duck_tween != null and _vo_duck_tween.is_valid():
 		_vo_duck_tween.kill()

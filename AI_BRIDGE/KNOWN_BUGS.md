@@ -20,13 +20,11 @@ No open code/asset P0 blockers. Live PC & Android audio audition and playtime te
 - **Dialogue preempt on instant boss surrender:** Verified fixed in fresh L12 and L16 captures.
 
 ## Remaining Open Defects
-- **`B-005` / `T-029` — dialogue VO coverage is PARTIAL/OPEN:** The shared branch has a v2 manifest with **152 records** and exact speaker+subtitle fallback in `DialogueManager` and `ComicSequencePlayer`; `AudioManager.play_vo()` reports missing/invalid resources. Independent source audit found remaining correctness gaps:
-  - The five affected L02 JSON panels have not yet been regenerated into the new `vo_lines` schema (`comic_l02_end_02`, `comic_l02_open_02`, `comic_l02_open_03`, `comic_l02_seq_01`, `comic_l02_seq_02`). ChatGPT has committed generator support to split quoted dialogue/narration into ordered per-speaker clips and `ComicSequencePlayer` support to play them sequentially while updating speaker/subtitle labels. Until Antigravity runs the generator and commits the JSON/OGGs, the existing data still contains the old one-clip composite captions.
-  - Two distinct L01 Dr. Tariq extraction lines were sharing `S1_L01_EXTRACT_GO.ogg`. ChatGPT committed exact-line resolver routing and two generator entries (`60e611f`, `5feeae4`); the generator must run and commit separate new OGGs/manifest before this issue is closed.
-  - The generator still manually lists `INLINE_SCRIPT_LINES`; this is not a complete scan of all live GDScript callsites. A reproducible source-level inventory and unresolved dynamic-call audit remain pending.
-  - Voice-profile audit shows almost all records use only Microsoft David/Zira with rate changes. Enumerate installed free SAPI voices and honestly map what is available; do not claim separate actor voices without distinct profiles.
-  - Headless tests validate file load/stream assignment. They cannot prove audible output on the player's device. PC + Android audition remains pending.
-  - Keep all current voice assets labelled `TEMP_VO`; final human performances remain D10 work.
+- **`B-005` / `T-029` / `T-031` — dialogue VO & buzz repair (MOSTLY RESOLVED; PC/Android audition & voice-cast upgrade remain):**
+  - **Regenerated (`T-031`):** `tools/fix_audio_complete.py` ran cleanly after merging `1a07ca9`. `voice_manifest.json` v2 now holds **162 entries** (`163` clean `unified/*.ogg` files): all 5 `L02` multi-speaker panels split into ordered `vo_lines` turns (`Nour`, `Jashu`, `NARRATOR`, `Whisper`) and both `L01` extraction lines hold distinct clips. `test_s1_production_assets.tscn`: **1176 checks**, exit `0`.
+  - **Buzzing / clipping / hum root-cause fixed (`tools/clean_audio_buzz.py`, `default_bus_layout.tres`):** Fixed `>0 dBFS` clipping across all 19 full-length music tracks (up to 3,130 clips -> **0**), DC offset + clipping across all L01/Prologue VO (**0** clips, **0.0000** DC), and `45–64 Hz` hum across all 14 ambience beds + `rain_ambience_loop.wav`. Added `AudioEffectHardLimiter` (`-1.2 dB`) on `Master`, `110 Hz` HighPass on `Ambience`, `-8.0 dB` VO ducking, and deferred rain/ambience until opening comics finish.
+  - **Still pending (`D10`):** only `Microsoft David Desktop` and `Microsoft Zira Desktop` are installed locally on Windows; reproducible full-repo GDScript callsite scanner; live PC & Android speaker audition. Keep all clips labeled `TEMP_VO`.
+- **`L14` Mummy Canon Progression (`RESOLVED`):** Removed premature `tomb_crawler` / `khopesh_guardian` spawns from `s1r_l14.json` Wings 2 & 3 and `tools/expand_s1r_levels.py`. `L14` now spawns `linen_husk` ONLY (+ `scarab_swarm`); `tomb_crawler` & `khopesh_guardian` debut in `L15`. Visually verified via 4 GPU captures (`mummy_qa_l14_husk.png`, `mummy_qa_l15_crawler.png`, `mummy_qa_l15_khopesh.png`, `mummy_qa_l16_cave_mummies.png`).
 - **`T-030` — Anti-speedrun exit lock & multi-wing level expansion (RESOLVED for `L03–L15`):** Enabled `require_enemies_cleared_for_exit: true` on 12 action chapters (`L03–L06`, `L08–L15`). Expanded `L03–L15` from `90–124 m` to `~307–322 m` (`L07` `160 m` breather, `L16` Oath Stone seal finale preserved) with 2 new wings, gated bulkheads, levers, wall-runs/ledges/chains/unstable slabs, traps, caches, 4 checkpoints/level, and **210 total grounded props** (`audit_s1r_pacing.py` `WARNINGS: 0`).
 
 ## Pending Manual / Phase 2 Items
@@ -34,6 +32,7 @@ No open code/asset P0 blockers. Live PC & Android audio audition and playtime te
 2. Final comic panel art (`L02–L16`) and final human VO recordings (`D10`; current 31 clips are labeled `TEMP_VO` and 11 new music stems are labeled `TEMP_PROCEDURAL_SCORE`).
 3. Jashu lacks a dedicated two-handed Crate 09 carry sprite animation (currently carries attached to `CarrySocket`).
 4. Boss bar placement during airborne spawn drop slightly overlaps upper silhouette in technical screenshots.
+5. `L15` visual QA noted translucent green fume `BoxMesh`, yellow `KEYCARD` `BoxMesh`, and slight left-pillar offset (`mummy_qa_l15_khopesh.png`). Logged in `AI_BRIDGE/LAYOUT_REQUEST_FOR_CHATGPT.md`.
 
 ### Review boundaries
 - D08 remains protected: never open, read, edit, format, restore, migrate, rename, stage or commit `data/levels/s1_l02.json`.

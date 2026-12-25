@@ -36,7 +36,7 @@ ENEMY_ROSTERS: Dict[int, List[str]] = {
     11: ["smuggler_melee", "knife_flanker", "breacher_shotgun", "ironwing_rifle"],
     12: ["ironwing_shield", "knife_flanker", "ironwing_rifle", "cultist_brute"],
     13: ["scarab_swarm", "saboteur_grenadier", "ironwing_rifle", "cultist_brute"],
-    14: ["linen_husk", "tomb_crawler", "scarab_swarm", "khopesh_guardian"],
+    14: ["linen_husk", "linen_husk", "scarab_swarm", "linen_husk"],
     15: ["linen_husk", "tomb_crawler", "khopesh_guardian", "ironwing_rifle"],
 }
 

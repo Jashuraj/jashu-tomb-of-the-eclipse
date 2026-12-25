@@ -161,7 +161,7 @@ func _ready() -> void:
 	_spawn_final_guards()
 
 	AudioManager.play_music(AudioManager.MUSIC_L1_EXPLORE, 0.9)
-	AudioManager.set_rain_ambience(true)
+	AudioManager.set_rain_ambience(false)
 	AudioManager.set_harbor_alarm(false)
 	_start_opening_comic()
 
@@ -1183,6 +1183,7 @@ func _on_opening_comic_finished(_seq_type: String, _completed: bool) -> void:
 		_comic_layer = null
 		_opening_comic = null
 	player.set_physics_process(true)
+	AudioManager.set_rain_ambience(true)
 	AudioManager.play_music(AudioManager.MUSIC_L1_EXPLORE, 0.8)
 
 

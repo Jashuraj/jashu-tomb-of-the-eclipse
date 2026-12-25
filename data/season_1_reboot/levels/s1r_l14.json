@@ -545,10 +545,10 @@
     },
     {
       "id": "w2_l14_e2",
-      "archetype": "tomb_crawler",
+      "archetype": "linen_husk",
       "x": 158.0,
       "y": 0.12,
-      "hp": 95,
+      "hp": 105,
       "gate_unlock_id": "W2_L14_Gate"
     },
     {
@@ -561,18 +561,18 @@
     },
     {
       "id": "w2_l14_e4",
-      "archetype": "khopesh_guardian",
+      "archetype": "linen_husk",
       "x": 186.0,
       "y": 0.12,
-      "hp": 140,
+      "hp": 115,
       "gate_unlock_id": "W2_L14_Gate"
     },
     {
       "id": "w3_l14_e1",
-      "archetype": "tomb_crawler",
+      "archetype": "linen_husk",
       "x": 247.2,
       "y": 0.12,
-      "hp": 95,
+      "hp": 105,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
     {
@@ -585,10 +585,10 @@
     },
     {
       "id": "w3_l14_e3",
-      "archetype": "khopesh_guardian",
+      "archetype": "linen_husk",
       "x": 276.2,
       "y": 0.12,
-      "hp": 140,
+      "hp": 120,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
     {
@@ -601,10 +601,10 @@
     },
     {
       "id": "w3_l14_e5",
-      "archetype": "tomb_crawler",
+      "archetype": "scarab_swarm",
       "x": 302.2,
       "y": 0.12,
-      "hp": 95,
+      "hp": 70,
       "gate_unlock_id": "W3_L14_ExitGate"
     }
   ],

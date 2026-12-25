@@ -245,13 +245,12 @@ func _ready() -> void:
 	AudioManager.stop_all_ambience(false)
 	player.floor_surface = LEVEL_FLOOR_SURFACES.get(level_num, &"stone") as StringName
 	var amb_path: String = str(LEVEL_AMBIENCE_PATHS.get(level_num, ""))
-	if not amb_path.is_empty():
-		AudioManager.play_ambience(amb_path, 1.4, -15.0)
-
 	var comics: Dictionary = level_data.get("comics", {})
 	var open_json: String = str(comics.get("opening", ""))
 	if not open_json.is_empty() and ResourceLoader.exists(open_json):
 		_start_comic_sequence(open_json, &"opening", "START LEVEL %02d" % level_num)
+	elif not amb_path.is_empty():
+		AudioManager.play_ambience(amb_path, 1.4, -22.0)
 
 
 func _load_level_data() -> void:
@@ -1980,6 +1979,10 @@ func _on_comic_finished(_seq_type: String, _completed: bool) -> void:
 	player.set_physics_process(true)
 	if kind == &"ending":
 		complete_level()
+	elif kind == &"opening":
+		var amb_path: String = str(LEVEL_AMBIENCE_PATHS.get(level_num, ""))
+		if not amb_path.is_empty():
+			AudioManager.play_ambience(amb_path, 1.4, -22.0)
 
 
 func _on_checkpoint_activated(lvl: int, _cp_id: String, _pos: Vector3, label_txt: String) -> void:

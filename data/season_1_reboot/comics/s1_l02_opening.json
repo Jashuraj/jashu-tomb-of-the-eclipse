@@ -22,10 +22,33 @@
       "title": "THE ENGINEER",
       "time_tag": "STORAGE WING",
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_03263d66.ogg",
+      "vo_path": "",
       "subtitle": "Nour: \"You're the one who brought it in?\"  Jashu: \"Depends who's asking.\"  Nour: \"Nour. Field engineering. I'm responsible for the scan.\"",
       "sfx": "comic_page_turn",
-      "duration_sec": 12.6
+      "duration_sec": 12.6,
+      "vo_lines": [
+        {
+          "id": "comic_l02_open_02_turn_01",
+          "speaker": "Nour",
+          "line": "You're the one who brought it in?",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_01_00fda421.ogg",
+          "duration_sec": 2.1
+        },
+        {
+          "id": "comic_l02_open_02_turn_02",
+          "speaker": "Jashu",
+          "line": "Depends who's asking.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_02_64dca2cd.ogg",
+          "duration_sec": 1.91
+        },
+        {
+          "id": "comic_l02_open_02_turn_03",
+          "speaker": "Nour",
+          "line": "Nour. Field engineering. I'm responsible for the scan.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_03_7b51706b.ogg",
+          "duration_sec": 5.5
+        }
+      ]
     },
     {
       "scene": 3,
@@ -33,10 +56,33 @@
       "title": "ONE CONDITION",
       "time_tag": "SEALED ORDER",
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_3fc68976.ogg",
+      "vo_path": "",
       "subtitle": "Nour: \"I was told not to open it. Not even to loosen the outer seal.\"  Jashu: \"Good. That's the only instruction I was given.\"  Nour: \"Then let's find out what it is without breaking that rule.\"",
       "sfx": "comic_panel_hit",
-      "duration_sec": 15.6
+      "duration_sec": 15.6,
+      "vo_lines": [
+        {
+          "id": "comic_l02_open_03_turn_01",
+          "speaker": "Nour",
+          "line": "I was told not to open it. Not even to loosen the outer seal.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_01_fe6f6940.ogg",
+          "duration_sec": 5.0
+        },
+        {
+          "id": "comic_l02_open_03_turn_02",
+          "speaker": "Jashu",
+          "line": "Good. That's the only instruction I was given.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_02_a942b669.ogg",
+          "duration_sec": 4.1
+        },
+        {
+          "id": "comic_l02_open_03_turn_03",
+          "speaker": "Nour",
+          "line": "Then let's find out what it is without breaking that rule.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_03_cf25ba48.ogg",
+          "duration_sec": 3.46
+        }
+      ]
     },
     {
       "scene": 4,

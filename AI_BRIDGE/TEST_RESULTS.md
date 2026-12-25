@@ -8,14 +8,14 @@
 | Test Suite | Checks | Exit | Result | Notes |
 | --- | --- | --- | --- | --- |
 | `tests/test_polish_fixes.tscn` | 39 | 0 | PASS | Crate tutorial, exact drop transform, unsafe drop block, no teleport, AABB crane dmg + i-frames, Crate 09 41% height, target lock/LOS, Android target buttons |
-| `tests/test_s1_production_assets.tscn` | 1093 | 0 | PASS | Unified `voice_manifest.json` v2 (`152` entries, `148` clean `unified/*.ogg` + `4` L01 clips, `78/78` comic slides, `42/42` level JSON lines), full orchestral `score_manifest.json` v2 (`>= 60 s`, zero `l1_harbor_combat.ogg` reuse), `210` grounded non-colliding props, `DialogueManager.resolve_vo_path()`, L03 anti-skip exit gate, dynamic regular-combat music switching (`14.0 m` + `4.0 s` hysteresis), L12 worker walk + Rashid surrender, L16 Kareem stand-down + Nour talk sync |
+| `tests/test_s1_production_assets.tscn` | 1176 | 0 | PASS | Unified `voice_manifest.json` v2 (`162` entries, `163` clean `unified/*.ogg`), multi-speaker `L02` `vo_lines` turns, unique `L01` extraction VO, full orchestral `score_manifest.json` v2 (0 clipped samples!), `210` grounded props, L03 exit lock + combat music switch, L12/L16 surrender & talk sync |
 | `tests/test_l01_pilot.tscn` | 75 | 0 | PASS | Full 7-zone L01 + **`B-004`/`T-021` retryable van trigger regression** (early >6 m reject, duplicate reject unlatched, 6 m delivery while overlapping completes once & persists reboot L02) |
 | `tests/test_t022_real_puzzles.tscn` | 26 | 0 | PASS | Zero one-press puzzle auto-solve; `L05` Weight Shift gate + physical slab drop & bridge lift + reload persistence + coin non-duplication; `L08` reversed Spell 30B reject/reset; `L15` Tariq keycard gate + glyph lock |
 | `tests/test_s1_reboot_campaign.tscn` | 369 | 0 | PASS | Updated to play every puzzle step-by-step via `GlyphPuzzleOverlay` (zero bypass); deep `FloorSkirt`, `>=2` chests/caches, `L05/L08/L15` gates, `L10` grounded `QuarryFlankWall` supports |
 | `tests/test_l01_to_l02_progression.tscn` | 75 | 0 | PASS | L01 -> TransitionManager -> L02 comic -> Title Continue -> L02, **3 repeated L01<->L02 transition cycles**, all 16 `REBOOT_LEVEL_SCENES` exist, Chapter Select card 3 launches `s1r_l03`, locked card 4 disabled with zero connections, legacy `LEVEL_SCENES[2]` intact. **Zero lambda errors** |
 | `tests/test_l02_reboot.tscn` | 66 | 0 | PASS | L02 zones, Stone Recall, puzzle, Keeper Flame, 1 isolated knock (`D02`), zero mummies, `NextLevelBtn` -> L03 |
 | `tests/test_ledge_grip.tscn` | 37 | 0 | PASS | ClimbableLedge grab, shimmy, mantle, drop, chain transfers |
-| `tests/test_s1_audio_pack.tscn` | 233 | 0 | PASS | All 64 `AUDIO_MANIFEST.json` OGGs exist and load, 5 buses, no-restart ambience crossfade, `stop_all_ambience(false)` retry preserve vs `stop_all_ambience()` teardown clear, `stop_all_sfx_3d()`, VO ducking toggle, 3D SFX pool, `D02` Oath Stone 3-knock guard L16-only, unique L03–L16 ambience map |
+| `tests/test_s1_audio_pack.tscn` | 236 | 0 | PASS | All 64 `AUDIO_MANIFEST.json` OGGs exist and load, 5 buses (+ Master HardLimiter & Ambience 110 Hz HighPass), no-restart ambience crossfade, `stop_all_ambience(false)` retry preserve vs teardown clear, `stop_all_sfx_3d()`, VO ducking (`-8 dB`), 3D SFX pool, `D02` Oath Stone L16-only guard, unique L03–L16 ambience map (audible driver check skipped in headless) |
 | `tests/test_s1_reboot_campaign.tscn` | 331 | 0 | PASS | L02->L03 + ALL L03–L16 load, comics, exact `?` questions, Mummy Lock, 4-light cap, pit recovery, >=2 checkpoints, >=2 walls, zero capsule NPCs, L10 power lever + collapsing crane escape, L11 3-step Mind Room Lie Breaker (`D05`) + `EchoSealGate`, L12 real lever -> animated worker capture + non-lethal Rashid + Tariq warning, L15 Kareem follow/attack/no-block/no-friendly-dmg, L16 non-lethal Kareem + OathGate + 3-knock echo (`D02`) + 5-part Tariq betrayal + `CaveSealBlock` + 6-panel rescue ending (`D07`) |
 | `tests/test_m4_l15.tscn` | — | 0 | PASS | Legacy L15 updated to assert Rashid surrenders alive (`is_surrendered && !is_dead`) |
 | `tests/test_m4_l20.tscn` | — | 0 | PASS | Legacy L20 Oath Stone duel & spoiler-free debrief verified |
@@ -26,6 +26,10 @@
 
 ## GPU Runtime Screenshot Captures (`1280x720`, `gl_compatibility`)
 Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
+- `mummy_qa_l14_husk.png`
+- `mummy_qa_l15_crawler.png`
+- `mummy_qa_l15_khopesh.png`
+- `mummy_qa_l16_cave_mummies.png`
 - `prod2_l05_glyph_overlay.png`
 - `prod2_l05_ws_puzzle.png`
 - `prod2_l08_reversed_puzzle.png`

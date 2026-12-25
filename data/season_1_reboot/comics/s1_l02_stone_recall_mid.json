@@ -11,10 +11,26 @@
       "title": "A CROWNED FIGURE",
       "time_tag": "INCOMPLETE MEMORY",
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_824282b4.ogg",
+      "vo_path": "",
       "subtitle": "A crowned figure stands before shapes obscured by darkness.  Jashu: \"I've seen this place…\"",
       "sfx": "stone_recall_chime",
-      "duration_sec": 7.5
+      "duration_sec": 7.5,
+      "vo_lines": [
+        {
+          "id": "comic_l02_seq_01_turn_01",
+          "speaker": "NARRATOR",
+          "line": "A crowned figure stands before shapes obscured by darkness.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_turn_01_cca7130e.ogg",
+          "duration_sec": 4.5
+        },
+        {
+          "id": "comic_l02_seq_01_turn_02",
+          "speaker": "Jashu",
+          "line": "I've seen this place…",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_turn_02_18e46be1.ogg",
+          "duration_sec": 1.9
+        }
+      ]
     },
     {
       "scene": 2,
@@ -22,10 +38,33 @@
       "title": "THE BROKEN IMAGE",
       "time_tag": "FRAGMENTED VISION",
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
-      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_d7d209dc.ogg",
+      "vo_path": "",
       "subtitle": "Whisper: \"Remember…\"  The image fractures and fades.  Jashu: \"No. That wasn't the whole memory.\"",
       "sfx": "mind_lie_shatter",
-      "duration_sec": 9.6
+      "duration_sec": 9.6,
+      "vo_lines": [
+        {
+          "id": "comic_l02_seq_02_turn_01",
+          "speaker": "Whisper",
+          "line": "Remember…",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_01_cec4b5ec.ogg",
+          "duration_sec": 1.26
+        },
+        {
+          "id": "comic_l02_seq_02_turn_02",
+          "speaker": "NARRATOR",
+          "line": "The image fractures and fades.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_02_f3926014.ogg",
+          "duration_sec": 2.68
+        },
+        {
+          "id": "comic_l02_seq_02_turn_03",
+          "speaker": "Jashu",
+          "line": "No. That wasn't the whole memory.",
+          "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_03_a132c1ab.ogg",
+          "duration_sec": 3.3
+        }
+      ]
     }
   ]
 }
