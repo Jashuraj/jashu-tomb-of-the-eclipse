@@ -254,3 +254,41 @@ Closed the remaining targeting, presentation, and regression-test gaps identifie
 - **Other suites re-run (`gl_compatibility`, headless):** `test_m4_l15` (`0`), `test_m4_l20` (`0`), `test_polish_fixes` (`39`, `0`), `test_l01_pilot` (`68`, `0`), `test_l02_reboot` (`66`, `0`), `test_l01_to_l02_progression` (`41`, `0`, 2 pre-existing nonfatal lambda errors).
 - **Protected file (`D08`):** `data/levels/s1_l02.json` untouched.
 
+
+
+---
+
+## Independent Follow-up Review — Commit `7ccfa5b` (2026-12-25)
+
+**Branch verification:** `ai/season1-production` pointed to `7ccfa5b023d7af3d5f1aab670cab8eb8950b5eee` during this review.
+
+### CGR-001 A/B/C hardening
+
+The changed source and test code now support marking A/B/C as **resolved at prototype-code level**:
+
+- **A — Non-lethal duel:** `_is_enemy_targetable()` filters dead/surrendered enemies throughout all scanned enemy-group selectors; direct melee/pistol damage paths are guarded; stale lock/snap references are cleared. `boss_duelist.gd` has a surrender state, disarm/bow tween, dropped provisional weapon prop and `_used_death_path` test flag.
+- **B — L12 capture:** the real lever opens `CellGate`; worker release/capture uses tweens from current positions; the capture completion flags are set only after all worker tweens finish; Rashid's Tariq warning remains in the capture path.
+- **C — L15 ally:** Kareem is built as an animated non-colliding ally, follows Jashu and applies damage to selected enemies. The regression test checks follow/attack and no player HP loss.
+
+### Verification boundary
+
+- The updated test source contains the reported 275 campaign assertions, including the A/B/C cases.
+- `AI_BRIDGE/TEST_RESULTS.md` records seven re-run regression suites with exit code 0; `test_l01_to_l02_progression` still reports two nonfatal freed-lambda errors.
+- These are Antigravity's recorded run results; ChatGPT has inspected the code and test source but has not independently executed Godot in the local project.
+- The updated PNG captures are present in the commit, but the GitHub text-fetch interface did not expose their image bytes for visual inspection here. They are recorded as runtime evidence, not independently visually approved.
+
+### Additional provisional visual gap
+
+`hold_worker_sheet_meta.json` defines `idle` and `warn` animations but no `walk` animation. The NPC builder creates the idle animation, and the worker tween code only plays `walk` when that animation exists. Therefore, the workers translate during the capture march without a true walking cycle. This does not block the current gameplay logic, but a dedicated worker walk cycle (or equivalent approved animation) should be tracked for the later asset/polish pass.
+
+### Remaining campaign blockers — unchanged by this commit
+
+1. **CGR-001-D / T-010:** L11 full three-step Mind Room Lie Breaker false-memory reveal.
+2. **CGR-001-E / T-011:** L16 full Tariq betrayal-memory sequence, cave collapse/seal and Nour/Kareem rescue start, preserving D02 and D07.
+3. **CGR-001-F / T-012:** L10 quarry traversal, Gunship Rig environmental boss encounter and post-boss collapsing escape.
+4. **CGR-001-G/H / T-013:** Distinct, location-specific playable loops, meaningful traversal, non-repeated pickups and justified checkpoint placements across L03–L16.
+5. **Integration / release gates:** Chapter Select still routes to legacy scenes; two transition lambda errors remain; the known unrelated legacy test failure remains tracked; PC and Android manual runs have not been evidenced.
+
+**Conclusion:** CGR-001 A/B/C are now closed at the provisional implementation/test level. Season 1 is **not yet a complete playable-first milestone**. Antigravity should continue T-010 through T-013 without waiting for the user to relay another prompt. Keep final comic art, final VO, and broad visual redesign deferred.
+
+**D08:** This review did not access `data/levels/s1_l02.json`.
