@@ -348,3 +348,13 @@ The user explicitly asked to bring the rest of the campaign up to L01/L02 presen
 **Conclusion:** L03–L16 are playable prototypes, not yet at L01/L02 production parity. T-014/T-015 are now explicitly authorized and queued. Do not mark any level user-approved or Season 1 complete before the required visual, gameplay, audio and platform evidence exists.
 
 **D08:** `data/levels/s1_l02.json` was not opened, read or changed.
+
+---
+
+## Resolution Update — T-015 Audio Pack Integration & T-016 Score Audit (2026-12-25)
+
+- **`T-015` (RESOLVED — headless verified; live PC/Android audition pending):** Generated all 14 unique ambience loops + 50 one-shot 48 kHz stereo OGG Vorbis q5 SFX via `tools/generate_s1_audio_pack.py` and imported cleanly in Godot 4.7.2 (`RETRY_EXIT=0`). Added `Ambience` bus to `default_bus_layout.tres` and `AudioManager.gd`, looping crossfade `_amb_a`/`_amb_b` players (no restart on checkpoint/retry, ducks under VO), pooled 8-voice `AudioStreamPlayer3D` (`play_sfx_3d`), L16-only `D02` guard on `s1_story_oath_stone_three_knocks`, surface-matched grounded footsteps (`Jashu.gd`), and event/warning-first cues across `s1r_level_base.gd`. Added `tests/test_s1_audio_pack.tscn` (**220 checks**, exit `0`).
+- **`T-016` (AUDITED — missing stems listed):** Existing 19 tracks in `assets/audio/music/` inventoried. Logged exact missing combat/explore score stems: L05 `l5_pyramid_combat`, L08 `l8_red_pyramid_combat`, L09 `l9_obelisk_combat`, L10 `boss_gunship_rig`, L11 `l11_barge_combat`, L12 `l12_prison_explore` + `boss_rashid`, L13 `l13_sinai_combat`, L14 `l14_mine_combat`, L15 `l15_shrine_combat`, L16 `l16_summit_approach`. Ambience beds are NOT mislabelled as score.
+- **`T-014` (IN PROGRESS):** Upgraded flat grey `_mat_steel` to triplanar `tex_ship_steel_deck.png` and captured `l03_viaduct_parity.png`, `l10_gunship_arena.png`, `l10_collapsing_escape.png`. Remaining parity work: full 4-frame capture set per level, prop dressing, worker walk animation, empty-handed surrender frames, `ChapterSelectOverlay` routing, and PC/Android manual runs.
+- **All 8 suites exit `0`:** `test_s1_audio_pack` (`220`), `test_s1_reboot_campaign` (`331`), `test_l01_pilot` (`68`), `test_l02_reboot` (`66`), `test_polish_fixes` (`39`), `test_m4_l15`, `test_m4_l20`, `test_aaa_pass1`.
+- **D08:** `data/levels/s1_l02.json` untouched.

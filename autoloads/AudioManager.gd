@@ -5,7 +5,10 @@ signal music_changed(track_path: String)
 signal volumes_changed(master: float, music: float, sfx: float)
 
 const SFX_POOL_SIZE: int = 10
+const SFX3D_POOL_SIZE: int = 8
 const SFX_DIR: String = "res://assets/audio/sfx/"
+const GEN_S1_SFX_DIR: String = "res://assets/audio/generated_s1/sfx/"
+const GEN_S1_AMB_DIR: String = "res://assets/audio/generated_s1/ambience/"
 
 const MUSIC_TITLE: String = "res://assets/audio/music/theme_title.ogg"
 const MUSIC_L1_EXPLORE: String = "res://assets/audio/music/l1_harbor_explore.ogg"
@@ -97,21 +100,81 @@ const SFX_PATHS: Dictionary = {
 	&"comic_page_turn": SFX_DIR + "comic_page_turn.wav",
 	&"comic_panel_hit": SFX_DIR + "comic_panel_hit.wav",
 	&"crusher_slam": SFX_DIR + "crusher_slam.wav",
+	&"s1_player_footstep_stone": GEN_S1_SFX_DIR + "player_footstep_stone.ogg",
+	&"s1_player_footstep_sand": GEN_S1_SFX_DIR + "player_footstep_sand.ogg",
+	&"s1_player_footstep_wood": GEN_S1_SFX_DIR + "player_footstep_wood.ogg",
+	&"s1_player_footstep_metal": GEN_S1_SFX_DIR + "player_footstep_metal.ogg",
+	&"s1_player_jump_takeoff": GEN_S1_SFX_DIR + "player_jump_takeoff.ogg",
+	&"s1_player_land_stone": GEN_S1_SFX_DIR + "player_land_stone.ogg",
+	&"s1_player_land_sand": GEN_S1_SFX_DIR + "player_land_sand.ogg",
+	&"s1_player_slide_grit": GEN_S1_SFX_DIR + "player_slide_grit.ogg",
+	&"s1_player_ledge_catch": GEN_S1_SFX_DIR + "player_ledge_catch.ogg",
+	&"s1_player_mantle": GEN_S1_SFX_DIR + "player_mantle.ogg",
+	&"s1_player_damage_impact": GEN_S1_SFX_DIR + "player_damage_impact.ogg",
+	&"s1_player_breath_exertion": GEN_S1_SFX_DIR + "player_breath_exertion.ogg",
+	&"s1_traversal_chain_swing": GEN_S1_SFX_DIR + "traversal_chain_swing.ogg",
+	&"s1_traversal_rope_tension": GEN_S1_SFX_DIR + "traversal_rope_tension.ogg",
+	&"s1_traversal_stone_drag": GEN_S1_SFX_DIR + "traversal_stone_drag.ogg",
+	&"s1_mechanism_lever_pull": GEN_S1_SFX_DIR + "mechanism_lever_pull.ogg",
+	&"s1_mechanism_gate_rumble": GEN_S1_SFX_DIR + "mechanism_gate_rumble.ogg",
+	&"s1_mechanism_glyph_rotate": GEN_S1_SFX_DIR + "mechanism_glyph_rotate.ogg",
+	&"s1_mechanism_glyph_lock": GEN_S1_SFX_DIR + "mechanism_glyph_lock.ogg",
+	&"s1_power_weight_shift": GEN_S1_SFX_DIR + "power_weight_shift.ogg",
+	&"s1_power_cold_weld": GEN_S1_SFX_DIR + "power_cold_weld.ogg",
+	&"s1_pickup_scarab_shard": GEN_S1_SFX_DIR + "pickup_scarab_shard.ogg",
+	&"s1_pickup_relic_coin": GEN_S1_SFX_DIR + "pickup_relic_coin.ogg",
+	&"s1_combat_blade_whoosh": GEN_S1_SFX_DIR + "combat_blade_whoosh.ogg",
+	&"s1_combat_blade_impact": GEN_S1_SFX_DIR + "combat_blade_impact.ogg",
+	&"s1_combat_pistol_shot": GEN_S1_SFX_DIR + "combat_pistol_shot.ogg",
+	&"s1_combat_bullet_ricochet": GEN_S1_SFX_DIR + "combat_bullet_ricochet.ogg",
+	&"s1_combat_shield_block": GEN_S1_SFX_DIR + "combat_shield_block.ogg",
+	&"s1_combat_explosion_heavy": GEN_S1_SFX_DIR + "combat_explosion_heavy.ogg",
+	&"s1_enemy_scarab_skitter": GEN_S1_SFX_DIR + "enemy_scarab_skitter.ogg",
+	&"s1_enemy_sand_warden_roar": GEN_S1_SFX_DIR + "enemy_sand_warden_roar.ogg",
+	&"s1_enemy_linen_husk_emerge": GEN_S1_SFX_DIR + "enemy_linen_husk_emerge.ogg",
+	&"s1_enemy_tomb_crawler_hiss": GEN_S1_SFX_DIR + "enemy_tomb_crawler_hiss.ogg",
+	&"s1_enemy_khopesh_sweep": GEN_S1_SFX_DIR + "enemy_khopesh_sweep.ogg",
+	&"s1_enemy_boss_kareem_swing": GEN_S1_SFX_DIR + "enemy_boss_kareem_swing.ogg",
+	&"s1_enemy_boss_rashid_surrender": GEN_S1_SFX_DIR + "enemy_boss_rashid_surrender.ogg",
+	&"s1_environment_crane_chain_load": GEN_S1_SFX_DIR + "environment_crane_chain_load.ogg",
+	&"s1_environment_steam_vent": GEN_S1_SFX_DIR + "environment_steam_vent.ogg",
+	&"s1_environment_falling_stone": GEN_S1_SFX_DIR + "environment_falling_stone.ogg",
+	&"s1_environment_collapse_rumble": GEN_S1_SFX_DIR + "environment_collapse_rumble.ogg",
+	&"s1_environment_sand_gust": GEN_S1_SFX_DIR + "environment_sand_gust.ogg",
+	&"s1_environment_gunship_engine_pass": GEN_S1_SFX_DIR + "environment_gunship_engine_pass.ogg",
+	&"s1_story_oath_stone_three_knocks": GEN_S1_SFX_DIR + "story_oath_stone_three_knocks.ogg",
+	&"s1_story_memory_reveal_stinger": GEN_S1_SFX_DIR + "story_memory_reveal_stinger.ogg",
+	&"s1_story_finale_cliffhanger_stinger": GEN_S1_SFX_DIR + "story_finale_cliffhanger_stinger.ogg",
+	&"s1_ui_checkpoint_activate": GEN_S1_SFX_DIR + "ui_checkpoint_activate.ogg",
+	&"s1_ui_objective_complete": GEN_S1_SFX_DIR + "ui_objective_complete.ogg",
+	&"s1_story_tea_pour_cup": GEN_S1_SFX_DIR + "story_tea_pour_cup.ogg",
+	&"s1_story_eclipse_vision_shimmer": GEN_S1_SFX_DIR + "story_eclipse_vision_shimmer.ogg",
+	&"s1_environment_quarry_turret_lock": GEN_S1_SFX_DIR + "environment_quarry_turret_lock.ogg",
 }
 
 var master_volume: float = 1.0
 var music_volume: float = 0.8
 var sfx_volume: float = 1.0
 var current_music_path: String = ""
+var current_ambience_path: String = ""
+var last_sfx_id: StringName = &""
+var last_sfx3d_id: StringName = &""
+var oath_knocks_play_count: int = 0
 
 var _music_a: AudioStreamPlayer = null
 var _music_b: AudioStreamPlayer = null
 var _active_music_player: AudioStreamPlayer = null
 var _music_tween: Tween = null
+var _amb_a: AudioStreamPlayer = null
+var _amb_b: AudioStreamPlayer = null
+var _active_amb_player: AudioStreamPlayer = null
+var _amb_tween: Tween = null
 var _music_cache: Dictionary = {}
 var _sfx_cache: Dictionary = {}
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_cursor: int = 0
+var _sfx3d_pool: Array[AudioStreamPlayer3D] = []
+var _sfx3d_cursor: int = 0
 var _rain_player: AudioStreamPlayer = null
 var _alarm_player: AudioStreamPlayer = null
 var _vo_player: AudioStreamPlayer = null
@@ -140,7 +203,10 @@ func _exit_tree() -> void:
 	if _vo_duck_tween != null and _vo_duck_tween.is_valid():
 		_vo_duck_tween.kill()
 		_vo_duck_tween = null
-	for p: AudioStreamPlayer in [_music_a, _music_b, _rain_player, _alarm_player, _vo_player]:
+	if _amb_tween != null and _amb_tween.is_valid():
+		_amb_tween.kill()
+		_amb_tween = null
+	for p: AudioStreamPlayer in [_music_a, _music_b, _amb_a, _amb_b, _rain_player, _alarm_player, _vo_player]:
 		if p != null and is_instance_valid(p):
 			p.stop()
 			p.stream = null
@@ -150,13 +216,22 @@ func _exit_tree() -> void:
 			p.stop()
 			p.stream = null
 			p.free()
+	for p3: AudioStreamPlayer3D in _sfx3d_pool:
+		if p3 != null and is_instance_valid(p3):
+			p3.stop()
+			p3.stream = null
+			p3.free()
 	_music_a = null
 	_music_b = null
 	_active_music_player = null
+	_amb_a = null
+	_amb_b = null
+	_active_amb_player = null
 	_rain_player = null
 	_alarm_player = null
 	_vo_player = null
 	_sfx_pool.clear()
+	_sfx3d_pool.clear()
 	_music_cache.clear()
 	_sfx_cache.clear()
 	_vo_cache.clear()
@@ -182,6 +257,11 @@ func _ensure_buses() -> void:
 		AudioServer.add_bus()
 		var idx: int = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(idx, &"VO")
+		AudioServer.set_bus_send(idx, &"Master")
+	if AudioServer.get_bus_index(&"Ambience") < 0:
+		AudioServer.add_bus()
+		var idx: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, &"Ambience")
 		AudioServer.set_bus_send(idx, &"Master")
 
 
@@ -227,6 +307,28 @@ func _init_players() -> void:
 		add_child(p)
 		_sfx_pool.append(p)
 
+	_amb_a = AudioStreamPlayer.new()
+	_amb_a.name = "AmbiencePlayerA"
+	_amb_a.bus = &"Ambience"
+	_amb_a.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_amb_a)
+
+	_amb_b = AudioStreamPlayer.new()
+	_amb_b.name = "AmbiencePlayerB"
+	_amb_b.bus = &"Ambience"
+	_amb_b.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_amb_b)
+	_active_amb_player = _amb_a
+
+	for i: int in SFX3D_POOL_SIZE:
+		var p3 := AudioStreamPlayer3D.new()
+		p3.name = "Sfx3DPlayer_%d" % i
+		p3.bus = &"SFX"
+		p3.unit_size = 8.0
+		p3.max_distance = 38.0
+		add_child(p3)
+		_sfx3d_pool.append(p3)
+
 
 func apply_volume_settings(master: float, music: float, sfx: float) -> void:
 	master_volume = clampf(master, 0.0, 1.0)
@@ -236,7 +338,18 @@ func apply_volume_settings(master: float, music: float, sfx: float) -> void:
 	_set_bus_linear(&"SFX", sfx_volume)
 	_set_bus_linear(&"VO", sfx_volume)
 	_apply_music_bus_db()
+	_apply_ambience_bus_db()
 	volumes_changed.emit(master_volume, music_volume, sfx_volume)
+
+
+func _apply_ambience_bus_db() -> void:
+	var idx: int = AudioServer.get_bus_index(&"Ambience")
+	if idx < 0:
+		return
+	var clamped: float = clampf(sfx_volume, 0.0, 1.0)
+	AudioServer.set_bus_mute(idx, clamped <= 0.001)
+	if clamped > 0.001:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(clamped) + _vo_duck_db)
 
 
 func _apply_music_bus_db() -> void:
@@ -258,12 +371,14 @@ func _set_vo_duck(active: bool) -> void:
 	if not is_inside_tree():
 		_vo_duck_db = target_db
 		_apply_music_bus_db()
+		_apply_ambience_bus_db()
 		return
 	_vo_duck_tween = create_tween()
 	_vo_duck_tween.set_ignore_time_scale(true)
 	_vo_duck_tween.tween_method(func(v: float) -> void:
 		_vo_duck_db = v
 		_apply_music_bus_db()
+		_apply_ambience_bus_db()
 	, _vo_duck_db, target_db, dur)
 
 
@@ -390,12 +505,25 @@ func _load_sfx_stream(sfx_id: StringName, make_loop: bool = false) -> AudioStrea
 	return stream
 
 
+func _guard_oath_knocks(sfx_id: StringName) -> bool:
+	if sfx_id != &"s1_story_oath_stone_three_knocks":
+		return true
+	if GameManager.current_level != 16:
+		push_warning("AudioManager: blocked L16-only Oath Stone 3-knock SFX outside Level 16 (lvl=%d)" % GameManager.current_level)
+		return false
+	oath_knocks_play_count += 1
+	return true
+
+
 func play_sfx(sfx_id: StringName, pitch_jitter: float = 0.0, volume_db: float = 0.0) -> void:
 	if _sfx_pool.is_empty():
+		return
+	if not _guard_oath_knocks(sfx_id):
 		return
 	var stream: AudioStream = _load_sfx_stream(sfx_id, false)
 	if stream == null:
 		return
+	last_sfx_id = sfx_id
 	var p: AudioStreamPlayer = _sfx_pool[_sfx_cursor]
 	_sfx_cursor = (_sfx_cursor + 1) % _sfx_pool.size()
 	p.stream = stream
@@ -403,6 +531,90 @@ func play_sfx(sfx_id: StringName, pitch_jitter: float = 0.0, volume_db: float = 
 	p.pitch_scale = 1.0 + (_rng.randf_range(-pitch_jitter, pitch_jitter) if pitch_jitter > 0.0 else 0.0)
 	if _can_submit_playback():
 		p.play()
+
+
+func play_sfx_3d(sfx_id: StringName, world_pos: Vector3, pitch_jitter: float = 0.04, volume_db: float = 0.0) -> void:
+	if _sfx3d_pool.is_empty():
+		return
+	if not _guard_oath_knocks(sfx_id):
+		return
+	var stream: AudioStream = _load_sfx_stream(sfx_id, false)
+	if stream == null:
+		return
+	last_sfx3d_id = sfx_id
+	var p3: AudioStreamPlayer3D = _sfx3d_pool[_sfx3d_cursor]
+	_sfx3d_cursor = (_sfx3d_cursor + 1) % _sfx3d_pool.size()
+	p3.stream = stream
+	p3.global_position = world_pos
+	p3.volume_db = volume_db
+	p3.pitch_scale = 1.0 + (_rng.randf_range(-pitch_jitter, pitch_jitter) if pitch_jitter > 0.0 else 0.0)
+	if _can_submit_playback():
+		p3.play()
+
+
+func play_ambience(track_path: String, fade_sec: float = 1.4, base_db: float = -15.0) -> void:
+	if track_path.is_empty():
+		return
+	if track_path == current_ambience_path and _active_amb_player != null and _active_amb_player.playing:
+		return
+	if track_path == current_ambience_path and not _can_submit_playback():
+		return
+	current_ambience_path = track_path
+	var stream: AudioStream = _load_music_stream(track_path)
+	if stream == null or _amb_a == null or _amb_b == null:
+		return
+	var old_p: AudioStreamPlayer = _active_amb_player
+	var new_p: AudioStreamPlayer = _amb_b if old_p == _amb_a else _amb_a
+	_active_amb_player = new_p
+	new_p.stream = stream
+	if _amb_tween != null and _amb_tween.is_valid():
+		_amb_tween.kill()
+	var dur: float = maxf(fade_sec, 0.0)
+	if dur <= 0.01:
+		new_p.volume_db = base_db
+		if _can_submit_playback():
+			new_p.play()
+		if old_p != null and old_p != new_p:
+			old_p.stop()
+		return
+	new_p.volume_db = -42.0
+	if _can_submit_playback():
+		new_p.play()
+	_amb_tween = create_tween()
+	_amb_tween.set_parallel(true)
+	_amb_tween.set_ignore_time_scale(true)
+	_amb_tween.tween_property(new_p, "volume_db", base_db, dur)
+	if old_p != null and old_p.playing and old_p != new_p:
+		_amb_tween.tween_property(old_p, "volume_db", -46.0, dur)
+		_amb_tween.chain().tween_callback(func() -> void:
+			if old_p != _active_amb_player:
+				old_p.stop()
+		)
+
+
+func stop_ambience_bed(fade_sec: float = 1.2) -> void:
+	current_ambience_path = ""
+	if _amb_tween != null and _amb_tween.is_valid():
+		_amb_tween.kill()
+	if fade_sec <= 0.01:
+		if _amb_a != null:
+			_amb_a.stop()
+		if _amb_b != null:
+			_amb_b.stop()
+		return
+	_amb_tween = create_tween()
+	_amb_tween.set_parallel(true)
+	_amb_tween.set_ignore_time_scale(true)
+	for p: AudioStreamPlayer in [_amb_a, _amb_b]:
+		if p != null and p.playing:
+			_amb_tween.tween_property(p, "volume_db", -46.0, fade_sec)
+	_amb_tween.chain().tween_callback(func() -> void:
+		if current_ambience_path.is_empty():
+			if _amb_a != null:
+				_amb_a.stop()
+			if _amb_b != null:
+				_amb_b.stop()
+	)
 
 
 func set_rain_ambience(active: bool) -> void:

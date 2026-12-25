@@ -70,6 +70,7 @@ var _last_killer_tip: String = "Tip: Fire your pistol when a foe flashes red."
 var active_lane: int = 0
 var facing: int = 1
 var current_state: StringName = &"idle"
+var floor_surface: StringName = &"wet"
 
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
@@ -2351,7 +2352,13 @@ func _spawn_foot_dust() -> void:
 	m.scale = Vector3(0.7, 0.7, 1.0)
 	m.visible = true
 	_dust_timers[idx] = 0.22
-	AudioManager.play_sfx(&"footstep_wet", 0.14, -10.0)
+	if is_on_floor():
+		match floor_surface:
+			&"stone": AudioManager.play_sfx_3d(&"s1_player_footstep_stone", global_position, 0.05, -8.0)
+			&"sand": AudioManager.play_sfx_3d(&"s1_player_footstep_sand", global_position, 0.05, -8.0)
+			&"wood": AudioManager.play_sfx_3d(&"s1_player_footstep_wood", global_position, 0.05, -8.0)
+			&"metal": AudioManager.play_sfx_3d(&"s1_player_footstep_metal", global_position, 0.05, -8.0)
+			_: AudioManager.play_sfx(&"footstep_wet", 0.14, -10.0)
 
 
 func _update_vfx(delta: float) -> void:

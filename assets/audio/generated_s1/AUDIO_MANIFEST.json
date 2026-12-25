@@ -1,0 +1,570 @@
+{
+  "pack": "JASHU Season 1 Original Audio Starter Pack",
+  "sample_rate": 48000,
+  "channels": 2,
+  "format": "OGG Vorbis q5",
+  "assets": [
+    {
+      "path": "ambience/l03_metro_viaduct_night.ogg",
+      "type": "looping_ambience",
+      "level": "L03",
+      "description": "Concrete wind, distant rail resonance, electrical hum and train wash.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l04_nile_auction_ship.ogg",
+      "type": "looping_ambience",
+      "level": "L04",
+      "description": "Nile water slap, timber hull creak and rigging tension.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l05_bent_pyramid_passage.ogg",
+      "type": "looping_ambience",
+      "level": "L05",
+      "description": "Close limestone room tone, sand trickle and subterranean pressure.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l06_sand_warden_arena.ogg",
+      "type": "looping_ambience",
+      "level": "L06",
+      "description": "Sub-bass stone resonance and restrained supernatural pulse; no mummy voice.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l07_red_dust_workbench.ogg",
+      "type": "looping_ambience",
+      "level": "L07",
+      "description": "Dry wind, ember crackle and metal-tool camp ambience.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l08_red_pyramid_degrees.ogg",
+      "type": "looping_ambience",
+      "level": "L08",
+      "description": "Hot desert air, shifting sand and distant masonry groan.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l09_aswan_unfinished_obelisk.ogg",
+      "type": "looping_ambience",
+      "level": "L09",
+      "description": "Granite quarry, crane strain, stone resonance and hot wind.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l10_gunship_rig_arena.ogg",
+      "type": "looping_ambience",
+      "level": "L10",
+      "description": "Rotor wash, turbine whine, flyby movement and quarry wind.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l11_pink_granite_barge.ogg",
+      "type": "looping_ambience",
+      "level": "L11",
+      "description": "Nile current, barge hull knocks and deck vibration.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l12_granite_prison.ogg",
+      "type": "looping_ambience",
+      "level": "L12",
+      "description": "Cold stone reverb, distant chain movement and yard ambience.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l13_sinai_forest_of_stones.ogg",
+      "type": "looping_ambience",
+      "level": "L13",
+      "description": "Open ridge wind, dry brush and campfire tail.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l14_turquoise_mines.ogg",
+      "type": "looping_ambience",
+      "level": "L14",
+      "description": "Mine air, mineral resonance, distant drip and turquoise shimmer.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l15_inner_turquoise_shrine.ogg",
+      "type": "looping_ambience",
+      "level": "L15",
+      "description": "Sacred chamber resonance, mineral overtones and relic vibration.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "ambience/l16_oath_stone_summit.ogg",
+      "type": "looping_ambience",
+      "level": "L16",
+      "description": "High summit wind, low stone drone and eclipse-like tension.",
+      "loop": true,
+      "spatial": false
+    },
+    {
+      "path": "sfx/player_footstep_stone.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03-L16",
+      "description": "Stone/limestone footstep; randomize pitch \u00b15%.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_footstep_sand.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L05-L16",
+      "description": "Dry sand and loose grit footstep.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_footstep_wood.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L04,L11",
+      "description": "Nile barge timber footstep.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_footstep_metal.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03,L09,L10",
+      "description": "Metal catwalk/rig footstep.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_jump_takeoff.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03-L16",
+      "description": "Cloth-and-air jump takeoff.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_land_stone.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03-L16",
+      "description": "Weighty stone landing with grit.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_land_sand.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L05,L08,L13,L16",
+      "description": "Soft sand landing with grit burst.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_slide_grit.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03,L05,L08,L09,L14-L16",
+      "description": "Short gritty slide/mantle finish.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_ledge_catch.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03-L16",
+      "description": "Hands catch stone lip: cloth snap and palm impact.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_mantle.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03-L16",
+      "description": "Pull-up/mantle effort, cloth and boot scrape.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_damage_impact.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03-L16",
+      "description": "Non-gory body hit.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/player_breath_exertion.ogg",
+      "type": "one_shot_sfx",
+      "category": "player",
+      "suggested_levels": "L03-L16",
+      "description": "Short exertion breath texture; do not loop constantly.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/traversal_chain_swing.ogg",
+      "type": "one_shot_sfx",
+      "category": "traversal",
+      "suggested_levels": "L03,L04,L09,L10",
+      "description": "Chain lift and metallic swing.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/traversal_rope_tension.ogg",
+      "type": "one_shot_sfx",
+      "category": "traversal",
+      "suggested_levels": "L03,L04,L09,L10",
+      "description": "Cable/rope tension groan.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/traversal_stone_drag.ogg",
+      "type": "one_shot_sfx",
+      "category": "traversal",
+      "suggested_levels": "L05,L14-L16",
+      "description": "Large limestone block scrape/drag.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/mechanism_lever_pull.ogg",
+      "type": "one_shot_sfx",
+      "category": "mechanism",
+      "suggested_levels": "L03-L16",
+      "description": "Hand lever clank, ratchet and end-stop.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/mechanism_gate_rumble.ogg",
+      "type": "one_shot_sfx",
+      "category": "mechanism",
+      "suggested_levels": "L03-L16",
+      "description": "Heavy stone/iron gate opening.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/mechanism_glyph_rotate.ogg",
+      "type": "one_shot_sfx",
+      "category": "mechanism",
+      "suggested_levels": "L04,L14",
+      "description": "Stone glyph wheel and ceramic clicks.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/mechanism_glyph_lock.ogg",
+      "type": "one_shot_sfx",
+      "category": "mechanism",
+      "suggested_levels": "L04,L14",
+      "description": "Puzzle correct-alignment confirmation.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/power_weight_shift.ogg",
+      "type": "one_shot_sfx",
+      "category": "power",
+      "suggested_levels": "L05",
+      "description": "Weight Shift pressure-wave thrum.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/power_cold_weld.ogg",
+      "type": "one_shot_sfx",
+      "category": "power",
+      "suggested_levels": "L07",
+      "description": "Cold-Weld metallic frost shimmer and lock click.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/pickup_scarab_shard.ogg",
+      "type": "one_shot_sfx",
+      "category": "pickup",
+      "suggested_levels": "L04,L08,L14,L15",
+      "description": "Heart Scarab shard resonance, not a coin.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/pickup_relic_coin.ogg",
+      "type": "one_shot_sfx",
+      "category": "pickup",
+      "suggested_levels": "All",
+      "description": "Brief small relic pickup.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/combat_blade_whoosh.ogg",
+      "type": "one_shot_sfx",
+      "category": "combat",
+      "suggested_levels": "L03-L16",
+      "description": "Fast clean blade swing.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/combat_blade_impact.ogg",
+      "type": "one_shot_sfx",
+      "category": "combat",
+      "suggested_levels": "L03-L16",
+      "description": "Non-gory armor/stone contact.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/combat_pistol_shot.ogg",
+      "type": "one_shot_sfx",
+      "category": "combat",
+      "suggested_levels": "L03-L13",
+      "description": "Stylized compact pistol shot.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/combat_bullet_ricochet.ogg",
+      "type": "one_shot_sfx",
+      "category": "combat",
+      "suggested_levels": "L03-L13",
+      "description": "Metal/stone ricochet ping.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/combat_shield_block.ogg",
+      "type": "one_shot_sfx",
+      "category": "combat",
+      "suggested_levels": "L03-L05,L08-L13",
+      "description": "Shield clang and damped impact.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/combat_explosion_heavy.ogg",
+      "type": "one_shot_sfx",
+      "category": "combat",
+      "suggested_levels": "L08-L10,L16",
+      "description": "Heavy blast with sub hit and rolling debris.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/enemy_scarab_skitter.ogg",
+      "type": "one_shot_sfx",
+      "category": "enemy",
+      "suggested_levels": "L05-L09,L13",
+      "description": "Dry multi-leg scarab cluster; short spatial bursts.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/enemy_sand_warden_roar.ogg",
+      "type": "one_shot_sfx",
+      "category": "enemy",
+      "suggested_levels": "L06",
+      "description": "Stone-and-sand boss roar, no words.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/enemy_linen_husk_emerge.ogg",
+      "type": "one_shot_sfx",
+      "category": "enemy",
+      "suggested_levels": "L14",
+      "description": "Wrappings drag, grit falls, nonverbal reveal.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/enemy_tomb_crawler_hiss.ogg",
+      "type": "one_shot_sfx",
+      "category": "enemy",
+      "suggested_levels": "L15-L16",
+      "description": "Dry chitin scrape and hiss.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/enemy_khopesh_sweep.ogg",
+      "type": "one_shot_sfx",
+      "category": "enemy",
+      "suggested_levels": "L15-L16",
+      "description": "Ancient blade sweep and metal ring.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/enemy_boss_kareem_swing.ogg",
+      "type": "one_shot_sfx",
+      "category": "enemy",
+      "suggested_levels": "L16",
+      "description": "Controlled human-scale duel swing.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/enemy_boss_rashid_surrender.ogg",
+      "type": "one_shot_sfx",
+      "category": "enemy",
+      "suggested_levels": "L12,L16",
+      "description": "Weapons disarm/drop and settle; not a death cue.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/environment_crane_chain_load.ogg",
+      "type": "one_shot_sfx",
+      "category": "environment",
+      "suggested_levels": "L09,L10",
+      "description": "Quarry crane takes load: cable and stone strain.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/environment_steam_vent.ogg",
+      "type": "one_shot_sfx",
+      "category": "environment",
+      "suggested_levels": "L03,L05,L09",
+      "description": "Short pressure steam vent hiss.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/environment_falling_stone.ogg",
+      "type": "one_shot_sfx",
+      "category": "environment",
+      "suggested_levels": "L05,L08-L16",
+      "description": "Single falling rock and impact.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/environment_collapse_rumble.ogg",
+      "type": "one_shot_sfx",
+      "category": "environment",
+      "suggested_levels": "L10,L11,L16",
+      "description": "Layered cave collapse and debris tail.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/environment_sand_gust.ogg",
+      "type": "one_shot_sfx",
+      "category": "environment",
+      "suggested_levels": "L05-L09,L13,L16",
+      "description": "Wide desert sand gust.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/environment_gunship_engine_pass.ogg",
+      "type": "one_shot_sfx",
+      "category": "environment",
+      "suggested_levels": "L10",
+      "description": "Gunship turbine/rotor flyby.",
+      "loop": false,
+      "spatial": true
+    },
+    {
+      "path": "sfx/story_oath_stone_three_knocks.ogg",
+      "type": "one_shot_sfx",
+      "category": "story",
+      "suggested_levels": "L16 ONLY",
+      "description": "Exactly three isolated stone knocks; L16 Oath Stone only.",
+      "loop": false,
+      "spatial": false
+    },
+    {
+      "path": "sfx/story_memory_reveal_stinger.ogg",
+      "type": "one_shot_sfx",
+      "category": "story",
+      "suggested_levels": "L11",
+      "description": "False-memory reveal pulse and glassy reversal.",
+      "loop": false,
+      "spatial": false
+    },
+    {
+      "path": "sfx/story_finale_cliffhanger_stinger.ogg",
+      "type": "one_shot_sfx",
+      "category": "story",
+      "suggested_levels": "L16",
+      "description": "Season finale low impact and unresolved high harmonic.",
+      "loop": false,
+      "spatial": false
+    },
+    {
+      "path": "sfx/ui_checkpoint_activate.ogg",
+      "type": "one_shot_sfx",
+      "category": "ui",
+      "suggested_levels": "All",
+      "description": "Soft two-part checkpoint confirmation.",
+      "loop": false,
+      "spatial": false
+    },
+    {
+      "path": "sfx/ui_objective_complete.ogg",
+      "type": "one_shot_sfx",
+      "category": "ui",
+      "suggested_levels": "All",
+      "description": "Subtle objective-complete cue.",
+      "loop": false,
+      "spatial": false
+    },
+    {
+      "path": "sfx/story_tea_pour_cup.ogg",
+      "type": "one_shot_sfx",
+      "category": "story",
+      "suggested_levels": "L13",
+      "description": "Ceramic cup pour with unsettling undertone.",
+      "loop": false,
+      "spatial": false
+    },
+    {
+      "path": "sfx/story_eclipse_vision_shimmer.ogg",
+      "type": "one_shot_sfx",
+      "category": "story",
+      "suggested_levels": "L13",
+      "description": "Restrained golden-cup/eclipse vision shimmer.",
+      "loop": false,
+      "spatial": false
+    },
+    {
+      "path": "sfx/environment_quarry_turret_lock.ogg",
+      "type": "one_shot_sfx",
+      "category": "environment",
+      "suggested_levels": "L09",
+      "description": "Turret servo lock; warning before firing.",
+      "loop": false,
+      "spatial": true
+    }
+  ]
+}
