@@ -209,6 +209,32 @@ func _run_all() -> void:
 	l01._update_hazards(0.016)
 	_assert(l01.player.hp == hp_after_hit, "CraneLoad1 ignored dodge i-frames!")
 
+	# Real dodge must protect the entire movement window and must not be reversed by crane knockback.
+	l01._hazard_time = 0.0
+	l01._hazard_cd = 0.0
+	l01._update_hazards(0.016) # settle the crane's deterministic position
+	crane_n = l01._crane_loads[0]["node"] as Node3D
+	l01.player.global_position = Vector3(crane_n.global_position.x, 0.0, crane_n.global_position.z)
+	l01.player.facing = 1
+	l01.player.velocity = Vector3.ZERO
+	l01.player._iframe_timer = 0.0
+	l01.player.request_dodge()
+	var hp_before_dodge: int = l01.player.hp
+	var dodge_velocity_before: float = l01.player.velocity.x
+	l01._hazard_cd = 0.0
+	l01._update_hazards(0.016)
+	_assert(l01.player._iframe_timer >= l01.player.tuning.dodge_duration, "Dodge i-frames do not cover full dodge movement")
+	_assert(l01.player.hp == hp_before_dodge, "Actual dodge through CraneLoad1 still caused damage!")
+	_assert(l01.player.velocity.x >= dodge_velocity_before, "Crane collision reversed/overrode dodge movement despite i-frames!")
+
+	# Once dodge immunity expires, the same crane overlap must still deal damage (hazard is not disabled).
+	l01.player._iframe_timer = 0.0
+	l01.player._dodge_timer = 0.0
+	l01._hazard_cd = 0.0
+	var hp_before_expired: int = l01.player.hp
+	l01._update_hazards(0.016)
+	_assert(l01.player.hp == hp_before_expired - 12, "CraneLoad1 stopped damaging the player after dodge immunity expired")
+
 	# Android touch target-switch buttons exist in HudMain.
 	_assert(l01.hud.find_child("BtnTargetPrev", true, false) is Button and l01.hud.find_child("BtnTargetNext", true, false) is Button, "Touch target-switch buttons missing in HudMain")
 
