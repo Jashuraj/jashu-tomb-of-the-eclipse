@@ -2,7 +2,6 @@
   "level": 11,
   "sequence_type": "ending",
   "title": "PINK STONE ECHO",
-  "music": "res://assets/audio/music/l12_nile_barge.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_01_86d726be.ogg",
       "subtitle": "Get down! I cut the winch before the slab crushed you.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_02_cf703613.ogg",
       "subtitle": "My own echo lied to me. Someone altered it to blame Kareem.",
-      "sfx": "comic_page_turn",
       "duration_sec": 5.4
     },
     {
@@ -36,7 +33,6 @@
       "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_03_8d279406.ogg",
       "subtitle": "Why did Kareem save the man he was chasing?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     }
   ]

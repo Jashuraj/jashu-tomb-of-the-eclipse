@@ -2,7 +2,6 @@
   "level": 16,
   "sequence_type": "ending",
   "title": "THE OATH STONE",
-  "music": "res://assets/audio/music/boss_duel_finale.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_01_1eb885f5.ogg",
       "subtitle": "Knock. Knock. Knock. The exact rhythm from Pier Nine echoed from the stone.",
-      "sfx": "crate_knock_three",
       "duration_sec": 8.8
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_02_9f8a7cdc.ogg",
       "subtitle": "Tariq spiked my drink and altered every memory I pulled from the stone.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.1
     },
     {
@@ -36,7 +33,6 @@
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_03_f03a99c9.ogg",
       "subtitle": "He wrote the kill order Rashid carried. He framed me to hide his own hands.",
-      "sfx": "comic_page_turn",
       "duration_sec": 6.2
     },
     {
@@ -47,7 +43,6 @@
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_04_115d5adf.ogg",
       "subtitle": "Tariq blew the charges at the mouth. Rock thundered down and sealed Jashu inside.",
-      "sfx": "gun_parry_boom",
       "duration_sec": 7.0
     },
     {
@@ -58,7 +53,6 @@
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_05_95fd8907.ogg",
       "subtitle": "Inside, the dead step closer. Outside, Nour and Kareem dig hard at the west ridge.",
-      "sfx": "comic_page_turn",
       "duration_sec": 7.6
     },
     {
@@ -69,7 +63,6 @@
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_06_2a7fb7d6.ogg",
       "subtitle": "Can Nour and Kareem save Jashu before the mountain closes?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.4
     }
   ]

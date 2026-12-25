@@ -2,7 +2,6 @@
   "level": 3,
   "sequence_type": "opening",
   "title": "THE NIGHT VIADUCT",
-  "music": "res://assets/audio/music/l3_viaduct_chase.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_open_01_5f6034ac.ogg",
       "subtitle": "Cairo Museum records point north. Someone is moving stolen files tonight.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 7.0
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_open_02_1818d139.ogg",
       "subtitle": "Check the viaduct train roof. The manifest left minutes ago.",
-      "sfx": "comic_page_turn",
       "duration_sec": 5.3
     },
     {
@@ -36,7 +33,6 @@
       "image": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_open_03_7ba330e1.ogg",
       "subtitle": "I'll cut across the track and stop whoever holds it.",
-      "sfx": "comic_page_turn",
       "duration_sec": 4.8
     }
   ]

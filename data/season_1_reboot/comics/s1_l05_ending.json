@@ -2,7 +2,6 @@
   "level": 5,
   "sequence_type": "ending",
   "title": "THE BENT PASSAGE",
-  "music": "res://assets/audio/music/l5_pyramid_explore.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_end_01_0773275b.ogg",
       "subtitle": "A sealed doorway lies behind the corbelled wall.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_end_02_95801229.ogg",
       "subtitle": "What is hidden behind the stone wall?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     }
   ]

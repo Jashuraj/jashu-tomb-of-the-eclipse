@@ -2,7 +2,6 @@
   "level": 4,
   "sequence_type": "opening",
   "title": "THE AUCTION SHIP",
-  "music": "res://assets/audio/music/l4_auction_explore.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_open_01_eb260afa.ogg",
       "subtitle": "The viaduct manifest led straight to a black-market auction ship.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.1
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_open_02_13c2a967.ogg",
       "subtitle": "Kareem is selling something taken from King Nesu-Nakht's past.",
-      "sfx": "comic_page_turn",
       "duration_sec": 4.8
     },
     {
@@ -36,7 +33,6 @@
       "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_open_03_5386df2a.ogg",
       "subtitle": "Get the shard before the ship clears the river bend.",
-      "sfx": "comic_page_turn",
       "duration_sec": 4.8
     }
   ]

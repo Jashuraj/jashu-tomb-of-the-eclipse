@@ -2,7 +2,6 @@
   "level": 7,
   "sequence_type": "opening",
   "title": "THE RED DUST WORKBENCH",
-  "music": "res://assets/audio/music/l7_bent_interior.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_open_01_6b940214.ogg",
       "subtitle": "Nour brought rubbings of the claw marks back to the Red Pyramid camp.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.2
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_open_02_92b537a7.ogg",
       "subtitle": "Those grooves don't match iron tools or stone wear.",
-      "sfx": "comic_page_turn",
       "duration_sec": 4.8
     },
     {
@@ -36,7 +33,6 @@
       "image": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_open_03_5a4bd91e.ogg",
       "subtitle": "Do not touch Dahshur iron with bare hands, Jashu.",
-      "sfx": "comic_page_turn",
       "duration_sec": 5.6
     }
   ]

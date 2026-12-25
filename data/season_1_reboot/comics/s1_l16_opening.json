@@ -2,7 +2,6 @@
   "level": 16,
   "sequence_type": "opening",
   "title": "THE OATH STONE",
-  "music": "res://assets/audio/music/boss_duel_finale.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_open_01_dc8c3399.ogg",
       "subtitle": "All four shards locked into place beneath the storming summit.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 4.8
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_open_02_40c907f3.ogg",
       "subtitle": "One last test, Jashu. Prove you can handle the truth.",
-      "sfx": "comic_page_turn",
       "duration_sec": 5.7
     }
   ]

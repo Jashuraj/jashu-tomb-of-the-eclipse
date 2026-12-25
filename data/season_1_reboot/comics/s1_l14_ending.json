@@ -2,7 +2,6 @@
   "level": 14,
   "sequence_type": "ending",
   "title": "THE FIRST ALPHABET",
-  "music": "res://assets/audio/music/l17_turquoise_tombs.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l14_end_01_bba30435.ogg",
       "subtitle": "When Shard 3 broke the ward, the linen stood up and moved.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l14_end_02_002596a8.ogg",
       "subtitle": "What else has woken up beneath the mine?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     }
   ]

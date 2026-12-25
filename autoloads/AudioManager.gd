@@ -8,7 +8,6 @@ const SFX_POOL_SIZE: int = 10
 const SFX3D_POOL_SIZE: int = 8
 const SFX_DIR: String = "res://assets/audio/sfx/"
 const GEN_S1_SFX_DIR: String = "res://assets/audio/generated_s1/sfx/"
-const GEN_S1_AMB_DIR: String = "res://assets/audio/generated_s1/ambience/"
 
 const MUSIC_TITLE: String = "res://assets/audio/music/theme_title.ogg"
 const MUSIC_L1_EXPLORE: String = "res://assets/audio/music/l1_harbor_explore.ogg"
@@ -44,8 +43,6 @@ const SFX_PATHS: Dictionary = {
 	&"laser_lock_beep": SFX_DIR + "laser_lock_beep.wav",
 	&"gold_pickup": SFX_DIR + "gold_pickup.wav",
 	&"ui_click": SFX_DIR + "ui_click.wav",
-	&"rain_ambience_loop": SFX_DIR + "rain_ambience_loop.wav",
-	&"harbor_alarm_loop": SFX_DIR + "harbor_alarm_loop.wav",
 	&"stone_recall_chime": SFX_DIR + "stone_recall_chime.wav",
 	&"mind_lie_shatter": SFX_DIR + "mind_lie_shatter.wav",
 	&"mind_lie_wrong": SFX_DIR + "mind_lie_wrong.wav",
@@ -207,7 +204,7 @@ func _exit_tree() -> void:
 	if _amb_tween != null and _amb_tween.is_valid():
 		_amb_tween.kill()
 		_amb_tween = null
-	for p: AudioStreamPlayer in [_music_a, _music_b, _amb_a, _amb_b, _rain_player, _alarm_player, _vo_player]:
+	for p: AudioStreamPlayer in [_music_a, _music_b, _amb_a, _amb_b, _vo_player]:
 		if p != null and is_instance_valid(p):
 			p.stop()
 			p.stream = null
@@ -279,18 +276,6 @@ func _init_players() -> void:
 	_music_b.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_music_b)
 	_active_music_player = _music_a
-
-	_rain_player = AudioStreamPlayer.new()
-	_rain_player.name = "RainAmbiencePlayer"
-	_rain_player.bus = &"Ambience"
-	_rain_player.volume_db = -18.0
-	add_child(_rain_player)
-
-	_alarm_player = AudioStreamPlayer.new()
-	_alarm_player.name = "HarborAlarmPlayer"
-	_alarm_player.bus = &"Ambience"
-	_alarm_player.volume_db = -18.0
-	add_child(_alarm_player)
 
 	_vo_player = AudioStreamPlayer.new()
 	_vo_player.name = "VoiceOverPlayer"
@@ -624,30 +609,14 @@ func stop_ambience_bed(fade_sec: float = 1.2) -> void:
 	)
 
 
-func set_rain_ambience(active: bool) -> void:
-	if _rain_player == null:
-		return
-	if active and background_noise_enabled:
-		var stream: AudioStream = _load_sfx_stream(&"rain_ambience_loop", true)
-		if stream != null and (not _rain_player.playing or _rain_player.stream != stream):
-			_rain_player.stream = stream
-			if _can_submit_playback():
-				_rain_player.play()
-	else:
-		_rain_player.stop()
+func set_rain_ambience(_active: bool) -> void:
+	# Rain hiss loop removed from project.
+	pass
 
 
-func set_harbor_alarm(active: bool) -> void:
-	if _alarm_player == null:
-		return
-	if active and background_noise_enabled:
-		var stream: AudioStream = _load_sfx_stream(&"harbor_alarm_loop", true)
-		if stream != null and (not _alarm_player.playing or _alarm_player.stream != stream):
-			_alarm_player.stream = stream
-			if _can_submit_playback():
-				_alarm_player.play()
-	else:
-		_alarm_player.stop()
+func set_harbor_alarm(_active: bool) -> void:
+	# Harbor alarm buzzing loop removed from project.
+	pass
 
 
 func stop_all_ambience(include_bed: bool = true) -> void:

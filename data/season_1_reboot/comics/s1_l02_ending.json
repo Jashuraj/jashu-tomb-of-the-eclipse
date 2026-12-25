@@ -2,7 +2,6 @@
   "level": 2,
   "sequence_type": "ending",
   "title": "HALL OF ERASED FACES",
-  "music": "res://assets/audio/music/l2_museum_explore.ogg",
   "art_status": "reused_backdrop_pending_custom_panels",
   "scenes": [
     {
@@ -13,7 +12,6 @@
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_01_b6972905.ogg",
       "subtitle": "The museum held thousands of names. But someone had made sure this one disappeared.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 7.2
     },
     {
@@ -24,7 +22,6 @@
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
       "vo_path": "",
       "subtitle": "Nour: \"Whatever this is, somebody went to a lot of trouble to hide it.\"  Jashu: \"Then somebody is afraid of what we'll find.\"",
-      "sfx": "comic_page_turn",
       "duration_sec": 9.7,
       "vo_lines": [
         {
@@ -51,7 +48,6 @@
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_03_a00c9010.ogg",
       "subtitle": "The king was gone. His name was gone. But the truth had not disappeared.  Who wanted this king to be forgotten?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 10.3
     }
   ]

@@ -2,7 +2,6 @@
   "level": 7,
   "sequence_type": "ending",
   "title": "THE RED DUST WORKBENCH",
-  "music": "res://assets/audio/music/l7_bent_interior.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_end_01_5463c256.ogg",
       "subtitle": "Khaled stepped back the second the old iron touched the bench.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_end_02_ae91415e.ogg",
       "subtitle": "Why is Khaled so afraid of the old iron?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     }
   ]

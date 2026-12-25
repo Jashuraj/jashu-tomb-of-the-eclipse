@@ -2,7 +2,6 @@
   "level": 9,
   "sequence_type": "opening",
   "title": "THE UNFINISHED OBELISK",
-  "music": "res://assets/audio/music/l10_aswan_quarry.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_open_01_74b1a514.ogg",
       "subtitle": "Stone shipments south match the flipped inscription from the Red Pyramid.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.3
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_open_02_e9a844a0.ogg",
       "subtitle": "Disable the automated turrets with the operator lever first.",
-      "sfx": "comic_page_turn",
       "duration_sec": 4.8
     }
   ]

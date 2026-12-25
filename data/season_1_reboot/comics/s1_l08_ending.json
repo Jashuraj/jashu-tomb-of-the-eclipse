@@ -2,7 +2,6 @@
   "level": 8,
   "sequence_type": "ending",
   "title": "FORTY-THREE DEGREES",
-  "music": "res://assets/audio/music/l9_red_kiln.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_end_01_11c8d165.ogg",
       "subtitle": "Spell 30B is carved backwards on the back of Shard 2.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_end_02_fac2b32c.ogg",
       "subtitle": "Why was this warning carved backwards?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     }
   ]

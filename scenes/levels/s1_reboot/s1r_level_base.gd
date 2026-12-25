@@ -29,22 +29,7 @@ const ENEMY_SCENES: Dictionary = {
 	"boss_kareem": "res://scenes/enemies/boss_duelist.tscn",
 }
 const MUMMY_ARCHETYPES: Array[String] = ["linen_husk", "tomb_crawler", "khopesh_guardian"]
-const LEVEL_AMBIENCE_PATHS: Dictionary = {
-	3: "res://assets/audio/generated_s1/ambience/l03_metro_viaduct_night.ogg",
-	4: "res://assets/audio/generated_s1/ambience/l04_nile_auction_ship.ogg",
-	5: "res://assets/audio/generated_s1/ambience/l05_bent_pyramid_passage.ogg",
-	6: "res://assets/audio/generated_s1/ambience/l06_sand_warden_arena.ogg",
-	7: "res://assets/audio/generated_s1/ambience/l07_red_dust_workbench.ogg",
-	8: "res://assets/audio/generated_s1/ambience/l08_red_pyramid_degrees.ogg",
-	9: "res://assets/audio/generated_s1/ambience/l09_aswan_unfinished_obelisk.ogg",
-	10: "res://assets/audio/generated_s1/ambience/l10_gunship_rig_arena.ogg",
-	11: "res://assets/audio/generated_s1/ambience/l11_pink_granite_barge.ogg",
-	12: "res://assets/audio/generated_s1/ambience/l12_granite_prison.ogg",
-	13: "res://assets/audio/generated_s1/ambience/l13_sinai_forest_of_stones.ogg",
-	14: "res://assets/audio/generated_s1/ambience/l14_turquoise_mines.ogg",
-	15: "res://assets/audio/generated_s1/ambience/l15_inner_turquoise_shrine.ogg",
-	16: "res://assets/audio/generated_s1/ambience/l16_oath_stone_summit.ogg",
-}
+const LEVEL_AMBIENCE_PATHS: Dictionary = {}
 const LEVEL_FLOOR_SURFACES: Dictionary = {
 	3: &"metal",
 	4: &"wood",
@@ -244,13 +229,10 @@ func _ready() -> void:
 		AudioManager.play_music(_music_explore, 0.85)
 	AudioManager.stop_all_ambience(false)
 	player.floor_surface = LEVEL_FLOOR_SURFACES.get(level_num, &"stone") as StringName
-	var amb_path: String = str(LEVEL_AMBIENCE_PATHS.get(level_num, ""))
 	var comics: Dictionary = level_data.get("comics", {})
 	var open_json: String = str(comics.get("opening", ""))
 	if not open_json.is_empty() and ResourceLoader.exists(open_json):
 		_start_comic_sequence(open_json, &"opening", "START LEVEL %02d" % level_num)
-	elif not amb_path.is_empty():
-		AudioManager.play_ambience(amb_path, 1.4, -22.0)
 
 
 func _load_level_data() -> void:
@@ -2042,10 +2024,6 @@ func _on_comic_finished(_seq_type: String, _completed: bool) -> void:
 	player.set_physics_process(true)
 	if kind == &"ending":
 		complete_level()
-	elif kind == &"opening":
-		var amb_path: String = str(LEVEL_AMBIENCE_PATHS.get(level_num, ""))
-		if not amb_path.is_empty():
-			AudioManager.play_ambience(amb_path, 1.4, -22.0)
 
 
 func _on_checkpoint_activated(lvl: int, _cp_id: String, _pos: Vector3, label_txt: String) -> void:

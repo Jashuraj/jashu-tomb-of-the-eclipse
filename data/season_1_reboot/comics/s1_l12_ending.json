@@ -2,7 +2,6 @@
   "level": 12,
   "sequence_type": "ending",
   "title": "THE CAPTAIN'S DECREE",
-  "music": "res://assets/audio/music/l15_sinai_cliff.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_end_01_b082652c.ogg",
       "subtitle": "Tariq paid for the gunship and signed the order. Not me.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.5
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_end_02_ff6d43b6.ogg",
       "subtitle": "How long has Tariq been lying to Jashu?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     }
   ]

@@ -2,7 +2,6 @@
   "level": 4,
   "sequence_type": "ending",
   "title": "THE AUCTION SHIP",
-  "music": "res://assets/audio/music/l4_auction_explore.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_end_01_51fd5def.ogg",
       "subtitle": "Kareem dropped the stone and ran. He looked terrified of it.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.2
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_end_02_ac7ea663.ogg",
       "subtitle": "Why does Kareem fear this old stone?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     }
   ]

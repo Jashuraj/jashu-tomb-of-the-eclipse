@@ -2,7 +2,6 @@
   "level": 6,
   "sequence_type": "ending",
   "title": "THE SAND WARDEN",
-  "music": "res://assets/audio/music/l6_crypt_explore.ogg",
   "art_status": "provisional_reused_backdrop",
   "provisional_story": true,
   "scenes": [
@@ -14,7 +13,6 @@
       "image": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_end_01_3e750b74.ogg",
       "subtitle": "Deep claw marks run along the inside of the sealed rock.",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     },
     {
@@ -25,7 +23,6 @@
       "image": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_end_02_d654aa2a.ogg",
       "subtitle": "What is hiding deeper inside the tomb?",
-      "sfx": "comic_panel_hit",
       "duration_sec": 5.0
     }
   ]
