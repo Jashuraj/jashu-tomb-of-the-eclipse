@@ -162,7 +162,7 @@ func _build_visuals() -> void:
 
 	_prompt_label = Label3D.new()
 	_prompt_label.name = "CheckpointHint"
-	_prompt_label.text = "SHOOT SEAL OR HIT BOWL"
+	_prompt_label.text = "SHOOT OR HIT RELAY" if skin in [CheckpointSkin.PORT_RELAY, CheckpointSkin.METRO_RELAY, CheckpointSkin.WINCH_STATION] else "SHOOT SEAL OR HIT BOWL"
 	_prompt_label.font_size = 24
 	_prompt_label.pixel_size = 0.0046
 	_prompt_label.position = Vector3(0.0, 3.30, -0.10)

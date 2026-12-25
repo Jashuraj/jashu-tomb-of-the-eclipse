@@ -26,6 +26,12 @@
 
 ## GPU Runtime Screenshot Captures (`1280x720`, `gl_compatibility`)
 Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
+- `act1_l01_pier_nine.png`
+- `act1_l02_museum.png`
+- `act1_l03_switchyard_trench.png`
+- `act1_l03_manifest_platform.png`
+- `act1_l04_ballast_deck.png`
+- `act1_l04_nesu_vault.png`
 - `mummy_qa_l14_husk.png`
 - `mummy_qa_l15_crawler.png`
 - `mummy_qa_l15_khopesh.png`

@@ -462,6 +462,14 @@ func _build_geometry() -> void:
 		)
 
 
+func _floor_top_y_under_x(x_val: float) -> float:
+	for f_raw: Variant in level_data.get("floors", []):
+		var f: Dictionary = f_raw as Dictionary
+		if x_val >= float(f.get("x_start", 0.0)) and x_val <= float(f.get("x_end", 0.0)):
+			return float(f.get("top_y", 0.0))
+	return 0.0
+
+
 func _build_traversals() -> void:
 	for wr_raw: Variant in level_data.get("wall_runs", []):
 		var wr: Dictionary = wr_raw as Dictionary
@@ -505,9 +513,12 @@ func _build_traversals() -> void:
 		var lx: float = float(lg.get("x", 0.0))
 		var ly: float = float(lg.get("y", 2.6))
 		var lw: float = float(lg.get("width_m", 4.5))
+		var base_fl: float = _floor_top_y_under_x(lx)
+		var leg_h: float = maxf(0.5, (ly - 0.4) - base_fl)
+		var leg_cy: float = base_fl + leg_h * 0.5
 		var plat := _add_box(lid + "_Platform", Vector3(lx, ly - 0.2, -0.35), Vector3(lw, 0.4, 1.3), _mat_steel, 1)
-		_add_box(lid + "_LegL", Vector3(lx - lw * 0.42, (ly - 0.4) * 0.5, -0.85), Vector3(0.26, maxf(0.5, ly - 0.4), 0.26), _mat_steel, 0)
-		_add_box(lid + "_LegR", Vector3(lx + lw * 0.42, (ly - 0.4) * 0.5, -0.85), Vector3(0.26, maxf(0.5, ly - 0.4), 0.26), _mat_steel, 0)
+		_add_box(lid + "_LegL", Vector3(lx - lw * 0.42, leg_cy, -0.85), Vector3(0.26, leg_h, 0.26), _mat_steel, 0)
+		_add_box(lid + "_LegR", Vector3(lx + lw * 0.42, leg_cy, -0.85), Vector3(0.26, leg_h, 0.26), _mat_steel, 0)
 		var ledge := ClimbableLedge.new()
 		ledge.name = lid
 		ledge.ledge_id = lid
@@ -524,7 +535,9 @@ func _build_traversals() -> void:
 		var cx: float = float(ch.get("x", 0.0))
 		var top_y: float = float(ch.get("top_y", 6.0))
 		var length_m: float = float(ch.get("length_m", 4.2))
-		_add_box(cid + "_Post", Vector3(cx + 0.65, top_y * 0.5, -0.9), Vector3(0.24, top_y, 0.24), _mat_steel, 0)
+		var ch_fl: float = _floor_top_y_under_x(cx)
+		var post_h: float = maxf(1.0, top_y - ch_fl)
+		_add_box(cid + "_Post", Vector3(cx + 0.65, ch_fl + post_h * 0.5, -0.9), Vector3(0.24, post_h, 0.24), _mat_steel, 0)
 		_add_box(cid + "_Boom", Vector3(cx + 0.30, top_y, -0.45), Vector3(1.1, 0.24, 0.9), _mat_steel, 0)
 		var chain := ChainTraversal.new()
 		chain.name = cid
@@ -1236,6 +1249,13 @@ func _build_enemies() -> void:
 			inst.set("unit_id", &"kareem")
 			inst.set("boss_title", str(e.get("boss_title", "KAREEM")))
 		enemies_root.add_child(inst)
+		# Give elevated background snipers a grounded steel catwalk perch so none stand on air.
+		if arch == "ironwing_rifle" and inst.position.y >= 1.2 and inst.position.z <= -2.0:
+			var deck_y: float = _floor_top_y_under_x(inst.position.x)
+			var perch_y: float = inst.position.y - 0.25
+			_add_box(inst.name + "_Perch", Vector3(inst.position.x, perch_y, inst.position.z), Vector3(3.0, 0.26, 1.3), _mat_steel, 0)
+			var ph: float = maxf(0.4, (perch_y - 0.13) - deck_y)
+			_add_box(inst.name + "_PerchPost", Vector3(inst.position.x, deck_y + ph * 0.5, inst.position.z - 0.35), Vector3(0.28, ph, 0.28), _mat_steel, 0)
 		# Apply arena bounds & canon non-lethal flag AFTER add_child so boss _ready() cannot overwrite reboot config.
 		if e.has("arena_min_x") and "arena_min_x" in inst:
 			inst.set("arena_min_x", float(e["arena_min_x"]))
@@ -1680,7 +1700,8 @@ func _update_turrets_and_fumes(_delta: float) -> void:
 				plume_n.position.y = float(fv.get("base_y", 1.55)) + gt * 0.65
 				plume_n.scale = Vector3.ONE * lerpf(0.75, 1.18, gt)
 				plume_n.modulate = Color(0.42, 0.96, 0.56, 0.88 if active else 0.48)
-		if active and _hazard_cd <= 0.0 and absf(px - fx) <= 1.25 and py <= 2.4:
+		var fy: float = float(fv["y"])
+		if active and _hazard_cd <= 0.0 and absf(px - fx) <= 1.25 and py >= fy - 0.5 and py <= fy + 2.3:
 			_hazard_cd = 0.85
 			player.apply_damage(12, "Tip: Wait for green shrine fumes to clear before crossing.")
 	for sh_rec: Dictionary in _shards:

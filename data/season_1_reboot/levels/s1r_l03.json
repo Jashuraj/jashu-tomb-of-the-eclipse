@@ -7,7 +7,7 @@
     "location": "Cairo Metro Viaduct",
     "objective_start": "CHASE THE STOLEN MANIFEST",
     "ending_question": "Who is selling the king's secret tonight?",
-    "ending_summary": "Provisional playable route. Shipping records point to a Nile auction barge.",
+    "ending_summary": "Authored Act 1 chase across Platform 9, moving train roofs, signal cabin, lower switchyard trench, express roof, and manifest platform.",
     "biome_mode": "viaduct",
     "backdrop_path": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
     "floor_texture": "res://assets/textures/viaduct/tex_metro_concrete.png",
@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 309.2,
+    "exit_x": 309.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l03_the_night_viaduct.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
@@ -38,7 +38,7 @@
   },
   "floors": [
     {
-      "id": "ViaductEntry",
+      "id": "Platform9_Approach",
       "x_start": -3.0,
       "x_end": 34.0,
       "top_y": 0.0,
@@ -46,7 +46,7 @@
       "style": "floor"
     },
     {
-      "id": "ViaductMid",
+      "id": "TrainRoof_Crossing",
       "x_start": 38.0,
       "x_end": 62.0,
       "top_y": 0.0,
@@ -54,7 +54,7 @@
       "style": "steel"
     },
     {
-      "id": "ViaductRunEnd",
+      "id": "SignalCabin_Deck",
       "x_start": 74.0,
       "x_end": 116.0,
       "top_y": 0.0,
@@ -62,17 +62,25 @@
       "style": "floor"
     },
     {
-      "id": "W2_L03_DeckA",
+      "id": "Switchyard_Trench",
       "x_start": 116.0,
-      "x_end": 208.0,
-      "top_y": 0.0,
+      "x_end": 176.0,
+      "top_y": -1.2,
       "thickness": 1.2,
       "style": "steel"
     },
     {
-      "id": "W3_L03_DeckB",
-      "x_start": 220.2,
-      "x_end": 314.2,
+      "id": "ExpressRoof_Chase",
+      "x_start": 180.0,
+      "x_end": 224.0,
+      "top_y": 0.8,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "Manifest_Platform",
+      "x_start": 224.0,
+      "x_end": 314.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -80,8 +88,8 @@
   ],
   "walls": [
     {
-      "id": "ViaductPier_A",
-      "x": 16.0,
+      "id": "Platform9_TimetablePier",
+      "x": 14.0,
       "y": 1.6,
       "z": -1.8,
       "w": 2.4,
@@ -100,106 +108,129 @@
       "layer": 0
     },
     {
-      "id": "SignalArch_B",
-      "x": 76.0,
-      "y": 1.9,
+      "id": "SignalBooth_Back",
+      "x": 81.5,
+      "y": 2.1,
       "z": -1.8,
-      "w": 1.8,
-      "h": 3.8,
+      "w": 3.8,
+      "h": 4.2,
       "d": 0.6,
       "layer": 0
     },
     {
-      "id": "W2_L03_WallA",
-      "x": 134.0,
-      "y": 1.6,
+      "id": "Switchyard_CableTrayA",
+      "x": 138.0,
+      "y": 0.3,
       "z": -1.8,
-      "w": 2.8,
-      "h": 3.2,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "W2_L03_WallB",
-      "x": 162.0,
-      "y": 1.4,
-      "z": -1.75,
-      "w": 3.2,
-      "h": 2.8,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "W3_L03_WallC",
-      "x": 258.2,
-      "y": 1.6,
-      "z": -1.8,
-      "w": 2.8,
-      "h": 3.2,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "W3_L03_WallD",
-      "x": 288.2,
-      "y": 1.5,
-      "z": -1.75,
-      "w": 3.4,
+      "w": 5.5,
       "h": 3.0,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "Switchyard_StepBack",
+      "x": 174.4,
+      "y": -0.65,
+      "z": 0.0,
+      "w": 3.2,
+      "h": 1.1,
+      "d": 3.6,
+      "layer": 1
+    },
+    {
+      "id": "ExpressRoof_CoverRib1",
+      "x": 193.0,
+      "y": 1.9,
+      "z": -1.55,
+      "w": 2.6,
+      "h": 2.2,
+      "d": 0.55,
+      "layer": 0
+    },
+    {
+      "id": "ExpressRoof_CoverRib2",
+      "x": 211.0,
+      "y": 1.9,
+      "z": -1.55,
+      "w": 2.6,
+      "h": 2.2,
+      "d": 0.55,
+      "layer": 0
+    },
+    {
+      "id": "Manifest_TicketHall",
+      "x": 260.0,
+      "y": 1.75,
+      "z": -1.85,
+      "w": 4.6,
+      "h": 3.5,
       "d": 0.6,
       "layer": 0
     }
   ],
   "wall_runs": [
     {
-      "id": "ViaductWallRun",
+      "id": "Platform9_BridgeWall",
       "x_start": 33.5,
       "x_end": 39.0,
       "base_y": 0.3,
       "height": 3.6
     },
     {
-      "id": "W3_L03_WallRun",
-      "x_start": 236.2,
-      "x_end": 246.2,
-      "base_y": 0.4,
-      "height": 3.5
+      "id": "ExpressRoof_GapRun",
+      "x_start": 175.0,
+      "x_end": 181.0,
+      "base_y": 0.6,
+      "height": 3.6
     }
   ],
   "ledges": [
     {
-      "id": "ViaductLedge",
+      "id": "Platform9_UpperLedge",
       "x": 20.0,
       "y": 2.6,
       "width_m": 5.0
     },
     {
-      "id": "W2_L03_LedgeA",
-      "x": 142.0,
-      "y": 2.65,
+      "id": "SignalCabin_UpperLedge",
+      "x": 81.5,
+      "y": 2.6,
+      "width_m": 5.2
+    },
+    {
+      "id": "Switchyard_SideAlcove",
+      "x": 156.0,
+      "y": 1.4,
       "width_m": 5.4
     },
     {
-      "id": "W3_L03_LedgeB",
-      "x": 274.2,
-      "y": 2.7,
-      "width_m": 5.2
+      "id": "Manifest_ServiceGantry",
+      "x": 258.0,
+      "y": 2.65,
+      "width_m": 6.4
     }
   ],
   "chains": [
     {
-      "id": "ViaductChain",
+      "id": "Platform9_Chain",
       "x": 23.8,
       "top_y": 6.0,
       "length_m": 4.0,
-      "linked_ledge_id": "ViaductLedge"
+      "linked_ledge_id": "Platform9_UpperLedge"
     },
     {
-      "id": "W2_L03_ChainA",
-      "x": 146.8,
-      "top_y": 6.2,
+      "id": "SignalCabin_Chain",
+      "x": 85.4,
+      "top_y": 6.0,
       "length_m": 4.0,
-      "linked_ledge_id": "W2_L03_LedgeA"
+      "linked_ledge_id": "SignalCabin_UpperLedge"
+    },
+    {
+      "id": "ExpressRoof_ClimbChain",
+      "x": 177.8,
+      "top_y": 5.6,
+      "length_m": 4.8,
+      "variant": "vertical"
     }
   ],
   "unstable_floors": [
@@ -210,6 +241,7 @@
       "w": 3.0,
       "h": 0.65,
       "delay_s": 0.72,
+      "auto_reform": true,
       "skin": "train_roof"
     },
     {
@@ -219,40 +251,12 @@
       "w": 3.0,
       "h": 0.65,
       "delay_s": 0.72,
+      "auto_reform": true,
       "skin": "train_roof"
     },
     {
       "id": "TrainRoof_3",
       "x": 71.5,
-      "y": -0.25,
-      "w": 3.0,
-      "h": 0.65,
-      "delay_s": 0.72,
-      "skin": "train_roof"
-    },
-    {
-      "id": "W3_L03_Slab_1",
-      "x": 210.0,
-      "y": -0.25,
-      "w": 3.0,
-      "h": 0.65,
-      "delay_s": 0.72,
-      "auto_reform": true,
-      "skin": "train_roof"
-    },
-    {
-      "id": "W3_L03_Slab_2",
-      "x": 213.8,
-      "y": -0.25,
-      "w": 3.0,
-      "h": 0.65,
-      "delay_s": 0.72,
-      "auto_reform": true,
-      "skin": "train_roof"
-    },
-    {
-      "id": "W3_L03_Slab_3",
-      "x": 217.6,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
@@ -271,16 +275,16 @@
       "style": "iron"
     },
     {
-      "id": "W2_L03_Gate",
-      "x": 202.0,
-      "y": 1.85,
+      "id": "Switchyard_Bulkhead",
+      "x": 170.0,
+      "y": 0.65,
       "w": 0.55,
       "h": 3.7,
       "style": "iron"
     },
     {
-      "id": "W3_L03_ExitGate",
-      "x": 302.2,
+      "id": "Manifest_ExitGate",
+      "x": 302.0,
       "y": 1.85,
       "w": 0.55,
       "h": 3.7,
@@ -290,23 +294,23 @@
   "levers": [
     {
       "id": "l03_signal_lever",
-      "x": 80.0,
-      "y": 0.0,
+      "x": 81.5,
+      "y": 2.6,
       "unlocks_gate_id": "ViaductGate",
       "label": "OPEN SIGNAL GATE"
     },
     {
-      "id": "w2_l03_lever",
-      "x": 196.0,
-      "y": 0.0,
-      "unlocks_gate_id": "W2_L03_Gate",
-      "label": "OVERRIDE BULKHEAD"
+      "id": "switchyard_override_lever",
+      "x": 165.0,
+      "y": -1.2,
+      "unlocks_gate_id": "Switchyard_Bulkhead",
+      "label": "UNLOCK TRENCH BULKHEAD"
     }
   ],
   "puzzles": [],
   "traps": [
     {
-      "id": "ViaductSparks_1",
+      "id": "Platform9_Spikes",
       "type": "spikes",
       "x": 28.0,
       "y": 0.0,
@@ -315,52 +319,42 @@
       "phase_offset": 0.0
     },
     {
-      "id": "ViaductFall_1",
+      "id": "TrainRoof_Fall",
       "type": "falling_stone",
       "x": 66.0,
       "y": 0.0,
       "damage": 18
     },
     {
-      "id": "W2_L03_SpikesA",
-      "type": "spikes",
-      "x": 130.0,
-      "y": 0.0,
-      "width_m": 2.6,
-      "damage": 18,
+      "id": "Switchyard_Steam",
+      "type": "fumes",
+      "x": 132.0,
+      "y": -1.2,
       "phase_offset": 0.2
     },
     {
-      "id": "W2_L03_PendulumA",
-      "type": "pendulum",
-      "x": 155.0,
-      "y": 0.0,
-      "damage": 22,
+      "id": "Switchyard_Spikes",
+      "type": "spikes",
+      "x": 146.0,
+      "y": -1.2,
+      "width_m": 2.4,
+      "damage": 18,
       "phase_offset": 0.5
     },
     {
-      "id": "W2_L03_FallA",
+      "id": "ExpressRoof_Fall",
       "type": "falling_stone",
-      "x": 188.0,
-      "y": 0.0,
-      "damage": 20
+      "x": 202.0,
+      "y": 0.8,
+      "damage": 18
     },
     {
-      "id": "W3_L03_SpikesB",
-      "type": "spikes",
-      "x": 250.2,
+      "id": "Manifest_Pendulum",
+      "type": "pendulum",
+      "x": 244.0,
       "y": 0.0,
-      "width_m": 2.8,
       "damage": 20,
       "phase_offset": 0.4
-    },
-    {
-      "id": "W3_L03_Boulder",
-      "type": "boulder",
-      "x": 286.2,
-      "y": 0.0,
-      "run_distance_m": 20.0,
-      "damage": 24
     }
   ],
   "checkpoints": [
@@ -369,152 +363,116 @@
       "x": 21.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT — PLATFORM"
+      "hud_label": "CHECKPOINT — PLATFORM 9"
     },
     {
       "id": "s1r_l03_cp_2",
-      "x": 72.0,
+      "x": 75.5,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT — SIGNAL BOX"
+      "hud_label": "CHECKPOINT — SIGNAL CABIN"
     },
     {
-      "id": "s1r_l03_w2_cp",
+      "id": "s1r_l03_cp_trench",
       "x": 122.0,
-      "y": 0.0,
+      "y": -1.2,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT — SWITCHYARD"
+      "hud_label": "CHECKPOINT — SWITCHYARD TRENCH"
     },
     {
-      "id": "s1r_l03_w3_cp",
-      "x": 225.7,
+      "id": "s1r_l03_cp_manifest",
+      "x": 230.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT — OVERPASS"
+      "hud_label": "CHECKPOINT — MANIFEST PLATFORM"
     }
   ],
   "pickups": {
     "coins": [
       {
-        "id": "s1r_l03_coin_01",
+        "id": "s1r_l03_c01",
         "x": 9.0,
         "y": 1.0,
         "value": 10
       },
       {
-        "id": "s1r_l03_coin_02",
-        "x": 14.5,
-        "y": 2.2,
-        "value": 15
+        "id": "s1r_l03_c02",
+        "x": 20.0,
+        "y": 3.5,
+        "value": 20
       },
       {
-        "id": "s1r_l03_coin_03",
-        "x": 24.0,
-        "y": 1.0,
-        "value": 10
-      },
-      {
-        "id": "s1r_l03_coin_04",
-        "x": 37.0,
+        "id": "s1r_l03_c03",
+        "x": 36.5,
         "y": 3.6,
         "value": 25
       },
       {
-        "id": "s1r_l03_coin_05",
-        "x": 41.5,
-        "y": 3.6,
-        "value": 25
-      },
-      {
-        "id": "s1r_l03_coin_06",
+        "id": "s1r_l03_c04",
         "x": 55.0,
         "y": 1.4,
         "value": 15
       },
       {
-        "id": "s1r_l03_coin_07",
-        "x": 63.5,
-        "y": 1.0,
+        "id": "s1r_l03_c05",
+        "x": 81.5,
+        "y": 3.7,
+        "value": 20
+      },
+      {
+        "id": "s1r_l03_c06",
+        "x": 128.0,
+        "y": -0.2,
         "value": 15
       },
       {
-        "id": "s1r_l03_coin_08",
-        "x": 84.0,
+        "id": "s1r_l03_c07",
+        "x": 156.0,
         "y": 2.4,
+        "value": 25
+      },
+      {
+        "id": "s1r_l03_c08",
+        "x": 178.0,
+        "y": 3.0,
+        "value": 25
+      },
+      {
+        "id": "s1r_l03_c09",
+        "x": 198.0,
+        "y": 1.8,
         "value": 20
       },
       {
-        "id": "s1r_l03_coin_09",
-        "x": 103.0,
-        "y": 1.0,
+        "id": "s1r_l03_c10",
+        "x": 216.0,
+        "y": 1.8,
         "value": 20
       },
       {
-        "id": "s1r_l03_w2_c1",
-        "x": 126.0,
-        "y": 1.0,
-        "value": 15
+        "id": "s1r_l03_c11",
+        "x": 258.0,
+        "y": 3.6,
+        "value": 25
       },
       {
-        "id": "s1r_l03_w2_c2",
-        "x": 140.0,
-        "y": 2.3,
-        "value": 20
-      },
-      {
-        "id": "s1r_l03_w2_c3",
-        "x": 154.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l03_w2_c4",
-        "x": 168.0,
-        "y": 2.3,
-        "value": 20
-      },
-      {
-        "id": "s1r_l03_w3_c1",
-        "x": 232.2,
-        "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l03_w3_c2",
-        "x": 246.2,
-        "y": 2.6,
-        "value": 20
-      },
-      {
-        "id": "s1r_l03_w3_c3",
-        "x": 260.2,
-        "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l03_w3_c4",
-        "x": 274.2,
-        "y": 2.6,
-        "value": 20
-      },
-      {
-        "id": "s1r_l03_w3_c5",
-        "x": 288.2,
+        "id": "s1r_l03_c12",
+        "x": 286.0,
         "y": 1.0,
         "value": 20
       }
     ],
     "chests": [
       {
-        "id": "s1r_l03_cache_01",
+        "id": "s1r_l03_p9_cache",
         "x": 19.0,
-        "y": 0.45,
-        "coins": 35,
-        "ammo": 14,
-        "heal": 30
+        "y": 3.0,
+        "coins": 30,
+        "ammo": 12,
+        "heal": 25
       },
       {
-        "id": "s1r_l03_cache_02",
+        "id": "s1r_l03_signal_cache",
         "x": 89.0,
         "y": 0.45,
         "coins": 25,
@@ -522,26 +480,18 @@
         "heal": 25
       },
       {
-        "id": "s1r_l03_opt_cache",
-        "x": 20.5,
-        "y": 2.85,
-        "coins": 25,
-        "ammo": 10,
-        "heal": 20
-      },
-      {
-        "id": "s1r_l03_w2_cache",
-        "x": 142.0,
-        "y": 2.95,
-        "coins": 35,
+        "id": "s1r_l03_trench_cache",
+        "x": 156.0,
+        "y": 1.85,
+        "coins": 40,
         "ammo": 14,
         "heal": 30
       },
       {
-        "id": "s1r_l03_w3_cache",
-        "x": 274.2,
-        "y": 3.0,
-        "coins": 40,
+        "id": "s1r_l03_manifest_cache",
+        "x": 258.0,
+        "y": 3.1,
+        "coins": 45,
         "ammo": 16,
         "heal": 35
       }
@@ -551,107 +501,103 @@
   "npcs": [],
   "enemies": [
     {
-      "id": "l03_smug_1",
+      "id": "p9_ambush_1",
       "archetype": "smuggler_melee",
-      "x": 24.0,
+      "x": 24.5,
       "y": 0.12,
       "hp": 85
     },
     {
-      "id": "l03_shield_1",
+      "id": "roof_shield_1",
       "archetype": "ironwing_shield",
       "x": 48.0,
       "y": 0.12,
-      "hp": 110
+      "hp": 115
     },
     {
-      "id": "l03_sniper_1",
+      "id": "roof_sniper_1",
       "archetype": "ironwing_rifle",
       "x": 54.0,
       "y": 2.2,
-      "z": -4.0
+      "z": -3.8
     },
     {
-      "id": "l03_flank_1",
+      "id": "cabin_flanker_1",
       "archetype": "knife_flanker",
-      "x": 89.0,
+      "x": 88.0,
       "y": 0.12,
-      "hp": 75,
+      "hp": 80,
       "gate_unlock_id": "ViaductGate"
     },
     {
-      "id": "w2_l03_e1",
-      "archetype": "smuggler_melee",
-      "x": 136.0,
-      "y": 0.12,
-      "hp": 90,
-      "gate_unlock_id": "W2_L03_Gate"
-    },
-    {
-      "id": "w2_l03_e2",
-      "archetype": "knife_flanker",
-      "x": 150.0,
-      "y": 0.12,
-      "hp": 80,
-      "gate_unlock_id": "W2_L03_Gate"
-    },
-    {
-      "id": "w2_l03_e3",
+      "id": "cabin_shield_1",
       "archetype": "ironwing_shield",
-      "x": 168.0,
+      "x": 92.0,
+      "y": 0.12,
+      "hp": 110,
+      "gate_unlock_id": "ViaductGate"
+    },
+    {
+      "id": "trench_shield_1",
+      "archetype": "ironwing_shield",
+      "x": 140.0,
+      "y": -1.08,
+      "hp": 120,
+      "gate_unlock_id": "Switchyard_Bulkhead"
+    },
+    {
+      "id": "trench_flanker_1",
+      "archetype": "knife_flanker",
+      "x": 152.0,
+      "y": -1.08,
+      "hp": 85,
+      "gate_unlock_id": "Switchyard_Bulkhead"
+    },
+    {
+      "id": "express_flanker_1",
+      "archetype": "knife_flanker",
+      "x": 190.0,
+      "y": 0.92,
+      "hp": 85
+    },
+    {
+      "id": "express_sniper_1",
+      "archetype": "ironwing_rifle",
+      "x": 208.0,
+      "y": 2.9,
+      "z": -3.8
+    },
+    {
+      "id": "manifest_smug_1",
+      "archetype": "smuggler_melee",
+      "x": 250.0,
+      "y": 0.12,
+      "hp": 95,
+      "gate_unlock_id": "Manifest_ExitGate"
+    },
+    {
+      "id": "manifest_shield_1",
+      "archetype": "ironwing_shield",
+      "x": 265.0,
       "y": 0.12,
       "hp": 125,
-      "gate_unlock_id": "W2_L03_Gate"
+      "gate_unlock_id": "Manifest_ExitGate"
     },
     {
-      "id": "w2_l03_e4",
+      "id": "manifest_sniper_1",
       "archetype": "ironwing_rifle",
-      "x": 178.0,
+      "x": 276.0,
       "y": 2.2,
-      "hp": 85,
-      "gate_unlock_id": "W2_L03_Gate",
-      "z": -3.6
+      "z": -3.8,
+      "gate_unlock_id": "Manifest_ExitGate"
     },
     {
-      "id": "w3_l03_e1",
+      "id": "manifest_flanker_1",
       "archetype": "knife_flanker",
-      "x": 239.2,
+      "x": 288.0,
       "y": 0.12,
-      "hp": 80,
-      "gate_unlock_id": "W3_L03_ExitGate"
-    },
-    {
-      "id": "w3_l03_e2",
-      "archetype": "ironwing_shield",
-      "x": 255.2,
-      "y": 0.12,
-      "hp": 125,
-      "gate_unlock_id": "W3_L03_ExitGate"
-    },
-    {
-      "id": "w3_l03_e3",
-      "archetype": "ironwing_rifle",
-      "x": 268.2,
-      "y": 2.2,
       "hp": 85,
-      "gate_unlock_id": "W3_L03_ExitGate",
-      "z": -3.6
-    },
-    {
-      "id": "w3_l03_e4",
-      "archetype": "smuggler_melee",
-      "x": 282.2,
-      "y": 0.12,
-      "hp": 90,
-      "gate_unlock_id": "W3_L03_ExitGate"
-    },
-    {
-      "id": "w3_l03_e5",
-      "archetype": "knife_flanker",
-      "x": 294.2,
-      "y": 0.12,
-      "hp": 80,
-      "gate_unlock_id": "W3_L03_ExitGate"
+      "gate_unlock_id": "Manifest_ExitGate"
     }
   ],
   "story_beats": [
@@ -664,14 +610,14 @@
     },
     {
       "id": "l03_mid_beat",
-      "x_trigger": 48.0,
+      "x_trigger": 77.0,
       "speaker": "Jashu",
       "line": "Iron Wing guards locked the express car. Hit the signal lever ahead.",
       "vo_path": "res://assets/audio/voice/s1/unified/l03_mid_beat_97295b85.ogg"
     },
     {
       "id": "l03_manifest",
-      "x_trigger": 83.0,
+      "x_trigger": 274.0,
       "speaker": "Jashu",
       "line": "Got the manifest! It names Kareem's auction barge on the Nile.",
       "vo_path": "res://assets/audio/voice/s1/unified/l03_manifest_aa3e9ec2.ogg"
@@ -683,14 +629,14 @@
   },
   "props": [
     {
-      "id": "L03_SignalStart",
+      "id": "P9_SignalStart",
       "asset": "res://assets/sprites/props/prop_signal_relay.png",
       "position": [
         9.0,
-        1.174,
+        1.156,
         -1.75
       ],
-      "scale": 0.00448,
+      "scale": 0.00443,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -701,14 +647,14 @@
       "collision": false
     },
     {
-      "id": "L03_BarrelsEntry",
+      "id": "P9_Barrels",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
-        14.5,
-        0.574,
+        14.8,
+        0.569,
         -1.65
       ],
-      "scale": 0.00184,
+      "scale": 0.00183,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -719,14 +665,14 @@
       "collision": false
     },
     {
-      "id": "L03_LampA",
+      "id": "P9_LampA",
       "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
       "position": [
         26.5,
-        0.825,
-        -2.05
+        2.1,
+        -1.85
       ],
-      "scale": 0.0022,
+      "scale": 0.00117,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -737,14 +683,14 @@
       "collision": false
     },
     {
-      "id": "L03_TrainBg",
+      "id": "Roof_MetroBg",
       "asset": "res://assets/sprites/props/prop_metro_train.png",
       "position": [
-        44.0,
-        1.799,
+        47.0,
+        1.796,
         -3.2
       ],
-      "scale": 0.00902,
+      "scale": 0.00905,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -755,14 +701,14 @@
       "collision": false
     },
     {
-      "id": "L03_BarrelsMid",
+      "id": "Roof_BarrelsMid",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
         56.5,
-        0.574,
+        0.569,
         -1.7
       ],
-      "scale": 0.00184,
+      "scale": 0.00183,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -773,14 +719,14 @@
       "collision": false
     },
     {
-      "id": "L03_SignalLever",
+      "id": "Cabin_SignalRelay",
       "asset": "res://assets/sprites/props/prop_signal_relay.png",
       "position": [
-        83.2,
-        1.2,
+        86.0,
+        1.156,
         -1.75
       ],
-      "scale": 0.00458,
+      "scale": 0.00443,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -791,14 +737,14 @@
       "collision": false
     },
     {
-      "id": "L03_WoodSup",
+      "id": "Cabin_WoodBrace",
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
-        92.0,
-        1.101,
+        92.5,
+        1.085,
         -1.9
       ],
-      "scale": 0.00533,
+      "scale": 0.00528,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -809,14 +755,14 @@
       "collision": false
     },
     {
-      "id": "L03_LampExit",
+      "id": "Cabin_Lamp",
       "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
       "position": [
         104.0,
-        0.825,
-        -2.05
+        2.1,
+        -1.85
       ],
-      "scale": 0.0022,
+      "scale": 0.00117,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -827,14 +773,14 @@
       "collision": false
     },
     {
-      "id": "W2_L03_Prop1",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "id": "Trench_Cart",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
       "position": [
-        127.0,
-        1.174,
+        129.0,
+        -0.576,
         -1.75
       ],
-      "scale": 0.00448,
+      "scale": 0.00163,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -845,140 +791,158 @@
       "collision": false
     },
     {
-      "id": "W2_L03_Prop2",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        145.0,
-        0.574,
-        -1.65
-      ],
-      "scale": 0.00184,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W2_L03_Prop3",
-      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
-      "position": [
-        164.0,
-        0.825,
-        -2.05
-      ],
-      "scale": 0.0022,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W2_L03_Prop4",
-      "asset": "res://assets/sprites/props/prop_metro_train.png",
-      "position": [
-        184.0,
-        1.799,
-        -3.2
-      ],
-      "scale": 0.00902,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L03_Prop1",
-      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
-      "position": [
-        230.2,
-        0.825,
-        -2.05
-      ],
-      "scale": 0.0022,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L03_Prop2",
-      "asset": "res://assets/sprites/props/prop_metro_train.png",
-      "position": [
-        247.2,
-        1.799,
-        -3.2
-      ],
-      "scale": 0.00902,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W3_L03_Prop3",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        266.2,
-        0.574,
-        -1.7
-      ],
-      "scale": 0.00184,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L03_Prop4",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
-      "position": [
-        284.2,
-        1.2,
-        -1.75
-      ],
-      "scale": 0.00458,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W3_L03_Prop5",
+      "id": "Trench_WoodBraceA",
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
-        299.2,
-        1.101,
-        -1.9
+        139.0,
+        -0.066,
+        -1.85
       ],
-      "scale": 0.00533,
+      "scale": 0.00552,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Trench_Crates",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        150.0,
+        -0.631,
+        -1.65
+      ],
+      "scale": 0.00183,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Trench_Relay",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        162.5,
+        -0.07,
+        -1.75
+      ],
+      "scale": 0.00433,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Express_TrainRear",
+      "asset": "res://assets/sprites/props/prop_metro_train.png",
+      "position": [
+        198.0,
+        2.545,
+        -3.2
+      ],
+      "scale": 0.00879,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Express_Lamp",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        215.0,
+        2.7,
+        -1.85
+      ],
+      "scale": 0.00117,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Manifest_WoodFrame",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        238.5,
+        1.134,
+        -1.85
+      ],
+      "scale": 0.00552,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Manifest_Barrels",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        249.0,
+        0.569,
+        -1.65
+      ],
+      "scale": 0.00183,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Manifest_CrateCase",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        274.5,
+        0.542,
+        -1.65
+      ],
+      "scale": 0.00234,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Manifest_LampEnd",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        295.0,
+        2.1,
+        -1.85
+      ],
+      "scale": 0.00117,
       "rotation_degrees": [
         0.0,
         0.0,

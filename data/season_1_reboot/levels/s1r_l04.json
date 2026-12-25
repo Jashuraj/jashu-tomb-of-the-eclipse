@@ -7,7 +7,7 @@
     "location": "Nile River",
     "objective_start": "FIND SHARD 1 ON THE SHIP",
     "ending_question": "Why does Kareem fear this old stone?",
-    "ending_summary": "Provisional playable route. Heart Scarab Shard 1 recovered with Nesu-Nakht tag.",
+    "ending_summary": "Authored Act 1 ship infiltration: boarding deck, crane rigging, auction hold, lower ballast crawlspace, raised winch gallery, and Nesu-Nakht vault.",
     "biome_mode": "ship",
     "backdrop_path": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
     "floor_texture": "res://assets/textures/auction_ship/tex_ship_steel_deck.png",
@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 315.2,
+    "exit_x": 315.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn",
@@ -38,51 +38,59 @@
   },
   "floors": [
     {
-      "id": "ShipStern",
+      "id": "SternBoarding_Deck",
       "x_start": -3.0,
       "x_end": 44.0,
-      "top_y": 0.0,
+      "top_y": 0.4,
       "thickness": 1.2,
       "style": "steel"
     },
     {
-      "id": "ShipMid",
+      "id": "CraneRigging_Lane",
       "x_start": 48.0,
       "x_end": 82.0,
-      "top_y": 0.0,
+      "top_y": 0.4,
       "thickness": 1.2,
       "style": "steel"
     },
     {
-      "id": "ShipVault",
+      "id": "Auction_Hold",
       "x_start": 86.0,
       "x_end": 122.0,
-      "top_y": 0.0,
+      "top_y": 0.4,
       "thickness": 1.2,
       "style": "floor"
     },
     {
-      "id": "W2_L04_DeckA",
+      "id": "Ballast_Crawlspace",
       "x_start": 122.0,
-      "x_end": 214.0,
+      "x_end": 184.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
     {
-      "id": "W3_L04_DeckB",
-      "x_start": 226.2,
-      "x_end": 320.2,
-      "top_y": 0.0,
+      "id": "Winch_Gallery",
+      "x_start": 190.0,
+      "x_end": 226.0,
+      "top_y": 1.2,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "NesuNakht_Vault",
+      "x_start": 232.0,
+      "x_end": 320.0,
+      "top_y": 0.4,
       "thickness": 1.2,
       "style": "floor"
     }
   ],
   "walls": [
     {
-      "id": "HullRib_1",
+      "id": "Boarding_HullRib",
       "x": 14.0,
-      "y": 1.6,
+      "y": 2.0,
       "z": -1.8,
       "w": 2.0,
       "h": 3.2,
@@ -90,9 +98,9 @@
       "layer": 0
     },
     {
-      "id": "AuctionCrate_1",
+      "id": "Crane_CargoStack",
       "x": 42.0,
-      "y": 1.0,
+      "y": 1.4,
       "z": -1.6,
       "w": 3.2,
       "h": 2.0,
@@ -100,155 +108,165 @@
       "layer": 0
     },
     {
-      "id": "VaultFrame_L",
-      "x": 84.0,
-      "y": 1.8,
-      "z": -1.8,
-      "w": 1.8,
-      "h": 3.6,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "W2_L04_WallA",
-      "x": 140.0,
-      "y": 1.6,
-      "z": -1.8,
-      "w": 2.8,
-      "h": 3.2,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "W2_L04_WallB",
-      "x": 168.0,
-      "y": 1.4,
-      "z": -1.75,
-      "w": 3.2,
-      "h": 2.8,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "W3_L04_WallC",
-      "x": 264.2,
-      "y": 1.6,
-      "z": -1.8,
-      "w": 2.8,
-      "h": 3.2,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "W3_L04_WallD",
-      "x": 294.2,
-      "y": 1.5,
-      "z": -1.75,
-      "w": 3.4,
+      "id": "Auction_DaisBack",
+      "x": 96.0,
+      "y": 1.9,
+      "z": -1.85,
+      "w": 6.4,
       "h": 3.0,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "Ballast_LowBeam1",
+      "x": 138.0,
+      "y": 1.3,
+      "z": -1.75,
+      "w": 4.2,
+      "h": 2.6,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "Ballast_LowBeam2",
+      "x": 168.0,
+      "y": 1.2,
+      "z": -1.75,
+      "w": 3.6,
+      "h": 2.4,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "Winch_FrameBack",
+      "x": 208.0,
+      "y": 2.7,
+      "z": -1.8,
+      "w": 3.2,
+      "h": 3.4,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "Vault_LotWall",
+      "x": 266.0,
+      "y": 2.0,
+      "z": -1.85,
+      "w": 3.8,
+      "h": 3.2,
       "d": 0.6,
       "layer": 0
     }
   ],
   "wall_runs": [
     {
-      "id": "ShipSideRun",
+      "id": "Rigging_SideRun",
       "x_start": 48.0,
       "x_end": 58.0,
-      "base_y": 0.6,
+      "base_y": 1.0,
       "height": 3.2,
       "weight_shift_required": false
     },
     {
-      "id": "W3_L04_WallRun",
-      "x_start": 242.2,
-      "x_end": 252.2,
-      "base_y": 0.4,
-      "height": 3.5
+      "id": "Ballast_RiseRun",
+      "x_start": 183.5,
+      "x_end": 190.5,
+      "base_y": 0.6,
+      "height": 3.6,
+      "weight_shift_required": false
     }
   ],
   "ledges": [
     {
-      "id": "ShipRigLedge",
+      "id": "Boarding_RigLedge",
       "x": 28.0,
-      "y": 2.6,
+      "y": 3.0,
       "width_m": 4.8
     },
     {
-      "id": "W2_L04_LedgeA",
-      "x": 148.0,
-      "y": 2.65,
+      "id": "Ballast_SideCatwalk",
+      "x": 160.0,
+      "y": 2.4,
       "width_m": 5.4
     },
     {
-      "id": "W3_L04_LedgeB",
-      "x": 280.2,
-      "y": 2.7,
-      "width_m": 5.2
+      "id": "Vault_UpperDeck",
+      "x": 264.0,
+      "y": 3.05,
+      "width_m": 5.6
     }
   ],
   "chains": [
     {
-      "id": "ShipRigChain",
+      "id": "Boarding_RigChain",
       "x": 31.6,
-      "top_y": 6.0,
+      "top_y": 6.4,
       "length_m": 4.0,
-      "linked_ledge_id": "ShipRigLedge"
+      "linked_ledge_id": "Boarding_RigLedge"
     },
     {
-      "id": "W2_L04_ChainA",
-      "x": 152.8,
-      "top_y": 6.2,
-      "length_m": 4.0,
-      "linked_ledge_id": "W2_L04_LedgeA"
+      "id": "Ballast_ExitChain",
+      "x": 186.8,
+      "top_y": 6.6,
+      "length_m": 4.8,
+      "variant": "vertical"
+    },
+    {
+      "id": "Winch_SwingChain",
+      "x": 198.0,
+      "top_y": 7.0,
+      "length_m": 3.8,
+      "variant": "swing"
     }
   ],
   "unstable_floors": [
     {
       "id": "WetPlank_1",
       "x": 45.8,
-      "y": -0.25,
+      "y": 0.15,
       "w": 3.0,
       "h": 0.65,
       "delay_s": 0.85,
+      "auto_reform": true,
       "skin": "wood"
     },
     {
       "id": "WetPlank_2",
       "x": 83.8,
-      "y": -0.25,
+      "y": 0.15,
       "w": 3.0,
       "h": 0.65,
       "delay_s": 0.85,
-      "skin": "wood"
-    },
-    {
-      "id": "W3_L04_Slab_1",
-      "x": 216.0,
-      "y": -0.25,
-      "w": 3.0,
-      "h": 0.65,
-      "delay_s": 0.72,
       "auto_reform": true,
       "skin": "wood"
     },
     {
-      "id": "W3_L04_Slab_2",
-      "x": 219.8,
-      "y": -0.25,
-      "w": 3.0,
+      "id": "WinchRise_Plank",
+      "x": 187.0,
+      "y": 0.45,
+      "w": 3.2,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.85,
       "auto_reform": true,
       "skin": "wood"
     },
     {
-      "id": "W3_L04_Slab_3",
-      "x": 223.6,
-      "y": -0.25,
-      "w": 3.0,
+      "id": "SternPlank_1",
+      "x": 227.6,
+      "y": 0.55,
+      "w": 2.6,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.8,
+      "auto_reform": true,
+      "skin": "wood"
+    },
+    {
+      "id": "SternPlank_2",
+      "x": 230.6,
+      "y": 0.25,
+      "w": 2.6,
+      "h": 0.65,
+      "delay_s": 0.8,
       "auto_reform": true,
       "skin": "wood"
     }
@@ -257,23 +275,23 @@
     {
       "id": "AuctionVaultGate",
       "x": 92.0,
-      "y": 1.85,
+      "y": 2.25,
       "w": 0.5,
       "h": 3.7,
       "style": "iron"
     },
     {
-      "id": "W2_L04_Gate",
-      "x": 208.0,
-      "y": 1.85,
+      "id": "Winch_BulkheadGate",
+      "x": 220.0,
+      "y": 3.05,
       "w": 0.55,
       "h": 3.7,
       "style": "iron"
     },
     {
-      "id": "W3_L04_ExitGate",
-      "x": 308.2,
-      "y": 1.85,
+      "id": "NesuVault_ExitGate",
+      "x": 308.0,
+      "y": 2.25,
       "w": 0.55,
       "h": 3.7,
       "style": "iron"
@@ -281,251 +299,210 @@
   ],
   "levers": [
     {
-      "id": "w2_l04_lever",
-      "x": 202.0,
-      "y": 0.0,
-      "unlocks_gate_id": "W2_L04_Gate",
-      "label": "OVERRIDE BULKHEAD"
+      "id": "winch_bulkhead_lever",
+      "x": 214.0,
+      "y": 1.2,
+      "unlocks_gate_id": "Winch_BulkheadGate",
+      "label": "OPEN WINCH BULKHEAD"
     }
   ],
   "puzzles": [
     {
       "id": "l04_cargo_lock",
       "x": 88.5,
-      "y": 0.0,
+      "y": 0.4,
       "sequence": [
         "seal",
         "crown"
       ],
+      "choices": [
+        "crown",
+        "seal"
+      ],
       "unlocks_gate_id": "AuctionVaultGate",
+      "sprite": "pressure",
       "hint_text": "SEAL -> CROWN",
       "label": "UNLOCK VAULT"
     }
   ],
   "traps": [
     {
-      "id": "ShipSwingBlade",
+      "id": "Rigging_SwingBlade",
       "type": "pendulum",
       "x": 64.0,
-      "y": 0.0,
+      "y": 0.4,
       "damage": 20,
       "phase_offset": 0.5
     },
     {
-      "id": "W2_L04_SpikesA",
-      "type": "spikes",
-      "x": 136.0,
+      "id": "Ballast_SteamVent",
+      "type": "fumes",
+      "x": 146.0,
       "y": 0.0,
-      "width_m": 2.6,
+      "phase_offset": 0.3
+    },
+    {
+      "id": "Ballast_Spikes",
+      "type": "spikes",
+      "x": 154.0,
+      "y": 0.0,
+      "width_m": 2.4,
       "damage": 18,
-      "phase_offset": 0.2
+      "phase_offset": 0.0
     },
     {
-      "id": "W2_L04_PendulumA",
+      "id": "Winch_SwingBlade",
       "type": "pendulum",
-      "x": 161.0,
-      "y": 0.0,
+      "x": 204.5,
+      "y": 1.2,
       "damage": 22,
-      "phase_offset": 0.5
-    },
-    {
-      "id": "W2_L04_FallA",
-      "type": "falling_stone",
-      "x": 194.0,
-      "y": 0.0,
-      "damage": 20
-    },
-    {
-      "id": "W3_L04_SpikesB",
-      "type": "spikes",
-      "x": 256.2,
-      "y": 0.0,
-      "width_m": 2.8,
-      "damage": 20,
       "phase_offset": 0.4
     },
     {
-      "id": "W3_L04_Boulder",
-      "type": "boulder",
-      "x": 292.2,
-      "y": 0.0,
-      "run_distance_m": 20.0,
-      "damage": 24
+      "id": "Vault_FallDebris",
+      "type": "falling_stone",
+      "x": 252.0,
+      "y": 0.4,
+      "damage": 18
     }
   ],
   "checkpoints": [
     {
       "id": "s1r_l04_cp_1",
       "x": 18.0,
-      "y": 0.0,
+      "y": 0.4,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — FORE HOLD"
+      "hud_label": "CHECKPOINT — BOARDING DECK"
     },
     {
       "id": "s1r_l04_cp_2",
       "x": 79.0,
-      "y": 0.0,
+      "y": 0.4,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — AUCTION VAULT"
+      "hud_label": "CHECKPOINT — AUCTION HOLD"
     },
     {
-      "id": "s1r_l04_w2_cp",
-      "x": 128.0,
+      "id": "s1r_l04_cp_ballast",
+      "x": 127.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT — MIDSHIP HOLD"
+      "hud_label": "CHECKPOINT — BALLAST DECK"
     },
     {
-      "id": "s1r_l04_w3_cp",
-      "x": 231.7,
-      "y": 0.0,
+      "id": "s1r_l04_cp_vault",
+      "x": 236.0,
+      "y": 0.4,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT — STERN DECK"
+      "hud_label": "CHECKPOINT — NESU-NAKHT VAULT"
     }
   ],
   "pickups": {
     "coins": [
       {
-        "id": "s1r_l04_coin_01",
+        "id": "s1r_l04_c01",
         "x": 8.0,
-        "y": 1.0,
+        "y": 1.4,
         "value": 10
       },
       {
-        "id": "s1r_l04_coin_02",
-        "x": 22.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l04_coin_03",
-        "x": 33.5,
-        "y": 3.6,
+        "id": "s1r_l04_c02",
+        "x": 28.0,
+        "y": 4.0,
         "value": 25
       },
       {
-        "id": "s1r_l04_coin_04",
-        "x": 38.0,
-        "y": 3.6,
-        "value": 25
-      },
-      {
-        "id": "s1r_l04_coin_05",
+        "id": "s1r_l04_c03",
         "x": 53.0,
-        "y": 2.3,
+        "y": 2.7,
         "value": 20
       },
       {
-        "id": "s1r_l04_coin_06",
+        "id": "s1r_l04_c04",
         "x": 71.0,
+        "y": 1.4,
+        "value": 15
+      },
+      {
+        "id": "s1r_l04_c05",
+        "x": 101.0,
+        "y": 1.4,
+        "value": 20
+      },
+      {
+        "id": "s1r_l04_c06",
+        "x": 135.0,
         "y": 1.0,
         "value": 15
       },
       {
-        "id": "s1r_l04_coin_07",
-        "x": 96.0,
-        "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l04_coin_08",
-        "x": 109.0,
-        "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l04_w2_c1",
-        "x": 132.0,
-        "y": 1.0,
-        "value": 15
-      },
-      {
-        "id": "s1r_l04_w2_c2",
-        "x": 146.0,
-        "y": 2.3,
-        "value": 20
-      },
-      {
-        "id": "s1r_l04_w2_c3",
+        "id": "s1r_l04_c07",
         "x": 160.0,
-        "y": 1.0,
-        "value": 15
+        "y": 3.4,
+        "value": 25
       },
       {
-        "id": "s1r_l04_w2_c4",
-        "x": 174.0,
-        "y": 2.3,
+        "id": "s1r_l04_c08",
+        "x": 195.0,
+        "y": 2.2,
         "value": 20
       },
       {
-        "id": "s1r_l04_w3_c1",
-        "x": 238.2,
-        "y": 1.0,
+        "id": "s1r_l04_c09",
+        "x": 212.0,
+        "y": 2.2,
         "value": 20
       },
       {
-        "id": "s1r_l04_w3_c2",
-        "x": 252.2,
-        "y": 2.6,
-        "value": 20
+        "id": "s1r_l04_c10",
+        "x": 264.0,
+        "y": 4.0,
+        "value": 25
       },
       {
-        "id": "s1r_l04_w3_c3",
-        "x": 266.2,
-        "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l04_w3_c4",
-        "x": 280.2,
-        "y": 2.6,
-        "value": 20
-      },
-      {
-        "id": "s1r_l04_w3_c5",
-        "x": 294.2,
-        "y": 1.0,
+        "id": "s1r_l04_c11",
+        "x": 276.0,
+        "y": 1.4,
         "value": 20
       }
     ],
     "chests": [
       {
-        "id": "s1r_l04_cache_01",
+        "id": "s1r_l04_board_cache",
         "x": 26.0,
-        "y": 0.45,
+        "y": 0.85,
         "coins": 40,
         "ammo": 14,
         "heal": 30
       },
       {
-        "id": "s1r_l04_cache_02",
-        "x": 98.0,
-        "y": 0.45,
-        "coins": 30,
-        "ammo": 12,
-        "heal": 30
-      },
-      {
-        "id": "s1r_l04_opt_cache",
+        "id": "s1r_l04_rig_cache",
         "x": 28.5,
-        "y": 2.85,
+        "y": 3.35,
         "coins": 30,
         "ammo": 12,
         "heal": 25
       },
       {
-        "id": "s1r_l04_w2_cache",
-        "x": 148.0,
-        "y": 2.95,
+        "id": "s1r_l04_hold_cache",
+        "x": 109.0,
+        "y": 0.85,
+        "coins": 30,
+        "ammo": 12,
+        "heal": 30
+      },
+      {
+        "id": "s1r_l04_ballast_cache",
+        "x": 160.0,
+        "y": 2.85,
         "coins": 35,
         "ammo": 14,
         "heal": 30
       },
       {
-        "id": "s1r_l04_w3_cache",
-        "x": 280.2,
-        "y": 3.0,
-        "coins": 40,
+        "id": "s1r_l04_vault_cache",
+        "x": 264.0,
+        "y": 3.45,
+        "coins": 45,
         "ammo": 16,
         "heal": 35
       }
@@ -533,8 +510,8 @@
     "shards": [
       {
         "shard_num": 1,
-        "x": 102.0,
-        "y": 1.15,
+        "x": 284.0,
+        "y": 1.55,
         "label": "TAKE SHARD 1/4"
       }
     ]
@@ -542,104 +519,93 @@
   "npcs": [
     {
       "name": "Kareem",
-      "x": 108.0,
-      "y": 0.0,
+      "x": 291.0,
+      "y": 0.4,
       "sprite_sheet": "kareem_ally"
     }
   ],
   "enemies": [
     {
-      "id": "l04_breacher_1",
+      "id": "board_breacher_1",
       "archetype": "breacher_shotgun",
       "x": 30.0,
+      "y": 0.52,
+      "hp": 95
+    },
+    {
+      "id": "rig_flanker_1",
+      "archetype": "knife_flanker",
+      "x": 58.0,
+      "y": 0.52,
+      "hp": 75
+    },
+    {
+      "id": "rig_shield_1",
+      "archetype": "ironwing_shield",
+      "x": 70.0,
+      "y": 0.52,
+      "hp": 115
+    },
+    {
+      "id": "hold_smug_1",
+      "archetype": "smuggler_melee",
+      "x": 105.0,
+      "y": 0.52,
+      "hp": 90
+    },
+    {
+      "id": "ballast_flanker_1",
+      "archetype": "knife_flanker",
+      "x": 141.0,
+      "y": 0.12,
+      "hp": 80
+    },
+    {
+      "id": "ballast_smug_1",
+      "archetype": "smuggler_melee",
+      "x": 166.0,
       "y": 0.12,
       "hp": 95
     },
     {
-      "id": "l04_flank_1",
-      "archetype": "knife_flanker",
-      "x": 58.0,
-      "y": 0.12,
-      "hp": 75
-    },
-    {
-      "id": "l04_shield_1",
-      "archetype": "ironwing_shield",
-      "x": 70.0,
-      "y": 0.12,
-      "hp": 115
-    },
-    {
-      "id": "w2_l04_e1",
-      "archetype": "smuggler_melee",
-      "x": 142.0,
-      "y": 0.12,
-      "hp": 90,
-      "gate_unlock_id": "W2_L04_Gate"
-    },
-    {
-      "id": "w2_l04_e2",
-      "archetype": "knife_flanker",
-      "x": 156.0,
-      "y": 0.12,
-      "hp": 80,
-      "gate_unlock_id": "W2_L04_Gate"
-    },
-    {
-      "id": "w2_l04_e3",
+      "id": "winch_breacher_1",
       "archetype": "breacher_shotgun",
-      "x": 174.0,
-      "y": 0.12,
-      "hp": 115,
-      "gate_unlock_id": "W2_L04_Gate"
+      "x": 202.0,
+      "y": 1.32,
+      "hp": 110,
+      "gate_unlock_id": "Winch_BulkheadGate"
     },
     {
-      "id": "w2_l04_e4",
+      "id": "winch_shield_1",
       "archetype": "ironwing_shield",
-      "x": 184.0,
-      "y": 0.12,
-      "hp": 125,
-      "gate_unlock_id": "W2_L04_Gate"
+      "x": 212.0,
+      "y": 1.32,
+      "hp": 120,
+      "gate_unlock_id": "Winch_BulkheadGate"
     },
     {
-      "id": "w3_l04_e1",
+      "id": "vault_flanker_1",
       "archetype": "knife_flanker",
-      "x": 245.2,
-      "y": 0.12,
-      "hp": 80,
-      "gate_unlock_id": "W3_L04_ExitGate"
+      "x": 248.0,
+      "y": 0.52,
+      "hp": 85,
+      "gate_unlock_id": "NesuVault_ExitGate"
     },
     {
-      "id": "w3_l04_e2",
+      "id": "vault_breacher_1",
       "archetype": "breacher_shotgun",
-      "x": 261.2,
-      "y": 0.12,
+      "x": 262.0,
+      "y": 0.52,
       "hp": 115,
-      "gate_unlock_id": "W3_L04_ExitGate"
+      "gate_unlock_id": "NesuVault_ExitGate"
     },
     {
-      "id": "w3_l04_e3",
+      "id": "vault_shield_1",
       "archetype": "ironwing_shield",
-      "x": 274.2,
-      "y": 0.12,
+      "x": 274.0,
+      "y": 0.52,
       "hp": 125,
-      "gate_unlock_id": "W3_L04_ExitGate"
-    },
-    {
-      "id": "w3_l04_e4",
-      "archetype": "smuggler_melee",
-      "x": 288.2,
-      "y": 0.12,
-      "hp": 90,
-      "gate_unlock_id": "W3_L04_ExitGate"
-    },
-    {
-      "id": "w3_l04_e5",
-      "archetype": "knife_flanker",
-      "x": 300.2,
-      "y": 0.12,
-      "hp": 80,
-      "gate_unlock_id": "W3_L04_ExitGate"
+      "gate_unlock_id": "NesuVault_ExitGate"
     }
   ],
   "story_beats": [
@@ -652,7 +618,7 @@
     },
     {
       "id": "l04_flee",
-      "x_trigger": 99.0,
+      "x_trigger": 279.0,
       "speaker": "Nour",
       "line": "That clay tag reads Nesu-Nakht! And Kareem just ran — he looked terrified of it.",
       "vo_path": "res://assets/audio/voice/s1/unified/l04_flee_c32cb3b8.ogg"
@@ -664,14 +630,14 @@
   },
   "props": [
     {
-      "id": "L04_BollardA",
+      "id": "Board_Bollard",
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
         8.0,
-        0.526,
+        0.921,
         -1.65
       ],
-      "scale": 0.00145,
+      "scale": 0.00144,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -682,14 +648,14 @@
       "collision": false
     },
     {
-      "id": "L04_BarrelsA",
+      "id": "Board_Barrels",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
         15.0,
-        0.624,
+        1.019,
         -1.75
       ],
-      "scale": 0.002,
+      "scale": 0.00199,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -700,14 +666,14 @@
       "collision": false
     },
     {
-      "id": "L04_CrateA",
+      "id": "Board_Crate",
       "asset": "res://assets/sprites/props/prop_ancient_crate.png",
       "position": [
         23.5,
-        0.551,
+        0.942,
         -1.7
       ],
-      "scale": 0.00237,
+      "scale": 0.00234,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -718,14 +684,14 @@
       "collision": false
     },
     {
-      "id": "L04_LanternA",
+      "id": "Board_Lantern",
       "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
       "position": [
         36.0,
-        0.599,
-        -2.1
+        2.6,
+        -1.9
       ],
-      "scale": 0.00156,
+      "scale": 0.00143,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -736,14 +702,14 @@
       "collision": false
     },
     {
-      "id": "L04_BollardB",
+      "id": "Rig_Bollard",
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
         53.0,
-        0.526,
+        0.921,
         -1.65
       ],
-      "scale": 0.00145,
+      "scale": 0.00144,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -754,14 +720,14 @@
       "collision": false
     },
     {
-      "id": "L04_CrateB",
+      "id": "Rig_Crate",
       "asset": "res://assets/sprites/props/prop_ancient_crate.png",
       "position": [
         66.0,
-        0.574,
+        0.967,
         -1.75
       ],
-      "scale": 0.00247,
+      "scale": 0.00245,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -772,14 +738,14 @@
       "collision": false
     },
     {
-      "id": "L04_BrazierVault",
+      "id": "Hold_Brazier",
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
-        95.0,
-        0.676,
+        96.0,
+        1.071,
         -1.65
       ],
-      "scale": 0.00178,
+      "scale": 0.00177,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -790,14 +756,158 @@
       "collision": false
     },
     {
-      "id": "L04_ArchVault",
+      "id": "Hold_StatueHint",
+      "asset": "res://assets/sprites/props/prop_museum_statue.png",
+      "position": [
+        107.0,
+        1.492,
+        -2.0
+      ],
+      "scale": 0.00288,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Ballast_Barrels",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        134.0,
+        0.594,
+        -1.7
+      ],
+      "scale": 0.00191,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Ballast_WoodSupport",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        142.0,
+        1.085,
+        -1.85
+      ],
+      "scale": 0.00528,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Ballast_Crate",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        174.0,
+        0.542,
+        -1.7
+      ],
+      "scale": 0.00234,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Winch_Lantern",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        196.0,
+        3.5,
+        -1.9
+      ],
+      "scale": 0.0015,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Winch_Bollard",
+      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "position": [
+        210.0,
+        1.721,
+        -1.65
+      ],
+      "scale": 0.00144,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Vault_Brazier",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        279.0,
+        1.071,
+        -1.65
+      ],
+      "scale": 0.00177,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Vault_ExitBoat",
+      "asset": "res://assets/sprites/props/prop_exit_zodiac_boat.png",
+      "position": [
+        300.0,
+        1.229,
+        -2.2
+      ],
+      "scale": 0.00582,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Vault_Arch",
       "asset": "res://assets/sprites/props/prop_tomb_arch_exit.png",
       "position": [
-        111.0,
-        1.652,
+        289.0,
+        2.025,
         -2.35
       ],
-      "scale": 0.00444,
+      "scale": 0.00438,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -805,168 +915,6 @@
       ],
       "depth_layer": "background",
       "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W2_L04_Prop1",
-      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
-      "position": [
-        133.0,
-        0.526,
-        -1.65
-      ],
-      "scale": 0.00145,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W2_L04_Prop2",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        151.0,
-        0.624,
-        -1.75
-      ],
-      "scale": 0.002,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W2_L04_Prop3",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        170.0,
-        0.551,
-        -1.7
-      ],
-      "scale": 0.00237,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W2_L04_Prop4",
-      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
-      "position": [
-        190.0,
-        0.599,
-        -2.1
-      ],
-      "scale": 0.00156,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L04_Prop1",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        236.2,
-        0.551,
-        -1.7
-      ],
-      "scale": 0.00237,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L04_Prop2",
-      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
-      "position": [
-        253.2,
-        0.599,
-        -2.1
-      ],
-      "scale": 0.00156,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W3_L04_Prop3",
-      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
-      "position": [
-        272.2,
-        0.526,
-        -1.65
-      ],
-      "scale": 0.00145,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L04_Prop4",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        290.2,
-        0.574,
-        -1.75
-      ],
-      "scale": 0.00247,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W3_L04_Prop5",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "position": [
-        305.2,
-        0.676,
-        -1.65
-      ],
-      "scale": 0.00178,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
       "collision": false
     }
   ]
