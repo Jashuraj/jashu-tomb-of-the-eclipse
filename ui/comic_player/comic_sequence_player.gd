@@ -313,6 +313,8 @@ func _play_next_panel_vo_turn() -> void:
 		if speaker.strip_edges().is_empty() or line.strip_edges().is_empty() or path.is_empty():
 			push_warning("ComicSequencePlayer: invalid VO turn. %s | speaker='%s' | line='%s' | path='%s'" % [_panel_vo_context, speaker, line, path])
 			continue
+		speaker_label.text = speaker
+		subtitle_label.text = line
 		if AudioManager.play_vo(path, "%s | %s | %s" % [_panel_vo_context, speaker, line]):
 			return
 	_panel_vo_active = false
