@@ -304,9 +304,15 @@ func _show_slide(idx: int) -> void:
 		AudioManager.play_sfx(StringName(sfx_id), 0.03, -6.0)
 
 	var vo_path: String = str(entry.get("vo_path", ""))
-	AudioManager.stop_vo()
+	var panel_speaker: String = str(entry.get("speaker", "NARRATOR"))
+	var panel_subtitle: String = str(entry.get("subtitle", ""))
+	if vo_path.is_empty():
+		vo_path = DialogueManager.resolve_vo_path(panel_speaker, panel_subtitle)
 	if not vo_path.is_empty():
-		AudioManager.play_vo(vo_path)
+		AudioManager.play_vo(vo_path, "Comic '%s' panel %d | %s | %s" % [_sequence_title, idx + 1, panel_speaker, panel_subtitle])
+	else:
+		AudioManager.stop_vo()
+		push_warning("ComicSequencePlayer: silent spoken panel. Sequence='%s' panel=%d speaker='%s' subtitle='%s'. Add a matching entry to %s." % [_sequence_title, idx + 1, panel_speaker, panel_subtitle, DialogueManager.VOICE_MANIFEST_PATH])
 	var vo_len: float = AudioManager.last_vo_duration_sec
 	var fallback_dur: float = float(entry.get("duration_sec", 6.0))
 	_slide_display_dur = maxf(vo_len + VO_TAIL_SEC, fallback_dur) if vo_len > 0.1 else fallback_dur
