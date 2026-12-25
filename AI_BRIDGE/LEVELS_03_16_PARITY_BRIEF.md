@@ -63,3 +63,12 @@ For every L03–L16, complete and document all of the following:
 Work on `ai/season1-production` only. Preserve L01/L02 and any hand-edited level data. Do not run `tools/gen_s1_reboot_levels.py` over authored files without first reporting exact overwrite scope and receiving approval. Recheck every path against the runtime scenes, not legacy files under `data/levels/`.
 
 Acceptance for this pass is per-level: visual/runtime screenshots, distinct level loop, audio resources loaded and triggered, no canon regressions, all campaign regression suites green except the explicitly tracked legacy sniper assertion, plus PC and Android smoke runs. Do not call the campaign AAA or production-ready solely because files import or headless tests pass. Keep `user_approved:false` until user playtesting.
+
+
+---
+
+## Superseding full production direction — 2026-12-25
+
+Read and execute `AI_BRIDGE/CAMPAIGN_PRODUCTION_BLUEPRINT.md` alongside this file. The new blueprint contains the source-informed per-level review for L01–L16, specific prop placement anchors, progressive difficulty/time targets, animation coverage, dialogue VO, audio score requirements and acceptance gates. Where this older parity brief is less specific or conflicts with the new full-season blueprint, **the blueprint is the controlling design direction**. The old canon locks and D08 protection remain in force.
+
+User playtest feedback: the current campaign can be cleared in roughly five minutes. This is a P0 pacing/content-depth failure, not a reason to inflate health. Antigravity must measure first-play times and deliver genuinely authored gameplay.
