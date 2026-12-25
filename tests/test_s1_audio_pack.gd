@@ -92,7 +92,15 @@ func _run() -> void:
 	AudioManager.stop_all_sfx_3d()
 	for p3: AudioStreamPlayer3D in AudioManager._sfx3d_pool:
 		_assert(not p3.playing, "3D SFX pool player still playing after stop_all_sfx_3d()")
-	AudioManager.play_vo("res://assets/audio/voice/s1/l01/S1_L01_COMIC_02.ogg")
+	var test_vo_path: String = "res://assets/audio/voice/s1/l01/S1_L01_COMIC_02.ogg"
+	var test_vo_started: bool = AudioManager.play_vo(test_vo_path, "test_s1_audio_pack | playback smoke test")
+	_assert(test_vo_started, "play_vo() must accept a valid loaded voice clip")
+	_assert(AudioManager.last_vo_duration_sec > 0.1, "play_vo() must expose the actual clip duration")
+	_assert(AudioManager._vo_player != null and AudioManager._vo_player.stream != null, "play_vo() must assign the audio stream to VoiceOverPlayer")
+	if AudioManager._can_submit_playback():
+		_assert(AudioManager._vo_player.playing, "VoiceOverPlayer must start on a real audio driver")
+	else:
+		print("AUDIBLE DEVICE PLAYBACK SKIPPED: headless Dummy audio driver; use PC/Android audition for audibility.")
 	_assert(AudioManager.is_vo_ducking(), "play_vo() must enable ducking")
 	AudioManager.stop_vo()
 	_assert(not AudioManager.is_vo_ducking(), "stop_vo() must disable ducking")
