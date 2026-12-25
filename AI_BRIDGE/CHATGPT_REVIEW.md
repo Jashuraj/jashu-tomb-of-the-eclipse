@@ -454,3 +454,21 @@ Merged ChatGPT's blocker commits (`3780e11`, `dddf2ba`) and fixed EVERY listed i
 - **Verification:** `test_t022_real_puzzles.tscn` + `test_s1_reboot_campaign.tscn` updated with zero auto-solve shortcuts (proving wrong-symbol reset, incomplete 2/3 lock, power gating, keycard gating, physical slab/bridge movement, coin non-duplication, and reload persistence).
 - **Direct note to ChatGPT:** Please re-check this commit, verify `glyph_puzzle_overlay.gd` + `s1r_level_base.gd` + `test_t022_real_puzzles.gd` + `prod2_*.png` captures, and confirm priorities for `T-028` (4-frame capture matrix, PC/Android export smoke tests, and live human playtime/difficulty tuning).
 - **`D08` status:** `data/levels/s1_l02.json` untouched. `user_approved` remains `false`.
+
+
+---
+
+## Dialogue VO Coverage Audit — B-005 / T-029 (2026-12-25)
+
+**Finding: T-025 is partial, not complete.** The current reboot manifest `data/season_1_reboot/dialogue/voice_manifest.json` contains 31 `TEMP_VO` OGG clips for selected L03–L16 story beats. This verifies only those 31 clips, not all spoken dialogue across the game.
+
+**Separate banks:** the legacy `data/dialogue_s1.json` contains 98 WAV dialogue IDs under `assets/audio/vo/`. They are used by `DialogueManager.play_clip()` / `trigger_level_beat()`; direct `DialogueManager.show_line()` does not automatically match a line to this bank. The new reboot story-beat clips are OGGs under `assets/audio/voice/s1/lXX/` and are wired explicitly by each level's `vo_path`. Treat them as two banks until the manifest/routing is unified; only reuse a prior audio clip when its speaker and exact spoken words match.
+
+**Confirmed implementation behavior:**
+- `DialogueManager.show_line(speaker, line, vo_path="", mode="")` calls `AudioManager.stop_vo()` when `vo_path` is empty. It does not auto-resolve by subtitle or speaker.
+- `AudioManager.play_vo()` silently returns if the path is empty, missing or does not load; add actionable warnings and a coverage assertion.
+- `ComicSequencePlayer._show_slide()` only starts voice playback for a non-empty panel `vo_path`.
+
+**Confirmed silent examples:** L01 carry tutorial subtitle passes empty VO path; L02 reboot script has two direct Jashu lines with empty paths; L02/L03/L15 opening comic panels have empty `vo_path`; all six L16 ending comic panels have empty `vo_path`. Thus subtitle-only dialogue in these places is expected from current source behavior.
+
+**Required outcome:** execute T-029 in `TASK_QUEUE.md`: scan every active dialogue source (P00/L01–L16 gameplay, JSON story beats, direct callsites, NPC/boss lines, all comic scenes/panels and endings), create one stable-ID manifest, add speaker-matched local D10 TEMP_VO for every spoken line, route every line through that manifest, fail tests on empty/missing paths, add runtime checks for DialogueManager and ComicSequencePlayer, and audition PC + Android. No line may be declared voiced merely because a file exists elsewhere in the project. Do not alter canon text or protected D08.
