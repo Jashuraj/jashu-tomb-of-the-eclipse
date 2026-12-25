@@ -13,8 +13,8 @@
 - [x] **T-013 (`CGR-001-G/H` P1):** Upgraded L03–L09 and L12–L15 to distinct authored loops, >=2 checkpoints, >=2 walls, varied coins/chests, traps/traversals, and zero capsule NPCs.
 - [ ] **T-002:** User manual playtest of L01–L02 and full PC + Android runs of L01–L16.
 - [ ] **T-003:** Resolve any gameplay, collision, combat, or boss-tuning issues logged in `CHATGPT_REVIEW.md` and `KNOWN_BUGS.md`.
-- [ ] **T-004:** Wire `ChapterSelectOverlay` to reboot scenes once approved (currently points to legacy `GameManager.LEVEL_SCENES`).
-- [ ] **T-005:** Remove two nonfatal freed lambda capture errors during L01 -> L02 transition.
+- [ ] **T-004 (B-001, P1 — CONFIRMED):** Fix Chapter Select legacy routing. Use a dedicated reboot L01–L16 resolver; keep legacy `LEVEL_SCENES` unchanged. Replace stale 20-card legacy campaign content with the reboot 16-level names/order/backgrounds; preserve unlock gating and resume/checkpoint state. Add PC/touch launch tests.
+- [ ] **T-005 (B-002, P2):** Trace and remove the two L01→L02 freed-lambda capture errors at source. Capture full stack/log evidence, fix callback owner lifetimes, and add 3-cycle transition regression.
 - [ ] **T-006 (Deferred Phase 2):** Coordinated visual redesign across L01–L16 using user's complete layout JSON package.
 - [ ] **T-007 (Deferred):** Replace temp VO line `S1_L01_COMIC_02.ogg` and update `tools/gen_shared_v2_assets.py` lines 327/378 matching `"There are people who may try to take it."`.
 - [ ] **T-008 (Deferred):** Final comic panel art (`L02–L16`) and approved voice recordings (`D10`).
@@ -48,3 +48,12 @@ The user has explicitly asked that L03–L16 be brought up to L01/L02 design/pre
 **Visual/gameplay parity spec:** `AI_BRIDGE/LEVELS_03_16_PARITY_BRIEF.md`
 
 Continue T-010 through T-016 in a dependency-aware order and push after each coherent milestone. Do not wait for another user instruction. Update `LEVEL_STATUS.json`, `TEST_RESULTS.md`, `KNOWN_BUGS.md` and `CHATGPT_REVIEW.md` with evidence, not claims. Keep D08 protected, do not overwrite hand-edited level data via the generator, and keep final comic art/voice separate from this pass.
+
+
+## New Bug-Fix Sprint — user-authorized (2026-12-25)
+
+- [ ] **T-018 (B-003, P2):** Diagnose the legacy L02 Wing 3 sniper four-shot assertion. Measure real body-hit damage/count and decide whether code or test is wrong; do not blindly retune HP/damage.
+- [ ] **T-019 (P1):** After T-004, run full route regression: fresh start → Prologue → reboot L01–L16, Chapter Select, Continue, level-complete Next, retry/checkpoint, save/resume. Confirm no unintended legacy scene entry.
+- [ ] **T-020 (P1):** Audio/runtime smoke regression after T-015: ambience transitions, surface footsteps, combat cues, dialogue ducking, pooled 3D SFX and L16-only Oath Stone three-knock cue. Verify no duplicate playback or audio continuing after scene teardown.
+
+**Execution rule:** Antigravity should pick up T-004/T-005/T-018 directly, work on `ai/season1-production`, reproduce before fixing, add focused tests, update `KNOWN_BUGS.md` + `TEST_RESULTS.md` + `CHATGPT_REVIEW.md`, and push each coherent fix. Do not wait for the user to relay this note. Keep D08 untouched.
