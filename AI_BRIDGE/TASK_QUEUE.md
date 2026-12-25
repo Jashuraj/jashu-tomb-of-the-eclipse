@@ -127,3 +127,18 @@ The user has played through the campaign and reports clearing all levels in roug
 - [ ] **ST-006 — Layouts:** Act I L03/L04 authored layout pass delivered; implement/QA status tracked separately. Next ChatGPT design package: Act II L05–L08.
 - **Important:** Existing L03–L16 data/comics remain provisional until user review. Temporary TTS remains TEMP_VO. D08 protected.
 
+
+
+## New User-Authorized Visual Consistency Pass — T-033 (P1, execute next)
+
+- [ ] **T-033 — Comic-to-game visual parity:** The user wants the playable campaign to depict the same locations, visual landmarks, props, characters and enemy designs as the approved novel/comic artwork. Do not create a separate-looking game world.
+  - **Controlling brief:** AI_BRIDGE/COMIC_TO_GAME_VISUAL_PARITY_BRIEF.md.
+  - First inspect the local project and inventory the user's generated panels in assets/comics/season_1/level_02/ through level_16/. If any images have not arrived, record that and do not claim visual comparison.
+  - Build AI_BRIDGE/COMIC_GAME_ASSET_CROSSWALK.md: per panel/level, map comic scene IDs and landmarks to exact background layers, prop resources, character/enemy sheets, runtime scene nodes and data IDs. Compare actual pixels and runtime captures, not filenames alone.
+  - Build AI_BRIDGE/COMIC_GAME_VISUAL_GAP_LIST.md: list only genuine visual/animation gaps, each with priority, existing near-match, required output dimensions/grid/baseline, reference panel IDs, intended runtime consumer and local drop/destination path.
+  - Reuse the existing 20 backgrounds, established prop library and character/NPC/enemy sheets first. The project already has a data-driven decorative-prop loader and 210 authored grounded props; do not duplicate the system or placements. Existing enemy sheets already include the campaign's core bosses/enemy types (Sand Warden, Gunship Rig, Linen Husk, Tomb Crawler, Khopesh Guardian, Rashid, Kareem, etc.).
+  - Do not ask the user to generate random new enemies/props. Do not ask for already supplied files. Request/prepare new green-screen or transparent sprite prompts only for the exact missing assets proven by the gap audit.
+  - Background panoramas are real painted environments, not green-screen assets. Green/transparent backgrounds are only for isolated sprites/props. Preserve 2.5D camera, collision, parallax, gl_compatibility, Android/Web constraints and all working gameplay.
+  - Pair representative approved comic panels with 1280x720 runtime captures for each level. Keep story canon (D01–D10) and enemy debut locks unchanged. Do not set user_approved:true.
+- **Status note:** This is a documentation/audit handoff, not an implementation-complete claim. Actual visual matching, missing-asset generation, imports and runtime capture evidence remain open until Antigravity completes the crosswalk and gap list.
+
