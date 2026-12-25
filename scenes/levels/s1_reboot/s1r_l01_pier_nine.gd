@@ -1064,12 +1064,18 @@ func start_timed_extraction() -> void:
 	if not is_carrying_crate_09() and not crate_09_loaded_in_van:
 		AudioManager.set_harbor_alarm(true)
 		_set_combat_music(true)
-		DialogueManager.show_line("Dr. Tariq", "Stern deck is clear! Grab Crate 09 and get to the van!", VO_DIR + "S1_L01_EXTRACT_GO.ogg", "pill")
+		var extract_clear_vo: String = DialogueManager.resolve_vo_path("Dr. Tariq", "Stern deck is clear! Grab Crate 09 and get to the van!")
+		if extract_clear_vo.is_empty():
+			extract_clear_vo = VO_DIR + "S1_L01_EXTRACT_GO.ogg"
+		DialogueManager.show_line("Dr. Tariq", "Stern deck is clear! Grab Crate 09 and get to the van!", extract_clear_vo, "pill")
 		GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "RETRIEVE CRATE 09 & EXIT (2:15)")
 	else:
 		AudioManager.set_harbor_alarm(true)
 		_set_combat_music(true)
-		DialogueManager.show_line("Dr. Tariq", "Crate 09 is strapped! Sprint to the van before the dock locks!", VO_DIR + "S1_L01_EXTRACT_GO.ogg", "pill")
+		var extract_strapped_vo: String = DialogueManager.resolve_vo_path("Dr. Tariq", "Crate 09 is strapped! Sprint to the van before the dock locks!")
+		if extract_strapped_vo.is_empty():
+			extract_strapped_vo = VO_DIR + "S1_L01_EXTRACT_GO.ogg"
+		DialogueManager.show_line("Dr. Tariq", "Crate 09 is strapped! Sprint to the van before the dock locks!", extract_strapped_vo, "pill")
 		GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "EXTRACT TO VAN (2:15)")
 	_checkpoint_pos = Vector3(244.0, 0.6, 0.0)
 	GameManager.set_checkpoint(GameManager.checkpoint_scene_path, _checkpoint_pos)
