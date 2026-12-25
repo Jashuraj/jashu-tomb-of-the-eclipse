@@ -73,6 +73,8 @@ FULL_SCORE_MAP: Dict[int, tuple[str, str]] = {
 # Exact inline spoken lines in s1r_l01, s1r_l02, and s1r_level_base.gd.
 INLINE_SCRIPT_LINES = [
     ("inline_l01_carry", 1, "Jashu", "I can't fight with this in my hands. I need to put it down."),
+    ("inline_l01_extract_clear", 1, "Dr. Tariq", "Stern deck is clear! Grab Crate 09 and get to the van!"),
+    ("inline_l01_extract_strapped", 1, "Dr. Tariq", "Crate 09 is strapped! Sprint to the van before the dock locks!"),
     ("inline_l02_statue", 2, "Jashu", "That's not weather damage. Someone did this deliberately."),
     ("inline_l02_lift", 2, "Jashu", "Someone shut this down in a hurry."),
     ("inline_l12_workers_free", 12, "Quarry Worker", "Gate's open! We'll help hold Rashid once you disarm him!"),
