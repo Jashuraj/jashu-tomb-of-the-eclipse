@@ -10,7 +10,7 @@
 
 ## Deferred Visual Redesign Items (Phase 2)
 1. Flat dark `_mat_steel` decks on L03 `ViaductMid` and L10 `GunshipArena` need biome-textured materials.
-2. Zero capsule NPC stand-ins remain across L03–L16 (`L04`/`L11`/`L15` Kareem, `L07`/`L13` Khaled, `L07`/`L16` Nour, `L12` workers use real sheets). `hold_worker_sheet_meta.json` still lacks a `walk` animation, so L12 workers slide during the capture tween until Phase 2 art arrives.
+2. Remaining L04/L11/L13 capsule NPC stand-ins need dedicated character sheets (`L12` workers provisionally reuse `hold_worker_sheet.png`; `L15` Kareem and `L16` Nour now use real sprites).
 3. Surrendered duelist pose currently holds `stagger` frame 0 provisionally with a lowered/bowed tween and dropped `MeshInstance3D` weapon prop on the floor; sprite frames still show weapons in-hand until Phase 2 supplies dedicated empty-handed surrender/kneel frames (and Kareem's flat dark pistol prop reads small).
 3. L02–L16 custom comic panel art and final VO recordings are not started (`vo_path: ""`, backdrops reused).
 4. Jashu lacks a dedicated two-handed Crate 09 carry sprite animation (currently carries attached to `CarrySocket`).

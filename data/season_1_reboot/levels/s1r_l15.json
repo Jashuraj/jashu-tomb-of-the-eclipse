@@ -53,47 +53,10 @@
       "style": "floor"
     }
   ],
-  "walls": [
-    {
-      "id": "ShrinePillar_1",
-      "x": 22.0,
-      "y": 1.9,
-      "z": -1.8,
-      "w": 1.8,
-      "h": 3.8,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "ShrineAltar_4",
-      "x": 104.0,
-      "y": 1.8,
-      "z": -1.8,
-      "w": 3.4,
-      "h": 3.6,
-      "d": 0.7,
-      "layer": 0
-    }
-  ],
+  "walls": [],
   "wall_runs": [],
-  "ledges": [
-    {
-      "id": "ShrineBridgeLedge",
-      "x": 68.0,
-      "y": 2.5,
-      "width_m": 4.4
-    }
-  ],
-  "chains": [
-    {
-      "id": "ShrineChain",
-      "x": 63.0,
-      "top_y": 6.4,
-      "length_m": 4.0,
-      "variant": "swing",
-      "linked_ledge_id": "ShrineBridgeLedge"
-    }
-  ],
+  "ledges": [],
+  "chains": [],
   "unstable_floors": [
     {
       "id": "ShrineTile_1",
@@ -117,15 +80,6 @@
       "phase_offset": 0.0
     },
     {
-      "id": "ShrineSpikes_1",
-      "type": "spikes",
-      "x": 46.0,
-      "y": 0.0,
-      "width_m": 2.4,
-      "damage": 18,
-      "phase_offset": 0.5
-    },
-    {
       "id": "ShrineFumes_2",
       "type": "fumes",
       "x": 76.0,
@@ -139,59 +93,46 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SHRINE ENTRY"
-    },
-    {
-      "id": "s1r_l15_cp_2",
-      "x": 61.0,
-      "y": 0.0,
-      "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 INNER SHRINE"
+      "hud_label": "CHECKPOINT ACTIVATED"
     }
   ],
   "pickups": {
     "coins": [
       {
         "id": "s1r_l15_coin_01",
-        "x": 9.0,
+        "x": 10.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l15_coin_02",
-        "x": 25.0,
+        "x": 18.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l15_coin_03",
-        "x": 38.0,
+        "x": 26.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l15_coin_04",
-        "x": 68.0,
-        "y": 3.5,
-        "value": 25
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
       },
       {
         "id": "s1r_l15_coin_05",
-        "x": 82.0,
+        "x": 42.0,
         "y": 1.0,
-        "value": 20
+        "value": 15
       },
       {
         "id": "s1r_l15_coin_06",
-        "x": 92.0,
+        "x": 50.0,
         "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l15_coin_07",
-        "x": 108.0,
-        "y": 1.0,
-        "value": 25
+        "value": 15
       }
     ],
     "chests": [
@@ -200,15 +141,7 @@
         "x": 16.0,
         "y": 0.45,
         "coins": 40,
-        "ammo": 16,
-        "heal": 35
-      },
-      {
-        "id": "s1r_l15_cache_02",
-        "x": 88.0,
-        "y": 0.45,
-        "coins": 30,
-        "ammo": 14,
+        "ammo": 12,
         "heal": 35
       }
     ],
@@ -254,12 +187,6 @@
     }
   ],
   "story_beats": [
-    {
-      "id": "l15_echoes",
-      "x_trigger": 8.0,
-      "speaker": "Jashu",
-      "line": "More dead waking inside the shrine... stay close, Kareem."
-    },
     {
       "id": "l15_keycards",
       "x_trigger": 100.0,

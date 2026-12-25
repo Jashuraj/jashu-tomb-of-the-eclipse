@@ -9,7 +9,6 @@ extends Node3D
 const DEATH_SCENE: PackedScene = preload("res://ui/death_screen.tscn")
 const COMIC_PLAYER_SCENE: PackedScene = preload("res://ui/comic_player/comic_sequence_player.tscn")
 const UPGRADE_BENCH_SCENE: PackedScene = preload("res://ui/upgrade_bench/upgrade_bench.tscn")
-const MIND_ROOM_SCENE: PackedScene = preload("res://ui/mind_room_overlay.tscn")
 
 const ENEMY_SCENES: Dictionary = {
 	"smuggler_melee": "res://scenes/enemies/smuggler_melee.tscn",
@@ -92,14 +91,6 @@ var _oath_stone_pos: Vector3 = Vector3.ZERO
 var _has_oath_stone: bool = false
 var _oath_stone_echoed: bool = false
 var _oath_knock_count: int = 0
-var _oath_betrayal_cfg: Dictionary = {}
-var oath_betrayal_beats_recorded: int = 0
-var cave_sealed: bool = false
-var escape_sequence_active: bool = false
-var _mind_rooms: Array[Dictionary] = []
-var _mind_room_meta_by_zone: Dictionary = {}
-var _active_mind_room: MindRoomOverlay = null
-var mind_lies_broken_here: int = 0
 var _prison_workers: Array[Dictionary] = []
 var _worker_tweens: Dictionary = {}
 var _worker_capture_pending: int = 0
@@ -162,7 +153,6 @@ func _ready() -> void:
 	player.gold = SaveManager.get_coins()
 	player.gold_changed.emit(player.gold)
 	player.died.connect(_on_player_died)
-	player.stone_recall_requested.connect(_open_mind_room)
 	EclipseAAATheme.style_primary_button(interact_btn)
 	EclipseAAATheme.style_header(status_label, 14, EclipseAAATheme.GOLD_BRIGHT)
 	interact_btn.pressed.connect(trigger_active_interaction)
@@ -177,7 +167,6 @@ func _ready() -> void:
 	_build_geometry()
 	_build_traversals()
 	_build_gates_levers_puzzles()
-	_build_mind_rooms()
 	_build_traps_and_hazards()
 	_build_checkpoints()
 	_build_pickups_and_shards()
@@ -222,11 +211,6 @@ func _load_level_data() -> void:
 
 
 func _exit_tree() -> void:
-	if player != null and is_instance_valid(player) and player.stone_recall_requested.is_connected(_open_mind_room):
-		player.stone_recall_requested.disconnect(_open_mind_room)
-	if _active_mind_room != null and is_instance_valid(_active_mind_room):
-		_active_mind_room.queue_free()
-		_active_mind_room = null
 	if CheckpointManager.checkpoint_activated.is_connected(_on_checkpoint_activated):
 		CheckpointManager.checkpoint_activated.disconnect(_on_checkpoint_activated)
 	AudioManager.stop_vo()
@@ -753,14 +737,6 @@ func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
 			sheet_p = "res://assets/sprites/npcs/nour_sheet.png"
 			meta_p = "res://assets/sprites/npcs/nour_sheet_meta.json"
 			idle_key = "nour_idle"
-		"khaled":
-			sheet_p = "res://assets/sprites/npcs/tariq_khaled_sheet.png"
-			meta_p = "res://assets/sprites/npcs/tariq_khaled_sheet_meta.json"
-			idle_key = "khaled_idle"
-		"tariq":
-			sheet_p = "res://assets/sprites/npcs/tariq_khaled_sheet.png"
-			meta_p = "res://assets/sprites/npcs/tariq_khaled_sheet_meta.json"
-			idle_key = "tariq_idle"
 		"kareem_ally":
 			sheet_p = "res://assets/sprites/enemies/boss_kareem_sheet.png"
 			meta_p = "res://assets/sprites/enemies/boss_kareem_sheet_meta.json"
@@ -870,7 +846,6 @@ func _build_npcs_and_oath_stone() -> void:
 		var oy: float = float(osd.get("y", 0.0))
 		_oath_stone_pos = Vector3(ox, oy, -0.3)
 		_has_oath_stone = true
-		_oath_betrayal_cfg = osd.duplicate(true)
 		var stone := _add_box("OathStone", Vector3(ox, oy + 1.4, -0.5), Vector3(1.6, 2.8, 0.8), _mat_wall, 0)
 		if ResourceLoader.exists("res://assets/sprites/props/prop_oath_stone.png"):
 			var osp := Sprite3D.new()
@@ -1130,143 +1105,6 @@ func _on_boss_defeated() -> void:
 	for gid: String in _gates.keys():
 		if not bool(_gate_open_state.get(gid, false)):
 			open_gate(gid)
-	var esc_raw: Variant = level_data.get("collapsing_escape", null)
-	if typeof(esc_raw) == TYPE_DICTIONARY and str((esc_raw as Dictionary).get("trigger", "boss_defeated")) == "boss_defeated":
-		_start_collapsing_escape(esc_raw as Dictionary)
-
-
-func _build_mind_rooms() -> void:
-	for mr_raw: Variant in level_data.get("mind_rooms", []):
-		if typeof(mr_raw) != TYPE_DICTIONARY:
-			continue
-		var mr: Dictionary = mr_raw as Dictionary
-		var rid: String = str(mr.get("id", "mind_room_%d" % _mind_rooms.size()))
-		var rx: float = float(mr.get("x", 0.0))
-		var ry: float = float(mr.get("y", 0.0))
-		var zone := StoneRecallZone.new()
-		zone.name = rid
-		zone.position = Vector3(rx, ry, 0.0)
-		zone.echo_id = StringName(rid)
-		zone.echo_title = str(mr.get("title", "MEMORY ECHO"))
-		var converted_steps: Array = []
-		for st_raw: Variant in mr.get("steps", []):
-			if typeof(st_raw) != TYPE_DICTIONARY:
-				continue
-			var st: Dictionary = st_raw as Dictionary
-			var echoes_out: Array = []
-			for e_raw: Variant in st.get("echoes", []):
-				var ed: Dictionary = (e_raw as Dictionary).duplicate(true)
-				var wp: Array = ed.get("world_pos", [rx, ry + 1.024, -0.8])
-				ed["world_pos"] = Vector3(float(wp[0]), float(wp[1]), float(wp[2]))
-				var cl: Array = ed.get("cell", [0, 0])
-				ed["cell"] = Vector2i(int(cl[0]), int(cl[1]))
-				var tn: Array = ed.get("tint", [0.26, 0.94, 1.0, 1.0])
-				ed["tint"] = Color(float(tn[0]), float(tn[1]), float(tn[2]), float(tn[3]))
-				echoes_out.append(ed)
-			var clues_out: Array = []
-			for c_raw: Variant in st.get("clues", []):
-				var cd: Dictionary = (c_raw as Dictionary).duplicate(true)
-				var cwp: Array = cd.get("world_pos", [rx, ry + 1.8, -0.4])
-				cd["world_pos"] = Vector3(float(cwp[0]), float(cwp[1]), float(cwp[2]))
-				clues_out.append(cd)
-			converted_steps.append({
-				"label": str(st.get("label", "ECHO")),
-				"summary": str(st.get("summary", "")),
-				"echoes": echoes_out,
-				"clues": clues_out,
-			})
-		zone.set_echo_data({
-			"echo_id": rid,
-			"title": str(mr.get("title", "MEMORY ECHO")),
-			"steps": converted_steps,
-		})
-		zone.mind_lie_broken.connect(_on_mind_lie_broken)
-		interactables_root.add_child(zone)
-		_add_sign(rid + "_Sign", str(mr.get("sign_text", "STONE RECALL [E]")), Vector3(rx, ry + 2.55, -0.35), Color(0.32, 0.94, 1.0))
-		var meta_rec: Dictionary = {
-			"id": rid,
-			"zone": zone,
-			"x": rx,
-			"unlocks_gate_id": str(mr.get("unlocks_gate_id", "")),
-			"reward_coins": int(mr.get("reward_coins", 0)),
-			"reveal_speaker": str(mr.get("reveal_speaker", "Jashu")),
-			"reveal_line": str(mr.get("reveal_line", "")),
-		}
-		_mind_rooms.append(meta_rec)
-		_mind_room_meta_by_zone[zone.get_instance_id()] = meta_rec
-		_interact_targets.append({
-			"id": rid,
-			"kind": &"mind_room",
-			"zone": zone,
-			"x": rx,
-			"label": str(mr.get("label", "STONE RECALL — INSPECT ECHO")),
-			"used": false,
-		})
-
-
-func open_mind_room_by_id(room_id: String) -> MindRoomOverlay:
-	for rec: Dictionary in _mind_rooms:
-		if str(rec.get("id", "")) == room_id:
-			_open_mind_room(rec["zone"] as StoneRecallZone)
-			return _active_mind_room
-	return null
-
-
-func _open_mind_room(zone: Node) -> void:
-	if _active_mind_room != null and is_instance_valid(_active_mind_room):
-		return
-	if _comic_active or level_completed or not (zone is StoneRecallZone):
-		return
-	var sz: StoneRecallZone = zone as StoneRecallZone
-	_active_mind_room = MIND_ROOM_SCENE.instantiate() as MindRoomOverlay
-	add_child(_active_mind_room)
-	_active_mind_room.setup(player, sz)
-	_active_mind_room.closed.connect(func() -> void:
-		_active_mind_room = null
-	)
-
-
-func _on_mind_lie_broken(echo_id: StringName, clue_id: StringName, reveal_note: String) -> void:
-	mind_lies_broken_here += 1
-	GameManager.record_mind_lie_broken(String(clue_id), reveal_note)
-	for rec: Dictionary in _mind_rooms:
-		if str(rec.get("id", "")) == String(echo_id):
-			var gid: String = str(rec.get("unlocks_gate_id", ""))
-			if not gid.is_empty():
-				open_gate(gid)
-			var rew: int = int(rec.get("reward_coins", 0))
-			if rew > 0 and SaveManager.mark_coin_collected("s1r_l%02d_%s_lie" % [level_num, String(echo_id)], rew, SaveManager.DEFAULT_SLOT_PATH, true):
-				player.gold = SaveManager.get_coins()
-				player.gold_changed.emit(player.gold)
-			var r_line: String = str(rec.get("reveal_line", ""))
-			if not r_line.is_empty():
-				DialogueManager.show_line(str(rec.get("reveal_speaker", "Jashu")), r_line, "", "pill")
-			break
-	for t: Dictionary in _interact_targets:
-		if str(t.get("id", "")) == String(echo_id):
-			t["used"] = true
-	_show_toast("FALSE MEMORY SHATTERED", 2.8)
-
-
-func _start_collapsing_escape(cfg: Dictionary) -> void:
-	if escape_sequence_active:
-		return
-	escape_sequence_active = true
-	player.add_trauma(float(cfg.get("camera_trauma", 0.45)))
-	AudioManager.play_sfx(&"gun_parry_boom", 0.08, -1.0)
-	var spk: String = str(cfg.get("speaker", "Jashu"))
-	var ln: String = str(cfg.get("line", "Everything's collapsing! Run for the exit!"))
-	DialogueManager.show_line(spk, ln, "", "pill")
-	_show_toast(str(cfg.get("toast", "ESCAPE — STRUCTURE COLLAPSING!")), 3.4)
-	for fx_raw: Variant in cfg.get("falling_x", []):
-		var fs := FallingStoneTrap.new()
-		fs.name = "CollapseStone_%d" % int(round(float(fx_raw)))
-		fs.position = Vector3(float(fx_raw), 0.0, 0.0)
-		fs.damage = 18
-		fs.drop_height_m = 6.2
-		interactables_root.add_child(fs)
-		if _trap_controller != null:
-			_trap_controller.register_trap(fs)
 
 
 func _build_exit_marker() -> void:
@@ -1436,8 +1274,6 @@ func trigger_active_interaction() -> void:
 		&"oath_stone":
 			trigger_oath_stone_echo()
 			_active_prompt["used"] = true
-		&"mind_room":
-			_open_mind_room(_active_prompt["zone"] as StoneRecallZone)
 
 
 func trigger_oath_stone_echo() -> void:
@@ -1447,41 +1283,9 @@ func trigger_oath_stone_echo() -> void:
 	# D02 MANDATORY RULE: Level 16 Oath Stone echoes exact three-knock rhythm!
 	_oath_knock_count = 3
 	AudioManager.play_sfx(&"crate_knock_three", 0.0, 3.0)
-	player.add_trauma(0.32)
-	var beats: Array = _oath_betrayal_cfg.get("betrayal_beats", [])
-	if beats.is_empty():
-		DialogueManager.show_line("Narrator", "Three slow knocks echoed straight out of the Oath Stone. The exact rhythm from Pier Nine.", "", "pill")
-	else:
-		oath_betrayal_beats_recorded = 0
-		var last_spk: String = "Narrator"
-		var last_ln: String = ""
-		for b_raw: Variant in beats:
-			if typeof(b_raw) != TYPE_DICTIONARY:
-				continue
-			var bd: Dictionary = b_raw as Dictionary
-			var ev_title: String = str(bd.get("evidence_title", "OATH STONE TRUTH"))
-			var b_spk: String = str(bd.get("speaker", "Narrator"))
-			var b_ln: String = str(bd.get("line", ""))
-			if not b_ln.is_empty():
-				GameManager.record_evidence(ev_title, b_ln, "OATH")
-				oath_betrayal_beats_recorded += 1
-				last_spk = b_spk
-				last_ln = b_ln
-		if not last_ln.is_empty():
-			DialogueManager.show_line(last_spk, last_ln, "", "pill")
-	var seal_cfg: Variant = _oath_betrayal_cfg.get("collapse_seal", null)
-	if typeof(seal_cfg) == TYPE_DICTIONARY and not cave_sealed:
-		cave_sealed = true
-		var sx: float = float((seal_cfg as Dictionary).get("seal_x", 96.0))
-		var seal := _add_box("CaveSealBlock", Vector3(sx, 2.2, 0.0), Vector3(2.2, 4.4, 3.8), _mat_wall, 1)
-		CombatTelegraphFX.spawn_death_dust_puff(self, Vector3(sx, 0.6, 0.0))
-		_add_sign("CaveSealedSign", "CAVE SEALED", Vector3(sx, 4.8, 0.0), Color(1.0, 0.36, 0.24))
-		AudioManager.play_sfx(&"gun_parry_boom", 0.05, 0.0)
-		player.add_trauma(0.55)
-		_show_toast(str((seal_cfg as Dictionary).get("toast", "TARIQ SEALED THE CAVE!")), 3.6)
-		seal.visible = true
-	else:
-		_show_toast("OATH STONE ACTIVATED", 2.8)
+	player.add_trauma(0.24)
+	DialogueManager.show_line("Narrator", "Three slow knocks echoed straight out of the Oath Stone. The exact rhythm from Pier Nine.", "", "pill")
+	_show_toast("OATH STONE ACTIVATED", 2.8)
 
 
 func _try_complete_at_exit() -> void:

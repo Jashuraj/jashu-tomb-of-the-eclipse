@@ -61,48 +61,8 @@
       "style": "floor"
     }
   ],
-  "walls": [
-    {
-      "id": "MineBeam_1",
-      "x": 18.0,
-      "y": 1.8,
-      "z": -1.7,
-      "w": 1.6,
-      "h": 3.6,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "AlphabetWall",
-      "x": 34.0,
-      "y": 2.0,
-      "z": -1.8,
-      "w": 4.2,
-      "h": 4.0,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "WardPillar",
-      "x": 74.0,
-      "y": 1.9,
-      "z": -1.8,
-      "w": 1.8,
-      "h": 3.8,
-      "d": 0.7,
-      "layer": 0
-    }
-  ],
-  "wall_runs": [
-    {
-      "id": "MineShaftRun",
-      "x_start": 48.0,
-      "x_end": 57.0,
-      "base_y": 0.6,
-      "height": 3.2,
-      "weight_shift_required": false
-    }
-  ],
+  "walls": [],
+  "wall_runs": [],
   "ledges": [],
   "chains": [],
   "unstable_floors": [
@@ -151,81 +111,53 @@
       "label": "ALIGN LETTERS"
     }
   ],
-  "traps": [
-    {
-      "id": "MineBoulder_1",
-      "type": "boulder",
-      "x": 96.0,
-      "y": 0.0,
-      "run_distance_m": 20.0,
-      "damage": 24
-    }
-  ],
+  "traps": [],
   "checkpoints": [
     {
       "id": "s1r_l14_cp_1",
-      "x": 20.0,
-      "y": 0.0,
-      "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 ALPHABET GATE"
-    },
-    {
-      "id": "s1r_l14_cp_2",
-      "x": 66.0,
+      "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SEALED WARD"
+      "hud_label": "CHECKPOINT ACTIVATED"
     }
   ],
   "pickups": {
     "coins": [
       {
         "id": "s1r_l14_coin_01",
-        "x": 9.0,
+        "x": 10.0,
         "y": 1.0,
-        "value": 10
+        "value": 15
       },
       {
         "id": "s1r_l14_coin_02",
-        "x": 24.0,
+        "x": 18.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l14_coin_03",
-        "x": 44.0,
+        "x": 26.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l14_coin_04",
-        "x": 52.5,
-        "y": 2.2,
-        "value": 25
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
       },
       {
         "id": "s1r_l14_coin_05",
-        "x": 70.0,
+        "x": 42.0,
         "y": 1.0,
-        "value": 20
+        "value": 15
       },
       {
         "id": "s1r_l14_coin_06",
-        "x": 84.0,
+        "x": 50.0,
         "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l14_coin_07",
-        "x": 102.0,
-        "y": 1.0,
-        "value": 25
-      },
-      {
-        "id": "s1r_l14_coin_08",
-        "x": 111.0,
-        "y": 1.0,
-        "value": 25
+        "value": 15
       }
     ],
     "chests": [
@@ -266,16 +198,10 @@
   ],
   "story_beats": [
     {
-      "id": "l14_cold",
-      "x_trigger": 7.0,
+      "id": "l14_debut",
+      "x_trigger": 78.0,
       "speaker": "Jashu",
-      "line": "Cold air pours from these turquoise tunnels. Old letters glow right off the rock."
-    },
-    {
-      "id": "l14_husk",
-      "x_trigger": 76.0,
-      "speaker": "Jashu",
-      "line": "The ward just snapped \u2014 something wrapped in linen just stood up!"
+      "line": "No... that isn't stone. It's breathing under those wrappings!"
     }
   ],
   "comics": {

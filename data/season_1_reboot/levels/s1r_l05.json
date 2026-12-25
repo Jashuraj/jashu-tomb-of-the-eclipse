@@ -61,38 +61,7 @@
       "style": "floor"
     }
   ],
-  "walls": [
-    {
-      "id": "BentPillar_1",
-      "x": 16.0,
-      "y": 1.9,
-      "z": -1.8,
-      "w": 2.0,
-      "h": 3.8,
-      "d": 0.7,
-      "layer": 0
-    },
-    {
-      "id": "BentAngleWall",
-      "x": 58.0,
-      "y": 1.9,
-      "z": -1.8,
-      "w": 3.8,
-      "h": 3.8,
-      "d": 0.7,
-      "layer": 0
-    },
-    {
-      "id": "SealFrame",
-      "x": 100.0,
-      "y": 1.8,
-      "z": -1.8,
-      "w": 2.2,
-      "h": 3.6,
-      "d": 0.6,
-      "layer": 0
-    }
-  ],
+  "walls": [],
   "wall_runs": [
     {
       "id": "BentSteepWall",
@@ -103,14 +72,7 @@
       "weight_shift_required": true
     }
   ],
-  "ledges": [
-    {
-      "id": "BentStepLedge",
-      "x": 38.0,
-      "y": 2.4,
-      "width_m": 4.4
-    }
-  ],
+  "ledges": [],
   "chains": [
     {
       "id": "BentChain",
@@ -169,100 +131,63 @@
     }
   ],
   "puzzles": [],
-  "traps": [
-    {
-      "id": "BentSpikes_1",
-      "type": "spikes",
-      "x": 30.0,
-      "y": 0.0,
-      "width_m": 2.6,
-      "damage": 18,
-      "phase_offset": 0.0
-    },
-    {
-      "id": "BentPendulum",
-      "type": "pendulum",
-      "x": 66.0,
-      "y": 0.0,
-      "damage": 22,
-      "phase_offset": 1.1
-    }
-  ],
+  "traps": [],
   "checkpoints": [
     {
       "id": "s1r_l05_cp_1",
-      "x": 19.0,
+      "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 UPPER RAMP"
-    },
-    {
-      "id": "s1r_l05_cp_2",
-      "x": 78.0,
-      "y": 0.0,
-      "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 BENT SEAL"
+      "hud_label": "CHECKPOINT ACTIVATED"
     }
   ],
   "pickups": {
     "coins": [
       {
         "id": "s1r_l05_coin_01",
-        "x": 11.0,
+        "x": 10.0,
         "y": 1.0,
-        "value": 10
+        "value": 15
       },
       {
         "id": "s1r_l05_coin_02",
-        "x": 24.0,
-        "y": 2.2,
-        "value": 20
+        "x": 18.0,
+        "y": 1.0,
+        "value": 15
       },
       {
         "id": "s1r_l05_coin_03",
-        "x": 38.0,
-        "y": 3.4,
-        "value": 25
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
       },
       {
         "id": "s1r_l05_coin_04",
-        "x": 49.0,
+        "x": 34.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l05_coin_05",
-        "x": 61.0,
-        "y": 2.5,
-        "value": 20
-      },
-      {
-        "id": "s1r_l05_coin_06",
-        "x": 72.0,
+        "x": 42.0,
         "y": 1.0,
         "value": 15
       },
       {
-        "id": "s1r_l05_coin_07",
-        "x": 90.0,
+        "id": "s1r_l05_coin_06",
+        "x": 50.0,
         "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l05_coin_08",
-        "x": 103.5,
-        "y": 1.0,
-        "value": 20
+        "value": 15
       }
     ],
     "chests": [
       {
         "id": "s1r_l05_cache_01",
-        "x": 22.0,
+        "x": 16.0,
         "y": 0.45,
-        "coins": 35,
-        "ammo": 14,
-        "heal": 30
+        "coins": 40,
+        "ammo": 12,
+        "heal": 35
       }
     ],
     "shards": []
@@ -290,16 +215,11 @@
   ],
   "story_beats": [
     {
-      "id": "l05_ws_tip",
-      "x_trigger": 7.0,
-      "speaker": "Nour",
-      "line": "Kareem's Dahshur map marks steep stone ahead. Use Weight Shift [Q] to stay on the wall."
-    },
-    {
-      "id": "l05_seal_seen",
-      "x_trigger": 94.0,
-      "speaker": "Jashu",
-      "line": "Fresh air leaks through that hidden seal. Something big is behind this wall."
+      "id": "l05_b1",
+      "x_trigger": 10.0,
+      "speaker": "Nour (Radio)",
+      "line": "Weight Shift is ready. Press [Q] to stick to steep walls.",
+      "unlocks_power": "weight_shift"
     }
   ],
   "comics": {

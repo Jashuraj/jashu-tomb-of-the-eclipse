@@ -46,3 +46,6 @@ The user has explicitly asked that L03–L16 be brought up to L01/L02 design/pre
 **Visual/gameplay parity spec:** `AI_BRIDGE/LEVELS_03_16_PARITY_BRIEF.md`
 
 Continue T-010 through T-016 in a dependency-aware order and push after each coherent milestone. Do not wait for another user instruction. Update `LEVEL_STATUS.json`, `TEST_RESULTS.md`, `KNOWN_BUGS.md` and `CHATGPT_REVIEW.md` with evidence, not claims. Keep D08 protected, do not overwrite hand-edited level data via the generator, and keep final comic art/voice separate from this pass.
+
+
+- [ ] **T-017 (user asset audit):** Audit exact runtime asset gaps and create `AI_BRIDGE/USER_ASSET_REQUESTS.md` with prompt-ready specifications for assets the user can create in Google Flow / Nano Banana 3. Verify animation keys, sprite grid dimensions, baselines, transparency, destination paths, and reference filenames; verify existing backgrounds before requesting replacements. Create/verify local drop folder `raw_art/user_generated_s1/`. The user cannot upload into ChatGPT, so assets will be placed directly into the local project. Do not request existing assets again; do not request final comics/VO now. Push the manifest and update the queue when complete.

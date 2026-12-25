@@ -45,28 +45,7 @@
       "style": "floor"
     }
   ],
-  "walls": [
-    {
-      "id": "CampTent_A",
-      "x": 16.0,
-      "y": 1.6,
-      "z": -1.8,
-      "w": 4.2,
-      "h": 3.2,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "CampCrates_B",
-      "x": 47.0,
-      "y": 1.1,
-      "z": -1.6,
-      "w": 3.0,
-      "h": 2.2,
-      "d": 0.7,
-      "layer": 0
-    }
-  ],
+  "walls": [],
   "wall_runs": [],
   "ledges": [],
   "chains": [],
@@ -101,56 +80,49 @@
   "checkpoints": [
     {
       "id": "s1r_l07_cp_1",
-      "x": 20.0,
+      "x": 18.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 RED DUST CAMP"
-    },
-    {
-      "id": "s1r_l07_cp_2",
-      "x": 62.0,
-      "y": 0.0,
-      "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 EAST RIDGE"
+      "hud_label": "CHECKPOINT ACTIVATED"
     }
   ],
   "pickups": {
     "coins": [
       {
         "id": "s1r_l07_coin_01",
-        "x": 8.5,
+        "x": 10.0,
         "y": 1.0,
-        "value": 10
+        "value": 15
       },
       {
         "id": "s1r_l07_coin_02",
-        "x": 26.0,
+        "x": 18.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l07_coin_03",
-        "x": 36.0,
+        "x": 26.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l07_coin_04",
-        "x": 49.0,
-        "y": 2.0,
-        "value": 20
+        "x": 34.0,
+        "y": 1.0,
+        "value": 15
       },
       {
         "id": "s1r_l07_coin_05",
-        "x": 68.0,
+        "x": 42.0,
         "y": 1.0,
-        "value": 20
+        "value": 15
       },
       {
         "id": "s1r_l07_coin_06",
-        "x": 82.0,
+        "x": 50.0,
         "y": 1.0,
-        "value": 25
+        "value": 15
       }
     ],
     "chests": [
@@ -169,14 +141,12 @@
     {
       "name": "Nour",
       "x": 22.0,
-      "y": 0.0,
-      "sprite_sheet": "nour"
+      "y": 0.0
     },
     {
       "name": "Khaled",
       "x": 58.0,
-      "y": 0.0,
-      "sprite_sheet": "khaled"
+      "y": 0.0
     }
   ],
   "enemies": [
@@ -195,16 +165,17 @@
   ],
   "story_beats": [
     {
-      "id": "l07_nour_marks",
-      "x_trigger": 11.0,
+      "id": "l07_b1",
+      "x_trigger": 18.0,
       "speaker": "Nour",
-      "line": "Those claw rubbings from the Warden's chamber don't match iron or stone."
+      "line": "Use the bench ahead to learn Cold-Weld.",
+      "unlocks_power": "cold_weld"
     },
     {
-      "id": "l07_khaled_iron",
-      "x_trigger": 53.0,
+      "id": "l07_b2",
+      "x_trigger": 54.0,
       "speaker": "Old Khaled",
-      "line": "Don't pass me bare Dahshur iron, Jashu. Keep it wrapped and keep your distance."
+      "line": "Wrap your hands first. That iron remembers bad nights."
     }
   ],
   "comics": {

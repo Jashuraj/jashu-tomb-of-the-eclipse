@@ -53,47 +53,9 @@
       "style": "floor"
     }
   ],
-  "walls": [
-    {
-      "id": "Stela_1",
-      "x": 22.0,
-      "y": 1.8,
-      "z": -1.6,
-      "w": 1.2,
-      "h": 3.6,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "Stela_2",
-      "x": 46.0,
-      "y": 2.0,
-      "z": -1.6,
-      "w": 1.4,
-      "h": 4.0,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "Stela_3",
-      "x": 74.0,
-      "y": 1.9,
-      "z": -1.6,
-      "w": 1.3,
-      "h": 3.8,
-      "d": 0.6,
-      "layer": 0
-    }
-  ],
+  "walls": [],
   "wall_runs": [],
-  "ledges": [
-    {
-      "id": "SinaiRidgeLedge",
-      "x": 36.0,
-      "y": 2.5,
-      "width_m": 4.4
-    }
-  ],
+  "ledges": [],
   "chains": [],
   "unstable_floors": [
     {
@@ -109,82 +71,53 @@
   "gates": [],
   "levers": [],
   "puzzles": [],
-  "traps": [
-    {
-      "id": "SinaiStone_1",
-      "type": "falling_stone",
-      "x": 62.0,
-      "y": 0.0,
-      "damage": 20
-    },
-    {
-      "id": "SinaiBlade_1",
-      "type": "pendulum",
-      "x": 86.0,
-      "y": 0.0,
-      "damage": 20,
-      "phase_offset": 0.7
-    }
-  ],
+  "traps": [],
   "checkpoints": [
     {
       "id": "s1r_l13_cp_1",
-      "x": 16.0,
+      "x": 18.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 TEA FIRE"
-    },
-    {
-      "id": "s1r_l13_cp_2",
-      "x": 68.0,
-      "y": 0.0,
-      "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 STANDING STONES"
+      "hud_label": "CHECKPOINT ACTIVATED"
     }
   ],
   "pickups": {
     "coins": [
       {
         "id": "s1r_l13_coin_01",
-        "x": 8.0,
+        "x": 10.0,
         "y": 1.0,
-        "value": 10
+        "value": 15
       },
       {
         "id": "s1r_l13_coin_02",
-        "x": 24.0,
+        "x": 18.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l13_coin_03",
-        "x": 36.0,
-        "y": 3.5,
-        "value": 25
+        "x": 26.0,
+        "y": 1.0,
+        "value": 15
       },
       {
         "id": "s1r_l13_coin_04",
-        "x": 49.0,
+        "x": 34.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l13_coin_05",
-        "x": 66.0,
+        "x": 42.0,
         "y": 1.0,
-        "value": 20
+        "value": 15
       },
       {
         "id": "s1r_l13_coin_06",
-        "x": 80.0,
+        "x": 50.0,
         "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l13_coin_07",
-        "x": 98.0,
-        "y": 1.0,
-        "value": 25
+        "value": 15
       }
     ],
     "chests": [
@@ -203,8 +136,7 @@
     {
       "name": "Khaled",
       "x": 14.0,
-      "y": 0.0,
-      "sprite_sheet": "khaled"
+      "y": 0.0
     }
   ],
   "enemies": [
@@ -230,16 +162,10 @@
   ],
   "story_beats": [
     {
-      "id": "l13_cup_vision",
-      "x_trigger": 14.0,
-      "speaker": "Old Khaled",
-      "line": "Drink up, boy. The Sinai night turns cold... wait \u2014 why are you staring at the cup?"
-    },
-    {
-      "id": "l13_vision_2",
-      "x_trigger": 52.0,
+      "id": "l13_vision",
+      "x_trigger": 94.0,
       "speaker": "Jashu",
-      "line": "My head is spinning... I just saw a golden banquet cup and wrapped shadows in the haze."
+      "line": "A golden banquet cup... and wrapped shadows moving behind it."
     }
   ],
   "comics": {

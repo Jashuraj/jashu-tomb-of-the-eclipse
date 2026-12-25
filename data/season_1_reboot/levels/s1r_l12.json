@@ -61,38 +61,7 @@
       "style": "floor"
     }
   ],
-  "walls": [
-    {
-      "id": "CellArch_1",
-      "x": 12.0,
-      "y": 1.8,
-      "z": -1.8,
-      "w": 2.0,
-      "h": 3.6,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "YardPillar_L",
-      "x": 48.0,
-      "y": 1.9,
-      "z": -1.7,
-      "w": 1.6,
-      "h": 3.8,
-      "d": 0.6,
-      "layer": 0
-    },
-    {
-      "id": "YardPillar_R",
-      "x": 76.0,
-      "y": 1.9,
-      "z": -1.7,
-      "w": 1.6,
-      "h": 3.8,
-      "d": 0.6,
-      "layer": 0
-    }
-  ],
+  "walls": [],
   "wall_runs": [],
   "ledges": [],
   "chains": [],
@@ -126,82 +95,53 @@
     }
   ],
   "puzzles": [],
-  "traps": [
-    {
-      "id": "CellSpikes_1",
-      "type": "spikes",
-      "x": 14.5,
-      "y": 0.0,
-      "width_m": 2.2,
-      "damage": 16,
-      "phase_offset": 0.2
-    }
-  ],
+  "traps": [],
   "checkpoints": [
     {
       "id": "s1r_l12_cp_1",
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 CELL BLOCK"
-    },
-    {
-      "id": "s1r_l12_cp_2",
-      "x": 38.0,
-      "y": 0.0,
-      "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 PRISON YARD"
+      "hud_label": "CHECKPOINT ACTIVATED"
     }
   ],
   "pickups": {
     "coins": [
       {
         "id": "s1r_l12_coin_01",
-        "x": 8.0,
+        "x": 10.0,
         "y": 1.0,
-        "value": 10
+        "value": 15
       },
       {
         "id": "s1r_l12_coin_02",
-        "x": 19.0,
+        "x": 18.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l12_coin_03",
-        "x": 27.5,
+        "x": 26.0,
         "y": 1.0,
-        "value": 20
+        "value": 15
       },
       {
         "id": "s1r_l12_coin_04",
-        "x": 44.0,
+        "x": 34.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l12_coin_05",
-        "x": 56.0,
+        "x": 42.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l12_coin_06",
-        "x": 72.0,
+        "x": 50.0,
         "y": 1.0,
-        "value": 20
-      },
-      {
-        "id": "s1r_l12_coin_07",
-        "x": 96.0,
-        "y": 1.0,
-        "value": 25
-      },
-      {
-        "id": "s1r_l12_coin_08",
-        "x": 103.0,
-        "y": 1.0,
-        "value": 25
+        "value": 15
       }
     ],
     "chests": [
@@ -254,12 +194,6 @@
     }
   ],
   "story_beats": [
-    {
-      "id": "l12_workers",
-      "x_trigger": 16.0,
-      "speaker": "Quarry Worker 1",
-      "line": "Captain Rashid keeps the kill orders! Pull that lever to open our cell!"
-    },
     {
       "id": "l12_engage",
       "x_trigger": 40.0,
