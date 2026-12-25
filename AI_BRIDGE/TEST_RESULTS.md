@@ -3,7 +3,7 @@
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `--rendering-method gl_compatibility` (headless unless noted)
 **Recorded:** 2026-12-25
 
-**Important current-run note:** The PASS rows below are the Antigravity-reported baseline from before ChatGPT's latest VO regression additions. ChatGPT subsequently committed additional assertions in `tests/test_s1_production_assets.gd` and `tests/test_s1_audio_pack.gd`; those updated tests have **not yet been run** in Godot. The baseline is not evidence of the new assertions passing or of audible PC/Android playback. See T-031 in `TASK_QUEUE.md`.
+**Important current-run note:** The PASS rows below are the Antigravity-reported baseline from before ChatGPT's latest VO regression additions. ChatGPT subsequently committed additional assertions and schema checks in `tests/test_s1_production_assets.gd` and `tests/test_s1_audio_pack.gd`, plus multi-turn playback in `ComicSequencePlayer`; those updated tests have **not yet been run** in Godot. The comic asset tests will remain red until the Windows generator has emitted and Antigravity has committed the new per-turn OGGs and comic JSON data. The baseline is not evidence of the new assertions passing or of audible PC/Android playback. See T-031 in `TASK_QUEUE.md`.
 
 | Test Suite | Checks | Exit | Result | Notes |
 | --- | --- | --- | --- | --- |
