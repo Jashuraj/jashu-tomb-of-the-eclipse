@@ -9,11 +9,11 @@
     "ending_question": "What are they building with this stone?",
     "ending_summary": "Provisional quarry route. Reuses controlled turret obstacles per D06.",
     "biome_mode": "desert",
-    "backdrop_path": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l13_quarry_kiln.png",
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "music_explore": "res://assets/audio/music/l10_aswan_quarry.ogg",
-    "music_combat": "res://assets/audio/music/l1_harbor_combat.ogg",
+    "music_combat": "res://assets/audio/music/l9_obelisk_combat.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -177,14 +177,14 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 TURRET CONTROL"
+      "hud_label": "CHECKPOINT — TURRET CONTROL"
     },
     {
       "id": "s1r_l09_cp_2",
       "x": 64.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 OBELISK RAMP"
+      "hud_label": "CHECKPOINT — OBELISK RAMP"
     }
   ],
   "pickups": {
@@ -285,17 +285,147 @@
       "id": "l09_start",
       "x_trigger": 7.0,
       "speaker": "Nour",
-      "line": "Those flipped stone shipments track right into Aswan Quarry. Watch the turrets."
+      "line": "Those flipped stone shipments track right into Aswan Quarry. Watch the turrets.",
+      "vo_path": "res://assets/audio/voice/s1/l09/L09_START.ogg"
     },
     {
       "id": "l09_blocks",
       "x_trigger": 62.0,
       "speaker": "Jashu",
-      "line": "Massive cut blocks staged for a hidden vault... someone rich is paying for this."
+      "line": "Massive cut blocks staged for a hidden vault... someone rich is paying for this.",
+      "vo_path": "res://assets/audio/voice/s1/l09/L09_BLOCKS.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l09_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l09_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L09_ObeliskEntry",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        10.5,
+        2.051,
+        -2.6
+      ],
+      "scale": 0.00534,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L09_MineCartA",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        16.5,
+        0.626,
+        -1.7
+      ],
+      "scale": 0.00163,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L09_WoodScaffold",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        32.0,
+        1.225,
+        -1.95
+      ],
+      "scale": 0.00593,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L09_BoulderDecor",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        48.0,
+        0.726,
+        -1.85
+      ],
+      "scale": 0.00189,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L09_CratesFunding",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        62.5,
+        0.574,
+        -1.7
+      ],
+      "scale": 0.00247,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L09_ObeliskMid",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        80.0,
+        2.1,
+        -2.65
+      ],
+      "scale": 0.00547,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L09_SignalEnd",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        106.0,
+        1.15,
+        -1.8
+      ],
+      "scale": 0.00439,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    }
+  ]
 }

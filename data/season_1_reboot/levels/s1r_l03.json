@@ -12,7 +12,7 @@
     "backdrop_path": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
     "floor_texture": "res://assets/textures/viaduct/tex_metro_concrete.png",
     "wall_texture": "res://assets/textures/viaduct/tex_metro_pillar.png",
-    "music_explore": "res://assets/audio/music/l3_viaduct_chase.ogg",
+    "music_explore": "res://assets/audio/music/l1_harbor_explore.ogg",
     "music_combat": "res://assets/audio/music/l3_viaduct_chase.ogg",
     "spawn_point": [
       3.0,
@@ -192,14 +192,14 @@
       "x": 21.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT \u2014 PLATFORM"
+      "hud_label": "CHECKPOINT — PLATFORM"
     },
     {
       "id": "s1r_l03_cp_2",
       "x": 72.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT \u2014 SIGNAL BOX"
+      "hud_label": "CHECKPOINT — SIGNAL BOX"
     }
   ],
   "pickups": {
@@ -316,23 +316,172 @@
       "id": "l03_open_beat",
       "x_trigger": 6.0,
       "speaker": "Nour",
-      "line": "Shipping records show the stolen manifest left on tonight's viaduct train."
+      "line": "Shipping records show the stolen manifest left on tonight's viaduct train.",
+      "vo_path": "res://assets/audio/voice/s1/l03/L03_OPEN_BEAT.ogg"
     },
     {
       "id": "l03_mid_beat",
       "x_trigger": 48.0,
       "speaker": "Jashu",
-      "line": "Iron Wing guards locked the express car. Hit the signal lever ahead."
+      "line": "Iron Wing guards locked the express car. Hit the signal lever ahead.",
+      "vo_path": "res://assets/audio/voice/s1/l03/L03_MID_BEAT.ogg"
     },
     {
       "id": "l03_manifest",
       "x_trigger": 83.0,
       "speaker": "Jashu",
-      "line": "Got the manifest! It names Kareem's auction barge on the Nile."
+      "line": "Got the manifest! It names Kareem's auction barge on the Nile.",
+      "vo_path": "res://assets/audio/voice/s1/l03/L03_MANIFEST.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l03_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l03_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L03_SignalStart",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        9.0,
+        1.174,
+        -1.75
+      ],
+      "scale": 0.00448,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L03_BarrelsEntry",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        14.5,
+        0.574,
+        -1.65
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L03_LampA",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        26.5,
+        0.825,
+        -2.05
+      ],
+      "scale": 0.0022,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L03_TrainBg",
+      "asset": "res://assets/sprites/props/prop_metro_train.png",
+      "position": [
+        44.0,
+        1.799,
+        -3.2
+      ],
+      "scale": 0.00902,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L03_BarrelsMid",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        56.5,
+        0.574,
+        -1.7
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L03_SignalLever",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        83.2,
+        1.2,
+        -1.75
+      ],
+      "scale": 0.00458,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L03_WoodSup",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        92.0,
+        1.101,
+        -1.9
+      ],
+      "scale": 0.00533,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L03_LampExit",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        104.0,
+        0.825,
+        -2.05
+      ],
+      "scale": 0.0022,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    }
+  ]
 }

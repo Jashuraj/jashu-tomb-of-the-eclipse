@@ -4,12 +4,12 @@
     "season_num": 1,
     "slug": "the_sand_warden",
     "title": "THE SAND WARDEN",
-    "location": "Bent Pyramid \u2014 Boss Arena",
+    "location": "Bent Pyramid — Boss Arena",
     "objective_start": "DEFEAT THE SAND WARDEN",
     "ending_question": "What is hiding deeper inside the tomb?",
     "ending_summary": "Provisional Boss 1 arena. Deep claw marks carved inside sealed stone (hint #1, zero mummies).",
     "biome_mode": "tomb",
-    "backdrop_path": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l06_sand_warden_arena.png",
     "floor_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
     "wall_texture": "res://assets/textures/bent_pyramid/tex_corbelled_stone.png",
     "music_explore": "res://assets/audio/music/l6_crypt_explore.ogg",
@@ -139,14 +139,14 @@
       "x": 22.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 WARDEN GATE"
+      "hud_label": "CHECKPOINT — WARDEN GATE"
     },
     {
       "id": "s1r_l06_cp_2",
       "x": 82.5,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 CLAW ARCH"
+      "hud_label": "CHECKPOINT — CLAW ARCH"
     }
   ],
   "pickups": {
@@ -225,18 +225,148 @@
       "id": "l06_engage",
       "x_trigger": 28.0,
       "speaker": "Jashu",
-      "line": "Watch its shield slam \u2014 wait for the amber spark to deflect!",
-      "triggers_boss": true
+      "line": "Watch its shield slam — wait for the amber spark to deflect!",
+      "triggers_boss": true,
+      "vo_path": "res://assets/audio/voice/s1/l06/L06_ENGAGE.ogg"
     },
     {
       "id": "l06_claws",
       "x_trigger": 84.0,
       "speaker": "Jashu",
-      "line": "Look at those deep claw marks inside sealed rock... no tool carved that."
+      "line": "Look at those deep claw marks inside sealed rock... no tool carved that.",
+      "vo_path": "res://assets/audio/voice/s1/l06/L06_CLAWS.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l06_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l06_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L06_TwinGateLeft",
+      "asset": "res://assets/sprites/props/prop_tomb_door.png",
+      "position": [
+        9.0,
+        1.65,
+        -2.4
+      ],
+      "scale": 0.0044,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L06_PillarA",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        29.0,
+        1.775,
+        -2.25
+      ],
+      "scale": 0.00467,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L06_BrazierA",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        34.0,
+        0.699,
+        -1.65
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L06_ReliefClaw",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        54.0,
+        1.299,
+        -2.6
+      ],
+      "scale": 0.00352,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L06_BrazierB",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        73.5,
+        0.699,
+        -1.65
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L06_PillarB",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        80.5,
+        1.775,
+        -2.25
+      ],
+      "scale": 0.00467,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L06_ArchExit",
+      "asset": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "position": [
+        97.5,
+        1.626,
+        -2.25
+      ],
+      "scale": 0.00437,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    }
+  ]
 }

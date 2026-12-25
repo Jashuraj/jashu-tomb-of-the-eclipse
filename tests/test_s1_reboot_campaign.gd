@@ -51,7 +51,7 @@ func _verify_surrendered_untargetable(lvl: S1RebootLevelBase, boss: BossDuelist,
 	boss.take_melee_hit(9999, 0)
 	_assert(boss.is_surrendered and not boss.is_dead and boss.hp >= 1, "%s must surrender ALIVE" % tag)
 	_assert(not boss._used_death_path, "%s must never enter _die()" % tag)
-	_assert(boss.sprite.animation == &"stagger" and boss.sprite.animation != &"death", "%s must not play death animation" % tag)
+	_assert(boss.sprite.animation in [&"surrender", &"stagger"] and boss.sprite.animation != &"death", "%s must play dedicated surrender (or stagger fallback), never death" % tag)
 	_assert(boss._dropped_weapon != null and is_instance_valid(boss._dropped_weapon), "%s must drop provisional weapon prop" % tag)
 
 	# Stale lock/snap references must clear immediately.
@@ -288,7 +288,7 @@ func _run_all() -> void:
 					var wn: Node3D = lvl._prison_workers[wi]["node"] as Node3D
 					var expected_x: float = rashid.global_position.x + cap_offsets[wi]
 					_assert(wn != null and absf(wn.position.x - expected_x) <= 0.35, "L12 worker %d missed capture formation (x=%.2f expected=%.2f)" % [wi, wn.position.x if wn != null else -1.0, expected_x])
-				_assert(rashid.sprite.position.y < rashid._base_sprite_y - 0.10, "L12 Rashid must show lowered/disarmed posture")
+				_assert(rashid.sprite.animation == &"surrender" or rashid.sprite.position.y < rashid._base_sprite_y - 0.10, "L12 Rashid must show dedicated surrender animation or lowered posture")
 				_assert(rashid._dropped_weapon.position.y <= 0.25, "L12 Rashid dropped sabre must rest on floor")
 				_assert(rashid.hp >= 1 and not rashid.is_dead and not rashid._used_death_path and rashid.sprite.animation != &"death", "L12 Rashid must remain alive without death path")
 		elif num == 15:
@@ -332,7 +332,7 @@ func _run_all() -> void:
 				await _verify_surrendered_untargetable(lvl, kareem_b, "L16 Kareem")
 				_assert(oath_gate != null and oath_gate.collision_layer == 0 and bool(lvl._gate_open_state.get("OathGate", false)), "L16 OathGate must open after Kareem surrenders")
 				await tree.create_timer(0.55).timeout
-				_assert(kareem_b.sprite.position.y < kareem_b._base_sprite_y - 0.10, "L16 Kareem must show lowered/disarmed posture")
+				_assert(kareem_b.sprite.animation == &"surrender" or kareem_b.sprite.position.y < kareem_b._base_sprite_y - 0.10, "L16 Kareem must show dedicated surrender animation or lowered posture")
 				_assert(kareem_b._dropped_weapon.position.y <= 0.25, "L16 Kareem dropped pistol must rest on floor")
 				_assert(lvl.find_child("KareemStandDownSign", true, false) != null, "L16 Kareem stand-down sign missing")
 				_assert(kareem_b.hp >= 1 and not kareem_b.is_dead and not kareem_b._used_death_path and kareem_b.sprite.animation != &"death", "L16 Kareem must stay alive without death path")

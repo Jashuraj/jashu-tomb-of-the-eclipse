@@ -14,6 +14,8 @@ const BOSS_ATLAS: Dictionary = {
 	&"rashid": {
 		"sheet": "res://assets/sprites/enemies/boss_rashid_sheet.png",
 		"meta": "res://assets/sprites/enemies/boss_rashid_sheet_meta.json",
+		"surrender_sheet": "res://assets/sprites/enemies/boss_rashid_surrender_strip.png",
+		"surrender_meta": "res://assets/sprites/enemies/boss_rashid_surrender_meta.json",
 		"idle": "idle",
 		"walk": "walk",
 		"slash": "sword_combo",
@@ -24,6 +26,8 @@ const BOSS_ATLAS: Dictionary = {
 	&"kareem": {
 		"sheet": "res://assets/sprites/enemies/boss_kareem_sheet.png",
 		"meta": "res://assets/sprites/enemies/boss_kareem_sheet_meta.json",
+		"surrender_sheet": "res://assets/sprites/enemies/boss_kareem_surrender_strip.png",
+		"surrender_meta": "res://assets/sprites/enemies/boss_kareem_surrender_meta.json",
 		"idle": "ally_idle",
 		"walk": "ally_idle",
 		"slash": "boss_attack",
@@ -176,6 +180,30 @@ func _configure_sprite() -> void:
 				at.atlas = sheet
 				at.region = Rect2(int(c[0]) * 320, int(c[1]) * 320, 320, 320)
 				sf.add_frame(aname, at)
+		var sur_p: String = str(cfg.get("surrender_sheet", ""))
+		var sur_m: String = str(cfg.get("surrender_meta", ""))
+		if not sur_p.is_empty() and ResourceLoader.exists(sur_p) and FileAccess.file_exists(sur_m):
+			var sur_tex: Texture2D = load(sur_p) as Texture2D
+			var smf: FileAccess = FileAccess.open(sur_m, FileAccess.READ)
+			if sur_tex != null and smf != null:
+				var sp_parsed: Variant = JSON.parse_string(smf.get_as_text())
+				smf.close()
+				if typeof(sp_parsed) == TYPE_DICTIONARY:
+					var sd: Dictionary = sp_parsed as Dictionary
+					var s_cell: int = int(sd.get("cell_size", 320))
+					var s_entry: Dictionary = sd.get("animations", {}).get("surrender", {})
+					var s_frames: Array = s_entry.get("frames", [])
+					if not s_frames.is_empty():
+						if sf.has_animation(&"surrender"):
+							sf.remove_animation(&"surrender")
+						sf.add_animation(&"surrender")
+						sf.set_animation_speed(&"surrender", float(s_entry.get("fps", 5.5)))
+						sf.set_animation_loop(&"surrender", bool(s_entry.get("loop", false)))
+						for sc: Variant in s_frames:
+							var sat := AtlasTexture.new()
+							sat.atlas = sur_tex
+							sat.region = Rect2(int(sc[0]) * s_cell, int(sc[1]) * s_cell, s_cell, s_cell)
+							sf.add_frame(&"surrender", sat)
 		sprite.sprite_frames = sf
 		sprite.play(&"idle")
 
@@ -534,20 +562,27 @@ func _surrender() -> void:
 	AudioManager.play_sfx(&"sword_parry_clang", 0.04, -2.0)
 	if _audio != null:
 		_audio.play_event(&"stagger")
-	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(&"stagger"):
+	var has_dedicated_surrender: bool = sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(&"surrender")
+	if has_dedicated_surrender:
+		sprite.play(&"surrender")
+		sprite.position.y = _base_sprite_y
+		sprite.scale = Vector3.ONE
+		sprite.rotation_degrees = Vector3.ZERO
+	elif sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(&"stagger"):
 		sprite.play(&"stagger")
 		sprite.pause()
 		sprite.frame = 0
-	sprite.modulate = Color(0.90, 0.88, 0.84, 1.0)
+	sprite.modulate = Color(0.92, 0.90, 0.86, 1.0)
 	_spawn_dropped_weapon()
-	if _surrender_tween != null and _surrender_tween.is_valid():
-		_surrender_tween.kill()
-	var bow_deg: float = -11.0 * float(_facing if _facing != 0 else -1)
-	_surrender_tween = create_tween()
-	_surrender_tween.set_parallel(true)
-	_surrender_tween.tween_property(sprite, "position:y", _base_sprite_y - 0.18, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_surrender_tween.tween_property(sprite, "scale", Vector3(1.02, 0.87, 1.0), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_surrender_tween.tween_property(sprite, "rotation_degrees:z", bow_deg, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if not has_dedicated_surrender:
+		if _surrender_tween != null and _surrender_tween.is_valid():
+			_surrender_tween.kill()
+		var bow_deg: float = -11.0 * float(_facing if _facing != 0 else -1)
+		_surrender_tween = create_tween()
+		_surrender_tween.set_parallel(true)
+		_surrender_tween.tween_property(sprite, "position:y", _base_sprite_y - 0.18, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_surrender_tween.tween_property(sprite, "scale", Vector3(1.02, 0.87, 1.0), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_surrender_tween.tween_property(sprite, "rotation_degrees:z", bow_deg, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_emit_stats()
 	surrendered.emit(gold_drop)
 	defeated.emit(gold_drop)

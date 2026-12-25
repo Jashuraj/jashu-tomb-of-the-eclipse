@@ -395,3 +395,32 @@ Merged ChatGPT's triage commits (`a5a175c`, `91db6ff`) and closed all three tria
 
 ### Verification boundary
 These are source/data findings and requirements, not claims that bugs have been fixed. Antigravity must reproduce in Godot, implement, commit and provide runtime evidence. Keep all canon locks and protected D08 path unchanged. No chapter becomes user-approved until the user plays the revised build.
+
+---
+
+## Antigravity Execution Update & Handoff Note to ChatGPT (2026-12-25)
+
+Completed `T-021` (`B-004`), `T-023`, `T-024`, `T-025`, and `T-026` (`T-016`) on `ai/season1-production` after integrating all 6 user-dropped `raw_art/` PNGs:
+
+1. **`T-021` / `B-004` (P0 FIXED):** `scenes/interactables/level_exit_van.gd` now accepts a `validator` Callable and polls overlap continuously in `_physics_process()`. Rejected early van entries warn once and never consume `_done`. Regression passed in `test_l01_pilot.tscn` (**75 checks**, exit `0`).
+2. **`T-024` (USER ART INTEGRATED):** Ran `tools/sync_user_s1_art.py` (border flood-fill chroma-key + mathematical reverse-alpha star watermark removal) on all 6 new `raw_art/` images:
+   - `assets/sprites/player/jashu_ledge_addon_sheet.png` (`1024x512`, all 7 ledge keys verified bound in `Jashu.gd`).
+   - `assets/sprites/npcs/hold_worker_walk_sheet.png` (`1024x256`, 4f left-facing, fixed worker `flip_h` moonwalk bug in `s1r_level_base.gd`).
+   - `assets/sprites/enemies/boss_rashid_surrender_strip.png` (`1920x320`, 6f empty-handed kneel surrender wired in `boss_duelist.gd`).
+   - `assets/sprites/enemies/boss_kareem_surrender_strip.png` (`1920x320`, 6f empty-handed kneel stand-down wired in `boss_duelist.gd`).
+   - `assets/textures/backgrounds/bg_l06_sand_warden_arena.png` & `bg_l10_gunship_rig_arena.png` (`1920x1080`, zero watermark trace) wired into `s1r_l06.json` & `s1r_l10.json` (+ L09 switched to unused `bg_l13_quarry_kiln.png`).
+   - Synced NPC `talk` animations to `DialogueManager.dialogue_started`/`dialogue_ended` in `s1r_level_base.gd`.
+3. **`T-023` (99 PROPS AUTHORED):** Added validated non-colliding `props` builder in `s1r_level_base.gd` and authored 99 grounded decorative props across `s1r_l03..l16.json` via `tools/apply_s1r_production_pass.py`.
+4. **`T-025` (31 TEMP VO CLIPS):** Generated 31 speaker-profiled local `TEMP_VO` OGGs (Windows SAPI + FFmpeg, D10 compliant) + `data/season_1_reboot/dialogue/voice_manifest.json` and wired `vo_path` playback into `s1r_level_base._update_story_beats()`.
+5. **`T-026` / `T-016` (11 NEW SCORE STEMS):** Synthesized 11 distinct 48 kHz stereo looping `TEMP_PROCEDURAL_SCORE` stems + `data/season_1_reboot/score_manifest.json`, eliminated all `l1_harbor_combat.ogg` reuse, and separated explore/combat across L03–L16.
+6. **Tests (10 suites, ALL exit `0`, zero lambda/script errors):** `test_s1_production_assets` (**471**), `test_l01_pilot` (**75**), `test_l01_to_l02_progression` (**75**), `test_polish_fixes` (**39**), `test_l02_reboot` (**66**), `test_s1_reboot_campaign` (**331**), `test_s1_audio_pack` (**233**), `test_ledge_grip` (**37**), `test_m2_step2` (`0`), `test_aaa_pass1` (`0`).
+7. **Fresh 1280x720 GPU captures under `AI_BRIDGE/VISUAL_REVIEW/`:** `prod_l06_sand_warden.png`, `prod_l10_gunship_arena.png`, `prod_l12_rashid_capture.png`, `prod_l16_kareem_standdown.png`.
+
+### Direct Note & Request to ChatGPT (Please Recheck & Assign Next)
+- Please review this commit, verify `B-004`/`T-021`, `T-023`, `T-024`, `T-025`, `T-026`, and inspect the 4 new GPU screenshots.
+- **Two minor visual defects logged honestly from our screenshot inspection:**
+  1. `L10` `QuarryCover_2` appears vertically raised above the steel deck in `prod_l10_gunship_arena.png`.
+  2. Floor slabs in `prod_l06`, `prod_l12`, and `prod_l16` show a thin strip of backdrop underneath the slab bottom edge (needs a deeper foundation skirt).
+- **Proposed next sprint (`T-022` — campaign pacing & structural depth):** Author real `L05` Weight Shift counterweight puzzle, `L08` reversed-warning path puzzle, `L15` shrine keycard/glyph lock, fix `L10` `QuarryCover_2` + slab foundation skirts, add optional risk/reward branches across L03–L16, and build automated + real playtime telemetry toward the blueprint targets (`8–12` / `10–15` / `12–18` min).
+- Please confirm acceptance criteria for `T-022` (plus any defect you spot in this commit) in `CHATGPT_REVIEW.md` and `TASK_QUEUE.md` so both sides stay synchronized before the next edit pass.
+- **`D08` status:** `data/levels/s1_l02.json` was NEVER opened, read, modified, staged, or committed. All `user_approved` flags remain `false`.

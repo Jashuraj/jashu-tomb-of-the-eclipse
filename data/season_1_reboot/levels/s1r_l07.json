@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
     "wall_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
     "music_explore": "res://assets/audio/music/l7_bent_interior.ogg",
-    "music_combat": "res://assets/audio/music/l7_bent_interior.ogg",
+    "music_combat": "res://assets/audio/music/l6_crypt_explore.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -104,14 +104,14 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 RED DUST CAMP"
+      "hud_label": "CHECKPOINT — RED DUST CAMP"
     },
     {
       "id": "s1r_l07_cp_2",
       "x": 62.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 EAST RIDGE"
+      "hud_label": "CHECKPOINT — EAST RIDGE"
     }
   ],
   "pickups": {
@@ -198,17 +198,147 @@
       "id": "l07_nour_marks",
       "x_trigger": 11.0,
       "speaker": "Nour",
-      "line": "Those claw rubbings from the Warden's chamber don't match iron or stone."
+      "line": "Those claw rubbings from the Warden's chamber don't match iron or stone.",
+      "vo_path": "res://assets/audio/voice/s1/l07/L07_NOUR_MARKS.ogg"
     },
     {
       "id": "l07_khaled_iron",
       "x_trigger": 53.0,
       "speaker": "Old Khaled",
-      "line": "Don't pass me bare Dahshur iron, Jashu. Keep it wrapped and keep your distance."
+      "line": "Don't pass me bare Dahshur iron, Jashu. Keep it wrapped and keep your distance.",
+      "vo_path": "res://assets/audio/voice/s1/l07/L07_KHALED_IRON.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l07_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l07_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L07_BrazierCamp",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        11.5,
+        0.623,
+        -1.65
+      ],
+      "scale": 0.00164,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L07_CratesCamp",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        16.5,
+        0.525,
+        -1.75
+      ],
+      "scale": 0.00226,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L07_WorkbenchDecor",
+      "asset": "res://assets/sprites/props/prop_workbench.png",
+      "position": [
+        38.0,
+        0.726,
+        -1.75
+      ],
+      "scale": 0.00278,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L07_WoodRack",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        49.0,
+        1.125,
+        -2.05
+      ],
+      "scale": 0.00545,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L07_BarrelsCamp",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        54.0,
+        0.574,
+        -1.75
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L07_StelaCamp",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        74.0,
+        1.325,
+        -2.35
+      ],
+      "scale": 0.00345,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L07_BrazierExit",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        88.0,
+        0.623,
+        -1.65
+      ],
+      "scale": 0.00164,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    }
+  ]
 }

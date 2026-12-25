@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
     "wall_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
     "music_explore": "res://assets/audio/music/l17_turquoise_tombs.ogg",
-    "music_combat": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+    "music_combat": "res://assets/audio/music/l15_shrine_combat.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -139,14 +139,14 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SHRINE ENTRY"
+      "hud_label": "CHECKPOINT — SHRINE ENTRY"
     },
     {
       "id": "s1r_l15_cp_2",
       "x": 61.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 INNER SHRINE"
+      "hud_label": "CHECKPOINT — INNER SHRINE"
     }
   ],
   "pickups": {
@@ -258,17 +258,147 @@
       "id": "l15_echoes",
       "x_trigger": 8.0,
       "speaker": "Jashu",
-      "line": "More dead waking inside the shrine... stay close, Kareem."
+      "line": "More dead waking inside the shrine... stay close, Kareem.",
+      "vo_path": "res://assets/audio/voice/s1/l15/L15_ECHOES.ogg"
     },
     {
       "id": "l15_keycards",
       "x_trigger": 100.0,
       "speaker": "Jashu",
-      "line": "Dr. Tariq's museum keycards... right here beside Shard 4."
+      "line": "Dr. Tariq's museum keycards... right here beside Shard 4.",
+      "vo_path": "res://assets/audio/voice/s1/l15/L15_KEYCARDS.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l15_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l15_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L15_PillarA",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        9.0,
+        1.725,
+        -2.25
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L15_SarcophagusA",
+      "asset": "res://assets/sprites/props/prop_sarcophagus.png",
+      "position": [
+        24.0,
+        0.776,
+        -1.95
+      ],
+      "scale": 0.00202,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L15_BrazierA",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        35.0,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L15_ReliefMid",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        50.0,
+        1.277,
+        -2.35
+      ],
+      "scale": 0.00346,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L15_PillarB",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        70.0,
+        1.725,
+        -2.25
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L15_BrazierAltar",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        99.0,
+        0.699,
+        -1.65
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L15_ArchExit",
+      "asset": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "position": [
+        114.0,
+        1.626,
+        -2.35
+      ],
+      "scale": 0.00437,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    }
+  ]
 }

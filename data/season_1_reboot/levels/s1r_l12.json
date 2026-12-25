@@ -12,8 +12,8 @@
     "backdrop_path": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
-    "music_explore": "res://assets/audio/music/l15_sinai_cliff.ogg",
-    "music_combat": "res://assets/audio/music/boss_duel_finale.ogg",
+    "music_explore": "res://assets/audio/music/l12_prison_explore.ogg",
+    "music_combat": "res://assets/audio/music/boss_rashid.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -143,14 +143,14 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 CELL BLOCK"
+      "hud_label": "CHECKPOINT — CELL BLOCK"
     },
     {
       "id": "s1r_l12_cp_2",
       "x": 38.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 PRISON YARD"
+      "hud_label": "CHECKPOINT — PRISON YARD"
     }
   ],
   "pickups": {
@@ -258,18 +258,166 @@
       "id": "l12_workers",
       "x_trigger": 16.0,
       "speaker": "Quarry Worker 1",
-      "line": "Captain Rashid keeps the kill orders! Pull that lever to open our cell!"
+      "line": "Captain Rashid keeps the kill orders! Pull that lever to open our cell!",
+      "vo_path": "res://assets/audio/voice/s1/l12/L12_WORKERS.ogg"
     },
     {
       "id": "l12_engage",
       "x_trigger": 40.0,
       "speaker": "Captain Rashid",
       "line": "You should have stopped asking questions, scout.",
-      "triggers_boss": true
+      "triggers_boss": true,
+      "vo_path": "res://assets/audio/voice/s1/l12/L12_ENGAGE.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l12_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l12_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L12_CrateCell",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        9.0,
+        0.551,
+        -1.75
+      ],
+      "scale": 0.00237,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L12_BarrelsEntry",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        16.0,
+        0.599,
+        -1.75
+      ],
+      "scale": 0.00192,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L12_SconceA",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        26.5,
+        0.65,
+        -2.05
+      ],
+      "scale": 0.00173,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L12_PillarYard",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        47.0,
+        1.725,
+        -2.35
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L12_BrazierYard",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        55.0,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L12_PillarYardR",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        77.0,
+        1.725,
+        -2.35
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L12_WorkbenchTools",
+      "asset": "res://assets/sprites/props/prop_workbench.png",
+      "position": [
+        86.0,
+        0.699,
+        -1.75
+      ],
+      "scale": 0.00268,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L12_ArchExit",
+      "asset": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "position": [
+        104.0,
+        1.6,
+        -2.25
+      ],
+      "scale": 0.0043,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    }
+  ]
 }

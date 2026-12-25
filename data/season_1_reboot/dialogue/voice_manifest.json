@@ -1,0 +1,317 @@
+{
+  "generator": "tools/apply_s1r_production_pass.py",
+  "policy": "D10 free/local SAPI+FFmpeg TEMP_VO",
+  "count": 31,
+  "entries": [
+    {
+      "level": 3,
+      "beat_id": "l03_open_beat",
+      "speaker": "Nour",
+      "subtitle": "Shipping records show the stolen manifest left on tonight's viaduct train.",
+      "vo_path": "res://assets/audio/voice/s1/l03/L03_OPEN_BEAT.ogg",
+      "duration_sec": 4.7,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 3,
+      "beat_id": "l03_mid_beat",
+      "speaker": "Jashu",
+      "subtitle": "Iron Wing guards locked the express car. Hit the signal lever ahead.",
+      "vo_path": "res://assets/audio/voice/s1/l03/L03_MID_BEAT.ogg",
+      "duration_sec": 5.1,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 3,
+      "beat_id": "l03_manifest",
+      "speaker": "Jashu",
+      "subtitle": "Got the manifest! It names Kareem's auction barge on the Nile.",
+      "vo_path": "res://assets/audio/voice/s1/l03/L03_MANIFEST.ogg",
+      "duration_sec": 4.9,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 4,
+      "beat_id": "l04_intro",
+      "speaker": "Jashu",
+      "subtitle": "The manifest pointed right here. Shard 1 is locked in Kareem's cargo vault.",
+      "vo_path": "res://assets/audio/voice/s1/l04/L04_INTRO.ogg",
+      "duration_sec": 5.7,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 4,
+      "beat_id": "l04_flee",
+      "speaker": "Nour",
+      "subtitle": "That clay tag reads Nesu-Nakht! And Kareem just ran — he looked terrified of it.",
+      "vo_path": "res://assets/audio/voice/s1/l04/L04_FLEE.ogg",
+      "duration_sec": 6.3,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 5,
+      "beat_id": "l05_ws_tip",
+      "speaker": "Nour",
+      "subtitle": "Kareem's Dahshur map marks steep stone ahead. Use Weight Shift [Q] to stay on the wall.",
+      "vo_path": "res://assets/audio/voice/s1/l05/L05_WS_TIP.ogg",
+      "duration_sec": 6.3,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 5,
+      "beat_id": "l05_seal_seen",
+      "speaker": "Jashu",
+      "subtitle": "Fresh air leaks through that hidden seal. Something big is behind this wall.",
+      "vo_path": "res://assets/audio/voice/s1/l05/L05_SEAL_SEEN.ogg",
+      "duration_sec": 5.4,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 6,
+      "beat_id": "l06_engage",
+      "speaker": "Jashu",
+      "subtitle": "Watch its shield slam — wait for the amber spark to deflect!",
+      "vo_path": "res://assets/audio/voice/s1/l06/L06_ENGAGE.ogg",
+      "duration_sec": 4.3,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 6,
+      "beat_id": "l06_claws",
+      "speaker": "Jashu",
+      "subtitle": "Look at those deep claw marks inside sealed rock... no tool carved that.",
+      "vo_path": "res://assets/audio/voice/s1/l06/L06_CLAWS.ogg",
+      "duration_sec": 5.0,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 7,
+      "beat_id": "l07_nour_marks",
+      "speaker": "Nour",
+      "subtitle": "Those claw rubbings from the Warden's chamber don't match iron or stone.",
+      "vo_path": "res://assets/audio/voice/s1/l07/L07_NOUR_MARKS.ogg",
+      "duration_sec": 4.3,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 7,
+      "beat_id": "l07_khaled_iron",
+      "speaker": "Old Khaled",
+      "subtitle": "Don't pass me bare Dahshur iron, Jashu. Keep it wrapped and keep your distance.",
+      "vo_path": "res://assets/audio/voice/s1/l07/L07_KHALED_IRON.ogg",
+      "duration_sec": 8.0,
+      "voice_profile": "old khaled",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 8,
+      "beat_id": "l08_start",
+      "speaker": "Nour",
+      "subtitle": "That old iron came straight from this Red Pyramid room. Khaled went silent when I asked.",
+      "vo_path": "res://assets/audio/voice/s1/l08/L08_START.ogg",
+      "duration_sec": 6.2,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 8,
+      "beat_id": "l08_mural",
+      "speaker": "Nour",
+      "subtitle": "Look at Spell 30B on the back of Shard 2 — it's carved backwards!",
+      "vo_path": "res://assets/audio/voice/s1/l08/L08_MURAL.ogg",
+      "duration_sec": 5.0,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 9,
+      "beat_id": "l09_start",
+      "speaker": "Nour",
+      "subtitle": "Those flipped stone shipments track right into Aswan Quarry. Watch the turrets.",
+      "vo_path": "res://assets/audio/voice/s1/l09/L09_START.ogg",
+      "duration_sec": 5.8,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 9,
+      "beat_id": "l09_blocks",
+      "speaker": "Jashu",
+      "subtitle": "Massive cut blocks staged for a hidden vault... someone rich is paying for this.",
+      "vo_path": "res://assets/audio/voice/s1/l09/L09_BLOCKS.ogg",
+      "duration_sec": 5.4,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 10,
+      "beat_id": "l10_power",
+      "speaker": "Jashu",
+      "subtitle": "Kill that support turret from the power switch before jumping into the pit.",
+      "vo_path": "res://assets/audio/voice/s1/l10/L10_POWER.ogg",
+      "duration_sec": 4.4,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 10,
+      "beat_id": "l10_engage",
+      "speaker": "Jashu",
+      "subtitle": "Gunship overhead! Use the chains and shoot it during the red flare!",
+      "vo_path": "res://assets/audio/voice/s1/l10/L10_ENGAGE.ogg",
+      "duration_sec": 5.1,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 10,
+      "beat_id": "l10_cairo_tag",
+      "speaker": "Nour",
+      "subtitle": "That radio tag isn't local — its funding seal came straight out of Cairo.",
+      "vo_path": "res://assets/audio/voice/s1/l10/L10_CAIRO_TAG.ogg",
+      "duration_sec": 5.0,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 11,
+      "beat_id": "l11_start",
+      "speaker": "Jashu",
+      "subtitle": "That radio order came from Cairo. Check the dry pink granite ahead.",
+      "vo_path": "res://assets/audio/voice/s1/l11/L11_START.ogg",
+      "duration_sec": 5.2,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 11,
+      "beat_id": "l11_save",
+      "speaker": "Kareem",
+      "subtitle": "Get down! That rock's loose! Touch the dry stone — the memory they fed you is fake!",
+      "vo_path": "res://assets/audio/voice/s1/l11/L11_SAVE.ogg",
+      "duration_sec": 8.1,
+      "voice_profile": "kareem",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 12,
+      "beat_id": "l12_workers",
+      "speaker": "Quarry Worker 1",
+      "subtitle": "Captain Rashid keeps the kill orders! Pull that lever to open our cell!",
+      "vo_path": "res://assets/audio/voice/s1/l12/L12_WORKERS.ogg",
+      "duration_sec": 4.7,
+      "voice_profile": "quarry worker 1",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 12,
+      "beat_id": "l12_engage",
+      "speaker": "Captain Rashid",
+      "subtitle": "You should have stopped asking questions, scout.",
+      "vo_path": "res://assets/audio/voice/s1/l12/L12_ENGAGE.ogg",
+      "duration_sec": 4.2,
+      "voice_profile": "captain rashid",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 13,
+      "beat_id": "l13_cup_vision",
+      "speaker": "Old Khaled",
+      "subtitle": "Drink up, boy. The Sinai night turns cold... wait — why are you staring at the cup?",
+      "vo_path": "res://assets/audio/voice/s1/l13/L13_CUP_VISION.ogg",
+      "duration_sec": 9.1,
+      "voice_profile": "old khaled",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 13,
+      "beat_id": "l13_vision_2",
+      "speaker": "Jashu",
+      "subtitle": "My head is spinning... I just saw a golden banquet cup and wrapped shadows in the haze.",
+      "vo_path": "res://assets/audio/voice/s1/l13/L13_VISION_2.ogg",
+      "duration_sec": 6.1,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 14,
+      "beat_id": "l14_cold",
+      "speaker": "Jashu",
+      "subtitle": "Cold air pours from these turquoise tunnels. Old letters glow right off the rock.",
+      "vo_path": "res://assets/audio/voice/s1/l14/L14_COLD.ogg",
+      "duration_sec": 5.0,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 14,
+      "beat_id": "l14_husk",
+      "speaker": "Jashu",
+      "subtitle": "The ward just snapped — something wrapped in linen just stood up!",
+      "vo_path": "res://assets/audio/voice/s1/l14/L14_HUSK.ogg",
+      "duration_sec": 4.3,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 15,
+      "beat_id": "l15_echoes",
+      "speaker": "Jashu",
+      "subtitle": "More dead waking inside the shrine... stay close, Kareem.",
+      "vo_path": "res://assets/audio/voice/s1/l15/L15_ECHOES.ogg",
+      "duration_sec": 4.7,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 15,
+      "beat_id": "l15_keycards",
+      "speaker": "Jashu",
+      "subtitle": "Dr. Tariq's museum keycards... right here beside Shard 4.",
+      "vo_path": "res://assets/audio/voice/s1/l15/L15_KEYCARDS.ogg",
+      "duration_sec": 4.7,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 16,
+      "beat_id": "l16_approach",
+      "speaker": "Nour",
+      "subtitle": "All four shards hum together. Kareem waits on the summit shelf.",
+      "vo_path": "res://assets/audio/voice/s1/l16/L16_APPROACH.ogg",
+      "duration_sec": 4.9,
+      "voice_profile": "nour",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 16,
+      "beat_id": "l16_engage",
+      "speaker": "Kareem",
+      "subtitle": "Show me you're ready for what Tariq buried.",
+      "vo_path": "res://assets/audio/voice/s1/l16/L16_ENGAGE.ogg",
+      "duration_sec": 3.2,
+      "voice_profile": "kareem",
+      "status": "TEMP_VO"
+    },
+    {
+      "level": 16,
+      "beat_id": "l16_oath_near",
+      "speaker": "Jashu",
+      "subtitle": "The stone is pulsing... three slow knocks inside the rock.",
+      "vo_path": "res://assets/audio/voice/s1/l16/L16_OATH_NEAR.ogg",
+      "duration_sec": 4.1,
+      "voice_profile": "jashu",
+      "status": "TEMP_VO"
+    }
+  ]
+}

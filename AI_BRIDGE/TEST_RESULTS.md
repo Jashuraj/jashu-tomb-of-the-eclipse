@@ -6,7 +6,9 @@
 | Test Suite | Checks | Exit | Result | Notes |
 | --- | --- | --- | --- | --- |
 | `tests/test_polish_fixes.tscn` | 39 | 0 | PASS | Crate tutorial, exact drop transform, unsafe drop block, no teleport, AABB crane dmg + i-frames, Crate 09 41% height, target lock/LOS, Android target buttons |
-| `tests/test_l01_pilot.tscn` | 68 | 0 | PASS | Full 7-zone L01, knocks, seal check, chief shield/flank, Crate 09 van load, enabled `NextLevelBtn`, L3 locked |
+| `tests/test_s1_production_assets.tscn` | 471 | 0 | PASS | All 6 user artworks (7-key Jashu ledge addon, worker walk, 6f empty-handed Rashid & Kareem surrender, L06/L10 backdrops + L09 unique `bg_l13_quarry_kiln.png`), 99 grounded non-colliding props, 31 `TEMP_VO` clips + `voice_manifest.json`, 11 new `TEMP_PROCEDURAL_SCORE` stems + `score_manifest.json`, L12 worker `walk` active, L16 Nour `talk` sync |
+| `tests/test_l01_pilot.tscn` | 75 | 0 | PASS | Full 7-zone L01 + **`B-004`/`T-021` retryable van trigger regression** (early >6 m reject, duplicate reject unlatched, 6 m delivery while overlapping completes once & persists reboot L02) |
+| `tests/test_s1_reboot_campaign.tscn` | 331 | 0 | PASS | Updated surrender checks for dedicated 6f `surrender` animation; all L02–L16 checks pass |
 | `tests/test_l01_to_l02_progression.tscn` | 75 | 0 | PASS | L01 -> TransitionManager -> L02 comic -> Title Continue -> L02, **3 repeated L01<->L02 transition cycles**, all 16 `REBOOT_LEVEL_SCENES` exist, Chapter Select card 3 launches `s1r_l03`, locked card 4 disabled with zero connections, legacy `LEVEL_SCENES[2]` intact. **Zero lambda errors** |
 | `tests/test_l02_reboot.tscn` | 66 | 0 | PASS | L02 zones, Stone Recall, puzzle, Keeper Flame, 1 isolated knock (`D02`), zero mummies, `NextLevelBtn` -> L03 |
 | `tests/test_ledge_grip.tscn` | 37 | 0 | PASS | ClimbableLedge grab, shimmy, mantle, drop, chain transfers |
@@ -21,6 +23,10 @@
 
 ## GPU Runtime Screenshot Captures (`1280x720`, `gl_compatibility`)
 Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
+- `prod_l06_sand_warden.png`
+- `prod_l10_gunship_arena.png`
+- `prod_l12_rashid_capture.png`
+- `prod_l16_kareem_standdown.png`
 - `l03_viaduct_parity.png`
 - `l10_gunship_arena.png`
 - `l10_collapsing_escape.png`

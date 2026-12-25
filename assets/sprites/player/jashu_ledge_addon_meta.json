@@ -1,0 +1,96 @@
+{
+  "source": "strip_jashu_ledge_climb_b1e9e765.png",
+  "cell_size": 256,
+  "columns": 4,
+  "rows": 2,
+  "baseline_y": 248,
+  "pixel_size": 0.008,
+  "animations": {
+    "ledge_grab": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "fps": 8.0,
+      "loop": false
+    },
+    "ledge_hang": {
+      "frames": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "fps": 3.5,
+      "loop": true
+    },
+    "ledge_shimmy_right": {
+      "frames": [
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "fps": 6.0,
+      "loop": true
+    },
+    "ledge_shimmy_left": {
+      "frames": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "fps": 6.0,
+      "loop": true
+    },
+    "ledge_pull_up": {
+      "frames": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "fps": 7.0,
+      "loop": false
+    },
+    "ledge_drop": {
+      "frames": [
+        [
+          3,
+          1
+        ]
+      ],
+      "fps": 8.0,
+      "loop": false
+    },
+    "ledge_corner_transfer": {
+      "frames": [
+        [
+          3,
+          0
+        ]
+      ],
+      "fps": 6.0,
+      "loop": false
+    }
+  }
+}

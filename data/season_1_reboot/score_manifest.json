@@ -1,0 +1,163 @@
+{
+  "generator": "tools/apply_s1r_production_pass.py",
+  "policy": "D10 free/local synthesized TEMP_PROCEDURAL_SCORE",
+  "new_stems": [
+    {
+      "stem": "l5_pyramid_combat",
+      "path": "res://assets/audio/music/l5_pyramid_combat.ogg",
+      "level": 5,
+      "role": "combat",
+      "bpm": 122,
+      "mode": "hijaz",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "l8_red_pyramid_combat",
+      "path": "res://assets/audio/music/l8_red_pyramid_combat.ogg",
+      "level": 8,
+      "role": "combat",
+      "bpm": 128,
+      "mode": "phrygian_dom",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "l9_obelisk_combat",
+      "path": "res://assets/audio/music/l9_obelisk_combat.ogg",
+      "level": 9,
+      "role": "combat",
+      "bpm": 126,
+      "mode": "hijaz",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "boss_gunship_rig",
+      "path": "res://assets/audio/music/boss_gunship_rig.ogg",
+      "level": 10,
+      "role": "boss",
+      "bpm": 138,
+      "mode": "minor_tension",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "l11_barge_combat",
+      "path": "res://assets/audio/music/l11_barge_combat.ogg",
+      "level": 11,
+      "role": "combat",
+      "bpm": 118,
+      "mode": "phrygian_dom",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "l12_prison_explore",
+      "path": "res://assets/audio/music/l12_prison_explore.ogg",
+      "level": 12,
+      "role": "explore",
+      "bpm": 86,
+      "mode": "minor_tension",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "boss_rashid",
+      "path": "res://assets/audio/music/boss_rashid.ogg",
+      "level": 12,
+      "role": "boss",
+      "bpm": 134,
+      "mode": "hijaz",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "l13_sinai_combat",
+      "path": "res://assets/audio/music/l13_sinai_combat.ogg",
+      "level": 13,
+      "role": "combat",
+      "bpm": 116,
+      "mode": "phrygian_dom",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "l14_mine_combat",
+      "path": "res://assets/audio/music/l14_mine_combat.ogg",
+      "level": 14,
+      "role": "combat",
+      "bpm": 124,
+      "mode": "double_harm",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "l15_shrine_combat",
+      "path": "res://assets/audio/music/l15_shrine_combat.ogg",
+      "level": 15,
+      "role": "combat",
+      "bpm": 132,
+      "mode": "double_harm",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    },
+    {
+      "stem": "l16_summit_approach",
+      "path": "res://assets/audio/music/l16_summit_approach.ogg",
+      "level": 16,
+      "role": "explore",
+      "bpm": 82,
+      "mode": "hijaz",
+      "status": "TEMP_PROCEDURAL_SCORE"
+    }
+  ],
+  "level_map": {
+    "3": {
+      "explore": "res://assets/audio/music/l1_harbor_explore.ogg",
+      "combat": "res://assets/audio/music/l3_viaduct_chase.ogg"
+    },
+    "4": {
+      "explore": "res://assets/audio/music/l4_auction_explore.ogg",
+      "combat": "res://assets/audio/music/l4_auction_combat.ogg"
+    },
+    "5": {
+      "explore": "res://assets/audio/music/l5_pyramid_explore.ogg",
+      "combat": "res://assets/audio/music/l5_pyramid_combat.ogg"
+    },
+    "6": {
+      "explore": "res://assets/audio/music/l6_crypt_explore.ogg",
+      "combat": "res://assets/audio/music/boss_sand_warden.ogg"
+    },
+    "7": {
+      "explore": "res://assets/audio/music/l7_bent_interior.ogg",
+      "combat": "res://assets/audio/music/l6_crypt_explore.ogg"
+    },
+    "8": {
+      "explore": "res://assets/audio/music/l9_red_kiln.ogg",
+      "combat": "res://assets/audio/music/l8_red_pyramid_combat.ogg"
+    },
+    "9": {
+      "explore": "res://assets/audio/music/l10_aswan_quarry.ogg",
+      "combat": "res://assets/audio/music/l9_obelisk_combat.ogg"
+    },
+    "10": {
+      "explore": "res://assets/audio/music/l10_aswan_quarry.ogg",
+      "combat": "res://assets/audio/music/boss_gunship_rig.ogg"
+    },
+    "11": {
+      "explore": "res://assets/audio/music/l12_nile_barge.ogg",
+      "combat": "res://assets/audio/music/l11_barge_combat.ogg"
+    },
+    "12": {
+      "explore": "res://assets/audio/music/l12_prison_explore.ogg",
+      "combat": "res://assets/audio/music/boss_rashid.ogg"
+    },
+    "13": {
+      "explore": "res://assets/audio/music/l15_sinai_cliff.ogg",
+      "combat": "res://assets/audio/music/l13_sinai_combat.ogg"
+    },
+    "14": {
+      "explore": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+      "combat": "res://assets/audio/music/l14_mine_combat.ogg"
+    },
+    "15": {
+      "explore": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+      "combat": "res://assets/audio/music/l15_shrine_combat.ogg"
+    },
+    "16": {
+      "explore": "res://assets/audio/music/l16_summit_approach.ogg",
+      "combat": "res://assets/audio/music/boss_duel_finale.ogg"
+    }
+  }
+}

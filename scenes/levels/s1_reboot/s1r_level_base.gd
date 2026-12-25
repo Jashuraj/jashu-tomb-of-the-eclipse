@@ -140,6 +140,10 @@ var workers_capture_arrived: bool = false
 var rashid_captured_by_workers: bool = false
 var _allies: Array[Dictionary] = []
 var ally_attacks_landed: int = 0
+var _speaker_npcs: Dictionary = {}
+var _active_talking_sprites: Array[AnimatedSprite3D] = []
+var props_loaded_count: int = 0
+var _props_root: Node3D = null
 
 var _trap_controller: TrapSequenceController = null
 var _comic_layer: CanvasLayer = null
@@ -195,6 +199,8 @@ func _ready() -> void:
 	player.gold_changed.emit(player.gold)
 	player.died.connect(_on_player_died)
 	player.stone_recall_requested.connect(_open_mind_room)
+	DialogueManager.dialogue_started.connect(_on_dialogue_started)
+	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
 	EclipseAAATheme.style_primary_button(interact_btn)
 	EclipseAAATheme.style_header(status_label, 14, EclipseAAATheme.GOLD_BRIGHT)
 	interact_btn.pressed.connect(trigger_active_interaction)
@@ -214,6 +220,7 @@ func _ready() -> void:
 	_build_checkpoints()
 	_build_pickups_and_shards()
 	_build_npcs_and_oath_stone()
+	_build_decorative_props()
 	_build_enemies()
 	_build_exit_marker()
 	_build_zone_lights()
@@ -265,6 +272,11 @@ func _exit_tree() -> void:
 		_active_mind_room = null
 	if CheckpointManager.checkpoint_activated.is_connected(_on_checkpoint_activated):
 		CheckpointManager.checkpoint_activated.disconnect(_on_checkpoint_activated)
+	if DialogueManager.dialogue_started.is_connected(_on_dialogue_started):
+		DialogueManager.dialogue_started.disconnect(_on_dialogue_started)
+	if DialogueManager.dialogue_ended.is_connected(_on_dialogue_ended):
+		DialogueManager.dialogue_ended.disconnect(_on_dialogue_ended)
+	_restore_talking_npcs_to_idle()
 	AudioManager.stop_vo()
 	AudioManager.stop_all_sfx_3d()
 	Engine.time_scale = 1.0
@@ -780,25 +792,34 @@ func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
 	var meta_p: String = ""
 	var cell: int = 256
 	var idle_key: String = "idle"
+	var talk_key: String = ""
 	var atk_key: String = ""
+	var walk_sheet_p: String = ""
+	var walk_meta_p: String = ""
 	var y_off: float = 1.02
 	match sheet_kind:
 		"hold_worker":
 			sheet_p = "res://assets/sprites/npcs/hold_worker_sheet.png"
 			meta_p = "res://assets/sprites/npcs/hold_worker_sheet_meta.json"
+			walk_sheet_p = "res://assets/sprites/npcs/hold_worker_walk_sheet.png"
+			walk_meta_p = "res://assets/sprites/npcs/hold_worker_walk_sheet_meta.json"
 			idle_key = "idle"
+			talk_key = "warn"
 		"nour":
 			sheet_p = "res://assets/sprites/npcs/nour_sheet.png"
 			meta_p = "res://assets/sprites/npcs/nour_sheet_meta.json"
 			idle_key = "nour_idle"
+			talk_key = "nour_talk"
 		"khaled":
 			sheet_p = "res://assets/sprites/npcs/tariq_khaled_sheet.png"
 			meta_p = "res://assets/sprites/npcs/tariq_khaled_sheet_meta.json"
 			idle_key = "khaled_idle"
+			talk_key = "khaled_talk"
 		"tariq":
 			sheet_p = "res://assets/sprites/npcs/tariq_khaled_sheet.png"
 			meta_p = "res://assets/sprites/npcs/tariq_khaled_sheet_meta.json"
 			idle_key = "tariq_idle"
+			talk_key = "tariq_talk"
 		"kareem_ally":
 			sheet_p = "res://assets/sprites/enemies/boss_kareem_sheet.png"
 			meta_p = "res://assets/sprites/enemies/boss_kareem_sheet_meta.json"
@@ -834,8 +855,32 @@ func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
 			at.region = Rect2(int(pair[0]) * cell, int(pair[1]) * cell, cell, cell)
 			sf.add_frame(dst, at)
 	add_anim.call(&"idle", idle_key, 5.0, true)
+	if not talk_key.is_empty():
+		add_anim.call(&"talk", talk_key, 5.5, true)
 	if not atk_key.is_empty():
 		add_anim.call(&"attack", atk_key, 10.0, false)
+	if not walk_sheet_p.is_empty() and ResourceLoader.exists(walk_sheet_p) and FileAccess.file_exists(walk_meta_p):
+		var wtex: Texture2D = load(walk_sheet_p) as Texture2D
+		var wf: FileAccess = FileAccess.open(walk_meta_p, FileAccess.READ)
+		if wtex != null and wf != null:
+			var wp_parsed: Variant = JSON.parse_string(wf.get_as_text())
+			wf.close()
+			if typeof(wp_parsed) == TYPE_DICTIONARY:
+				var wd: Dictionary = wp_parsed as Dictionary
+				var wcell: int = int(wd.get("cell_size", cell))
+				var wentry: Dictionary = wd.get("animations", {}).get("walk", {})
+				var wframes: Array = wentry.get("frames", [])
+				if not wframes.is_empty():
+					if sf.has_animation(&"walk"):
+						sf.remove_animation(&"walk")
+					sf.add_animation(&"walk")
+					sf.set_animation_speed(&"walk", float(wentry.get("fps", 7.5)))
+					sf.set_animation_loop(&"walk", bool(wentry.get("loop", true)))
+					for pair: Variant in wframes:
+						var wat := AtlasTexture.new()
+						wat.atlas = wtex
+						wat.region = Rect2(int(pair[0]) * wcell, int(pair[1]) * wcell, wcell, wcell)
+						sf.add_frame(&"walk", wat)
 	if not sf.has_animation(&"idle"):
 		return null
 	var sp := AnimatedSprite3D.new()
@@ -848,6 +893,91 @@ func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
 	sp.position = Vector3(0.0, y_off, 0.0)
 	sp.play(&"idle")
 	return sp
+
+
+func _build_decorative_props() -> void:
+	var prop_list: Variant = level_data.get("props", [])
+	if typeof(prop_list) != TYPE_ARRAY or (prop_list as Array).is_empty():
+		return
+	if _props_root == null:
+		_props_root = Node3D.new()
+		_props_root.name = "DecorativeProps"
+		world_root.add_child(_props_root)
+	var seen_ids: Dictionary = {}
+	for p_raw: Variant in (prop_list as Array):
+		if typeof(p_raw) != TYPE_DICTIONARY:
+			continue
+		var p: Dictionary = p_raw as Dictionary
+		var pid: String = str(p.get("id", "")).strip_edges()
+		if pid.is_empty():
+			push_warning("S1RebootLevelBase: decorative prop missing id on L%02d" % level_num)
+			continue
+		if seen_ids.has(pid):
+			push_warning("S1RebootLevelBase: duplicate decorative prop id '%s' on L%02d" % [pid, level_num])
+			continue
+		seen_ids[pid] = true
+		var asset_p: String = str(p.get("asset", "")).strip_edges()
+		if not asset_p.begins_with("res://") or not ResourceLoader.exists(asset_p):
+			push_warning("S1RebootLevelBase: missing prop asset '%s' (id=%s)" % [asset_p, pid])
+			continue
+		var tex: Texture2D = load(asset_p) as Texture2D
+		if tex == null:
+			continue
+		var sp := Sprite3D.new()
+		sp.name = pid
+		sp.texture = tex
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.shaded = bool(p.get("shaded", true))
+		var depth_layer: String = str(p.get("depth_layer", "midground"))
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if depth_layer == "midground" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sp.pixel_size = float(p.get("scale", 0.0055))
+		sp.flip_h = bool(p.get("flip_h", false))
+		var pos_arr: Array = p.get("position", [0.0, 0.0, -1.6])
+		var px: float = float(pos_arr[0]) if pos_arr.size() > 0 else 0.0
+		var py: float = float(pos_arr[1]) if pos_arr.size() > 1 else 0.0
+		var pz: float = float(pos_arr[2]) if pos_arr.size() > 2 else -1.6
+		if depth_layer == "background" and pz > -2.4:
+			pz = -2.4
+		sp.position = Vector3(px, py, pz)
+		var rot_arr: Array = p.get("rotation_degrees", [0.0, 0.0, 0.0])
+		if rot_arr.size() >= 3:
+			sp.rotation_degrees = Vector3(float(rot_arr[0]), float(rot_arr[1]), float(rot_arr[2]))
+		var tint_hex: String = str(p.get("tint_hex", ""))
+		if not tint_hex.is_empty():
+			sp.modulate = Color.from_string(tint_hex, Color.WHITE)
+		_props_root.add_child(sp)
+		props_loaded_count += 1
+
+
+func _restore_talking_npcs_to_idle() -> void:
+	for sp: AnimatedSprite3D in _active_talking_sprites:
+		if is_instance_valid(sp) and sp.sprite_frames != null and sp.sprite_frames.has_animation(&"idle"):
+			sp.play(&"idle")
+	_active_talking_sprites.clear()
+
+
+func _on_dialogue_started(speaker: String, _line: String) -> void:
+	_restore_talking_npcs_to_idle()
+	var key: String = speaker.to_lower().strip_edges()
+	if key.begins_with("old "):
+		key = key.trim_prefix("old ")
+	if key.begins_with("dr. "):
+		key = key.trim_prefix("dr. ")
+	if key.begins_with("captain "):
+		key = key.trim_prefix("captain ")
+	for map_key: Variant in _speaker_npcs.keys():
+		var mk: String = str(map_key)
+		if key == mk or key.contains(mk) or mk.contains(key):
+			for sp_raw: Variant in (_speaker_npcs[map_key] as Array):
+				var sp: AnimatedSprite3D = sp_raw as AnimatedSprite3D
+				if is_instance_valid(sp) and sp.sprite_frames != null and sp.sprite_frames.has_animation(&"talk"):
+					sp.play(&"talk")
+					_active_talking_sprites.append(sp)
+
+
+func _on_dialogue_ended() -> void:
+	_restore_talking_npcs_to_idle()
 
 
 func _build_npcs_and_oath_stone() -> void:
@@ -885,6 +1015,15 @@ func _build_npcs_and_oath_stone() -> void:
 		tag.outline_modulate = Color(0.02, 0.03, 0.05, 0.95)
 		root.add_child(tag)
 		npcs_root.add_child(root)
+		if sp != null:
+			var spk_key: String = nname.to_lower().strip_edges()
+			if not _speaker_npcs.has(spk_key):
+				_speaker_npcs[spk_key] = []
+			(_speaker_npcs[spk_key] as Array).append(sp)
+			if sheet_kind == "hold_worker":
+				if not _speaker_npcs.has("quarry worker"):
+					_speaker_npcs["quarry worker"] = []
+				(_speaker_npcs["quarry worker"] as Array).append(sp)
 		if role == "prison_worker":
 			_prison_workers.append({"node": root, "sprite": sp, "home_x": nx, "freed": false})
 		elif role == "fighting_ally":
@@ -1013,7 +1152,7 @@ func _free_prison_workers() -> void:
 			_cancel_worker_tween(i)
 			var target_x: float = 39.2 + float(i) * 1.65
 			if sp != null:
-				sp.flip_h = (target_x < n.position.x)
+				sp.flip_h = (target_x > n.position.x)
 				if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"walk"):
 					sp.play(&"walk")
 			var tw: Tween = create_tween()
@@ -1050,7 +1189,7 @@ func _escort_workers_to_capture_boss(boss_pos: Vector3) -> void:
 		var dist: float = absf(dest_x - n.position.x)
 		var dur: float = clampf(dist / 18.0, 0.80, 1.45)
 		if sp != null:
-			sp.flip_h = (dest_x < n.position.x)
+			sp.flip_h = (dest_x > n.position.x)
 			if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"walk"):
 				sp.play(&"walk")
 		_worker_capture_pending += 1
@@ -1063,7 +1202,7 @@ func _escort_workers_to_capture_boss(boss_pos: Vector3) -> void:
 			if not is_instance_valid(self) or not is_instance_valid(n):
 				return
 			if is_instance_valid(sp):
-				sp.flip_h = (dest_x > boss_pos.x)
+				sp.flip_h = (dest_x < boss_pos.x)
 				if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"idle"):
 					sp.play(&"idle")
 			_worker_capture_pending = maxi(0, _worker_capture_pending - 1)
@@ -1407,7 +1546,10 @@ func _update_story_beats() -> void:
 			var spk: String = str(sb.get("speaker", "Narrator"))
 			var ln: String = str(sb.get("line", ""))
 			if not ln.is_empty():
-				DialogueManager.show_line(spk, ln, "", str(sb.get("mode", "pill")))
+				var vo_p: String = str(sb.get("vo_path", ""))
+				if not vo_p.is_empty() and not ResourceLoader.exists(vo_p):
+					vo_p = ""
+				DialogueManager.show_line(spk, ln, vo_p, str(sb.get("mode", "pill")))
 			if bid == "l13_cup_vision":
 				AudioManager.play_sfx(&"s1_story_tea_pour_cup", 0.0, -2.0)
 			elif bid == "l13_vision_2":

@@ -1,0 +1,33 @@
+{
+  "source": "strip_hold_worker_walk_106775d0.png",
+  "cell_size": 256,
+  "columns": 4,
+  "rows": 1,
+  "baseline_y": 246,
+  "pixel_size": 0.008,
+  "facing": "left",
+  "animations": {
+    "walk": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "fps": 7.5,
+      "loop": true
+    }
+  }
+}

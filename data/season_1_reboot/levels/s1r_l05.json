@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
     "wall_texture": "res://assets/textures/bent_pyramid/tex_corbelled_stone.png",
     "music_explore": "res://assets/audio/music/l5_pyramid_explore.ogg",
-    "music_combat": "res://assets/audio/music/l1_harbor_combat.ogg",
+    "music_combat": "res://assets/audio/music/l5_pyramid_combat.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -194,14 +194,14 @@
       "x": 19.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 UPPER RAMP"
+      "hud_label": "CHECKPOINT — UPPER RAMP"
     },
     {
       "id": "s1r_l05_cp_2",
       "x": 78.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 BENT SEAL"
+      "hud_label": "CHECKPOINT — BENT SEAL"
     }
   ],
   "pickups": {
@@ -293,17 +293,147 @@
       "id": "l05_ws_tip",
       "x_trigger": 7.0,
       "speaker": "Nour",
-      "line": "Kareem's Dahshur map marks steep stone ahead. Use Weight Shift [Q] to stay on the wall."
+      "line": "Kareem's Dahshur map marks steep stone ahead. Use Weight Shift [Q] to stay on the wall.",
+      "vo_path": "res://assets/audio/voice/s1/l05/L05_WS_TIP.ogg"
     },
     {
       "id": "l05_seal_seen",
       "x_trigger": 94.0,
       "speaker": "Jashu",
-      "line": "Fresh air leaks through that hidden seal. Something big is behind this wall."
+      "line": "Fresh air leaks through that hidden seal. Something big is behind this wall.",
+      "vo_path": "res://assets/audio/voice/s1/l05/L05_SEAL_SEEN.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l05_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l05_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L05_PillarA",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        8.5,
+        1.699,
+        -2.25
+      ],
+      "scale": 0.00447,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L05_BrazierA",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        16.0,
+        0.65,
+        -1.65
+      ],
+      "scale": 0.00171,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L05_ReliefA",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        26.0,
+        1.199,
+        -2.2
+      ],
+      "scale": 0.00325,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L05_PillarB",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        52.0,
+        1.699,
+        -2.25
+      ],
+      "scale": 0.00447,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L05_SconceA",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        64.0,
+        0.624,
+        -2.1
+      ],
+      "scale": 0.00166,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L05_BrazierB",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        92.0,
+        0.65,
+        -1.65
+      ],
+      "scale": 0.00171,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L05_DoorSeal",
+      "asset": "res://assets/sprites/props/prop_tomb_door.png",
+      "position": [
+        112.0,
+        1.601,
+        -2.2
+      ],
+      "scale": 0.00427,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    }
+  ]
 }

@@ -821,12 +821,17 @@ func _build_interactables_and_crate_09() -> void:
 	v_cs.shape = v_sh
 	van.add_child(v_cs)
 	_add_prop("EscapeVanSprite", PROP_VAN, Vector3(277.5, 1.18, -0.25), 0.00585)
+	van.validator = func(_p: JashuPlayer, notify_reject: bool) -> bool:
+		if not extraction_started or level_completed:
+			return false
+		var crate_near: bool = is_carrying_crate_09() or (_crate_09_root != null and _crate_09_root.global_position.distance_to(van.global_position) <= 6.0)
+		if not crate_near:
+			if notify_reject:
+				_show_crate_warning("Retrieve Crate 09 before leaving Pier Nine!")
+			return false
+		return true
 	van.exit_reached.connect(func(_p: JashuPlayer) -> void:
 		if extraction_started and not level_completed:
-			var crate_near: bool = is_carrying_crate_09() or (_crate_09_root != null and _crate_09_root.global_position.distance_to(van.global_position) <= 6.0)
-			if not crate_near:
-				_show_crate_warning("Retrieve Crate 09 before leaving Pier Nine!")
-				return
 			load_crate_09_into_van()
 			complete_level()
 	)

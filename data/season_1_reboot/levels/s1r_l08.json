@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
     "wall_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
     "music_explore": "res://assets/audio/music/l9_red_kiln.ogg",
-    "music_combat": "res://assets/audio/music/l1_harbor_combat.ogg",
+    "music_combat": "res://assets/audio/music/l8_red_pyramid_combat.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -149,14 +149,14 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 43\u00b0 HALL"
+      "hud_label": "CHECKPOINT — 43° HALL"
     },
     {
       "id": "s1r_l08_cp_2",
       "x": 88.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 MURAL CHAMBER"
+      "hud_label": "CHECKPOINT — MURAL CHAMBER"
     }
   ],
   "pickups": {
@@ -256,17 +256,147 @@
       "id": "l08_start",
       "x_trigger": 8.0,
       "speaker": "Nour",
-      "line": "That old iron came straight from this Red Pyramid room. Khaled went silent when I asked."
+      "line": "That old iron came straight from this Red Pyramid room. Khaled went silent when I asked.",
+      "vo_path": "res://assets/audio/voice/s1/l08/L08_START.ogg"
     },
     {
       "id": "l08_mural",
       "x_trigger": 93.0,
       "speaker": "Nour",
-      "line": "Look at Spell 30B on the back of Shard 2 \u2014 it's carved backwards!"
+      "line": "Look at Spell 30B on the back of Shard 2 — it's carved backwards!",
+      "vo_path": "res://assets/audio/voice/s1/l08/L08_MURAL.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l08_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l08_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L08_PillarA",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        9.0,
+        1.725,
+        -2.25
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L08_ReliefBackwards",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        19.0,
+        1.299,
+        -2.3
+      ],
+      "scale": 0.00352,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L08_BrazierA",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        38.0,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L08_MirrorA",
+      "asset": "res://assets/sprites/props/prop_mirror_plate.png",
+      "position": [
+        61.0,
+        0.901,
+        -1.85
+      ],
+      "scale": 0.00344,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L08_StelaMid",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        76.0,
+        1.375,
+        -2.35
+      ],
+      "scale": 0.00358,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L08_BrazierB",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        98.0,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L08_ArchExit",
+      "asset": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "position": [
+        116.0,
+        1.626,
+        -2.35
+      ],
+      "scale": 0.00437,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    }
+  ]
 }

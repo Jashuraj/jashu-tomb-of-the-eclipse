@@ -200,11 +200,36 @@ func _run_all() -> void:
 	_assert(lvl.is_carrying_crate_09(), "Crate 09 lost on timer fail retry!")
 	_assert(lvl.extract_time_remaining > 125.0, "Extraction timer fail did not restore 2:15 countdown")
 
+	# 8b. B-004 / T-021 mandatory regression: early van entry without Crate 09 MUST NOT latch trigger.
+	var van: LevelExitVan = lvl.find_child("RecoveryVan", true, false) as LevelExitVan
+	_assert(van != null, "RecoveryVan node missing")
+	for _sf: int in 15:
+		if lvl.player.is_on_floor():
+			break
+		await tree.physics_frame
+	var drop_ok: bool = lvl.set_down_crate_09()
+	_assert(drop_ok and not lvl.is_carrying_crate_09(), "Failed to drop Crate 09 before early van entry test")
+	lvl._crate_09_root.global_position = Vector3(260.0, 0.45, 0.0) # > 6 m from van (277.5)
 	lvl.player.global_position = Vector3(277.5, 0.8, 0.0)
 	for _i: int in 4:
 		await tree.physics_frame
-	_assert(lvl.crate_09_loaded_in_van and not lvl.is_carrying_crate_09(), "Crate 09 not placed into van on arrival")
-	_assert(lvl.level_completed, "Van arrival did not complete Level 01")
+	_assert(not lvl.level_completed and not lvl.crate_09_loaded_in_van, "Early van entry (>6m crate) must NOT complete Level 01")
+	_assert(not van.is_completed(), "RecoveryVan must NOT latch _done when rejected")
+	# Duplicate entry event while still missing crate must remain uncompleted and retryable.
+	van._on_body_entered(lvl.player)
+	for _i: int in 2:
+		await tree.physics_frame
+	_assert(not lvl.level_completed and not van.is_completed(), "Repeated rejected van entry must remain unlatched")
+	# Bring Crate 09 within 6 m while player stays INSIDE van overlap (no leave/re-enter required).
+	lvl._crate_09_root.global_position = Vector3(273.5, 0.45, 0.0)
+	for _i: int in 4:
+		await tree.physics_frame
+	_assert(lvl.crate_09_loaded_in_van and lvl.level_completed, "Van must complete once Crate 09 enters 6m range while player overlaps")
+	_assert(van.is_completed(), "RecoveryVan must latch _done after valid completion")
+	_assert(str(SaveManager.current_data.get("reboot_resume_scene", "")) == "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn", "reboot_resume_scene must point to reboot L02")
+	# Verify duplicate body_entered after completion cannot double-fire.
+	van._on_body_entered(lvl.player)
+	_assert(lvl.level_completed and van.is_completed(), "Post-completion van entry must stay latched")
 	var q_lbl: Label = lvl.find_child("FinalQuestionLabel", true, false) as Label
 	var next_btn: Button = lvl.find_child("NextLevelBtn", true, false) as Button
 	_assert(q_lbl != null and q_lbl.text == "Why is something knocking inside the box?", "Ending question mismatch")

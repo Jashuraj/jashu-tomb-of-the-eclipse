@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
     "wall_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
     "music_explore": "res://assets/audio/music/l17_turquoise_tombs.ogg",
-    "music_combat": "res://assets/audio/music/l17_turquoise_tombs.ogg",
+    "music_combat": "res://assets/audio/music/l14_mine_combat.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -167,14 +167,14 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 ALPHABET GATE"
+      "hud_label": "CHECKPOINT — ALPHABET GATE"
     },
     {
       "id": "s1r_l14_cp_2",
       "x": 66.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SEALED WARD"
+      "hud_label": "CHECKPOINT — SEALED WARD"
     }
   ],
   "pickups": {
@@ -269,17 +269,147 @@
       "id": "l14_cold",
       "x_trigger": 7.0,
       "speaker": "Jashu",
-      "line": "Cold air pours from these turquoise tunnels. Old letters glow right off the rock."
+      "line": "Cold air pours from these turquoise tunnels. Old letters glow right off the rock.",
+      "vo_path": "res://assets/audio/voice/s1/l14/L14_COLD.ogg"
     },
     {
       "id": "l14_husk",
       "x_trigger": 76.0,
       "speaker": "Jashu",
-      "line": "The ward just snapped \u2014 something wrapped in linen just stood up!"
+      "line": "The ward just snapped — something wrapped in linen just stood up!",
+      "vo_path": "res://assets/audio/voice/s1/l14/L14_HUSK.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l14_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l14_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L14_MineCartA",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        9.5,
+        0.626,
+        -1.7
+      ],
+      "scale": 0.00163,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L14_WoodBraceA",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        16.0,
+        1.175,
+        -1.95
+      ],
+      "scale": 0.00569,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L14_ReliefAlpha",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        28.0,
+        1.251,
+        -2.25
+      ],
+      "scale": 0.00339,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L14_SarcophagusHint",
+      "asset": "res://assets/sprites/props/prop_sarcophagus.png",
+      "position": [
+        56.0,
+        0.776,
+        -1.9
+      ],
+      "scale": 0.00202,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L14_BrazierReveal",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        72.0,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L14_WoodBraceB",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        88.0,
+        1.175,
+        -1.95
+      ],
+      "scale": 0.00569,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L14_MineCartB",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        104.0,
+        0.626,
+        -1.75
+      ],
+      "scale": 0.00163,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    }
+  ]
 }

@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
     "wall_texture": "res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
     "music_explore": "res://assets/audio/music/l15_sinai_cliff.ogg",
-    "music_combat": "res://assets/audio/music/l1_harbor_combat.ogg",
+    "music_combat": "res://assets/audio/music/l13_sinai_combat.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -132,14 +132,14 @@
       "x": 16.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 TEA FIRE"
+      "hud_label": "CHECKPOINT — TEA FIRE"
     },
     {
       "id": "s1r_l13_cp_2",
       "x": 68.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 STANDING STONES"
+      "hud_label": "CHECKPOINT — STANDING STONES"
     }
   ],
   "pickups": {
@@ -233,17 +233,129 @@
       "id": "l13_cup_vision",
       "x_trigger": 14.0,
       "speaker": "Old Khaled",
-      "line": "Drink up, boy. The Sinai night turns cold... wait \u2014 why are you staring at the cup?"
+      "line": "Drink up, boy. The Sinai night turns cold... wait — why are you staring at the cup?",
+      "vo_path": "res://assets/audio/voice/s1/l13/L13_CUP_VISION.ogg"
     },
     {
       "id": "l13_vision_2",
       "x_trigger": 52.0,
       "speaker": "Jashu",
-      "line": "My head is spinning... I just saw a golden banquet cup and wrapped shadows in the haze."
+      "line": "My head is spinning... I just saw a golden banquet cup and wrapped shadows in the haze.",
+      "vo_path": "res://assets/audio/voice/s1/l13/L13_VISION_2.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l13_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l13_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L13_BrazierCamp",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        10.5,
+        0.623,
+        -1.65
+      ],
+      "scale": 0.00164,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L13_StelaA",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        22.0,
+        1.501,
+        -2.3
+      ],
+      "scale": 0.00391,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L13_BoulderA",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        32.0,
+        0.676,
+        -1.8
+      ],
+      "scale": 0.00176,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L13_StelaB",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        46.0,
+        1.551,
+        -2.35
+      ],
+      "scale": 0.00404,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L13_StelaC",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        74.0,
+        1.501,
+        -2.3
+      ],
+      "scale": 0.00391,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L13_BrazierEnd",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        95.0,
+        0.623,
+        -1.65
+      ],
+      "scale": 0.00164,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    }
+  ]
 }

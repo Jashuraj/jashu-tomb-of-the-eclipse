@@ -181,14 +181,14 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 FORE HOLD"
+      "hud_label": "CHECKPOINT — FORE HOLD"
     },
     {
       "id": "s1r_l04_cp_2",
       "x": 79.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 AUCTION VAULT"
+      "hud_label": "CHECKPOINT — AUCTION VAULT"
     }
   ],
   "pickups": {
@@ -305,17 +305,165 @@
       "id": "l04_intro",
       "x_trigger": 6.0,
       "speaker": "Jashu",
-      "line": "The manifest pointed right here. Shard 1 is locked in Kareem's cargo vault."
+      "line": "The manifest pointed right here. Shard 1 is locked in Kareem's cargo vault.",
+      "vo_path": "res://assets/audio/voice/s1/l04/L04_INTRO.ogg"
     },
     {
       "id": "l04_flee",
       "x_trigger": 99.0,
       "speaker": "Nour",
-      "line": "That clay tag reads Nesu-Nakht! And Kareem just ran \u2014 he looked terrified of it."
+      "line": "That clay tag reads Nesu-Nakht! And Kareem just ran — he looked terrified of it.",
+      "vo_path": "res://assets/audio/voice/s1/l04/L04_FLEE.ogg"
     }
   ],
   "comics": {
     "opening": "res://data/season_1_reboot/comics/s1_l04_opening.json",
     "ending": "res://data/season_1_reboot/comics/s1_l04_ending.json"
-  }
+  },
+  "props": [
+    {
+      "id": "L04_BollardA",
+      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "position": [
+        8.0,
+        0.526,
+        -1.65
+      ],
+      "scale": 0.00145,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L04_BarrelsA",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        15.0,
+        0.624,
+        -1.75
+      ],
+      "scale": 0.002,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L04_CrateA",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        23.5,
+        0.551,
+        -1.7
+      ],
+      "scale": 0.00237,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L04_LanternA",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        36.0,
+        0.599,
+        -2.1
+      ],
+      "scale": 0.00156,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L04_BollardB",
+      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "position": [
+        53.0,
+        0.526,
+        -1.65
+      ],
+      "scale": 0.00145,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L04_CrateB",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        66.0,
+        0.574,
+        -1.75
+      ],
+      "scale": 0.00247,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "L04_BrazierVault",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        95.0,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L04_ArchVault",
+      "asset": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "position": [
+        111.0,
+        1.652,
+        -2.35
+      ],
+      "scale": 0.00444,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    }
+  ]
 }

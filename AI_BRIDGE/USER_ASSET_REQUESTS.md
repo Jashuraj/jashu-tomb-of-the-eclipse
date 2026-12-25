@@ -1,18 +1,20 @@
 # User-Generated Art Asset Requests — Season 1 (`T-017`)
 
-**Status:** Audit complete against `ai/season1-production` (`aff745a`).
-**Local drop folder created:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY\raw_art\user_generated_s1\` (local-only via `.gdignore`; never commit raw PNGs).
-**Deferred (DO NOT generate now):** Final comic panels (`L02–L16`), final VO recordings (`D10`), and replacement level panoramas (all 20 painted backdrops already exist!).
+**Status:** **UA-01..UA-04 + L06/L10 arena backdrops ALL INTEGRATED AND VERIFIED (`2026-12-25`).**
+**Local drop folder:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY\raw_art\user_generated_s1\` (user dropped all 6 PNGs directly into `raw_art/`, preserved untouched).
+**Deferred (DO NOT generate now):** Final comic panels (`L02–L16`), final human VO recordings (`D10`).
 
 ## Summary Table
 
-| ID | Priority | Asset | Local Drop Filename | Project Destination Path | Dimensions / Grid | Baseline / Cell | Runtime Consumer |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `UA-01` | **HIGH** | Jashu Ledge Grip & Climb Add-on Strip | `jashu_ledge_addon_sheet.png` | `res://assets/sprites/player/jashu_ledge_addon_sheet.png` | `2048x1024` (`8x4` cells) or separate strips | `256x256` cell, `baseline_y=246` | `scenes/player/Jashu.gd` (already wired at lines `27-28, 358-403`) |
-| `UA-02` | **HIGH** | Quarry Worker Walk Strip (L12) | `hold_worker_walk_sheet.png` | `res://assets/sprites/npcs/hold_worker_walk_sheet.png` | `1536x256` (`6x1` horizontal) | `256x256` cell, `baseline_y=246` | `scenes/levels/s1_reboot/s1r_level_base.gd` (`_create_npc_sprite` + worker capture tween) |
-| `UA-03` | **HIGH** | Captain Rashid Empty-Handed Surrender Strip (L12) | `boss_rashid_surrender_strip.png` | `res://assets/sprites/enemies/boss_rashid_surrender_strip.png` | `1280x320` (`4x1` horizontal) | `320x320` cell, `baseline_y=310` | `scenes/enemies/boss_duelist.gd` (`_surrender()`, needs small loader hook) |
-| `UA-04` | **HIGH** | Kareem Empty-Handed Stand-Down Strip (L16) | `boss_kareem_surrender_strip.png` | `res://assets/sprites/enemies/boss_kareem_surrender_strip.png` | `1280x320` (`4x1` horizontal) | `320x320` cell, `baseline_y=310` | `scenes/enemies/boss_duelist.gd` (`_surrender()`, needs small loader hook) |
-| `UA-05` | **OPTIONAL** | Seamless Quarry Steel Grate Tile (L09/L10) | `tex_quarry_steel_grate.png` | `res://assets/textures/aswan_quarry/tex_quarry_steel_grate.png` | `512x512` seamless tile | Full-bleed opaque | `scenes/levels/s1_reboot/s1r_level_base.gd` (`_mat_steel` currently reuses `tex_ship_steel_deck.png`) |
+| ID | Status | Asset | Project Destination Path | Dimensions / Grid | Runtime Consumer |
+| --- | --- | --- | --- | --- | --- |
+| `UA-01` | **INTEGRATED** | Jashu Ledge Grip & Climb Add-on | `res://assets/sprites/player/jashu_ledge_addon_sheet.png` | `1024x512` (`4x2`, `256px` cells, `baseline_y=248`) | `Jashu.gd` (all 7 ledge keys verified bound) |
+| `UA-02` | **INTEGRATED** | Quarry Worker Walk Strip (L12) | `res://assets/sprites/npcs/hold_worker_walk_sheet.png` | `1024x256` (`4x1`, `256px` cells, `baseline_y=246`, left-facing) | `s1r_level_base.gd` (`walk` active on L12 capture) |
+| `UA-03` | **INTEGRATED** | Captain Rashid Empty-Handed Surrender | `res://assets/sprites/enemies/boss_rashid_surrender_strip.png` | `1920x320` (`6x1`, `320px` cells, `baseline_y=310`) | `boss_duelist.gd` (`surrender` verified in `prod_l12_rashid_capture.png`) |
+| `UA-04` | **INTEGRATED** | Kareem Empty-Handed Stand-Down | `res://assets/sprites/enemies/boss_kareem_surrender_strip.png` | `1920x320` (`6x1`, `320px` cells, `baseline_y=310`) | `boss_duelist.gd` (`surrender` verified in `prod_l16_kareem_standdown.png`) |
+| `BG-L06` | **INTEGRATED** | Sand Warden Arena Backdrop | `res://assets/textures/backgrounds/bg_l06_sand_warden_arena.png` | `1920x1080` (watermark unblended cleanly) | `s1r_l06.json` (`prod_l06_sand_warden.png`) |
+| `BG-L10` | **INTEGRATED** | Gunship Rig Quarry Arena Backdrop | `res://assets/textures/backgrounds/bg_l10_gunship_rig_arena.png` | `1920x1080` (watermark unblended cleanly) | `s1r_l10.json` (`prod_l10_gunship_arena.png`) |
+| `UA-05` | OPTIONAL | Seamless Quarry Steel Grate Tile | `res://assets/textures/aswan_quarry/tex_quarry_steel_grate.png` | `512x512` | `_mat_steel` currently uses riveted `tex_ship_steel_deck.png` |
 
 ---
 

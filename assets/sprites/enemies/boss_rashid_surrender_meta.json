@@ -1,0 +1,41 @@
+{
+  "source": "strip_rashid_surrender_64870075.png",
+  "cell_size": 320,
+  "columns": 6,
+  "rows": 1,
+  "baseline_y": 310,
+  "pixel_size": 0.008,
+  "facing": "right",
+  "animations": {
+    "surrender": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "fps": 5.5,
+      "loop": false
+    }
+  }
+}
