@@ -23,3 +23,20 @@ None open in the active Season I Reboot code suites (`B-001`, `B-002`, `B-003` a
 
 ### Review boundaries
 - D08 remains protected: never open, read, edit, format, restore, migrate, rename, stage or commit `data/levels/s1_l02.json`.
+
+
+## Confirmed L01 crate-delivery trigger defect — B-004 (2026-12-25, P0)
+
+**User-observed failure:** After clearing all final enemies, the player goes to the van without the crate (or before it is within range), then later picks up/retrieves Crate 09 and the level does not advance to L02.
+
+**Source-confirmed likely root cause:**
+- scenes/interactables/level_exit_van.gd _on_body_entered() sets _done = true and then emits exit_reached.
+- L01's callback in s1r_l01_pier_nine.gd may reject the attempt if is_carrying_crate_09() is false and the crate is farther than six metres.
+- The rejection returns, but the van trigger is already latched. If the player is still overlapping, there is no second body_entered after pickup; completion never fires.
+- This is a source-review finding consistent with the user report; Antigravity must reproduce in Godot and capture runtime evidence.
+
+**Required fix:** Track the player while inside the van Area and re-evaluate delivery readiness until successful completion; alternatively expose an explicit retry/reset/ready callback. Set the one-shot latch only after valid delivery/completion, not before validation. Preserve extraction gate, enemy-clear requirements, one unique Crate 09, safe drop, crate transform and six-metre rule. Do not secretly teleport the crate.
+
+**Mandatory regression:** Defeat all final enemies → enter van with crate missing/out of range → see warning and remain uncompleted → pick up/retrieve crate while still in/near trigger → delivery completes without requiring a leave/re-enter trick → exactly one save/completion → reboot_resume_scene points to reboot L02 → Next/Continue loads reboot L02. Also test carrying on entry, crate within range, crate >6m, leave/re-enter, multiple body-entered events and reload.
+
+**Status:** Confirmed source-level root cause; not yet fixed or runtime-reproduced in ChatGPT's environment. Do not mark resolved until Antigravity commits the fix and passing logs.
