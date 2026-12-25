@@ -19,14 +19,14 @@
           "speaker": "NARRATOR",
           "line": "A crowned figure stands before shapes obscured by darkness.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_turn_01_cca7130e.ogg",
-          "duration_sec": 4.5
+          "duration_sec": 4.85
         },
         {
           "id": "comic_l02_seq_01_turn_02",
           "speaker": "Jashu",
           "line": "I've seen this place…",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_turn_02_18e46be1.ogg",
-          "duration_sec": 1.9
+          "duration_sec": 2.28
         }
       ]
     },
@@ -45,21 +45,21 @@
           "speaker": "Whisper",
           "line": "Remember…",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_01_cec4b5ec.ogg",
-          "duration_sec": 1.26
+          "duration_sec": 2.23
         },
         {
           "id": "comic_l02_seq_02_turn_02",
           "speaker": "NARRATOR",
           "line": "The image fractures and fades.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_02_f3926014.ogg",
-          "duration_sec": 2.68
+          "duration_sec": 3.05
         },
         {
           "id": "comic_l02_seq_02_turn_03",
           "speaker": "Jashu",
           "line": "No. That wasn't the whole memory.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_03_a132c1ab.ogg",
-          "duration_sec": 3.3
+          "duration_sec": 3.89
         }
       ]
     }

@@ -29,21 +29,21 @@
           "speaker": "Nour",
           "line": "You're the one who brought it in?",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_01_00fda421.ogg",
-          "duration_sec": 2.1
+          "duration_sec": 1.87
         },
         {
           "id": "comic_l02_open_02_turn_02",
           "speaker": "Jashu",
           "line": "Depends who's asking.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_02_64dca2cd.ogg",
-          "duration_sec": 1.91
+          "duration_sec": 2.42
         },
         {
           "id": "comic_l02_open_02_turn_03",
           "speaker": "Nour",
           "line": "Nour. Field engineering. I'm responsible for the scan.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_03_7b51706b.ogg",
-          "duration_sec": 5.5
+          "duration_sec": 4.37
         }
       ]
     },
@@ -62,21 +62,21 @@
           "speaker": "Nour",
           "line": "I was told not to open it. Not even to loosen the outer seal.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_01_fe6f6940.ogg",
-          "duration_sec": 5.0
+          "duration_sec": 4.08
         },
         {
           "id": "comic_l02_open_03_turn_02",
           "speaker": "Jashu",
           "line": "Good. That's the only instruction I was given.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_02_a942b669.ogg",
-          "duration_sec": 4.1
+          "duration_sec": 4.75
         },
         {
           "id": "comic_l02_open_03_turn_03",
           "speaker": "Nour",
           "line": "Then let's find out what it is without breaking that rule.",
           "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_03_cf25ba48.ogg",
-          "duration_sec": 3.46
+          "duration_sec": 3.5
         }
       ]
     },

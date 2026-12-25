@@ -9,9 +9,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Alexandria Harbor. Rain hammers Pier Nine as Kareem's barge prepares to sail before dawn.",
       "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_01.ogg",
-      "duration_sec": 7.45,
-      "voice_profile": "narrator",
-      "status": "EXISTING_TEMP_VO"
+      "duration_sec": 7.87,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l01_open_02",
@@ -19,9 +20,10 @@
       "speaker": "DR. TARIQ",
       "subtitle": "Jashu. There are people who may try to take it. Get aboard that barge and recover Crate 09 tonight.",
       "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_02.ogg",
-      "duration_sec": 8.08,
-      "voice_profile": "dr. tariq",
-      "status": "EXISTING_TEMP_VO"
+      "duration_sec": 8.06,
+      "voice_profile": "en-US-RogerNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_composed"
     },
     {
       "id": "comic_l01_open_03",
@@ -29,9 +31,10 @@
       "speaker": "DR. TARIQ",
       "subtitle": "Do not open it. Keep the iron seal intact and bring it to my Cairo truck.",
       "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_03.ogg",
-      "duration_sec": 5.86,
-      "voice_profile": "dr. tariq",
-      "status": "EXISTING_TEMP_VO"
+      "duration_sec": 7.01,
+      "voice_profile": "en-US-RogerNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "stern_warning"
     },
     {
       "id": "comic_l01_open_04",
@@ -39,9 +42,10 @@
       "speaker": "JASHU",
       "subtitle": "Sealed box, fast extraction, full pay. The barge leaves soon. I'm going in.",
       "vo_path": "res://assets/audio/voice/s1/l01/S1_L01_COMIC_04.ogg",
-      "duration_sec": 7.8,
-      "voice_profile": "jashu",
-      "status": "EXISTING_TEMP_VO"
+      "duration_sec": 7.94,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l02_end_01",
@@ -49,9 +53,10 @@
       "speaker": "NARRATOR",
       "subtitle": "The museum held thousands of names. But someone had made sure this one disappeared.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_01_b6972905.ogg",
-      "duration_sec": 6.7,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 7.15,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ominous_tense"
     },
     {
       "id": "comic_l02_end_02_turn_01",
@@ -59,9 +64,10 @@
       "speaker": "Nour",
       "subtitle": "Whatever this is, somebody went to a lot of trouble to hide it.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_turn_01_4f3c9e75.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.48,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l02_end_02_turn_02",
@@ -69,9 +75,10 @@
       "speaker": "Jashu",
       "subtitle": "Then somebody is afraid of what we'll find.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_02_turn_02_79e43582.ogg",
-      "duration_sec": 3.05,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.96,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "grim_resolute"
     },
     {
       "id": "comic_l02_end_03",
@@ -79,9 +86,10 @@
       "speaker": "NARRATOR",
       "subtitle": "The king was gone. His name was gone. But the truth had not disappeared.  Who wanted this king to be forgotten?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_end_03_a00c9010.ogg",
-      "duration_sec": 9.8,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 10.63,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ominous_tense"
     },
     {
       "id": "comic_l02_open_01",
@@ -89,9 +97,10 @@
       "speaker": "NARRATOR",
       "subtitle": "By morning, the box had reached Cairo. The job was supposed to end here.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_01_19e92891.ogg",
-      "duration_sec": 6.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.48,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l02_open_02_turn_01",
@@ -99,9 +108,10 @@
       "speaker": "Nour",
       "subtitle": "You're the one who brought it in?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_01_00fda421.ogg",
-      "duration_sec": 2.1,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 1.87,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "analytical_curious"
     },
     {
       "id": "comic_l02_open_02_turn_02",
@@ -109,9 +119,10 @@
       "speaker": "Jashu",
       "subtitle": "Depends who's asking.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_02_64dca2cd.ogg",
-      "duration_sec": 1.91,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.42,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l02_open_02_turn_03",
@@ -119,9 +130,10 @@
       "speaker": "Nour",
       "subtitle": "Nour. Field engineering. I'm responsible for the scan.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_02_turn_03_7b51706b.ogg",
-      "duration_sec": 5.5,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.37,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l02_open_03_turn_01",
@@ -129,9 +141,10 @@
       "speaker": "Nour",
       "subtitle": "I was told not to open it. Not even to loosen the outer seal.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_01_fe6f6940.ogg",
-      "duration_sec": 5.0,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.08,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l02_open_03_turn_02",
@@ -139,9 +152,10 @@
       "speaker": "Jashu",
       "subtitle": "Good. That's the only instruction I was given.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_02_a942b669.ogg",
-      "duration_sec": 4.1,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.75,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l02_open_03_turn_03",
@@ -149,9 +163,10 @@
       "speaker": "Nour",
       "subtitle": "Then let's find out what it is without breaking that rule.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_03_turn_03_cf25ba48.ogg",
-      "duration_sec": 3.46,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.5,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l02_open_04",
@@ -159,9 +174,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Beneath the museum, someone had tried to erase a king from history. The records were incomplete. The statues were worse.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_open_04_451a379a.ogg",
-      "duration_sec": 10.1,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 9.94,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l02_seq_01_turn_01",
@@ -169,9 +185,10 @@
       "speaker": "NARRATOR",
       "subtitle": "A crowned figure stands before shapes obscured by darkness.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_turn_01_cca7130e.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.85,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ominous_tense"
     },
     {
       "id": "comic_l02_seq_01_turn_02",
@@ -179,9 +196,10 @@
       "speaker": "Jashu",
       "subtitle": "I've seen this place…",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_turn_02_18e46be1.ogg",
-      "duration_sec": 1.9,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.28,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l02_seq_02_turn_01",
@@ -189,9 +207,10 @@
       "speaker": "Whisper",
       "subtitle": "Remember…",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_01_cec4b5ec.ogg",
-      "duration_sec": 1.26,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.23,
+      "voice_profile": "en-US-AriaNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "eerie_whisper"
     },
     {
       "id": "comic_l02_seq_02_turn_02",
@@ -199,9 +218,10 @@
       "speaker": "NARRATOR",
       "subtitle": "The image fractures and fades.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_02_f3926014.ogg",
-      "duration_sec": 2.68,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.05,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l02_seq_02_turn_03",
@@ -209,9 +229,10 @@
       "speaker": "Jashu",
       "subtitle": "No. That wasn't the whole memory.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_turn_03_a132c1ab.ogg",
-      "duration_sec": 3.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.89,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l03_end_01",
@@ -219,9 +240,10 @@
       "speaker": "JASHU",
       "subtitle": "Got the manifest. It names Kareem's barge on the Nile.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_end_01_1821f579.ogg",
-      "duration_sec": 4.6,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.8,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l03_end_02",
@@ -229,9 +251,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Who is selling the king's secret tonight?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_end_02_3e4c7c1b.ogg",
-      "duration_sec": 2.82,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.26,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l03_open_01",
@@ -239,9 +262,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Cairo Museum records point north. Someone is moving stolen files tonight.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_open_01_5f6034ac.ogg",
-      "duration_sec": 6.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.72,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l03_open_02",
@@ -249,9 +273,10 @@
       "speaker": "NOUR",
       "subtitle": "Check the viaduct train roof. The manifest left minutes ago.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_open_02_1818d139.ogg",
-      "duration_sec": 4.8,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.63,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l03_open_03",
@@ -259,9 +284,10 @@
       "speaker": "JASHU",
       "subtitle": "I'll cut across the track and stop whoever holds it.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_open_03_7ba330e1.ogg",
-      "duration_sec": 3.5,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.32,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l04_end_01",
@@ -269,9 +295,10 @@
       "speaker": "JASHU",
       "subtitle": "Kareem dropped the stone and ran. He looked terrified of it.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_end_01_51fd5def.ogg",
-      "duration_sec": 4.7,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.64,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l04_end_02",
@@ -279,9 +306,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Why does Kareem fear this old stone?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_end_02_ac7ea663.ogg",
-      "duration_sec": 3.07,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.48,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l04_open_01",
@@ -289,9 +317,10 @@
       "speaker": "NARRATOR",
       "subtitle": "The viaduct manifest led straight to a black-market auction ship.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_open_01_eb260afa.ogg",
-      "duration_sec": 4.6,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.7,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l04_open_02",
@@ -299,9 +328,10 @@
       "speaker": "JASHU",
       "subtitle": "Kareem is selling something taken from King Nesu-Nakht's past.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_open_02_13c2a967.ogg",
-      "duration_sec": 4.1,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.73,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l04_open_03",
@@ -309,9 +339,10 @@
       "speaker": "NOUR",
       "subtitle": "Get the shard before the ship clears the river bend.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l04_open_03_5386df2a.ogg",
-      "duration_sec": 3.3,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.19,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l05_end_01",
@@ -319,9 +350,10 @@
       "speaker": "JASHU",
       "subtitle": "A sealed doorway lies behind the corbelled wall.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_end_01_0773275b.ogg",
-      "duration_sec": 3.45,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.91,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l05_end_02",
@@ -329,9 +361,10 @@
       "speaker": "NARRATOR",
       "subtitle": "What is hidden behind the stone wall?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_end_02_95801229.ogg",
-      "duration_sec": 2.93,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.1,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l05_open_01",
@@ -339,9 +372,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Kareem's abandoned map pointed south to the Bent Pyramid at Dahshur.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_open_01_bdedf1b3.ogg",
-      "duration_sec": 4.8,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.82,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l05_open_02",
@@ -349,9 +383,10 @@
       "speaker": "JASHU",
       "subtitle": "These walls are angled steep. Normal running won't hold.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_open_02_6c645100.ogg",
-      "duration_sec": 4.6,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.11,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l05_open_03",
@@ -359,9 +394,10 @@
       "speaker": "NOUR",
       "subtitle": "Try Weight Shift to lock your boots onto the stone.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_open_03_f011e01d.ogg",
-      "duration_sec": 3.29,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.22,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l06_end_01",
@@ -369,9 +405,10 @@
       "speaker": "JASHU",
       "subtitle": "Deep claw marks run along the inside of the sealed rock.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_end_01_3e750b74.ogg",
-      "duration_sec": 3.65,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.34,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l06_end_02",
@@ -379,9 +416,10 @@
       "speaker": "NARRATOR",
       "subtitle": "What is hiding deeper inside the tomb?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_end_02_d654aa2a.ogg",
-      "duration_sec": 2.99,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.34,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l06_open_01",
@@ -389,9 +427,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Behind the bent seal waited an ancient guardian carved from limestone.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_open_01_fb4c6f6f.ogg",
-      "duration_sec": 4.9,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.04,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l06_open_02",
@@ -399,9 +438,10 @@
       "speaker": "JASHU",
       "subtitle": "Parry the thrust, then shoot during the red sand slam!",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l06_open_02_e48a77b8.ogg",
-      "duration_sec": 4.1,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.01,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l07_end_01",
@@ -409,9 +449,10 @@
       "speaker": "JASHU",
       "subtitle": "Khaled stepped back the second the old iron touched the bench.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_end_01_5463c256.ogg",
-      "duration_sec": 3.88,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.68,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l07_end_02",
@@ -419,9 +460,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Why is Khaled so afraid of the old iron?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_end_02_ae91415e.ogg",
-      "duration_sec": 3.44,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.79,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l07_open_01",
@@ -429,9 +471,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Nour brought rubbings of the claw marks back to the Red Pyramid camp.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_open_01_6b940214.ogg",
-      "duration_sec": 4.7,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.8,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l07_open_02",
@@ -439,9 +482,10 @@
       "speaker": "NOUR",
       "subtitle": "Those grooves don't match iron tools or stone wear.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_open_02_92b537a7.ogg",
-      "duration_sec": 3.52,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.6,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l07_open_03",
@@ -449,9 +493,10 @@
       "speaker": "OLD KHALED",
       "subtitle": "Do not touch Dahshur iron with bare hands, Jashu.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l07_open_03_5a4bd91e.ogg",
-      "duration_sec": 5.1,
-      "voice_profile": "Microsoft David Desktop|rate=-2",
-      "status": "TEMP_VO"
+      "duration_sec": 5.16,
+      "voice_profile": "en-US-EricNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "haunted_warning"
     },
     {
       "id": "comic_l08_end_01",
@@ -459,9 +504,10 @@
       "speaker": "JASHU",
       "subtitle": "Spell 30B is carved backwards on the back of Shard 2.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_end_01_11c8d165.ogg",
-      "duration_sec": 4.0,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.54,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l08_end_02",
@@ -469,9 +515,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Why was this warning carved backwards?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_end_02_fac2b32c.ogg",
-      "duration_sec": 3.08,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.41,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l08_open_01",
@@ -479,9 +526,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Nour traced the old iron straight into the Red Pyramid ahead.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_open_01_3370c074.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.54,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l08_open_02",
@@ -489,9 +537,10 @@
       "speaker": "JASHU",
       "subtitle": "Old Khaled said nothing when she named the room.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_open_02_2f305b6a.ogg",
-      "duration_sec": 3.16,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.08,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l09_end_01",
@@ -499,9 +548,10 @@
       "speaker": "JASHU",
       "subtitle": "Fresh granite cut for a massive sealed doorway.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_end_01_d5d9c678.ogg",
-      "duration_sec": 3.21,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.89,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l09_end_02",
@@ -509,9 +559,10 @@
       "speaker": "NARRATOR",
       "subtitle": "What are they building with this stone?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_end_02_933ca8b6.ogg",
-      "duration_sec": 2.66,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 2.83,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l09_open_01",
@@ -519,9 +570,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Stone shipments south match the flipped inscription from the Red Pyramid.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_open_01_74b1a514.ogg",
-      "duration_sec": 4.8,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.06,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l09_open_02",
@@ -529,9 +581,10 @@
       "speaker": "NOUR",
       "subtitle": "Disable the automated turrets with the operator lever first.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_open_02_e9a844a0.ogg",
-      "duration_sec": 3.9,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.22,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l10_end_01",
@@ -539,9 +592,10 @@
       "speaker": "JASHU",
       "subtitle": "The crane bridge broke right behind me. Inside the wreck sits a stamped Cairo payment tag.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_end_01_8af45461.ogg",
-      "duration_sec": 6.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 7.2,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l10_end_02",
@@ -549,9 +603,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Who sent this machine to guard the quarry?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_end_02_80533094.ogg",
-      "duration_sec": 2.93,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.38,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l10_open_01",
@@ -559,9 +614,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Captured radio tags mark the quarry blocks for a secret sealed door.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_open_01_f55ce418.ogg",
-      "duration_sec": 5.1,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.38,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ominous_tense"
     },
     {
       "id": "comic_l10_open_02",
@@ -569,9 +625,10 @@
       "speaker": "JASHU",
       "subtitle": "Watch the searchlight and shoot the rotor during red missile lock!",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_open_02_e250e478.ogg",
-      "duration_sec": 3.88,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.51,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l11_end_01",
@@ -579,9 +636,10 @@
       "speaker": "KAREEM",
       "subtitle": "Get down! I cut the winch before the slab crushed you.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_01_86d726be.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.65,
+      "voice_profile": "en-US-AndrewMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "guarded_cynical"
     },
     {
       "id": "comic_l11_end_02",
@@ -589,9 +647,10 @@
       "speaker": "JASHU",
       "subtitle": "My own echo lied to me. Someone altered it to blame Kareem.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_02_cf703613.ogg",
-      "duration_sec": 4.9,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.74,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "grim_resolute"
     },
     {
       "id": "comic_l11_end_03",
@@ -599,9 +658,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Why did Kareem save the man he was chasing?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_03_8d279406.ogg",
-      "duration_sec": 3.44,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.79,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l11_open_01",
@@ -609,9 +669,10 @@
       "speaker": "NARRATOR",
       "subtitle": "The radio order originated in Cairo, far above Kareem's river crew.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_open_01_4659e79f.ogg",
-      "duration_sec": 5.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.42,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l11_open_02",
@@ -619,9 +680,10 @@
       "speaker": "JASHU",
       "subtitle": "Wet granite blocks Stone Recall. I need the dry blocks ahead.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_open_02_2b13d6dd.ogg",
-      "duration_sec": 5.0,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 6.02,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l12_end_01",
@@ -629,9 +691,10 @@
       "speaker": "CAPTAIN RASHID",
       "subtitle": "Tariq paid for the gunship and signed the order. Not me.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_end_01_b082652c.ogg",
-      "duration_sec": 5.0,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.94,
+      "voice_profile": "en-US-GuyNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "bitter_warning"
     },
     {
       "id": "comic_l12_end_02",
@@ -639,9 +702,10 @@
       "speaker": "NARRATOR",
       "subtitle": "How long has Tariq been lying to Jashu?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_end_02_ff6d43b6.ogg",
-      "duration_sec": 3.24,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.58,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l12_open_01",
@@ -649,9 +713,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Jailed quarry workers know who gave the real kill orders.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_open_01_836bb18a.ogg",
-      "duration_sec": 4.0,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.63,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l12_open_02",
@@ -659,9 +724,10 @@
       "speaker": "JASHU",
       "subtitle": "Flip the cell gate lever to free the workers first.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_open_02_71f1b2cd.ogg",
-      "duration_sec": 3.37,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.08,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l13_end_01",
@@ -669,9 +735,10 @@
       "speaker": "JASHU",
       "subtitle": "A golden banquet cup flashed behind wrapped shadows. Just a vision.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_end_01_1b55fdd5.ogg",
-      "duration_sec": 5.5,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 6.14,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "comic_l13_end_02",
@@ -679,9 +746,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Why did Jashu see the golden cup?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_end_02_350e7926.ogg",
-      "duration_sec": 2.95,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.31,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l13_open_01",
@@ -689,9 +757,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Rashid's warning echoed across the desert ride into Sinai.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_open_01_4284afa1.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.42,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "comic_l13_open_02",
@@ -699,9 +768,10 @@
       "speaker": "OLD KHALED",
       "subtitle": "Drink the bitter tea before the cold air catches you.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_open_02_ae5c8d34.ogg",
-      "duration_sec": 4.2,
-      "voice_profile": "Microsoft David Desktop|rate=-2",
-      "status": "TEMP_VO"
+      "duration_sec": 4.44,
+      "voice_profile": "en-US-EricNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "weary_warm"
     },
     {
       "id": "comic_l14_end_01",
@@ -709,9 +779,10 @@
       "speaker": "JASHU",
       "subtitle": "When Shard 3 broke the ward, the linen stood up and moved.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l14_end_01_bba30435.ogg",
-      "duration_sec": 4.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.66,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l14_end_02",
@@ -719,9 +790,10 @@
       "speaker": "NARRATOR",
       "subtitle": "What else has woken up beneath the mine?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l14_end_02_002596a8.ogg",
-      "duration_sec": 3.07,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.29,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l14_open_01",
@@ -729,9 +801,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Head spinning from the vision, Jashu entered the freezing turquoise mine.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l14_open_01_82a94920.ogg",
-      "duration_sec": 5.2,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.4,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "grave_finale"
     },
     {
       "id": "comic_l14_open_02",
@@ -739,9 +812,10 @@
       "speaker": "JASHU",
       "subtitle": "Ancient letters cover every wall. Shard 3 sits straight ahead.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l14_open_02_20fbd280.ogg",
-      "duration_sec": 5.1,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.83,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l15_end_01",
@@ -749,9 +823,10 @@
       "speaker": "JASHU",
       "subtitle": "These dead cultists carry Dr. Tariq's museum keycards.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l15_end_01_4eb01ac0.ogg",
-      "duration_sec": 4.2,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.39,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "comic_l15_end_02",
@@ -759,9 +834,10 @@
       "speaker": "NARRATOR",
       "subtitle": "What will the Oath Stone show us?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l15_end_02_6a3c1854.ogg",
-      "duration_sec": 2.63,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.14,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspense_question"
     },
     {
       "id": "comic_l15_open_01",
@@ -769,9 +845,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Sounds echoed deeper beneath the mine. The shrine seal had cracked.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l15_open_01_bde030c0.ogg",
-      "duration_sec": 5.7,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.46,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "grave_finale"
     },
     {
       "id": "comic_l15_open_02",
@@ -779,9 +856,10 @@
       "speaker": "KAREEM",
       "subtitle": "Hold together! Crawlers and guardians are pouring out!",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l15_open_02_9dee6ee8.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.72,
+      "voice_profile": "en-US-AndrewMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "guarded_cynical"
     },
     {
       "id": "comic_l16_end_01",
@@ -789,9 +867,10 @@
       "speaker": "OATH STONE",
       "subtitle": "Knock. Knock. Knock. The exact rhythm from Pier Nine echoed from the stone.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_01_1eb885f5.ogg",
-      "duration_sec": 8.3,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 8.95,
+      "voice_profile": "en-US-SteffanNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ancient_echo"
     },
     {
       "id": "comic_l16_end_02",
@@ -799,9 +878,10 @@
       "speaker": "JASHU",
       "subtitle": "Tariq spiked my drink and altered every memory I pulled from the stone.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_02_9f8a7cdc.ogg",
-      "duration_sec": 4.6,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.9,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "grim_resolute"
     },
     {
       "id": "comic_l16_end_03",
@@ -809,9 +889,10 @@
       "speaker": "KAREEM",
       "subtitle": "He wrote the kill order Rashid carried. He framed me to hide his own hands.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_03_f03a99c9.ogg",
-      "duration_sec": 5.7,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.18,
+      "voice_profile": "en-US-AndrewMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "guarded_cynical"
     },
     {
       "id": "comic_l16_end_04",
@@ -819,9 +900,10 @@
       "speaker": "DR. TARIQ",
       "subtitle": "Tariq blew the charges at the mouth. Rock thundered down and sealed Jashu inside.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_04_115d5adf.ogg",
-      "duration_sec": 6.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.98,
+      "voice_profile": "en-US-RogerNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "smooth_menacing"
     },
     {
       "id": "comic_l16_end_05",
@@ -829,9 +911,10 @@
       "speaker": "NOUR",
       "subtitle": "Inside, the dead step closer. Outside, Nour and Kareem dig hard at the west ridge.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_05_95fd8907.ogg",
-      "duration_sec": 7.1,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 6.82,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "comic_l16_end_06",
@@ -839,9 +922,10 @@
       "speaker": "NARRATOR",
       "subtitle": "Can Nour and Kareem save Jashu before the mountain closes?",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_06_2a7fb7d6.ogg",
-      "duration_sec": 4.4,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.92,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ominous_tense"
     },
     {
       "id": "comic_l16_open_01",
@@ -849,9 +933,10 @@
       "speaker": "NARRATOR",
       "subtitle": "All four shards locked into place beneath the storming summit.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_open_01_dc8c3399.ogg",
-      "duration_sec": 4.3,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.8,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "grave_finale"
     },
     {
       "id": "comic_l16_open_02",
@@ -859,9 +944,10 @@
       "speaker": "KAREEM",
       "subtitle": "One last test, Jashu. Prove you can handle the truth.",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_open_02_40c907f3.ogg",
-      "duration_sec": 5.2,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.96,
+      "voice_profile": "en-US-AndrewMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "guarded_cynical"
     },
     {
       "id": "l03_open_beat",
@@ -869,9 +955,10 @@
       "speaker": "Nour",
       "subtitle": "Shipping records show the stolen manifest left on tonight's viaduct train.",
       "vo_path": "res://assets/audio/voice/s1/unified/l03_open_beat_c989ea11.ogg",
-      "duration_sec": 4.8,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.06,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "l03_mid_beat",
@@ -879,9 +966,10 @@
       "speaker": "Jashu",
       "subtitle": "Iron Wing guards locked the express car. Hit the signal lever ahead.",
       "vo_path": "res://assets/audio/voice/s1/unified/l03_mid_beat_97295b85.ogg",
-      "duration_sec": 5.2,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.74,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l03_manifest",
@@ -889,9 +977,10 @@
       "speaker": "Jashu",
       "subtitle": "Got the manifest! It names Kareem's auction barge on the Nile.",
       "vo_path": "res://assets/audio/voice/s1/unified/l03_manifest_aa3e9ec2.ogg",
-      "duration_sec": 5.0,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.23,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l04_intro",
@@ -899,9 +988,10 @@
       "speaker": "Jashu",
       "subtitle": "The manifest pointed right here. Shard 1 is locked in Kareem's cargo vault.",
       "vo_path": "res://assets/audio/voice/s1/unified/l04_intro_fe7f8179.ogg",
-      "duration_sec": 5.8,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 6.12,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l04_flee",
@@ -909,9 +999,10 @@
       "speaker": "Nour",
       "subtitle": "That clay tag reads Nesu-Nakht! And Kareem just ran — he looked terrified of it.",
       "vo_path": "res://assets/audio/voice/s1/unified/l04_flee_c32cb3b8.ogg",
-      "duration_sec": 6.4,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 6.86,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "stunned_uneasy"
     },
     {
       "id": "l05_ws_tip",
@@ -919,9 +1010,10 @@
       "speaker": "Nour",
       "subtitle": "Kareem's Dahshur map marks steep stone ahead. Use Weight Shift [Q] to stay on the wall.",
       "vo_path": "res://assets/audio/voice/s1/unified/l05_ws_tip_880206ed.ogg",
-      "duration_sec": 6.4,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.5,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "l05_seal_seen",
@@ -929,9 +1021,10 @@
       "speaker": "Jashu",
       "subtitle": "Fresh air leaks through that hidden seal. Something big is behind this wall.",
       "vo_path": "res://assets/audio/voice/s1/unified/l05_seal_seen_f7bf3943.ogg",
-      "duration_sec": 5.4,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 6.34,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "l06_engage",
@@ -939,9 +1032,10 @@
       "speaker": "Jashu",
       "subtitle": "Watch its shield slam — wait for the amber spark to deflect!",
       "vo_path": "res://assets/audio/voice/s1/unified/l06_engage_e1141510.ogg",
-      "duration_sec": 4.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.54,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l06_claws",
@@ -949,9 +1043,10 @@
       "speaker": "Jashu",
       "subtitle": "Look at those deep claw marks inside sealed rock... no tool carved that.",
       "vo_path": "res://assets/audio/voice/s1/unified/l06_claws_35d4b2c8.ogg",
-      "duration_sec": 5.1,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.83,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "l06_boss_done",
@@ -959,9 +1054,10 @@
       "speaker": "Narrator",
       "subtitle": "The Sand Warden fell. Deep claw marks show along the sealed rock.",
       "vo_path": "res://assets/audio/voice/s1/unified/l06_boss_done_ed2f13ce.ogg",
-      "duration_sec": 5.6,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.41,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ominous_tense"
     },
     {
       "id": "l07_nour_marks",
@@ -969,9 +1065,10 @@
       "speaker": "Nour",
       "subtitle": "Those claw rubbings from the Warden's chamber don't match iron or stone.",
       "vo_path": "res://assets/audio/voice/s1/unified/l07_nour_marks_a0d3833a.ogg",
-      "duration_sec": 4.4,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.32,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "l07_khaled_iron",
@@ -980,8 +1077,9 @@
       "subtitle": "Don't pass me bare Dahshur iron, Jashu. Keep it wrapped and keep your distance.",
       "vo_path": "res://assets/audio/voice/s1/unified/l07_khaled_iron_e7fe8e91.ogg",
       "duration_sec": 7.7,
-      "voice_profile": "Microsoft David Desktop|rate=-2",
-      "status": "TEMP_VO"
+      "voice_profile": "en-US-EricNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "haunted_warning"
     },
     {
       "id": "l08_start",
@@ -989,9 +1087,10 @@
       "speaker": "Nour",
       "subtitle": "That old iron came straight from this Red Pyramid room. Khaled went silent when I asked.",
       "vo_path": "res://assets/audio/voice/s1/unified/l08_start_41fd172d.ogg",
-      "duration_sec": 6.3,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.95,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "l08_mural",
@@ -999,9 +1098,10 @@
       "speaker": "Nour",
       "subtitle": "Look at Spell 30B on the back of Shard 2 — it's carved backwards!",
       "vo_path": "res://assets/audio/voice/s1/unified/l08_mural_1c8f19c2.ogg",
-      "duration_sec": 5.1,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.16,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "stunned_uneasy"
     },
     {
       "id": "l09_start",
@@ -1009,9 +1109,10 @@
       "speaker": "Nour",
       "subtitle": "Those flipped stone shipments track right into Aswan Quarry. Watch the turrets.",
       "vo_path": "res://assets/audio/voice/s1/unified/l09_start_52a1554c.ogg",
-      "duration_sec": 5.9,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.57,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "l09_blocks",
@@ -1019,9 +1120,10 @@
       "speaker": "Jashu",
       "subtitle": "Massive cut blocks staged for a hidden vault... someone rich is paying for this.",
       "vo_path": "res://assets/audio/voice/s1/unified/l09_blocks_71c6d123.ogg",
-      "duration_sec": 5.4,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 6.02,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "l10_power",
@@ -1029,9 +1131,10 @@
       "speaker": "Jashu",
       "subtitle": "Kill that support turret from the power switch before jumping into the pit.",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_power_77eaeb82.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.33,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "l10_engage",
@@ -1039,9 +1142,10 @@
       "speaker": "Jashu",
       "subtitle": "Gunship overhead! Use the chains and shoot it during the red flare!",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_engage_ab67c56b.ogg",
-      "duration_sec": 5.2,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.45,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l10_cairo_tag",
@@ -1049,9 +1153,10 @@
       "speaker": "Nour",
       "subtitle": "That radio tag isn't local — its funding seal came straight out of Cairo.",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_cairo_tag_9cb2fa9a.ogg",
-      "duration_sec": 5.1,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.78,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "composed_focused"
     },
     {
       "id": "l10_esc",
@@ -1059,9 +1164,10 @@
       "speaker": "Jashu",
       "subtitle": "The wreck snapped the crane cables! Cross the gantry before it drops!",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_esc_e55a7bbc.ogg",
-      "duration_sec": 5.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.33,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l10_boss_done",
@@ -1069,9 +1175,10 @@
       "speaker": "Narrator",
       "subtitle": "Gunship Rig crashed! A Cairo funding seal lies inside the wreck.",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_boss_done_f75324e2.ogg",
-      "duration_sec": 5.9,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.48,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "l11_start",
@@ -1079,9 +1186,10 @@
       "speaker": "Jashu",
       "subtitle": "That radio order came from Cairo. Check the dry pink granite ahead.",
       "vo_path": "res://assets/audio/voice/s1/unified/l11_start_70d3b601.ogg",
-      "duration_sec": 5.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 6.12,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "l11_save",
@@ -1089,9 +1197,10 @@
       "speaker": "Kareem",
       "subtitle": "Get down! That rock's loose! Touch the dry stone — the memory they fed you is fake!",
       "vo_path": "res://assets/audio/voice/s1/unified/l11_save_f3172dbb.ogg",
-      "duration_sec": 7.2,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 7.01,
+      "voice_profile": "en-US-AndrewMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "conflicted_remorse"
     },
     {
       "id": "l11_mr_01",
@@ -1099,9 +1208,10 @@
       "speaker": "Jashu",
       "subtitle": "That memory was edited! Kareem cut the winch rope to push me clear!",
       "vo_path": "res://assets/audio/voice/s1/unified/l11_mr_01_2d0a0f1b.ogg",
-      "duration_sec": 5.0,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.64,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l12_workers",
@@ -1109,9 +1219,10 @@
       "speaker": "Quarry Worker 1",
       "subtitle": "Captain Rashid keeps the kill orders! Pull that lever to open our cell!",
       "vo_path": "res://assets/audio/voice/s1/unified/l12_workers_2431467b.ogg",
-      "duration_sec": 4.9,
-      "voice_profile": "Microsoft David Desktop|rate=1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.23,
+      "voice_profile": "en-ZA-LukeNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "exhausted_urgent"
     },
     {
       "id": "l12_engage",
@@ -1119,9 +1230,10 @@
       "speaker": "Captain Rashid",
       "subtitle": "You should have stopped asking questions, scout.",
       "vo_path": "res://assets/audio/voice/s1/unified/l12_engage_952172b5.ogg",
-      "duration_sec": 4.0,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 3.14,
+      "voice_profile": "en-US-GuyNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "commanding_bark"
     },
     {
       "id": "l12_boss_done",
@@ -1129,9 +1241,10 @@
       "speaker": "Narrator",
       "subtitle": "Rashid is disarmed and captured alive by the freed workers. He warns Jashu about Dr. Tariq.",
       "vo_path": "res://assets/audio/voice/s1/unified/l12_boss_done_499a5046.ogg",
-      "duration_sec": 7.8,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 7.97,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "cinematic_calm"
     },
     {
       "id": "l13_cup_vision",
@@ -1139,9 +1252,10 @@
       "speaker": "Old Khaled",
       "subtitle": "Drink up, boy. The Sinai night turns cold... wait — why are you staring at the cup?",
       "vo_path": "res://assets/audio/voice/s1/unified/l13_cup_vision_98c0f20d.ogg",
-      "duration_sec": 8.7,
-      "voice_profile": "Microsoft David Desktop|rate=-2",
-      "status": "TEMP_VO"
+      "duration_sec": 8.33,
+      "voice_profile": "en-US-EricNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "weary_warm"
     },
     {
       "id": "l13_vision_2",
@@ -1149,9 +1263,10 @@
       "speaker": "Jashu",
       "subtitle": "My head is spinning... I just saw a golden banquet cup and wrapped shadows in the haze.",
       "vo_path": "res://assets/audio/voice/s1/unified/l13_vision_2_e51710ac.ogg",
-      "duration_sec": 6.1,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 7.66,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "l14_cold",
@@ -1159,9 +1274,10 @@
       "speaker": "Jashu",
       "subtitle": "Cold air pours from these turquoise tunnels. Old letters glow right off the rock.",
       "vo_path": "res://assets/audio/voice/s1/unified/l14_cold_dbf38e36.ogg",
-      "duration_sec": 5.0,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 7.34,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "uneasy_stunned"
     },
     {
       "id": "l14_husk",
@@ -1169,9 +1285,10 @@
       "speaker": "Jashu",
       "subtitle": "The ward just snapped — something wrapped in linen just stood up!",
       "vo_path": "res://assets/audio/voice/s1/unified/l14_husk_aed3c386.ogg",
-      "duration_sec": 4.4,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.85,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l15_echoes",
@@ -1179,9 +1296,10 @@
       "speaker": "Jashu",
       "subtitle": "More dead waking inside the shrine... stay close, Kareem.",
       "vo_path": "res://assets/audio/voice/s1/unified/l15_echoes_b70468ee.ogg",
-      "duration_sec": 4.7,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.82,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "l15_keycards",
@@ -1189,9 +1307,10 @@
       "speaker": "Jashu",
       "subtitle": "Dr. Tariq's museum keycards... right here beside Shard 4.",
       "vo_path": "res://assets/audio/voice/s1/unified/l15_keycards_070946ff.ogg",
-      "duration_sec": 4.8,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.9,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "l16_approach",
@@ -1199,9 +1318,10 @@
       "speaker": "Nour",
       "subtitle": "All four shards hum together. Kareem waits on the summit shelf.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_approach_1f8256ba.ogg",
-      "duration_sec": 5.0,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.46,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_determined"
     },
     {
       "id": "l16_engage",
@@ -1209,9 +1329,10 @@
       "speaker": "Kareem",
       "subtitle": "Show me you're ready for what Tariq buried.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_engage_77222780.ogg",
-      "duration_sec": 2.86,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.26,
+      "voice_profile": "en-US-AndrewMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "guarded_cynical"
     },
     {
       "id": "l16_oath_near",
@@ -1219,9 +1340,10 @@
       "speaker": "Jashu",
       "subtitle": "The stone is pulsing... three slow knocks inside the rock.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_near_582cf925.ogg",
-      "duration_sec": 4.2,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.82,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "uneasy_stunned"
     },
     {
       "id": "l16_oath_01",
@@ -1229,9 +1351,10 @@
       "speaker": "Oath Stone",
       "subtitle": "Tariq slipped poison into your cup before you reached the summit.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_01_8d87e27e.ogg",
-      "duration_sec": 4.4,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.35,
+      "voice_profile": "en-US-SteffanNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ancient_echo"
     },
     {
       "id": "l16_oath_02",
@@ -1239,9 +1362,10 @@
       "speaker": "Oath Stone",
       "subtitle": "He tampered with your earlier Stone Recall echoes to steer you straight here.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_02_f3f62871.ogg",
-      "duration_sec": 5.1,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.81,
+      "voice_profile": "en-US-SteffanNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ancient_echo"
     },
     {
       "id": "l16_oath_03",
@@ -1249,9 +1373,10 @@
       "speaker": "Oath Stone",
       "subtitle": "He signed the order Rashid carried — Jashu was never meant to leave alive.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_03_ea1a5352.ogg",
-      "duration_sec": 5.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.33,
+      "voice_profile": "en-US-SteffanNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ancient_echo"
     },
     {
       "id": "l16_oath_04",
@@ -1259,9 +1384,10 @@
       "speaker": "Oath Stone",
       "subtitle": "Tariq framed Kareem from the start to hide who paid for the gunship.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_04_b2201843.ogg",
-      "duration_sec": 4.7,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.81,
+      "voice_profile": "en-US-SteffanNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ancient_echo"
     },
     {
       "id": "l16_oath_05",
@@ -1269,9 +1395,10 @@
       "speaker": "Dr. Tariq",
       "subtitle": "Charges are set along the mouth! Stay down with your forgotten king!",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_05_dc9d0c3e.ogg",
-      "duration_sec": 5.7,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.59,
+      "voice_profile": "en-US-RogerNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "smooth_menacing"
     },
     {
       "id": "l16_boss_done",
@@ -1279,9 +1406,10 @@
       "speaker": "Narrator",
       "subtitle": "Kareem lowers his blade. The Oath Stone stands open ahead.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_boss_done_3d1ea0c7.ogg",
-      "duration_sec": 5.2,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.07,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "grave_finale"
     },
     {
       "id": "inline_l01_carry",
@@ -1289,9 +1417,10 @@
       "speaker": "Jashu",
       "subtitle": "I can't fight with this in my hands. I need to put it down.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l01_carry_23c949af.ogg",
-      "duration_sec": 4.8,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.74,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l01_extract_clear",
@@ -1299,9 +1428,10 @@
       "speaker": "Dr. Tariq",
       "subtitle": "Stern deck is clear! Grab Crate 09 and get to the van!",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l01_extract_clear_7096c8f5.ogg",
-      "duration_sec": 5.5,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.41,
+      "voice_profile": "en-US-RogerNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "smooth_menacing"
     },
     {
       "id": "inline_l01_extract_strapped",
@@ -1309,9 +1439,10 @@
       "speaker": "Dr. Tariq",
       "subtitle": "Crate 09 is strapped! Sprint to the van before the dock locks!",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l01_extract_strapped_caa66da1.ogg",
-      "duration_sec": 5.7,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 6.14,
+      "voice_profile": "en-US-RogerNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "smooth_menacing"
     },
     {
       "id": "inline_l02_statue",
@@ -1319,9 +1450,10 @@
       "speaker": "Jashu",
       "subtitle": "That's not weather damage. Someone did this deliberately.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_statue_089588f9.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.33,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_lift",
@@ -1329,9 +1461,10 @@
       "speaker": "Jashu",
       "subtitle": "Someone shut this down in a hurry.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_lift_16d15f17.ogg",
-      "duration_sec": 2.54,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.12,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l12_workers_free",
@@ -1339,9 +1472,10 @@
       "speaker": "Quarry Worker",
       "subtitle": "Gate's open! We'll help hold Rashid once you disarm him!",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l12_workers_free_170a6175.ogg",
-      "duration_sec": 4.2,
-      "voice_profile": "Microsoft David Desktop|rate=1",
-      "status": "TEMP_VO"
+      "duration_sec": 4.44,
+      "voice_profile": "en-ZA-LukeNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "exhausted_urgent"
     },
     {
       "id": "inline_l12_rashid_warn",
@@ -1349,9 +1483,10 @@
       "speaker": "Captain Rashid",
       "subtitle": "I surrender! Dr. Tariq paid for the gunship and signed the order.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l12_rashid_warn_ac91b7a4.ogg",
-      "duration_sec": 5.6,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 5.5,
+      "voice_profile": "en-US-GuyNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "bitter_warning"
     },
     {
       "id": "inline_l15_kareem_ally",
@@ -1359,9 +1494,10 @@
       "speaker": "Kareem",
       "subtitle": "Stay sharp! I'll fight beside you through this shrine.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l15_kareem_ally_f48e94eb.ogg",
-      "duration_sec": 4.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.86,
+      "voice_profile": "en-US-AndrewMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "guarded_cynical"
     },
     {
       "id": "inline_l16_kareem_standdown",
@@ -1369,9 +1505,10 @@
       "speaker": "Kareem",
       "subtitle": "Enough. You're ready. Touch the Oath Stone — hear what Tariq buried.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l16_kareem_standdown_f2ce0efd.ogg",
-      "duration_sec": 6.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.63,
+      "voice_profile": "en-US-AndrewMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "guarded_cynical"
     },
     {
       "id": "inline_l16_oath_knocks",
@@ -1379,9 +1516,10 @@
       "speaker": "Narrator",
       "subtitle": "Three slow knocks echoed straight out of the Oath Stone. The exact rhythm from Pier Nine.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l16_oath_knocks_cb59f6b5.ogg",
-      "duration_sec": 6.8,
-      "voice_profile": "Microsoft David Desktop|rate=-1",
-      "status": "TEMP_VO"
+      "duration_sec": 7.54,
+      "voice_profile": "en-US-ChristopherNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "ominous_tense"
     },
     {
       "id": "inline_l02_lift_01",
@@ -1389,9 +1527,10 @@
       "speaker": "Nour (Radio)",
       "subtitle": "Can you get it running?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_lift_01_0f59f8b2.ogg",
-      "duration_sec": 1.81,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 1.87,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "radio_urgent"
     },
     {
       "id": "inline_l02_lift_02",
@@ -1399,9 +1538,10 @@
       "speaker": "Jashu",
       "subtitle": "I'm working on it. Power's back — lift is moving.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_lift_02_7a406bb0.ogg",
-      "duration_sec": 4.7,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.16,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_sprint_01",
@@ -1409,9 +1549,10 @@
       "speaker": "Jashu",
       "subtitle": "That's not going to hold!",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_sprint_01_ba9a5d29.ogg",
-      "duration_sec": 2.14,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.33,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "inline_l02_sprint_02",
@@ -1419,9 +1560,10 @@
       "speaker": "Nour (Radio)",
       "subtitle": "Your movement sensors are spiking. What are you standing on?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_sprint_02_96f0d84a.ogg",
-      "duration_sec": 4.7,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.82,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "radio_alert"
     },
     {
       "id": "inline_l02_sprint_03",
@@ -1429,9 +1571,10 @@
       "speaker": "Jashu",
       "subtitle": "Something that used to be a floor!",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_sprint_03_2861bf9c.ogg",
-      "duration_sec": 2.42,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.78,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "inline_l02_int_01",
@@ -1439,9 +1582,10 @@
       "speaker": "Intruder",
       "subtitle": "Stop! You're not supposed to be down here!",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_int_01_c8f90bdd.ogg",
-      "duration_sec": 3.9,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.38,
+      "voice_profile": "en-IE-ConnorNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "hostile_aggressive"
     },
     {
       "id": "inline_l02_int_02",
@@ -1449,9 +1593,10 @@
       "speaker": "Jashu",
       "subtitle": "Funny. I was about to say the same thing.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_int_02_f0889d5d.ogg",
-      "duration_sec": 3.81,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.39,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_post_01",
@@ -1459,9 +1604,10 @@
       "speaker": "Jashu",
       "subtitle": "They weren't looking for museum records.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_post_01_2b07670a.ogg",
-      "duration_sec": 2.74,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.31,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_post_02",
@@ -1469,9 +1615,10 @@
       "speaker": "Nour",
       "subtitle": "Then what were they looking for?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_post_02_2a9a2c96.ogg",
-      "duration_sec": 2.14,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 1.87,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "analytical_curious"
     },
     {
       "id": "inline_l02_post_03",
@@ -1479,9 +1626,10 @@
       "speaker": "Jashu",
       "subtitle": "I don't know. But they knew someone was coming.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_post_03_5a368b72.ogg",
-      "duration_sec": 3.83,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.68,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_name_01",
@@ -1489,9 +1637,10 @@
       "speaker": "Jashu",
       "subtitle": "They didn't just remove a face. They removed the name.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_name_01_f41432c5.ogg",
-      "duration_sec": 4.3,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.9,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_adrenaline"
     },
     {
       "id": "inline_l02_name_02",
@@ -1499,9 +1648,10 @@
       "speaker": "Nour (Radio)",
       "subtitle": "Can you read anything?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_name_02_9d6fab05.ogg",
-      "duration_sec": 1.84,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 1.87,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "radio_alert"
     },
     {
       "id": "inline_l02_name_03",
@@ -1509,9 +1659,10 @@
       "speaker": "Jashu",
       "subtitle": "Not yet. But somebody wanted this person forgotten.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_name_03_488ffa73.ogg",
-      "duration_sec": 4.5,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.09,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_puz_01",
@@ -1519,9 +1670,10 @@
       "speaker": "Jashu",
       "subtitle": "Crown… chisel… then nothing.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_puz_01_214645ec.ogg",
-      "duration_sec": 3.22,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.98,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_puz_02",
@@ -1529,9 +1681,10 @@
       "speaker": "Nour",
       "subtitle": "An empty face?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_puz_02_ab0d30ad.ogg",
-      "duration_sec": 1.68,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 1.87,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "analytical_curious"
     },
     {
       "id": "inline_l02_puz_03",
@@ -1539,9 +1692,10 @@
       "speaker": "Jashu",
       "subtitle": "Maybe that was the point.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_puz_03_90b47e23.ogg",
-      "duration_sec": 2.02,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.5,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_scan_01",
@@ -1549,9 +1703,10 @@
       "speaker": "Nour",
       "subtitle": "I've finished the exterior scan. Readings match no known material.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_scan_01_437757ec.ogg",
-      "duration_sec": 5.4,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.42,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "urgent_determined"
     },
     {
       "id": "inline_l02_scan_02",
@@ -1559,9 +1714,10 @@
       "speaker": "Jashu",
       "subtitle": "Can you identify what's inside?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_scan_02_8fca1cc5.ogg",
-      "duration_sec": 2.53,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 2.9,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "suspicious_alert"
     },
     {
       "id": "inline_l02_scan_03",
@@ -1569,9 +1725,10 @@
       "speaker": "Nour",
       "subtitle": "No. And I'm not opening it. Did you hear that?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_scan_03_32d3e46c.ogg",
-      "duration_sec": 4.8,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.56,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "stunned_uneasy"
     },
     {
       "id": "inline_l02_scan_04",
@@ -1579,9 +1736,10 @@
       "speaker": "Jashu",
       "subtitle": "Yes. Finish the scan. Then we secure it.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_scan_04_17230e5c.ogg",
-      "duration_sec": 4.9,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 5.21,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "determined_alert"
     },
     {
       "id": "inline_l02_sr_01",
@@ -1589,9 +1747,10 @@
       "speaker": "Nour (Radio)",
       "subtitle": "Jashu? Your signal dropped. What happened?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_sr_01_b08f1817.ogg",
-      "duration_sec": 4.8,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 3.14,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "radio_urgent"
     },
     {
       "id": "inline_l02_sr_02",
@@ -1599,9 +1758,10 @@
       "speaker": "Jashu",
       "subtitle": "I touched the carving. Something came back.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_sr_02_d9993c7e.ogg",
-      "duration_sec": 3.84,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.68,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "uneasy_stunned"
     },
     {
       "id": "inline_l02_sr_03",
@@ -1609,9 +1769,10 @@
       "speaker": "Nour (Radio)",
       "subtitle": "What did you see?",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_sr_03_5f48a29c.ogg",
-      "duration_sec": 1.6,
-      "voice_profile": "Microsoft Zira Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 1.87,
+      "voice_profile": "en-US-AvaMultilingualNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "radio_alert"
     },
     {
       "id": "inline_l02_sr_04",
@@ -1619,9 +1780,26 @@
       "speaker": "Jashu",
       "subtitle": "I'm not sure. That's the problem.",
       "vo_path": "res://assets/audio/voice/s1/unified/inline_l02_sr_04_b09993a8.ogg",
-      "duration_sec": 3.33,
-      "voice_profile": "Microsoft David Desktop|rate=0",
-      "status": "TEMP_VO"
+      "duration_sec": 4.03,
+      "voice_profile": "en-IN-PrabhatNeural",
+      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "emotion_style": "uneasy_stunned"
     }
-  ]
+  ],
+  "tts_model": "edge-tts (Azure Neural Studio Voices)",
+  "voice_cast": {
+    "jashu": "en-IN-PrabhatNeural",
+    "narrator": "en-US-ChristopherNeural",
+    "nour": "en-US-AvaMultilingualNeural",
+    "nour (radio)": "en-US-AvaMultilingualNeural",
+    "kareem": "en-US-AndrewMultilingualNeural",
+    "dr. tariq": "en-US-RogerNeural",
+    "old khaled": "en-US-EricNeural",
+    "captain rashid": "en-US-GuyNeural",
+    "oath stone": "en-US-SteffanNeural",
+    "whisper": "en-US-AriaNeural",
+    "quarry worker": "en-ZA-LukeNeural",
+    "quarry worker 1": "en-ZA-LukeNeural",
+    "intruder": "en-IE-ConnorNeural"
+  }
 }
