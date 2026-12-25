@@ -138,6 +138,38 @@ func _run_all() -> void:
 			if lvl._boss_node != null:
 				_assert(lvl._boss_node.global_position.x >= 25.0 and lvl._boss_node.global_position.x <= 90.0, "L%02d boss escaped arena bounds (x=%.1f)" % [num, lvl._boss_node.global_position.x])
 
+		# Canon review checks: L12 workers + Rashid non-lethal surrender, L15 Kareem fighting ally, L16 Kareem non-lethal surrender.
+		if num == 12:
+			_assert(lvl._prison_workers.size() == 3, "L12 must include 3 quarry worker NPCs (got %d)" % lvl._prison_workers.size())
+			var w0: Dictionary = lvl._prison_workers[0]
+			_assert(w0.get("sprite") is AnimatedSprite3D, "L12 quarry workers must use AnimatedSprite3D")
+			var rashid: BossDuelist = lvl._boss_node as BossDuelist
+			_assert(rashid != null and rashid.non_lethal_defeat, "L12 Rashid must have non_lethal_defeat enabled")
+			if rashid != null:
+				rashid.take_melee_hit(9999, 0)
+				_assert(rashid.is_surrendered and not rashid.is_dead and rashid.hp >= 1, "L12 Rashid must surrender ALIVE (D04)")
+				_assert(rashid.sprite.animation == &"stagger", "L12 Rashid must not play death animation")
+				_assert(lvl.workers_freed and lvl.rashid_captured_by_workers, "L12 freed quarry workers must capture Rashid")
+		elif num == 15:
+			_assert(lvl._allies.size() == 1, "L15 must include Kareem as a fighting ally")
+			var k_ally: Dictionary = lvl._allies[0]
+			_assert(k_ally.get("sprite") is AnimatedSprite3D, "L15 Kareem must use real AnimatedSprite3D, not capsule")
+			var k_node: Node3D = k_ally.get("node") as Node3D
+			var first_en: Node3D = lvl.enemies_root.get_child(0) as Node3D if lvl.enemies_root.get_child_count() > 0 else null
+			if k_node != null and first_en != null:
+				lvl.player.global_position = Vector3(first_en.global_position.x - 1.5, 0.2, 0.0)
+				k_node.global_position = Vector3(first_en.global_position.x - 1.8, 0.0, 0.0)
+				k_ally["cooldown"] = 0.0
+				lvl._update_allies(0.05)
+				_assert(lvl.ally_attacks_landed >= 1, "L15 Kareem ally must actively attack nearby enemies")
+		elif num == 16:
+			var kareem_b: BossDuelist = lvl._boss_node as BossDuelist
+			_assert(kareem_b != null and kareem_b.non_lethal_defeat, "L16 Kareem must have non_lethal_defeat enabled")
+			if kareem_b != null:
+				kareem_b.take_melee_hit(9999, 0)
+				_assert(kareem_b.is_surrendered and not kareem_b.is_dead and kareem_b.hp >= 1, "L16 Kareem duel must be non-lethal")
+				_assert(kareem_b.sprite.animation == &"stagger", "L16 Kareem must not play death animation")
+
 		# Coins & upgrades loaded cleanly (puzzles may grant +30 bonus coins!).
 		_assert(lvl.player.gold >= 300 and lvl.player.gold == SaveManager.get_coins() and lvl.player.max_hp == 115, "L%02d lost seeded coins/upgrades (gold=%d, save=%d)" % [num, lvl.player.gold, SaveManager.get_coins()])
 		var gold_before_complete: int = SaveManager.get_coins()

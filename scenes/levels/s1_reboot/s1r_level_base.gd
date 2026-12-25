@@ -91,6 +91,11 @@ var _oath_stone_pos: Vector3 = Vector3.ZERO
 var _has_oath_stone: bool = false
 var _oath_stone_echoed: bool = false
 var _oath_knock_count: int = 0
+var _prison_workers: Array[Dictionary] = []
+var workers_freed: bool = false
+var rashid_captured_by_workers: bool = false
+var _allies: Array[Dictionary] = []
+var ally_attacks_landed: int = 0
 
 var _trap_controller: TrapSequenceController = null
 var _comic_layer: CanvasLayer = null
@@ -230,6 +235,7 @@ func _physics_process(delta: float) -> void:
 	_hazard_time += delta
 	_hazard_cd = maxf(0.0, _hazard_cd - delta)
 	_update_turrets_and_fumes(delta)
+	_update_allies(delta)
 	_update_story_beats()
 	_update_boss_bar()
 	_refresh_contextual_prompt()
@@ -489,10 +495,13 @@ func _build_gates_levers_puzzles() -> void:
 		lever.position = Vector3(float(lv.get("x", 0.0)), float(lv.get("y", 0.0)), -0.35)
 		var target_gid: String = str(lv.get("unlocks_gate_id", ""))
 		var disable_turrets: bool = bool(lv.get("disables_turrets", false))
+		var frees_workers: bool = bool(lv.get("frees_workers", false))
 		lever.lever_changed.connect(func(_id: String, state_idx: int) -> void:
 			if state_idx > 0:
 				if not target_gid.is_empty():
 					open_gate(target_gid)
+				if frees_workers:
+					_free_prison_workers()
 				if disable_turrets:
 					for t: Dictionary in _turrets:
 						t["disabled"] = true
@@ -709,25 +718,123 @@ func _build_pickups_and_shards() -> void:
 		})
 
 
+func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
+	var sheet_p: String = ""
+	var meta_p: String = ""
+	var cell: int = 256
+	var idle_key: String = "idle"
+	var atk_key: String = ""
+	var y_off: float = 1.02
+	match sheet_kind:
+		"hold_worker":
+			sheet_p = "res://assets/sprites/npcs/hold_worker_sheet.png"
+			meta_p = "res://assets/sprites/npcs/hold_worker_sheet_meta.json"
+			idle_key = "idle"
+		"nour":
+			sheet_p = "res://assets/sprites/npcs/nour_sheet.png"
+			meta_p = "res://assets/sprites/npcs/nour_sheet_meta.json"
+			idle_key = "nour_idle"
+		"kareem_ally":
+			sheet_p = "res://assets/sprites/enemies/boss_kareem_sheet.png"
+			meta_p = "res://assets/sprites/enemies/boss_kareem_sheet_meta.json"
+			cell = 320
+			idle_key = "ally_idle"
+			atk_key = "boss_attack"
+			y_off = 1.24
+		_:
+			return null
+	if not ResourceLoader.exists(sheet_p) or not FileAccess.file_exists(meta_p):
+		return null
+	var tex: Texture2D = load(sheet_p) as Texture2D
+	var mf: FileAccess = FileAccess.open(meta_p, FileAccess.READ)
+	if tex == null or mf == null:
+		return null
+	var parsed: Variant = JSON.parse_string(mf.get_as_text())
+	mf.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return null
+	var anims: Dictionary = (parsed as Dictionary).get("animations", {})
+	var sf := SpriteFrames.new()
+	if sf.has_animation(&"default"):
+		sf.remove_animation(&"default")
+	var add_anim := func(dst: StringName, src_key: String, fps: float, loop_flag: bool) -> void:
+		if not anims.has(src_key):
+			return
+		sf.add_animation(dst)
+		sf.set_animation_speed(dst, fps)
+		sf.set_animation_loop(dst, loop_flag)
+		for pair: Variant in anims[src_key].get("frames", []):
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(int(pair[0]) * cell, int(pair[1]) * cell, cell, cell)
+			sf.add_frame(dst, at)
+	add_anim.call(&"idle", idle_key, 5.0, true)
+	if not atk_key.is_empty():
+		add_anim.call(&"attack", atk_key, 10.0, false)
+	if not sf.has_animation(&"idle"):
+		return null
+	var sp := AnimatedSprite3D.new()
+	sp.sprite_frames = sf
+	sp.pixel_size = 0.008
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	sp.shaded = true
+	sp.position = Vector3(0.0, y_off, 0.0)
+	sp.play(&"idle")
+	return sp
+
+
 func _build_npcs_and_oath_stone() -> void:
 	for n_raw: Variant in level_data.get("npcs", []):
 		var n: Dictionary = n_raw as Dictionary
 		var nx: float = float(n.get("x", 0.0))
 		var ny: float = float(n.get("y", 0.0))
 		var nname: String = str(n.get("name", "ALLY"))
-		var tag := _add_sign("NPC_" + nname, nname.to_upper(), Vector3(nx, ny + 2.35, -0.5), Color(0.96, 0.90, 0.72))
-		tag.font_size = 24
-		var fig := MeshInstance3D.new()
-		fig.name = "NPCBody_" + nname
-		var cm := CapsuleMesh.new()
-		cm.radius = 0.28
-		cm.height = 1.68
-		fig.mesh = cm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.46, 0.38, 0.28, 1.0)
-		fig.material_override = mat
-		fig.position = Vector3(nx, ny + 0.84, -0.55)
-		npcs_root.add_child(fig)
+		var role: String = str(n.get("role", ""))
+		var sheet_kind: String = str(n.get("sprite_sheet", ""))
+		var root := Node3D.new()
+		root.name = "NPC_" + nname + "_" + str(npcs_root.get_child_count() + 1)
+		root.position = Vector3(nx, ny, -0.45 if role != "fighting_ally" else 0.0)
+		var sp: AnimatedSprite3D = _create_npc_sprite(sheet_kind)
+		if sp != null:
+			root.add_child(sp)
+		else:
+			var fig := MeshInstance3D.new()
+			var cm := CapsuleMesh.new()
+			cm.radius = 0.28
+			cm.height = 1.68
+			fig.mesh = cm
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.46, 0.38, 0.28, 1.0)
+			fig.material_override = mat
+			fig.position = Vector3(0.0, 0.84, 0.0)
+			root.add_child(fig)
+		var tag := Label3D.new()
+		tag.text = nname.to_upper()
+		tag.position = Vector3(0.0, 2.38, 0.08)
+		tag.font_size = 22
+		tag.pixel_size = 0.0052
+		tag.modulate = Color(0.96, 0.90, 0.72)
+		tag.outline_size = 6
+		tag.outline_modulate = Color(0.02, 0.03, 0.05, 0.95)
+		root.add_child(tag)
+		npcs_root.add_child(root)
+		if role == "prison_worker":
+			_prison_workers.append({"node": root, "sprite": sp, "home_x": nx, "freed": false})
+		elif role == "fighting_ally":
+			_allies.append({
+				"node": root,
+				"sprite": sp,
+				"name": nname,
+				"cooldown": 0.4,
+				"atk_timer": 0.0,
+				"damage": int(n.get("damage", 18)),
+				"posture": int(n.get("posture", 14)),
+				"move_speed": float(n.get("move_speed", 4.6)),
+				"facing": 1,
+				"greeted": false,
+			})
 
 	var os_raw: Variant = level_data.get("oath_stone", null)
 	if typeof(os_raw) == TYPE_DICTIONARY:
@@ -788,11 +895,13 @@ func _build_enemies() -> void:
 			inst.set("unit_id", &"kareem")
 			inst.set("boss_title", str(e.get("boss_title", "KAREEM")))
 		enemies_root.add_child(inst)
-		# Apply arena bounds AFTER add_child so boss _ready() legacy fallbacks cannot overwrite reboot arena X range!
+		# Apply arena bounds & canon non-lethal flag AFTER add_child so boss _ready() cannot overwrite reboot config.
 		if e.has("arena_min_x") and "arena_min_x" in inst:
 			inst.set("arena_min_x", float(e["arena_min_x"]))
 		if e.has("arena_max_x") and "arena_max_x" in inst:
 			inst.set("arena_max_x", float(e["arena_max_x"]))
+		if e.has("non_lethal_defeat") and "non_lethal_defeat" in inst:
+			inst.set("non_lethal_defeat", bool(e["non_lethal_defeat"]))
 		spawned_enemy_count += 1
 
 		var unlock_gid: String = str(e.get("gate_unlock_id", ""))
@@ -818,12 +927,131 @@ func _on_gate_enemy_defeated(gid: String) -> void:
 		_show_toast("ROUTE CLEARED", 2.0)
 
 
+func _free_prison_workers() -> void:
+	if workers_freed:
+		return
+	workers_freed = true
+	for i: int in _prison_workers.size():
+		var w: Dictionary = _prison_workers[i]
+		w["freed"] = true
+		var n: Node3D = w["node"] as Node3D
+		if n != null:
+			var target_x: float = 39.2 + float(i) * 1.65
+			var tw: Tween = create_tween()
+			tw.tween_property(n, "position:x", target_x, 0.9).set_trans(Tween.TRANS_CUBIC)
+	if not _prison_workers.is_empty():
+		DialogueManager.show_line("Quarry Worker", "Gate's open! We'll help hold Rashid once you disarm him!", "", "pill")
+		_show_toast("QUARRY WORKERS FREED", 2.4)
+
+
+func _escort_workers_to_capture_boss(boss_pos: Vector3) -> void:
+	if _prison_workers.is_empty():
+		return
+	if not workers_freed:
+		open_gate("CellGate")
+		workers_freed = true
+	var offsets: Array[float] = [-1.55, 1.55, 2.85]
+	for i: int in _prison_workers.size():
+		var w: Dictionary = _prison_workers[i]
+		w["freed"] = true
+		var n: Node3D = w["node"] as Node3D
+		var sp: AnimatedSprite3D = w["sprite"] as AnimatedSprite3D
+		if n != null:
+			var dest_x: float = boss_pos.x + offsets[mini(i, offsets.size() - 1)]
+			n.position = Vector3(dest_x, 0.0, -0.30)
+			if sp != null:
+				sp.flip_h = (dest_x > boss_pos.x)
+	rashid_captured_by_workers = true
+	_add_sign("RashidCapturedSign", "DISARMED & CAPTURED", Vector3(boss_pos.x, 2.75, 0.0), Color(0.98, 0.86, 0.40))
+
+
+func _floor_span_under_x(x_val: float) -> Vector2:
+	for f_raw: Variant in level_data.get("floors", []):
+		var f: Dictionary = f_raw as Dictionary
+		var xs: float = float(f.get("x_start", 0.0))
+		var xe: float = float(f.get("x_end", 0.0))
+		if x_val >= xs and x_val <= xe:
+			return Vector2(xs + 0.8, xe - 0.8)
+	return Vector2(x_val - 2.0, x_val + 2.0)
+
+
+func _update_allies(delta: float) -> void:
+	var px: float = player.global_position.x
+	for a: Dictionary in _allies:
+		var node: Node3D = a["node"] as Node3D
+		var sp: AnimatedSprite3D = a["sprite"] as AnimatedSprite3D
+		if node == null or not is_instance_valid(node):
+			continue
+		if not bool(a["greeted"]) and absf(px - node.position.x) <= 9.0:
+			a["greeted"] = true
+			DialogueManager.show_line(str(a["name"]), "Stay sharp! I'll fight beside you through this shrine.", "", "pill")
+		a["cooldown"] = maxf(0.0, float(a["cooldown"]) - delta)
+		if float(a["atk_timer"]) > 0.0:
+			a["atk_timer"] = maxf(0.0, float(a["atk_timer"]) - delta)
+			if float(a["atk_timer"]) <= 0.0 and sp != null and sp.sprite_frames.has_animation(&"idle"):
+				sp.play(&"idle")
+		var best_enemy: Node3D = null
+		var best_d: float = 8.5
+		for en_raw: Node in enemies_root.get_children():
+			var en: Node3D = en_raw as Node3D
+			if en == null or not is_instance_valid(en):
+				continue
+			if "is_dead" in en and bool(en.get("is_dead")):
+				continue
+			if "is_surrendered" in en and bool(en.get("is_surrendered")):
+				continue
+			if absf(en.global_position.z) > 1.5:
+				continue
+			var d: float = absf(en.global_position.x - node.global_position.x)
+			if d < best_d:
+				best_d = d
+				best_enemy = en
+		var target_x: float = px - 2.2 * float(player.facing)
+		if best_enemy != null:
+			target_x = best_enemy.global_position.x - signf(best_enemy.global_position.x - node.global_position.x) * 1.45
+		var span: Vector2 = _floor_span_under_x(node.position.x)
+		# Advance across bridged gap once player safely stands on the next deck.
+		var p_span: Vector2 = _floor_span_under_x(px)
+		if p_span != span and absf(px - node.position.x) > 4.0 and best_enemy == null:
+			node.position.x = lerpf(node.position.x, clampf(px - 2.2, p_span.x, p_span.y), minf(1.0, delta * 2.5))
+		else:
+			var clamped_tx: float = clampf(target_x, span.x, span.y)
+			var dx: float = clamped_tx - node.position.x
+			if absf(dx) > 0.25:
+				node.position.x += signf(dx) * float(a["move_speed"]) * delta
+				node.position.x = clampf(node.position.x, span.x, span.y)
+				a["facing"] = 1 if dx > 0.0 else -1
+		if sp != null:
+			sp.flip_h = (int(a["facing"]) < 0)
+		if best_enemy != null and absf(best_enemy.global_position.x - node.global_position.x) <= 2.3 and float(a["cooldown"]) <= 0.0:
+			a["cooldown"] = 1.35
+			a["atk_timer"] = 0.42
+			a["facing"] = 1 if best_enemy.global_position.x >= node.global_position.x else -1
+			if sp != null:
+				sp.flip_h = (int(a["facing"]) < 0)
+				if sp.sprite_frames.has_animation(&"attack"):
+					sp.play(&"attack")
+			if best_enemy.has_method(&"take_melee_hit"):
+				best_enemy.call(&"take_melee_hit", int(a["damage"]), int(a["posture"]))
+				ally_attacks_landed += 1
+				AudioManager.play_sfx(&"dagger_slash", 0.14, -5.0)
+
+
 func _on_boss_defeated() -> void:
 	_boss_defeated = true
 	hud.hide_boss_bar()
-	var after_msg: String = str(level_data.get("meta", {}).get("boss_defeated_message", "Encounter cleared!"))
-	DialogueManager.show_line("Narrator", after_msg, "", "pill")
-	_show_toast("ENCOUNTER CLEARED", 2.8)
+	var survived: bool = (_boss_node != null and "is_surrendered" in _boss_node and bool(_boss_node.get("is_surrendered")))
+	if survived and level_num == 12:
+		_escort_workers_to_capture_boss(_boss_node.global_position)
+		DialogueManager.show_line("Captain Rashid", "I surrender! Dr. Tariq paid for the gunship and signed the order.", "", "pill")
+		_show_toast("RASHID DISARMED & CAPTURED ALIVE", 3.0)
+	elif survived and level_num == 16:
+		DialogueManager.show_line("Kareem", "Enough. You're ready. Touch the Oath Stone — hear what Tariq buried.", "", "pill")
+		_show_toast("DUEL ENDED — KAREEM STANDS DOWN", 3.0)
+	else:
+		var after_msg: String = str(level_data.get("meta", {}).get("boss_defeated_message", "Encounter cleared!"))
+		DialogueManager.show_line("Narrator", after_msg, "", "pill")
+		_show_toast("ENCOUNTER CLEARED", 2.8)
 	AudioManager.play_music(_music_explore, 0.9)
 	for gid: String in _gates.keys():
 		if not bool(_gate_open_state.get(gid, false)):
@@ -939,7 +1167,8 @@ func _update_boss_bar() -> void:
 		return
 	var is_eng: bool = bool(_boss_node.get("is_engaged")) if "is_engaged" in _boss_node else false
 	var is_dead: bool = bool(_boss_node.get("is_dead")) if "is_dead" in _boss_node else false
-	if is_eng and not is_dead:
+	var is_surr: bool = bool(_boss_node.get("is_surrendered")) if "is_surrendered" in _boss_node else false
+	if is_eng and not is_dead and not is_surr:
 		var hp_r: float = float(_boss_node.get("hp")) / maxf(1.0, float(_boss_node.get("max_hp")))
 		var pos_r: float = float(_boss_node.get("posture")) / maxf(1.0, float(_boss_node.get("max_posture")))
 		var stag: bool = _boss_node.has_method(&"is_staggered_executable") and bool(_boss_node.call(&"is_staggered_executable"))

@@ -31,4 +31,4 @@
 - **L03–L16:** Provisional data-driven playable scenes via `S1RebootLevelBase` + `data/season_1_reboot/levels/s1r_l03..l16.json`.
 - **Legacy 20-level campaign:** Preserved intact under `scenes/levels/s1_l01..s1_l20*.tscn` and `data/levels/`.
 - **Test Status:** Automated suites green (see `TEST_RESULTS.md`). Manual user playtesting pending on all 16 levels.
-- **Next Pending Task:** Await user playtest notes and ChatGPT review instructions inside `CHATGPT_REVIEW.md`.
+- **Next Pending Task:** Ask ChatGPT to review the new commit (`ai/season1-production` non-lethal duel + L12 workers + L15 Kareem ally) and continue manual playtesting.

@@ -6,6 +6,7 @@ extends CharacterBody3D
 signal engaged()
 signal stats_changed(hp_ratio: float, posture_ratio: float, staggered: bool)
 signal phase_changed(new_phase: int)
+signal surrendered(gold_drop: int)
 signal defeated(gold_drop: int)
 
 const GRAVITY: float = 24.0
@@ -43,12 +44,15 @@ const BOSS_ATLAS: Dictionary = {
 @export var arena_max_x: float = 148.0
 @export var boss_tint: Color = Color.WHITE
 @export var fallback_vo_path: String = ""
+@export var non_lethal_defeat: bool = false
 
 var hp: int = 260
 var posture: int = 0
 var phase: int = 1
 var is_engaged: bool = false
 var is_dead: bool = false
+var is_surrendered: bool = false
+var is_defeated: bool = false
 var _facing: int = -1
 var _player: JashuPlayer = null
 var _state: StringName = &"idle"
@@ -101,6 +105,9 @@ func _ready() -> void:
 	hp = max_hp
 	if boss_title.to_lower().contains("kareem"):
 		unit_id = &"kareem"
+	# Canon lock (D04 + L16 non-lethal duel): Rashid and Kareem always surrender alive instead of dying.
+	if unit_id == &"rashid" or unit_id == &"kareem":
+		non_lethal_defeat = true
 	var lvl_key: String = "s1_l20" if unit_id == &"kareem" else "s1_l15"
 	var fb: Dictionary = LevelJsonApplier.get_boss_tuning_fallback(lvl_key)
 	if not fb.is_empty() and not _tuning_applied:
@@ -175,7 +182,7 @@ func _play_anim(anim_name: StringName) -> void:
 
 
 func engage() -> void:
-	if is_engaged or is_dead:
+	if is_engaged or is_dead or is_surrendered:
 		return
 	is_engaged = true
 	_state = &"idle"
@@ -267,6 +274,8 @@ func reset_boss(spawn_pos: Vector3) -> void:
 	phase = 1
 	is_engaged = false
 	is_dead = false
+	is_surrendered = false
+	is_defeated = false
 	collision_layer = 4
 	_state = &"idle"
 	_state_timer = 0.0
@@ -286,11 +295,11 @@ func reset_boss(spawn_pos: Vector3) -> void:
 
 
 func is_red_unblockable_active() -> bool:
-	return (not is_dead) and _red_window_open
+	return (not is_dead) and (not is_surrendered) and _red_window_open
 
 
 func is_staggered_executable() -> bool:
-	return (not is_dead) and _state == &"stagger" and posture >= max_posture
+	return (not is_dead) and (not is_surrendered) and _state == &"stagger" and posture >= max_posture
 
 
 func execute_finisher() -> bool:
@@ -299,7 +308,7 @@ func execute_finisher() -> bool:
 	posture = 0
 	var capped: int = mini(85, maxi(20, int(roundf(float(max_hp) * _finisher_damage_cap_pct))))
 	take_melee_hit(capped, 0)
-	if not is_dead:
+	if not is_dead and not is_surrendered:
 		_state = &"idle"
 		_attack_cooldown = maxf(0.45, 0.85 / _attack_speed_mult)
 		_play_anim(&"idle")
@@ -307,7 +316,7 @@ func execute_finisher() -> bool:
 
 
 func force_attack(is_red: bool) -> void:
-	if is_dead:
+	if is_dead or is_surrendered:
 		return
 	is_engaged = true
 	if _player != null and is_instance_valid(_player):
@@ -334,7 +343,7 @@ func force_attack(is_red: bool) -> void:
 
 
 func try_sword_deflect() -> bool:
-	if is_dead or not _deflect_window_open or _current_attack_is_red:
+	if is_dead or is_surrendered or not _deflect_window_open or _current_attack_is_red:
 		return false
 	_deflect_window_open = false
 	_amber_glint.visible = false
@@ -343,7 +352,7 @@ func try_sword_deflect() -> bool:
 
 
 func apply_gun_parry(stun_duration: float) -> void:
-	if is_dead:
+	if is_dead or is_surrendered:
 		return
 	_red_window_open = false
 	_deflect_window_open = false
@@ -353,7 +362,7 @@ func apply_gun_parry(stun_duration: float) -> void:
 
 
 func take_melee_hit(dmg: int, posture_dmg: int = 14) -> void:
-	if is_dead or dmg <= 0:
+	if is_dead or is_surrendered or dmg <= 0:
 		return
 	is_engaged = true
 	# Fair counter-parry on raw frontal light-attack spam while idle/walk (heavy hits/finishers bypass).
@@ -378,7 +387,7 @@ func take_melee_hit(dmg: int, posture_dmg: int = 14) -> void:
 
 
 func take_bullet_hit(dmg: int, _is_headshot: bool = false) -> void:
-	if is_dead or dmg <= 0:
+	if is_dead or is_surrendered or dmg <= 0:
 		return
 	is_engaged = true
 	var mult: float = 1.4 if _state == &"stagger" else 1.0
@@ -402,7 +411,10 @@ func _enter_stagger(dur: float) -> void:
 
 func _check_phase_or_death() -> void:
 	if hp <= 0:
-		_die()
+		if non_lethal_defeat or unit_id == &"rashid" or unit_id == &"kareem":
+			_surrender()
+		else:
+			_die()
 		return
 	if posture >= max_posture and _state != &"stagger":
 		_enter_stagger(_stagger_duration_s)
@@ -423,8 +435,41 @@ func _check_phase_or_death() -> void:
 	_emit_stats()
 
 
+func _surrender() -> void:
+	if is_surrendered or is_dead:
+		return
+	# Non-lethal disarm/surrender: character stays ALIVE (is_dead remains false, hp clamped to 1).
+	is_dead = false
+	is_surrendered = true
+	is_defeated = true
+	is_engaged = false
+	hp = 1
+	posture = 0
+	collision_layer = 0
+	_state = &"surrendered"
+	_red_window_open = false
+	_deflect_window_open = false
+	_amber_glint.visible = false
+	_crimson_glint.visible = false
+	_execute_label.visible = false
+	_hide_p2_adds()
+	AudioManager.play_sfx(&"sword_parry_clang", 0.04, -2.0)
+	if _audio != null:
+		_audio.play_event(&"stagger")
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(&"stagger"):
+		sprite.play(&"stagger")
+		sprite.pause()
+		sprite.frame = 0
+	sprite.rotation_degrees = Vector3.ZERO
+	sprite.modulate = Color(0.92, 0.90, 0.86, 1.0)
+	_emit_stats()
+	surrendered.emit(gold_drop)
+	defeated.emit(gold_drop)
+
+
 func _die() -> void:
 	is_dead = true
+	is_defeated = true
 	hp = 0
 	collision_layer = 0
 	_red_window_open = false
@@ -466,7 +511,7 @@ func _physics_process(delta: float) -> void:
 		sprite.modulate = Color.WHITE
 	_execute_label.visible = is_staggered_executable()
 
-	if is_dead or not is_engaged or _player == null or not is_instance_valid(_player):
+	if is_dead or is_surrendered or not is_engaged or _player == null or not is_instance_valid(_player):
 		velocity.x = 0.0
 		move_and_slide()
 		return

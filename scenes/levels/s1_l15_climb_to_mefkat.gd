@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
 		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
-	if _boss != null and not _boss.is_engaged and not _boss.is_dead and player.global_position.x >= 96.0:
+	if _boss != null and not _boss.is_engaged and not _boss.is_dead and not _boss.is_surrendered and player.global_position.x >= 96.0:
 		_boss.engage()
 	if player.global_position.y < -12.0 and not _death_shown:
 		player.apply_damage(999, "Tip: Chain jumps with Weight Shift against high desert crosswinds.")

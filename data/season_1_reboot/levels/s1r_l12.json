@@ -90,6 +90,7 @@
       "x": 22.0,
       "y": 0.0,
       "unlocks_gate_id": "CellGate",
+      "frees_workers": true,
       "label": "FREE QUARRY WORKERS"
     }
   ],
@@ -155,7 +156,29 @@
     ],
     "shards": []
   },
-  "npcs": [],
+  "npcs": [
+    {
+      "name": "Quarry Worker 1",
+      "x": 26.0,
+      "y": 0.0,
+      "role": "prison_worker",
+      "sprite_sheet": "hold_worker"
+    },
+    {
+      "name": "Quarry Worker 2",
+      "x": 29.0,
+      "y": 0.0,
+      "role": "prison_worker",
+      "sprite_sheet": "hold_worker"
+    },
+    {
+      "name": "Quarry Worker 3",
+      "x": 31.5,
+      "y": 0.0,
+      "role": "prison_worker",
+      "sprite_sheet": "hold_worker"
+    }
+  ],
   "enemies": [
     {
       "id": "BossRashid",
@@ -165,6 +188,7 @@
       "arena_min_x": 39.0,
       "arena_max_x": 88.0,
       "is_boss": true,
+      "non_lethal_defeat": true,
       "boss_title": "CAPTAIN RASHID",
       "gate_unlock_id": "YardExitGate"
     }

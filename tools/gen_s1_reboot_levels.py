@@ -425,9 +425,14 @@ LEVEL_SPECS = [
             {"id": "CellGate", "x": 34.0, "y": 1.85, "w": 0.5, "h": 3.7, "style": "iron"},
             {"id": "YardExitGate", "x": 92.0, "y": 1.85, "w": 0.5, "h": 3.7, "style": "iron"},
         ],
-        "levers": [{"id": "l12_cell_lever", "x": 22.0, "y": 0.0, "unlocks_gate_id": "CellGate", "label": "FREE QUARRY WORKERS"}],
+        "levers": [{"id": "l12_cell_lever", "x": 22.0, "y": 0.0, "unlocks_gate_id": "CellGate", "frees_workers": True, "label": "FREE QUARRY WORKERS"}],
+        "npcs": [
+            {"name": "Quarry Worker 1", "x": 26.0, "y": 0.0, "role": "prison_worker", "sprite_sheet": "hold_worker"},
+            {"name": "Quarry Worker 2", "x": 29.0, "y": 0.0, "role": "prison_worker", "sprite_sheet": "hold_worker"},
+            {"name": "Quarry Worker 3", "x": 31.5, "y": 0.0, "role": "prison_worker", "sprite_sheet": "hold_worker"},
+        ],
         "enemies": [
-            {"id": "BossRashid", "archetype": "boss_rashid", "x": 64.0, "y": 0.12, "arena_min_x": 39.0, "arena_max_x": 88.0, "is_boss": True, "boss_title": "CAPTAIN RASHID", "gate_unlock_id": "YardExitGate"},
+            {"id": "BossRashid", "archetype": "boss_rashid", "x": 64.0, "y": 0.12, "arena_min_x": 39.0, "arena_max_x": 88.0, "is_boss": True, "non_lethal_defeat": True, "boss_title": "CAPTAIN RASHID", "gate_unlock_id": "YardExitGate"},
         ],
         "beats": [
             {"id": "l12_engage", "x_trigger": 40.0, "speaker": "Captain Rashid", "line": "You should have stopped asking questions, scout.", "triggers_boss": True},
@@ -544,7 +549,9 @@ LEVEL_SPECS = [
             {"id": "ShrineFumes_1", "type": "fumes", "x": 30.0, "y": 0.0, "phase_offset": 0.0},
             {"id": "ShrineFumes_2", "type": "fumes", "x": 76.0, "y": 0.0, "phase_offset": 1.8},
         ],
-        "npcs": [{"name": "Kareem", "x": 112.0, "y": 0.0}],
+        "npcs": [
+            {"name": "Kareem", "x": 14.0, "y": 0.0, "role": "fighting_ally", "sprite_sheet": "kareem_ally", "damage": 18, "posture": 14, "move_speed": 4.8},
+        ],
         "enemies": [
             {"id": "l15_crawler_1", "archetype": "tomb_crawler", "x": 42.0, "y": 0.12},
             {"id": "l15_khopesh_1", "archetype": "khopesh_guardian", "x": 86.0, "y": 0.12},
@@ -588,9 +595,9 @@ LEVEL_SPECS = [
             {"id": "SummitRun_2", "x": 35.5, "y": -0.25, "w": 3.0, "h": 0.65, "delay_s": 0.68, "skin": "stone"},
         ],
         "gates": [{"id": "OathGate", "x": 92.0, "y": 1.9, "w": 0.6, "h": 3.8, "style": "tomb"}],
-        "npcs": [{"name": "Nour", "x": 114.0, "y": 0.0}],
+        "npcs": [{"name": "Nour", "x": 114.0, "y": 0.0, "sprite_sheet": "nour"}],
         "enemies": [
-            {"id": "BossKareem", "archetype": "boss_kareem", "x": 64.0, "y": 0.12, "arena_min_x": 40.0, "arena_max_x": 88.0, "is_boss": True, "boss_title": "KAREEM", "gate_unlock_id": "OathGate"},
+            {"id": "BossKareem", "archetype": "boss_kareem", "x": 64.0, "y": 0.12, "arena_min_x": 40.0, "arena_max_x": 88.0, "is_boss": True, "non_lethal_defeat": True, "boss_title": "KAREEM", "gate_unlock_id": "OathGate"},
             {"id": "l16_husk_1", "archetype": "linen_husk", "x": 98.0, "y": 0.12},
             {"id": "l16_khopesh_1", "archetype": "khopesh_guardian", "x": 110.0, "y": 0.12},
         ],

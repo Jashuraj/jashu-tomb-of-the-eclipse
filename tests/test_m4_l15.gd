@@ -21,7 +21,7 @@ func _run() -> void:
 	boss.take_melee_hit(int(boss.max_hp * 0.55) + 1, 0)
 	_assert(boss.phase == 2, "Boss 3 <=50% HP must transition to Phase 2")
 	boss.take_melee_hit(999, 0)
-	_assert(boss.is_dead and lvl._boss_defeated and lvl._door_front.collision_layer == 0, "Defeating Boss 3 must open exit door")
+	_assert(boss.is_surrendered and not boss.is_dead and lvl._boss_defeated and lvl._door_front.collision_layer == 0, "Disarming Boss 3 must keep Rashid alive (surrendered) and open exit door")
 	var sum: Dictionary = GameManager.prepare_level_complete(1, 15, "Climb to Mefkat", 260.0, 300, 2, 0, 0, [])
 	_assert(int(sum["level"]) == 15 and SaveManager.is_level_unlocked(16), "L15 must unlock L16")
 	lvl.queue_free()

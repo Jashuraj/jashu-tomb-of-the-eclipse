@@ -913,6 +913,8 @@ func get_valid_lock_targets() -> Array[Node3D]:
 			continue
 		if "is_dead" in en and bool(en.get("is_dead")):
 			continue
+		if "is_surrendered" in en and bool(en.get("is_surrendered")):
+			continue
 		if global_position.distance_squared_to(en.global_position) > max_d2:
 			continue
 		if not _has_line_of_sight_to_enemy(en):
@@ -1962,6 +1964,8 @@ func _find_screen_snap_enemy(screen_pt: Vector2) -> Node3D:
 		if en == null or not is_instance_valid(en):
 			continue
 		if "is_dead" in en and bool(en.get("is_dead")):
+			continue
+		if "is_surrendered" in en and bool(en.get("is_surrendered")):
 			continue
 		var target_pt: Vector3 = en.global_position + Vector3(0.0, 1.15, 0.0)
 		if camera.is_position_behind(target_pt):

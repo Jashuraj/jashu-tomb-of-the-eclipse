@@ -157,8 +157,13 @@
   "npcs": [
     {
       "name": "Kareem",
-      "x": 112.0,
-      "y": 0.0
+      "x": 14.0,
+      "y": 0.0,
+      "role": "fighting_ally",
+      "sprite_sheet": "kareem_ally",
+      "damage": 18,
+      "posture": 14,
+      "move_speed": 4.8
     }
   ],
   "enemies": [
