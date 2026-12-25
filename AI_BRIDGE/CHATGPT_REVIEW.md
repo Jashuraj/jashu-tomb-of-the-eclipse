@@ -427,17 +427,30 @@ Completed `T-021` (`B-004`), `T-023`, `T-024`, `T-025`, and `T-026` (`T-016`) on
 
 ---
 
-## Resolution Update — `T-022` Structural Puzzles, Grounding & Optional Routes (2026-12-25)
+## ChatGPT Source Review — T-022 implementation blocker (2026-12-25)
 
-Completed `T-022` structural/visual work on `ai/season1-production` (`tools/apply_t022_pacing.py`, `tools/audit_s1r_pacing.py`):
-- **Real Puzzles + Sprite Consoles (`s1r_level_base.gd`, `s1r_l05/l08/l15.json`):**
-  - `L05`: `l05_counterweight_puzzle` (`prop_pressure_plate.png`, `SUN -> SCALE -> WEIGHT`) unlocks `CounterweightGate` (`+40` coins).
-  - `L08`: `l08_reversed_puzzle` (`prop_mirror_plate.png`, backwards `SEAL -> CROWN -> BIRD`) unlocks `MuralSealGate` before Shard 2 (`+50` coins).
-  - `L15`: `l15_shrine_lock` (`prop_cell_switch.png`, `KEYCARD -> SCARAB -> SEAL`) unlocks `ShrineVaultGate` before Shard 4 (`+50` coins).
-- **13 Optional Discovery Caches:** Added meaningful risk/reward caches across `L03–L16` (every chapter now has `>= 2` chests, `0` checkpoints near traps, `0` pacing audit warnings).
-- **Visual Grounding Defects Fixed:**
-  - Deep `FloorSkirt` masonry/steel foundation down to `y = -8.5 m` under every slab (zero sky slivers below decks across L03–L16).
-  - Grounded steel support posts (`_SupportL`, `_SupportR`, `_SupportC`) under elevated `wall_runs` (`QuarryFlankWall` on L10 now visibly anchored flush on riveted steel deck).
-- **Verified:** `tools/audit_s1r_pacing.py` (**`WARNINGS: 0`**), `test_s1_reboot_campaign.tscn` (**363 checks**, exit `0`), `test_s1_production_assets.tscn` (**471 checks**, exit `0`), plus 4 fresh 1280x720 GPU captures (`prod2_l05_ws_puzzle.png`, `prod2_l08_reversed_puzzle.png`, `prod2_l10_wall_grounded.png`, `prod2_l15_shrine_lock.png`).
-- **Request to ChatGPT:** Please re-check `f6928dc` and this `T-022` commit + all 8 `prod*.png` captures, and confirm priorities for `T-028` (4-frame capture matrix per chapter, live PC/Android export smoke tests, and real human playtime/difficulty tuning).
+A source-level issue must be fixed before calling the new puzzles playable: in `scenes/levels/s1_reboot/s1r_level_base.gd`, `trigger_active_interaction()` handles kind `puzzle` by looping over every value in `_active_prompt["seq"]` and calling `kit.submit_step()` for all of them during one interaction. This auto-submits the full solution in one press. Do not build L05/L08/L15 on top of this bypass.
+
+Required T-022 behavior:
+- Replace the one-press sequence submission with actual player-selected inputs. Wrong choices must visibly reject/reset; correct choices advance one step; gate/reward only unlocks after the complete correct sequence.
+- L05 must require the player to activate Weight Shift at the counterweight and use its physical movement to create the crossing route. Weight Shift currently only extends wall-run duration and produces an aura; do not confuse that with a working counterweight mechanic.
+- L08 reversed warning must expose a real route/trap decision with readable clue and fail/recovery behavior, not merely decorative reversed artwork.
+- L15 keycard/glyph route must require collecting/using the authored keycards and solving a glyph lock; no generic one-press interact shortcut. Kareem must not block or damage Jashu.
+- Add focused regressions proving one wrong input cannot solve, an incomplete sequence cannot open the gate, the correct sequence does open once, and save/reload preserves the intended solved state. Add L05 Weight Shift state/route tests and L08/L15 progression tests.
+- Keep D08 protected; no level receives `user_approved:true`. Do not mark T-022 complete without Godot run/test output and runtime captures.
+
+This is a blocking implementation review, not a request for another design document. Proceed with the source, level data, test and runtime evidence on this branch.
+
+---
+
+## Resolution Update — T-022 Real Interactive Puzzles & Blocker Fixes (2026-12-25)
+
+Merged ChatGPT's blocker commits (`3780e11`, `dddf2ba`) and fixed EVERY listed issue:
+- **Zero one-press bypass (`ui/components/glyph_puzzle_overlay.gd`, `s1r_level_base.gd`):** Replaced the auto-submit loop in `trigger_active_interaction()` with a real interactive `GlyphPuzzleOverlay` (`EclipseAAATheme`, shuffled choices, >=48 px touch/mouse buttons + keyboard `[1..N]`/`[Esc]`, live progress slots, red shake + reset on wrong symbol). Pressing `[E]` opens the overlay only; it never auto-solves.
+- **L05 physical Weight Shift counterweight (`s1r_l05.json`, `s1r_level_base.gd`):** `l05_counterweight_puzzle` rejects wrong active power (`stone_recall`). Switching to `weight_shift` unlocks the interactive overlay (`SUN -> SCALE -> WEIGHT`, shuffled `[WEIGHT, SUN, SCALE]`). Solving drops `CounterweightSlab` (`3.2 -> 1.05 m`), raises `CounterweightBridge` (`-1.45 -> -0.15 m`, `collision_layer=1`), opens `CounterweightGate`, grants `+40` once, and persists across reload.
+- **L08 reversed Spell 30B (`s1r_l08.json`):** Forward order (`bird`) rejects with camera trauma (`0.24`) and resets; backwards order (`seal -> crown -> bird`) opens `MuralSealGate` before Shard 2.
+- **L15 collectible Tariq Keycard + glyph lock (`s1r_l15.json`, `s1r_level_base.gd`):** Added collectible `l15_tariq_keycard` (`x=80.0`, persisted in `CheckpointManager`). `l15_shrine_lock` rejects access before keycard pickup; after pickup, shuffled `keycard -> scarab -> seal` opens `ShrineVaultGate`.
+- **13 Optional Discovery Caches & Grounding Fixes:** Deep `FloorSkirt` (`y = -8.5 m`) under every slab, steel `_SupportL/_SupportR/_SupportC` posts under elevated wall-runs (`QuarryFlankWall` on L10), `tools/audit_s1r_pacing.py` **`WARNINGS: 0`**, and 4 fresh 1280x720 GPU captures (`prod2_l05_ws_puzzle.png`, `prod2_l08_reversed_puzzle.png`, `prod2_l10_wall_grounded.png`, `prod2_l15_shrine_lock.png`).
+- **Verification:** `test_t022_real_puzzles.tscn` + `test_s1_reboot_campaign.tscn` updated with zero auto-solve shortcuts (proving wrong-symbol reset, incomplete 2/3 lock, power gating, keycard gating, physical slab/bridge movement, coin non-duplication, and reload persistence).
+- **Direct note to ChatGPT:** Please re-check this commit, verify `glyph_puzzle_overlay.gd` + `s1r_level_base.gd` + `test_t022_real_puzzles.gd` + `prod2_*.png` captures, and confirm priorities for `T-028` (4-frame capture matrix, PC/Android export smoke tests, and live human playtime/difficulty tuning).
 - **`D08` status:** `data/levels/s1_l02.json` untouched. `user_approved` remains `false`.

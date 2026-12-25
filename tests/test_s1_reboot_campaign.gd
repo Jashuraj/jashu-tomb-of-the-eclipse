@@ -179,6 +179,26 @@ func _run_all() -> void:
 				continue
 			if num == 10 and t_id == "l10_power_lever":
 				continue
+			if t.get("kind", &"") == &"puzzle":
+				var pz_kit: PuzzleComponentKit = t.get("kit", null) as PuzzleComponentKit
+				var req_pwr: String = str(t.get("requires_power", ""))
+				if not req_pwr.is_empty():
+					GameManager.set_active_power(StringName(req_pwr))
+				var req_key: String = str(t.get("requires_key_item", ""))
+				if not req_key.is_empty() and not lvl.has_key_item(req_key):
+					continue
+				lvl.player.global_position = Vector3(float(t["x"]), 0.5, 0.0)
+				lvl._refresh_contextual_prompt()
+				lvl.trigger_active_interaction()
+				if pz_kit != null and not pz_kit.is_solved:
+					_assert(lvl.is_puzzle_overlay_open(), "L%02d puzzle '%s' must open GlyphPuzzleOverlay instead of one-press auto-solving" % [num, t_id])
+					var ov: GlyphPuzzleOverlay = lvl.get_active_puzzle_overlay()
+					if ov != null:
+						for step_s: Variant in (t.get("seq", []) as Array):
+							ov.submit_symbol(str(step_s))
+						if lvl.is_puzzle_overlay_open():
+							ov.close()
+				continue
 			lvl.player.global_position = Vector3(float(t["x"]), 0.5, 0.0)
 			lvl._refresh_contextual_prompt()
 			lvl.trigger_active_interaction()
@@ -247,6 +267,20 @@ func _run_all() -> void:
 		elif num == 8:
 			_assert(lvl._gates.has("MuralSealGate") and bool(lvl._gate_open_state.get("MuralSealGate", false)), "L08 MuralSealGate must exist and unlock via l08_reversed_puzzle")
 		elif num == 15:
+			_assert(lvl.has_key_item("l15_tariq_keycard"), "L15 Tariq keycard must be collectible before shrine lock")
+			# Ensure keycard-gated shrine lock is solved only after keycard collection.
+			var l15_lock_t: Dictionary = {}
+			for lt: Dictionary in lvl._interact_targets:
+				if str(lt.get("id", "")) == "l15_shrine_lock":
+					l15_lock_t = lt
+			if not l15_lock_t.is_empty() and not (l15_lock_t["kit"] as PuzzleComponentKit).is_solved:
+				lvl.player.global_position = Vector3(float(l15_lock_t["x"]), 0.5, 0.0)
+				lvl._refresh_contextual_prompt()
+				lvl.trigger_active_interaction()
+				var ov15: GlyphPuzzleOverlay = lvl.get_active_puzzle_overlay()
+				if ov15 != null:
+					for s15: Variant in (l15_lock_t.get("seq", []) as Array):
+						ov15.submit_symbol(str(s15))
 			_assert(lvl._gates.has("ShrineVaultGate") and bool(lvl._gate_open_state.get("ShrineVaultGate", false)), "L15 ShrineVaultGate must exist and unlock via l15_shrine_lock")
 		elif num == 10:
 			_assert(lvl.world_root.has_node("QuarryFlankWall_SupportL") and lvl.world_root.has_node("QuarryFlankWall_SupportR"), "L10 QuarryFlankWall must have grounded support posts")

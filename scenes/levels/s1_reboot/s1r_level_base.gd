@@ -144,6 +144,9 @@ var _speaker_npcs: Dictionary = {}
 var _active_talking_sprites: Array[AnimatedSprite3D] = []
 var props_loaded_count: int = 0
 var _props_root: Node3D = null
+var _active_puzzle_overlay: GlyphPuzzleOverlay = null
+var _collected_key_items: Dictionary = {}
+var _puzzle_counterweights: Dictionary = {}
 
 var _trap_controller: TrapSequenceController = null
 var _comic_layer: CanvasLayer = null
@@ -270,6 +273,9 @@ func _exit_tree() -> void:
 	if _active_mind_room != null and is_instance_valid(_active_mind_room):
 		_active_mind_room.queue_free()
 		_active_mind_room = null
+	if _active_puzzle_overlay != null and is_instance_valid(_active_puzzle_overlay):
+		_active_puzzle_overlay.close()
+		_active_puzzle_overlay = null
 	if CheckpointManager.checkpoint_activated.is_connected(_on_checkpoint_activated):
 		CheckpointManager.checkpoint_activated.disconnect(_on_checkpoint_activated)
 	if DialogueManager.dialogue_started.is_connected(_on_dialogue_started):
@@ -616,16 +622,56 @@ func _build_gates_levers_puzzles() -> void:
 		kit.required_sequence = seq
 		var target_gid: String = str(pz.get("unlocks_gate_id", ""))
 		var reward_c: int = int(pz.get("reward_coins", 30))
+		var cw_cfg: Variant = pz.get("counterweight", null)
+		if typeof(cw_cfg) == TYPE_DICTIONARY:
+			var cd: Dictionary = cw_cfg as Dictionary
+			var sx: float = float(cd.get("slab_x", float(pz.get("x", 0.0)) + 1.8))
+			var s_start: float = float(cd.get("slab_start_y", 3.2))
+			var s_end: float = float(cd.get("slab_end_y", 1.05))
+			var bx: float = float(cd.get("bridge_x", sx + 3.4))
+			var b_start: float = float(cd.get("bridge_start_y", -1.45))
+			var b_end: float = float(cd.get("bridge_end_y", -0.15))
+			var bw: float = float(cd.get("bridge_w", 2.8))
+			var slab := _add_box(pid + "_CounterweightSlab", Vector3(sx, s_start, -1.05), Vector3(1.15, 1.45, 0.9), _mat_wall, 0)
+			var bridge := _add_box(pid + "_CounterweightBridge", Vector3(bx, b_start, 0.0), Vector3(bw, 0.36, 2.2), _mat_steel, 1)
+			_puzzle_counterweights[pid] = {
+				"slab": slab, "s_end": s_end,
+				"bridge": bridge, "b_end": b_end,
+			}
+		var wrong_trauma: float = float(pz.get("wrong_trauma", 0.0))
+		if wrong_trauma > 0.0:
+			kit.step_rejected.connect(func(_rp: String, _sym: String) -> void:
+				if player != null and is_instance_valid(player):
+					player.add_trauma(wrong_trauma)
+			)
 		kit.puzzle_solved.connect(func(_p: String) -> void:
 			AudioManager.play_sfx_3d(&"s1_mechanism_glyph_lock", Vector3(float(pz.get("x", 0.0)), float(pz.get("y", 0.0)), 0.0), 0.03, -2.0)
 			if not target_gid.is_empty():
 				open_gate(target_gid)
+			if _puzzle_counterweights.has(pid):
+				var cwr: Dictionary = _puzzle_counterweights[pid] as Dictionary
+				var snode: Node3D = cwr["slab"] as Node3D
+				var bnode: Node3D = cwr["bridge"] as Node3D
+				var ctw: Tween = create_tween()
+				ctw.set_parallel(true)
+				if snode != null:
+					ctw.tween_property(snode, "position:y", float(cwr["s_end"]), 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				if bnode != null:
+					ctw.tween_property(bnode, "position:y", float(cwr["b_end"]), 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				AudioManager.play_sfx_3d(&"s1_traversal_stone_drag", Vector3(float(pz.get("x", 0.0)), 0.5, 0.0), 0.04, -1.5)
 			if reward_c > 0 and SaveManager.mark_coin_collected("s1r_l%02d_%s_bonus" % [level_num, pid], reward_c, SaveManager.DEFAULT_SLOT_PATH, true):
 				player.gold = SaveManager.get_coins()
 				player.gold_changed.emit(player.gold)
+			for t_entry: Dictionary in _interact_targets:
+				if str(t_entry.get("id", "")) == pid:
+					t_entry["used"] = true
 			_show_toast("PUZZLE SOLVED", 2.5)
 		)
 		add_child(kit)
+		if kit.is_solved and _puzzle_counterweights.has(pid):
+			var cwr_done: Dictionary = _puzzle_counterweights[pid] as Dictionary
+			(cwr_done["slab"] as Node3D).position.y = float(cwr_done["s_end"])
+			(cwr_done["bridge"] as Node3D).position.y = float(cwr_done["b_end"])
 		_puzzles[pid] = kit
 		var px: float = float(pz.get("x", 0.0))
 		var py: float = float(pz.get("y", 0.0))
@@ -647,12 +693,25 @@ func _build_gates_levers_puzzles() -> void:
 				if ch is MeshInstance3D:
 					(ch as MeshInstance3D).visible = false
 		_add_sign(pid + "_Hint", str(pz.get("hint_text", "PUZZLE")), Vector3(px, py + 1.8, -0.6), Color(0.65, 0.90, 1.0))
+		var choices: Array[String] = []
+		var raw_choices: Array = pz.get("choices", [])
+		if raw_choices.is_empty():
+			for s_i: int in range(seq.size() - 1, -1, -1):
+				choices.append(seq[s_i])
+		else:
+			for ch_s: Variant in raw_choices:
+				choices.append(str(ch_s))
 		_puzzle_nodes.append({"id": pid, "kit": kit, "x": px, "seq": seq, "node": ped})
 		_interact_targets.append({
 			"id": pid,
 			"kind": &"puzzle",
 			"kit": kit,
 			"seq": seq,
+			"choices": choices,
+			"title": str(pz.get("label", "MECHANISM LOCK")),
+			"hint": str(pz.get("hint_text", "Select the symbols in order.")),
+			"requires_power": str(pz.get("requires_power", "")),
+			"requires_key_item": str(pz.get("requires_key_item", "")),
 			"x": px,
 			"label": str(pz.get("label", "SOLVE MECHANISM")),
 			"used": kit.is_solved,
@@ -765,6 +824,36 @@ func _build_checkpoints() -> void:
 
 func _build_pickups_and_shards() -> void:
 	var pickups: Dictionary = level_data.get("pickups", {})
+	for ki_raw: Variant in pickups.get("key_items", []):
+		var ki: Dictionary = ki_raw as Dictionary
+		var kid: String = str(ki.get("id", "key_item"))
+		var kx: float = float(ki.get("x", 0.0))
+		var ky: float = float(ki.get("y", 0.9))
+		var already: bool = bool(CheckpointManager.get_puzzle_state(level_num, "key_" + kid, false))
+		_collected_key_items[kid] = already
+		var card := MeshInstance3D.new()
+		card.name = kid
+		var km := BoxMesh.new()
+		km.size = Vector3(0.42, 0.28, 0.06)
+		card.mesh = km
+		var kmat := StandardMaterial3D.new()
+		kmat.albedo_color = Color(0.98, 0.82, 0.28, 1.0)
+		kmat.emission_enabled = true
+		kmat.emission = Color(0.95, 0.72, 0.18, 1.0)
+		kmat.emission_energy_multiplier = 1.6
+		card.material_override = kmat
+		card.position = Vector3(kx, ky, -0.25)
+		card.visible = not already
+		interactables_root.add_child(card)
+		_add_sign(kid + "_Tag", "KEYCARD" if not already else "", Vector3(kx, ky + 0.55, -0.2), Color(1.0, 0.88, 0.42))
+		_interact_targets.append({
+			"id": kid,
+			"kind": &"key_item",
+			"node": card,
+			"x": kx,
+			"label": str(ki.get("label", "TAKE KEYCARD")),
+			"used": already,
+		})
 	for c_raw: Variant in pickups.get("coins", []):
 		var c: Dictionary = c_raw as Dictionary
 		var coin := CoinPickup.new()
@@ -1648,9 +1737,31 @@ func trigger_active_interaction() -> void:
 			_active_prompt["used"] = true
 		&"puzzle":
 			var kit: PuzzleComponentKit = _active_prompt["kit"] as PuzzleComponentKit
-			var seq: Array = _active_prompt["seq"] as Array
-			for step: Variant in seq:
-				kit.submit_step(str(step))
+			if kit == null or kit.is_solved:
+				return
+			var req_power: String = str(_active_prompt.get("requires_power", ""))
+			if not req_power.is_empty() and String(GameManager.active_power) != req_power:
+				AudioManager.play_sfx(&"mind_lie_wrong", 0.04, -6.0)
+				_show_toast("SWITCH TO %s [Q] FIRST!" % req_power.replace("_", " ").to_upper(), 2.4)
+				return
+			var req_key: String = str(_active_prompt.get("requires_key_item", ""))
+			if not req_key.is_empty() and not has_key_item(req_key):
+				AudioManager.play_sfx(&"mind_lie_wrong", 0.04, -6.0)
+				_show_toast("FIND DR. TARIQ'S KEYCARD FIRST!", 2.4)
+				return
+			open_puzzle_overlay(_active_prompt)
+		&"key_item":
+			var kid: String = str(_active_prompt.get("id", ""))
+			_collected_key_items[kid] = true
+			CheckpointManager.set_puzzle_state(level_num, "key_" + kid, true)
+			var knode: Node3D = _active_prompt.get("node", null) as Node3D
+			if knode != null:
+				knode.visible = false
+			var tag_n: Label3D = world_root.get_node_or_null(kid + "_Tag") as Label3D
+			if tag_n != null:
+				tag_n.visible = false
+			AudioManager.play_sfx_3d(&"s1_pickup_relic_coin", Vector3(float(_active_prompt.get("x", 0.0)), 1.0, 0.0), 0.02, -1.5)
+			_show_toast("KEYCARD ACQUIRED", 2.4)
 			_active_prompt["used"] = true
 		&"shard":
 			var rec: Dictionary = _active_prompt["rec"] as Dictionary
@@ -1669,6 +1780,37 @@ func trigger_active_interaction() -> void:
 			_active_prompt["used"] = true
 		&"mind_room":
 			_open_mind_room(_active_prompt["zone"] as StoneRecallZone)
+
+
+func has_key_item(kid: String) -> bool:
+	return bool(_collected_key_items.get(kid, false))
+
+
+func is_puzzle_overlay_open() -> bool:
+	return _active_puzzle_overlay != null and is_instance_valid(_active_puzzle_overlay)
+
+
+func get_active_puzzle_overlay() -> GlyphPuzzleOverlay:
+	return _active_puzzle_overlay
+
+
+func open_puzzle_overlay(prompt_entry: Dictionary) -> GlyphPuzzleOverlay:
+	if is_puzzle_overlay_open():
+		return _active_puzzle_overlay
+	var kit: PuzzleComponentKit = prompt_entry.get("kit", null) as PuzzleComponentKit
+	if kit == null or kit.is_solved:
+		return null
+	var ov := GlyphPuzzleOverlay.new()
+	var choices_typed: Array[String] = []
+	for c_raw: Variant in prompt_entry.get("choices", []):
+		choices_typed.append(str(c_raw))
+	ov.setup(kit, str(prompt_entry.get("title", "MECHANISM LOCK")), str(prompt_entry.get("hint", "Select the symbols in order.")), choices_typed)
+	ov.closed.connect(func() -> void:
+		_active_puzzle_overlay = null
+	)
+	add_child(ov)
+	_active_puzzle_overlay = ov
+	return ov
 
 
 func trigger_oath_stone_echo() -> void:

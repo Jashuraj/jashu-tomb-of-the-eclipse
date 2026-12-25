@@ -134,9 +134,15 @@
         "crown",
         "bird"
       ],
+      "choices": [
+        "bird",
+        "crown",
+        "seal"
+      ],
+      "wrong_trauma": 0.24,
       "unlocks_gate_id": "MuralSealGate",
       "label": "DECODE REVERSED SEAL",
-      "hint_text": "REVERSED 30B: SEAL -> CROWN -> BIRD",
+      "hint_text": "Spell 30B is carved backwards. Read right to left: SEAL -> CROWN -> BIRD",
       "sprite": "mirror",
       "reward_coins": 50
     }

@@ -8,7 +8,8 @@
 | `tests/test_polish_fixes.tscn` | 39 | 0 | PASS | Crate tutorial, exact drop transform, unsafe drop block, no teleport, AABB crane dmg + i-frames, Crate 09 41% height, target lock/LOS, Android target buttons |
 | `tests/test_s1_production_assets.tscn` | 471 | 0 | PASS | All 6 user artworks (7-key Jashu ledge addon, worker walk, 6f empty-handed Rashid & Kareem surrender, L06/L10 backdrops + L09 unique `bg_l13_quarry_kiln.png`), 99 grounded non-colliding props, 31 `TEMP_VO` clips + `voice_manifest.json`, 11 new `TEMP_PROCEDURAL_SCORE` stems + `score_manifest.json`, L12 worker `walk` active, L16 Nour `talk` sync |
 | `tests/test_l01_pilot.tscn` | 75 | 0 | PASS | Full 7-zone L01 + **`B-004`/`T-021` retryable van trigger regression** (early >6 m reject, duplicate reject unlatched, 6 m delivery while overlapping completes once & persists reboot L02) |
-| `tests/test_s1_reboot_campaign.tscn` | 363 | 0 | PASS | Added `T-022` assertions: deep `FloorSkirt` on all slabs, `>=2` chests/caches per level, `L05` `CounterweightGate`, `L08` `MuralSealGate`, `L15` `ShrineVaultGate`, `L10` grounded `QuarryFlankWall` supports |
+| `tests/test_t022_real_puzzles.tscn` | 26 | 0 | PASS | Zero one-press puzzle auto-solve; `L05` Weight Shift gate + physical slab drop & bridge lift + reload persistence + coin non-duplication; `L08` reversed Spell 30B reject/reset; `L15` Tariq keycard gate + glyph lock |
+| `tests/test_s1_reboot_campaign.tscn` | 369 | 0 | PASS | Updated to play every puzzle step-by-step via `GlyphPuzzleOverlay` (zero bypass); deep `FloorSkirt`, `>=2` chests/caches, `L05/L08/L15` gates, `L10` grounded `QuarryFlankWall` supports |
 | `tests/test_l01_to_l02_progression.tscn` | 75 | 0 | PASS | L01 -> TransitionManager -> L02 comic -> Title Continue -> L02, **3 repeated L01<->L02 transition cycles**, all 16 `REBOOT_LEVEL_SCENES` exist, Chapter Select card 3 launches `s1r_l03`, locked card 4 disabled with zero connections, legacy `LEVEL_SCENES[2]` intact. **Zero lambda errors** |
 | `tests/test_l02_reboot.tscn` | 66 | 0 | PASS | L02 zones, Stone Recall, puzzle, Keeper Flame, 1 isolated knock (`D02`), zero mummies, `NextLevelBtn` -> L03 |
 | `tests/test_ledge_grip.tscn` | 37 | 0 | PASS | ClimbableLedge grab, shimmy, mantle, drop, chain transfers |
@@ -23,6 +24,7 @@
 
 ## GPU Runtime Screenshot Captures (`1280x720`, `gl_compatibility`)
 Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
+- `prod2_l05_glyph_overlay.png`
 - `prod2_l05_ws_puzzle.png`
 - `prod2_l08_reversed_puzzle.png`
 - `prod2_l10_wall_grounded.png`

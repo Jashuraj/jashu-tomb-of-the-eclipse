@@ -126,9 +126,15 @@
         "scarab",
         "seal"
       ],
+      "choices": [
+        "seal",
+        "keycard",
+        "scarab"
+      ],
+      "requires_key_item": "l15_tariq_keycard",
       "unlocks_gate_id": "ShrineVaultGate",
       "label": "OVERRIDE SHRINE LOCK",
-      "hint_text": "KEYCARD LOCK: KEYCARD -> SCARAB -> SEAL",
+      "hint_text": "Insert Tariq's keycard, then enter: KEYCARD -> SCARAB -> SEAL",
       "sprite": "switch",
       "reward_coins": 50
     }
@@ -175,6 +181,14 @@
     }
   ],
   "pickups": {
+    "key_items": [
+      {
+        "id": "l15_tariq_keycard",
+        "x": 80.0,
+        "y": 0.9,
+        "label": "TAKE TARIQ'S KEYCARD"
+      }
+    ],
     "coins": [
       {
         "id": "s1r_l15_coin_01",

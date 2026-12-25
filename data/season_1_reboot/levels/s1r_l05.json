@@ -186,11 +186,26 @@
         "scale",
         "weight"
       ],
+      "choices": [
+        "weight",
+        "sun",
+        "scale"
+      ],
+      "requires_power": "weight_shift",
       "unlocks_gate_id": "CounterweightGate",
-      "label": "SET COUNTERWEIGHT",
-      "hint_text": "COUNTERWEIGHT: SUN -> SCALE -> WEIGHT",
+      "label": "WEIGHT SHIFT COUNTERWEIGHT",
+      "hint_text": "Switch to WEIGHT SHIFT [Q], then enter: SUN -> SCALE -> WEIGHT",
       "sprite": "pressure",
-      "reward_coins": 40
+      "reward_coins": 40,
+      "counterweight": {
+        "slab_x": 72.8,
+        "slab_start_y": 3.2,
+        "slab_end_y": 1.05,
+        "bridge_x": 76.2,
+        "bridge_start_y": -1.45,
+        "bridge_end_y": -0.15,
+        "bridge_w": 2.8
+      }
     }
   ],
   "traps": [
