@@ -789,19 +789,35 @@ func _build_traps_and_hazards() -> void:
 					"warn_played": false,
 				})
 			"fumes":
-				var plume := MeshInstance3D.new()
-				var bm := BoxMesh.new()
-				bm.size = Vector3(2.2, 2.4, 1.4)
-				plume.mesh = bm
-				var fmat := StandardMaterial3D.new()
-				fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-				fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				fmat.albedo_color = Color(0.32, 0.85, 0.45, 0.36)
-				plume.material_override = fmat
-				plume.position = Vector3(tx, ty + 1.2, 0.0)
+				# Grounded industrial/mine vent nozzle + painted poison gas wisps (zero BoxMesh!).
+				var nozzle := Sprite3D.new()
+				nozzle.name = tid + "_VentPipe"
+				nozzle.texture = load("res://assets/sprites/props/prop_steam_vent_pipe.png") as Texture2D
+				nozzle.pixel_size = 0.0022
+				nozzle.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+				nozzle.shaded = true
+				nozzle.position = Vector3(tx, ty + 0.40, -0.35)
+				world_root.add_child(nozzle)
+				var plume := Sprite3D.new()
+				plume.name = tid + "_GasPlume"
+				plume.texture = load("res://assets/sprites/vfx/vfx_poison_gas.png") as Texture2D
+				plume.pixel_size = 0.0056
+				plume.shaded = false
+				plume.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+				plume.modulate = Color(0.28, 0.98, 0.44, 0.98)
+				plume.position = Vector3(tx, ty + 1.55, 0.05)
 				plume.visible = false
+				var plume_core := Sprite3D.new()
+				plume_core.texture = plume.texture
+				plume_core.pixel_size = 0.0046
+				plume_core.flip_h = true
+				plume_core.shaded = false
+				plume_core.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+				plume_core.modulate = Color(0.46, 1.0, 0.56, 0.95)
+				plume_core.position = Vector3(0.12, -0.25, 0.04)
+				plume.add_child(plume_core)
 				world_root.add_child(plume)
-				_fume_vents.append({"id": tid, "x": tx, "y": ty, "phase": float(tr.get("phase_offset", 0.0)), "plume": plume})
+				_fume_vents.append({"id": tid, "x": tx, "y": ty, "phase": float(tr.get("phase_offset", 0.0)), "plume": plume, "base_y": ty + 1.55})
 		spawned_trap_count += 1
 
 
@@ -834,26 +850,23 @@ func _build_pickups_and_shards() -> void:
 		var ky: float = float(ki.get("y", 0.9))
 		var already: bool = bool(CheckpointManager.get_puzzle_state(level_num, "key_" + kid, false))
 		_collected_key_items[kid] = already
-		var card := MeshInstance3D.new()
+		var card := Sprite3D.new()
 		card.name = kid
-		var km := BoxMesh.new()
-		km.size = Vector3(0.42, 0.28, 0.06)
-		card.mesh = km
-		var kmat := StandardMaterial3D.new()
-		kmat.albedo_color = Color(0.98, 0.82, 0.28, 1.0)
-		kmat.emission_enabled = true
-		kmat.emission = Color(0.95, 0.72, 0.18, 1.0)
-		kmat.emission_energy_multiplier = 1.6
-		card.material_override = kmat
+		card.texture = load("res://assets/sprites/props/prop_keycard.png") as Texture2D
+		card.pixel_size = 0.0026
+		card.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		card.shaded = false
+		card.modulate = Color(1.06, 1.04, 1.0, 1.0)
 		card.position = Vector3(kx, ky, -0.25)
 		card.visible = not already
 		interactables_root.add_child(card)
-		_add_sign(kid + "_Tag", "KEYCARD" if not already else "", Vector3(kx, ky + 0.55, -0.2), Color(1.0, 0.88, 0.42))
+		_add_sign(kid + "_Tag", "KEYCARD" if not already else "", Vector3(kx, ky + 0.58, -0.2), Color(1.0, 0.88, 0.42))
 		_interact_targets.append({
 			"id": kid,
 			"kind": &"key_item",
 			"node": card,
 			"x": kx,
+			"base_y": ky,
 			"label": str(ki.get("label", "TAKE KEYCARD")),
 			"used": already,
 		})
@@ -888,20 +901,17 @@ func _build_pickups_and_shards() -> void:
 		var snum: int = int(sh.get("shard_num", 1))
 		var sx: float = float(sh.get("x", 0.0))
 		var sy: float = float(sh.get("y", 1.1))
-		var orb := MeshInstance3D.new()
+		var orb := Sprite3D.new()
 		orb.name = "HeartScarabShard_%d" % snum
-		var sm := SphereMesh.new()
-		sm.radius = 0.28
-		sm.height = 0.56
-		orb.mesh = sm
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(0.24, 0.92, 0.86, 1.0)
-		orb.material_override = mat
+		orb.texture = load("res://assets/sprites/ui/icon_scarab_shard.png") as Texture2D
+		orb.pixel_size = 0.0062
+		orb.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		orb.shaded = false
+		orb.modulate = Color(1.06, 1.12, 1.18, 1.0)
 		orb.position = Vector3(sx, sy, 0.0)
 		interactables_root.add_child(orb)
-		_add_sign("ShardLabel_%d" % snum, "SHARD %d/4" % snum, Vector3(sx, sy + 0.65, 0.0), Color(0.32, 0.95, 0.88))
-		var rec: Dictionary = {"shard_num": snum, "node": orb, "x": sx, "collected": false}
+		_add_sign("ShardLabel_%d" % snum, "SHARD %d/4" % snum, Vector3(sx, sy + 0.68, 0.0), Color(0.32, 0.95, 0.88))
+		var rec: Dictionary = {"shard_num": snum, "node": orb, "x": sx, "base_y": sy, "collected": false}
 		_shards.append(rec)
 		_interact_targets.append({
 			"id": "shard_%d" % snum,
@@ -1660,11 +1670,29 @@ func _update_turrets_and_fumes(_delta: float) -> void:
 	for fv: Dictionary in _fume_vents:
 		var fx: float = float(fv["x"])
 		var cyc2: float = fmod(_hazard_time + float(fv["phase"]), 4.0)
+		var show_gas: bool = cyc2 >= 1.8
 		var active: bool = cyc2 >= 2.3
-		(fv["plume"] as MeshInstance3D).visible = cyc2 >= 1.8
+		var plume_n: Sprite3D = fv["plume"] as Sprite3D
+		if plume_n != null:
+			plume_n.visible = show_gas
+			if show_gas:
+				var gt: float = clampf((cyc2 - 1.8) / 2.2, 0.0, 1.0)
+				plume_n.position.y = float(fv.get("base_y", 1.55)) + gt * 0.65
+				plume_n.scale = Vector3.ONE * lerpf(0.75, 1.18, gt)
+				plume_n.modulate = Color(0.42, 0.96, 0.56, 0.88 if active else 0.48)
 		if active and _hazard_cd <= 0.0 and absf(px - fx) <= 1.25 and py <= 2.4:
 			_hazard_cd = 0.85
 			player.apply_damage(12, "Tip: Wait for green shrine fumes to clear before crossing.")
+	for sh_rec: Dictionary in _shards:
+		if not bool(sh_rec.get("collected", false)):
+			var sh_node: Node3D = sh_rec.get("node", null) as Node3D
+			if sh_node != null:
+				sh_node.position.y = float(sh_rec.get("base_y", 1.1)) + sin(_hazard_time * 2.8) * 0.09
+	for kt: Dictionary in _interact_targets:
+		if kt.get("kind", &"") == &"key_item" and not bool(kt.get("used", false)):
+			var kn: Node3D = kt.get("node", null) as Node3D
+			if kn != null:
+				kn.position.y = float(kt.get("base_y", 0.9)) + sin(_hazard_time * 3.0) * 0.06
 
 
 func _update_story_beats() -> void:

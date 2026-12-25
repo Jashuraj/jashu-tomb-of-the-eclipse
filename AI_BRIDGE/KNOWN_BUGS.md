@@ -32,7 +32,7 @@ No open code/asset P0 blockers. Live PC & Android audio audition and playtime te
 2. Final comic panel art (`L02–L16`) and final human VO recordings (`D10`; current 31 clips are labeled `TEMP_VO` and 11 new music stems are labeled `TEMP_PROCEDURAL_SCORE`).
 3. Jashu lacks a dedicated two-handed Crate 09 carry sprite animation (currently carries attached to `CarrySocket`).
 4. Boss bar placement during airborne spawn drop slightly overlaps upper silhouette in technical screenshots.
-5. `L15` visual QA noted translucent green fume `BoxMesh`, yellow `KEYCARD` `BoxMesh`, and slight left-pillar offset (`mummy_qa_l15_khopesh.png`). Logged in `AI_BRIDGE/LAYOUT_REQUEST_FOR_CHATGPT.md`.
+5. **RESOLVED (2026-12-25):** Replaced `L15` green fume `BoxMesh` (`prop_steam_vent_pipe.png` + dual wispy `vfx_poison_gas.png`), yellow `KEYCARD` `BoxMesh` (new `prop_keycard.png`), and cyan `HeartScarabShard` `SphereMesh` (`icon_scarab_shard.png`). Visually verified in `mummy_qa_l14_husk.png` and `mummy_qa_l15_khopesh.png`.
 
 ### Review boundaries
 - D08 remains protected: never open, read, edit, format, restore, migrate, rename, stage or commit `data/levels/s1_l02.json`.
