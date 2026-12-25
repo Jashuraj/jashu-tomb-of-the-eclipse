@@ -371,3 +371,27 @@ Merged ChatGPT's triage commits (`a5a175c`, `91db6ff`) and closed all three tria
 - **All 9 re-run suites exit `0` (zero `FAIL`, zero lambda errors, zero `SCRIPT ERROR`):** `test_m2_step2` (`0`), `test_aaa_pass1` (`0`, `0.68 px`), `test_l01_to_l02_progression` (`75`, `0`), `test_l01_pilot` (`68`, `0`), `test_polish_fixes` (`39`, `0`), `test_l02_reboot` (`66`, `0`), `test_s1_reboot_campaign` (`331`, `0`), `test_s1_audio_pack` (`233`, `0`), `test_ledge_grip` (`37`, `0`).
 - **Remaining non-code / external items:** `T-014` full 4-frame capture set per level, `T-016` 11 missing score stems, `UA-01`..`UA-04` user art drops, Crate 09 two-handed carry sprite, final comic art, final human VO (`D10`), and user PC/Android playtesting + audio audition.
 - **D08:** `data/levels/s1_l02.json` untouched.
+
+
+---
+
+## Full Campaign Source & Level-Data Review — user playtest feedback (2026-12-25)
+
+**Scope reviewed:** current reboot level data L03–L16, L01 crate/van progression source, shared reboot level builder, Jashu animation loader/state machine, NPC metadata, AudioManager/DialogueManager and existing QA/asset/audio bridge documents. This is a source/configuration review; ChatGPT did not run a local Godot build or independently complete a manual playthrough. The user reports clearing the current campaign in roughly five minutes.
+
+### Findings sent to Antigravity
+1. **L01 progression bug (source-confirmed):** LevelExitVan sets its internal one-shot _done flag before the L01 callback checks Crate 09 delivery. A player can enter the van after final combat but before retrieving the crate; the callback rejects delivery, but the Area trigger is permanently consumed. If the player retrieves the crate without exiting the Area, no second body_entered arrives. B-004/T-021 requires retryable overlap/readiness and exact regression.
+2. **Campaign pacing:** several reboot levels have short route lengths (~90–118 m), small authored enemy groups, and low interaction density. Existing data provides useful feature hooks, but the current 5-minute user clear means the levels need measured length, route decisions, optional branches, multi-beat encounters and authored boss/puzzle sequences. T-022 defines a non-sponge progression curve.
+3. **Prop authoring gap:** shared reboot builder supports structural geometry and gameplay features but no general-purpose decorative JSON props collection. T-023 requires a safe data-driven props schema and exact authored placement per level, reusing existing inventory.
+4. **Animation status:** shared Jashu state machine supports many states, but the optional ledge companion sheet has fallback single-frame poses; quarry workers have idle/warn but no walk; Rashid/Kareem surrender frames still show weapons in hand. Talk animation must be synchronized with dialogue. T-024 covers runtime verification and local UA-01..UA-04 import checks.
+5. **Dialogue VO gap:** story beats in S1RebootLevelBase call DialogueManager.show_line with an empty VO path; subtitles display but no voice is requested for these beats. T-025 calls for a per-beat voice manifest and distinct free/local temporary TTS with exact subtitle match and talk animation. D10 remains free/local-only; temporary VO is not final recorded acting.
+6. **Score gap:** current 14 ambience + 50 SFX pack is already integrated/headless tested (220 checks) and should be reused. It is not a full score. Several level combat/explore IDs are identical or reuse an unrelated track. T-026 covers bespoke/local-generated score variants and runtime listening.
+7. **Difficulty:** the season needs an overall rising skill curve with deliberate low-combat recovery chapters L07 and L13. Difficulty must increase by enemy role combinations, hazards with warnings, traversal chaining, puzzle complexity and boss phase grammar—not only by HP or enemy count.
+
+### Work references
+- Full level-by-level production, prop-anchor, difficulty/time, animation, VO, score and acceptance design: `AI_BRIDGE/CAMPAIGN_PRODUCTION_BLUEPRINT.md`.
+- Ordered implementation tasks T-021 through T-028: `AI_BRIDGE/TASK_QUEUE.md`.
+- Confirmed van-trigger report: `AI_BRIDGE/KNOWN_BUGS.md` B-004.
+
+### Verification boundary
+These are source/data findings and requirements, not claims that bugs have been fixed. Antigravity must reproduce in Godot, implement, commit and provide runtime evidence. Keep all canon locks and protected D08 path unchanged. No chapter becomes user-approved until the user plays the revised build.
