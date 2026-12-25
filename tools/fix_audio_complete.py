@@ -109,6 +109,39 @@ INLINE_SCRIPT_LINES = [
 ]
 
 
+# A panel may contain narration plus several quoted character turns.
+# These are converted into ordered per-speaker VO clips instead of one voice
+# reading the entire composite subtitle.
+SPEAKER_TAG_RE = re.compile(
+    r'(?P<speaker>Stone Whisper|Whisper|Nour \(Radio\)|Nour|Jashu|Dr\. Tariq|'
+    r'Old Khaled|Khaled|Captain Rashid|Rashid|Kareem|Narrator|'
+    r'Quarry Worker(?: \d+)?|Intruder)\s*:\s*"(?P<line>[^"]+)"',
+    re.IGNORECASE,
+)
+
+
+def split_composite_subtitle(subtitle: str) -> List[tuple[str, str]]:
+    """Return ordered narration/dialogue turns when a caption embeds speaker quotes."""
+    matches = list(SPEAKER_TAG_RE.finditer(subtitle))
+    if not matches:
+        return []
+    turns: List[tuple[str, str]] = []
+    cursor = 0
+    for match in matches:
+        narration = subtitle[cursor:match.start()].strip()
+        if narration:
+            turns.append(("NARRATOR", narration))
+        speaker = str(match.group("speaker")).strip()
+        line = str(match.group("line")).strip()
+        if speaker and line:
+            turns.append((speaker, line))
+        cursor = match.end()
+    trailing_narration = subtitle[cursor:].strip()
+    if trailing_narration:
+        turns.append(("NARRATOR", trailing_narration))
+    return turns if len(turns) > 1 else []
+
+
 def batch_synth_sapi(jobs: List[tuple[str, str, str, Path]]) -> None:
     """Synthesize all wav files in one fast PowerShell SpeechSynthesizer session."""
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as jf:
@@ -221,7 +254,25 @@ def main() -> None:
             if not sub:
                 continue
             sid = f"comic_l{lvl:02d}_{kind}_{idx:02d}"
-            sc["vo_path"] = register(sid, lvl, spk, sub, str(sc.get("vo_path", "")))
+            composite_turns = split_composite_subtitle(sub)
+            if composite_turns:
+                vo_lines: List[dict] = []
+                for turn_index, (turn_speaker, turn_line) in enumerate(composite_turns, start=1):
+                    turn_id = f"{sid}_turn_{turn_index:02d}"
+                    turn_path = register(turn_id, lvl, turn_speaker, turn_line)
+                    turn_record = entries_by_key[norm_key(turn_speaker, turn_line)]
+                    vo_lines.append({
+                        "id": turn_id,
+                        "speaker": turn_speaker,
+                        "line": turn_line,
+                        "vo_path": turn_path,
+                        "duration_sec": float(turn_record.get("duration_sec", 0.0)),
+                    })
+                sc["vo_lines"] = vo_lines
+                sc["vo_path"] = ""
+            else:
+                sc.pop("vo_lines", None)
+                sc["vo_path"] = register(sid, lvl, spk, sub, str(sc.get("vo_path", "")))
         comic_updates.append((cp, d))
 
     # 2. All reboot level JSONs (story_beats + mind_rooms + collapsing_escape + oath_stone + boss_defeated_message)
@@ -267,13 +318,27 @@ def main() -> None:
     # Write back updated comic & level JSONs (sync duration_sec on comics where VO is longer!).
     for cp, d in comic_updates:
         for sc in d.get("scenes", []):
-            spk = str(sc.get("speaker", "Narrator"))
-            sub = str(sc.get("subtitle", "")).strip()
-            nk = norm_key(spk, sub)
-            if nk in entries_by_key:
-                vo_dur = float(entries_by_key[nk]["duration_sec"])
-                if vo_dur > 0.2:
-                    sc["duration_sec"] = max(float(sc.get("duration_sec", 4.5)), round(vo_dur + 0.5, 1))
+            vo_lines = sc.get("vo_lines", [])
+            if vo_lines:
+                total_turn_duration = 0.0
+                for turn in vo_lines:
+                    nk = norm_key(str(turn.get("speaker", "")), str(turn.get("line", "")))
+                    turn_duration = float(entries_by_key.get(nk, {}).get("duration_sec", 0.0))
+                    turn["duration_sec"] = turn_duration
+                    total_turn_duration += turn_duration
+                if total_turn_duration > 0.2:
+                    sc["duration_sec"] = max(
+                        float(sc.get("duration_sec", 4.5)),
+                        round(total_turn_duration + VO_TAIL_SEC if "VO_TAIL_SEC" in globals() else total_turn_duration + 0.5, 1),
+                    )
+            else:
+                spk = str(sc.get("speaker", "Narrator"))
+                sub = str(sc.get("subtitle", "")).strip()
+                nk = norm_key(spk, sub)
+                if nk in entries_by_key:
+                    vo_dur = float(entries_by_key[nk]["duration_sec"])
+                    if vo_dur > 0.2:
+                        sc["duration_sec"] = max(float(sc.get("duration_sec", 4.5)), round(vo_dur + 0.5, 1))
         cp.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     for lp, d in level_updates:
