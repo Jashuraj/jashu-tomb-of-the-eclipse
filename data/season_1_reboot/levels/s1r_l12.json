@@ -624,24 +624,6 @@
   },
   "props": [
     {
-      "id": "L12_CrateCell",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        9.0,
-        0.551,
-        -1.75
-      ],
-      "scale": 0.00237,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "L12_BarrelsEntry",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
@@ -747,42 +729,6 @@
       ],
       "depth_layer": "midground",
       "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "L12_ArchExit",
-      "asset": "res://assets/sprites/props/prop_tomb_arch_exit.png",
-      "position": [
-        104.0,
-        1.6,
-        -2.25
-      ],
-      "scale": 0.0043,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W2_L12_Prop1",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        125.0,
-        0.551,
-        -1.75
-      ],
-      "scale": 0.00237,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
       "collision": false
     },
     {

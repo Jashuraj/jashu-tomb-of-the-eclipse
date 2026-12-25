@@ -8,7 +8,7 @@
 | Test Suite | Checks | Exit | Result | Notes |
 | --- | --- | --- | --- | --- |
 | `tests/test_polish_fixes.tscn` | 39 | 0 | PASS | Crate tutorial, exact drop transform, unsafe drop block, no teleport, AABB crane dmg + i-frames, Crate 09 41% height, target lock/LOS, Android target buttons |
-| `tests/test_s1_production_assets.tscn` | 1176 | 0 | PASS | Unified `voice_manifest.json` v2 (`162` entries, `163` clean `unified/*.ogg`), multi-speaker `L02` `vo_lines` turns, unique `L01` extraction VO, full orchestral `score_manifest.json` v2 (0 clipped samples!), `210` grounded props, L03 exit lock + combat music switch, L12/L16 surrender & talk sync |
+| `tests/test_s1_production_assets.tscn` | 1119 | 0 | PASS | Unified `voice_manifest.json` v2 (`162` entries, `163` clean `unified/*.ogg`), multi-speaker `L02` `vo_lines` turns, unique `L01` extraction VO, full orchestral `score_manifest.json` v2 (0 clipped samples!), `191` story-authentic props (`L03–L16`), 4 distinct shard sprites (`prop_shard_1..4.png`), L03 exit lock + combat music switch, L12/L16 surrender & talk sync |
 | `tests/test_l01_pilot.tscn` | 75 | 0 | PASS | Full 7-zone L01 + **`B-004`/`T-021` retryable van trigger regression** (early >6 m reject, duplicate reject unlatched, 6 m delivery while overlapping completes once & persists reboot L02) |
 | `tests/test_t022_real_puzzles.tscn` | 26 | 0 | PASS | Zero one-press puzzle auto-solve; `L05` Weight Shift gate + physical slab drop & bridge lift + reload persistence + coin non-duplication; `L08` reversed Spell 30B reject/reset; `L15` Tariq keycard gate + glyph lock |
 | `tests/test_s1_reboot_campaign.tscn` | 369 | 0 | PASS | Updated to play every puzzle step-by-step via `GlyphPuzzleOverlay` (zero bypass); deep `FloorSkirt`, `>=2` chests/caches, `L05/L08/L15` gates, `L10` grounded `QuarryFlankWall` supports |
@@ -26,6 +26,12 @@
 
 ## GPU Runtime Screenshot Captures (`1280x720`, `gl_compatibility`)
 Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
+- `prop_audit_l03_trench.png`
+- `prop_audit_l04_steam.png`
+- `prop_audit_l04_shard1.png`
+- `prop_audit_l08_shard2.png`
+- `prop_audit_l14_shard3.png`
+- `prop_audit_l15_shard4.png`
 - `act1_l01_pier_nine.png`
 - `act1_l02_museum.png`
 - `act1_l03_switchyard_trench.png`

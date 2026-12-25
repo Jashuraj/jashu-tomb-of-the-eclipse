@@ -718,42 +718,6 @@
       "collision": false
     },
     {
-      "id": "L09_CratesFunding",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        62.5,
-        0.574,
-        -1.7
-      ],
-      "scale": 0.00247,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L09_ObeliskMid",
-      "asset": "res://assets/sprites/props/prop_obelisk.png",
-      "position": [
-        80.0,
-        2.1,
-        -2.65
-      ],
-      "scale": 0.00547,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": true,
-      "collision": false
-    },
-    {
       "id": "L09_SignalEnd",
       "asset": "res://assets/sprites/props/prop_signal_relay.png",
       "position": [
@@ -769,24 +733,6 @@
       ],
       "depth_layer": "midground",
       "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W2_L09_Prop1",
-      "asset": "res://assets/sprites/props/prop_obelisk.png",
-      "position": [
-        133.0,
-        2.051,
-        -2.6
-      ],
-      "scale": 0.00534,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
       "collision": false
     },
     {
@@ -876,42 +822,6 @@
         0.0
       ],
       "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W3_L09_Prop3",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        272.2,
-        0.574,
-        -1.7
-      ],
-      "scale": 0.00247,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L09_Prop4",
-      "asset": "res://assets/sprites/props/prop_obelisk.png",
-      "position": [
-        290.2,
-        2.1,
-        -2.65
-      ],
-      "scale": 0.00547,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
       "flip_h": false,
       "collision": false
     },

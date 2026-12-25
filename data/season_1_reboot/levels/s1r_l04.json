@@ -339,7 +339,8 @@
       "type": "fumes",
       "x": 146.0,
       "y": 0.0,
-      "phase_offset": 0.3
+      "phase_offset": 0.3,
+      "style": "steam"
     },
     {
       "id": "Ballast_Spikes",
@@ -738,42 +739,6 @@
       "collision": false
     },
     {
-      "id": "Hold_Brazier",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "position": [
-        96.0,
-        1.071,
-        -1.65
-      ],
-      "scale": 0.00177,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Hold_StatueHint",
-      "asset": "res://assets/sprites/props/prop_museum_statue.png",
-      "position": [
-        107.0,
-        1.492,
-        -2.0
-      ],
-      "scale": 0.00288,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "Ballast_Barrels",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
@@ -864,24 +829,6 @@
       "collision": false
     },
     {
-      "id": "Vault_Brazier",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "position": [
-        279.0,
-        1.071,
-        -1.65
-      ],
-      "scale": 0.00177,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "Vault_ExitBoat",
       "asset": "res://assets/sprites/props/prop_exit_zodiac_boat.png",
       "position": [
@@ -896,24 +843,6 @@
         0.0
       ],
       "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Vault_Arch",
-      "asset": "res://assets/sprites/props/prop_tomb_arch_exit.png",
-      "position": [
-        289.0,
-        2.025,
-        -2.35
-      ],
-      "scale": 0.00438,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
       "flip_h": false,
       "collision": false
     }

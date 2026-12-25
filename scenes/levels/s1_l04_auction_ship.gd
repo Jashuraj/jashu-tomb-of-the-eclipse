@@ -409,9 +409,9 @@ func _build_interactables() -> void:
 	ssh.size = Vector3(1.6, 2.0, 2.2)
 	scs.shape = ssh
 	_shard_node.add_child(scs)
-	if ResourceLoader.exists("res://assets/sprites/ui/icon_scarab_shard.png"):
+	if ResourceLoader.exists("res://assets/sprites/props/prop_shard_1.png"):
 		var ssp := Sprite3D.new()
-		var stex: Texture2D = load("res://assets/sprites/ui/icon_scarab_shard.png") as Texture2D
+		var stex: Texture2D = load("res://assets/sprites/props/prop_shard_1.png") as Texture2D
 		ssp.texture = stex
 		ssp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		ssp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

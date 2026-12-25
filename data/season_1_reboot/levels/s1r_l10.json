@@ -777,24 +777,6 @@
       "collision": false
     },
     {
-      "id": "L10_CrateCairo",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        73.0,
-        0.574,
-        -1.7
-      ],
-      "scale": 0.00247,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
       "id": "L10_LampExit",
       "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
       "position": [
@@ -867,24 +849,6 @@
       "collision": false
     },
     {
-      "id": "W2_L10_Prop4",
-      "asset": "res://assets/sprites/props/prop_obelisk.png",
-      "position": [
-        188.0,
-        2.051,
-        -2.85
-      ],
-      "scale": 0.00534,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": true,
-      "collision": false
-    },
-    {
       "id": "W3_L10_Prop1",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
@@ -903,24 +867,6 @@
       "collision": false
     },
     {
-      "id": "W3_L10_Prop2",
-      "asset": "res://assets/sprites/props/prop_obelisk.png",
-      "position": [
-        251.2,
-        2.051,
-        -2.85
-      ],
-      "scale": 0.00534,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "W3_L10_Prop3",
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
@@ -936,24 +882,6 @@
       ],
       "depth_layer": "midground",
       "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L10_Prop4",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        288.2,
-        0.574,
-        -1.7
-      ],
-      "scale": 0.00247,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
       "collision": false
     },
     {

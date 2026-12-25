@@ -142,7 +142,6 @@ def build_l03(prev: dict) -> dict:
     traps = [
         {"id": "Platform9_Spikes", "type": "spikes", "x": 28.0, "y": 0.0, "width_m": 2.2, "damage": 16, "phase_offset": 0.0},
         {"id": "TrainRoof_Fall", "type": "falling_stone", "x": 66.0, "y": 0.0, "damage": 18},
-        {"id": "Switchyard_Steam", "type": "fumes", "x": 132.0, "y": -1.2, "phase_offset": 0.2},
         {"id": "Switchyard_Spikes", "type": "spikes", "x": 146.0, "y": -1.2, "width_m": 2.4, "damage": 18, "phase_offset": 0.5},
         {"id": "ExpressRoof_Fall", "type": "falling_stone", "x": 202.0, "y": 0.8, "damage": 18},
         {"id": "Manifest_Pendulum", "type": "pendulum", "x": 244.0, "y": 0.0, "damage": 20, "phase_offset": 0.4},
@@ -212,7 +211,6 @@ def build_l03(prev: dict) -> dict:
         grounded_prop("Cabin_WoodBrace", "prop_wood_support.png", 92.5, 0.0, -1.9, 2.2),
         hanging_prop("Cabin_Lamp", "prop_dock_lamp_wall.png", 104.0, 2.1, -1.85, 0.9, flip_h=True),
         # D. Switchyard trench (y = -1.2!)
-        grounded_prop("Trench_Cart", "prop_mine_cart.png", 129.0, -1.2, -1.75, 1.25),
         grounded_prop("Trench_WoodBraceA", "prop_wood_support.png", 139.0, -1.2, -1.85, 2.3),
         grounded_prop("Trench_Crates", "prop_shipping_barrels.png", 150.0, -1.2, -1.65, 1.15),
         grounded_prop("Trench_Relay", "prop_signal_relay.png", 162.5, -1.2, -1.75, 2.3),
@@ -222,7 +220,6 @@ def build_l03(prev: dict) -> dict:
         # F. Manifest platform (avoid twin signal relay next to METRO_RELAY checkpoint at x=230!)
         grounded_prop("Manifest_WoodFrame", "prop_wood_support.png", 238.5, 0.0, -1.85, 2.3),
         grounded_prop("Manifest_Barrels", "prop_shipping_barrels.png", 249.0, 0.0, -1.65, 1.15),
-        grounded_prop("Manifest_CrateCase", "prop_ancient_crate.png", 274.5, 0.0, -1.65, 1.1),
         hanging_prop("Manifest_LampEnd", "prop_dock_lamp_wall.png", 295.0, 2.1, -1.85, 0.9, flip_h=True),
     ]
     return {
@@ -316,7 +313,7 @@ def build_l04(prev: dict) -> dict:
     ]
     traps = [
         {"id": "Rigging_SwingBlade", "type": "pendulum", "x": 64.0, "y": 0.4, "damage": 20, "phase_offset": 0.5},
-        {"id": "Ballast_SteamVent", "type": "fumes", "x": 146.0, "y": 0.0, "phase_offset": 0.3},
+        {"id": "Ballast_SteamVent", "type": "fumes", "style": "steam", "x": 146.0, "y": 0.0, "phase_offset": 0.3},
         {"id": "Ballast_Spikes", "type": "spikes", "x": 154.0, "y": 0.0, "width_m": 2.4, "damage": 18, "phase_offset": 0.0},
         {"id": "Winch_SwingBlade", "type": "pendulum", "x": 204.5, "y": 1.2, "damage": 22, "phase_offset": 0.4},
         {"id": "Vault_FallDebris", "type": "falling_stone", "x": 252.0, "y": 0.4, "damage": 18},
@@ -385,9 +382,6 @@ def build_l04(prev: dict) -> dict:
         # B. Crane & rigging (y = 0.4)
         grounded_prop("Rig_Bollard", "prop_mooring_bollard.png", 53.0, 0.4, -1.65, 1.05, flip_h=True),
         grounded_prop("Rig_Crate", "prop_ancient_crate.png", 66.0, 0.4, -1.75, 1.15, flip_h=True),
-        # C. Auction hold (y = 0.4)
-        grounded_prop("Hold_Brazier", "prop_brazier.png", 96.0, 0.4, -1.65, 1.35),
-        grounded_prop("Hold_StatueHint", "prop_museum_statue.png", 107.0, 0.4, -2.0, 2.2),
         # D. Ballast lower deck (y = 0.0, dry above Nile water!)
         grounded_prop("Ballast_Barrels", "prop_shipping_barrels.png", 134.0, 0.0, -1.7, 1.2),
         grounded_prop("Ballast_WoodSupport", "prop_wood_support.png", 142.0, 0.0, -1.85, 2.2),
@@ -396,9 +390,7 @@ def build_l04(prev: dict) -> dict:
         hanging_prop("Winch_Lantern", "prop_hanging_lantern.png", 196.0, 3.5, -1.9, 1.15),
         grounded_prop("Winch_Bollard", "prop_mooring_bollard.png", 210.0, 1.2, -1.65, 1.05),
         # F. Nesu-Nakht vault (y = +0.4!)
-        grounded_prop("Vault_Brazier", "prop_brazier.png", 279.0, 0.4, -1.65, 1.35),
         grounded_prop("Vault_ExitBoat", "prop_exit_zodiac_boat.png", 300.0, 0.4, -2.2, 1.7),
-        grounded_prop("Vault_Arch", "prop_tomb_arch_exit.png", 289.0, 0.4, -2.35, 3.3, "background"),
     ]
     return {
         "meta": meta,

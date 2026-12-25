@@ -1033,24 +1033,6 @@
       "collision": false
     },
     {
-      "id": "W3_L11_Prop3",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "position": [
-        270.2,
-        1.375,
-        -2.25
-      ],
-      "scale": 0.00358,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": true,
-      "collision": false
-    },
-    {
       "id": "W3_L11_Prop4",
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [

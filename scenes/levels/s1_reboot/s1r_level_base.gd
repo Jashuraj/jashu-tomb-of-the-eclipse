@@ -802,7 +802,9 @@ func _build_traps_and_hazards() -> void:
 					"warn_played": false,
 				})
 			"fumes":
-				# Grounded industrial/mine vent nozzle + painted poison gas wisps (zero BoxMesh!).
+				# Grounded industrial/mine vent nozzle + painted gas/steam wisps (style="steam" uses white ship steam).
+				var fv_style: String = str(tr.get("style", "fumes"))
+				var is_steam: bool = fv_style == "steam"
 				var nozzle := Sprite3D.new()
 				nozzle.name = tid + "_VentPipe"
 				nozzle.texture = load("res://assets/sprites/props/prop_steam_vent_pipe.png") as Texture2D
@@ -813,11 +815,12 @@ func _build_traps_and_hazards() -> void:
 				world_root.add_child(nozzle)
 				var plume := Sprite3D.new()
 				plume.name = tid + "_GasPlume"
-				plume.texture = load("res://assets/sprites/vfx/vfx_poison_gas.png") as Texture2D
+				var plume_tex_p: String = "res://assets/sprites/vfx/vfx_dust_cloud.png" if is_steam and ResourceLoader.exists("res://assets/sprites/vfx/vfx_dust_cloud.png") else "res://assets/sprites/vfx/vfx_poison_gas.png"
+				plume.texture = load(plume_tex_p) as Texture2D
 				plume.pixel_size = 0.0056
 				plume.shaded = false
 				plume.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-				plume.modulate = Color(0.28, 0.98, 0.44, 0.98)
+				plume.modulate = Color(0.86, 0.90, 0.95, 0.88) if is_steam else Color(0.28, 0.98, 0.44, 0.98)
 				plume.position = Vector3(tx, ty + 1.55, 0.05)
 				plume.visible = false
 				var plume_core := Sprite3D.new()
@@ -826,11 +829,11 @@ func _build_traps_and_hazards() -> void:
 				plume_core.flip_h = true
 				plume_core.shaded = false
 				plume_core.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-				plume_core.modulate = Color(0.46, 1.0, 0.56, 0.95)
+				plume_core.modulate = Color(0.94, 0.97, 1.0, 0.84) if is_steam else Color(0.46, 1.0, 0.56, 0.95)
 				plume_core.position = Vector3(0.12, -0.25, 0.04)
 				plume.add_child(plume_core)
 				world_root.add_child(plume)
-				_fume_vents.append({"id": tid, "x": tx, "y": ty, "phase": float(tr.get("phase_offset", 0.0)), "plume": plume, "base_y": ty + 1.55})
+				_fume_vents.append({"id": tid, "style": fv_style, "x": tx, "y": ty, "phase": float(tr.get("phase_offset", 0.0)), "plume": plume, "base_y": ty + 1.55})
 		spawned_trap_count += 1
 
 
@@ -916,8 +919,12 @@ func _build_pickups_and_shards() -> void:
 		var sy: float = float(sh.get("y", 1.1))
 		var orb := Sprite3D.new()
 		orb.name = "HeartScarabShard_%d" % snum
-		orb.texture = load("res://assets/sprites/ui/icon_scarab_shard.png") as Texture2D
-		orb.pixel_size = 0.0062
+		var shard_path: String = "res://assets/sprites/props/prop_shard_%d.png" % clampi(snum, 1, 4)
+		if not ResourceLoader.exists(shard_path):
+			shard_path = "res://assets/sprites/ui/icon_scarab_shard.png"
+		var stex: Texture2D = load(shard_path) as Texture2D
+		orb.texture = stex
+		orb.pixel_size = 1.08 / maxf(float(stex.get_height()) if stex != null else 256.0, 1.0)
 		orb.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		orb.shaded = false
 		orb.modulate = Color(1.06, 1.12, 1.18, 1.0)
@@ -1252,7 +1259,7 @@ func _build_enemies() -> void:
 		# Give elevated background snipers a grounded steel catwalk perch so none stand on air.
 		if arch == "ironwing_rifle" and inst.position.y >= 1.2 and inst.position.z <= -2.0:
 			var deck_y: float = _floor_top_y_under_x(inst.position.x)
-			var perch_y: float = inst.position.y - 0.25
+			var perch_y: float = inst.position.y - 0.13
 			_add_box(inst.name + "_Perch", Vector3(inst.position.x, perch_y, inst.position.z), Vector3(3.0, 0.26, 1.3), _mat_steel, 0)
 			var ph: float = maxf(0.4, (perch_y - 0.13) - deck_y)
 			_add_box(inst.name + "_PerchPost", Vector3(inst.position.x, deck_y + ph * 0.5, inst.position.z - 0.35), Vector3(0.28, ph, 0.28), _mat_steel, 0)
@@ -1699,11 +1706,12 @@ func _update_turrets_and_fumes(_delta: float) -> void:
 				var gt: float = clampf((cyc2 - 1.8) / 2.2, 0.0, 1.0)
 				plume_n.position.y = float(fv.get("base_y", 1.55)) + gt * 0.65
 				plume_n.scale = Vector3.ONE * lerpf(0.75, 1.18, gt)
-				plume_n.modulate = Color(0.42, 0.96, 0.56, 0.88 if active else 0.48)
+				plume_n.modulate = Color(0.88, 0.92, 0.97, 0.80 if active else 0.42) if str(fv.get("style", "fumes")) == "steam" else Color(0.42, 0.96, 0.56, 0.88 if active else 0.48)
 		var fy: float = float(fv["y"])
 		if active and _hazard_cd <= 0.0 and absf(px - fx) <= 1.25 and py >= fy - 0.5 and py <= fy + 2.3:
 			_hazard_cd = 0.85
-			player.apply_damage(12, "Tip: Wait for green shrine fumes to clear before crossing.")
+			var is_steam_hit: bool = str(fv.get("style", "fumes")) == "steam"
+			player.apply_damage(12, "Tip: Wait for steam vents to clear before crossing." if is_steam_hit else "Tip: Wait for green shrine fumes to clear before crossing.")
 	for sh_rec: Dictionary in _shards:
 		if not bool(sh_rec.get("collected", false)):
 			var sh_node: Node3D = sh_rec.get("node", null) as Node3D

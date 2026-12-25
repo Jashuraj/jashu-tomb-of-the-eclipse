@@ -326,13 +326,6 @@
       "damage": 18
     },
     {
-      "id": "Switchyard_Steam",
-      "type": "fumes",
-      "x": 132.0,
-      "y": -1.2,
-      "phase_offset": 0.2
-    },
-    {
       "id": "Switchyard_Spikes",
       "type": "spikes",
       "x": 146.0,
@@ -773,24 +766,6 @@
       "collision": false
     },
     {
-      "id": "Trench_Cart",
-      "asset": "res://assets/sprites/props/prop_mine_cart.png",
-      "position": [
-        129.0,
-        -0.576,
-        -1.75
-      ],
-      "scale": 0.00163,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "Trench_WoodBraceA",
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
@@ -907,24 +882,6 @@
         -1.65
       ],
       "scale": 0.00183,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Manifest_CrateCase",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        274.5,
-        0.542,
-        -1.65
-      ],
-      "scale": 0.00234,
       "rotation_degrees": [
         0.0,
         0.0,
