@@ -103,6 +103,37 @@ func _run() -> void:
 						var cvp: String = str(sc.get("vo_path", ""))
 						_assert(not cvp.is_empty() and ResourceLoader.exists(cvp), "Comic %s slide missing VO: %s" % [fn, str(sc.get("subtitle", "")).left(36)])
 
+	# 4c. Multi-speaker L02 panels must have independent, ordered, valid speaker clips.
+	var required_multi_turns: Dictionary = {
+		"s1_l02_opening.json": {2: ["Nour", "Jashu", "Nour"], 3: ["Nour", "Jashu", "Nour"]},
+		"s1_l02_ending.json": {2: ["Nour", "Jashu"]},
+		"s1_l02_stone_recall_mid.json": {1: ["NARRATOR", "Jashu"], 2: ["Whisper", "NARRATOR", "Jashu"]},
+	}
+	for comic_name: String in required_multi_turns.keys():
+		var multi_file: FileAccess = FileAccess.open("res://data/season_1_reboot/comics/" + comic_name, FileAccess.READ)
+		_assert(multi_file != null, "Missing multi-speaker comic file: " + comic_name)
+		var multi_data: Dictionary = JSON.parse_string(multi_file.get_as_text()) if multi_file != null else {}
+		if multi_file != null:
+			multi_file.close()
+		var expected_panels: Dictionary = required_multi_turns[comic_name]
+		var multi_scenes: Array = multi_data.get("scenes", [])
+		for panel_number: Variant in expected_panels.keys():
+			var panel_index: int = int(panel_number) - 1
+			_assert(panel_index >= 0 and panel_index < multi_scenes.size(), "%s missing panel %d" % [comic_name, panel_number])
+			if panel_index < 0 or panel_index >= multi_scenes.size():
+				continue
+			var panel: Dictionary = multi_scenes[panel_index] as Dictionary
+			var actual_turns: Array = panel.get("vo_lines", [])
+			var expected_speakers: Array = expected_panels[panel_number]
+			_assert(actual_turns.size() == expected_speakers.size(), "%s panel %d expected %d individual VO turns, got %d" % [comic_name, panel_number, expected_speakers.size(), actual_turns.size()])
+			for turn_index: int in range(mini(actual_turns.size(), expected_speakers.size())):
+				var turn: Dictionary = actual_turns[turn_index] as Dictionary
+				var turn_path: String = str(turn.get("vo_path", ""))
+				_assert(str(turn.get("speaker", "")) == str(expected_speakers[turn_index]), "%s panel %d turn %d speaker/order mismatch" % [comic_name, panel_number, turn_index + 1])
+				_assert(not str(turn.get("line", "")).strip_edges().is_empty(), "%s panel %d turn %d has empty line" % [comic_name, panel_number, turn_index + 1])
+				_assert(not turn_path.is_empty() and ResourceLoader.exists(turn_path), "%s panel %d turn %d missing individual VO clip" % [comic_name, panel_number, turn_index + 1])
+			_assert(str(panel.get("vo_path", "")).is_empty(), "%s panel %d must not use the old one-voice composite clip" % [comic_name, panel_number])
+
 	# 5. Verify ALL 14 reboot JSONs (L03-L16): props, distinct explore/combat music, no harbor combat reuse, unique L06/L09/L10 backdrops.
 	var seen_props_total: int = 0
 	for ln: int in range(3, 17):
