@@ -12,7 +12,7 @@
       "title": "THE BENT PASSAGE",
       "time_tag": "BENT PYRAMID, DAHSHUR",
       "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_end_01_0773275b.ogg",
       "subtitle": "A sealed doorway lies behind the corbelled wall.",
       "sfx": "comic_panel_hit",
       "duration_sec": 5.0
@@ -23,7 +23,7 @@
       "title": "THE BENT PASSAGE",
       "time_tag": "BENT PYRAMID, DAHSHUR",
       "image": "res://assets/textures/backgrounds/bg_l5_bent_pyramid.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l05_end_02_95801229.ogg",
       "subtitle": "What is hidden behind the stone wall?",
       "sfx": "comic_panel_hit",
       "duration_sec": 5.0

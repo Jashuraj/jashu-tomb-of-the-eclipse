@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 90.0,
+    "exit_x": 155.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l08_forty_three_degrees.tscn",
@@ -33,13 +33,22 @@
       "crate_09_knock_count_this_level": 0,
       "mummies_allowed": false,
       "mummies_present": false
-    }
+    },
+    "require_enemies_cleared_for_exit": false
   },
   "floors": [
     {
       "id": "CampFloor",
       "x_start": -3.0,
       "x_end": 96.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W2_L07_DeckA",
+      "x_start": 96.0,
+      "x_end": 160.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -65,11 +74,46 @@
       "h": 2.2,
       "d": 0.7,
       "layer": 0
+    },
+    {
+      "id": "W2_L07_WallA",
+      "x": 114.0,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W2_L07_WallB",
+      "x": 142.0,
+      "y": 1.4,
+      "z": -1.75,
+      "w": 3.2,
+      "h": 2.8,
+      "d": 0.6,
+      "layer": 0
     }
   ],
   "wall_runs": [],
-  "ledges": [],
-  "chains": [],
+  "ledges": [
+    {
+      "id": "W2_L07_LedgeA",
+      "x": 122.0,
+      "y": 2.65,
+      "width_m": 5.4
+    }
+  ],
+  "chains": [
+    {
+      "id": "W2_L07_ChainA",
+      "x": 126.8,
+      "top_y": 6.2,
+      "length_m": 4.0,
+      "linked_ledge_id": "W2_L07_LedgeA"
+    }
+  ],
   "unstable_floors": [],
   "gates": [
     {
@@ -112,6 +156,13 @@
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
       "hud_label": "CHECKPOINT — EAST RIDGE"
+    },
+    {
+      "id": "s1r_l07_w2_cp",
+      "x": 102.0,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — OUTER RIDGE"
     }
   ],
   "pickups": {
@@ -151,6 +202,30 @@
         "x": 82.0,
         "y": 1.0,
         "value": 25
+      },
+      {
+        "id": "s1r_l07_w2_c1",
+        "x": 106.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l07_w2_c2",
+        "x": 120.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l07_w2_c3",
+        "x": 134.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l07_w2_c4",
+        "x": 148.0,
+        "y": 2.3,
+        "value": 20
       }
     ],
     "chests": [
@@ -169,6 +244,14 @@
         "coins": 25,
         "ammo": 8,
         "heal": 40
+      },
+      {
+        "id": "s1r_l07_w2_cache",
+        "x": 122.0,
+        "y": 2.95,
+        "coins": 35,
+        "ammo": 14,
+        "heal": 30
       }
     ],
     "shards": []
@@ -199,6 +282,13 @@
       "archetype": "knife_flanker",
       "x": 84.0,
       "y": 0.12
+    },
+    {
+      "id": "w2_l07_e1",
+      "archetype": "smuggler_melee",
+      "x": 134.0,
+      "y": 0.12,
+      "hp": 80
     }
   ],
   "story_beats": [
@@ -207,14 +297,14 @@
       "x_trigger": 11.0,
       "speaker": "Nour",
       "line": "Those claw rubbings from the Warden's chamber don't match iron or stone.",
-      "vo_path": "res://assets/audio/voice/s1/l07/L07_NOUR_MARKS.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l07_nour_marks_a0d3833a.ogg"
     },
     {
       "id": "l07_khaled_iron",
       "x_trigger": 53.0,
       "speaker": "Old Khaled",
       "line": "Don't pass me bare Dahshur iron, Jashu. Keep it wrapped and keep your distance.",
-      "vo_path": "res://assets/audio/voice/s1/l07/L07_KHALED_IRON.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l07_khaled_iron_e7fe8e91.ogg"
     }
   ],
   "comics": {
@@ -346,6 +436,60 @@
       ],
       "depth_layer": "midground",
       "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W2_L07_Prop1",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        107.0,
+        0.623,
+        -1.65
+      ],
+      "scale": 0.00164,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L07_Prop2",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        125.0,
+        0.525,
+        -1.75
+      ],
+      "scale": 0.00226,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W2_L07_Prop3",
+      "asset": "res://assets/sprites/props/prop_workbench.png",
+      "position": [
+        144.0,
+        0.726,
+        -1.75
+      ],
+      "scale": 0.00278,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
       "collision": false
     }
   ]

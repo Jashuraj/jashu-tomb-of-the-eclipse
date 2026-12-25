@@ -12,10 +12,10 @@
       "title": "THE CAPTAIN'S DECREE",
       "time_tag": "GRANITE PRISON",
       "image": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_end_01_b082652c.ogg",
       "subtitle": "Tariq paid for the gunship and signed the order. Not me.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 5.0
+      "duration_sec": 5.5
     },
     {
       "scene": 2,
@@ -23,7 +23,7 @@
       "title": "THE CAPTAIN'S DECREE",
       "time_tag": "GRANITE PRISON",
       "image": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_end_02_ff6d43b6.ogg",
       "subtitle": "How long has Tariq been lying to Jashu?",
       "sfx": "comic_panel_hit",
       "duration_sec": 5.0

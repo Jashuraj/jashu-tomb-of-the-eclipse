@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 100.0,
+    "exit_x": 299.2,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l06_the_sand_warden.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
@@ -33,7 +33,9 @@
       "crate_09_knock_count_this_level": 0,
       "mummies_allowed": false,
       "mummies_present": false
-    }
+    },
+    "require_enemies_cleared_for_exit": true,
+    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l06_boss_done_ed2f13ce.ogg"
   },
   "floors": [
     {
@@ -56,6 +58,22 @@
       "id": "WardenClueHall",
       "x_start": 78.0,
       "x_end": 106.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W2_L06_DeckA",
+      "x_start": 106.0,
+      "x_end": 198.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W3_L06_DeckB",
+      "x_start": 210.2,
+      "x_end": 304.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -91,9 +109,57 @@
       "h": 3.4,
       "d": 0.6,
       "layer": 0
+    },
+    {
+      "id": "W2_L06_WallA",
+      "x": 124.0,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W2_L06_WallB",
+      "x": 152.0,
+      "y": 1.4,
+      "z": -1.75,
+      "w": 3.2,
+      "h": 2.8,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L06_WallC",
+      "x": 248.2,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L06_WallD",
+      "x": 278.2,
+      "y": 1.5,
+      "z": -1.75,
+      "w": 3.4,
+      "h": 3.0,
+      "d": 0.6,
+      "layer": 0
     }
   ],
-  "wall_runs": [],
+  "wall_runs": [
+    {
+      "id": "W3_L06_WallRun",
+      "x_start": 226.2,
+      "x_end": 236.2,
+      "base_y": 0.4,
+      "height": 3.5
+    }
+  ],
   "ledges": [
     {
       "id": "WardenPerch_L",
@@ -106,10 +172,61 @@
       "x": 70.0,
       "y": 2.5,
       "width_m": 4.2
+    },
+    {
+      "id": "W2_L06_LedgeA",
+      "x": 132.0,
+      "y": 2.65,
+      "width_m": 5.4
+    },
+    {
+      "id": "W3_L06_LedgeB",
+      "x": 264.2,
+      "y": 2.7,
+      "width_m": 5.2
     }
   ],
-  "chains": [],
-  "unstable_floors": [],
+  "chains": [
+    {
+      "id": "W2_L06_ChainA",
+      "x": 136.8,
+      "top_y": 6.2,
+      "length_m": 4.0,
+      "linked_ledge_id": "W2_L06_LedgeA"
+    }
+  ],
+  "unstable_floors": [
+    {
+      "id": "W3_L06_Slab_1",
+      "x": 200.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "W3_L06_Slab_2",
+      "x": 203.8,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "W3_L06_Slab_3",
+      "x": 207.6,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    }
+  ],
   "gates": [
     {
       "id": "WardenExitGate",
@@ -118,9 +235,33 @@
       "w": 0.6,
       "h": 3.8,
       "style": "tomb"
+    },
+    {
+      "id": "W2_L06_Gate",
+      "x": 192.0,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
+    },
+    {
+      "id": "W3_L06_ExitGate",
+      "x": 292.2,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
     }
   ],
-  "levers": [],
+  "levers": [
+    {
+      "id": "w2_l06_lever",
+      "x": 186.0,
+      "y": 0.0,
+      "unlocks_gate_id": "W2_L06_Gate",
+      "label": "OVERRIDE BULKHEAD"
+    }
+  ],
   "puzzles": [],
   "traps": [
     {
@@ -131,6 +272,47 @@
       "width_m": 2.4,
       "damage": 18,
       "phase_offset": 0.3
+    },
+    {
+      "id": "W2_L06_SpikesA",
+      "type": "spikes",
+      "x": 120.0,
+      "y": 0.0,
+      "width_m": 2.6,
+      "damage": 18,
+      "phase_offset": 0.2
+    },
+    {
+      "id": "W2_L06_PendulumA",
+      "type": "pendulum",
+      "x": 145.0,
+      "y": 0.0,
+      "damage": 22,
+      "phase_offset": 0.5
+    },
+    {
+      "id": "W2_L06_FallA",
+      "type": "falling_stone",
+      "x": 178.0,
+      "y": 0.0,
+      "damage": 20
+    },
+    {
+      "id": "W3_L06_SpikesB",
+      "type": "spikes",
+      "x": 240.2,
+      "y": 0.0,
+      "width_m": 2.8,
+      "damage": 20,
+      "phase_offset": 0.4
+    },
+    {
+      "id": "W3_L06_Boulder",
+      "type": "boulder",
+      "x": 276.2,
+      "y": 0.0,
+      "run_distance_m": 20.0,
+      "damage": 24
     }
   ],
   "checkpoints": [
@@ -147,6 +329,20 @@
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — CLAW ARCH"
+    },
+    {
+      "id": "s1r_l06_w2_cp",
+      "x": 112.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — SCARAB VAULT"
+    },
+    {
+      "id": "s1r_l06_w3_cp",
+      "x": 215.7,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — ESCAPE RAMP"
     }
   ],
   "pickups": {
@@ -192,6 +388,60 @@
         "x": 94.0,
         "y": 1.0,
         "value": 20
+      },
+      {
+        "id": "s1r_l06_w2_c1",
+        "x": 116.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l06_w2_c2",
+        "x": 130.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l06_w2_c3",
+        "x": 144.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l06_w2_c4",
+        "x": 158.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l06_w3_c1",
+        "x": 222.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l06_w3_c2",
+        "x": 236.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l06_w3_c3",
+        "x": 250.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l06_w3_c4",
+        "x": 264.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l06_w3_c5",
+        "x": 278.2,
+        "y": 1.0,
+        "value": 20
       }
     ],
     "chests": [
@@ -210,6 +460,22 @@
         "coins": 35,
         "ammo": 16,
         "heal": 35
+      },
+      {
+        "id": "s1r_l06_w2_cache",
+        "x": 132.0,
+        "y": 2.95,
+        "coins": 35,
+        "ammo": 14,
+        "heal": 30
+      },
+      {
+        "id": "s1r_l06_w3_cache",
+        "x": 264.2,
+        "y": 3.0,
+        "coins": 40,
+        "ammo": 16,
+        "heal": 35
       }
     ],
     "shards": []
@@ -226,6 +492,80 @@
       "is_boss": true,
       "boss_title": "THE SAND WARDEN",
       "gate_unlock_id": "WardenExitGate"
+    },
+    {
+      "id": "w2_l06_e1",
+      "archetype": "scarab_swarm",
+      "x": 126.0,
+      "y": 0.12,
+      "hp": 70,
+      "gate_unlock_id": "W2_L06_Gate"
+    },
+    {
+      "id": "w2_l06_e2",
+      "archetype": "scarab_swarm",
+      "x": 140.0,
+      "y": 0.12,
+      "hp": 70,
+      "gate_unlock_id": "W2_L06_Gate"
+    },
+    {
+      "id": "w2_l06_e3",
+      "archetype": "cultist_brute",
+      "x": 158.0,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "W2_L06_Gate"
+    },
+    {
+      "id": "w2_l06_e4",
+      "archetype": "ironwing_rifle",
+      "x": 168.0,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W2_L06_Gate",
+      "z": -3.6
+    },
+    {
+      "id": "w3_l06_e1",
+      "archetype": "scarab_swarm",
+      "x": 229.2,
+      "y": 0.12,
+      "hp": 70,
+      "gate_unlock_id": "W3_L06_ExitGate"
+    },
+    {
+      "id": "w3_l06_e2",
+      "archetype": "cultist_brute",
+      "x": 245.2,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "W3_L06_ExitGate"
+    },
+    {
+      "id": "w3_l06_e3",
+      "archetype": "ironwing_rifle",
+      "x": 258.2,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W3_L06_ExitGate",
+      "z": -3.6
+    },
+    {
+      "id": "w3_l06_e4",
+      "archetype": "scarab_swarm",
+      "x": 272.2,
+      "y": 0.12,
+      "hp": 70,
+      "gate_unlock_id": "W3_L06_ExitGate"
+    },
+    {
+      "id": "w3_l06_e5",
+      "archetype": "scarab_swarm",
+      "x": 284.2,
+      "y": 0.12,
+      "hp": 70,
+      "gate_unlock_id": "W3_L06_ExitGate"
     }
   ],
   "story_beats": [
@@ -235,14 +575,14 @@
       "speaker": "Jashu",
       "line": "Watch its shield slam — wait for the amber spark to deflect!",
       "triggers_boss": true,
-      "vo_path": "res://assets/audio/voice/s1/l06/L06_ENGAGE.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l06_engage_e1141510.ogg"
     },
     {
       "id": "l06_claws",
       "x_trigger": 84.0,
       "speaker": "Jashu",
       "line": "Look at those deep claw marks inside sealed rock... no tool carved that.",
-      "vo_path": "res://assets/audio/voice/s1/l06/L06_CLAWS.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l06_claws_35d4b2c8.ogg"
     }
   ],
   "comics": {
@@ -374,6 +714,168 @@
       ],
       "depth_layer": "background",
       "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L06_Prop1",
+      "asset": "res://assets/sprites/props/prop_tomb_door.png",
+      "position": [
+        117.0,
+        1.65,
+        -2.4
+      ],
+      "scale": 0.0044,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L06_Prop2",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        135.0,
+        1.775,
+        -2.25
+      ],
+      "scale": 0.00467,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W2_L06_Prop3",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        154.0,
+        0.699,
+        -1.65
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L06_Prop4",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        174.0,
+        1.299,
+        -2.6
+      ],
+      "scale": 0.00352,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L06_Prop1",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        220.2,
+        0.699,
+        -1.65
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L06_Prop2",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        237.2,
+        1.299,
+        -2.6
+      ],
+      "scale": 0.00352,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L06_Prop3",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        256.2,
+        0.699,
+        -1.65
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L06_Prop4",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        274.2,
+        1.775,
+        -2.25
+      ],
+      "scale": 0.00467,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L06_Prop5",
+      "asset": "res://assets/sprites/props/prop_tomb_door.png",
+      "position": [
+        289.2,
+        1.65,
+        -2.4
+      ],
+      "scale": 0.0044,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
       "collision": false
     }
   ]

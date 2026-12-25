@@ -12,10 +12,10 @@
       "title": "IRON WING DOWN",
       "time_tag": "ASWAN QUARRY WRECK",
       "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_end_01_8af45461.ogg",
       "subtitle": "The crane bridge broke right behind me. Inside the wreck sits a stamped Cairo payment tag.",
       "sfx": "gun_parry_boom",
-      "duration_sec": 4.8
+      "duration_sec": 6.8
     },
     {
       "scene": 2,
@@ -23,7 +23,7 @@
       "title": "IRON WING DOWN",
       "time_tag": "ASWAN QUARRY",
       "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l10_end_02_80533094.ogg",
       "subtitle": "Who sent this machine to guard the quarry?",
       "sfx": "comic_panel_hit",
       "duration_sec": 5.0

@@ -55,29 +55,53 @@ func _run() -> void:
 	tr.queue_free()
 	await tree.process_frame
 
-	# 3. Verify score_manifest.json + all 11 new stems load as AudioStreamOggVorbis + distinct L03-L16 mapping.
+	# 3. Verify score_manifest.json (v2) + full-length orchestral tracks (zero 15.8s synth loops active).
 	var sm_f: FileAccess = FileAccess.open("res://data/season_1_reboot/score_manifest.json", FileAccess.READ)
 	_assert(sm_f != null, "Missing score_manifest.json")
 	var sm_data: Dictionary = JSON.parse_string(sm_f.get_as_text()) if sm_f != null else {}
 	if sm_f != null:
 		sm_f.close()
-	var new_stems: Array = sm_data.get("new_stems", [])
-	_assert(new_stems.size() == 11, "Expected 11 new score stems (got %d)" % new_stems.size())
-	for st_raw: Variant in new_stems:
-		var sp: String = str((st_raw as Dictionary).get("path", ""))
-		_assert(ResourceLoader.exists(sp) and (load(sp) is AudioStreamOggVorbis), "Invalid score stem: " + sp)
+	var lvl_map: Dictionary = sm_data.get("level_map", {})
+	_assert(int(sm_data.get("version", 0)) >= 2 and lvl_map.size() == 14, "Expected score_manifest v2 with 14 levels (got %d)" % lvl_map.size())
+	for k: Variant in lvl_map.keys():
+		var pair: Dictionary = lvl_map[k] as Dictionary
+		for role: String in ["explore", "combat"]:
+			var sp: String = str(pair.get(role, ""))
+			_assert(ResourceLoader.exists(sp), "Missing orchestral track for L%s %s: %s" % [str(k), role, sp])
+			if ResourceLoader.exists(sp):
+				var st_m: AudioStream = load(sp) as AudioStream
+				_assert(st_m is AudioStreamOggVorbis and st_m.get_length() >= 60.0, "Score track L%s %s must be full-length >= 60s (got %.1fs): %s" % [str(k), role, st_m.get_length() if st_m != null else -1.0, sp])
 
-	# 4. Verify voice_manifest.json + all 31 TEMP_VO clips load as AudioStreamOggVorbis.
+	# 4. Verify unified voice_manifest.json (v2) + ALL TEMP_VO clips load as AudioStreamOggVorbis (>0.1s).
 	var vm_f: FileAccess = FileAccess.open("res://data/season_1_reboot/dialogue/voice_manifest.json", FileAccess.READ)
 	_assert(vm_f != null, "Missing voice_manifest.json")
 	var vm_data: Dictionary = JSON.parse_string(vm_f.get_as_text()) if vm_f != null else {}
 	if vm_f != null:
 		vm_f.close()
 	var vo_entries: Array = vm_data.get("entries", [])
-	_assert(vo_entries.size() == 31, "Expected 31 TEMP_VO entries (got %d)" % vo_entries.size())
+	_assert(int(vm_data.get("version", 0)) >= 2 and vo_entries.size() >= 120, "Expected unified voice_manifest v2 with >= 120 entries (got %d)" % vo_entries.size())
 	for ve_raw: Variant in vo_entries:
 		var vp: String = str((ve_raw as Dictionary).get("vo_path", ""))
-		_assert(ResourceLoader.exists(vp) and (load(vp) is AudioStreamOggVorbis), "Invalid TEMP_VO clip: " + vp)
+		var st_v: AudioStream = load(vp) as AudioStream if ResourceLoader.exists(vp) else null
+		_assert(st_v is AudioStreamOggVorbis and st_v.get_length() > 0.1, "Invalid TEMP_VO clip: " + vp)
+
+	# 4b. Verify 100% of reboot comic JSON slides carry valid VO paths.
+	var comic_dir: DirAccess = DirAccess.open("res://data/season_1_reboot/comics")
+	_assert(comic_dir != null, "Missing comics directory")
+	if comic_dir != null:
+		for fn: String in comic_dir.get_files():
+			if not fn.ends_with(".json"):
+				continue
+			var cf: FileAccess = FileAccess.open("res://data/season_1_reboot/comics/" + fn, FileAccess.READ)
+			var cd: Variant = JSON.parse_string(cf.get_as_text()) if cf != null else {}
+			if cf != null:
+				cf.close()
+			if typeof(cd) == TYPE_DICTIONARY:
+				for sc_raw: Variant in (cd as Dictionary).get("scenes", []):
+					var sc: Dictionary = sc_raw as Dictionary
+					if not str(sc.get("subtitle", "")).strip_edges().is_empty():
+						var cvp: String = str(sc.get("vo_path", ""))
+						_assert(not cvp.is_empty() and ResourceLoader.exists(cvp), "Comic %s slide missing VO: %s" % [fn, str(sc.get("subtitle", "")).left(36)])
 
 	# 5. Verify ALL 14 reboot JSONs (L03-L16): props, distinct explore/combat music, no harbor combat reuse, unique L06/L09/L10 backdrops.
 	var seen_props_total: int = 0
@@ -101,6 +125,24 @@ func _run() -> void:
 			_assert(str(meta.get("backdrop_path", "")).ends_with("bg_l13_quarry_kiln.png"), "L09 should use unique bg_l13_quarry_kiln.png backdrop")
 		elif ln == 10:
 			_assert(str(meta.get("backdrop_path", "")).ends_with("bg_l10_gunship_rig_arena.png"), "L10 missing new Gunship Rig arena backdrop")
+		for sb_raw: Variant in d.get("story_beats", []):
+			var sb: Dictionary = sb_raw as Dictionary
+			var svp: String = str(sb.get("vo_path", ""))
+			_assert(not svp.is_empty() and ResourceLoader.exists(svp), "L%02d story beat %s missing VO" % [ln, str(sb.get("id", ""))])
+		for mr_raw: Variant in d.get("mind_rooms", []):
+			var mr: Dictionary = mr_raw as Dictionary
+			if not str(mr.get("reveal_line", "")).is_empty():
+				var rvp: String = str(mr.get("reveal_vo_path", ""))
+				_assert(not rvp.is_empty() and ResourceLoader.exists(rvp), "L%02d mind room reveal missing VO" % ln)
+		var esc_d: Variant = d.get("collapsing_escape", null)
+		if typeof(esc_d) == TYPE_DICTIONARY and not str((esc_d as Dictionary).get("line", "")).is_empty():
+			var evp: String = str((esc_d as Dictionary).get("vo_path", ""))
+			_assert(not evp.is_empty() and ResourceLoader.exists(evp), "L%02d collapsing_escape missing VO" % ln)
+		var os_d: Variant = d.get("oath_stone", null)
+		if typeof(os_d) == TYPE_DICTIONARY:
+			for ob_raw: Variant in (os_d as Dictionary).get("betrayal_beats", []):
+				var ovp: String = str((ob_raw as Dictionary).get("vo_path", ""))
+				_assert(not ovp.is_empty() and ResourceLoader.exists(ovp), "L%02d oath stone beat missing VO" % ln)
 		var plist: Array = d.get("props", [])
 		_assert(plist.size() >= 6, "L%02d expected >= 6 decorative props (got %d)" % [ln, plist.size()])
 		seen_props_total += plist.size()
@@ -113,7 +155,26 @@ func _run() -> void:
 			pid_set[pid] = true
 			_assert(ResourceLoader.exists(ap), "L%02d missing prop texture: %s" % [ln, ap])
 			_assert(not bool(p.get("collision", false)), "L%02d decorative prop must default collision=false: %s" % [ln, pid])
-	_assert(seen_props_total == 99, "Expected 99 total decorative props across L03-L16 (got %d)" % seen_props_total)
+	_assert(seen_props_total >= 180, "Expected >= 180 decorative props across expanded L03-L16 (got %d)" % seen_props_total)
+
+	# 5b. Verify DialogueManager inline VO auto-resolution + L03 anti-skip exit gate & regular-combat music switching.
+	_assert(not DialogueManager.resolve_vo_path("Jashu", "I can't fight with this in my hands. I need to put it down.").is_empty(), "DialogueManager must resolve inline L01 carry line VO")
+	_assert(not DialogueManager.resolve_vo_path("Captain Rashid", "I surrender! Dr. Tariq paid for the gunship and signed the order.").is_empty(), "DialogueManager must resolve Rashid warning VO")
+	var l03: S1RebootLevelBase = (load(str(GameManager.REBOOT_LEVEL_SCENES[3])) as PackedScene).instantiate() as S1RebootLevelBase
+	tree.root.add_child(l03)
+	await tree.physics_frame
+	l03.skip_active_comic()
+	_assert(l03.require_enemies_cleared_for_exit and l03.get_alive_enemy_count() >= 10, "L03 must expand with >= 10 hostiles and exit lock")
+	l03._try_complete_at_exit()
+	_assert(not l03.level_completed, "L03 _try_complete_at_exit must block exit while enemies remain alive")
+	l03.player.global_position = Vector3(24.0, 0.2, 0.0)
+	l03._update_combat_music(0.05)
+	_assert(l03._combat_music_on and AudioManager.current_music_path == l03._music_combat, "L03 regular combat must switch to combat music")
+	l03.player.global_position = Vector3(3.0, 0.2, 0.0)
+	l03._update_combat_music(5.0)
+	_assert(not l03._combat_music_on and AudioManager.current_music_path == l03._music_explore, "L03 must return to explore music after calm hysteresis")
+	l03.queue_free()
+	await tree.process_frame
 
 	# 6. Runtime checks: L12 worker walk + Rashid empty-handed surrender; L16 Kareem stand-down + Nour talk sync.
 	var l12: S1RebootLevelBase = (load(str(GameManager.REBOOT_LEVEL_SCENES[12])) as PackedScene).instantiate() as S1RebootLevelBase
@@ -146,7 +207,7 @@ func _run() -> void:
 	kareem.take_melee_hit(9999, 0)
 	_assert(kareem.is_surrendered and not kareem.is_dead and kareem.hp == 1 and not kareem._used_death_path, "Kareem non-lethal check failed")
 	_assert(kareem.sprite.animation == &"surrender", "Kareem must play dedicated empty-handed surrender animation")
-	DialogueManager.show_line("Nour", "All four shards hum together.", "", "pill")
+	DialogueManager.show_line("Nour", "All four shards hum together. Kareem waits on the summit shelf.", "", "pill")
 	var nour_arr: Array = l16._speaker_npcs.get("nour", [])
 	_assert(not nour_arr.is_empty() and (nour_arr[0] as AnimatedSprite3D).animation == &"talk", "Nour must play talk animation on DialogueManager.dialogue_started")
 	DialogueManager.hide_line()

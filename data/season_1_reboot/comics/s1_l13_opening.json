@@ -12,10 +12,10 @@
       "title": "THE BITTER CUP",
       "time_tag": "SINAI FOREST OF STONES",
       "image": "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_open_01_4284afa1.ogg",
       "subtitle": "Rashid's warning echoed across the desert ride into Sinai.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 4.8
+      "duration_sec": 5.0
     },
     {
       "scene": 2,
@@ -23,7 +23,7 @@
       "title": "THE BITTER CUP",
       "time_tag": "SINAI FOREST OF STONES",
       "image": "res://assets/textures/backgrounds/bg_l16_forest_of_stones.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l13_open_02_ae5c8d34.ogg",
       "subtitle": "Drink the bitter tea before the cold air catches you.",
       "sfx": "comic_page_turn",
       "duration_sec": 4.8

@@ -12,7 +12,7 @@
     "backdrop_path": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
     "floor_texture": "res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
     "wall_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
-    "music_explore": "res://assets/audio/music/l16_summit_approach.ogg",
+    "music_explore": "res://assets/audio/music/theme_mind_room.ogg",
     "music_combat": "res://assets/audio/music/boss_duel_finale.ogg",
     "spawn_point": [
       3.0,
@@ -33,7 +33,8 @@
       "crate_09_knock_count_this_level": 3,
       "mummies_allowed": true,
       "mummies_present": true
-    }
+    },
+    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l16_boss_done_3d1ea0c7.ogg"
   },
   "floors": [
     {
@@ -166,27 +167,32 @@
       {
         "evidence_title": "OATH TRUTH 1 — DRUGGED DRINK",
         "speaker": "Oath Stone",
-        "line": "Tariq slipped poison into your cup before you reached the summit."
+        "line": "Tariq slipped poison into your cup before you reached the summit.",
+        "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_01_8d87e27e.ogg"
       },
       {
         "evidence_title": "OATH TRUTH 2 — ALTERED MEMORIES",
         "speaker": "Oath Stone",
-        "line": "He tampered with your earlier Stone Recall echoes to steer you straight here."
+        "line": "He tampered with your earlier Stone Recall echoes to steer you straight here.",
+        "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_02_f3f62871.ogg"
       },
       {
         "evidence_title": "OATH TRUTH 3 — DEATH ORDER",
         "speaker": "Oath Stone",
-        "line": "He signed the order Rashid carried — Jashu was never meant to leave alive."
+        "line": "He signed the order Rashid carried — Jashu was never meant to leave alive.",
+        "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_03_ea1a5352.ogg"
       },
       {
         "evidence_title": "OATH TRUTH 4 — KAREEM FRAMED",
         "speaker": "Oath Stone",
-        "line": "Tariq framed Kareem from the start to hide who paid for the gunship."
+        "line": "Tariq framed Kareem from the start to hide who paid for the gunship.",
+        "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_04_b2201843.ogg"
       },
       {
         "evidence_title": "OATH TRUTH 5 — EXPLOSIVES RIGGED",
         "speaker": "Dr. Tariq",
-        "line": "Charges are set along the mouth! Stay down with your forgotten king!"
+        "line": "Charges are set along the mouth! Stay down with your forgotten king!",
+        "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_05_dc9d0c3e.ogg"
       }
     ],
     "collapse_seal": {
@@ -313,7 +319,7 @@
       "x_trigger": 11.0,
       "speaker": "Nour",
       "line": "All four shards hum together. Kareem waits on the summit shelf.",
-      "vo_path": "res://assets/audio/voice/s1/l16/L16_APPROACH.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l16_approach_1f8256ba.ogg"
     },
     {
       "id": "l16_engage",
@@ -321,14 +327,14 @@
       "speaker": "Kareem",
       "line": "Show me you're ready for what Tariq buried.",
       "triggers_boss": true,
-      "vo_path": "res://assets/audio/voice/s1/l16/L16_ENGAGE.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l16_engage_77222780.ogg"
     },
     {
       "id": "l16_oath_near",
       "x_trigger": 106.0,
       "speaker": "Jashu",
       "line": "The stone is pulsing... three slow knocks inside the rock.",
-      "vo_path": "res://assets/audio/voice/s1/l16/L16_OATH_NEAR.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_near_582cf925.ogg"
     }
   ],
   "comics": {

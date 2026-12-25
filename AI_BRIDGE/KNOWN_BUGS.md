@@ -1,9 +1,9 @@
 # Known Bugs & Deferred Polish Items
 
 ## Minor Technical Bugs
-- **`B-005` / `T-029` — Reboot dialogue VO coverage is incomplete (OPEN, P0):** T-025 only covers 31 selected L03–L16 story beats. Several subtitle dialogue callsites pass an empty VO path, causing `DialogueManager.show_line()` to call `AudioManager.stop_vo()`. `ComicSequencePlayer` only plays a panel's explicit `vo_path`, so empty comic paths are silent. See T-029 acceptance criteria in `TASK_QUEUE.md`.
+No open code/asset P0 blockers. Live PC & Android audio audition and playtime telemetry remain pending under `T-028` / `T-029`.
 
-`B-001`, `B-002`, `B-003` remain resolved (2026-12-25).
+`B-001`, `B-002`, `B-003`, `B-004`, `B-005` resolved (2026-12-25; `B-005` headless/asset complete, live audition pending).
 
 ## Resolved Recently (2026-12-25)
 - **`B-004` / `T-021` — L01 retryable van delivery trigger (RESOLVED, P0):** Fixed `scenes/interactables/level_exit_van.gd` so `_done = true` latches ONLY after the optional `validator` Callable approves delivery. Added continuous overlap re-evaluation in `_physics_process()`. Rejected early entries warn once and never consume the trigger. Verified in `test_l01_pilot.tscn` (**75 checks**, exit `0`): early entry (>6 m crate) rejected, duplicate rejected entry stays unlatched, moving crate within 6 m while still overlapping completes L01 exactly once and persists `reboot_resume_scene = s1r_l02`.
@@ -20,7 +20,8 @@
 - **Dialogue preempt on instant boss surrender:** Verified fixed in fresh L12 and L16 captures.
 
 ## Remaining Open Defects
-- **`B-005` / `T-029` — full reboot dialogue VO coverage (OPEN, P0):** T-025 only voices 31 selected L03–L16 story beats. Inline subtitle calls with empty paths and comic panels with empty `vo_path` remain silent. See the T-029 coverage task in `TASK_QUEUE.md`.
+- **`B-005` / `T-029` — full reboot dialogue VO coverage + score/music switching (RESOLVED in code/assets, live audition pending):** Generated **148 clean undistorted Windows SAPI `TEMP_VO` OGGs** (`assets/audio/voice/s1/unified/`, zero `asetrate` distortion) into unified `voice_manifest.json` v2 (**152 entries** total incl. 4 existing L01 clips): **78/78** comic slides, **42/42** level JSON lines (`story_beats`, `mind_rooms` reveals, `collapsing_escape`, 5 `oath_stone` betrayal beats, `boss_defeated_message`), 24 `L02` `show_sequence()` lines, and 8 inline script lines. Added `DialogueManager.resolve_vo_path()` + loud `push_warning` on missing VO, `AudioManager.play_vo()` error warning, `ComicSequencePlayer` fallback + warning, full-length 2–4 min orchestral `score_manifest.json` v2 (retiring 15.8s synth stems & L04 `l1_harbor_combat.ogg` reuse), and dynamic regular-combat music switching (`14.0 m` trigger, `4.0 s` calm hysteresis).
+- **`T-030` — Anti-speedrun exit lock & multi-wing level expansion (RESOLVED for `L03–L15`):** Enabled `require_enemies_cleared_for_exit: true` on 12 action chapters (`L03–L06`, `L08–L15`). Expanded `L03–L15` from `90–124 m` to `~307–322 m` (`L07` `160 m` breather, `L16` Oath Stone seal finale preserved) with 2 new wings, gated bulkheads, levers, wall-runs/ledges/chains/unstable slabs, traps, caches, 4 checkpoints/level, and **210 total grounded props** (`audit_s1r_pacing.py` `WARNINGS: 0`).
 
 ## Pending Manual / Phase 2 Items
 1. Real human first-clear vs speedrun timing telemetry (`8–12` / `10–15` / `12–18` min targets) and PC/Android audio audition (`T-028`).

@@ -6,6 +6,7 @@ signal dialogue_started(speaker: String, line: String)
 signal dialogue_ended()
 
 const DIALOGUE_JSON_PATH: String = "res://data/dialogue_s1.json"
+const VOICE_MANIFEST_PATH: String = "res://data/season_1_reboot/dialogue/voice_manifest.json"
 const VO_DIR: String = "res://assets/audio/vo/"
 
 const SPEAKER_PORTRAIT_PATHS: Dictionary = {
@@ -24,10 +25,52 @@ var current_mode: String = "card"
 var current_clip_id: String = ""
 var _portrait_cache: Dictionary = {}
 var _lines_db: Dictionary = {}
+var _reboot_vo_by_text: Dictionary = {}
 
 
 func _ready() -> void:
 	_load_dialogue_db()
+	_load_reboot_voice_manifest()
+
+
+func _norm_vo_key(speaker: String, text: String) -> String:
+	var sp: String = " ".join(speaker.strip_edges().to_lower().split(" ", false))
+	var tx: String = " ".join(text.strip_edges().to_lower().split(" ", false))
+	return sp + "|" + tx
+
+
+func _load_reboot_voice_manifest() -> void:
+	_reboot_vo_by_text.clear()
+	if not FileAccess.file_exists(VOICE_MANIFEST_PATH):
+		return
+	var f: FileAccess = FileAccess.open(VOICE_MANIFEST_PATH, FileAccess.READ)
+	if f == null:
+		return
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var entries: Array = (parsed as Dictionary).get("entries", [])
+	for e_raw: Variant in entries:
+		if typeof(e_raw) != TYPE_DICTIONARY:
+			continue
+		var ed: Dictionary = e_raw as Dictionary
+		var vp: String = str(ed.get("vo_path", ""))
+		if vp.is_empty():
+			continue
+		var nk: String = _norm_vo_key(str(ed.get("speaker", "")), str(ed.get("subtitle", "")))
+		if not nk.is_empty():
+			_reboot_vo_by_text[nk] = vp
+
+
+func resolve_vo_path(speaker: String, line: String) -> String:
+	if _reboot_vo_by_text.is_empty():
+		_load_reboot_voice_manifest()
+	var nk: String = _norm_vo_key(speaker, line)
+	var candidate: String = str(_reboot_vo_by_text.get(nk, ""))
+	if not candidate.is_empty() and ResourceLoader.exists(candidate):
+		return candidate
+	return ""
 
 
 func _load_dialogue_db() -> void:
@@ -135,9 +178,16 @@ func show_line(speaker: String, line: String, vo_path: String = "", mode: String
 			kind = "MANIFEST" if spk_l.contains("manifest") else "CLUE"
 			break
 	GameManager.record_evidence(resolved_speaker, resolved_line, kind)
-	if not vo_path.is_empty():
-		AudioManager.play_vo(vo_path)
+	var resolved_vo: String = vo_path
+	if resolved_vo.is_empty() or not ResourceLoader.exists(resolved_vo):
+		var fallback_vo: String = resolve_vo_path(resolved_speaker, resolved_line)
+		if not fallback_vo.is_empty():
+			resolved_vo = fallback_vo
+	if not resolved_vo.is_empty():
+		AudioManager.play_vo(resolved_vo)
 	else:
+		if not resolved_line.strip_edges().is_empty():
+			push_warning("DialogueManager: missing VO for [%s]: '%s'" % [resolved_speaker, resolved_line.left(64)])
 		AudioManager.stop_vo()
 	dialogue_started.emit(resolved_speaker, resolved_line)
 

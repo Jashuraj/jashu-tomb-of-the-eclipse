@@ -12,10 +12,10 @@
       "title": "THE THREE KNOCKS",
       "time_tag": "OATH STONE SUMMIT",
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_01_1eb885f5.ogg",
       "subtitle": "Knock. Knock. Knock. The exact rhythm from Pier Nine echoed from the stone.",
       "sfx": "crate_knock_three",
-      "duration_sec": 4.6
+      "duration_sec": 8.8
     },
     {
       "scene": 2,
@@ -23,10 +23,10 @@
       "title": "THE DRUGGED CUP",
       "time_tag": "BETRAYAL REVEALED",
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_02_9f8a7cdc.ogg",
       "subtitle": "Tariq spiked my drink and altered every memory I pulled from the stone.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 4.8
+      "duration_sec": 5.1
     },
     {
       "scene": 3,
@@ -34,10 +34,10 @@
       "title": "THE FRAMING",
       "time_tag": "BETRAYAL REVEALED",
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_03_f03a99c9.ogg",
       "subtitle": "He wrote the kill order Rashid carried. He framed me to hide his own hands.",
       "sfx": "comic_page_turn",
-      "duration_sec": 4.8
+      "duration_sec": 6.2
     },
     {
       "scene": 4,
@@ -45,10 +45,10 @@
       "title": "THE SEAL",
       "time_tag": "SUMMIT COLLAPSE",
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_04_115d5adf.ogg",
       "subtitle": "Tariq blew the charges at the mouth. Rock thundered down and sealed Jashu inside.",
       "sfx": "gun_parry_boom",
-      "duration_sec": 5.0
+      "duration_sec": 7.0
     },
     {
       "scene": 5,
@@ -56,10 +56,10 @@
       "title": "WEST RIDGE RESCUE",
       "time_tag": "OUTSIDE THE MOUNTAIN",
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_05_95fd8907.ogg",
       "subtitle": "Inside, the dead step closer. Outside, Nour and Kareem dig hard at the west ridge.",
       "sfx": "comic_page_turn",
-      "duration_sec": 5.0
+      "duration_sec": 7.6
     },
     {
       "scene": 6,
@@ -67,7 +67,7 @@
       "title": "THE SECOND CROWN",
       "time_tag": "SEASON I FINALE",
       "image": "res://assets/textures/backgrounds/bg_l20_oath_stone.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l16_end_06_2a7fb7d6.ogg",
       "subtitle": "Can Nour and Kareem save Jashu before the mountain closes?",
       "sfx": "comic_panel_hit",
       "duration_sec": 5.4

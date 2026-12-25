@@ -87,6 +87,7 @@ var kill_y: float = -7.0
 var exit_x: float = 120.0
 var require_boss_for_exit: bool = false
 var require_shard_for_exit: bool = false
+var require_enemies_cleared_for_exit: bool = false
 
 var _mat_floor: StandardMaterial3D = null
 var _mat_wall: StandardMaterial3D = null
@@ -100,6 +101,7 @@ var _toast_timer: float = 0.0
 var _hazard_time: float = 0.0
 var _hazard_cd: float = 0.0
 var _combat_music_on: bool = false
+var _combat_calm_timer: float = 0.0
 var _music_explore: String = AudioManager.MUSIC_L5_EXPLORE
 var _music_combat: String = AudioManager.MUSIC_L1_COMBAT
 
@@ -186,6 +188,7 @@ func _ready() -> void:
 	exit_x = float(meta.get("exit_x", 120.0))
 	require_boss_for_exit = bool(meta.get("require_boss_for_exit", false))
 	require_shard_for_exit = bool(meta.get("require_shard_for_exit", false))
+	require_enemies_cleared_for_exit = bool(meta.get("require_enemies_cleared_for_exit", false))
 	_music_explore = str(meta.get("music_explore", AudioManager.MUSIC_L5_EXPLORE))
 	_music_combat = str(meta.get("music_combat", AudioManager.MUSIC_L1_COMBAT))
 
@@ -312,6 +315,7 @@ func _physics_process(delta: float) -> void:
 	_update_allies(delta)
 	_update_story_beats()
 	_update_boss_bar()
+	_update_combat_music(delta)
 	_refresh_contextual_prompt()
 
 	_light_timer += delta
@@ -1426,10 +1430,15 @@ func _on_boss_defeated() -> void:
 		_show_toast("DUEL ENDED — KAREEM STANDS DOWN", 3.0)
 	else:
 		var after_msg: String = str(level_data.get("meta", {}).get("boss_defeated_message", "Encounter cleared!"))
-		DialogueManager.show_line("Narrator", after_msg, "", "pill")
+		var after_vo: String = str(level_data.get("meta", {}).get("boss_defeated_vo_path", ""))
+		DialogueManager.show_line("Narrator", after_msg, after_vo, "pill")
 		_show_toast("ENCOUNTER CLEARED", 2.8)
+	_combat_music_on = false
+	_combat_calm_timer = 0.0
 	AudioManager.play_music(_music_explore, 0.9)
 	for gid: String in _gates.keys():
+		if gid.begins_with("W2_") or gid.begins_with("W3_"):
+			continue
 		if not bool(_gate_open_state.get(gid, false)):
 			open_gate(gid)
 	var esc_raw: Variant = level_data.get("collapsing_escape", null)
@@ -1493,6 +1502,7 @@ func _build_mind_rooms() -> void:
 			"reward_coins": int(mr.get("reward_coins", 0)),
 			"reveal_speaker": str(mr.get("reveal_speaker", "Jashu")),
 			"reveal_line": str(mr.get("reveal_line", "")),
+			"reveal_vo_path": str(mr.get("reveal_vo_path", "")),
 		}
 		_mind_rooms.append(meta_rec)
 		_mind_room_meta_by_zone[zone.get_instance_id()] = meta_rec
@@ -1543,7 +1553,7 @@ func _on_mind_lie_broken(echo_id: StringName, clue_id: StringName, reveal_note: 
 				player.gold_changed.emit(player.gold)
 			var r_line: String = str(rec.get("reveal_line", ""))
 			if not r_line.is_empty():
-				DialogueManager.show_line(str(rec.get("reveal_speaker", "Jashu")), r_line, "", "pill")
+				DialogueManager.show_line(str(rec.get("reveal_speaker", "Jashu")), r_line, str(rec.get("reveal_vo_path", "")), "pill")
 			break
 	for t: Dictionary in _interact_targets:
 		if str(t.get("id", "")) == String(echo_id):
@@ -1559,7 +1569,7 @@ func _start_collapsing_escape(cfg: Dictionary) -> void:
 	AudioManager.play_sfx_3d(&"s1_environment_collapse_rumble", player.global_position, 0.04, 0.0)
 	var spk: String = str(cfg.get("speaker", "Jashu"))
 	var ln: String = str(cfg.get("line", "Everything's collapsing! Run for the exit!"))
-	DialogueManager.show_line(spk, ln, "", "pill")
+	DialogueManager.show_line(spk, ln, str(cfg.get("vo_path", "")), "pill")
 	_show_toast(str(cfg.get("toast", "ESCAPE — STRUCTURE COLLAPSING!")), 3.4)
 	for fx_raw: Variant in cfg.get("falling_x", []):
 		var fs := FallingStoneTrap.new()
@@ -1689,7 +1699,56 @@ func _update_story_beats() -> void:
 				_boss_node.call(&"engage")
 				if not _combat_music_on and ResourceLoader.exists(_music_combat):
 					_combat_music_on = true
+					_combat_calm_timer = 4.0
 					AudioManager.play_music(_music_combat, 0.8)
+
+
+func get_alive_enemy_count() -> int:
+	var alive: int = 0
+	for en_raw: Node in enemies_root.get_children():
+		var en: Node3D = en_raw as Node3D
+		if en == null or not is_instance_valid(en):
+			continue
+		if "is_dead" in en and bool(en.get("is_dead")):
+			continue
+		if "is_surrendered" in en and bool(en.get("is_surrendered")):
+			continue
+		alive += 1
+	return alive
+
+
+func _has_active_nearby_enemy(radius_m: float = 14.0) -> bool:
+	var px: float = player.global_position.x
+	for en_raw: Node in enemies_root.get_children():
+		var en: Node3D = en_raw as Node3D
+		if en == null or not is_instance_valid(en):
+			continue
+		if "is_dead" in en and bool(en.get("is_dead")):
+			continue
+		if "is_surrendered" in en and bool(en.get("is_surrendered")):
+			continue
+		if en == _boss_node and "is_engaged" in en and bool(en.get("is_engaged")):
+			return true
+		if absf(en.global_position.x - px) <= radius_m:
+			return true
+	return false
+
+
+func _update_combat_music(delta: float) -> void:
+	if player == null or not is_instance_valid(player) or player.hp <= 0:
+		return
+	var in_combat: bool = _has_active_nearby_enemy(14.0)
+	if in_combat:
+		_combat_calm_timer = 4.0
+		if not _combat_music_on and ResourceLoader.exists(_music_combat):
+			_combat_music_on = true
+			AudioManager.play_music(_music_combat, 0.75)
+	elif _combat_music_on:
+		_combat_calm_timer = maxf(0.0, _combat_calm_timer - delta)
+		if _combat_calm_timer <= 0.0:
+			_combat_music_on = false
+			if ResourceLoader.exists(_music_explore):
+				AudioManager.play_music(_music_explore, 1.1)
 
 
 func _update_boss_bar() -> void:
@@ -1828,6 +1887,7 @@ func trigger_oath_stone_echo() -> void:
 		oath_betrayal_beats_recorded = 0
 		var last_spk: String = "Narrator"
 		var last_ln: String = ""
+		var last_vo: String = ""
 		for b_raw: Variant in beats:
 			if typeof(b_raw) != TYPE_DICTIONARY:
 				continue
@@ -1840,8 +1900,9 @@ func trigger_oath_stone_echo() -> void:
 				oath_betrayal_beats_recorded += 1
 				last_spk = b_spk
 				last_ln = b_ln
+				last_vo = str(bd.get("vo_path", ""))
 		if not last_ln.is_empty():
-			DialogueManager.show_line(last_spk, last_ln, "", "pill")
+			DialogueManager.show_line(last_spk, last_ln, last_vo, "pill")
 	var seal_cfg: Variant = _oath_betrayal_cfg.get("collapse_seal", null)
 	if typeof(seal_cfg) == TYPE_DICTIONARY and not cave_sealed:
 		cave_sealed = true
@@ -1864,6 +1925,11 @@ func _try_complete_at_exit() -> void:
 	if require_shard_for_exit and not _shard_collected:
 		_show_toast("Collect the Heart Scarab Shard first!", 1.8)
 		return
+	if require_enemies_cleared_for_exit:
+		var rem: int = get_alive_enemy_count()
+		if rem > 0:
+			_show_toast("CLEAR AREA HOSTILES (%d LEFT)" % rem, 2.0)
+			return
 	if _has_oath_stone and not _oath_stone_echoed:
 		trigger_oath_stone_echo()
 	var end_json: String = str(level_data.get("comics", {}).get("ending", ""))

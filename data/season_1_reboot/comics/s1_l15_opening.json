@@ -12,10 +12,10 @@
       "title": "THE BROKEN SEAL",
       "time_tag": "INNER TURQUOISE SHRINE",
       "image": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l15_open_01_bde030c0.ogg",
       "subtitle": "Sounds echoed deeper beneath the mine. The shrine seal had cracked.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 4.8
+      "duration_sec": 6.2
     },
     {
       "scene": 2,
@@ -23,10 +23,10 @@
       "title": "THE BROKEN SEAL",
       "time_tag": "INNER TURQUOISE SHRINE",
       "image": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l15_open_02_9dee6ee8.ogg",
       "subtitle": "Hold together! Crawlers and guardians are pouring out!",
       "sfx": "comic_page_turn",
-      "duration_sec": 4.8
+      "duration_sec": 5.0
     }
   ]
 }

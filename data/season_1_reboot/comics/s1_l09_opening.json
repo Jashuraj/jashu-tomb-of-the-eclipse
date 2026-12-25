@@ -12,10 +12,10 @@
       "title": "THE UNFINISHED OBELISK",
       "time_tag": "ASWAN GRANITE QUARRY",
       "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_open_01_74b1a514.ogg",
       "subtitle": "Stone shipments south match the flipped inscription from the Red Pyramid.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 4.8
+      "duration_sec": 5.3
     },
     {
       "scene": 2,
@@ -23,7 +23,7 @@
       "title": "THE UNFINISHED OBELISK",
       "time_tag": "ASWAN GRANITE QUARRY",
       "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_open_02_e9a844a0.ogg",
       "subtitle": "Disable the automated turrets with the operator lever first.",
       "sfx": "comic_page_turn",
       "duration_sec": 4.8

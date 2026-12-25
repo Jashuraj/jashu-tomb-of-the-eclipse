@@ -13,13 +13,13 @@
     "floor_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
     "wall_texture": "res://assets/textures/turquoise_mine/tex_turquoise_mine.png",
     "music_explore": "res://assets/audio/music/l17_turquoise_tombs.ogg",
-    "music_combat": "res://assets/audio/music/l15_shrine_combat.ogg",
+    "music_combat": "res://assets/audio/music/boss_sand_warden.ogg",
     "spawn_point": [
       3.0,
       0.5,
       0.0
     ],
-    "exit_x": 118.0,
+    "exit_x": 317.2,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l15_the_broken_seal.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
@@ -33,7 +33,8 @@
       "crate_09_knock_count_this_level": 0,
       "mummies_allowed": true,
       "mummies_present": true
-    }
+    },
+    "require_enemies_cleared_for_exit": true
   },
   "floors": [
     {
@@ -48,6 +49,22 @@
       "id": "ShrineInner",
       "x_start": 58.0,
       "x_end": 124.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W2_L15_DeckA",
+      "x_start": 124.0,
+      "x_end": 216.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W3_L15_DeckB",
+      "x_start": 228.2,
+      "x_end": 322.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -73,15 +90,75 @@
       "h": 3.6,
       "d": 0.7,
       "layer": 0
+    },
+    {
+      "id": "W2_L15_WallA",
+      "x": 142.0,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W2_L15_WallB",
+      "x": 170.0,
+      "y": 1.4,
+      "z": -1.75,
+      "w": 3.2,
+      "h": 2.8,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L15_WallC",
+      "x": 266.2,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L15_WallD",
+      "x": 296.2,
+      "y": 1.5,
+      "z": -1.75,
+      "w": 3.4,
+      "h": 3.0,
+      "d": 0.6,
+      "layer": 0
     }
   ],
-  "wall_runs": [],
+  "wall_runs": [
+    {
+      "id": "W3_L15_WallRun",
+      "x_start": 244.2,
+      "x_end": 254.2,
+      "base_y": 0.4,
+      "height": 3.5
+    }
+  ],
   "ledges": [
     {
       "id": "ShrineBridgeLedge",
       "x": 68.0,
       "y": 2.5,
       "width_m": 4.4
+    },
+    {
+      "id": "W2_L15_LedgeA",
+      "x": 150.0,
+      "y": 2.65,
+      "width_m": 5.4
+    },
+    {
+      "id": "W3_L15_LedgeB",
+      "x": 282.2,
+      "y": 2.7,
+      "width_m": 5.2
     }
   ],
   "chains": [
@@ -92,6 +169,13 @@
       "length_m": 4.0,
       "variant": "swing",
       "linked_ledge_id": "ShrineBridgeLedge"
+    },
+    {
+      "id": "W2_L15_ChainA",
+      "x": 154.8,
+      "top_y": 6.2,
+      "length_m": 4.0,
+      "linked_ledge_id": "W2_L15_LedgeA"
     }
   ],
   "unstable_floors": [
@@ -103,6 +187,36 @@
       "h": 0.65,
       "delay_s": 0.72,
       "skin": "stone"
+    },
+    {
+      "id": "W3_L15_Slab_1",
+      "x": 218.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "W3_L15_Slab_2",
+      "x": 221.8,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "W3_L15_Slab_3",
+      "x": 225.6,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
     }
   ],
   "gates": [
@@ -113,9 +227,33 @@
       "w": 0.6,
       "h": 3.8,
       "style": "tomb"
+    },
+    {
+      "id": "W2_L15_Gate",
+      "x": 210.0,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
+    },
+    {
+      "id": "W3_L15_ExitGate",
+      "x": 310.2,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
     }
   ],
-  "levers": [],
+  "levers": [
+    {
+      "id": "w2_l15_lever",
+      "x": 204.0,
+      "y": 0.0,
+      "unlocks_gate_id": "W2_L15_Gate",
+      "label": "OVERRIDE BULKHEAD"
+    }
+  ],
   "puzzles": [
     {
       "id": "l15_shrine_lock",
@@ -162,6 +300,47 @@
       "x": 76.0,
       "y": 0.0,
       "phase_offset": 1.8
+    },
+    {
+      "id": "W2_L15_SpikesA",
+      "type": "spikes",
+      "x": 138.0,
+      "y": 0.0,
+      "width_m": 2.6,
+      "damage": 18,
+      "phase_offset": 0.2
+    },
+    {
+      "id": "W2_L15_PendulumA",
+      "type": "pendulum",
+      "x": 163.0,
+      "y": 0.0,
+      "damage": 22,
+      "phase_offset": 0.5
+    },
+    {
+      "id": "W2_L15_FallA",
+      "type": "falling_stone",
+      "x": 196.0,
+      "y": 0.0,
+      "damage": 20
+    },
+    {
+      "id": "W3_L15_SpikesB",
+      "type": "spikes",
+      "x": 258.2,
+      "y": 0.0,
+      "width_m": 2.8,
+      "damage": 20,
+      "phase_offset": 0.4
+    },
+    {
+      "id": "W3_L15_Boulder",
+      "type": "boulder",
+      "x": 294.2,
+      "y": 0.0,
+      "run_distance_m": 20.0,
+      "damage": 24
     }
   ],
   "checkpoints": [
@@ -178,6 +357,20 @@
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — INNER SHRINE"
+    },
+    {
+      "id": "s1r_l15_w2_cp",
+      "x": 130.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — OUTER SANCTUM"
+    },
+    {
+      "id": "s1r_l15_w3_cp",
+      "x": 233.7,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — ASCENT GATE"
     }
   ],
   "pickups": {
@@ -231,6 +424,60 @@
         "x": 108.0,
         "y": 1.0,
         "value": 25
+      },
+      {
+        "id": "s1r_l15_w2_c1",
+        "x": 134.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l15_w2_c2",
+        "x": 148.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l15_w2_c3",
+        "x": 162.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l15_w2_c4",
+        "x": 176.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l15_w3_c1",
+        "x": 240.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l15_w3_c2",
+        "x": 254.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l15_w3_c3",
+        "x": 268.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l15_w3_c4",
+        "x": 282.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l15_w3_c5",
+        "x": 296.2,
+        "y": 1.0,
+        "value": 20
       }
     ],
     "chests": [
@@ -257,6 +504,22 @@
         "coins": 40,
         "ammo": 18,
         "heal": 30
+      },
+      {
+        "id": "s1r_l15_w2_cache",
+        "x": 150.0,
+        "y": 2.95,
+        "coins": 35,
+        "ammo": 14,
+        "heal": 30
+      },
+      {
+        "id": "s1r_l15_w3_cache",
+        "x": 282.2,
+        "y": 3.0,
+        "coins": 40,
+        "ammo": 16,
+        "heal": 35
       }
     ],
     "shards": [
@@ -298,6 +561,80 @@
       "archetype": "tomb_crawler",
       "x": 96.0,
       "y": 0.12
+    },
+    {
+      "id": "w2_l15_e1",
+      "archetype": "linen_husk",
+      "x": 144.0,
+      "y": 0.12,
+      "hp": 105,
+      "gate_unlock_id": "W2_L15_Gate"
+    },
+    {
+      "id": "w2_l15_e2",
+      "archetype": "tomb_crawler",
+      "x": 158.0,
+      "y": 0.12,
+      "hp": 95,
+      "gate_unlock_id": "W2_L15_Gate"
+    },
+    {
+      "id": "w2_l15_e3",
+      "archetype": "khopesh_guardian",
+      "x": 176.0,
+      "y": 0.12,
+      "hp": 140,
+      "gate_unlock_id": "W2_L15_Gate"
+    },
+    {
+      "id": "w2_l15_e4",
+      "archetype": "ironwing_rifle",
+      "x": 186.0,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W2_L15_Gate",
+      "z": -3.6
+    },
+    {
+      "id": "w3_l15_e1",
+      "archetype": "tomb_crawler",
+      "x": 247.2,
+      "y": 0.12,
+      "hp": 95,
+      "gate_unlock_id": "W3_L15_ExitGate"
+    },
+    {
+      "id": "w3_l15_e2",
+      "archetype": "khopesh_guardian",
+      "x": 263.2,
+      "y": 0.12,
+      "hp": 140,
+      "gate_unlock_id": "W3_L15_ExitGate"
+    },
+    {
+      "id": "w3_l15_e3",
+      "archetype": "ironwing_rifle",
+      "x": 276.2,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W3_L15_ExitGate",
+      "z": -3.6
+    },
+    {
+      "id": "w3_l15_e4",
+      "archetype": "linen_husk",
+      "x": 290.2,
+      "y": 0.12,
+      "hp": 105,
+      "gate_unlock_id": "W3_L15_ExitGate"
+    },
+    {
+      "id": "w3_l15_e5",
+      "archetype": "tomb_crawler",
+      "x": 302.2,
+      "y": 0.12,
+      "hp": 95,
+      "gate_unlock_id": "W3_L15_ExitGate"
     }
   ],
   "story_beats": [
@@ -306,14 +643,14 @@
       "x_trigger": 8.0,
       "speaker": "Jashu",
       "line": "More dead waking inside the shrine... stay close, Kareem.",
-      "vo_path": "res://assets/audio/voice/s1/l15/L15_ECHOES.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l15_echoes_b70468ee.ogg"
     },
     {
       "id": "l15_keycards",
       "x_trigger": 100.0,
       "speaker": "Jashu",
       "line": "Dr. Tariq's museum keycards... right here beside Shard 4.",
-      "vo_path": "res://assets/audio/voice/s1/l15/L15_KEYCARDS.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l15_keycards_070946ff.ogg"
     }
   ],
   "comics": {
@@ -445,6 +782,168 @@
       ],
       "depth_layer": "background",
       "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L15_Prop1",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        135.0,
+        1.725,
+        -2.25
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L15_Prop2",
+      "asset": "res://assets/sprites/props/prop_sarcophagus.png",
+      "position": [
+        153.0,
+        0.776,
+        -1.95
+      ],
+      "scale": 0.00202,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W2_L15_Prop3",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        172.0,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L15_Prop4",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        192.0,
+        1.277,
+        -2.35
+      ],
+      "scale": 0.00346,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L15_Prop1",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        238.2,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L15_Prop2",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        255.2,
+        1.277,
+        -2.35
+      ],
+      "scale": 0.00346,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L15_Prop3",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        274.2,
+        1.725,
+        -2.25
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L15_Prop4",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        292.2,
+        0.699,
+        -1.65
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L15_Prop5",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        307.2,
+        1.725,
+        -2.25
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
       "collision": false
     }
   ]

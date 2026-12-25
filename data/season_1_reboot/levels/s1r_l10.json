@@ -13,13 +13,13 @@
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "music_explore": "res://assets/audio/music/l10_aswan_quarry.ogg",
-    "music_combat": "res://assets/audio/music/boss_gunship_rig.ogg",
+    "music_combat": "res://assets/audio/music/boss_sand_warden.ogg",
     "spawn_point": [
       3.0,
       0.5,
       0.0
     ],
-    "exit_x": 114.0,
+    "exit_x": 313.2,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l10_iron_wing_down.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
@@ -33,7 +33,9 @@
       "crate_09_knock_count_this_level": 0,
       "mummies_allowed": false,
       "mummies_present": false
-    }
+    },
+    "require_enemies_cleared_for_exit": true,
+    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l10_boss_done_f75324e2.ogg"
   },
   "floors": [
     {
@@ -56,6 +58,22 @@
       "id": "GunshipEscapeDeck",
       "x_start": 106.0,
       "x_end": 120.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W2_L10_DeckA",
+      "x_start": 120.0,
+      "x_end": 212.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "W3_L10_DeckB",
+      "x_start": 224.2,
+      "x_end": 318.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -91,6 +109,46 @@
       "h": 4.2,
       "d": 0.7,
       "layer": 0
+    },
+    {
+      "id": "W2_L10_WallA",
+      "x": 138.0,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W2_L10_WallB",
+      "x": 166.0,
+      "y": 1.4,
+      "z": -1.75,
+      "w": 3.2,
+      "h": 2.8,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L10_WallC",
+      "x": 262.2,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L10_WallD",
+      "x": 292.2,
+      "y": 1.5,
+      "z": -1.75,
+      "w": 3.4,
+      "h": 3.0,
+      "d": 0.6,
+      "layer": 0
     }
   ],
   "wall_runs": [
@@ -101,6 +159,13 @@
       "base_y": 0.6,
       "height": 3.4,
       "weight_shift_required": false
+    },
+    {
+      "id": "W3_L10_WallRun",
+      "x_start": 240.2,
+      "x_end": 250.2,
+      "base_y": 0.4,
+      "height": 3.5
     }
   ],
   "ledges": [
@@ -109,6 +174,18 @@
       "x": 30.5,
       "y": 2.6,
       "width_m": 4.8
+    },
+    {
+      "id": "W2_L10_LedgeA",
+      "x": 146.0,
+      "y": 2.65,
+      "width_m": 5.4
+    },
+    {
+      "id": "W3_L10_LedgeB",
+      "x": 278.2,
+      "y": 2.7,
+      "width_m": 5.2
     }
   ],
   "chains": [
@@ -119,6 +196,13 @@
       "length_m": 4.1,
       "variant": "swing",
       "linked_ledge_id": "QuarryCraneLedge"
+    },
+    {
+      "id": "W2_L10_ChainA",
+      "x": 150.8,
+      "top_y": 6.2,
+      "length_m": 4.0,
+      "linked_ledge_id": "W2_L10_LedgeA"
     }
   ],
   "unstable_floors": [
@@ -166,6 +250,36 @@
       "h": 0.65,
       "delay_s": 0.65,
       "skin": "steel"
+    },
+    {
+      "id": "W3_L10_Slab_1",
+      "x": 214.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "steel"
+    },
+    {
+      "id": "W3_L10_Slab_2",
+      "x": 217.8,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "steel"
+    },
+    {
+      "id": "W3_L10_Slab_3",
+      "x": 221.6,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "steel"
     }
   ],
   "gates": [
@@ -174,6 +288,22 @@
       "x": 83.2,
       "y": 1.85,
       "w": 0.5,
+      "h": 3.7,
+      "style": "iron"
+    },
+    {
+      "id": "W2_L10_Gate",
+      "x": 206.0,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "iron"
+    },
+    {
+      "id": "W3_L10_ExitGate",
+      "x": 306.2,
+      "y": 1.85,
+      "w": 0.55,
       "h": 3.7,
       "style": "iron"
     }
@@ -185,6 +315,13 @@
       "y": 0.0,
       "disables_turrets": true,
       "label": "REROUTE QUARRY POWER"
+    },
+    {
+      "id": "w2_l10_lever",
+      "x": 200.0,
+      "y": 0.0,
+      "unlocks_gate_id": "W2_L10_Gate",
+      "label": "OVERRIDE BULKHEAD"
     }
   ],
   "puzzles": [],
@@ -203,6 +340,47 @@
       "x": 66.0,
       "y": 0.0,
       "damage": 20
+    },
+    {
+      "id": "W2_L10_SpikesA",
+      "type": "spikes",
+      "x": 134.0,
+      "y": 0.0,
+      "width_m": 2.6,
+      "damage": 18,
+      "phase_offset": 0.2
+    },
+    {
+      "id": "W2_L10_PendulumA",
+      "type": "pendulum",
+      "x": 159.0,
+      "y": 0.0,
+      "damage": 22,
+      "phase_offset": 0.5
+    },
+    {
+      "id": "W2_L10_FallA",
+      "type": "falling_stone",
+      "x": 192.0,
+      "y": 0.0,
+      "damage": 20
+    },
+    {
+      "id": "W3_L10_SpikesB",
+      "type": "spikes",
+      "x": 254.2,
+      "y": 0.0,
+      "width_m": 2.8,
+      "damage": 20,
+      "phase_offset": 0.4
+    },
+    {
+      "id": "W3_L10_Boulder",
+      "type": "boulder",
+      "x": 290.2,
+      "y": 0.0,
+      "run_distance_m": 20.0,
+      "damage": 24
     }
   ],
   "checkpoints": [
@@ -219,6 +397,20 @@
       "y": 0.0,
       "skin": "WINCH_STATION",
       "hud_label": "CHECKPOINT — CRANE BRIDGE"
+    },
+    {
+      "id": "s1r_l10_w2_cp",
+      "x": 126.0,
+      "y": 0.0,
+      "skin": "WINCH_STATION",
+      "hud_label": "CHECKPOINT — GANTRY RUN"
+    },
+    {
+      "id": "s1r_l10_w3_cp",
+      "x": 229.7,
+      "y": 0.0,
+      "skin": "WINCH_STATION",
+      "hud_label": "CHECKPOINT — EVAC RAMP"
     }
   ],
   "collapsing_escape": {
@@ -231,7 +423,8 @@
       89.0,
       96.5,
       103.5
-    ]
+    ],
+    "vo_path": "res://assets/audio/voice/s1/unified/l10_esc_e55a7bbc.ogg"
   },
   "pickups": {
     "coins": [
@@ -282,6 +475,60 @@
         "x": 100.0,
         "y": 1.3,
         "value": 25
+      },
+      {
+        "id": "s1r_l10_w2_c1",
+        "x": 130.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l10_w2_c2",
+        "x": 144.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l10_w2_c3",
+        "x": 158.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l10_w2_c4",
+        "x": 172.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l10_w3_c1",
+        "x": 236.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l10_w3_c2",
+        "x": 250.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l10_w3_c3",
+        "x": 264.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l10_w3_c4",
+        "x": 278.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l10_w3_c5",
+        "x": 292.2,
+        "y": 1.0,
+        "value": 20
       }
     ],
     "chests": [
@@ -300,6 +547,22 @@
         "coins": 30,
         "ammo": 12,
         "heal": 25
+      },
+      {
+        "id": "s1r_l10_w2_cache",
+        "x": 146.0,
+        "y": 2.95,
+        "coins": 35,
+        "ammo": 14,
+        "heal": 30
+      },
+      {
+        "id": "s1r_l10_w3_cache",
+        "x": 278.2,
+        "y": 3.0,
+        "coins": 40,
+        "ammo": 16,
+        "heal": 35
       }
     ],
     "shards": []
@@ -317,6 +580,81 @@
       "is_boss": true,
       "boss_title": "IRON WING GUNSHIP RIG",
       "gate_unlock_id": "GunshipExitGate"
+    },
+    {
+      "id": "w2_l10_e1",
+      "archetype": "ironwing_shield",
+      "x": 140.0,
+      "y": 0.12,
+      "hp": 125,
+      "gate_unlock_id": "W2_L10_Gate"
+    },
+    {
+      "id": "w2_l10_e2",
+      "archetype": "ironwing_rifle",
+      "x": 154.0,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W2_L10_Gate",
+      "z": -3.6
+    },
+    {
+      "id": "w2_l10_e3",
+      "archetype": "breacher_shotgun",
+      "x": 172.0,
+      "y": 0.12,
+      "hp": 115,
+      "gate_unlock_id": "W2_L10_Gate"
+    },
+    {
+      "id": "w2_l10_e4",
+      "archetype": "cultist_brute",
+      "x": 182.0,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "W2_L10_Gate"
+    },
+    {
+      "id": "w3_l10_e1",
+      "archetype": "ironwing_rifle",
+      "x": 243.2,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W3_L10_ExitGate",
+      "z": -3.6
+    },
+    {
+      "id": "w3_l10_e2",
+      "archetype": "breacher_shotgun",
+      "x": 259.2,
+      "y": 0.12,
+      "hp": 115,
+      "gate_unlock_id": "W3_L10_ExitGate"
+    },
+    {
+      "id": "w3_l10_e3",
+      "archetype": "cultist_brute",
+      "x": 272.2,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "W3_L10_ExitGate"
+    },
+    {
+      "id": "w3_l10_e4",
+      "archetype": "ironwing_shield",
+      "x": 286.2,
+      "y": 0.12,
+      "hp": 125,
+      "gate_unlock_id": "W3_L10_ExitGate"
+    },
+    {
+      "id": "w3_l10_e5",
+      "archetype": "ironwing_rifle",
+      "x": 298.2,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W3_L10_ExitGate",
+      "z": -3.6
     }
   ],
   "story_beats": [
@@ -325,7 +663,7 @@
       "x_trigger": 18.0,
       "speaker": "Jashu",
       "line": "Kill that support turret from the power switch before jumping into the pit.",
-      "vo_path": "res://assets/audio/voice/s1/l10/L10_POWER.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l10_power_77eaeb82.ogg"
     },
     {
       "id": "l10_engage",
@@ -333,14 +671,14 @@
       "speaker": "Jashu",
       "line": "Gunship overhead! Use the chains and shoot it during the red flare!",
       "triggers_boss": true,
-      "vo_path": "res://assets/audio/voice/s1/l10/L10_ENGAGE.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l10_engage_ab67c56b.ogg"
     },
     {
       "id": "l10_cairo_tag",
       "x_trigger": 107.0,
       "speaker": "Nour",
       "line": "That radio tag isn't local — its funding seal came straight out of Cairo.",
-      "vo_path": "res://assets/audio/voice/s1/l10/L10_CAIRO_TAG.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l10_cairo_tag_9cb2fa9a.ogg"
     }
   ],
   "comics": {
@@ -461,6 +799,168 @@
       "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
       "position": [
         111.0,
+        0.851,
+        -2.05
+      ],
+      "scale": 0.00227,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W2_L10_Prop1",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        131.0,
+        1.174,
+        -1.75
+      ],
+      "scale": 0.00448,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L10_Prop2",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        149.0,
+        0.626,
+        -1.8
+      ],
+      "scale": 0.00163,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W2_L10_Prop3",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        168.0,
+        0.599,
+        -1.75
+      ],
+      "scale": 0.00192,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L10_Prop4",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        188.0,
+        2.051,
+        -2.85
+      ],
+      "scale": 0.00534,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L10_Prop1",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        234.2,
+        0.599,
+        -1.75
+      ],
+      "scale": 0.00192,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L10_Prop2",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        251.2,
+        2.051,
+        -2.85
+      ],
+      "scale": 0.00534,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L10_Prop3",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        270.2,
+        1.225,
+        -2.05
+      ],
+      "scale": 0.00593,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L10_Prop4",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        288.2,
+        0.574,
+        -1.7
+      ],
+      "scale": 0.00247,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L10_Prop5",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        303.2,
         0.851,
         -2.05
       ],

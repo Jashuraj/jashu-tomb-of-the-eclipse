@@ -12,7 +12,7 @@
       "title": "THE CAPTAIN'S DECREE",
       "time_tag": "GRANITE PRISON",
       "image": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_open_01_836bb18a.ogg",
       "subtitle": "Jailed quarry workers know who gave the real kill orders.",
       "sfx": "comic_panel_hit",
       "duration_sec": 4.8
@@ -23,7 +23,7 @@
       "title": "THE CAPTAIN'S DECREE",
       "time_tag": "GRANITE PRISON",
       "image": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l12_open_02_71f1b2cd.ogg",
       "subtitle": "Flip the cell gate lever to free the workers first.",
       "sfx": "comic_page_turn",
       "duration_sec": 4.8

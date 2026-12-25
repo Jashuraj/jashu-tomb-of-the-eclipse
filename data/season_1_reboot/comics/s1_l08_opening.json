@@ -12,10 +12,10 @@
       "title": "FORTY-THREE DEGREES",
       "time_tag": "RED PYRAMID",
       "image": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_open_01_3370c074.ogg",
       "subtitle": "Nour traced the old iron straight into the Red Pyramid ahead.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 4.8
+      "duration_sec": 5.0
     },
     {
       "scene": 2,
@@ -23,7 +23,7 @@
       "title": "FORTY-THREE DEGREES",
       "time_tag": "RED PYRAMID",
       "image": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l08_open_02_2f305b6a.ogg",
       "subtitle": "Old Khaled said nothing when she named the room.",
       "sfx": "comic_page_turn",
       "duration_sec": 4.8

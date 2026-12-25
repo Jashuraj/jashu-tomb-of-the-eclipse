@@ -304,9 +304,15 @@ func _show_slide(idx: int) -> void:
 		AudioManager.play_sfx(StringName(sfx_id), 0.03, -6.0)
 
 	var vo_path: String = str(entry.get("vo_path", ""))
+	if vo_path.is_empty() or not ResourceLoader.exists(vo_path):
+		var resolved_vo: String = DialogueManager.resolve_vo_path(speaker_label.text, subtitle_label.text)
+		if not resolved_vo.is_empty():
+			vo_path = resolved_vo
 	AudioManager.stop_vo()
 	if not vo_path.is_empty():
 		AudioManager.play_vo(vo_path)
+	elif not subtitle_label.text.strip_edges().is_empty():
+		push_warning("ComicSequencePlayer: missing VO for '%s' slide %d (%s)" % [_sequence_title, idx + 1, speaker_label.text])
 	var vo_len: float = AudioManager.last_vo_duration_sec
 	var fallback_dur: float = float(entry.get("duration_sec", 6.0))
 	_slide_display_dur = maxf(vo_len + VO_TAIL_SEC, fallback_dur) if vo_len > 0.1 else fallback_dur

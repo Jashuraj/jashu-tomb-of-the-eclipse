@@ -680,7 +680,11 @@ func play_vo(vo_path: String) -> void:
 		return
 	_vo_player.stop()
 	last_vo_duration_sec = 0.0
-	if vo_path.is_empty() or not ResourceLoader.exists(vo_path):
+	if vo_path.is_empty():
+		_set_vo_duck(false)
+		return
+	if not ResourceLoader.exists(vo_path):
+		push_warning("AudioManager.play_vo: missing VO resource '%s'" % vo_path)
 		_set_vo_duck(false)
 		return
 	var stream: AudioStream = null
@@ -689,12 +693,15 @@ func play_vo(vo_path: String) -> void:
 	else:
 		stream = load(vo_path) as AudioStream
 		_vo_cache[vo_path] = stream
-	if stream != null:
-		_vo_player.stream = stream
-		last_vo_duration_sec = maxf(0.0, stream.get_length())
-		_set_vo_duck(true)
-		if _can_submit_playback():
-			_vo_player.play()
+	if stream == null:
+		push_warning("AudioManager.play_vo: failed to load AudioStream '%s'" % vo_path)
+		_set_vo_duck(false)
+		return
+	_vo_player.stream = stream
+	last_vo_duration_sec = maxf(0.0, stream.get_length())
+	_set_vo_duck(true)
+	if _can_submit_playback():
+		_vo_player.play()
 
 
 func stop_vo() -> void:

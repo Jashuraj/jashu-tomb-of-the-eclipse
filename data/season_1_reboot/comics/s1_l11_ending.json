@@ -12,10 +12,10 @@
       "title": "PINK STONE ECHO",
       "time_tag": "PINK GRANITE NILE BARGE",
       "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_01_86d726be.ogg",
       "subtitle": "Get down! I cut the winch before the slab crushed you.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 4.5
+      "duration_sec": 5.0
     },
     {
       "scene": 2,
@@ -23,10 +23,10 @@
       "title": "PINK STONE ECHO",
       "time_tag": "MIND ROOM REVEAL",
       "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_02_cf703613.ogg",
       "subtitle": "My own echo lied to me. Someone altered it to blame Kareem.",
       "sfx": "comic_page_turn",
-      "duration_sec": 4.8
+      "duration_sec": 5.4
     },
     {
       "scene": 3,
@@ -34,7 +34,7 @@
       "title": "PINK STONE ECHO",
       "time_tag": "GRANITE PRISON ROAD",
       "image": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l11_end_03_8d279406.ogg",
       "subtitle": "Why did Kareem save the man he was chasing?",
       "sfx": "comic_panel_hit",
       "duration_sec": 5.0

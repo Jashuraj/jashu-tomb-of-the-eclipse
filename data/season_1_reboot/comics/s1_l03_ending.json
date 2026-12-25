@@ -12,10 +12,10 @@
       "title": "THE NIGHT VIADUCT",
       "time_tag": "CAIRO METRO VIADUCT",
       "image": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_end_01_1821f579.ogg",
       "subtitle": "Got the manifest. It names Kareem's barge on the Nile.",
       "sfx": "comic_panel_hit",
-      "duration_sec": 5.0
+      "duration_sec": 5.1
     },
     {
       "scene": 2,
@@ -23,7 +23,7 @@
       "title": "THE NIGHT VIADUCT",
       "time_tag": "CAIRO METRO VIADUCT",
       "image": "res://assets/textures/backgrounds/bg_l3_viaduct_chase.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l03_end_02_3e4c7c1b.ogg",
       "subtitle": "Who is selling the king's secret tonight?",
       "sfx": "comic_panel_hit",
       "duration_sec": 5.0

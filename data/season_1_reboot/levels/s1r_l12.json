@@ -12,14 +12,14 @@
     "backdrop_path": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
-    "music_explore": "res://assets/audio/music/l12_prison_explore.ogg",
-    "music_combat": "res://assets/audio/music/boss_rashid.ogg",
+    "music_explore": "res://assets/audio/music/l6_crypt_explore.ogg",
+    "music_combat": "res://assets/audio/music/boss_duel_finale.ogg",
     "spawn_point": [
       3.0,
       0.5,
       0.0
     ],
-    "exit_x": 108.0,
+    "exit_x": 307.2,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l13_the_bitter_cup.tscn",
@@ -33,7 +33,9 @@
       "crate_09_knock_count_this_level": 0,
       "mummies_allowed": false,
       "mummies_present": false
-    }
+    },
+    "require_enemies_cleared_for_exit": true,
+    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l12_boss_done_499a5046.ogg"
   },
   "floors": [
     {
@@ -56,6 +58,22 @@
       "id": "PrisonExit",
       "x_start": 92.0,
       "x_end": 114.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W2_L12_DeckA",
+      "x_start": 114.0,
+      "x_end": 206.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W3_L12_DeckB",
+      "x_start": 218.2,
+      "x_end": 312.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -91,12 +109,112 @@
       "h": 3.8,
       "d": 0.6,
       "layer": 0
+    },
+    {
+      "id": "W2_L12_WallA",
+      "x": 132.0,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W2_L12_WallB",
+      "x": 160.0,
+      "y": 1.4,
+      "z": -1.75,
+      "w": 3.2,
+      "h": 2.8,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L12_WallC",
+      "x": 256.2,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L12_WallD",
+      "x": 286.2,
+      "y": 1.5,
+      "z": -1.75,
+      "w": 3.4,
+      "h": 3.0,
+      "d": 0.6,
+      "layer": 0
     }
   ],
-  "wall_runs": [],
-  "ledges": [],
-  "chains": [],
-  "unstable_floors": [],
+  "wall_runs": [
+    {
+      "id": "W3_L12_WallRun",
+      "x_start": 234.2,
+      "x_end": 244.2,
+      "base_y": 0.4,
+      "height": 3.5
+    }
+  ],
+  "ledges": [
+    {
+      "id": "W2_L12_LedgeA",
+      "x": 140.0,
+      "y": 2.65,
+      "width_m": 5.4
+    },
+    {
+      "id": "W3_L12_LedgeB",
+      "x": 272.2,
+      "y": 2.7,
+      "width_m": 5.2
+    }
+  ],
+  "chains": [
+    {
+      "id": "W2_L12_ChainA",
+      "x": 144.8,
+      "top_y": 6.2,
+      "length_m": 4.0,
+      "linked_ledge_id": "W2_L12_LedgeA"
+    }
+  ],
+  "unstable_floors": [
+    {
+      "id": "W3_L12_Slab_1",
+      "x": 208.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "W3_L12_Slab_2",
+      "x": 211.8,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "W3_L12_Slab_3",
+      "x": 215.6,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    }
+  ],
   "gates": [
     {
       "id": "CellGate",
@@ -113,6 +231,22 @@
       "w": 0.5,
       "h": 3.7,
       "style": "iron"
+    },
+    {
+      "id": "W2_L12_Gate",
+      "x": 200.0,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "iron"
+    },
+    {
+      "id": "W3_L12_ExitGate",
+      "x": 300.2,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "iron"
     }
   ],
   "levers": [
@@ -123,6 +257,13 @@
       "unlocks_gate_id": "CellGate",
       "frees_workers": true,
       "label": "FREE QUARRY WORKERS"
+    },
+    {
+      "id": "w2_l12_lever",
+      "x": 194.0,
+      "y": 0.0,
+      "unlocks_gate_id": "W2_L12_Gate",
+      "label": "OVERRIDE BULKHEAD"
     }
   ],
   "puzzles": [],
@@ -135,6 +276,47 @@
       "width_m": 2.2,
       "damage": 16,
       "phase_offset": 0.2
+    },
+    {
+      "id": "W2_L12_SpikesA",
+      "type": "spikes",
+      "x": 128.0,
+      "y": 0.0,
+      "width_m": 2.6,
+      "damage": 18,
+      "phase_offset": 0.2
+    },
+    {
+      "id": "W2_L12_PendulumA",
+      "type": "pendulum",
+      "x": 153.0,
+      "y": 0.0,
+      "damage": 22,
+      "phase_offset": 0.5
+    },
+    {
+      "id": "W2_L12_FallA",
+      "type": "falling_stone",
+      "x": 186.0,
+      "y": 0.0,
+      "damage": 20
+    },
+    {
+      "id": "W3_L12_SpikesB",
+      "type": "spikes",
+      "x": 248.2,
+      "y": 0.0,
+      "width_m": 2.8,
+      "damage": 20,
+      "phase_offset": 0.4
+    },
+    {
+      "id": "W3_L12_Boulder",
+      "type": "boulder",
+      "x": 284.2,
+      "y": 0.0,
+      "run_distance_m": 20.0,
+      "damage": 24
     }
   ],
   "checkpoints": [
@@ -151,6 +333,20 @@
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — PRISON YARD"
+    },
+    {
+      "id": "s1r_l12_w2_cp",
+      "x": 120.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — CELL BLOCK B"
+    },
+    {
+      "id": "s1r_l12_w3_cp",
+      "x": 223.7,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — QUARRY GATE"
     }
   ],
   "pickups": {
@@ -202,6 +398,60 @@
         "x": 103.0,
         "y": 1.0,
         "value": 25
+      },
+      {
+        "id": "s1r_l12_w2_c1",
+        "x": 124.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l12_w2_c2",
+        "x": 138.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l12_w2_c3",
+        "x": 152.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l12_w2_c4",
+        "x": 166.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l12_w3_c1",
+        "x": 230.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l12_w3_c2",
+        "x": 244.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l12_w3_c3",
+        "x": 258.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l12_w3_c4",
+        "x": 272.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l12_w3_c5",
+        "x": 286.2,
+        "y": 1.0,
+        "value": 20
       }
     ],
     "chests": [
@@ -217,6 +467,22 @@
         "id": "s1r_l12_opt_cache",
         "x": 45.0,
         "y": 0.45,
+        "coins": 40,
+        "ammo": 16,
+        "heal": 35
+      },
+      {
+        "id": "s1r_l12_w2_cache",
+        "x": 140.0,
+        "y": 2.95,
+        "coins": 35,
+        "ammo": 14,
+        "heal": 30
+      },
+      {
+        "id": "s1r_l12_w3_cache",
+        "x": 272.2,
+        "y": 3.0,
         "coins": 40,
         "ammo": 16,
         "heal": 35
@@ -259,6 +525,80 @@
       "non_lethal_defeat": true,
       "boss_title": "CAPTAIN RASHID",
       "gate_unlock_id": "YardExitGate"
+    },
+    {
+      "id": "w2_l12_e1",
+      "archetype": "ironwing_shield",
+      "x": 134.0,
+      "y": 0.12,
+      "hp": 125,
+      "gate_unlock_id": "W2_L12_Gate"
+    },
+    {
+      "id": "w2_l12_e2",
+      "archetype": "knife_flanker",
+      "x": 148.0,
+      "y": 0.12,
+      "hp": 80,
+      "gate_unlock_id": "W2_L12_Gate"
+    },
+    {
+      "id": "w2_l12_e3",
+      "archetype": "ironwing_rifle",
+      "x": 166.0,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W2_L12_Gate",
+      "z": -3.6
+    },
+    {
+      "id": "w2_l12_e4",
+      "archetype": "cultist_brute",
+      "x": 176.0,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "W2_L12_Gate"
+    },
+    {
+      "id": "w3_l12_e1",
+      "archetype": "knife_flanker",
+      "x": 237.2,
+      "y": 0.12,
+      "hp": 80,
+      "gate_unlock_id": "W3_L12_ExitGate"
+    },
+    {
+      "id": "w3_l12_e2",
+      "archetype": "ironwing_rifle",
+      "x": 253.2,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W3_L12_ExitGate",
+      "z": -3.6
+    },
+    {
+      "id": "w3_l12_e3",
+      "archetype": "cultist_brute",
+      "x": 266.2,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "W3_L12_ExitGate"
+    },
+    {
+      "id": "w3_l12_e4",
+      "archetype": "ironwing_shield",
+      "x": 280.2,
+      "y": 0.12,
+      "hp": 125,
+      "gate_unlock_id": "W3_L12_ExitGate"
+    },
+    {
+      "id": "w3_l12_e5",
+      "archetype": "knife_flanker",
+      "x": 292.2,
+      "y": 0.12,
+      "hp": 80,
+      "gate_unlock_id": "W3_L12_ExitGate"
     }
   ],
   "story_beats": [
@@ -267,7 +607,7 @@
       "x_trigger": 16.0,
       "speaker": "Quarry Worker 1",
       "line": "Captain Rashid keeps the kill orders! Pull that lever to open our cell!",
-      "vo_path": "res://assets/audio/voice/s1/l12/L12_WORKERS.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l12_workers_2431467b.ogg"
     },
     {
       "id": "l12_engage",
@@ -275,7 +615,7 @@
       "speaker": "Captain Rashid",
       "line": "You should have stopped asking questions, scout.",
       "triggers_boss": true,
-      "vo_path": "res://assets/audio/voice/s1/l12/L12_ENGAGE.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l12_engage_952172b5.ogg"
     }
   ],
   "comics": {
@@ -425,6 +765,168 @@
       ],
       "depth_layer": "background",
       "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L12_Prop1",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        125.0,
+        0.551,
+        -1.75
+      ],
+      "scale": 0.00237,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L12_Prop2",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        143.0,
+        0.599,
+        -1.75
+      ],
+      "scale": 0.00192,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W2_L12_Prop3",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        162.0,
+        0.65,
+        -2.05
+      ],
+      "scale": 0.00173,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L12_Prop4",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        182.0,
+        1.725,
+        -2.35
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L12_Prop1",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        228.2,
+        0.65,
+        -2.05
+      ],
+      "scale": 0.00173,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L12_Prop2",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        245.2,
+        1.725,
+        -2.35
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L12_Prop3",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        264.2,
+        0.676,
+        -1.65
+      ],
+      "scale": 0.00178,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L12_Prop4",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        282.2,
+        1.725,
+        -2.35
+      ],
+      "scale": 0.00454,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L12_Prop5",
+      "asset": "res://assets/sprites/props/prop_workbench.png",
+      "position": [
+        297.2,
+        0.699,
+        -1.75
+      ],
+      "scale": 0.00268,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
       "collision": false
     }
   ]

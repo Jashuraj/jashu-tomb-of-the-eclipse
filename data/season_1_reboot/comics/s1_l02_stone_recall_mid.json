@@ -11,10 +11,10 @@
       "title": "A CROWNED FIGURE",
       "time_tag": "INCOMPLETE MEMORY",
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_01_824282b4.ogg",
       "subtitle": "A crowned figure stands before shapes obscured by darkness.  Jashu: \"I've seen this place…\"",
       "sfx": "stone_recall_chime",
-      "duration_sec": 5.5
+      "duration_sec": 7.5
     },
     {
       "scene": 2,
@@ -22,10 +22,10 @@
       "title": "THE BROKEN IMAGE",
       "time_tag": "FRAGMENTED VISION",
       "image": "res://assets/textures/backgrounds/bg_l2_cairo_museum.png",
-      "vo_path": "",
+      "vo_path": "res://assets/audio/voice/s1/unified/comic_l02_seq_02_d7d209dc.ogg",
       "subtitle": "Whisper: \"Remember…\"  The image fractures and fades.  Jashu: \"No. That wasn't the whole memory.\"",
       "sfx": "mind_lie_shatter",
-      "duration_sec": 6.0
+      "duration_sec": 9.6
     }
   ]
 }

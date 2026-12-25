@@ -13,13 +13,13 @@
     "floor_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
     "wall_texture": "res://assets/textures/bent_pyramid/tex_corbelled_stone.png",
     "music_explore": "res://assets/audio/music/l5_pyramid_explore.ogg",
-    "music_combat": "res://assets/audio/music/l5_pyramid_combat.ogg",
+    "music_combat": "res://assets/audio/music/l2_museum_combat.ogg",
     "spawn_point": [
       3.0,
       0.5,
       0.0
     ],
-    "exit_x": 116.0,
+    "exit_x": 315.2,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l06_the_sand_warden.tscn",
@@ -33,7 +33,8 @@
       "crate_09_knock_count_this_level": 0,
       "mummies_allowed": false,
       "mummies_present": false
-    }
+    },
+    "require_enemies_cleared_for_exit": true
   },
   "floors": [
     {
@@ -56,6 +57,22 @@
       "id": "BentSealDeck",
       "x_start": 88.0,
       "x_end": 122.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W2_L05_DeckA",
+      "x_start": 122.0,
+      "x_end": 214.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "W3_L05_DeckB",
+      "x_start": 226.2,
+      "x_end": 320.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -91,6 +108,46 @@
       "h": 3.6,
       "d": 0.6,
       "layer": 0
+    },
+    {
+      "id": "W2_L05_WallA",
+      "x": 140.0,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W2_L05_WallB",
+      "x": 168.0,
+      "y": 1.4,
+      "z": -1.75,
+      "w": 3.2,
+      "h": 2.8,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L05_WallC",
+      "x": 264.2,
+      "y": 1.6,
+      "z": -1.8,
+      "w": 2.8,
+      "h": 3.2,
+      "d": 0.6,
+      "layer": 0
+    },
+    {
+      "id": "W3_L05_WallD",
+      "x": 294.2,
+      "y": 1.5,
+      "z": -1.75,
+      "w": 3.4,
+      "h": 3.0,
+      "d": 0.6,
+      "layer": 0
     }
   ],
   "wall_runs": [
@@ -101,6 +158,13 @@
       "base_y": 0.3,
       "height": 3.8,
       "weight_shift_required": true
+    },
+    {
+      "id": "W3_L05_WallRun",
+      "x_start": 242.2,
+      "x_end": 252.2,
+      "base_y": 0.4,
+      "height": 3.5
     }
   ],
   "ledges": [
@@ -109,6 +173,18 @@
       "x": 38.0,
       "y": 2.4,
       "width_m": 4.4
+    },
+    {
+      "id": "W2_L05_LedgeA",
+      "x": 148.0,
+      "y": 2.65,
+      "width_m": 5.4
+    },
+    {
+      "id": "W3_L05_LedgeB",
+      "x": 280.2,
+      "y": 2.7,
+      "width_m": 5.2
     }
   ],
   "chains": [
@@ -118,6 +194,13 @@
       "top_y": 6.0,
       "length_m": 4.2,
       "variant": "swing"
+    },
+    {
+      "id": "W2_L05_ChainA",
+      "x": 152.8,
+      "top_y": 6.2,
+      "length_m": 4.0,
+      "linked_ledge_id": "W2_L05_LedgeA"
     }
   ],
   "unstable_floors": [
@@ -147,6 +230,36 @@
       "h": 0.65,
       "delay_s": 0.78,
       "skin": "stone"
+    },
+    {
+      "id": "W3_L05_Slab_1",
+      "x": 216.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "W3_L05_Slab_2",
+      "x": 219.8,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "W3_L05_Slab_3",
+      "x": 223.6,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.72,
+      "auto_reform": true,
+      "skin": "stone"
     }
   ],
   "gates": [
@@ -165,6 +278,22 @@
       "w": 0.6,
       "h": 3.8,
       "style": "tomb"
+    },
+    {
+      "id": "W2_L05_Gate",
+      "x": 208.0,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
+    },
+    {
+      "id": "W3_L05_ExitGate",
+      "x": 308.2,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
     }
   ],
   "levers": [
@@ -174,6 +303,13 @@
       "y": 0.0,
       "unlocks_gate_id": "BentSealGate",
       "label": "OPEN CHAMBER SEAL"
+    },
+    {
+      "id": "w2_l05_lever",
+      "x": 202.0,
+      "y": 0.0,
+      "unlocks_gate_id": "W2_L05_Gate",
+      "label": "OVERRIDE BULKHEAD"
     }
   ],
   "puzzles": [
@@ -225,6 +361,47 @@
       "y": 0.0,
       "damage": 22,
       "phase_offset": 1.1
+    },
+    {
+      "id": "W2_L05_SpikesA",
+      "type": "spikes",
+      "x": 136.0,
+      "y": 0.0,
+      "width_m": 2.6,
+      "damage": 18,
+      "phase_offset": 0.2
+    },
+    {
+      "id": "W2_L05_PendulumA",
+      "type": "pendulum",
+      "x": 161.0,
+      "y": 0.0,
+      "damage": 22,
+      "phase_offset": 0.5
+    },
+    {
+      "id": "W2_L05_FallA",
+      "type": "falling_stone",
+      "x": 194.0,
+      "y": 0.0,
+      "damage": 20
+    },
+    {
+      "id": "W3_L05_SpikesB",
+      "type": "spikes",
+      "x": 256.2,
+      "y": 0.0,
+      "width_m": 2.8,
+      "damage": 20,
+      "phase_offset": 0.4
+    },
+    {
+      "id": "W3_L05_Boulder",
+      "type": "boulder",
+      "x": 292.2,
+      "y": 0.0,
+      "run_distance_m": 20.0,
+      "damage": 24
     }
   ],
   "checkpoints": [
@@ -241,6 +418,20 @@
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — BENT SEAL"
+    },
+    {
+      "id": "s1r_l05_w2_cp",
+      "x": 128.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — SUN GALLERY"
+    },
+    {
+      "id": "s1r_l05_w3_cp",
+      "x": 231.7,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — DESCENT SHAFT"
     }
   ],
   "pickups": {
@@ -292,6 +483,60 @@
         "x": 103.5,
         "y": 1.0,
         "value": 20
+      },
+      {
+        "id": "s1r_l05_w2_c1",
+        "x": 132.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l05_w2_c2",
+        "x": 146.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l05_w2_c3",
+        "x": 160.0,
+        "y": 1.0,
+        "value": 15
+      },
+      {
+        "id": "s1r_l05_w2_c4",
+        "x": 174.0,
+        "y": 2.3,
+        "value": 20
+      },
+      {
+        "id": "s1r_l05_w3_c1",
+        "x": 238.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l05_w3_c2",
+        "x": 252.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l05_w3_c3",
+        "x": 266.2,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "s1r_l05_w3_c4",
+        "x": 280.2,
+        "y": 2.6,
+        "value": 20
+      },
+      {
+        "id": "s1r_l05_w3_c5",
+        "x": 294.2,
+        "y": 1.0,
+        "value": 20
       }
     ],
     "chests": [
@@ -310,6 +555,22 @@
         "coins": 30,
         "ammo": 12,
         "heal": 25
+      },
+      {
+        "id": "s1r_l05_w2_cache",
+        "x": 148.0,
+        "y": 2.95,
+        "coins": 35,
+        "ammo": 14,
+        "heal": 30
+      },
+      {
+        "id": "s1r_l05_w3_cache",
+        "x": 280.2,
+        "y": 3.0,
+        "coins": 40,
+        "ammo": 16,
+        "heal": 35
       }
     ],
     "shards": []
@@ -333,6 +594,80 @@
       "archetype": "smuggler_melee",
       "x": 94.0,
       "y": 0.12
+    },
+    {
+      "id": "w2_l05_e1",
+      "archetype": "smuggler_melee",
+      "x": 142.0,
+      "y": 0.12,
+      "hp": 90,
+      "gate_unlock_id": "W2_L05_Gate"
+    },
+    {
+      "id": "w2_l05_e2",
+      "archetype": "scarab_swarm",
+      "x": 156.0,
+      "y": 0.12,
+      "hp": 70,
+      "gate_unlock_id": "W2_L05_Gate"
+    },
+    {
+      "id": "w2_l05_e3",
+      "archetype": "ironwing_rifle",
+      "x": 174.0,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W2_L05_Gate",
+      "z": -3.6
+    },
+    {
+      "id": "w2_l05_e4",
+      "archetype": "cultist_brute",
+      "x": 184.0,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "W2_L05_Gate"
+    },
+    {
+      "id": "w3_l05_e1",
+      "archetype": "scarab_swarm",
+      "x": 245.2,
+      "y": 0.12,
+      "hp": 70,
+      "gate_unlock_id": "W3_L05_ExitGate"
+    },
+    {
+      "id": "w3_l05_e2",
+      "archetype": "ironwing_rifle",
+      "x": 261.2,
+      "y": 2.2,
+      "hp": 85,
+      "gate_unlock_id": "W3_L05_ExitGate",
+      "z": -3.6
+    },
+    {
+      "id": "w3_l05_e3",
+      "archetype": "cultist_brute",
+      "x": 274.2,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "W3_L05_ExitGate"
+    },
+    {
+      "id": "w3_l05_e4",
+      "archetype": "smuggler_melee",
+      "x": 288.2,
+      "y": 0.12,
+      "hp": 90,
+      "gate_unlock_id": "W3_L05_ExitGate"
+    },
+    {
+      "id": "w3_l05_e5",
+      "archetype": "scarab_swarm",
+      "x": 300.2,
+      "y": 0.12,
+      "hp": 70,
+      "gate_unlock_id": "W3_L05_ExitGate"
     }
   ],
   "story_beats": [
@@ -341,14 +676,14 @@
       "x_trigger": 7.0,
       "speaker": "Nour",
       "line": "Kareem's Dahshur map marks steep stone ahead. Use Weight Shift [Q] to stay on the wall.",
-      "vo_path": "res://assets/audio/voice/s1/l05/L05_WS_TIP.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l05_ws_tip_880206ed.ogg"
     },
     {
       "id": "l05_seal_seen",
       "x_trigger": 94.0,
       "speaker": "Jashu",
       "line": "Fresh air leaks through that hidden seal. Something big is behind this wall.",
-      "vo_path": "res://assets/audio/voice/s1/l05/L05_SEAL_SEEN.ogg"
+      "vo_path": "res://assets/audio/voice/s1/unified/l05_seal_seen_f7bf3943.ogg"
     }
   ],
   "comics": {
@@ -480,6 +815,168 @@
       ],
       "depth_layer": "background",
       "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L05_Prop1",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        133.0,
+        1.699,
+        -2.25
+      ],
+      "scale": 0.00447,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L05_Prop2",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        151.0,
+        0.65,
+        -1.65
+      ],
+      "scale": 0.00171,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W2_L05_Prop3",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        170.0,
+        1.199,
+        -2.2
+      ],
+      "scale": 0.00325,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W2_L05_Prop4",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        190.0,
+        1.699,
+        -2.25
+      ],
+      "scale": 0.00447,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L05_Prop1",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        236.2,
+        1.199,
+        -2.2
+      ],
+      "scale": 0.00325,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L05_Prop2",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        253.2,
+        1.699,
+        -2.25
+      ],
+      "scale": 0.00447,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L05_Prop3",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        272.2,
+        0.624,
+        -2.1
+      ],
+      "scale": 0.00166,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "W3_L05_Prop4",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        290.2,
+        0.65,
+        -1.65
+      ],
+      "scale": 0.00171,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "W3_L05_Prop5",
+      "asset": "res://assets/sprites/props/prop_tomb_door.png",
+      "position": [
+        305.2,
+        1.601,
+        -2.2
+      ],
+      "scale": 0.00427,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
       "collision": false
     }
   ]
