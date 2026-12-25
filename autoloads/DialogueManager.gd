@@ -7,6 +7,7 @@ signal dialogue_ended()
 
 const DIALOGUE_JSON_PATH: String = "res://data/dialogue_s1.json"
 const VO_DIR: String = "res://assets/audio/vo/"
+const VOICE_MANIFEST_PATH: String = "res://data/season_1_reboot/dialogue/voice_manifest.json"
 
 const SPEAKER_PORTRAIT_PATHS: Dictionary = {
 	"jashu": "res://assets/sprites/ui/jashu_portrait_normal.png",
@@ -24,6 +25,8 @@ var current_mode: String = "card"
 var current_clip_id: String = ""
 var _portrait_cache: Dictionary = {}
 var _lines_db: Dictionary = {}
+var _voice_manifest_entries: Array[Dictionary] = []
+var _voice_manifest_loaded: bool = false
 
 
 func _ready() -> void:
@@ -53,6 +56,50 @@ func get_line(clip_id: String) -> Dictionary:
 	var db: Dictionary = get_dialogue_db()
 	var entry: Variant = db.get(clip_id, {})
 	return entry if typeof(entry) == TYPE_DICTIONARY else {}
+
+
+func _normalise_voice_speaker(value: String) -> String:
+	return value.strip_edges().to_lower().replace("_", " ")
+
+
+func _load_voice_manifest() -> void:
+	if _voice_manifest_loaded:
+		return
+	_voice_manifest_loaded = true
+	_voice_manifest_entries.clear()
+	if not FileAccess.file_exists(VOICE_MANIFEST_PATH):
+		push_warning("DialogueManager: voice manifest missing: %s" % VOICE_MANIFEST_PATH)
+		return
+	var f: FileAccess = FileAccess.open(VOICE_MANIFEST_PATH, FileAccess.READ)
+	if f == null:
+		push_warning("DialogueManager: could not open voice manifest: %s" % VOICE_MANIFEST_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("DialogueManager: invalid voice manifest JSON: %s" % VOICE_MANIFEST_PATH)
+		return
+	var entries: Variant = (parsed as Dictionary).get("entries", [])
+	if typeof(entries) != TYPE_ARRAY:
+		push_warning("DialogueManager: voice manifest has no entries array: %s" % VOICE_MANIFEST_PATH)
+		return
+	for raw: Variant in entries:
+		if typeof(raw) == TYPE_DICTIONARY:
+			_voice_manifest_entries.append((raw as Dictionary).duplicate(true))
+
+
+func resolve_vo_path(speaker: String, line: String) -> String:
+	if speaker.strip_edges().is_empty() or line.strip_edges().is_empty():
+		return ""
+	_load_voice_manifest()
+	var speaker_key: String = _normalise_voice_speaker(speaker)
+	var line_key: String = line.strip_edges()
+	for entry: Dictionary in _voice_manifest_entries:
+		var entry_speaker: String = _normalise_voice_speaker(str(entry.get("speaker", "")))
+		var entry_line: String = str(entry.get("subtitle", entry.get("line", ""))).strip_edges()
+		if entry_speaker == speaker_key and entry_line == line_key:
+			return str(entry.get("vo_path", ""))
+	return ""
 
 
 func get_level_beats(level_num: int, beat_name: String) -> Array[Dictionary]:
@@ -112,16 +159,25 @@ func show_line(speaker: String, line: String, vo_path: String = "", mode: String
 	var resolved_speaker: String = speaker
 	var resolved_line: String = line
 	var resolved_mode: String = mode
+	var resolved_vo_path: String = vo_path
 	current_clip_id = ""
-	if not vo_path.is_empty():
-		var cid: String = vo_path.get_file().get_basename()
-		var entry: Dictionary = get_line(cid)
-		if not entry.is_empty():
+	if not resolved_vo_path.is_empty():
+		var cid: String = resolved_vo_path.get_file().get_basename()
+		var legacy_entry: Dictionary = get_line(cid)
+		if not legacy_entry.is_empty():
 			current_clip_id = cid
-			resolved_speaker = str(entry.get("speaker", speaker))
-			resolved_line = str(entry.get("text", line))
+			resolved_speaker = str(legacy_entry.get("speaker", speaker))
+			resolved_line = str(legacy_entry.get("text", line))
 			if resolved_mode.is_empty():
-				resolved_mode = str(entry.get("mode", "card"))
+				resolved_mode = str(legacy_entry.get("mode", "card"))
+	# Reboot dialogue can resolve by exact speaker + exact subtitle. This keeps
+	# old four-argument callers working while avoiding fuzzy or unsafe matching.
+	if resolved_vo_path.is_empty() or not ResourceLoader.exists(resolved_vo_path):
+		var manifest_path: String = resolve_vo_path(resolved_speaker, resolved_line)
+		if not manifest_path.is_empty():
+			resolved_vo_path = manifest_path
+			if current_clip_id.is_empty():
+				current_clip_id = manifest_path.get_file().get_basename()
 	if resolved_mode.is_empty():
 		resolved_mode = "card"
 	is_showing = true
@@ -135,10 +191,11 @@ func show_line(speaker: String, line: String, vo_path: String = "", mode: String
 			kind = "MANIFEST" if spk_l.contains("manifest") else "CLUE"
 			break
 	GameManager.record_evidence(resolved_speaker, resolved_line, kind)
-	if not vo_path.is_empty():
-		AudioManager.play_vo(vo_path)
+	if not resolved_vo_path.is_empty():
+		AudioManager.play_vo(resolved_vo_path, "DialogueManager | %s | %s" % [resolved_speaker, resolved_line])
 	else:
 		AudioManager.stop_vo()
+		push_warning("DialogueManager: spoken line has no matching VO manifest entry. Speaker='%s' Line='%s'. Add a stable ID and TEMP_VO/final clip to %s." % [resolved_speaker, resolved_line, VOICE_MANIFEST_PATH])
 	dialogue_started.emit(resolved_speaker, resolved_line)
 
 
