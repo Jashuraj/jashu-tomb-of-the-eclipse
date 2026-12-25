@@ -87,3 +87,18 @@ Saved into `AI_BRIDGE/VISUAL_REVIEW/`:
 - `polish_l01_gun_lock.png`
 - `polish_l02_gallery_nospirit.png`
 - `polish_l02_keeper_nospirit.png`
+
+
+## T-034 Audio Pack Removal — Post-Change Verification (Pending)
+
+The older audio-pack PASS rows above describe the **pre-removal** implementation only. They are historical results and are superseded for current status by this section.
+
+| Test / check | Status after T-034 | Expected verification |
+|---|---|---|
+| `tests/test_s1_audio_pack.tscn` | **PENDING** | Generated `assets/audio/generated_s1/` absent; no `s1_*` mappings; core SFX/music/VO still load; Oath Stone three-knock alias remains L16-only. |
+| `tests/test_dialogue_and_audio.tscn` | **PENDING** | VO playback, subtitles, duration, talk lifecycle and dialogue priority remain correct; core SFX duck while VO is active. |
+| Nine campaign Godot regression suites | **PENDING** | No missing-resource warnings, runtime errors or regression to L01–L16 flow. |
+| PC audio audition | **PENDING** | Score and spoken story are clear; core effects remain restrained and no generated-pack effects/ambience play. |
+| Android audio audition | **PENDING** | Same checks on Android output and touch gameplay. |
+
+Do not mark these rows passed until Antigravity runs the post-T-034 project locally and records the actual exit codes/results.
