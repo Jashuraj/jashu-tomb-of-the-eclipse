@@ -675,33 +675,42 @@ func pop_music_override(fade_sec: float = 0.7) -> void:
 		play_music(restore_path, fade_sec)
 
 
-func play_vo(vo_path: String) -> void:
+func play_vo(vo_path: String, context: String = "") -> bool:
 	if _vo_player == null:
-		return
+		push_error("AudioManager.play_vo: VO player is not initialized. Context: %s" % context)
+		return false
 	_vo_player.stop()
+	_vo_player.stream = null
 	last_vo_duration_sec = 0.0
 	if vo_path.is_empty():
 		_set_vo_duck(false)
-		return
+		push_warning("AudioManager.play_vo: empty VO path. Context: %s" % (context if not context.is_empty() else "unspecified dialogue"))
+		return false
 	if not ResourceLoader.exists(vo_path):
-		push_warning("AudioManager.play_vo: missing VO resource '%s'" % vo_path)
 		_set_vo_duck(false)
-		return
-	var stream: AudioStream = null
-	if _vo_cache.has(vo_path):
-		stream = _vo_cache[vo_path] as AudioStream
-	else:
-		stream = load(vo_path) as AudioStream
-		_vo_cache[vo_path] = stream
+		push_error("AudioManager.play_vo: missing VO resource '%s'. Context: %s" % [vo_path, context if not context.is_empty() else "unspecified dialogue"])
+		return false
+	var stream: AudioStream = _vo_cache.get(vo_path) as AudioStream
 	if stream == null:
-		push_warning("AudioManager.play_vo: failed to load AudioStream '%s'" % vo_path)
-		_set_vo_duck(false)
-		return
+		stream = load(vo_path) as AudioStream
+		if stream == null:
+			_vo_cache.erase(vo_path)
+			_set_vo_duck(false)
+			push_error("AudioManager.play_vo: resource is not an AudioStream or failed to load: '%s'. Context: %s" % [vo_path, context if not context.is_empty() else "unspecified dialogue"])
+			return false
+		_vo_cache[vo_path] = stream
 	_vo_player.stream = stream
 	last_vo_duration_sec = maxf(0.0, stream.get_length())
+	if last_vo_duration_sec <= 0.1:
+		_vo_player.stream = null
+		last_vo_duration_sec = 0.0
+		_set_vo_duck(false)
+		push_error("AudioManager.play_vo: VO clip is too short (<= 0.1s): '%s'. Context: %s" % [vo_path, context if not context.is_empty() else "unspecified dialogue"])
+		return false
 	_set_vo_duck(true)
 	if _can_submit_playback():
 		_vo_player.play()
+	return true
 
 
 func stop_vo() -> void:

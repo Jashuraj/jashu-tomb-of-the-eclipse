@@ -85,10 +85,21 @@ func _run_all() -> void:
 		for req_b: String in ["open", "mid", "action", "exit"]:
 			_assert(bm.has(req_b), "Level %d missing JSON beat '%s'" % [lvl_i, req_b])
 
+	# 2b. Exact reboot manifest resolution (no fuzzy subtitle matching).
+	var reboot_vo_path: String = DialogueManager.resolve_vo_path(
+		"Nour",
+		"Shipping records show the stolen manifest left on tonight's viaduct train."
+	)
+	_assert(reboot_vo_path.begins_with("res://assets/audio/voice/s1/unified/") and reboot_vo_path.ends_with(".ogg"), "Exact reboot VO manifest lookup failed: %s" % reboot_vo_path)
+	_assert(ResourceLoader.exists(reboot_vo_path), "Resolved reboot VO asset is missing: " + reboot_vo_path)
+	var reboot_vo_stream: AudioStream = load(reboot_vo_path) as AudioStream
+	_assert(reboot_vo_stream != null and reboot_vo_stream.get_length() > 0.1, "Resolved reboot VO must load and exceed 0.1s")
+	_assert(DialogueManager.resolve_vo_path("Nour", "Shipping records show a different train.") == "", "VO resolver must not guess on similar dialogue text")
+
 	# 3. Audio buses + VO Music ducking lifecycle
 	for bus_nm: StringName in [&"Master", &"Music", &"SFX", &"VO"]:
 		_assert(AudioServer.get_bus_index(bus_nm) >= 0, "Missing audio bus: " + str(bus_nm))
-	AudioManager.play_vo(VO_DIR + "l1_khaled_tea.wav")
+	_assert(AudioManager.play_vo(VO_DIR + "l1_khaled_tea.wav", "legacy VO lifecycle test"), "AudioManager.play_vo must return true for a valid voice resource")
 	_assert(AudioManager.is_vo_ducking(), "AudioManager.play_vo must activate music ducking")
 	_assert(AudioManager.last_vo_duration_sec > 0.2, "AudioManager.last_vo_duration_sec must reflect WAV length")
 	AudioManager.stop_vo()
@@ -112,7 +123,7 @@ func _run_all() -> void:
 	var intro: IntroSequence = (load("res://ui/intro_sequence.tscn") as PackedScene).instantiate() as IntroSequence
 	tree.root.add_child(intro)
 	await tree.process_frame
-	_assert(intro.speaker_label.text == "NARRATOR", "Intro must display NARRATOR header")
+	_assert(intro.player.speaker_label.text == "NARRATOR", "Intro must display NARRATOR header")
 	_assert(AudioManager.is_vo_ducking() and AudioManager.last_vo_duration_sec > 2.5, "Intro slide 1 must play narrator VO")
 	intro.advance_slide()
 	_assert(intro.get_current_slide_index() == 1 and AudioManager.is_vo_ducking(), "Intro NEXT must advance to slide 2 with VO")
