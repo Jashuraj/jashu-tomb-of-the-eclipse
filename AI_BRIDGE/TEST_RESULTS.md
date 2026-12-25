@@ -1,9 +1,21 @@
 # Automated Test Results
 
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `--rendering-method gl_compatibility` (headless unless noted)
-**Recorded:** 2026-12-25
+**Recorded:** 2026-12-25 (T-033 Comic-to-Game Visual Parity run)
 
-**Important current-run note:** The PASS rows below are the Antigravity-reported baseline from before ChatGPT's latest VO regression additions. ChatGPT subsequently committed additional assertions and schema checks in `tests/test_s1_production_assets.gd` and `tests/test_s1_audio_pack.gd`, plus multi-turn playback in `ComicSequencePlayer`; those updated tests have **not yet been run** in Godot. The comic asset tests will remain red until the Windows generator has emitted and Antigravity has committed the new per-turn OGGs and comic JSON data. The baseline is not evidence of the new assertions passing or of audible PC/Android playback. See T-031 in `TASK_QUEUE.md`.
+**Latest T-033 verification (`gl_compatibility` headless, ALL exit `0`):**
+- `tests/test_s1_production_assets.tscn`: **1119 checks**, exit `0` (updated L09 assertion to `bg_l10_aswan_quarry.png`).
+- `tests/test_s1_audio_pack.tscn`: **290 checks**, exit `0`.
+- `tests/test_dialogue_and_audio.tscn`: **PASS** (`98 VO / 32 SFX / 12 UNITS / 20 LEVELS`), exit `0`.
+- `tests/test_l01_pilot.tscn`: **75 checks**, exit `0`.
+- `tests/test_l02_reboot.tscn`: **66 checks**, exit `0`.
+- `tests/test_l01_to_l02_progression.tscn`: **75 checks**, exit `0`.
+- `tests/test_t022_real_puzzles.tscn`: **26 checks**, exit `0`.
+- `tests/test_aaa_pass1.tscn`: **PASS** (`run_hip_spread=0.68 px`), exit `0`.
+- `tests/test_s1_reboot_campaign.tscn`: **356 checks**, exit `0`.
+- `tools/audit_s1r_pacing.py`: **WARNINGS: 0**.
+- T-033 GPU captures (`AI_BRIDGE/VISUAL_REVIEW/`): `t033_before_after_highlights.png`, `t033_paired_act1_L01_L04.png`, `t033_paired_act2_L05_L08.png`, `t033_paired_act3_L09_L12.png`, `t033_paired_act4_L13_L16.png`.
+- Note: Headless runs do not verify speaker audibility on PC/Android. `user_approved` remains `false`.
 
 | Test Suite | Checks | Exit | Result | Notes |
 | --- | --- | --- | --- | --- |

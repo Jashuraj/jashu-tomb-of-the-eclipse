@@ -35,7 +35,24 @@
       "mummies_present": false
     },
     "require_enemies_cleared_for_exit": true,
-    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l12_boss_done_499a5046.ogg"
+    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l12_boss_done_499a5046.ogg",
+    "visual_parity": {
+      "bg_color": "#14161A",
+      "ambient_color": "#5C636B",
+      "ambient_energy": 0.72,
+      "sun_color": "#CCD8E6",
+      "sun_energy": 0.76,
+      "omni_color": "#F0C990",
+      "omni_energy": 1.8,
+      "floor_tint": "#948C82",
+      "wall_tint": "#7D7A74",
+      "backdrop_y_offset": 1.2,
+      "backdrop_scale": 0.92,
+      "backdrop_tint": "#F2F5FA",
+      "exit_prop": "res://assets/sprites/props/prop_iron_gate_side.png",
+      "exit_height_m": 3.8,
+      "exit_y_offset": 1.9
+    }
   },
   "floors": [
     {
@@ -254,28 +271,28 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — CELL BLOCK"
+      "hud_label": "CHECKPOINT \u2014 CELL BLOCK"
     },
     {
       "id": "s1r_l12_cp_2",
       "x": 38.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — PRISON YARD"
+      "hud_label": "CHECKPOINT \u2014 PRISON YARD"
     },
     {
       "id": "s1r_l12_w2_cp",
       "x": 120.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — CELL BLOCK B"
+      "hud_label": "CHECKPOINT \u2014 CELL BLOCK B"
     },
     {
       "id": "s1r_l12_w3_cp",
       "x": 223.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — QUARRY GATE"
+      "hud_label": "CHECKPOINT \u2014 QUARRY GATE"
     }
   ],
   "pickups": {

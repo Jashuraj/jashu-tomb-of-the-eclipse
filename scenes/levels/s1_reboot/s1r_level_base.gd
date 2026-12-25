@@ -202,6 +202,7 @@ func _ready() -> void:
 	add_child(_trap_controller)
 
 	_init_materials(meta)
+	_apply_level_lighting(meta)
 	_build_backdrop(meta)
 	_build_geometry()
 	_build_traversals()
@@ -313,8 +314,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _init_materials(meta: Dictionary) -> void:
-	_mat_floor = _make_mat(str(meta.get("floor_texture", "")), Color(0.30, 0.28, 0.25, 1.0), 4.0, 0.72)
-	_mat_wall = _make_mat(str(meta.get("wall_texture", "")), Color(0.24, 0.22, 0.19, 1.0), 4.2, 0.84)
+	var vp: Dictionary = meta.get("visual_parity", {})
+	var f_tint: Color = Color.from_string(str(vp.get("floor_tint", "#D6D1C7")), Color(0.84, 0.82, 0.78, 1.0))
+	var w_tint: Color = Color.from_string(str(vp.get("wall_tint", "#D6D1C7")), Color(0.84, 0.82, 0.78, 1.0))
+	_mat_floor = _make_mat(str(meta.get("floor_texture", "")), Color(0.30, 0.28, 0.25, 1.0), 4.0, 0.72, f_tint)
+	_mat_wall = _make_mat(str(meta.get("wall_texture", "")), Color(0.24, 0.22, 0.19, 1.0), 4.2, 0.84, w_tint)
 	_mat_steel = _make_mat("res://assets/textures/auction_ship/tex_ship_steel_deck.png", Color(0.28, 0.31, 0.36, 1.0), 3.6, 0.48)
 	_mat_steel.metallic = 0.52
 	_mat_chalk = StandardMaterial3D.new()
@@ -327,20 +331,40 @@ func _init_materials(meta: Dictionary) -> void:
 	_mat_hazard.emission_energy_multiplier = 0.9
 
 
-func _make_mat(path: String, fallback: Color, tile_m: float, rough: float) -> StandardMaterial3D:
+func _make_mat(path: String, fallback: Color, tile_m: float, rough: float, tint: Color = Color(0.84, 0.82, 0.78, 1.0)) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.roughness = rough
 	m.metallic = 0.06
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if not path.is_empty() and ResourceLoader.exists(path):
 		m.albedo_texture = load(path) as Texture2D
-		m.albedo_color = Color(0.84, 0.82, 0.78, 1.0)
+		m.albedo_color = tint
 		m.uv1_triplanar = true
 		var inv: float = 1.0 / maxf(tile_m, 0.25)
 		m.uv1_scale = Vector3(inv, inv, inv)
 	else:
 		m.albedo_color = fallback
 	return m
+
+
+func _apply_level_lighting(meta: Dictionary) -> void:
+	var vp: Dictionary = meta.get("visual_parity", {})
+	if vp.is_empty():
+		return
+	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we != null and we.environment != null:
+		if vp.has("bg_color"):
+			we.environment.background_color = Color.from_string(str(vp["bg_color"]), we.environment.background_color)
+		if vp.has("ambient_color"):
+			we.environment.ambient_light_color = Color.from_string(str(vp["ambient_color"]), we.environment.ambient_light_color)
+		if vp.has("ambient_energy"):
+			we.environment.ambient_light_energy = float(vp["ambient_energy"])
+	var sun: DirectionalLight3D = get_node_or_null("SunLight") as DirectionalLight3D
+	if sun != null:
+		if vp.has("sun_color"):
+			sun.light_color = Color.from_string(str(vp["sun_color"]), sun.light_color)
+		if vp.has("sun_energy"):
+			sun.light_energy = float(vp["sun_energy"])
 
 
 func _build_backdrop(meta: Dictionary) -> void:
@@ -350,6 +374,12 @@ func _build_backdrop(meta: Dictionary) -> void:
 	var mode: StringName = StringName(str(meta.get("biome_mode", "desert")))
 	var pano: String = str(meta.get("backdrop_path", ""))
 	bg.setup(mode, player, pano)
+	var vp: Dictionary = meta.get("visual_parity", {})
+	if not vp.is_empty():
+		var y_off: float = float(vp.get("backdrop_y_offset", 0.0))
+		var sc: float = float(vp.get("backdrop_scale", 1.0))
+		var bt: Color = Color.from_string(str(vp.get("backdrop_tint", "#FFFFFF")), Color.WHITE)
+		bg.configure_visual_parity(y_off, sc, bt)
 
 
 func _add_box(node_name: String, pos: Vector3, sz: Vector3, mat: StandardMaterial3D, layer: int = 1) -> StaticBody3D:
@@ -1186,8 +1216,10 @@ func _build_npcs_and_oath_stone() -> void:
 		var stone := _add_box("OathStone", Vector3(ox, oy + 1.4, -0.5), Vector3(1.6, 2.8, 0.8), _mat_wall, 0)
 		if ResourceLoader.exists("res://assets/sprites/props/prop_oath_stone.png"):
 			var osp := Sprite3D.new()
-			osp.texture = load("res://assets/sprites/props/prop_oath_stone.png") as Texture2D
+			var otex: Texture2D = load("res://assets/sprites/props/prop_oath_stone.png") as Texture2D
+			osp.texture = otex
 			osp.pixel_size = 0.0046
+			osp.position = Vector3(0.0, 0.36, 0.0)
 			osp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 			stone.add_child(osp)
 			for c: Node in stone.get_children():
@@ -1598,28 +1630,39 @@ func _start_collapsing_escape(cfg: Dictionary) -> void:
 
 
 func _build_exit_marker() -> void:
-	var arch := _add_box("LevelExitArch", Vector3(exit_x, 1.85, -0.55), Vector3(1.6, 3.7, 0.6), _mat_chalk, 0)
-	if ResourceLoader.exists("res://assets/sprites/props/prop_lane_portal_arch.png"):
+	var vp: Dictionary = level_data.get("meta", {}).get("visual_parity", {})
+	var exit_prop: String = str(vp.get("exit_prop", "res://assets/sprites/props/prop_lane_portal_arch.png"))
+	if not ResourceLoader.exists(exit_prop):
+		exit_prop = "res://assets/sprites/props/prop_lane_portal_arch.png"
+	var exit_h: float = float(vp.get("exit_height_m", 4.3))
+	var exit_y: float = float(vp.get("exit_y_offset", exit_h * 0.5))
+	var arch := _add_box("LevelExitArch", Vector3(exit_x, exit_y, -0.55), Vector3(1.6, exit_h, 0.6), _mat_chalk, 0)
+	if ResourceLoader.exists(exit_prop):
 		var sp := Sprite3D.new()
-		sp.texture = load("res://assets/sprites/props/prop_lane_portal_arch.png") as Texture2D
-		sp.pixel_size = 0.0056
+		var etex: Texture2D = load(exit_prop) as Texture2D
+		sp.texture = etex
+		sp.pixel_size = exit_h / maxf(float(etex.get_height()) if etex != null else 768.0, 1.0)
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.shaded = true
 		arch.add_child(sp)
 		for c: Node in arch.get_children():
 			if c is MeshInstance3D:
 				(c as MeshInstance3D).visible = false
-	_add_sign("ExitSign", "FINISH ->" if is_finale else "EXIT ->", Vector3(exit_x, 3.3, -0.3), Color(0.98, 0.88, 0.44))
+	_add_sign("ExitSign", "FINISH ->" if is_finale else "EXIT ->", Vector3(exit_x, exit_y + exit_h * 0.5 + 0.55, -0.3), Color(0.98, 0.88, 0.44))
 
 
 func _build_zone_lights() -> void:
+	var vp: Dictionary = level_data.get("meta", {}).get("visual_parity", {})
+	var o_col: Color = Color.from_string(str(vp.get("omni_color", "#F5D69E")), Color(0.96, 0.84, 0.62))
+	var o_eng: float = float(vp.get("omni_energy", 2.0))
 	var span: float = maxf(40.0, exit_x)
 	var cnt: int = clampi(int(span / 24.0) + 1, 3, 10)
 	for i: int in cnt:
 		var lx: float = 8.0 + (span - 12.0) * (float(i) / maxf(1.0, float(cnt - 1)))
 		var l := OmniLight3D.new()
 		l.position = Vector3(lx, 4.2, 2.0)
-		l.light_color = Color(0.96, 0.84, 0.62)
-		l.light_energy = 2.0
+		l.light_color = o_col
+		l.light_energy = o_eng
 		l.omni_range = 22.0
 		l.shadow_enabled = false
 		add_child(l)

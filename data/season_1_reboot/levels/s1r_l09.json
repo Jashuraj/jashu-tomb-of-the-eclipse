@@ -9,7 +9,7 @@
     "ending_question": "What are they building with this stone?",
     "ending_summary": "Provisional quarry route. Reuses controlled turret obstacles per D06.",
     "biome_mode": "desert",
-    "backdrop_path": "res://assets/textures/backgrounds/bg_l13_quarry_kiln.png",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "music_explore": "res://assets/audio/music/l10_aswan_quarry.ogg",
@@ -34,7 +34,24 @@
       "mummies_allowed": false,
       "mummies_present": false
     },
-    "require_enemies_cleared_for_exit": true
+    "require_enemies_cleared_for_exit": true,
+    "visual_parity": {
+      "bg_color": "#121A24",
+      "ambient_color": "#5C6875",
+      "ambient_energy": 0.76,
+      "sun_color": "#D4C6B8",
+      "sun_energy": 0.74,
+      "omni_color": "#FFB878",
+      "omni_energy": 1.8,
+      "floor_tint": "#9E877E",
+      "wall_tint": "#8C7870",
+      "backdrop_y_offset": -2.8,
+      "backdrop_scale": 0.86,
+      "backdrop_tint": "#F4F6FA",
+      "exit_prop": "res://assets/sprites/props/prop_blast_shutter_side.png",
+      "exit_height_m": 3.8,
+      "exit_y_offset": 1.9
+    }
   },
   "floors": [
     {
@@ -283,28 +300,28 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — TURRET CONTROL"
+      "hud_label": "CHECKPOINT \u2014 TURRET CONTROL"
     },
     {
       "id": "s1r_l09_cp_2",
       "x": 64.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — OBELISK RAMP"
+      "hud_label": "CHECKPOINT \u2014 OBELISK RAMP"
     },
     {
       "id": "s1r_l09_w2_cp",
       "x": 128.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — EAST BENCH"
+      "hud_label": "CHECKPOINT \u2014 EAST BENCH"
     },
     {
       "id": "s1r_l09_w3_cp",
       "x": 231.7,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — CRANE BRIDGE"
+      "hud_label": "CHECKPOINT \u2014 CRANE BRIDGE"
     }
   ],
   "pickups": {
@@ -615,10 +632,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         32.0,
-        1.225,
+        0.575,
         -1.95
       ],
-      "scale": 0.00593,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -687,10 +704,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         170.0,
-        1.225,
+        0.575,
         -1.95
       ],
-      "scale": 0.00593,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -723,10 +740,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         236.2,
-        1.225,
+        0.575,
         -1.95
       ],
-      "scale": 0.00593,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,

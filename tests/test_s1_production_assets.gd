@@ -161,7 +161,7 @@ func _run() -> void:
 		if ln == 6:
 			_assert(str(meta.get("backdrop_path", "")).ends_with("bg_l06_sand_warden_arena.png"), "L06 missing new Sand Warden arena backdrop")
 		elif ln == 9:
-			_assert(str(meta.get("backdrop_path", "")).ends_with("bg_l13_quarry_kiln.png"), "L09 should use unique bg_l13_quarry_kiln.png backdrop")
+			_assert(str(meta.get("backdrop_path", "")).ends_with("bg_l10_aswan_quarry.png"), "L09 should match accepted L09 comic open-air Aswan Quarry backdrop")
 		elif ln == 10:
 			_assert(str(meta.get("backdrop_path", "")).ends_with("bg_l10_gunship_rig_arena.png"), "L10 missing new Gunship Rig arena backdrop")
 		for sb_raw: Variant in d.get("story_beats", []):

@@ -34,7 +34,24 @@
       "mummies_allowed": false,
       "mummies_present": false
     },
-    "require_enemies_cleared_for_exit": true
+    "require_enemies_cleared_for_exit": true,
+    "visual_parity": {
+      "bg_color": "#1A0F0D",
+      "ambient_color": "#665047",
+      "ambient_energy": 0.66,
+      "sun_color": "#C4D6E6",
+      "sun_energy": 0.7,
+      "omni_color": "#FFB475",
+      "omni_energy": 1.75,
+      "floor_tint": "#8C6F60",
+      "wall_tint": "#7A6256",
+      "backdrop_y_offset": 1.0,
+      "backdrop_scale": 0.92,
+      "backdrop_tint": "#F5EBE4",
+      "exit_prop": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "exit_height_m": 4.2,
+      "exit_y_offset": 2.1
+    }
   },
   "floors": [
     {
@@ -298,28 +315,28 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — 43° HALL"
+      "hud_label": "CHECKPOINT \u2014 43\u00b0 HALL"
     },
     {
       "id": "s1r_l08_cp_2",
       "x": 88.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — MURAL CHAMBER"
+      "hud_label": "CHECKPOINT \u2014 MURAL CHAMBER"
     },
     {
       "id": "s1r_l08_w2_cp",
       "x": 130.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — OBLIQUE HALL"
+      "hud_label": "CHECKPOINT \u2014 OBLIQUE HALL"
     },
     {
       "id": "s1r_l08_w3_cp",
       "x": 233.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — SEALED STAIR"
+      "hud_label": "CHECKPOINT \u2014 SEALED STAIR"
     }
   ],
   "pickups": {
@@ -576,7 +593,7 @@
       "id": "l08_mural",
       "x_trigger": 93.0,
       "speaker": "Nour",
-      "line": "Look at Spell 30B on the back of Shard 2 — it's carved backwards!",
+      "line": "Look at Spell 30B on the back of Shard 2 \u2014 it's carved backwards!",
       "vo_path": "res://assets/audio/voice/s1/unified/l08_mural_1c8f19c2.ogg"
     }
   ],

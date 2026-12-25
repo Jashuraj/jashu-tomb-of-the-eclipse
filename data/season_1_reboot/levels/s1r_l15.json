@@ -34,7 +34,24 @@
       "mummies_allowed": true,
       "mummies_present": true
     },
-    "require_enemies_cleared_for_exit": true
+    "require_enemies_cleared_for_exit": true,
+    "visual_parity": {
+      "bg_color": "#08161A",
+      "ambient_color": "#48666C",
+      "ambient_energy": 0.72,
+      "sun_color": "#A9DCE2",
+      "sun_energy": 0.7,
+      "omni_color": "#A0E3E8",
+      "omni_energy": 1.65,
+      "floor_tint": "#869190",
+      "wall_tint": "#707E7F",
+      "backdrop_y_offset": 0.6,
+      "backdrop_scale": 0.9,
+      "backdrop_tint": "#EAFAFF",
+      "exit_prop": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "exit_height_m": 4.2,
+      "exit_y_offset": 2.1
+    }
   },
   "floors": [
     {
@@ -288,28 +305,28 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — SHRINE ENTRY"
+      "hud_label": "CHECKPOINT \u2014 SHRINE ENTRY"
     },
     {
       "id": "s1r_l15_cp_2",
       "x": 61.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — INNER SHRINE"
+      "hud_label": "CHECKPOINT \u2014 INNER SHRINE"
     },
     {
       "id": "s1r_l15_w2_cp",
       "x": 130.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — OUTER SANCTUM"
+      "hud_label": "CHECKPOINT \u2014 OUTER SANCTUM"
     },
     {
       "id": "s1r_l15_w3_cp",
       "x": 233.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — ASCENT GATE"
+      "hud_label": "CHECKPOINT \u2014 ASCENT GATE"
     }
   ],
   "pickups": {

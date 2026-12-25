@@ -34,7 +34,24 @@
       "mummies_allowed": false,
       "mummies_present": false
     },
-    "require_enemies_cleared_for_exit": false
+    "require_enemies_cleared_for_exit": false,
+    "visual_parity": {
+      "bg_color": "#201210",
+      "ambient_color": "#6E564B",
+      "ambient_energy": 0.7,
+      "sun_color": "#DEB89D",
+      "sun_energy": 0.7,
+      "omni_color": "#FFBF82",
+      "omni_energy": 1.75,
+      "floor_tint": "#967F70",
+      "wall_tint": "#857164",
+      "backdrop_y_offset": -3.4,
+      "backdrop_scale": 0.88,
+      "backdrop_tint": "#FFEDE0",
+      "exit_prop": "res://assets/sprites/props/prop_escape_van.png",
+      "exit_height_m": 2.2,
+      "exit_y_offset": 1.1
+    }
   },
   "floors": [
     {
@@ -107,21 +124,21 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT — RED DUST CAMP"
+      "hud_label": "CHECKPOINT \u2014 RED DUST CAMP"
     },
     {
       "id": "s1r_l07_cp_2",
       "x": 62.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT — EAST RIDGE"
+      "hud_label": "CHECKPOINT \u2014 EAST RIDGE"
     },
     {
       "id": "s1r_l07_w2_cp",
       "x": 102.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT — OUTER RIDGE"
+      "hud_label": "CHECKPOINT \u2014 OUTER RIDGE"
     }
   ],
   "pickups": {
@@ -330,10 +347,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         49.0,
-        1.125,
+        0.575,
         -2.05
       ],
-      "scale": 0.00545,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,

@@ -1,7 +1,8 @@
 # Comic-to-Gameplay Visual Parity Brief
 **Project:** JASHU: TOMB OF THE ECLIPSE — Season 1: THE SECOND CROWN  
 **Target branch:** `ai/season1-production`  
-**Task:** T-033 — Match playable locations, props, characters and enemies to the approved novel/comic visual canon.
+**Task:** T-033 — Match playable locations, props, characters and enemies to the approved novel/comic visual canon.  
+**Status:** Phases A–C + Phase B reuse/retune **complete** (`user_approved: false`). See `COMIC_GAME_ASSET_CROSSWALK.md`, `COMIC_GAME_VISUAL_GAP_LIST.md`, and `VISUAL_REVIEW/t033_*.png`.
 
 ## 1. Non-negotiable goal
 

@@ -9,7 +9,7 @@
     "ending_question": "Why did Kareem save the man he was chasing?",
     "ending_summary": "Pink granite barge trench with chains, rockfalls, Kareem's rescue, and full 3-step Mind Room false-memory reveal (D05).",
     "biome_mode": "ship",
-    "backdrop_path": "res://assets/textures/backgrounds/bg_l11_pink_stone_echo.png",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l12_barge_on_nile.png",
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/auction_ship/tex_ship_hull_panel.png",
     "music_explore": "res://assets/audio/music/l12_nile_barge.ogg",
@@ -34,7 +34,24 @@
       "mummies_allowed": false,
       "mummies_present": false
     },
-    "require_enemies_cleared_for_exit": true
+    "require_enemies_cleared_for_exit": true,
+    "visual_parity": {
+      "bg_color": "#0A1422",
+      "ambient_color": "#4E637A",
+      "ambient_energy": 0.78,
+      "sun_color": "#C2D4E8",
+      "sun_energy": 0.7,
+      "omni_color": "#FFBC75",
+      "omni_energy": 1.9,
+      "floor_tint": "#9A8682",
+      "wall_tint": "#7C7476",
+      "backdrop_y_offset": 2.4,
+      "backdrop_scale": 0.92,
+      "backdrop_tint": "#EDF3FF",
+      "exit_prop": "res://assets/sprites/props/prop_exit_zodiac_boat.png",
+      "exit_height_m": 1.9,
+      "exit_y_offset": 0.95
+    }
   },
   "floors": [
     {
@@ -209,7 +226,7 @@
       "y": 0.0,
       "title": "Pink Granite Echo",
       "sign_text": "STONE RECALL [E]",
-      "label": "STONE RECALL — EXPOSE FALSE MEMORY",
+      "label": "STONE RECALL \u2014 EXPOSE FALSE MEMORY",
       "unlocks_gate_id": "EchoSealGate",
       "reward_coins": 45,
       "reveal_speaker": "Jashu",
@@ -443,28 +460,28 @@
       "x": 16.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — FORE DECK"
+      "hud_label": "CHECKPOINT \u2014 FORE DECK"
     },
     {
       "id": "s1r_l11_cp_2",
       "x": 77.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — ECHO BLOCK"
+      "hud_label": "CHECKPOINT \u2014 ECHO BLOCK"
     },
     {
       "id": "s1r_l11_w2_cp",
       "x": 126.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT — CARGO BAYS"
+      "hud_label": "CHECKPOINT \u2014 CARGO BAYS"
     },
     {
       "id": "s1r_l11_w3_cp",
       "x": 229.7,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT — AFT LOCK"
+      "hud_label": "CHECKPOINT \u2014 AFT LOCK"
     }
   ],
   "pickups": {
@@ -736,7 +753,7 @@
       "id": "l11_save",
       "x_trigger": 72.0,
       "speaker": "Kareem",
-      "line": "Get down! That rock's loose! Touch the dry stone — the memory they fed you is fake!",
+      "line": "Get down! That rock's loose! Touch the dry stone \u2014 the memory they fed you is fake!",
       "vo_path": "res://assets/audio/voice/s1/unified/l11_save_f3172dbb.ogg"
     }
   ],
@@ -786,10 +803,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         42.0,
-        1.15,
+        0.575,
         -1.95
       ],
-      "scale": 0.00557,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -894,10 +911,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         168.0,
-        1.15,
+        0.575,
         -1.95
       ],
-      "scale": 0.00557,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -930,10 +947,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         234.2,
-        1.15,
+        0.575,
         -1.95
       ],
-      "scale": 0.00557,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,

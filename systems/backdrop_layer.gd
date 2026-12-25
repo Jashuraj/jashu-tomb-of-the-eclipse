@@ -19,8 +19,23 @@ var _water_plane: MeshInstance3D = null
 var _water_mat: StandardMaterial3D = null
 var _water_time: float = 0.0
 var _has_panorama: bool = false
+var _panorama_y_offset: float = 0.0
+var _panorama_scale_mult: float = 1.0
+var _panorama_tint: Color = Color.WHITE
 var _foreground_layer: ForegroundParallaxLayer = null
 var _story_beats: StoryBeatsDirector = null
+
+
+func configure_visual_parity(y_offset: float = 0.0, scale_mult: float = 1.0, tint: Color = Color.WHITE) -> void:
+	_panorama_y_offset = y_offset
+	_panorama_scale_mult = clampf(scale_mult, 0.55, 1.35)
+	_panorama_tint = tint
+	if _sky_quad != null and _has_panorama:
+		if _sky_quad.mesh is QuadMesh:
+			(_sky_quad.mesh as QuadMesh).size = Vector2(120.0 * _panorama_scale_mult, 68.0 * _panorama_scale_mult)
+		if _sky_quad.material_override is StandardMaterial3D:
+			(_sky_quad.material_override as StandardMaterial3D).albedo_color = _panorama_tint
+	_sync_parallax()
 
 
 func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -> void:
@@ -113,13 +128,13 @@ func _sync_parallax() -> void:
 			# Align painted harbor horizon (~64% down quad) right behind pier edge at Y = +0.05 m; bottom edge <= -24 m.
 			var quad_h: float = (_sky_quad.mesh as QuadMesh).size.y if _sky_quad.mesh is QuadMesh else 68.0
 			var horizon_center_y: float = 0.05 + (HARBOR_HORIZON_UV_Y - 0.5) * quad_h
-			_sky_quad.position.y = horizon_center_y
+			_sky_quad.position.y = horizon_center_y + _panorama_y_offset
 		elif _mode == &"desert":
-			# Keep desert dunes & pyramid bases well below arena ground slab (bottom <= -28 m).
-			_sky_quad.position.y = maxf(cy + 4.5, 6.0)
+			# Keep desert dunes & pyramid bases well below arena ground slab while allowing per-level sky landmark framing.
+			_sky_quad.position.y = maxf(cy + 4.5, 6.0) + _panorama_y_offset
 		else:
 			var y_bias: float = -1.6 if _mode == &"ship" else (1.8 if _mode == &"viaduct" else 0.4)
-			_sky_quad.position.y = cy + y_bias
+			_sky_quad.position.y = cy + y_bias + _panorama_y_offset
 	if _skyline_root != null:
 		_skyline_root.position.x = px * 0.55
 	if _water_plane != null:

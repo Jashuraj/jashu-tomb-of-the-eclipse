@@ -131,14 +131,15 @@ The user has played through the campaign and reports clearing all levels in roug
 
 ## New User-Authorized Visual Consistency Pass — T-033 (P1, execute next)
 
-- [ ] **T-033 — Comic-to-game visual parity:** The user wants the playable campaign to depict the same locations, visual landmarks, props, characters and enemy designs as the approved novel/comic artwork. Do not create a separate-looking game world.
-  - **Controlling brief:** AI_BRIDGE/COMIC_TO_GAME_VISUAL_PARITY_BRIEF.md.
-  - First inspect the local project and inventory the user's generated panels in assets/comics/season_1/level_02/ through level_16/. If any images have not arrived, record that and do not claim visual comparison.
-  - Build AI_BRIDGE/COMIC_GAME_ASSET_CROSSWALK.md: per panel/level, map comic scene IDs and landmarks to exact background layers, prop resources, character/enemy sheets, runtime scene nodes and data IDs. Compare actual pixels and runtime captures, not filenames alone.
-  - Build AI_BRIDGE/COMIC_GAME_VISUAL_GAP_LIST.md: list only genuine visual/animation gaps, each with priority, existing near-match, required output dimensions/grid/baseline, reference panel IDs, intended runtime consumer and local drop/destination path.
-  - Reuse the existing 20 backgrounds, established prop library and character/NPC/enemy sheets first. The project already has a data-driven decorative-prop loader and 210 authored grounded props; do not duplicate the system or placements. Existing enemy sheets already include the campaign's core bosses/enemy types (Sand Warden, Gunship Rig, Linen Husk, Tomb Crawler, Khopesh Guardian, Rashid, Kareem, etc.).
-  - Do not ask the user to generate random new enemies/props. Do not ask for already supplied files. Request/prepare new green-screen or transparent sprite prompts only for the exact missing assets proven by the gap audit.
-  - Background panoramas are real painted environments, not green-screen assets. Green/transparent backgrounds are only for isolated sprites/props. Preserve 2.5D camera, collision, parallax, gl_compatibility, Android/Web constraints and all working gameplay.
-  - Pair representative approved comic panels with 1280x720 runtime captures for each level. Keep story canon (D01–D10) and enemy debut locks unchanged. Do not set user_approved:true.
-- **Status note:** This is a documentation/audit handoff, not an implementation-complete claim. Actual visual matching, missing-asset generation, imports and runtime capture evidence remain open until Antigravity completes the crosswalk and gap list.
+- [x] **T-033 — Comic-to-game visual parity (Phases A–C & Phase B reuse/retune COMPLETE; `user_approved: false`):**
+  - Audited ALL 77 comic panels (`assets/comics/season_1/level_01..level_16/*.webp`), 22 backgrounds, 55 props, 4 NPC sheets, 14 enemy/boss sheets, and 2 player sheets against live `1280x720` `gl_compatibility` runtime captures.
+  - Created `AI_BRIDGE/COMIC_GAME_ASSET_CROSSWALK.md` (per-level L01–L16 evidence table) and `AI_BRIDGE/COMIC_GAME_VISUAL_GAP_LIST.md` (1 genuine A-priority gap: missing `level_09/opening_02.webp`; B/C reuse & polish items documented honestly).
+  - Applied Phase B reuse/retune fixes (`tools/apply_t033_visual_parity.py`, `systems/backdrop_layer.gd`, `scenes/levels/s1_reboot/s1r_level_base.gd`, `data/season_1_reboot/levels/s1r_l03..l16.json`, `tests/test_s1_production_assets.gd`):
+    * L09 backdrop: swapped molten-lava `bg_l13_quarry_kiln.png` -> open-air pink-granite `bg_l10_aswan_quarry.png`.
+    * L11 backdrop: swapped dry-pit `bg_l11_pink_stone_echo.png` -> river `bg_l12_barge_on_nile.png` matching `ship` water lane.
+    * L16 Black Sun Eclipse: lowered `bg_l20_oath_stone.png` (`scale=0.66, y_offset=-9.8`) so the eclipse hangs directly behind the Oath Stone and Kareem duel; re-grounded `prop_oath_stone.png` (+0.36 m).
+    * Swapped 5 flat `prop_tomb_door.png` (L05/L06) -> angled `prop_tomb_door_side.png`, swapped 3 L03 viaduct crates -> `prop_shipping_barrels.png`, downscaled oversized `prop_wood_support.png` (`0.0028`).
+    * Added per-level `meta.visual_parity` comic-matched lighting, material tints, and biome-matched exits (`prop_metro_train`, `prop_exit_zodiac_boat`, `prop_escape_van`, `prop_blast_shutter_side`, `prop_iron_gate_side`, `prop_tomb_arch_exit`).
+  - Built 5 paired review sheets in `AI_BRIDGE/VISUAL_REVIEW/` (`t033_before_after_highlights.png`, `t033_paired_act1..act4.png` covering 64 post-fix captures across L01–L16).
+  - Verified ALL 9 Godot suites (`EXIT=0`) + `tools/audit_s1r_pacing.py` (`WARNINGS: 0`). D08 untouched; `user_approved` remains `false`.
 

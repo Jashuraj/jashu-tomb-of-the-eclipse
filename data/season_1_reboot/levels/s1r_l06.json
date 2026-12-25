@@ -4,7 +4,7 @@
     "season_num": 1,
     "slug": "the_sand_warden",
     "title": "THE SAND WARDEN",
-    "location": "Bent Pyramid — Boss Arena",
+    "location": "Bent Pyramid \u2014 Boss Arena",
     "objective_start": "DEFEAT THE SAND WARDEN",
     "ending_question": "What is hiding deeper inside the tomb?",
     "ending_summary": "Provisional Boss 1 arena. Deep claw marks carved inside sealed stone (hint #1, zero mummies).",
@@ -35,7 +35,24 @@
       "mummies_present": false
     },
     "require_enemies_cleared_for_exit": true,
-    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l06_boss_done_ed2f13ce.ogg"
+    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l06_boss_done_ed2f13ce.ogg",
+    "visual_parity": {
+      "bg_color": "#19130D",
+      "ambient_color": "#6B5640",
+      "ambient_energy": 0.72,
+      "sun_color": "#EED09B",
+      "sun_energy": 0.78,
+      "omni_color": "#FFA64D",
+      "omni_energy": 2.0,
+      "floor_tint": "#998870",
+      "wall_tint": "#8A7A63",
+      "backdrop_y_offset": 0.8,
+      "backdrop_scale": 0.92,
+      "backdrop_tint": "#FFF5E6",
+      "exit_prop": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "exit_height_m": 4.2,
+      "exit_y_offset": 2.1
+    }
   },
   "floors": [
     {
@@ -250,28 +267,28 @@
       "x": 22.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — WARDEN GATE"
+      "hud_label": "CHECKPOINT \u2014 WARDEN GATE"
     },
     {
       "id": "s1r_l06_cp_2",
       "x": 82.5,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — CLAW ARCH"
+      "hud_label": "CHECKPOINT \u2014 CLAW ARCH"
     },
     {
       "id": "s1r_l06_w2_cp",
       "x": 112.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — SCARAB VAULT"
+      "hud_label": "CHECKPOINT \u2014 SCARAB VAULT"
     },
     {
       "id": "s1r_l06_w3_cp",
       "x": 215.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — ESCAPE RAMP"
+      "hud_label": "CHECKPOINT \u2014 ESCAPE RAMP"
     }
   ],
   "pickups": {
@@ -502,7 +519,7 @@
       "id": "l06_engage",
       "x_trigger": 28.0,
       "speaker": "Jashu",
-      "line": "Watch its shield slam — wait for the amber spark to deflect!",
+      "line": "Watch its shield slam \u2014 wait for the amber spark to deflect!",
       "triggers_boss": true,
       "vo_path": "res://assets/audio/voice/s1/unified/l06_engage_e1141510.ogg"
     },
@@ -521,13 +538,13 @@
   "props": [
     {
       "id": "L06_TwinGateLeft",
-      "asset": "res://assets/sprites/props/prop_tomb_door.png",
+      "asset": "res://assets/sprites/props/prop_tomb_door_side.png",
       "position": [
         9.0,
-        1.65,
+        1.472,
         -2.4
       ],
-      "scale": 0.0044,
+      "scale": 0.00543,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -647,13 +664,13 @@
     },
     {
       "id": "W2_L06_Prop1",
-      "asset": "res://assets/sprites/props/prop_tomb_door.png",
+      "asset": "res://assets/sprites/props/prop_tomb_door_side.png",
       "position": [
         117.0,
-        1.65,
+        1.472,
         -2.4
       ],
-      "scale": 0.0044,
+      "scale": 0.00543,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -791,13 +808,13 @@
     },
     {
       "id": "W3_L06_Prop5",
-      "asset": "res://assets/sprites/props/prop_tomb_door.png",
+      "asset": "res://assets/sprites/props/prop_tomb_door_side.png",
       "position": [
         289.2,
-        1.65,
+        1.472,
         -2.4
       ],
-      "scale": 0.0044,
+      "scale": 0.00543,
       "rotation_degrees": [
         0.0,
         0.0,

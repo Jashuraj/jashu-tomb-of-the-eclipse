@@ -4,7 +4,7 @@
     "season_num": 1,
     "slug": "iron_wing_down",
     "title": "IRON WING DOWN",
-    "location": "Aswan Quarry — Gunship Pit",
+    "location": "Aswan Quarry \u2014 Gunship Pit",
     "objective_start": "DISABLE PYLON & DOWN THE GUNSHIP RIG",
     "ending_question": "Who sent this machine to guard the quarry?",
     "ending_summary": "Aswan Quarry Gunship Rig arena with overhead chain, flanking ledge, cover walls, power-routing lever, and post-boss collapsing crane escape (subtle D09 Cairo funding tag).",
@@ -35,7 +35,24 @@
       "mummies_present": false
     },
     "require_enemies_cleared_for_exit": true,
-    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l10_boss_done_f75324e2.ogg"
+    "boss_defeated_vo_path": "res://assets/audio/voice/s1/unified/l10_boss_done_f75324e2.ogg",
+    "visual_parity": {
+      "bg_color": "#261E18",
+      "ambient_color": "#82705D",
+      "ambient_energy": 0.78,
+      "sun_color": "#FFE0B2",
+      "sun_energy": 0.84,
+      "omni_color": "#FFD194",
+      "omni_energy": 1.85,
+      "floor_tint": "#A8907C",
+      "wall_tint": "#947E6B",
+      "backdrop_y_offset": -3.0,
+      "backdrop_scale": 0.86,
+      "backdrop_tint": "#FFF8ED",
+      "exit_prop": "res://assets/sprites/props/prop_blast_shutter_side.png",
+      "exit_height_m": 3.8,
+      "exit_y_offset": 1.9
+    }
   },
   "floors": [
     {
@@ -318,33 +335,33 @@
       "x": 17.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT — PIT ENTRY"
+      "hud_label": "CHECKPOINT \u2014 PIT ENTRY"
     },
     {
       "id": "s1r_l10_cp_2",
       "x": 81.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — CRANE BRIDGE"
+      "hud_label": "CHECKPOINT \u2014 CRANE BRIDGE"
     },
     {
       "id": "s1r_l10_w2_cp",
       "x": 126.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — GANTRY RUN"
+      "hud_label": "CHECKPOINT \u2014 GANTRY RUN"
     },
     {
       "id": "s1r_l10_w3_cp",
       "x": 229.7,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — EVAC RAMP"
+      "hud_label": "CHECKPOINT \u2014 EVAC RAMP"
     }
   ],
   "collapsing_escape": {
     "trigger": "boss_defeated",
-    "toast": "CRANE COLLAPSING — SPRINT TO THE SHAFT!",
+    "toast": "CRANE COLLAPSING \u2014 SPRINT TO THE SHAFT!",
     "speaker": "Jashu",
     "line": "The wreck snapped the crane cables! Cross the gantry before it drops!",
     "camera_trauma": 0.48,
@@ -606,7 +623,7 @@
       "id": "l10_cairo_tag",
       "x_trigger": 107.0,
       "speaker": "Nour",
-      "line": "That radio tag isn't local — its funding seal came straight out of Cairo.",
+      "line": "That radio tag isn't local \u2014 its funding seal came straight out of Cairo.",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_cairo_tag_9cb2fa9a.ogg"
     }
   ],
@@ -692,10 +709,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         65.0,
-        1.225,
+        0.575,
         -2.05
       ],
-      "scale": 0.00593,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -800,10 +817,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         270.2,
-        1.225,
+        0.575,
         -2.05
       ],
-      "scale": 0.00593,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,

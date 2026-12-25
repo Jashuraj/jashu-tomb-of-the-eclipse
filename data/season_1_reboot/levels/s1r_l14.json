@@ -34,7 +34,24 @@
       "mummies_allowed": true,
       "mummies_present": true
     },
-    "require_enemies_cleared_for_exit": true
+    "require_enemies_cleared_for_exit": true,
+    "visual_parity": {
+      "bg_color": "#09181C",
+      "ambient_color": "#4B696E",
+      "ambient_energy": 0.7,
+      "sun_color": "#AEDEE3",
+      "sun_energy": 0.68,
+      "omni_color": "#A3E6EB",
+      "omni_energy": 1.65,
+      "floor_tint": "#8A9491",
+      "wall_tint": "#768282",
+      "backdrop_y_offset": 0.8,
+      "backdrop_scale": 0.92,
+      "backdrop_tint": "#EBFBFF",
+      "exit_prop": "res://assets/sprites/props/prop_tomb_arch_exit.png",
+      "exit_height_m": 4.2,
+      "exit_y_offset": 2.1
+    }
   },
   "floors": [
     {
@@ -276,28 +293,28 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT — ALPHABET GATE"
+      "hud_label": "CHECKPOINT \u2014 ALPHABET GATE"
     },
     {
       "id": "s1r_l14_cp_2",
       "x": 66.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — SEALED WARD"
+      "hud_label": "CHECKPOINT \u2014 SEALED WARD"
     },
     {
       "id": "s1r_l14_w2_cp",
       "x": 130.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — DEEP VEIN"
+      "hud_label": "CHECKPOINT \u2014 DEEP VEIN"
     },
     {
       "id": "s1r_l14_w3_cp",
       "x": 233.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — ROYAL CRYPT"
+      "hud_label": "CHECKPOINT \u2014 ROYAL CRYPT"
     }
   ],
   "pickups": {
@@ -549,7 +566,7 @@
       "id": "l14_husk",
       "x_trigger": 76.0,
       "speaker": "Jashu",
-      "line": "The ward just snapped — something wrapped in linen just stood up!",
+      "line": "The ward just snapped \u2014 something wrapped in linen just stood up!",
       "vo_path": "res://assets/audio/voice/s1/unified/l14_husk_aed3c386.ogg"
     }
   ],
@@ -581,10 +598,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         16.0,
-        1.175,
+        0.575,
         -1.95
       ],
-      "scale": 0.00569,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -653,10 +670,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         88.0,
-        1.175,
+        0.575,
         -1.95
       ],
-      "scale": 0.00569,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -707,10 +724,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         153.0,
-        1.175,
+        0.575,
         -1.95
       ],
-      "scale": 0.00569,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -815,10 +832,10 @@
       "asset": "res://assets/sprites/props/prop_wood_support.png",
       "position": [
         292.2,
-        1.175,
+        0.575,
         -1.95
       ],
-      "scale": 0.00569,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,

@@ -34,7 +34,24 @@
       "mummies_allowed": false,
       "mummies_present": false
     },
-    "require_enemies_cleared_for_exit": true
+    "require_enemies_cleared_for_exit": true,
+    "visual_parity": {
+      "bg_color": "#0A1420",
+      "ambient_color": "#455D75",
+      "ambient_energy": 0.78,
+      "sun_color": "#9CC0E0",
+      "sun_energy": 0.68,
+      "omni_color": "#FFAE52",
+      "omni_energy": 1.85,
+      "floor_tint": "#8FA1B5",
+      "wall_tint": "#6F8196",
+      "backdrop_y_offset": 0.0,
+      "backdrop_scale": 0.92,
+      "backdrop_tint": "#E8F0FF",
+      "exit_prop": "res://assets/sprites/props/prop_metro_train.png",
+      "exit_height_m": 3.0,
+      "exit_y_offset": 1.5
+    }
   },
   "floors": [
     {
@@ -286,28 +303,28 @@
       "x": 21.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT — PLATFORM 9"
+      "hud_label": "CHECKPOINT \u2014 PLATFORM 9"
     },
     {
       "id": "s1r_l03_cp_2",
       "x": 75.5,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT — SIGNAL CABIN"
+      "hud_label": "CHECKPOINT \u2014 SIGNAL CABIN"
     },
     {
       "id": "s1r_l03_cp_trench",
       "x": 122.0,
       "y": -1.2,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT — SWITCHYARD TRENCH"
+      "hud_label": "CHECKPOINT \u2014 SWITCHYARD TRENCH"
     },
     {
       "id": "s1r_l03_cp_manifest",
       "x": 230.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT — MANIFEST PLATFORM"
+      "hud_label": "CHECKPOINT \u2014 MANIFEST PLATFORM"
     }
   ],
   "pickups": {
@@ -661,13 +678,13 @@
     },
     {
       "id": "Cabin_WoodBrace",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
         92.5,
-        1.085,
+        0.871,
         -1.9
       ],
-      "scale": 0.00528,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -697,13 +714,13 @@
     },
     {
       "id": "Trench_WoodBraceA",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
         139.0,
-        -0.066,
+        0.871,
         -1.85
       ],
-      "scale": 0.00552,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -787,13 +804,13 @@
     },
     {
       "id": "Manifest_WoodFrame",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
         238.5,
-        1.134,
+        0.871,
         -1.85
       ],
-      "scale": 0.00552,
+      "scale": 0.0028,
       "rotation_degrees": [
         0.0,
         0.0,
