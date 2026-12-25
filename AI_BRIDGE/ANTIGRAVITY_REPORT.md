@@ -32,3 +32,19 @@
 
 ## Safety Verification
 - `data/levels/s1_l02.json` untouched (`D08`). `jashu_sheet.png` untouched. `user_approved` remains `false`. Live PC/Android audio playback remains pending user playtest.
+
+
+## T-034 — Generated Season 1 Sound Pack Removal
+
+**Status:** Runtime/source cleanup and asset deletion pushed; post-removal Godot tests and live platform audition are still pending.
+
+- Removed all **102** files from `assets/audio/generated_s1/` (50 generated OGG effects, 50 import sidecars, manifest and import README) and deleted `tools/generate_s1_audio_pack.py`.
+- Removed the 50 generated `s1_*` IDs from `AudioManager.SFX_PATHS`.
+- Removed generated effect dispatches from `s1r_level_base.gd` and the generated surface-specific footstep map from `Jashu.gd`.
+- Preserved original orchestral music, voice-over/dialogue, subtitles and existing core gameplay/UI SFX.
+- Preserved the L16-only three-knock story event by routing it through the existing `crate_knock_three.wav` recording using `oath_stone_three_knocks`; the rhythm remains the same as Pier Nine.
+- Added an 8 dB SFX-bus duck while VO is active, in addition to the existing Music/ambience duck, to prevent remaining effects from masking spoken story lines.
+- Rewrote `tests/test_s1_audio_pack.gd` to assert that the generated pack is absent and that core music, VO, legacy SFX and the L16 knock event remain available.
+- Commits: `3af9fcdf`, `5d362292`, `50838025`, `de830e98`, `67bf4857`, plus documentation commits.
+
+**Not yet verified after T-034:** run the updated audio-pack removal regression, `test_dialogue_and_audio.tscn`, all nine campaign suites and PC/Android audio audition. Previous T-033 test results are historical and do not count as post-removal verification. D08 untouched; Jashu atlas unchanged; `user_approved:false`.
