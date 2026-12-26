@@ -588,3 +588,35 @@ Reviewed Antigravity commit `9276a7dbc9b3e8720ccf89477ad8e9b3dd32ee34` and its c
 7. Preserve D08 exactly. Do not access `data/levels/s1_l02.json`.
 
 **Status:** All-level source review completed at data/script level. This is not a manual playthrough of every level. Novel prompt pack committed; no novel manuscripts have been generated or approved yet.
+
+
+---
+
+## Independent Monitor Review — 2026-12-26 (head `cca23ebcab81`)
+
+### Verified positive changes
+- Commit `cca23eb` adds a dedicated L08 Red Pyramid exterior plate and changes `s1r_l08.json` to transition from desert exterior to tomb interior at x=26. This is a real authored backdrop-zone improvement, not just a report.
+- Commit `a14f312` adds the touch-HUD editor and scale-consistency fixes. The branch contains the creator-art integration path; `AI_BRIDGE/USER_ASSET_REQUESTS.md` now records UA-01..UA-04 and BG-L06/BG-L10 as integrated. Do not ask the user to regenerate these.
+- The current audio brief explicitly decommissions the generated 14-bed/50-SFX pack under T-034. This is the correct user-directed state; do not restore `tools/generate_s1_audio_pack.py` or generated triggers.
+- The audio regression source now checks the generated pack is absent, core sounds/music/VO remain loadable, and the Oath Stone knock is L16-gated. PC/Android audibility remains unverified.
+
+### Actionable T-014 design-parity gap (source inspection)
+Inspected all 14 current JSON files `data/season_1_reboot/levels/s1r_l03.json` through `s1r_l16.json` at this head (D08 file was not accessed). The newer layouts are not yet consistently bespoke:
+- L05, L06, L08, L09, L10, L11, L12, L13, L14 and L15 still include generic floor IDs `W2_Lxx_DeckA` / `W3_Lxx_DeckB`.
+- L07 has only `CampFloor` plus generic `W2_L07_DeckA`.
+- L16 remains a 3-floor summit route; verify this compact route is intentionally complete and sufficiently playable, not just present.
+- L03/L04 are the strongest examples: six named, level-specific floor sections each. L05/L06/L08/etc. have some named landmarks, but the generic wings show that T-032 Act II–IV bespoke layout work is not complete.
+- All 14 files still set `meta.provisional_story: true`; this is appropriately not user-approved.
+
+Acceptance: replace each remaining W2/W3 placeholder with named spaces and actual route geometry, optional risk/reward branch, authored encounters and grounded non-template pickups/checkpoints; retain each level's signature mechanic and canon. Add per-level source-backed layout assertions. Do not simply rename generic IDs while retaining identical geometry/encounter patterns.
+
+### Evidence gap
+`AI_BRIDGE/TEST_RESULTS.md` contains many historical green headless suites and a number of GPU screenshots, but the latest recorded results predate this head. Current evidence does not demonstrate four distinct live runtime captures for every L03–L16 (start, signature mechanic, encounter/set-piece, exit/story beat), nor current PC and Android full-campaign smoke runs. Headless JSON/scene tests do not satisfy the visual/playability gate. The report itself still marks user approval false and live device/audio checks not run.
+
+### Required next work
+1. Continue T-032 bespoke layouts Act II (L05–L08), Act III (L09–L12), Act IV (L13–L16); do not mark T-014 complete until the per-level runtime evidence matrix is present.
+2. Refresh test/capture evidence against the current head after the L08 backdrop and touch-HUD commits; include exact command, exit code, engine/renderer and capture filenames.
+3. Keep T-015 decommissioned. For T-016, verify the current score manifest against each level's explore/combat assignments; report score separately from ambience. Live PC/Android audition remains open.
+4. Do not mark the playable-first milestone complete until the full campaign acceptance gates in the monitor task are evidenced.
+
+No game source, scene, asset, or level JSON was edited by this review. D08 remains untouched.
