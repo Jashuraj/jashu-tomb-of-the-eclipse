@@ -1,0 +1,29 @@
+{
+  "unit_id": "khaled",
+  "cell_size": 256,
+  "baseline_y": 248,
+  "animations": {
+    "tea": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "fps": 4.5,
+      "loop": true
+    }
+  }
+}

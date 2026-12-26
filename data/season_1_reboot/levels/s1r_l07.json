@@ -344,13 +344,13 @@
     },
     {
       "id": "L07_WoodRack",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         49.0,
-        0.575,
+        1.92,
         -2.05
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -465,6 +465,24 @@
         0.0
       ],
       "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L07_CampTent",
+      "asset": "res://assets/sprites/props/prop_desert_camp_tent.png",
+      "position": [
+        16.5,
+        1.4,
+        -2.45
+      ],
+      "scale": 0.0062,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
       "flip_h": false,
       "collision": false
     }

@@ -1,0 +1,30 @@
+{
+  "unit_id": "boss_kareem",
+  "cell_size": 320,
+  "frame_size": 320,
+  "baseline_y": 310,
+  "animations": {
+    "walk": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "fps": 7.5,
+      "loop": true
+    }
+  }
+}

@@ -74,6 +74,8 @@ var _mat_dark_steel: StandardMaterial3D = null
 var _mat_hazard: StandardMaterial3D = null
 var _rain_particles: CPUParticles3D = null
 var _fg_parallax: Node3D = null
+var _backdrop_layer: BackdropLayer = null
+var _in_hold_bg: bool = false
 var _zone_lights: Array[OmniLight3D] = []
 var _alarm_light: OmniLight3D = null
 var _hold_lamp: OmniLight3D = null
@@ -214,6 +216,12 @@ func _physics_process(delta: float) -> void:
 		_rain_particles.visible = not in_hold
 		if _fg_parallax != null and is_instance_valid(_fg_parallax):
 			_fg_parallax.visible = not in_hold
+		if _backdrop_layer != null and in_hold != _in_hold_bg:
+			_in_hold_bg = in_hold
+			if in_hold:
+				_backdrop_layer.set_zone_backdrop(&"tomb", "res://assets/textures/backgrounds/bg_l01_cargo_hold_interior.png", 0.6, 0.92, Color(0.96, 0.92, 0.86, 1.0))
+			else:
+				_backdrop_layer.set_zone_backdrop(&"harbor", "res://assets/textures/backgrounds/bg_l1_pier_nine.png", 0.0, 1.0, Color.WHITE)
 
 	_update_hazards(delta)
 	_update_timers(delta)
@@ -440,6 +448,8 @@ func _build_backdrop() -> void:
 	var bg := BackdropLayer.new()
 	bg.name = "BackdropLayer"
 	add_child(bg)
+	_backdrop_layer = bg
+	_in_hold_bg = false
 	bg.setup(&"harbor", player, "res://assets/textures/backgrounds/bg_l1_pier_nine.png")
 
 
@@ -727,7 +737,7 @@ func _build_geometry_and_hazards() -> void:
 	# Zone 5: Dry Enclosed Cargo Hold & Sealed Crate 09 (X = 180..216 m).
 	_add_box("HoldFloor", Vector3(198.0, -0.45, 0.0), Vector3(36.0, 1.1, 4.2), _mat_wood)
 	_add_box("HoldHull", Vector3(198.0, -2.1, -1.8), Vector3(38.0, 2.4, 0.6), _mat_rust, 0)
-	_add_box("HoldBackWall", Vector3(198.0, 2.8, -1.9), Vector3(36.0, 6.2, 0.5), _mat_rust, 0)
+	# HoldBackWall mesh omitted so bg_l01_cargo_hold_interior.png shows across full hold width.
 	_add_box("HoldCeiling", Vector3(198.0, 5.75, 0.0), Vector3(36.0, 0.45, 4.4), _mat_dark_steel, 0)
 	for bx: float in [182.0, 190.0, 198.0, 206.0, 214.0]:
 		_add_box("HoldBeam", Vector3(bx, 2.75, -1.55), Vector3(0.42, 5.6, 0.45), _mat_dark_steel, 0)

@@ -38,6 +38,33 @@ func configure_visual_parity(y_offset: float = 0.0, scale_mult: float = 1.0, tin
 	_sync_parallax()
 
 
+func set_zone_backdrop(mode: StringName, panorama_path: String, y_offset: float = 0.0, scale_mult: float = 1.0, tint: Color = Color.WHITE) -> void:
+	_mode = mode
+	_panorama_y_offset = y_offset
+	_panorama_scale_mult = clampf(scale_mult, 0.55, 1.35)
+	_panorama_tint = tint
+	if _sky_quad != null and not panorama_path.is_empty() and ResourceLoader.exists(panorama_path):
+		_has_panorama = true
+		if _sky_quad.mesh is QuadMesh:
+			(_sky_quad.mesh as QuadMesh).size = Vector2(120.0 * _panorama_scale_mult, 68.0 * _panorama_scale_mult)
+		var pm := StandardMaterial3D.new()
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+		pm.albedo_texture = load(panorama_path) as Texture2D
+		pm.albedo_color = _panorama_tint
+		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_sky_quad.material_override = pm
+	if _water_plane != null:
+		_water_plane.visible = (mode == &"harbor" or mode == &"ship")
+	if _foreground_layer != null:
+		_foreground_layer.switch_mode(mode)
+	_sync_parallax()
+
+
+func get_active_mode() -> StringName:
+	return _mode
+
+
 func setup(mode: StringName, track_target: Node3D, panorama_path: String = "") -> void:
 	_mode = mode
 	_target = track_target

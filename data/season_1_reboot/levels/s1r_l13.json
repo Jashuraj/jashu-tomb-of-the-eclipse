@@ -811,6 +811,24 @@
       "depth_layer": "midground",
       "flip_h": true,
       "collision": false
+    },
+    {
+      "id": "L13_VisionGoldenCup",
+      "asset": "res://assets/sprites/props/prop_vision_golden_cup.png",
+      "position": [
+        12.8,
+        0.56,
+        -1.45
+      ],
+      "scale": 0.0018,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
     }
   ]
 }

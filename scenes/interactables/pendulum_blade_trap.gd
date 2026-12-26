@@ -39,16 +39,40 @@ func _build_visuals() -> void:
 	edge_warn.emission = Color(1.0, 0.24, 0.08, 1.0)
 	edge_warn.emission_energy_multiplier = 1.15
 
-	# Overhead iron mount anchor (sits at pivot local Y=0).
+	# Sculpted iron overhead axle housing + mounting crossbar (sits at pivot local Y=0).
 	var mount := MeshInstance3D.new()
 	var mm := CylinderMesh.new()
-	mm.top_radius = 0.22
-	mm.bottom_radius = 0.22
-	mm.height = 0.65
+	mm.top_radius = 0.14
+	mm.bottom_radius = 0.14
+	mm.height = 0.52
 	mount.mesh = mm
 	mount.material_override = iron
 	mount.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	add_child(mount)
+
+	var cross_beam := MeshInstance3D.new()
+	var cbm := BoxMesh.new()
+	cbm.size = Vector3(3.4, 0.24, 0.36)
+	cross_beam.mesh = cbm
+	cross_beam.material_override = iron
+	cross_beam.position = Vector3(0.0, 0.16, -0.18)
+	add_child(cross_beam)
+
+	var rear_anchor := MeshInstance3D.new()
+	var ram := BoxMesh.new()
+	ram.size = Vector3(0.32, 4.4, 0.28)
+	rear_anchor.mesh = ram
+	rear_anchor.material_override = iron
+	rear_anchor.position = Vector3(0.0, -1.9, -1.15)
+	add_child(rear_anchor)
+
+	var strut := MeshInstance3D.new()
+	var stm := BoxMesh.new()
+	stm.size = Vector3(0.22, 0.20, 1.15)
+	strut.mesh = stm
+	strut.material_override = iron
+	strut.position = Vector3(0.0, 0.16, -0.62)
+	add_child(strut)
 
 	_pivot = Node3D.new()
 	add_child(_pivot)
@@ -62,8 +86,11 @@ func _build_visuals() -> void:
 		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		sp.shaded = true
-		sp.pixel_size = (arm_length_m + 0.48) / maxf(float(tex.get_height()), 1.0)
-		sp.position = Vector3(0.0, -(arm_length_m + 0.24) * 0.5, 0.0)
+		var h_px: float = maxf(float(tex.get_height()), 1.0)
+		sp.pixel_size = (arm_length_m + 0.18) / h_px
+		sp.centered = false
+		sp.offset = Vector2(-float(tex.get_width()) * 0.5, -h_px)
+		sp.position = Vector3(0.0, 0.12, 0.02)
 		_pivot.add_child(sp)
 	else:
 		var rod := MeshInstance3D.new()
@@ -97,10 +124,10 @@ func _build_visuals() -> void:
 	_blade_area.collision_mask = 2
 	_blade_area.monitoring = true
 	_blade_area.monitorable = false
-	_blade_area.position = Vector3(0.0, -arm_length_m, 0.0)
+	_blade_area.position = Vector3(0.0, -arm_length_m * 0.78, 0.0)
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
-	sh.size = Vector3(0.45, 0.85, 1.85)
+	sh.size = Vector3(1.55, 0.85, 1.4)
 	cs.shape = sh
 	_blade_area.add_child(cs)
 	_pivot.add_child(_blade_area)

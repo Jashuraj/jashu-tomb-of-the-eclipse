@@ -1,0 +1,29 @@
+{
+  "unit_id": "knife_flanker",
+  "cell_size": 256,
+  "baseline_y": 246,
+  "animations": {
+    "windup": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "fps": 9.0,
+      "loop": false
+    }
+  }
+}

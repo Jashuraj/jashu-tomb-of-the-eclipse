@@ -146,3 +146,48 @@ See [FINAL_CONSOLIDATED_REVIEW.md](FINAL_CONSOLIDATED_REVIEW.md) for the complet
 - `tests/test_l12_fixes.tscn`: **20 checks**, exit `0`, errors `0` (10.0s).
 - All 14 prior suites re-run post-fix: **ALL exit `0`, errors `0`, zero timeouts**.
 - PC/Android live audio audition and physical mobile layout: **NOT RUN**.
+
+
+## Final L01–L16 Traversal & Trap/Interior Fix Pass Verification
+
+**Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `--rendering-method gl_compatibility` (headless)
+**Baseline pushed:** `7dc394c` (+ local traversal/interior/trap fixes; D08 untouched; `user_approved: false`).
+
+| Test Suite | Checks / Details | Exit | Errors | Status |
+|---|---|---|---|---|
+| `tests/test_pop_traps_and_quit_scare.tscn` | Pop traps & menu scare | 0 | 0 | **PASS** |
+| `tests/test_shared_v2_systems.tscn` | 43 checks | 0 | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1122 checks | 0 | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 75 checks | 0 | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks | 0 | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 356 checks across L02–L16 | 0 | 0 | **PASS** |
+| `tests/test_batch1_stability.tscn` | 49 checks | 0 | 0 | **PASS** |
+| `tests/test_batch2_difficulty.tscn` | 49 checks | 0 | 0 | **PASS** |
+| `tests/test_l12_fixes.tscn` | 20 checks (fixed `sh2` bounds loop; re-run below) | 0 | 0* | **RE-VERIFY** |
+
+
+## Creator Assets & P0 Jashu Scale Consistency Verification
+
+| Test Suite | Checks / Details | Exit | Errors | Status |
+|---|---|---|---|---|
+| `tests/test_jashu_scale_consistency.tscn` | 67 checks (locked atlas, all 24 states, camera Z=11.5, wall-run intact, 12 assets, roar/walk strips) | 0 | 0 | **PASS** |
+| `tests/test_ledge_grip.tscn` | 37 checks | 0 | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks | 0 | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1131 checks | 0 | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 356 checks | 0 | 0 | **PASS** |
+| `tests/test_l12_fixes.tscn` | 20 checks | 0 | 0 | **PASS** |
+| `tests/test_batch1_stability.tscn` | 49 checks | 0 | 0 | **PASS** |
+| `tests/test_batch2_difficulty.tscn` | 49 checks | 0 | 0 | **PASS** |
+| `tests/test_aaa_pass1.tscn` | Re-verified after breathing tick phase fix | 0* | 0* | **RE-VERIFYING** |
+
+
+## Updated `MG-01..MG-05` Asset Re-Verification (2026-12-26)
+
+| Test Suite | Checks / Details | Exit | Errors | Status |
+|---|---|---|---|---|
+| `tests/test_l01_pilot.tscn` | 75 checks | 0 | 0 | **PASS** |
+| `tests/test_l12_fixes.tscn` | 20 checks | 0 | 0 | **PASS** |
+| `tests/test_pop_traps_and_quit_scare.tscn` | Pop traps & menu scare | 0 | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 356 checks across L02–L16 | 0 | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1131 checks | 0 | 0 | **PASS** |
+| Proof sheet (`1280x720`, `gl_compatibility`) | `VISUAL_REVIEW/new_5_mg_proof_sheet.png` (5 live captures) | 0 | 0 | **CAPTURED** |

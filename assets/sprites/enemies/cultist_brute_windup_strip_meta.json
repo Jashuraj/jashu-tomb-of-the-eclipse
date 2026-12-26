@@ -1,0 +1,10 @@
+{
+  "sheet": "res://assets/sprites/enemies/cultist_brute_windup_strip.png",
+  "frame_w": 256,
+  "frame_h": 256,
+  "frames": 4,
+  "baseline_y": 246,
+  "source": "raw_art/STORY NOVELS/cultist_brute_windup_strip_67f7df9b.png",
+  "weapon": "two_handed_warhammer",
+  "animation": "windup"
+}

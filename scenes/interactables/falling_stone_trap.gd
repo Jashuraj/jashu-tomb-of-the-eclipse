@@ -43,8 +43,14 @@ func _ready() -> void:
 	_dust.amount = 10
 	_dust.lifetime = 0.6
 	_dust.emitting = false
+	var dmat := StandardMaterial3D.new()
+	dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dmat.albedo_color = Color(0.76, 0.66, 0.48, 0.78)
+	dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.20, 0.20)
+	qm.size = Vector2(0.22, 0.22)
+	qm.material = dmat
 	_dust.mesh = qm
 	_dust.direction = Vector3(0.0, -1.0, 0.0)
 	_dust.gravity = Vector3(0.0, -5.0, 0.0)

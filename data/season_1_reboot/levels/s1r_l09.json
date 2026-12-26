@@ -629,13 +629,13 @@
     },
     {
       "id": "L09_WoodScaffold",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         32.0,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -701,13 +701,13 @@
     },
     {
       "id": "W2_L09_Prop3",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         170.0,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -737,13 +737,13 @@
     },
     {
       "id": "W3_L09_Prop1",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         236.2,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,

@@ -314,6 +314,29 @@ func _build_packed_frames(sheet: Texture2D) -> SpriteFrames:
 			atlas.atlas = sheet
 			atlas.region = Rect2(int(pair[0]) * cell_px, int(pair[1]) * cell_px, cell_px, cell_px)
 			sf.add_frame(anim_name, atlas)
+	const ROAR_STRIP := "res://assets/sprites/enemies/boss_sand_warden_roar_strip.png"
+	const ROAR_META := "res://assets/sprites/enemies/boss_sand_warden_roar_strip_meta.json"
+	if ResourceLoader.exists(ROAR_STRIP) and FileAccess.file_exists(ROAR_META):
+		var rtex: Texture2D = load(ROAR_STRIP) as Texture2D
+		var rf: FileAccess = FileAccess.open(ROAR_META, FileAccess.READ)
+		if rtex != null and rf != null:
+			var rp: Variant = JSON.parse_string(rf.get_as_text())
+			rf.close()
+			if typeof(rp) == TYPE_DICTIONARY:
+				var rd: Dictionary = rp as Dictionary
+				var rcell: int = int(rd.get("cell_size", cell_px))
+				var rframes: Array = rd.get("animations", {}).get("roar", {}).get("frames", [])
+				if not rframes.is_empty():
+					if sf.has_animation(&"roar"):
+						sf.remove_animation(&"roar")
+					sf.add_animation(&"roar")
+					sf.set_animation_speed(&"roar", 6.0)
+					sf.set_animation_loop(&"roar", false)
+					for pair: Variant in rframes:
+						var rat := AtlasTexture.new()
+						rat.atlas = rtex
+						rat.region = Rect2(int(pair[0]) * rcell, int(pair[1]) * rcell, rcell, rcell)
+						sf.add_frame(&"roar", rat)
 	return sf
 
 

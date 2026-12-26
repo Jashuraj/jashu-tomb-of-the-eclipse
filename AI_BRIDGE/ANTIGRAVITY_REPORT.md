@@ -110,3 +110,43 @@
 - Contact sheet: `AI_BRIDGE/VISUAL_REVIEW/final_contact_sheet_L01_L16.png`
 - Before/after sheet: `AI_BRIDGE/VISUAL_REVIEW/final_before_after_fixes.png`
 - Safety intact: `data/levels/s1_l02.json` untouched (`D08`), `jashu_sheet.png` untouched, `assets/audio/generated_s1/` absent.
+
+
+## Final Production Directive — Full L01–L16 Traversal, L05/L06 Interior Fix & Trap Alignment
+
+**Status:** Complete locally (uncommitted pending creator review). Pushed baseline commit: `7dc394c`. `data/levels/s1_l02.json` untouched (`D08`). `user_approved: false`.
+
+### Key Deliverables
+- Report + 11-field prompt pack (`MG-01`..`MG-10`): [FULL_L01_L16_VISUAL_TRAVERSAL_AND_ASSET_REQUESTS.md](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/FULL_L01_L16_VISUAL_TRAVERSAL_AND_ASSET_REQUESTS.md)
+- 44-zone contact sheet: [final_traversal_contact_sheet.png](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/VISUAL_REVIEW/final_traversal_contact_sheet.png)
+- L05/L06 interior proof: [l05_l06_interior_fix_proof.png](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/VISUAL_REVIEW/l05_l06_interior_fix_proof.png)
+- Trap alignment proof: [trap_alignment_proof.png](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/VISUAL_REVIEW/trap_alignment_proof.png)
+
+### Code & Asset Fixes Applied
+- Per-zone backdrop switching (`systems/backdrop_layer.gd`, `systems/foreground_parallax_layer.gd`, `scenes/levels/s1_reboot/s1r_level_base.gd`).
+- `s1r_l05.json`: Exterior `bg_l5_bent_pyramid.png` -> `L05_EntryArch` -> `bg_l7_the_angle_breaks.png` (`18..122`) -> `bg_l6_two_doors.png` (`122+`).
+- `s1r_l06.json`: Clean Sand Warden rear doorway (`L06_ReliefClaw` moved `54.0 -> 41.5`) -> `bg_l6_two_doors.png` (`106+`).
+- `s1r_l14.json` / `s1r_l15.json`: Wired `bg_l18_turquoise_cave.png`.
+- `s1r_l16.json`: Moved `s1r_l16_cp_1` `14.0 -> 8.0` to clear `SummitOverlook`.
+- `pendulum_blade_trap.gd` + `prop_pendulum_blade.png` (`0.00°` plumb, crossbar + rear post, hitbox aligned, clearance raised).
+- `floor_spike_trap.gd` (removed black `BoxMesh`, flush steel slot, `0.42` region crop).
+- `falling_stone_trap.gd`, `timed_pressure_plate.gd`, `CounterweightSlab` chain, floor-flush `"pressure"` sprite, stone ancient `ClimbableLedge` material.
+- 24 props despilled + `640,000+` hidden neon-green RGB mipmap pixels cleaned.
+
+
+## Creator Asset Integration & P0 Jashu Scale Consistency
+
+**Status:** Complete locally (uncommitted pending creator review). Locked `jashu_sheet.png` SHA256 unchanged (`484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`). D08 untouched. `user_approved: false`.
+- **15 creator assets integrated** (sparkle watermarks removed, `nour_walk_scan_strip.png` keyed, all wired + reimported in Godot).
+- **P0 Jashu scale fix:** Added `ANIM_VISUAL_SCALE_NORM` across all 24 animation states in `scenes/player/Jashu.gd`, clamped `_pulse_squash()` to `±1.5%`, aligned `camera_wall_run_z_offset = 11.5` in `resources/tuning_config.gd`, anchored boot baseline `BOOT_BASELINE_OFFSET_Y + BASE_SPRITE_Y * eff_sy`.
+- **Added test:** `tests/test_jashu_scale_consistency.tscn/.gd` (67 checks PASS).
+- **Unresolved assets:** `B-05`, `MG-01`, `MG-02`, `MG-03`, `MG-04`, `MG-05`, `MG-07`, `MG-10`.
+
+## Updated `MG-01..MG-05` Asset Integration (2026-12-26)
+
+**Status:** Complete locally (uncommitted pending creator review). D08 untouched. `jashu_sheet.png` SHA256 unchanged (`484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`). `user_approved: false`.
+- Installed, reimported, captured, and visually verified **5 assets** (`MG-01` `bg_l01_cargo_hold_interior.png`, `MG-02` `bg_l04_ship_vault_interior.png`, `MG-03` flat 9-spike `prop_spike_trap.png` with full `1.0` reveal, `MG-04` clean dead-center `prop_pendulum_blade.png`, `MG-05` flat `prop_pressure_plate.png`).
+- Proof sheet: [new_5_mg_proof_sheet.png](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/VISUAL_REVIEW/new_5_mg_proof_sheet.png).
+- Minor note: L01 dark-blue corrugated shipping wall covers the right half of `bg_l01_cargo_hold_interior.png` behind Crate 09.
+- All 5 affected regression suites passed (`EXIT=0`, `ERR=0`): `test_l01_pilot` (`75`), `test_l12_fixes` (`20`), `test_pop_traps_and_quit_scare`, `test_s1_reboot_campaign` (`356`), `test_s1_production_assets` (`1131`).
+- Remaining optional assets only: `MG-07`, `MG-10`, `B-05`. Also noted newer hashed `cultist_brute_windup_strip_67f7df9b.png` in `raw_art/STORY NOVELS/` (windup strips remain staged).

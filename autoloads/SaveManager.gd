@@ -32,6 +32,7 @@ func create_default_settings() -> Dictionary:
 		"subtitle_size": "normal",
 		"hud_style": "noir",
 		"touch_mode": "auto",
+		"touch_layout": {},
 		"difficulty": "medium",
 	}
 
@@ -296,6 +297,7 @@ func update_settings(new_settings: Dictionary, slot_path: String = DEFAULT_SLOT_
 	if merged["touch_mode"] != "auto" and merged["touch_mode"] != "on" and merged["touch_mode"] != "off":
 		merged["touch_mode"] = "auto"
 	merged["difficulty"] = DifficultyConfig.normalize_id(str(merged.get("difficulty", "medium")))
+	merged["touch_layout"] = sanitize_touch_layout(merged.get("touch_layout", {}))
 
 	current_data["settings"] = merged
 	var err: Error = save_game(current_data, slot_path)
@@ -311,6 +313,25 @@ func set_difficulty(diff_id: String, slot_path: String = DEFAULT_SLOT_PATH) -> E
 	var s: Dictionary = get_settings()
 	s["difficulty"] = DifficultyConfig.normalize_id(diff_id)
 	return update_settings(s, slot_path)
+
+
+static func sanitize_touch_layout(raw: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if typeof(raw) != TYPE_DICTIONARY:
+		return out
+	for k: Variant in (raw as Dictionary).keys():
+		var cid: String = str(k)
+		var v: Variant = (raw as Dictionary)[k]
+		if typeof(v) != TYPE_DICTIONARY:
+			continue
+		var vd: Dictionary = v
+		out[cid] = {
+			"nx": clampf(float(vd.get("nx", 0.5)), 0.05, 0.95),
+			"ny": clampf(float(vd.get("ny", 0.5)), 0.08, 0.95),
+			"scale": clampf(float(vd.get("scale", 1.0)), 0.60, 1.60),
+			"opacity": clampf(float(vd.get("opacity", 0.78)), 0.25, 1.0),
+		}
+	return out
 
 
 func reset_for_new_game(slot_path: String = DEFAULT_SLOT_PATH) -> Error:

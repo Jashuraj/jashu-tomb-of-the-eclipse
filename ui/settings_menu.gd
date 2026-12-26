@@ -28,6 +28,7 @@ var _open_tween: Tween = null
 @onready var hud_style_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/HudStyleOption
 @onready var touch_mode_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/TouchModeOption
 @onready var difficulty_opt: OptionButton = $SafeArea/Center/Panel/VBox/Grid/DifficultyOption
+@onready var edit_touch_btn: Button = $SafeArea/Center/Panel/VBox/EditTouchBtn
 @onready var save_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/SaveBtn
 @onready var back_btn: Button = $SafeArea/Center/Panel/VBox/BtnRow/BackBtn
 
@@ -108,7 +109,7 @@ func _ready() -> void:
 		master_slider, music_slider, sfx_slider, graphics_opt,
 		touch_opacity_slider, touch_scale_slider, subtitle_opt,
 		hud_style_opt, touch_mode_opt, difficulty_opt,
-		save_btn, back_btn,
+		save_btn, back_btn, edit_touch_btn,
 	]:
 		c.mouse_filter = Control.MOUSE_FILTER_STOP
 	_apply_safe()
@@ -140,6 +141,7 @@ func _ready() -> void:
 	sfx_slider.value_changed.connect(_on_audio_slider_changed)
 	touch_opacity_slider.value_changed.connect(func(_v: float) -> void: _refresh_value_labels())
 	touch_scale_slider.value_changed.connect(func(_v: float) -> void: _refresh_value_labels())
+	edit_touch_btn.pressed.connect(_on_edit_touch_pressed)
 	save_btn.pressed.connect(_on_save_pressed)
 	back_btn.pressed.connect(_on_cancel_pressed)
 	_open_tween = EclipseAAATheme.animate_modal_open(panel, dim_rect)
@@ -216,9 +218,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _on_edit_touch_pressed() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	var editor := TouchHudEditor.new()
+	add_child(editor)
+
+
 func _on_save_pressed() -> void:
 	AudioManager.play_sfx(&"ui_click", 0.04)
 	var collected: Dictionary = collect_settings()
+	var prev_layout: Variant = SaveManager.get_settings().get("touch_layout", {})
+	collected["touch_layout"] = prev_layout if typeof(prev_layout) == TYPE_DICTIONARY else {}
 	SaveManager.update_settings(collected)
 	GameManager.set_difficulty(str(collected.get("difficulty", "medium")))
 	closed.emit()

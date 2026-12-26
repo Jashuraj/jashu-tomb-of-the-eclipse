@@ -51,7 +51,37 @@
       "exit_prop": "res://assets/sprites/props/prop_tomb_arch_exit.png",
       "exit_height_m": 4.2,
       "exit_y_offset": 2.1
-    }
+    },
+    "backdrop_zones": [
+      {
+        "x_min": -100.0,
+        "x_max": 124.0,
+        "biome_mode": "tomb",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
+        "backdrop_y_offset": 0.8,
+        "backdrop_scale": 0.92,
+        "backdrop_tint": "#E6FAF8",
+        "bg_color": "#0F1819",
+        "ambient_color": "#4E6A6C",
+        "ambient_energy": 0.72,
+        "sun_color": "#A7D9DB",
+        "sun_energy": 0.7
+      },
+      {
+        "x_min": 124.0,
+        "x_max": 9999.0,
+        "biome_mode": "tomb",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l18_turquoise_cave.png",
+        "backdrop_y_offset": 0.8,
+        "backdrop_scale": 0.94,
+        "backdrop_tint": "#DDF7F5",
+        "bg_color": "#0D1A1C",
+        "ambient_color": "#476D70",
+        "ambient_energy": 0.74,
+        "sun_color": "#9CE0E2",
+        "sun_energy": 0.72
+      }
+    ]
   },
   "floors": [
     {
@@ -595,13 +625,13 @@
     },
     {
       "id": "L14_WoodBraceA",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         16.0,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -667,13 +697,13 @@
     },
     {
       "id": "L14_WoodBraceB",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         88.0,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -721,13 +751,13 @@
     },
     {
       "id": "W2_L14_Prop2",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         153.0,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -829,13 +859,13 @@
     },
     {
       "id": "W3_L14_Prop4",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         292.2,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,

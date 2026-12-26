@@ -143,7 +143,7 @@
   "checkpoints": [
     {
       "id": "s1r_l16_cp_1",
-      "x": 14.0,
+      "x": 8.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT \u2014 SUMMIT RIDGE"

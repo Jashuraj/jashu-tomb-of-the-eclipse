@@ -25,6 +25,26 @@ func setup(mode: StringName, track_target: Node3D) -> void:
 	_sync_foreground(1.0)
 
 
+func switch_mode(new_mode: StringName) -> void:
+	if _mode == new_mode:
+		return
+	_mode = new_mode
+	for entry: Dictionary in _prop_entries:
+		var node: Node3D = entry.get("node", null) as Node3D
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+	_prop_entries.clear()
+	if _ambient_particles != null and is_instance_valid(_ambient_particles):
+		_ambient_particles.queue_free()
+		_ambient_particles = null
+	if _splash_particles != null and is_instance_valid(_splash_particles):
+		_splash_particles.queue_free()
+		_splash_particles = null
+	_build_edge_silhouettes()
+	_build_biome_particles()
+	_sync_foreground(1.0)
+
+
 func _process(delta: float) -> void:
 	_sync_foreground(clampf(delta * 10.0, 0.0, 1.0))
 

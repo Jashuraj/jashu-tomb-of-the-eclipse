@@ -8,8 +8,8 @@
     "objective_start": "SURVIVE BARGE & BREAK THE FALSE MEMORY",
     "ending_question": "Why did Kareem save the man he was chasing?",
     "ending_summary": "Pink granite barge trench with chains, rockfalls, Kareem's rescue, and full 3-step Mind Room false-memory reveal (D05).",
-    "biome_mode": "ship",
-    "backdrop_path": "res://assets/textures/backgrounds/bg_l12_barge_on_nile.png",
+    "biome_mode": "desert",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l11_nile_barge_day.png",
     "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
     "wall_texture": "res://assets/textures/auction_ship/tex_ship_hull_panel.png",
     "music_explore": "res://assets/audio/music/l12_nile_barge.ogg",
@@ -36,18 +36,18 @@
     },
     "require_enemies_cleared_for_exit": true,
     "visual_parity": {
-      "bg_color": "#0A1422",
-      "ambient_color": "#4E637A",
-      "ambient_energy": 0.78,
-      "sun_color": "#C2D4E8",
-      "sun_energy": 0.7,
+      "bg_color": "#3A3128",
+      "ambient_color": "#9C8E7E",
+      "ambient_energy": 0.86,
+      "sun_color": "#FFEED2",
+      "sun_energy": 0.92,
       "omni_color": "#FFBC75",
       "omni_energy": 1.9,
       "floor_tint": "#9A8682",
       "wall_tint": "#7C7476",
-      "backdrop_y_offset": 2.4,
-      "backdrop_scale": 0.92,
-      "backdrop_tint": "#EDF3FF",
+      "backdrop_y_offset": 1.6,
+      "backdrop_scale": 0.9,
+      "backdrop_tint": "#FFFFFF",
       "exit_prop": "res://assets/sprites/props/prop_exit_zodiac_boat.png",
       "exit_height_m": 1.9,
       "exit_y_offset": 0.95
@@ -800,13 +800,13 @@
     },
     {
       "id": "L11_WoodBrace",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         42.0,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -908,13 +908,13 @@
     },
     {
       "id": "W2_L11_Prop3",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         168.0,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -944,13 +944,13 @@
     },
     {
       "id": "W3_L11_Prop1",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         234.2,
-        0.575,
+        1.92,
         -1.95
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,

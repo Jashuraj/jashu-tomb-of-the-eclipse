@@ -138,6 +138,9 @@ var _active_puzzle_overlay: GlyphPuzzleOverlay = null
 var _collected_key_items: Dictionary = {}
 var _puzzle_counterweights: Dictionary = {}
 
+var _backdrop_layer: BackdropLayer = null
+var _backdrop_zones: Array[Dictionary] = []
+var _active_backdrop_zone_idx: int = -1
 var _trap_controller: TrapSequenceController = null
 var _comic_layer: CanvasLayer = null
 var _active_comic: ComicSequencePlayer = null
@@ -299,6 +302,7 @@ func _physics_process(delta: float) -> void:
 	_hazard_cd = maxf(0.0, _hazard_cd - delta)
 	_update_turrets_and_fumes(delta)
 	_update_allies(delta)
+	_update_backdrop_zones()
 	_update_story_beats()
 	_update_boss_bar()
 	_update_combat_music(delta)
@@ -375,6 +379,9 @@ func _build_backdrop(meta: Dictionary) -> void:
 	var bg := BackdropLayer.new()
 	bg.name = "BackdropLayer"
 	add_child(bg)
+	_backdrop_layer = bg
+	_backdrop_zones.clear()
+	_active_backdrop_zone_idx = -1
 	var mode: StringName = StringName(str(meta.get("biome_mode", "desert")))
 	var pano: String = str(meta.get("backdrop_path", ""))
 	bg.setup(mode, player, pano)
@@ -384,6 +391,49 @@ func _build_backdrop(meta: Dictionary) -> void:
 		var sc: float = float(vp.get("backdrop_scale", 1.0))
 		var bt: Color = Color.from_string(str(vp.get("backdrop_tint", "#FFFFFF")), Color.WHITE)
 		bg.configure_visual_parity(y_off, sc, bt)
+	var zones_raw: Variant = meta.get("backdrop_zones", [])
+	if typeof(zones_raw) == TYPE_ARRAY:
+		for z_raw: Variant in (zones_raw as Array):
+			if typeof(z_raw) == TYPE_DICTIONARY:
+				_backdrop_zones.append(z_raw as Dictionary)
+	if not _backdrop_zones.is_empty():
+		_update_backdrop_zones(true)
+
+
+func _update_backdrop_zones(force: bool = false) -> void:
+	if _backdrop_layer == null or _backdrop_zones.is_empty() or player == null:
+		return
+	var px: float = player.global_position.x
+	var match_idx: int = -1
+	for i: int in _backdrop_zones.size():
+		var z: Dictionary = _backdrop_zones[i]
+		if px >= float(z.get("x_min", -9999.0)) and px < float(z.get("x_max", 99999.0)):
+			match_idx = i
+			break
+	if match_idx < 0 or (not force and match_idx == _active_backdrop_zone_idx):
+		return
+	_active_backdrop_zone_idx = match_idx
+	var z: Dictionary = _backdrop_zones[match_idx]
+	var mode: StringName = StringName(str(z.get("biome_mode", "tomb")))
+	var pano: String = str(z.get("backdrop_path", ""))
+	var y_off: float = float(z.get("backdrop_y_offset", 0.8))
+	var sc: float = float(z.get("backdrop_scale", 0.92))
+	var bt: Color = Color.from_string(str(z.get("backdrop_tint", "#FFFFFF")), Color.WHITE)
+	_backdrop_layer.set_zone_backdrop(mode, pano, y_off, sc, bt)
+	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we != null and we.environment != null:
+		if z.has("bg_color"):
+			we.environment.background_color = Color.from_string(str(z["bg_color"]), we.environment.background_color)
+		if z.has("ambient_color"):
+			we.environment.ambient_light_color = Color.from_string(str(z["ambient_color"]), we.environment.ambient_light_color)
+		if z.has("ambient_energy"):
+			we.environment.ambient_light_energy = float(z["ambient_energy"])
+	var sun: DirectionalLight3D = get_node_or_null("SunLight") as DirectionalLight3D
+	if sun != null:
+		if z.has("sun_color"):
+			sun.light_color = Color.from_string(str(z["sun_color"]), sun.light_color)
+		if z.has("sun_energy"):
+			sun.light_energy = float(z["sun_energy"])
 
 
 func _add_box(node_name: String, pos: Vector3, sz: Vector3, mat: StandardMaterial3D, layer: int = 1) -> StaticBody3D:
@@ -531,9 +581,11 @@ func _build_traversals() -> void:
 		var base_fl: float = _floor_top_y_under_x(lx)
 		var leg_h: float = maxf(0.5, (ly - 0.4) - base_fl)
 		var leg_cy: float = base_fl + leg_h * 0.5
-		var plat := _add_box(lid + "_Platform", Vector3(lx, ly - 0.2, -0.35), Vector3(lw, 0.4, 1.3), _mat_steel, 1)
-		_add_box(lid + "_LegL", Vector3(lx - lw * 0.42, leg_cy, -0.85), Vector3(0.26, leg_h, 0.26), _mat_steel, 0)
-		_add_box(lid + "_LegR", Vector3(lx + lw * 0.42, leg_cy, -0.85), Vector3(0.26, leg_h, 0.26), _mat_steel, 0)
+		var is_modern_ledge: bool = level_num in [3, 4, 9, 10, 11]
+		var ledge_mat: StandardMaterial3D = _mat_steel if is_modern_ledge else _mat_wall
+		var plat := _add_box(lid + "_Platform", Vector3(lx, ly - 0.2, -0.35), Vector3(lw, 0.4, 1.3), _mat_steel if is_modern_ledge else _mat_floor, 1)
+		_add_box(lid + "_LegL", Vector3(lx - lw * 0.42, leg_cy, -0.85), Vector3(0.26, leg_h, 0.26), ledge_mat, 0)
+		_add_box(lid + "_LegR", Vector3(lx + lw * 0.42, leg_cy, -0.85), Vector3(0.26, leg_h, 0.26), ledge_mat, 0)
 		var ledge := ClimbableLedge.new()
 		ledge.name = lid
 		ledge.ledge_id = lid
@@ -663,6 +715,9 @@ func _build_gates_levers_puzzles() -> void:
 			var b_end: float = float(cd.get("bridge_end_y", -0.15))
 			var bw: float = float(cd.get("bridge_w", 2.8))
 			var slab := _add_box(pid + "_CounterweightSlab", Vector3(sx, s_start, -1.05), Vector3(1.15, 1.45, 0.9), _mat_wall, 0)
+			# Attach overhead iron guide chain so counterweight never visually floats in mid-air.
+			var guide_chain := _add_box(pid + "_CounterweightChain", Vector3(sx, s_start + 2.4, -1.05), Vector3(0.14, 4.8, 0.14), _mat_steel, 0)
+			guide_chain.name = pid + "_CounterweightChain"
 			var bridge := _add_box(pid + "_CounterweightBridge", Vector3(bx, b_start, 0.0), Vector3(bw, 0.36, 2.2), _mat_steel, 1)
 			_puzzle_counterweights[pid] = {
 				"slab": slab, "s_end": s_end,
@@ -709,13 +764,14 @@ func _build_gates_levers_puzzles() -> void:
 			pz_tex_p = "res://assets/sprites/props/prop_mirror_plate.png"
 		elif pz_skin == "switch":
 			pz_tex_p = "res://assets/sprites/props/prop_cell_switch.png"
-		var ped: Node3D = _add_box(pid + "_Console", Vector3(px, py + 0.65, -0.7), Vector3(1.2, 1.3, 0.7), _mat_chalk, 0)
+		var ped_y_off: float = 0.12 if pz_skin == "pressure" else 0.65
+		var ped: Node3D = _add_box(pid + "_Console", Vector3(px, py + ped_y_off, -0.7), Vector3(1.2, 0.24 if pz_skin == "pressure" else 1.3, 0.7), _mat_chalk, 0)
 		if ResourceLoader.exists(pz_tex_p):
 			var psp := Sprite3D.new()
 			psp.texture = load(pz_tex_p) as Texture2D
 			psp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 			psp.pixel_size = 0.0038
-			psp.position = Vector3(0.0, 0.08, 0.0)
+			psp.position = Vector3(0.0, 0.04 if pz_skin == "pressure" else 0.08, 0.0)
 			ped.add_child(psp)
 			for ch: Node in ped.get_children():
 				if ch is MeshInstance3D:
@@ -766,7 +822,8 @@ func _build_traps_and_hazards() -> void:
 			"pendulum":
 				var pb := PendulumBladeTrap.new()
 				pb.name = tid
-				pb.position = Vector3(tx, ty + 3.8, 0.0)
+				pb.arm_length_m = 3.05
+				pb.position = Vector3(tx, ty + 4.05, 0.0)
 				pb.damage = int(tr.get("damage", 24))
 				pb.phase_offset = float(tr.get("phase_offset", 0.0))
 				interactables_root.add_child(pb)
@@ -977,6 +1034,8 @@ func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
 		"nour":
 			sheet_p = "res://assets/sprites/npcs/nour_sheet.png"
 			meta_p = "res://assets/sprites/npcs/nour_sheet_meta.json"
+			walk_sheet_p = "res://assets/sprites/npcs/nour_walk_strip.png"
+			walk_meta_p = "res://assets/sprites/npcs/nour_walk_strip_meta.json"
 			idle_key = "nour_idle"
 			talk_key = "nour_talk"
 		"khaled":
@@ -992,6 +1051,8 @@ func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
 		"kareem_ally":
 			sheet_p = "res://assets/sprites/enemies/boss_kareem_sheet.png"
 			meta_p = "res://assets/sprites/enemies/boss_kareem_sheet_meta.json"
+			walk_sheet_p = "res://assets/sprites/enemies/boss_kareem_walk_strip.png"
+			walk_meta_p = "res://assets/sprites/enemies/boss_kareem_walk_strip_meta.json"
 			cell = 320
 			idle_key = "ally_idle"
 			atk_key = "boss_attack"
@@ -1480,8 +1541,10 @@ func _update_allies(delta: float) -> void:
 		var span: Vector2 = _floor_span_under_x(node.position.x)
 		# Advance across bridged gap once player safely stands on the next deck.
 		var p_span: Vector2 = _floor_span_under_x(px)
+		var ally_moving: bool = false
 		if p_span != span and absf(px - node.position.x) > 4.0 and best_enemy == null:
 			node.position.x = lerpf(node.position.x, clampf(px - 2.2, p_span.x, p_span.y), minf(1.0, delta * 2.5))
+			ally_moving = true
 		else:
 			var clamped_tx: float = clampf(target_x, span.x, span.y)
 			var dx: float = clamped_tx - node.position.x
@@ -1489,8 +1552,14 @@ func _update_allies(delta: float) -> void:
 				node.position.x += signf(dx) * float(a["move_speed"]) * delta
 				node.position.x = clampf(node.position.x, span.x, span.y)
 				a["facing"] = 1 if dx > 0.0 else -1
+				ally_moving = true
 		if sp != null:
 			sp.flip_h = (int(a["facing"]) < 0)
+			if float(a["atk_timer"]) <= 0.0 and sp.sprite_frames != null:
+				if ally_moving and sp.sprite_frames.has_animation(&"walk") and sp.animation != &"walk":
+					sp.play(&"walk")
+				elif not ally_moving and sp.sprite_frames.has_animation(&"idle") and sp.animation != &"idle":
+					sp.play(&"idle")
 		if best_enemy != null and absf(best_enemy.global_position.x - node.global_position.x) <= 2.3 and float(a["cooldown"]) <= 0.0:
 			a["cooldown"] = 1.35
 			a["atk_timer"] = 0.42

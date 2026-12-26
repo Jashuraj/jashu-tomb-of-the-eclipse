@@ -52,7 +52,37 @@
       "exit_prop": "res://assets/sprites/props/prop_tomb_arch_exit.png",
       "exit_height_m": 4.2,
       "exit_y_offset": 2.1
-    }
+    },
+    "backdrop_zones": [
+      {
+        "x_min": -100.0,
+        "x_max": 106.0,
+        "biome_mode": "tomb",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l06_sand_warden_arena.png",
+        "backdrop_y_offset": 0.8,
+        "backdrop_scale": 0.92,
+        "backdrop_tint": "#FFF5E6",
+        "bg_color": "#19130D",
+        "ambient_color": "#6B5640",
+        "ambient_energy": 0.72,
+        "sun_color": "#EED09B",
+        "sun_energy": 0.78
+      },
+      {
+        "x_min": 106.0,
+        "x_max": 9999.0,
+        "biome_mode": "tomb",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l6_two_doors.png",
+        "backdrop_y_offset": 0.8,
+        "backdrop_scale": 0.94,
+        "backdrop_tint": "#F5E2C4",
+        "bg_color": "#17110B",
+        "ambient_color": "#69543F",
+        "ambient_energy": 0.72,
+        "sun_color": "#E8C48B",
+        "sun_energy": 0.72
+      }
+    ]
   },
   "floors": [
     {
@@ -592,13 +622,13 @@
     },
     {
       "id": "L06_ReliefClaw",
-      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "asset": "res://assets/sprites/props/prop_claw_marks_wall_decal.png",
       "position": [
-        54.0,
-        1.299,
-        -2.6
+        88.5,
+        1.85,
+        -2.5
       ],
-      "scale": 0.00352,
+      "scale": 0.0046,
       "rotation_degrees": [
         0.0,
         0.0,

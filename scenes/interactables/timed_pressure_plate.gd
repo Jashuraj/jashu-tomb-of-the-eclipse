@@ -59,8 +59,8 @@ func _build_visuals() -> void:
 		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		sp.shaded = true
-		sp.pixel_size = 2.15 / maxf(float(tex.get_width()), 1.0)
-		sp.position = Vector3(0.0, 0.34, 0.20)
+		sp.pixel_size = 2.05 / maxf(float(tex.get_width()), 1.0)
+		sp.position = Vector3(0.0, 0.06, 0.05)
 		_plate_mesh.add_child(sp)
 		_plate_mesh.transparency = 1.0
 

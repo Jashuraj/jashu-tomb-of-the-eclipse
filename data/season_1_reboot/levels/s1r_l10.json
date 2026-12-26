@@ -706,13 +706,13 @@
     },
     {
       "id": "L10_WoodTower",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         65.0,
-        0.575,
+        1.92,
         -2.05
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -814,13 +814,13 @@
     },
     {
       "id": "W3_L10_Prop3",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         270.2,
-        0.575,
+        1.92,
         -2.05
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,

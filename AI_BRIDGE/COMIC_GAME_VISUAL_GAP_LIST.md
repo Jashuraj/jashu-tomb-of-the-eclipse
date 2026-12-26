@@ -52,3 +52,29 @@
 - **Boss sheets**: `boss_sand_warden_sheet.png`, `boss_gunship_rig.png`, `boss_rashid_sheet.png` + `boss_rashid_surrender_strip.png`, `boss_kareem_sheet.png` + `boss_kareem_surrender_strip.png` — all match comic character designs.
 - **Enemy sheets**: `linen_husk_sheet.png`, `tomb_crawler_sheet.png`, `khopesh_guardian_sheet.png`, `scarab_swarm_sheet.png`, `smuggler_sheet.png`, `knife_flanker_sheet.png`, `ironwing_rifle_sheet.png`, `ironwing_shield_sheet.png`, `breacher_shotgun_sheet.png`, `cultist_brute_sheet.png`, `saboteur_grenadier_sheet.png`.
 - **Exits**: `prop_metro_train.png` (L03), `prop_exit_zodiac_boat.png` (L04, L11), `prop_escape_van.png` (L01, L07), `prop_blast_shutter_side.png` (L09, L10), `prop_iron_gate_side.png` (L12), `prop_tomb_arch_exit.png` (L05, L06, L08, L13–L16).
+
+
+---
+
+## Final Traversal Pass — Updated `MUST GENERATE` Queue (`MG-01`..`MG-10`)
+
+Full copy-paste prompts with all 11 required fields live in [FULL_L01_L16_VISUAL_TRAVERSAL_AND_ASSET_REQUESTS.md](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/FULL_L01_L16_VISUAL_TRAVERSAL_AND_ASSET_REQUESTS.md):
+- `MG-01`: `bg_l01_cargo_hold_interior.png` (L01 interior cargo hold backdrop).
+- `MG-02`: `bg_l04_ship_vault_interior.png` (L04 interior ship vault backdrop).
+- `MG-03`: `prop_spike_trap.png` (flat orthographic side-view spike bar).
+- `MG-04`: `prop_pendulum_blade.png` (clean vertical crescent blade, zero olive fringe).
+- `MG-05`: `prop_pressure_plate.png` (flat orthographic side-view floor switch).
+- `MG-06`: `prop_wood_support.png` (vertical timber mine/quarry support post replacing packing crate).
+- `MG-07`: `bg_l08_red_pyramid_exterior.png` (L08 optional exterior entry approach).
+- `MG-08`: `bg_l11_nile_quarry_daylight.png` (L11 daylight pink granite Nile river vista).
+- `MG-09`: `assets/comics/season_1/level_09/opening_02.webp` (missing L09 comic panel 2; Jashu refs attached first/second).
+- `MG-10`: `prop_crumbling_slab.png` (flat orthographic side-view cracked stone slab).
+- **Resolved this pass:** `bg_l7_the_angle_breaks.png`, `bg_l6_two_doors.png`, and `bg_l18_turquoise_cave.png` are now actively wired via `backdrop_zones`. `user_approved` remains `false`.
+
+
+---
+
+## Resolution Status — After Creator-Supplied Asset Integration
+
+- **Resolved:** `A-01 / MG-09` (`L09/opening_02.webp`), `B-01` (`boss_kareem_walk_strip.png`), `B-02` (`prop_museum_statue_erased.png`), `B-04` (`boss_sand_warden_roar_strip.png`), `B-06 / MG-08` (`bg_l11_nile_barge_day.png`), `B-07 / MG-06` (`prop_mine_timber_post.png`), `B-08` (3 windup strips staged; note newer `cultist_brute_windup_strip_67f7df9b.png` present in `raw_art/STORY NOVELS/`), `B-09` (`nour_walk_strip.png`, `khaled_tea_strip.png` staged), `C-01` (`prop_claw_marks_wall_decal.png`, `prop_wrapped_figure_mural.png`), `C-02` (`prop_desert_camp_tent.png`), `C-03` (`prop_vision_golden_cup.png`), **`MG-01`** (`bg_l01_cargo_hold_interior.png`), **`MG-02`** (`bg_l04_ship_vault_interior.png`), **`MG-03`** (flat 9-spike `prop_spike_trap.png`, full `1.0` reveal), **`MG-04`** (dead-center `prop_pendulum_blade.png`, `0.00 px` skew), **`MG-05`** (flat side-view `prop_pressure_plate.png`).
+- **Remaining Optional Only (Category D — Zero Blocking Category A Assets):** `MG-07` (`bg_l08_red_pyramid_exterior.png`), `MG-10` (`prop_crumbling_slab.png`), `B-05` (`boss_gunship_rig_wrecked.png`). Minor visual follow-up: existing dark-blue corrugated shipping wall in L01 cargo hold covers the right half of `bg_l01_cargo_hold_interior.png`. `user_approved` remains `false`.

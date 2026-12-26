@@ -2,7 +2,7 @@
   "level": 9,
   "sequence_type": "opening",
   "title": "THE UNFINISHED OBELISK",
-  "art_status": "partially_illustrated_panels",
+  "art_status": "user_illustrated_panels",
   "provisional_story": true,
   "scenes": [
     {
@@ -20,7 +20,7 @@
       "speaker": "NOUR",
       "title": "THE UNFINISHED OBELISK",
       "time_tag": "ASWAN GRANITE QUARRY",
-      "image": "res://assets/textures/backgrounds/bg_l10_aswan_quarry.png",
+      "image": "res://assets/comics/season_1/level_09/opening_02.webp",
       "vo_path": "res://assets/audio/voice/s1/unified/comic_l09_open_02_e9a844a0.ogg",
       "subtitle": "Disable the automated turrets with the operator lever first.",
       "duration_sec": 4.8

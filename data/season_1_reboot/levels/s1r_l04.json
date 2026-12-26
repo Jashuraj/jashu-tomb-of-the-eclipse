@@ -51,7 +51,65 @@
       "exit_prop": "res://assets/sprites/props/prop_exit_zodiac_boat.png",
       "exit_height_m": 1.9,
       "exit_y_offset": 0.95
-    }
+    },
+    "backdrop_zones": [
+      {
+        "x_min": -100.0,
+        "x_max": 86.0,
+        "biome_mode": "ship",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
+        "backdrop_y_offset": 2.8,
+        "backdrop_scale": 0.92,
+        "backdrop_tint": "#FFFFFF",
+        "bg_color": "#0F1722",
+        "ambient_color": "#4F6072",
+        "ambient_energy": 0.72,
+        "sun_color": "#B8CFE6",
+        "sun_energy": 0.78
+      },
+      {
+        "x_min": 86.0,
+        "x_max": 184.0,
+        "biome_mode": "tomb",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l04_ship_vault_interior.png",
+        "backdrop_y_offset": 0.6,
+        "backdrop_scale": 0.92,
+        "backdrop_tint": "#F5EAD8",
+        "bg_color": "#141614",
+        "ambient_color": "#646152",
+        "ambient_energy": 0.72,
+        "sun_color": "#EED6A6",
+        "sun_energy": 0.72
+      },
+      {
+        "x_min": 184.0,
+        "x_max": 232.0,
+        "biome_mode": "ship",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
+        "backdrop_y_offset": 2.8,
+        "backdrop_scale": 0.92,
+        "backdrop_tint": "#FFFFFF",
+        "bg_color": "#0F1722",
+        "ambient_color": "#4F6072",
+        "ambient_energy": 0.72,
+        "sun_color": "#B8CFE6",
+        "sun_energy": 0.78
+      },
+      {
+        "x_min": 232.0,
+        "x_max": 9999.0,
+        "biome_mode": "tomb",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l04_ship_vault_interior.png",
+        "backdrop_y_offset": 0.6,
+        "backdrop_scale": 0.92,
+        "backdrop_tint": "#FFEED2",
+        "bg_color": "#151412",
+        "ambient_color": "#6B604C",
+        "ambient_energy": 0.74,
+        "sun_color": "#F2CE8E",
+        "sun_energy": 0.76
+      }
+    ]
   },
   "floors": [
     {
@@ -704,13 +762,13 @@
     },
     {
       "id": "Ballast_WoodSupport",
-      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         142.0,
-        0.575,
+        1.92,
         -1.85
       ],
-      "scale": 0.0028,
+      "scale": 0.005,
       "rotation_degrees": [
         0.0,
         0.0,

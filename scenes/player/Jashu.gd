@@ -36,6 +36,33 @@ const AFTERIMAGE_POOL_SIZE: int = 3
 const AFTERIMAGE_DURATION: float = 0.20
 const BASE_SPRITE_Y: float = 0.96
 const BOOT_BASELINE_OFFSET_Y: float = 0.064
+const ANIM_VISUAL_SCALE_NORM: Dictionary = {
+	&"idle": 1.00,
+	&"walk": 0.93,
+	&"run": 0.93,
+	&"jump": 0.80,
+	&"fall": 0.78,
+	&"lane_hop": 0.79,
+	&"wall_run": 0.83,
+	&"dodge": 0.78,
+	&"slash_1": 0.92,
+	&"slash_2": 0.92,
+	&"slash_3": 0.92,
+	&"slash_combo": 0.92,
+	&"shoot_aim": 0.91,
+	&"parry": 0.91,
+	&"hurt": 0.95,
+	&"stone_recall_kneel": 0.92,
+	&"mind_cast": 0.93,
+	&"death": 0.90,
+	&"ledge_grab": 1.00,
+	&"ledge_hang": 1.00,
+	&"ledge_shimmy_left": 1.00,
+	&"ledge_shimmy_right": 1.00,
+	&"ledge_pull_up": 1.00,
+	&"ledge_drop": 1.00,
+	&"ledge_corner_transfer": 1.00,
+}
 const AIM_SNAP_SCREEN_PX: float = 120.0
 const AUTO_TARGET_BG_RANGE: float = 22.0
 const POINT_BLANK_RANGE: float = 1.6
@@ -730,8 +757,13 @@ func _update_contact_shadow() -> void:
 	_contact_shadow_mat.albedo_color.a = clampf(0.76 * factor * factor, 0.14, 0.76)
 
 
+func get_visual_norm_scale(anim_name: StringName) -> float:
+	return float(ANIM_VISUAL_SCALE_NORM.get(anim_name, 1.0))
+
+
 func _pulse_squash(target_scale: Vector2) -> void:
-	_visual_scale = target_scale
+	# Keep subtle tactile feedback without inflating or shrinking Jashu's apparent body size.
+	_visual_scale = Vector2(clampf(target_scale.x, 0.985, 1.015), clampf(target_scale.y, 0.985, 1.015))
 	_visual_scale_vel = Vector2.ZERO
 
 
@@ -786,12 +818,15 @@ func _update_visual_juice(delta: float) -> void:
 			visual_z = lerpf(_active_ledge.hang_visual_z_offset, 0.0, meased)
 		else:
 			visual_z = _active_ledge.hang_visual_z_offset
-	# Anchor scale + lean strictly at Jashu's boot baseline without moving physics collider.
-	sprite.scale = Vector3(sx, sy, 1.0)
+	var norm_s: float = get_visual_norm_scale(current_state)
+	var eff_sx: float = sx * norm_s
+	var eff_sy: float = sy * norm_s
+	# Anchor normalized scale + lean strictly at Jashu's boot baseline without moving physics collider.
+	sprite.scale = Vector3(eff_sx, eff_sy, 1.0)
 	sprite.rotation = Vector3(0.0, 0.0, _visual_lean_rad)
 	sprite.position = Vector3(
-		-BASE_SPRITE_Y * sy * sin(_visual_lean_rad),
-		BOOT_BASELINE_OFFSET_Y + BASE_SPRITE_Y * sy * cos(_visual_lean_rad) + bob_y,
+		-BASE_SPRITE_Y * eff_sy * sin(_visual_lean_rad),
+		BOOT_BASELINE_OFFSET_Y + BASE_SPRITE_Y * eff_sy * cos(_visual_lean_rad) + bob_y,
 		visual_z
 	)
 	if _carry_socket != null:

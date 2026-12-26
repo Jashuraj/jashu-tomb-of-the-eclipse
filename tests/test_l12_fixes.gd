@@ -127,7 +127,9 @@ func _run_all() -> void:
 				var c1: Color = sh1.get_pixel(x, y)
 				if c1.a > 0.5 and c1.r > c1.b + 0.25:
 					s1_warm += 1
-				var c2: Color = sh2.get_pixel(x, y)
+		for y2: int in range(0, sh2.get_height(), 4):
+			for x2: int in range(0, sh2.get_width(), 4):
+				var c2: Color = sh2.get_pixel(x2, y2)
 				if c2.a > 0.5 and c2.b > c2.r + 0.20 and c2.g > c2.r + 0.20:
 					s2_cyan += 1
 		_assert(s1_warm > 50, "Shard 1 must be amber (warm_px=%d)" % s1_warm)

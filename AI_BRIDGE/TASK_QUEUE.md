@@ -158,3 +158,17 @@ The user has played through the campaign and reports clearing all levels in roug
   - **Pending:** run `test_s1_audio_pack.tscn`, `test_dialogue_and_audio.tscn`, all nine campaign suites, then perform PC + Android audio audition. Do not report post-removal tests as passed until they have run.
   - D08 remains protected; `user_approved` remains `false`.
 
+
+
+## Final Traversal Directive Updates (Post-`7dc394c`)
+- [x] **T-035:** Pushed validated Batch 1, Batch 2, L12 fixes, amber Shard 1, and trap audio gating (`7dc394c` on `ai/season1-production`, D08 excluded).
+- [x] **T-036:** Completed 44-zone live GPU traversal (`L01–L16`, `1280x720`, `gl_compatibility`) + fixed L05/L06/L14/L15 zone transitions, pendulums, floor spikes, pressure plates, counterweight chain, L16 checkpoint overlap, ancient ledges, and green mipmap bleed across 24 props.
+- [x] **T-037:** Delivered `FULL_L01_L16_VISUAL_TRAVERSAL_AND_ASSET_REQUESTS.md` with categorized `MG-01`..`MG-10` copy-paste prompts + 3 proof sheets.
+- [ ] **T-038:** Generate and integrate `MG-01`..`MG-10` (creator-paced), then run final user playtest review (`user_approved: false`).
+
+
+## Creator Assets & Jashu Scale Consistency
+- [x] **T-039:** Integrated 15 creator-supplied assets from `raw_art/STORY NOVELS/` (`L09_OPENING_02`, `bg_l11_nile_barge_day`, `prop_museum_statue_erased`, `prop_mine_timber_post`, `boss_kareem_walk_strip`, `boss_sand_warden_roar_strip`, `prop_claw_marks_wall_decal`, `prop_wrapped_figure_mural`, `prop_desert_camp_tent`, `prop_vision_golden_cup`, `nour_walk_strip`, `khaled_tea_strip`, 3 windup strips).
+- [x] **T-040:** Fixed P0 Jashu sprite scale consistency across all 24 animations (`ANIM_VISUAL_SCALE_NORM`, clamped `_pulse_squash`, constant `cam_z=11.5`), locked `jashu_sheet.png` bit-for-bit unchanged.
+- [x] **T-042:** Installed, reimported, captured, and verified `MG-01`, `MG-02`, `MG-03`, `MG-04`, `MG-05` from `raw_art/STORY NOVELS/` (all 5 affected regression suites `EXIT=0`, `ERR=0`; `new_5_mg_proof_sheet.png`).
+- [ ] **T-041:** Optional remaining polish assets only (`MG-07` `bg_l08_red_pyramid_exterior.png`, `MG-10` `prop_crumbling_slab.png`, `B-05` `boss_gunship_rig_wrecked.png`) + optional L01 hold rear shipping wall visibility tweak.

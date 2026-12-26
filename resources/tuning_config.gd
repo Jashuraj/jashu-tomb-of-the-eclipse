@@ -35,7 +35,7 @@ extends Resource
 @export_group("Camera")
 @export var camera_fov: float = 42.0
 @export var camera_z_offset: float = 11.5
-@export var camera_wall_run_z_offset: float = 13.0
+@export var camera_wall_run_z_offset: float = 11.5
 @export var camera_y_offset: float = 2.2
 @export var camera_pitch_degrees: float = -7.0
 @export var camera_look_ahead_x: float = 1.5

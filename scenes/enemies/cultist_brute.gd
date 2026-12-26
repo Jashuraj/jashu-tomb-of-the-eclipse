@@ -9,6 +9,7 @@ signal posture_broken(enemy: CultistBrute)
 
 const SHEET_PATH: String = "res://assets/sprites/enemies/cultist_brute_sheet.png"
 const META_PATH: String = "res://assets/sprites/enemies/cultist_brute_sheet_meta.json"
+const WINDUP_STRIP_PATH: String = "res://assets/sprites/enemies/cultist_brute_windup_strip.png"
 const FRAME_SIZE: int = 320
 const GRAVITY: float = 24.0
 
@@ -163,8 +164,20 @@ func _build_frames(sheet: Texture2D) -> SpriteFrames:
 	if anims.has("heavy_slam_red"):
 		var sfs: Array = anims["heavy_slam_red"]["frames"]
 		add_cells.call(&"heavy_slam_red", sfs, 7.0, false)
-		if sfs.size() >= 5:
+		if ResourceLoader.exists(WINDUP_STRIP_PATH):
+			var wtex: Texture2D = load(WINDUP_STRIP_PATH) as Texture2D
+			if wtex != null and wtex.get_width() >= 1024 and wtex.get_height() >= 256:
+				sf.add_animation(&"slam_windup")
+				sf.set_animation_speed(&"slam_windup", 5.6)
+				sf.set_animation_loop(&"slam_windup", false)
+				for wi: int in range(4):
+					var watlas := AtlasTexture.new()
+					watlas.atlas = wtex
+					watlas.region = Rect2(wi * 256, 0, 256, 256)
+					sf.add_frame(&"slam_windup", watlas)
+		elif sfs.size() >= 5:
 			add_cells.call(&"slam_windup", [sfs[0], sfs[1]], 3.5, false)
+		if sfs.size() >= 5:
 			add_cells.call(&"slam_hit", [sfs[2], sfs[3], sfs[4]], 10.0, false)
 	if anims.has("stagger"):
 		add_cells.call(&"stagger", anims["stagger"]["frames"], 5.0, false)

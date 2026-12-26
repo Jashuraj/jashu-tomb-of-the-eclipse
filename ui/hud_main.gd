@@ -268,6 +268,7 @@ func _ready() -> void:
 	)
 
 	_setup_touch_controls()
+	call_deferred("_capture_touch_defaults")
 	_touch_detected = _detect_touch_platform()
 	_apply_hud_settings(SaveManager.get_settings())
 	_refresh_touch_visibility()
@@ -1152,6 +1153,121 @@ func _setup_touch_controls() -> void:
 
 var _btn_tgt_prev: Button = null
 var _btn_tgt_next: Button = null
+var _touch_defaults: Dictionary = {}
+
+
+func _get_touch_control_map() -> Dictionary:
+	var m: Dictionary = {
+		"dpad": dpad_anchor,
+		"btn_jump": btn_jump,
+		"btn_sword": btn_sword,
+		"btn_parry": btn_parry,
+		"btn_shoot": btn_shoot,
+		"btn_dodge": btn_dodge,
+		"btn_craft": btn_craft,
+		"btn_cycle_power": btn_cycle_power,
+		"btn_power": btn_power,
+	}
+	if _btn_tgt_prev != null:
+		m["btn_tgt_prev"] = _btn_tgt_prev
+	if _btn_tgt_next != null:
+		m["btn_tgt_next"] = _btn_tgt_next
+	return m
+
+
+func _capture_touch_defaults() -> void:
+	if not _touch_defaults.is_empty():
+		return
+	var ctrl_map: Dictionary = _get_touch_control_map()
+	for cid: String in ctrl_map.keys():
+		var c: Control = ctrl_map[cid] as Control
+		if c == null:
+			continue
+		_touch_defaults[cid] = {
+			"anchor_left": c.anchor_left,
+			"anchor_top": c.anchor_top,
+			"anchor_right": c.anchor_right,
+			"anchor_bottom": c.anchor_bottom,
+			"offset_left": c.offset_left,
+			"offset_top": c.offset_top,
+			"offset_right": c.offset_right,
+			"offset_bottom": c.offset_bottom,
+			"position": c.position,
+			"size": c.size,
+		}
+	_apply_touch_layout(SaveManager.get_settings())
+
+
+func _apply_touch_layout(settings: Dictionary) -> void:
+	var op: float = clampf(float(settings.get("touch_opacity", 0.78)), 0.30, 1.0)
+	var sc: float = clampf(float(settings.get("touch_scale", 1.0)), 0.75, 1.35)
+	var raw_layout: Variant = settings.get("touch_layout", {})
+	var layout: Dictionary = raw_layout if typeof(raw_layout) == TYPE_DICTIONARY else {}
+	var has_custom: bool = not layout.is_empty()
+	if not has_custom:
+		touch_root.modulate.a = op
+		dpad_anchor.offset_transform_enabled = true
+		dpad_anchor.offset_transform_pivot_ratio = Vector2(0.0, 1.0)
+		dpad_anchor.offset_transform_scale = Vector2(sc, sc)
+		action_arc.offset_transform_enabled = true
+		action_arc.offset_transform_pivot_ratio = Vector2(1.0, 1.0)
+		action_arc.offset_transform_scale = Vector2(sc, sc)
+		var ctrl_map_def: Dictionary = _get_touch_control_map()
+		for cid: String in _touch_defaults.keys():
+			var c_def: Control = ctrl_map_def.get(cid, null) as Control
+			if c_def == null:
+				continue
+			var df: Dictionary = _touch_defaults[cid]
+			c_def.anchor_left = float(df["anchor_left"])
+			c_def.anchor_top = float(df["anchor_top"])
+			c_def.anchor_right = float(df["anchor_right"])
+			c_def.anchor_bottom = float(df["anchor_bottom"])
+			c_def.offset_left = float(df["offset_left"])
+			c_def.offset_top = float(df["offset_top"])
+			c_def.offset_right = float(df["offset_right"])
+			c_def.offset_bottom = float(df["offset_bottom"])
+			c_def.pivot_offset = Vector2.ZERO
+			c_def.scale = Vector2.ONE
+			c_def.modulate.a = 1.0
+		return
+
+	# Custom per-control coordinates, scale, and opacity across full viewport.
+	touch_root.modulate.a = 1.0
+	dpad_anchor.offset_transform_enabled = false
+	dpad_anchor.offset_transform_scale = Vector2.ONE
+	action_arc.offset_transform_enabled = false
+	action_arc.offset_transform_scale = Vector2.ONE
+	var vp_sz: Vector2 = get_viewport().get_visible_rect().size
+	if vp_sz.x <= 10.0 or vp_sz.y <= 10.0:
+		vp_sz = Vector2(1280.0, 720.0)
+	var ctrl_map: Dictionary = _get_touch_control_map()
+	for cid: String in ctrl_map.keys():
+		var c: Control = ctrl_map[cid] as Control
+		if c == null:
+			continue
+		if layout.has(cid) and typeof(layout[cid]) == TYPE_DICTIONARY:
+			var entry: Dictionary = layout[cid]
+			var c_sc: float = clampf(float(entry.get("scale", sc)), 0.60, 1.60)
+			var c_op: float = clampf(float(entry.get("opacity", op)), 0.25, 1.0)
+			var base_sz: Vector2 = (_touch_defaults[cid]["size"] as Vector2) if _touch_defaults.has(cid) else c.size
+			if base_sz.x <= 1.0 or base_sz.y <= 1.0:
+				base_sz = c.custom_minimum_size
+			var target_center := Vector2(
+				clampf(float(entry.get("nx", 0.5)), 0.05, 0.95) * vp_sz.x,
+				clampf(float(entry.get("ny", 0.5)), 0.08, 0.95) * vp_sz.y
+			)
+			c.anchor_left = 0.0
+			c.anchor_top = 0.0
+			c.anchor_right = 0.0
+			c.anchor_bottom = 0.0
+			c.size = base_sz
+			c.pivot_offset = base_sz * 0.5
+			c.scale = Vector2(c_sc, c_sc)
+			c.modulate.a = c_op
+			c.global_position = target_center - base_sz * 0.5
+		else:
+			c.modulate.a = op
+			c.scale = Vector2(sc, sc)
 
 
 func _build_touch_target_switch_buttons() -> void:
@@ -1202,6 +1318,8 @@ func _apply_safe_area_margins() -> void:
 	boss_bar_panel.custom_minimum_size.x = boss_w
 	boss_hp_bar.custom_minimum_size.x = boss_w - 36.0
 	boss_posture_bar.custom_minimum_size.x = boss_w - 36.0
+	if not _touch_defaults.is_empty():
+		call_deferred("_apply_touch_layout", SaveManager.get_settings())
 
 
 func _detect_touch_platform() -> bool:
@@ -1219,15 +1337,7 @@ func _detect_touch_platform() -> bool:
 
 
 func _apply_hud_settings(settings: Dictionary) -> void:
-	var op: float = clampf(float(settings.get("touch_opacity", 0.78)), 0.30, 1.0)
-	var sc: float = clampf(float(settings.get("touch_scale", 1.0)), 0.75, 1.35)
-	touch_root.modulate.a = op
-	dpad_anchor.offset_transform_enabled = true
-	dpad_anchor.offset_transform_pivot_ratio = Vector2(0.0, 1.0)
-	dpad_anchor.offset_transform_scale = Vector2(sc, sc)
-	action_arc.offset_transform_enabled = true
-	action_arc.offset_transform_pivot_ratio = Vector2(1.0, 1.0)
-	action_arc.offset_transform_scale = Vector2(sc, sc)
+	_apply_touch_layout(settings)
 	var desired_style: String = str(settings.get("hud_style", "noir"))
 	if desired_style != _hud_style:
 		_apply_hud_style(desired_style)

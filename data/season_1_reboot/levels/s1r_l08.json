@@ -889,6 +889,24 @@
       "depth_layer": "background",
       "flip_h": true,
       "collision": false
+    },
+    {
+      "id": "L08_WrappedMural",
+      "asset": "res://assets/sprites/props/prop_wrapped_figure_mural.png",
+      "position": [
+        96.5,
+        1.5,
+        -2.45
+      ],
+      "scale": 0.0052,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
     }
   ]
 }

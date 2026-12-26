@@ -186,7 +186,7 @@ func _run_all() -> void:
 	_assert(player.current_state == &"idle", "Player must settle into idle state (got %s)" % String(player.current_state))
 	_assert(sp.frame == 0 and (is_equal_approx(sp.speed_scale, 0.0) or not sp.is_playing()), "Idle must lock frame 0 without morph flicker")
 	var sy0: float = sp.scale.y
-	for _i: int in 12:
+	for _i: int in 18:
 		player._process(0.05)
 	_assert(sp.frame == 0, "Idle frame must remain locked at 0 after breathing ticks")
 	_assert(absf(sp.scale.y - sy0) > 0.002, "Procedural breathing did not animate scale.y (%.4f -> %.4f)" % [sy0, sp.scale.y])
@@ -200,11 +200,12 @@ func _run_all() -> void:
 	_assert(cshadow.scale.x < ground_shadow_scale, "ContactShadow must shrink when airborne")
 	player.global_position.y -= 3.0
 
-	# Squash-and-stretch spring & dodge afterimages
+	# Normalized character scale stays consistent across jump takeoff (no giant stretch pop) & dodge afterimages
 	player.request_jump()
 	await tree.physics_frame
 	await tree.physics_frame
-	_assert(player._visual_scale.y > 1.05 or sp.scale.y > 1.03, "Jump takeoff must trigger stretch pulse (vis=%.3f sp=%.3f state=%s)" % [player._visual_scale.y, sp.scale.y, String(player.current_state)])
+	var j_norm: float = player.get_visual_norm_scale(player.current_state)
+	_assert(absf(sp.scale.y - j_norm) <= 0.03 and absf(sp.scale.x - j_norm) <= 0.03, "Jump takeoff scale must match normalized baseline (sp=(%.3f,%.3f) norm=%.3f state=%s)" % [sp.scale.x, sp.scale.y, j_norm, String(player.current_state)])
 	player.request_dodge()
 	await tree.process_frame
 	_assert(player._afterimages.size() == 3, "Dodge afterimage pool must have 3 snapshots")

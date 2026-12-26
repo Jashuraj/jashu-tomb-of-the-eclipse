@@ -120,3 +120,38 @@
 - `bg_l11_pink_stone_echo.png` — dry pink-granite quarry pit; replaced on L11 (clashed with `ship` water strip). Available for future granite trench encounter.
 - `bg_l18_turquoise_cave.png` — glowing flooded turquoise cavern; strong optional mid-level variant plate for L14/L15 deeper chambers.
 - `bg_l6_two_doors.png`, `bg_l7_the_angle_breaks.png`, `bg_l15_climb_to_mefkat.png` — retained unused for future multi-zone level splits.
+
+
+---
+
+## Full L01–L16 Traversal Pass Update (Post-`7dc394c`)
+
+- See [FULL_L01_L16_VISUAL_TRAVERSAL_AND_ASSET_REQUESTS.md](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/FULL_L01_L16_VISUAL_TRAVERSAL_AND_ASSET_REQUESTS.md) for the complete 44-zone runtime table, exact asset crosswalk, and 11-field prompt pack (`MG-01`..`MG-10`).
+- **L05:** Now switches `bg_l5_bent_pyramid.png` (`-100..18`) -> `bg_l7_the_angle_breaks.png` (`18..122`) -> `bg_l6_two_doors.png` (`122+`) via `BackdropLayer.set_zone_backdrop()`.
+- **L06:** Preserves `bg_l06_sand_warden_arena.png` (`-100..106`, `L06_ReliefClaw` shifted clear of rear doorway) -> `bg_l6_two_doors.png` (`106+`).
+- **L14:** `bg_l17_first_alphabet.png` (`-100..124`) -> `bg_l18_turquoise_cave.png` (`124+`).
+- **L15:** `bg_l18_turquoise_cave.png` (`-100..58`) -> `bg_l19_broken_seal.png` (`58+`).
+- **L16:** `s1r_l16_cp_1` moved from `x=14.0` to `x=8.0` to clear `SummitOverlook`.
+- **Traps & Props:** Straightened `prop_pendulum_blade.png` (`5.08° -> 0.00°`), grounded pendulum crossbar + rear anchor post, removed black `BoxMesh` slab on `FloorSpikeTrap` (replaced with flush slot + `0.42` region crop), grounded `"pressure"` plate + chained `CounterweightSlab`, sandstone falling-stone dust, stone ancient `ClimbableLedge` material, and purged `640,000+` neon-green mipmap bleed pixels across 24 props.
+
+
+---
+
+## Creator-Supplied Asset Integration & P0 Jashu Scale Consistency
+
+- **Integrated 15 creator assets** from `raw_art/STORY NOVELS/` (removed corner Gemini sparkles, keyed `nour_walk_scan_strip.png` white bg, preserved all existing core sheets & `prop_museum_statue.png`):
+  - `assets/comics/season_1/level_09/opening_02.webp` (`s1_l09_opening.json`, sparkle clone-filled).
+  - `assets/textures/backgrounds/bg_l11_nile_barge_day.png` (`s1r_l11.json`, daylight lighting parity, switched to `"desert"` biome mode to remove dark night water/rain overlay).
+  - `assets/sprites/props/prop_museum_statue_erased.png` (`s1r_l02_hall_of_erased_faces.gd` `ErasedStatue_1..2`).
+  - `assets/sprites/props/prop_mine_timber_post.png` (replaced `prop_wood_support.png` crates in `L04, L07, L09, L10, L11, L14`).
+  - `assets/sprites/props/prop_claw_marks_wall_decal.png` (`L06` `WardenClueHall` `x=88.5`).
+  - `assets/sprites/props/prop_wrapped_figure_mural.png` (`L08` `RedShrine` `x=96.5`).
+  - `assets/sprites/props/prop_desert_camp_tent.png` (`L07` `x=16.5`).
+  - `assets/sprites/props/prop_vision_golden_cup.png` (`L13` `x=12.8`).
+  - `assets/sprites/enemies/boss_kareem_walk_strip.png` + `_meta.json` (wired in `s1r_level_base.gd` L15 ally walk).
+  - `assets/sprites/enemies/boss_sand_warden_roar_strip.png` + `_meta.json` (wired in `boss_sand_warden.gd` 4-frame `roar`).
+  - `assets/sprites/npcs/nour_walk_strip.png` + `_meta.json`, `khaled_tea_strip.png` + `_meta.json`, plus 3 enemy windup strips (`cultist_brute`, `knife_flanker`, `saboteur_grenadier`) staged cleanly.
+- **Skipped duplicate:** `raw_art/prop_museum_statue.png` (`402x1530` green-screen duplicate).
+- **Unresolved assets (not supplied):** `B-05` (`boss_gunship_rig_wrecked.png`), `MG-01` (L01 cargo hold interior), `MG-02` (L04 ship vault interior), `MG-03` (flat side-view spike trap), `MG-04` (clean flat side-view pendulum blade), `MG-05` (flat side-view pressure plate), `MG-07` (L08 Red Pyramid exterior), `MG-10` (flat side-view crumbling slab).
+- **P0 Jashu Sprite Size Consistency:** Locked `jashu_sheet.png` untouched (SHA256 `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`). Root cause: non-upright frames in the locked atlas were packed to fill cell height (`wall_run` `1.241x`, `jump` `1.287x`, `fall` `1.309x`, `dodge` `1.338x` anatomical mass vs `idle[0]`), compounded by `_pulse_squash(0.88, 1.14)` and `camera_wall_run_z_offset = 13.0` vs `11.5`. Added `ANIM_VISUAL_SCALE_NORM` in `Jashu.gd`, clamped `_pulse_squash` to `±1.5%`, and unified `camera_wall_run_z_offset = 11.5` in `resources/tuning_config.gd`.
+- **Proof sheets:** [jashu_scale_consistency_before_after.png](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/VISUAL_REVIEW/jashu_scale_consistency_before_after.png), [jashu_10_states_live_sheet.png](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/VISUAL_REVIEW/jashu_10_states_live_sheet.png), [creator_assets_integrated_sheet.png](file:///d:/JAHU%20THE%20TRESURE%20HUNTING%20GAME%20PROJECT%20WITH%20ANTIGRAVITY/AI_BRIDGE/VISUAL_REVIEW/creator_assets_integrated_sheet.png).

@@ -51,7 +51,37 @@
       "exit_prop": "res://assets/sprites/props/prop_tomb_arch_exit.png",
       "exit_height_m": 4.2,
       "exit_y_offset": 2.1
-    }
+    },
+    "backdrop_zones": [
+      {
+        "x_min": -100.0,
+        "x_max": 58.0,
+        "biome_mode": "tomb",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l18_turquoise_cave.png",
+        "backdrop_y_offset": 0.6,
+        "backdrop_scale": 0.92,
+        "backdrop_tint": "#E0F7F5",
+        "bg_color": "#0D1819",
+        "ambient_color": "#4C6A6A",
+        "ambient_energy": 0.72,
+        "sun_color": "#9AD7D6",
+        "sun_energy": 0.68
+      },
+      {
+        "x_min": 58.0,
+        "x_max": 9999.0,
+        "biome_mode": "tomb",
+        "backdrop_path": "res://assets/textures/backgrounds/bg_l19_broken_seal.png",
+        "backdrop_y_offset": 0.6,
+        "backdrop_scale": 0.9,
+        "backdrop_tint": "#F2E9DB",
+        "bg_color": "#141412",
+        "ambient_color": "#5C5B4D",
+        "ambient_energy": 0.72,
+        "sun_color": "#C9C0A6",
+        "sun_energy": 0.7
+      }
+    ]
   },
   "floors": [
     {

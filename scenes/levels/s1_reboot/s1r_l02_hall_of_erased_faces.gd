@@ -22,7 +22,7 @@ const TEX_MARBLE: String = "res://assets/textures/cairo_museum/tex_museum_marble
 const TEX_WALL: String = "res://assets/textures/cairo_museum/tex_museum_wall.png"
 const TEX_PILLAR: String = "res://assets/textures/cairo_museum/tex_museum_pillar.png"
 const TEX_WOOD_CASE: String = "res://assets/textures/cairo_museum/tex_museum_wood_case.png"
-const PROP_STATUE: String = "res://assets/sprites/props/prop_museum_statue.png"
+const PROP_STATUE: String = "res://assets/sprites/props/prop_museum_statue_erased.png"
 const PROP_RELIEF: String = "res://assets/sprites/props/prop_wall_relief.png"
 const PROP_PILLAR: String = "res://assets/sprites/props/prop_stone_pillar.png"
 const PROP_CRATE_09: String = "res://assets/sprites/props/prop_crate_09.png"
@@ -510,7 +510,7 @@ func _build_zone2_hall_of_erased_faces() -> void:
 
 	for si: int in 2:
 		var sx: float = 44.0 + float(si) * 6.0
-		_add_prop("ErasedStatue_%d" % (si + 1), PROP_STATUE, Vector3(sx, 1.44, -1.25), 0.0056)
+		_add_prop("ErasedStatue_%d" % (si + 1), PROP_STATUE, Vector3(sx, 2.12, -1.25), 0.0056)
 		# Empty chiselled stone name plate at statue plinth base.
 		_add_mesh("EmptyNamePlate_%d" % (si + 1), Vector3(sx, 0.16, -1.04), Vector3(0.92, 0.24, 0.10), _mat_pillar)
 	_add_sign("HallTitle", "HALL OF ERASED FACES", Vector3(47.0, 3.65, -1.2), Color(0.95, 0.84, 0.44), 0.0054)

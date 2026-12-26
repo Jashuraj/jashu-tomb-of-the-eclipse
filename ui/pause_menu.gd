@@ -24,6 +24,7 @@ var _hud_owner: Node = null
 @onready var controls_btn: Button = $SafeArea/Center/Panel/VBox/ControlsBtn
 @onready var hud_style_btn: Button = $SafeArea/Center/Panel/VBox/HudStyleBtn
 @onready var touch_mode_btn: Button = $SafeArea/Center/Panel/VBox/TouchModeBtn
+@onready var edit_touch_btn: Button = $SafeArea/Center/Panel/VBox/EditTouchBtn
 @onready var settings_btn: Button = $SafeArea/Center/Panel/VBox/SettingsBtn
 @onready var title_btn: Button = $SafeArea/Center/Panel/VBox/TitleBtn
 
@@ -49,7 +50,7 @@ func _ready() -> void:
 	EclipseAAATheme.style_danger_button(title_btn)
 
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
-	for b: Button in [resume_btn, restart_btn, controls_btn, hud_style_btn, touch_mode_btn, settings_btn, title_btn]:
+	for b: Button in [resume_btn, restart_btn, controls_btn, hud_style_btn, touch_mode_btn, edit_touch_btn, settings_btn, title_btn]:
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
 	_apply_safe()
 	get_viewport().size_changed.connect(_apply_safe)
@@ -62,6 +63,7 @@ func _ready() -> void:
 	controls_btn.pressed.connect(_on_controls)
 	hud_style_btn.pressed.connect(_on_cycle_hud_style)
 	touch_mode_btn.pressed.connect(_on_cycle_touch_mode)
+	edit_touch_btn.pressed.connect(_on_edit_touch)
 	settings_btn.pressed.connect(_on_settings)
 	title_btn.pressed.connect(_on_quit_to_title)
 	_open_tween = EclipseAAATheme.animate_modal_open(panel, dim_rect)
@@ -103,6 +105,12 @@ func _on_cycle_hud_style() -> void:
 	var cur: String = str(s.get("hud_style", "noir"))
 	s["hud_style"] = "minimal" if cur == "noir" else ("egyptian" if cur == "minimal" else "noir")
 	SaveManager.update_settings(s)
+
+
+func _on_edit_touch() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	var editor := TouchHudEditor.new()
+	add_child(editor)
 
 
 func _on_cycle_touch_mode() -> void:
