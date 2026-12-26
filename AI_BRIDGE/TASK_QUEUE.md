@@ -172,3 +172,12 @@ The user has played through the campaign and reports clearing all levels in roug
 - [x] **T-040:** Fixed P0 Jashu sprite scale consistency across all 24 animations (`ANIM_VISUAL_SCALE_NORM`, clamped `_pulse_squash`, constant `cam_z=11.5`), locked `jashu_sheet.png` bit-for-bit unchanged.
 - [x] **T-042:** Installed, reimported, captured, and verified `MG-01`, `MG-02`, `MG-03`, `MG-04`, `MG-05` from `raw_art/STORY NOVELS/` (all 5 affected regression suites `EXIT=0`, `ERR=0`; `new_5_mg_proof_sheet.png`).
 - [ ] **T-041:** Optional remaining polish assets only (`MG-07` `bg_l08_red_pyramid_exterior.png`, `MG-10` `prop_crumbling_slab.png`, `B-05` `boss_gunship_rig_wrecked.png`) + optional L01 hold rear shipping wall visibility tweak.
+
+
+## Independent Monitor Follow-up — 2026-12-26
+
+- [ ] **T-032 Act II–IV bespoke route implementation remains OPEN:** latest source audit at `9aab7c8d9a5c` found generic `W2_Lxx_DeckA` / `W3_Lxx_DeckB` floor IDs still in L05/L06/L08/L09/L10/L11/L12/L13/L14/L15, and generic `W2_L07_DeckA` in L07. Continue authored layouts by act. Renaming IDs without changing geometry/encounter grammar is not acceptance.
+- [ ] **T-014 runtime evidence gate remains OPEN:** refresh all tests after the latest L08 backdrop/touch-HUD changes; capture four live frames for each L03–L16 (start, signature mechanic, encounter/set-piece, exit/story beat), and run PC + Android campaign smoke tests. Historical captures and headless results are not current device evidence.
+- [ ] **T-016 live score verification remains OPEN:** reconcile each L03–L16 explore/combat assignment against `score_manifest.json`; distinguish score from ambience and retain PC/Android audition as pending until actually heard.
+- [x] **L08 exterior backdrop wiring:** `cca23eb` adds `bg_l08_red_pyramid_exterior.png` and a desert-to-tomb backdrop zone transition in `s1r_l08.json`; include this in refreshed runtime evidence.
+- **T-015:** keep generated ambience/SFX pack decommissioned under T-034; do not restore generator or triggers without a new explicit user request.
