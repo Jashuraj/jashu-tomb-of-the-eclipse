@@ -8,8 +8,22 @@
     "objective_start": "RECOVER HEART SCARAB SHARD 2",
     "ending_question": "Why was this warning carved backwards?",
     "ending_summary": "Provisional trap chamber. Wrapped mural (hint #2, zero mummies), Shard 2, backwards Spell 30B.",
-    "biome_mode": "tomb",
-    "backdrop_path": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png",
+    "biome_mode": "desert",
+    "backdrop_path": "res://assets/textures/backgrounds/bg_l08_red_pyramid_exterior.png",
+    "backdrop_zones": [
+      {
+        "x_start": -100.0,
+        "x_end": 26.0,
+        "mode": "desert",
+        "path": "res://assets/textures/backgrounds/bg_l08_red_pyramid_exterior.png"
+      },
+      {
+        "x_start": 26.0,
+        "x_end": 999.0,
+        "mode": "tomb",
+        "path": "res://assets/textures/backgrounds/bg_l9_red_pyramid.png"
+      }
+    ],
     "floor_texture": "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
     "wall_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
     "music_explore": "res://assets/audio/music/l9_red_kiln.ogg",
