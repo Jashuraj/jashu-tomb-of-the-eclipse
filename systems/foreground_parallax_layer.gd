@@ -102,34 +102,8 @@ func _add_fg_piece(parent: Node3D, sz: Vector3, local_pos: Vector3, mat: Standar
 
 
 func _build_edge_silhouettes() -> void:
-	# Sparse thin matte edge silhouettes spaced every 22 m across an 88 m wrapping window.
-	var positions_x: Array[float] = [-10.0, 12.0, 34.0, 56.0]
-	for idx: int in positions_x.size():
-		var bx: float = positions_x[idx]
-		var root := Node3D.new()
-		root.name = "FgEdge_%s_%d" % [String(_mode), idx]
-		root.position = Vector3(bx, 0.0, FOREGROUND_Z)
-		var mat := _make_fg_mat()
-		match _mode:
-			&"harbor", &"ship":
-				# Subtle upper-edge crane chain hook framing only (zero clunky black floor boxes).
-				_add_fg_piece(root, Vector3(0.06, 1.8, 0.06), Vector3(0.0, 5.8, 0.0), mat)
-				_add_fg_piece(root, Vector3(0.26, 0.34, 0.12), Vector3(0.0, 4.85, 0.0), mat)
-			&"museum":
-				# Shadowed stone arch corner framing along top border only.
-				_add_fg_piece(root, Vector3(2.8, 0.48, 0.24), Vector3(0.0, 5.7, 0.0), mat)
-				_add_fg_piece(root, Vector3(0.55, 1.5, 0.24), Vector3(-1.1, 4.95, 0.0), mat)
-				_add_fg_piece(root, Vector3(0.55, 1.5, 0.24), Vector3(1.1, 4.95, 0.0), mat)
-			&"viaduct":
-				# Thin overhead steel gantry crossbars passing cleanly above combat lane.
-				_add_fg_piece(root, Vector3(0.28, 1.8, 0.22), Vector3(0.0, 5.2, 0.0), mat)
-				_add_fg_piece(root, Vector3(4.2, 0.18, 0.18), Vector3(0.0, 5.65, 0.0), mat)
-			_:
-				# Desert / Tomb: subtle sparse top architectural lintel framing only (zero dark floor blocks).
-				if idx % 2 == 0:
-					_add_fg_piece(root, Vector3(2.8, 0.34, 0.20), Vector3(-1.2, 6.0, 0.0), mat)
-		add_child(root)
-		_prop_entries.append({"node": root, "base_x": bx, "mat": mat})
+	# Disabled floating unshaded black foreground silhouette blocks across all biomes.
+	pass
 
 
 func _build_biome_particles() -> void:

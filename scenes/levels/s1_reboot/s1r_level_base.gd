@@ -1342,16 +1342,29 @@ func _build_enemies() -> void:
 		_enemy_by_id[eid] = inst
 		if not bool(e.get("is_boss", false)):
 			_tracked_required_enemies.append(eid)
-		# Give elevated background snipers a grounded steel catwalk perch so none stand on air.
+		# Give elevated background snipers a structured steel scaffolding perch (rails + twin legs + cross-braces).
 		if arch == "ironwing_rifle" and inst.position.y >= 1.2 and inst.position.z <= -2.0:
 			var deck_y: float = _floor_top_y_under_x(inst.position.x)
-			var perch_y: float = inst.position.y - 0.13
-			_add_box(inst.name + "_Perch", Vector3(inst.position.x, perch_y, inst.position.z), Vector3(3.0, 0.26, 1.3), _mat_steel, 0)
-			# Extend support column well below deck_y so background z=-4.0 perspective never leaves a floating stub.
+			var perch_top_y: float = inst.position.y - 0.02
+			var perch_y: float = perch_top_y - 0.13
+			var px: float = inst.position.x
+			var pz: float = inst.position.z
+			_add_box(inst.name + "_Perch", Vector3(px, perch_y, pz), Vector3(3.6, 0.26, 1.4), _mat_steel, 0)
+			_add_box(inst.name + "_PerchLip", Vector3(px, perch_top_y - 0.09, pz + 0.68), Vector3(3.68, 0.12, 0.10), _mat_steel, 0)
+			_add_box(inst.name + "_PerchRail", Vector3(px, perch_top_y + 0.92, pz - 0.62), Vector3(3.6, 0.07, 0.07), _mat_steel, 0)
+			_add_box(inst.name + "_PerchMidRail", Vector3(px, perch_top_y + 0.46, pz - 0.62), Vector3(3.6, 0.06, 0.06), _mat_steel, 0)
+			for side_s: float in [-1.0, 1.0]:
+				_add_box(inst.name + ("_RailPL" if side_s < 0.0 else "_RailPR"), Vector3(px + side_s * 1.62, perch_top_y + 0.48, pz - 0.62), Vector3(0.08, 0.96, 0.08), _mat_steel, 0)
 			var post_bottom_y: float = deck_y - 2.6
 			var post_top_y: float = perch_y - 0.13
 			var ph: float = maxf(1.2, post_top_y - post_bottom_y)
-			_add_box(inst.name + "_PerchPost", Vector3(inst.position.x, post_bottom_y + ph * 0.5, inst.position.z - 0.35), Vector3(0.32, ph, 0.32), _mat_steel, 0)
+			for side_l: float in [-1.0, 1.0]:
+				_add_box(inst.name + ("_PerchPostL" if side_l < 0.0 else "_PerchPostR"), Vector3(px + side_l * 1.32, post_bottom_y + ph * 0.5, pz - 0.35), Vector3(0.24, ph, 0.24), _mat_steel, 0)
+			var diag_len: float = Vector2(2.64, ph * 0.86).length()
+			var diag_ang: float = atan2(ph * 0.86, 2.64)
+			for bs: float in [-1.0, 1.0]:
+				var br := _add_box(inst.name + ("_BraceA" if bs > 0.0 else "_BraceB"), Vector3(px, post_bottom_y + ph * 0.5, pz - 0.35), Vector3(diag_len, 0.08, 0.08), _mat_steel, 0)
+				br.rotation.z = bs * diag_ang
 		# Apply arena bounds & canon non-lethal flag AFTER add_child so boss _ready() cannot overwrite reboot config.
 		if e.has("arena_min_x") and "arena_min_x" in inst:
 			inst.set("arena_min_x", float(e["arena_min_x"]))
@@ -2245,105 +2258,27 @@ func complete_level() -> void:
 func _build_ending_card() -> void:
 	if _ending_overlay != null:
 		return
-	var root := CenterContainer.new()
-	root.name = "LevelEndingCard"
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	$LevelUI.add_child(root)
-
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(780.0, 350.0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.036, 0.052, 0.96)
-	sb.border_color = Color(0.84, 0.68, 0.36, 0.92)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.content_margin_left = 34.0
-	sb.content_margin_right = 34.0
-	sb.content_margin_top = 28.0
-	sb.content_margin_bottom = 28.0
-	panel.add_theme_stylebox_override("panel", sb)
-	root.add_child(panel)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
-	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(vb)
-
-	var tag := Label.new()
-	tag.text = "JASHU: TOMB OF THE ECLIPSE  •  THE SECOND CROWN" if is_finale else ("LEVEL %02d COMPLETE  •  %s" % [level_num, level_title])
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	EclipseAAATheme.style_header(tag, 13, EclipseAAATheme.GOLD_BRIGHT)
-	vb.add_child(tag)
-
-	var body := Label.new()
-	body.text = "THE TRUTH WAS BURIED.\nBUT THE CURSE IS NOT OVER..." if is_finale else str(level_data.get("meta", {}).get("ending_summary", "Provisional playable build — awaiting final script & art pass."))
-	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
-	body.add_theme_font_size_override("font_size", 15)
-	vb.add_child(body)
-
-	var q_lbl := Label.new()
-	q_lbl.name = "FinalQuestionLabel"
-	q_lbl.text = ending_question
-	q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	EclipseAAATheme.style_header(q_lbl, 22, Color(1.0, 0.94, 0.72, 1.0))
-	vb.add_child(q_lbl)
-
-	if is_finale:
-		var s2 := Label.new()
-		s2.text = "SEASON II — FORTY-SEVEN DAYS."
-		s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		EclipseAAATheme.style_header(s2, 13, EclipseAAATheme.GOLD)
-		vb.add_child(s2)
-
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	vb.add_child(row)
-
-	var replay_btn := Button.new()
-	replay_btn.name = "ReplayBtn"
-	replay_btn.custom_minimum_size = Vector2(160.0, 44.0)
-	replay_btn.text = "REPLAY LEVEL %02d" % level_num
-	EclipseAAATheme.style_primary_button(replay_btn)
-	replay_btn.pressed.connect(func() -> void: GameManager.restart_level())
-	row.add_child(replay_btn)
-
-	if not is_finale and not next_level_scene.is_empty():
-		var next_btn := Button.new()
-		next_btn.name = "NextLevelBtn"
-		next_btn.custom_minimum_size = Vector2(220.0, 44.0)
-		next_btn.text = "CONTINUE TO LEVEL %02d" % (level_num + 1)
-		next_btn.visible = true
-		next_btn.disabled = false
-		next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-		EclipseAAATheme.style_primary_button(next_btn)
-		_next_level_btn = next_btn
-		next_btn.pressed.connect(_on_continue_next_level)
-		row.add_child(next_btn)
-
-	var bench_btn := Button.new()
-	bench_btn.name = "UpgradesBtn"
-	bench_btn.custom_minimum_size = Vector2(136.0, 44.0)
-	bench_btn.text = "UPGRADES"
-	bench_btn.pressed.connect(func() -> void:
-		if _upgrade_bench == null:
-			_upgrade_bench = UPGRADE_BENCH_SCENE.instantiate() as UpgradeBenchUI
-			$LevelUI.add_child(_upgrade_bench)
-		_upgrade_bench.open_bench(player)
-	)
-	row.add_child(bench_btn)
-
-	var menu_btn := Button.new()
-	menu_btn.name = "MenuBtn"
-	menu_btn.custom_minimum_size = Vector2(136.0, 44.0)
-	menu_btn.text = "MAIN MENU"
-	menu_btn.pressed.connect(func() -> void: TransitionManager.transition_to_scene(GameManager.TITLE_SCENE_PATH))
-	row.add_child(menu_btn)
-
-	_ending_overlay = root
+	var built: Dictionary = EgyptianTempleUI.build_ending_card($LevelUI, "LevelEndingCard", {
+		"title": "THE SECOND CROWN" if is_finale else ("LEVEL %02d COMPLETE" % level_num),
+		"subtitle": "JASHU: TOMB OF THE ECLIPSE" if is_finale else level_title,
+		"body": "THE TRUTH WAS BURIED.\nBUT THE CURSE IS NOT OVER..." if is_finale else str(level_data.get("meta", {}).get("ending_summary", "Provisional playable build — awaiting final script & art pass.")),
+		"question": ending_question,
+		"epilogue": "SEASON II — FORTY-SEVEN DAYS." if is_finale else "",
+		"replay_text": "REPLAY LEVEL %02d" % level_num,
+		"next_text": ("CONTINUE TO LEVEL %02d" % (level_num + 1)) if (not is_finale and not next_level_scene.is_empty()) else "",
+		"upgrades_btn_name": "UpgradesBtn",
+		"menu_btn_name": "MenuBtn",
+		"on_replay": func() -> void: GameManager.restart_level(),
+		"on_next": _on_continue_next_level,
+		"on_upgrades": func() -> void:
+			if _upgrade_bench == null:
+				_upgrade_bench = UPGRADE_BENCH_SCENE.instantiate() as UpgradeBenchUI
+				$LevelUI.add_child(_upgrade_bench)
+			_upgrade_bench.open_bench(player),
+		"on_menu": func() -> void: TransitionManager.transition_to_scene(GameManager.TITLE_SCENE_PATH),
+	})
+	_ending_overlay = built["root"] as Control
+	_next_level_btn = built["next_btn"] as Button
 
 
 func _on_continue_next_level() -> void:

@@ -32,6 +32,7 @@ var _base_positions: Dictionary = {}
 
 
 func _ready() -> void:
+	add_to_group(&"lever_interactable")
 	collision_layer = 16
 	collision_mask = 2
 	monitoring = true

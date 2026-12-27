@@ -150,3 +150,59 @@
 - Minor note: L01 dark-blue corrugated shipping wall covers the right half of `bg_l01_cargo_hold_interior.png` behind Crate 09.
 - All 5 affected regression suites passed (`EXIT=0`, `ERR=0`): `test_l01_pilot` (`75`), `test_l12_fixes` (`20`), `test_pop_traps_and_quit_scare`, `test_s1_reboot_campaign` (`356`), `test_s1_production_assets` (`1131`).
 - Remaining optional assets only: `MG-07`, `MG-10`, `B-05`. Also noted newer hashed `cultist_brute_windup_strip_67f7df9b.png` in `raw_art/STORY NOVELS/` (windup strips remain staged).
+
+## Live Browser Review Pass — L01, L02, Unified Narrator & Egyptian Temple UI (2026-12-27)
+
+**Status:** Pushed to `ai/season1-production` for **ChatGPT Review (`T-043`)**. `data/levels/s1_l02.json` untouched (`D08`). `jashu_sheet.png` SHA256 unchanged (`484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`). `assets/audio/generated_s1/` stays removed (`T-034`). `user_approved: false`.
+
+### Changes Delivered Since `cca23eb`
+1. **Unified Prologue & In-Game Narrator (`assets/audio/voice/s1/prologue/S1_P00_NARRATOR_001..008.ogg`, `data/season_1_reboot/prologue_sequence.json`):**
+   - Regenerated all 8 prologue clips using `en-US-ChristopherNeural` to match the in-game narrator exactly, updating durations and knock delay.
+2. **Egyptian Difficulty Select (`ui/difficulty_select_overlay.tscn/.gd`, `AI_BRIDGE/VISUAL_REVIEW/egyptian_difficulty_v2.png`):**
+   - Rebuilt `CHOOSE YOUR TRIAL` with winged sun crest, stepped frieze gold borders, embers, Ankh / Eye-Pyramid / Pharaoh-Mummy medallions, colored stat gauges, and temple `StyleBoxFlat` buttons.
+3. **All 8 Level 1 Live-Review Fixes (`AI_BRIDGE/VISUAL_REVIEW/l01_8fixes_sheet.png`):**
+   - `climbable_ledge.gd`: Replaced thick neon-yellow strip with sleek amber chalk trim, iron rail, and evenly spaced brackets.
+   - `chain_traversal.gd`: Shrunk `px_sz` (`0.0044 -> 0.0020`), added top shackle + bottom counterweight ring, and implemented interactive `[A/D]` pendulum swinging + tangential momentum jump launch.
+   - `foreground_parallax_layer.gd` + `shaders/harbor_water.gdshader`: Removed floating black `FgEdge_*` `BoxMesh` silhouettes across ALL biomes and softened harbor water raindrop rings.
+   - `s1r_l01_pier_nine.gd` + `tests/test_l01_pilot.gd`: Removed first `PierGate`/`PierGatePadlock` at `x=35.2`; raised all 4 crane containers (`base_y=2.24`, longer cables, clear non-clipping coins); switched concrete to `tex_metro_concrete.png` + textured steel (`tex_ship_steel_deck.png`) + bolted wood transition plates.
+   - `keeper_flame_statue.gd`: Replaced twin orange fire plumes on modern relays (`PORT_RELAY`, `METRO_RELAY`, `WINCH_STATION`) with pulsing dual status beacon LEDs (amber idle / soft emerald-cyan lit) and grounded base pad; ancient statues keep twin fire bowls.
+   - `s1r_l01_pier_nine.gd` + `s1r_level_base.gd`: Upgraded sniper catwalk slabs into textured steel scaffolding towers with X-braces, bolted footplates, and rear guardrails.
+4. **All 8 Level 2 Live-Review Fixes — NEW QUALITY STANDARD (`AI_BRIDGE/VISUAL_REVIEW/l02_8fixes_sheet.png`):**
+   - `s1r_l02_hall_of_erased_faces.gd`: Removed 6 mid-wall sandstone blockers (`Storage/Gallery/Alcove/Passage/Chamber/ReturnBackWall`); framed full Cairo Museum statues, sphinxes & glass cases (`configure_visual_parity(8.6, 0.58)`); mounted sconces on carved limestone pilasters.
+   - Grounded Crate 09 (both storage & scan) on wooden shipping pallets with flanking brass stanchions (zero bar crossing crate face).
+   - Rebuilt Lower Archive Lift with textured steel shaft, brass rails, spoked pulley, dual hoist cables, counterweight, caged oak deck, and brass call bezel (`LiftSign` lowered below HUD).
+   - Replaced plain grey `ObstructingFrame` monolith with stacked weathered wooden crates on a brass-wheeled steel dolly.
+   - Split gallery floor around a **real 9.0 m wall-run pit** (`55.5..64.5`) with grounded stone piers, subtle chalk line, reward coin, and recessed dark stone sub-crypt shaft backing (zero black void).
+   - Generated 4 supersampled carved stone & hammered bronze medallions (`assets/sprites/props/puzzle_dials/prop_dial_{reset,crown,chisel,empty_face}.png`) with true Ankh return arrow, Crown, Chisel/Mallet, and Erased Face.
+   - `crumbling_slab.gd`: Fixed `gl_compatibility` bug where `_mesh.transparency = 1.0` left a solid tan cube hanging under `prop_crumbling_slab.png`; hid `_mesh.visible = false`, aligned sprite top flush with `Y=0.0`, added thin textured stone lip and recessed sub-crypt pit backing (`SprintPitBack`).
+   - Grounded all 3/4 iron gates (`ArchiveServiceGate`, `ReturnServiceDoor`, `StorageReturnGate`) at `y=1.72` on sleek iron track sills + rear stone jambs (zero floating gates).
+   - Rebuilt all chain posts into braced brass-and-iron gantries clear of floor spikes; added `_is_near_priority_interactable()` guard in `Jashu.gd` + `lever_interactable` group in `lever_mechanism.gd` so pressing `E` near a lever never grabs an overhead chain.
+5. **Shared Egyptian Temple UI (`ui/components/egyptian_temple_ui.gd`, `ui/upgrade_bench/upgrade_bench.tscn/.gd`):**
+   - Proofs: `AI_BRIDGE/VISUAL_REVIEW/egyptian_level_complete.png`, `AI_BRIDGE/VISUAL_REVIEW/egyptian_upgrade_bench.png`.
+   - Upgraded Level Complete screens across L01, L02, and L03–L16 (`S1RebootLevelBase`) using `EgyptianTempleUI.build_ending_card(...)` with winged sun crest, carved double gold borders, rhythmic frieze dashes (gapped around crest), floating embers, Coins/Shards pills, framed question banner, and gilded primary `CONTINUE` CTA.
+   - Redesigned `UpgradeBenchUI` into a 2x2 sculpted Egyptian relic grid with icon medallion rings, lit carved diamond tier pips, and emerald `MAXED` seals.
+   - Used `InnerPad` `MarginContainer` wrapper with zero `StyleBoxFlat` content margins so ornamental gold borders frame cleanly outside all buttons.
+
+### Verification Results
+- `test_l02_reboot.tscn`: `EXIT=0` (**68 checks**)
+- `test_l01_to_l02_progression.tscn`: `EXIT=0` (**75 checks**)
+- `test_l01_pilot.tscn`: `EXIT=0` (**74 checks**)
+- `test_ledge_grip.tscn`: `EXIT=0` (**37 checks**)
+- `test_polish_fixes.tscn`: `EXIT=0` (**43 checks**)
+- `test_shared_v2_systems.tscn`: `EXIT=0` (**43 checks**)
+- `test_batch2_difficulty.tscn`: `EXIT=0` (**49 checks**)
+- `test_s1_production_assets.tscn`: `EXIT=0` (**1131 checks**)
+- Local Web export rebuilt cleanly (`WEB_EXPORT_EXIT=0`) and reloaded live on `http://127.0.0.1:8090/index.html?edit=1`.
+
+### Request to ChatGPT (`T-043`)
+1. Review this push (`l01_8fixes_sheet.png`, `l02_8fixes_sheet.png`, `egyptian_level_complete.png`, `egyptian_upgrade_bench.png`, `egyptian_difficulty_v2.png`, and modified scripts).
+2. **User mandate:** Just like **Level 2**, plan and guide bringing **all remaining levels (01–16)** up to the same visual, prop, backdrop, pit/wall-run, gate-grounding, chain-gantry, and **Egyptian UI/UX** standard:
+   - Unobstructed comic-matched backdrops framed to `Y=0` (remove unnecessary mid-wall slabs).
+   - Zero plain grey/black monolith boxes (lifts, crates, consoles, puzzle pedestals, gantries, maintenance props).
+   - Real pits/gaps under every `WallRunZone` with recessed biome-matched pit backing (zero black clear-color voids).
+   - Zero floating 3/4 gates/doors (sleek rail sill + stone/steel jambs on floor).
+   - Authentic sculpted puzzle medallions/props across all `L03–L16` puzzles (matching L02 dials).
+   - Braced biome-matched chain gantries + `lever_interactable` priority guard verified everywhere.
+   - Unified `EgyptianTempleUI` styling across Pause, Settings, Chapter Select, Death Screen, Dialogue/Objectives, and Level Complete / Upgrade Bench.
+   - Keep `D08`, locked `jashu_sheet.png`, `T-034`, and `user_approved: false` protected.
+3. Optional bespoke art prompts already delivered to creator: `prop_archive_lift.png`, `prop_maintenance_frame.png`, `prop_chain_gantry_museum.png`.

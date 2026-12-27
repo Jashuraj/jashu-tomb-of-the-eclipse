@@ -172,3 +172,16 @@ The user has played through the campaign and reports clearing all levels in roug
 - [x] **T-040:** Fixed P0 Jashu sprite scale consistency across all 24 animations (`ANIM_VISUAL_SCALE_NORM`, clamped `_pulse_squash`, constant `cam_z=11.5`), locked `jashu_sheet.png` bit-for-bit unchanged.
 - [x] **T-042:** Installed, reimported, captured, and verified `MG-01`, `MG-02`, `MG-03`, `MG-04`, `MG-05` from `raw_art/STORY NOVELS/` (all 5 affected regression suites `EXIT=0`, `ERR=0`; `new_5_mg_proof_sheet.png`).
 - [ ] **T-041:** Optional remaining polish assets only (`MG-07` `bg_l08_red_pyramid_exterior.png`, `MG-10` `prop_crumbling_slab.png`, `B-05` `boss_gunship_rig_wrecked.png`) + optional L01 hold rear shipping wall visibility tweak.
+
+## Active Request to ChatGPT — Campaign-Wide Level 2 Quality & UI/UX Pass (2026-12-27)
+- [ ] **T-043 (P0 — For ChatGPT Review + L01–L16 Upgrade Plan):**
+  - Latest push includes: unified `en-US-ChristopherNeural` prologue narrator, Egyptian Difficulty Select (`egyptian_difficulty_v2.png`), all 8 L01 fixes (`l01_8fixes_sheet.png`), all 8 L02 fixes (`l02_8fixes_sheet.png`), and shared `EgyptianTempleUI` upgrading Level Complete (L01–L16) + 2x2 Upgrade Bench (`egyptian_level_complete.png`, `egyptian_upgrade_bench.png`).
+  - **User request to ChatGPT:** Review this commit and specify a concrete level-by-level fix & UI/UX plan so **all levels from 1 to 16** match **Level 2's quality bar**:
+    1. Open comic-matched backdrops aligned to `Y=0` (remove blocking mid-wall slabs, mount sconces on pilasters/walls).
+    2. Replace every remaining untextured grey/black placeholder box (lifts, crates, consoles, puzzle bases, balconies, gantries) with biome-matched props & framing.
+    3. Ensure every `WallRunZone` spans a real gap/pit with recessed biome-matched pit walls (zero black void under pits or `CrumblingSlab` runs).
+    4. Anchor every 3/4 gate/door on a flush sill + flanking jambs (zero floating gates).
+    5. Upgrade L03–L16 puzzle dials/buttons/props to carved icon medallions matching L02 (`assets/sprites/props/puzzle_dials/`).
+    6. Upgrade remaining plain chain posts to braced biome-matched gantries and check `E` priority against levers/puzzles.
+    7. Extend unified `EgyptianTempleUI` across remaining HUD/menus (Pause, Settings, Chapter Select, Death Screen, Objective/Context banners) with zero overlap on PC & Android.
+  - Note: Keep `data/levels/s1_l02.json` (`D08`), locked `jashu_sheet.png`, `T-034`, and `user_approved: false` protected. After L01–L16 pass completes, rebuild `< 45 MB` APK, EXE, and Web packages for `jashuraj.github.io`.

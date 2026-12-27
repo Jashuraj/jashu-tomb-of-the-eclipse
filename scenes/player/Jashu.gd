@@ -872,6 +872,15 @@ func clear_active_chain(chain: Node) -> void:
 		_active_chain = null
 
 
+func _is_near_priority_interactable() -> bool:
+	# Prevent [E] near a lever, relay, or puzzle pedestal from jumping Jashu onto an overhead chain.
+	for n: Node in get_tree().get_nodes_in_group(&"lever_interactable"):
+		if n is Node3D and is_instance_valid(n):
+			if (n as Node3D).global_position.distance_to(global_position) <= 2.2:
+				return true
+	return false
+
+
 func is_on_chain() -> bool:
 	return _active_chain != null
 
@@ -1679,7 +1688,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_update_camera(delta)
 			return
-	elif not _overlapping_chains.is_empty() and Input.is_action_just_pressed(&"interact"):
+	elif not _overlapping_chains.is_empty() and Input.is_action_just_pressed(&"interact") and not _is_near_priority_interactable():
 		var ch: Node = _overlapping_chains[_overlapping_chains.size() - 1]
 		if is_instance_valid(ch) and ch.has_method(&"grab_player"):
 			_active_chain = ch

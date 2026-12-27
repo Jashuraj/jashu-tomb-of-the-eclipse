@@ -78,11 +78,7 @@ func _run_all() -> void:
 	var cx1: float = crane1.position.x if crane1 != null else 0.0
 	_assert(absf(cx1 - cx0) > 0.05, "CraneLoad1 did not move (%.3f -> %.3f)" % [cx0, cx1])
 
-	var padlock: BreakableLock = lvl.find_child("PierGatePadlock", true, false) as BreakableLock
-	var pier_gate: StaticBody3D = lvl.find_child("PierGate", true, false) as StaticBody3D
-	_assert(padlock != null and pier_gate != null, "PierGate/Padlock missing")
-	padlock.take_melee_hit(10, 10)
-	_assert(pier_gate.collision_layer == 0, "BreakableLock did not open PierGate")
+	_assert(lvl.find_child("PierGate", true, false) == null and lvl.find_child("PierGatePadlock", true, false) == null, "First PierGate/Padlock should be removed")
 	_assert(lvl.find_child("WallRunPierZone", true, false) is WallRunZone, "WallRunPierZone missing")
 
 	# Dock timer fail resets cleanly to X=3.0 and restores 150.0 s.

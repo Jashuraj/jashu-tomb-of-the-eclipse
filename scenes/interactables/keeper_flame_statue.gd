@@ -28,8 +28,10 @@ const TEX_BRAZIER: String = "res://assets/sprites/props/prop_brazier.png"
 @export var hud_label_override: String = ""
 
 var is_lit: bool = false
+var _is_modern_relay: bool = false
 var _sprite: Sprite3D = null
 var _flames: Array[CPUParticles3D] = []
+var _beacon_mats: Array[StandardMaterial3D] = []
 var _light: OmniLight3D = null
 var _chest_glow: MeshInstance3D = null
 var _chest_mat: StandardMaterial3D = null
@@ -54,12 +56,13 @@ func _build_visuals() -> void:
 	var flame_offsets: Array[Vector3] = [Vector3(-1.12, 2.38, 0.14), Vector3(1.12, 2.38, 0.14)]
 	var chest_pos := Vector3(0.0, 2.12, 0.18)
 
+	_is_modern_relay = skin in [CheckpointSkin.PORT_RELAY, CheckpointSkin.METRO_RELAY, CheckpointSkin.WINCH_STATION]
 	match skin:
 		CheckpointSkin.PORT_RELAY, CheckpointSkin.METRO_RELAY, CheckpointSkin.WINCH_STATION:
 			tex_path = TEX_RELAY
 			ps = 0.0052
 			sprite_y = 1.40
-			flame_offsets = [Vector3(-0.56, 2.24, 0.16), Vector3(0.56, 2.24, 0.16)]
+			flame_offsets = [Vector3(-0.34, 2.78, 0.16), Vector3(0.34, 2.78, 0.16)]
 			chest_pos = Vector3(-0.14, 1.38, 0.20)
 		CheckpointSkin.CAMP_BRAZIER:
 			tex_path = TEX_BRAZIER
@@ -96,73 +99,114 @@ func _build_visuals() -> void:
 	_chest_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_chest_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_chest_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_chest_mat.albedo_color = Color(1.0, 0.78, 0.28, 0.38)
+	_chest_mat.albedo_color = Color(0.95, 0.68, 0.22, 0.34) if _is_modern_relay else Color(1.0, 0.78, 0.28, 0.38)
 	_chest_glow.material_override = _chest_mat
 	_chest_glow.position = chest_pos + Vector3(0.0, 0.0, -0.30)
 	add_child(_chest_glow)
 
-	# Soft radial additive flame texture (no flat orange square quads).
-	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 0.28, 0.62, 1.0])
-	grad.colors = PackedColorArray([
-		Color(1.0, 0.96, 0.72, 1.0),
-		Color(1.0, 0.62, 0.18, 0.88),
-		Color(0.92, 0.24, 0.04, 0.42),
-		Color(0.18, 0.04, 0.0, 0.0),
-	])
-	var gtex := GradientTexture2D.new()
-	gtex.gradient = grad
-	gtex.fill = GradientTexture2D.FILL_RADIAL
-	gtex.fill_from = Vector2(0.5, 0.5)
-	gtex.fill_to = Vector2(0.5, 0.0)
-	gtex.width = 64
-	gtex.height = 64
+	if _is_modern_relay:
+		# Grounded steel mounting pad and sleek industrial beacon lamps (zero cartoon fire plumes).
+		var base_mat := StandardMaterial3D.new()
+		base_mat.albedo_color = Color(0.28, 0.31, 0.35, 1.0)
+		base_mat.metallic = 0.35
+		base_mat.roughness = 0.52
+		var pad := MeshInstance3D.new()
+		pad.name = "RelayBasePad"
+		var pbm := BoxMesh.new()
+		pbm.size = Vector3(1.55, 0.08, 0.62)
+		pad.mesh = pbm
+		pad.material_override = base_mat
+		pad.position = Vector3(0.0, 0.04, -0.35)
+		add_child(pad)
 
-	var qm := QuadMesh.new()
-	qm.size = Vector2(0.52, 0.68)
-	var fmat := StandardMaterial3D.new()
-	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	fmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	fmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	fmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	fmat.albedo_texture = gtex
-	qm.material = fmat
+		for i: int in 2:
+			var housing := MeshInstance3D.new()
+			housing.name = "RelayBeaconHousing%d" % (i + 1)
+			var hm := CylinderMesh.new()
+			hm.top_radius = 0.08
+			hm.bottom_radius = 0.10
+			hm.height = 0.12
+			housing.mesh = hm
+			housing.material_override = base_mat
+			housing.position = flame_offsets[i] + Vector3(0.0, 0.0, -0.35)
+			add_child(housing)
 
-	for i: int in 2:
-		var fl := CPUParticles3D.new()
-		fl.name = "FlameBowl%d" % (i + 1)
-		fl.mesh = qm
-		fl.amount = 18
-		fl.lifetime = 0.52
-		fl.preprocess = 0.35
-		fl.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-		fl.emission_sphere_radius = 0.12
-		fl.direction = Vector3(0.0, 1.0, 0.0)
-		fl.spread = 14.0
-		fl.gravity = Vector3(0.0, 2.6, 0.0)
-		fl.initial_velocity_min = 0.55
-		fl.initial_velocity_max = 1.25
-		fl.scale_amount_min = 0.55
-		fl.scale_amount_max = 1.10
-		fl.position = flame_offsets[i] + Vector3(0.0, 0.04, -0.35)
-		fl.emitting = false
-		fl.visible = false
-		fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(fl)
-		_flames.append(fl)
+			var bmat := StandardMaterial3D.new()
+			bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			bmat.albedo_color = Color(0.88, 0.54, 0.16, 0.85)
+			var dome := MeshInstance3D.new()
+			dome.name = "RelayBeaconLED%d" % (i + 1)
+			var dm := SphereMesh.new()
+			dm.radius = 0.075
+			dm.height = 0.14
+			dome.mesh = dm
+			dome.material_override = bmat
+			dome.position = flame_offsets[i] + Vector3(0.0, 0.10, -0.35)
+			add_child(dome)
+			_beacon_mats.append(bmat)
+	else:
+		# Soft radial additive flame texture (no flat orange square quads).
+		var grad := Gradient.new()
+		grad.offsets = PackedFloat32Array([0.0, 0.28, 0.62, 1.0])
+		grad.colors = PackedColorArray([
+			Color(1.0, 0.96, 0.72, 1.0),
+			Color(1.0, 0.62, 0.18, 0.88),
+			Color(0.92, 0.24, 0.04, 0.42),
+			Color(0.18, 0.04, 0.0, 0.0),
+		])
+		var gtex := GradientTexture2D.new()
+		gtex.gradient = grad
+		gtex.fill = GradientTexture2D.FILL_RADIAL
+		gtex.fill_from = Vector2(0.5, 0.5)
+		gtex.fill_to = Vector2(0.5, 0.0)
+		gtex.width = 64
+		gtex.height = 64
+
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.52, 0.68)
+		var fmat := StandardMaterial3D.new()
+		fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		fmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		fmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		fmat.albedo_texture = gtex
+		qm.material = fmat
+
+		for i: int in 2:
+			var fl := CPUParticles3D.new()
+			fl.name = "FlameBowl%d" % (i + 1)
+			fl.mesh = qm
+			fl.amount = 18
+			fl.lifetime = 0.52
+			fl.preprocess = 0.35
+			fl.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+			fl.emission_sphere_radius = 0.12
+			fl.direction = Vector3(0.0, 1.0, 0.0)
+			fl.spread = 14.0
+			fl.gravity = Vector3(0.0, 2.6, 0.0)
+			fl.initial_velocity_min = 0.55
+			fl.initial_velocity_max = 1.25
+			fl.scale_amount_min = 0.55
+			fl.scale_amount_max = 1.10
+			fl.position = flame_offsets[i] + Vector3(0.0, 0.04, -0.35)
+			fl.emitting = false
+			fl.visible = false
+			fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(fl)
+			_flames.append(fl)
 
 	_light = OmniLight3D.new()
-	_light.light_color = Color(1.0, 0.68, 0.26)
-	_light.omni_range = 10.0
+	_light.light_color = Color(0.28, 0.92, 0.78) if _is_modern_relay else Color(1.0, 0.68, 0.26)
+	_light.omni_range = 5.5 if _is_modern_relay else 10.0
 	_light.light_energy = 0.0
-	_light.position = Vector3(0.0, 2.2, 0.9)
+	_light.position = Vector3(0.0, 2.65 if _is_modern_relay else 2.2, 0.9)
 	_light.visible = false
 	add_child(_light)
 
 	_prompt_label = Label3D.new()
 	_prompt_label.name = "CheckpointHint"
-	_prompt_label.text = "SHOOT OR HIT RELAY" if skin in [CheckpointSkin.PORT_RELAY, CheckpointSkin.METRO_RELAY, CheckpointSkin.WINCH_STATION] else "SHOOT SEAL OR HIT BOWL"
+	_prompt_label.text = "SHOOT OR HIT RELAY" if _is_modern_relay else "SHOOT SEAL OR HIT BOWL"
 	_prompt_label.font_size = 24
 	_prompt_label.pixel_size = 0.0046
 	_prompt_label.position = Vector3(0.0, 3.30, -0.10)
@@ -234,19 +278,22 @@ func _apply_lit_visuals(play_fx: bool) -> void:
 	for fl: CPUParticles3D in _flames:
 		fl.visible = true
 		fl.emitting = true
+	for bmat: StandardMaterial3D in _beacon_mats:
+		bmat.albedo_color = Color(0.28, 1.0, 0.76, 1.0)
 	if _light != null:
 		_light.visible = true
+		var target_e: float = 1.05 if _is_modern_relay else 2.8
 		if play_fx:
 			_light.light_energy = 0.0
 			var tw: Tween = create_tween()
-			tw.tween_property(_light, "light_energy", 2.8, 0.35).set_trans(Tween.TRANS_BACK)
+			tw.tween_property(_light, "light_energy", target_e, 0.35).set_trans(Tween.TRANS_BACK)
 		else:
-			_light.light_energy = 2.4
+			_light.light_energy = target_e * 0.86
 	if _chest_mat != null:
-		_chest_mat.albedo_color = Color(1.0, 0.90, 0.48, 0.65)
+		_chest_mat.albedo_color = Color(0.28, 1.0, 0.76, 0.72) if _is_modern_relay else Color(1.0, 0.90, 0.48, 0.65)
 	if _prompt_label != null:
-		_prompt_label.text = "SAVED"
-		_prompt_label.modulate = Color(1.0, 0.88, 0.48, 0.85)
+		_prompt_label.text = "CHECKPOINT SAVED" if _is_modern_relay else "SAVED"
+		_prompt_label.modulate = Color(0.46, 1.0, 0.82, 0.92) if _is_modern_relay else Color(1.0, 0.88, 0.48, 0.85)
 	if play_fx:
 		AudioManager.play_sfx(&"statue_ignite", 0.04, -1.0)
 

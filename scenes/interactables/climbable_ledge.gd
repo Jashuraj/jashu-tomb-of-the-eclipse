@@ -61,42 +61,54 @@ func _build_trigger_and_marker() -> void:
 		return
 
 	_chalk_mat = StandardMaterial3D.new()
-	_chalk_mat.albedo_color = Color(0.95, 0.84, 0.42, 0.95)
+	_chalk_mat.albedo_color = Color(0.86, 0.72, 0.36, 0.88)
 	_chalk_mat.emission_enabled = true
-	_chalk_mat.emission = Color(0.88, 0.72, 0.24)
-	_chalk_mat.emission_energy_multiplier = 0.45
-	_chalk_mat.roughness = 0.65
+	_chalk_mat.emission = Color(0.82, 0.62, 0.20)
+	_chalk_mat.emission_energy_multiplier = 0.22
+	_chalk_mat.roughness = 0.72
+
+	var iron_mat := StandardMaterial3D.new()
+	iron_mat.albedo_color = Color(0.36, 0.40, 0.46, 1.0)
+	iron_mat.metallic = 0.42
+	iron_mat.roughness = 0.48
+
+	var rail := MeshInstance3D.new()
+	rail.name = "SteelGripRail"
+	var rm := BoxMesh.new()
+	rm.size = Vector3(width_m + 0.08, 0.08, 0.14)
+	rail.mesh = rm
+	rail.material_override = iron_mat
+	rail.position = Vector3(0.0, -0.05, marker_z_offset - 0.02)
+	add_child(rail)
 
 	var strip := MeshInstance3D.new()
 	strip.name = "ChalkGripStrip"
 	var sm := BoxMesh.new()
-	sm.size = Vector3(width_m, 0.11, 0.22)
+	sm.size = Vector3(maxf(0.4, width_m - 0.16), 0.042, 0.11)
 	strip.mesh = sm
 	strip.material_override = _chalk_mat
-	strip.position = Vector3(0.0, 0.01, marker_z_offset)
+	strip.position = Vector3(0.0, 0.005, marker_z_offset)
 	add_child(strip)
 
-	var iron_mat := StandardMaterial3D.new()
-	iron_mat.albedo_color = Color(0.24, 0.28, 0.34, 1.0)
-	iron_mat.metallic = 0.65
-	iron_mat.roughness = 0.45
-
-	var bracket_offset: float = maxf(0.15, width_m * 0.5 - 0.14)
-	for side_sign: float in [-1.0, 1.0]:
+	var bracket_count: int = maxi(2, int(round(width_m / 2.2)) + 1)
+	var half_span: float = maxf(0.15, width_m * 0.5 - 0.18)
+	for bi: int in bracket_count:
+		var t: float = float(bi) / float(maxi(1, bracket_count - 1))
+		var bx: float = lerpf(-half_span, half_span, t)
 		var br := MeshInstance3D.new()
-		br.name = "GripBracketL" if side_sign < 0.0 else "GripBracketR"
+		br.name = "GripBracketL" if bi == 0 else ("GripBracketR" if bi == bracket_count - 1 else "GripBracket_%d" % bi)
 		var bm := BoxMesh.new()
-		bm.size = Vector3(0.18, 0.22, 0.26)
+		bm.size = Vector3(0.14, 0.16, 0.18)
 		br.mesh = bm
 		br.material_override = iron_mat
-		br.position = Vector3(side_sign * bracket_offset, -0.05, marker_z_offset + 0.01)
+		br.position = Vector3(bx, -0.06, marker_z_offset)
 		add_child(br)
 
 
 func set_active_highlight(active: bool) -> void:
 	if _chalk_mat == null:
 		return
-	_chalk_mat.emission_energy_multiplier = 1.15 if active else 0.45
+	_chalk_mat.emission_energy_multiplier = 0.85 if active else 0.22
 
 
 func get_left_x() -> float:

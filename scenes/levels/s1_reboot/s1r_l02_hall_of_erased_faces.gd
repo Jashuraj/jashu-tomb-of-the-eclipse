@@ -22,6 +22,8 @@ const TEX_MARBLE: String = "res://assets/textures/cairo_museum/tex_museum_marble
 const TEX_WALL: String = "res://assets/textures/cairo_museum/tex_museum_wall.png"
 const TEX_PILLAR: String = "res://assets/textures/cairo_museum/tex_museum_pillar.png"
 const TEX_WOOD_CASE: String = "res://assets/textures/cairo_museum/tex_museum_wood_case.png"
+const TEX_STEEL_DECK: String = "res://assets/textures/auction_ship/tex_ship_steel_deck.png"
+const DIAL_DIR: String = "res://assets/sprites/props/puzzle_dials/"
 const PROP_STATUE: String = "res://assets/sprites/props/prop_museum_statue_erased.png"
 const PROP_RELIEF: String = "res://assets/sprites/props/prop_wall_relief.png"
 const PROP_PILLAR: String = "res://assets/sprites/props/prop_stone_pillar.png"
@@ -60,6 +62,8 @@ var _mat_wall: StandardMaterial3D = null
 var _mat_pillar: StandardMaterial3D = null
 var _mat_wood: StandardMaterial3D = null
 var _mat_steel: StandardMaterial3D = null
+var _mat_brass: StandardMaterial3D = null
+var _mat_iron_frame: StandardMaterial3D = null
 var _mat_cable: StandardMaterial3D = null
 var _mat_lamp_state: StandardMaterial3D = null
 var _mat_relief_glow: StandardMaterial3D = null
@@ -224,10 +228,16 @@ func _init_materials() -> void:
 	_mat_wood = _make_mat(TEX_WOOD_CASE, Color(0.34, 0.24, 0.16), 2.8, 0.74)
 	_mat_wood.albedo_color = Color(0.68, 0.56, 0.44, 1.0)
 
-	_mat_steel = StandardMaterial3D.new()
-	_mat_steel.albedo_color = Color(0.24, 0.27, 0.31, 1.0)
-	_mat_steel.metallic = 0.58
-	_mat_steel.roughness = 0.46
+	_mat_steel = _make_mat(TEX_STEEL_DECK, Color(0.36, 0.40, 0.46), 2.4, 0.48)
+	_mat_steel.metallic = 0.28
+	_mat_iron_frame = StandardMaterial3D.new()
+	_mat_iron_frame.albedo_color = Color(0.30, 0.33, 0.38, 1.0)
+	_mat_iron_frame.metallic = 0.36
+	_mat_iron_frame.roughness = 0.46
+	_mat_brass = StandardMaterial3D.new()
+	_mat_brass.albedo_color = Color(0.76, 0.58, 0.28, 1.0)
+	_mat_brass.metallic = 0.52
+	_mat_brass.roughness = 0.36
 
 	_mat_cable = StandardMaterial3D.new()
 	_mat_cable.albedo_color = Color(0.75, 0.24, 0.16, 1.0)
@@ -269,6 +279,57 @@ func _build_backdrop() -> void:
 	bg.name = "BackdropLayer"
 	add_child(bg)
 	bg.setup(&"museum", player, "res://assets/textures/backgrounds/bg_l2_cairo_museum.png")
+	# Frame painted museum statues, sphinxes, and glass cases cleanly behind Y=0 marble floor.
+	bg.configure_visual_parity(8.6, 0.58, Color.WHITE)
+
+
+func _add_brace(node_name: String, p1: Vector3, p2: Vector3, thick: float, mat: StandardMaterial3D) -> void:
+	var diff: Vector3 = p2 - p1
+	var length: float = diff.length()
+	if length < 0.05:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = Vector3(length, thick, thick)
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = (p1 + p2) * 0.5
+	mi.rotation.z = atan2(diff.y, diff.x)
+	world_root.add_child(mi)
+
+
+func _add_sconce_pilaster(prefix: String, x_pos: float, z_pos: float = -1.62) -> void:
+	_add_box(prefix + "_Pilaster", Vector3(x_pos, 1.75, z_pos - 0.14), Vector3(0.46, 3.5, 0.22), _mat_pillar, 0)
+	_add_box(prefix + "_Cap", Vector3(x_pos, 3.52, z_pos - 0.12), Vector3(0.60, 0.16, 0.28), _mat_brass, 0)
+	_add_prop(prefix, PROP_SCONCE, Vector3(x_pos, 2.55, z_pos), 0.0022)
+
+
+func _add_framed_gate(node_name: String, sp_name: String, x_pos: float, tex_path: String, pixel_size: float, sp_y: float) -> StaticBody3D:
+	var gate_body := _add_box(node_name, Vector3(x_pos, 1.82, 0.0), Vector3(0.45, 3.8, 3.8), _mat_steel, 1)
+	var sp := _add_prop(sp_name, tex_path, Vector3(x_pos, sp_y, 0.0), pixel_size)
+	if sp != null:
+		sp.reparent(gate_body, true)
+	for gc: Node in gate_body.get_children():
+		if gc is MeshInstance3D:
+			(gc as MeshInstance3D).visible = false
+	# Grounded flush iron track sill & rear stone jamb framing each 3/4 gate cleanly.
+	_add_box(node_name + "_Sill", Vector3(x_pos, 0.025, -0.05), Vector3(0.36, 0.05, 3.6), _mat_iron_frame, 0)
+	_add_box(node_name + "_JambBack", Vector3(x_pos, 1.85, -1.78), Vector3(0.62, 3.70, 0.36), _mat_pillar, 0)
+	return gate_body
+
+
+func _add_chain_gantry(prefix: String, x_pos: float, top_y: float, floor_y: float, post_dx: float, z_post: float = -1.35) -> void:
+	var post_x: float = x_pos + post_dx
+	var h: float = maxf(2.0, top_y - floor_y)
+	_add_box(prefix + "_Post", Vector3(post_x, floor_y + h * 0.5, z_post), Vector3(0.24, h, 0.24), _mat_iron_frame, 0)
+	_add_box(prefix + "_Foot", Vector3(post_x, floor_y + 0.05, z_post), Vector3(0.62, 0.10, 0.62), _mat_brass, 0)
+	_add_box(prefix + "_Collar", Vector3(post_x, floor_y + 0.55, z_post), Vector3(0.32, 0.16, 0.32), _mat_brass, 0)
+	var boom_cx: float = (post_x + x_pos) * 0.5
+	var boom_w: float = absf(post_dx) + 0.85
+	_add_box(prefix + "_Boom", Vector3(boom_cx, top_y + 0.08, z_post * 0.48), Vector3(boom_w, 0.22, absf(z_post) + 0.36), _mat_iron_frame, 0)
+	_add_box(prefix + "_BoomCap", Vector3(x_pos, top_y + 0.08, 0.0), Vector3(0.36, 0.28, 0.36), _mat_brass, 0)
+	_add_brace(prefix + "_Gusset", Vector3(post_x, top_y - 1.05, z_post * 0.85), Vector3(x_pos + signf(post_dx) * 0.18, top_y + 0.02, -0.22), 0.10, _mat_brass)
 
 
 func _add_box(node_name: String, pos: Vector3, sz: Vector3, mat: StandardMaterial3D, layer: int = 1) -> StaticBody3D:
@@ -437,37 +498,115 @@ func _build_zone1_storage_and_maintenance() -> void:
 			if ch is MeshInstance3D:
 				(ch as MeshInstance3D).visible = false
 
-	# Solid Storage Wing & Maintenance Room floor (X = -4..36 m) with low wainscot so museum arches breathe!
+	# Solid Storage Wing & Maintenance Room floor (X = -4..36 m) — open vista shows painted museum statues & arches!
 	_add_box("StorageFloor", Vector3(16.0, -0.5, 0.0), Vector3(40.0, 1.0, 4.2), _mat_marble)
 	_add_box("StorageFoundation", Vector3(16.0, -2.5, -0.3), Vector3(40.0, 3.0, 3.8), _mat_wall, 0)
-	_add_box("StorageBackWall", Vector3(16.0, 0.75, -2.0), Vector3(40.0, 1.5, 0.5), _mat_wall, 0)
-	_add_prop("StartSconce", PROP_SCONCE, Vector3(6.5, 2.7, -1.62), 0.0022)
-	_add_prop("MaintSconce", PROP_SCONCE, Vector3(22.5, 2.7, -1.62), 0.0022)
+	_add_sconce_pilaster("StartSconce", 6.5)
+	_add_sconce_pilaster("MaintSconce", 22.5)
 	_add_prop("StorageWorkbench", PROP_WORKBENCH, Vector3(11.0, 0.65, -1.3), 0.0028)
 
-	# Sealed Crate 09 grounded cleanly on marble floor behind low museum brass stanchion rail.
-	_build_crate_09("Crate09StorageHero", Vector3(5.6, 0.36, -0.45))
-	_add_mesh("StanchionBar", Vector3(5.6, 0.36, 0.20), Vector3(2.2, 0.05, 0.05), _mat_steel)
-	_add_mesh("StanchionPostL", Vector3(4.5, 0.18, 0.20), Vector3(0.06, 0.36, 0.06), _mat_steel)
-	_add_mesh("StanchionPostR", Vector3(6.7, 0.18, 0.20), Vector3(0.06, 0.36, 0.06), _mat_steel)
+	# Sealed Crate 09 grounded on low wooden museum pallet with flanking brass stanchions (clear of crate face).
+	_add_box("Crate09Pallet", Vector3(5.6, 0.05, -0.45), Vector3(1.52, 0.10, 0.92), _mat_wood, 0)
+	_build_crate_09("Crate09StorageHero", Vector3(5.6, 0.44, -0.45))
+	for sx: float in [4.45, 6.75]:
+		_add_mesh("StanchionBase", Vector3(sx, 0.03, 0.12), Vector3(0.24, 0.06, 0.24), _mat_brass)
+		_add_mesh("StanchionPost", Vector3(sx, 0.44, 0.12), Vector3(0.06, 0.80, 0.06), _mat_brass)
+		_add_mesh("StanchionFinial", Vector3(sx, 0.88, 0.12), Vector3(0.11, 0.11, 0.11), _mat_brass)
 	_add_sign("CrateSign", "CRATE 09 — SEALED", Vector3(5.6, 1.55, -0.4), Color(0.95, 0.84, 0.44), 0.0046)
 	_nour_storage = _build_nour_sprite("NourStorage", Vector3(8.6, 0.96, -0.35))
 
-	# Inactive lower archive lift + counterweight + status lamp + damaged cable.
-	_add_box("LiftShaftBack", Vector3(16.5, 2.9, -1.65), Vector3(3.4, 6.0, 0.35), _mat_steel, 0)
-	_lift_platform = _add_mesh("ArchiveLiftPlatform", Vector3(16.5, 0.35, -0.85), Vector3(2.8, 0.35, 1.2), _mat_steel)
-	_lift_counterweight = _add_mesh("LiftCounterweight", Vector3(18.3, 3.6, -1.1), Vector3(0.55, 1.1, 0.55), _mat_steel)
-	_add_mesh("LiftLampHousing", Vector3(14.5, 2.1, -1.55), Vector3(0.32, 0.52, 0.25), _mat_steel)
-	_add_mesh("LiftStatusLamp", Vector3(14.5, 2.1, -1.38), Vector3(0.18, 0.18, 0.08), _mat_lamp_state)
-	_add_sign("LiftSign", "LOWER ARCHIVE LIFT", Vector3(16.5, 3.6, -1.2), Color(0.90, 0.82, 0.62), 0.0048)
+	# Ornate Cairo Museum brass-and-iron service freight lift (textured shaft, rails, cables, pulley, counterweight).
+	_add_box("LiftShaftBack", Vector3(16.5, 2.75, -1.72), Vector3(3.6, 5.5, 0.24), _mat_steel, 0)
+	_add_box("LiftTopBeam", Vector3(16.5, 5.55, -1.25), Vector3(4.2, 0.36, 1.35), _mat_iron_frame, 0)
+	_add_box("LiftTopTrim", Vector3(16.5, 5.75, -1.20), Vector3(4.36, 0.10, 1.42), _mat_brass, 0)
+	for lx: float in [14.78, 18.22]:
+		_add_box("LiftColumn", Vector3(lx, 2.75, -1.22), Vector3(0.24, 5.5, 0.28), _mat_iron_frame, 0)
+		_add_box("LiftRail", Vector3(lx + (0.20 if lx < 16.0 else -0.20), 2.75, -1.02), Vector3(0.08, 5.4, 0.08), _mat_brass, 0)
+		_add_box("LiftFoot", Vector3(lx, 0.05, -1.22), Vector3(0.46, 0.10, 0.46), _mat_brass, 0)
+	for ry: float in [1.8, 3.6, 5.0]:
+		_add_mesh("LiftCrossBar", Vector3(16.5, ry, -1.56), Vector3(3.3, 0.10, 0.10), _mat_brass)
+	for cx: float in [15.5, 17.5]:
+		_add_mesh("LiftHoistCable", Vector3(cx, 3.05, -1.18), Vector3(0.04, 5.0, 0.04), _mat_iron_frame)
+	var pulley := MeshInstance3D.new()
+	pulley.name = "LiftPulleyWheel"
+	var pm := CylinderMesh.new()
+	pm.top_radius = 0.42
+	pm.bottom_radius = 0.42
+	pm.height = 0.16
+	pulley.mesh = pm
+	pulley.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	pulley.material_override = _mat_brass
+	pulley.position = Vector3(16.5, 5.38, -1.15)
+	world_root.add_child(pulley)
+	_lift_platform = _add_mesh("ArchiveLiftPlatform", Vector3(16.5, 0.28, -0.82), Vector3(2.9, 0.24, 1.35), _mat_wood)
+	_add_mesh("LiftDeckRim", Vector3(0.0, 0.0, 0.0), Vector3(3.0, 0.10, 1.42), _mat_brass)
+	var deck_rim: MeshInstance3D = world_root.get_node_or_null("LiftDeckRim") as MeshInstance3D
+	if deck_rim != null:
+		deck_rim.reparent(_lift_platform, false)
+	for side_x: float in [-1.36, 1.36]:
+		var post := MeshInstance3D.new()
+		var pbm := BoxMesh.new()
+		pbm.size = Vector3(0.08, 1.15, 0.08)
+		post.mesh = pbm
+		post.material_override = _mat_brass
+		post.position = Vector3(side_x, 0.65, 0.56)
+		_lift_platform.add_child(post)
+	var rail_f := MeshInstance3D.new()
+	var rfm := BoxMesh.new()
+	rfm.size = Vector3(2.8, 0.07, 0.07)
+	rail_f.mesh = rfm
+	rail_f.material_override = _mat_brass
+	rail_f.position = Vector3(0.0, 1.20, 0.56)
+	_lift_platform.add_child(rail_f)
+	_lift_counterweight = _add_mesh("LiftCounterweight", Vector3(18.65, 3.6, -1.22), Vector3(0.46, 1.05, 0.42), _mat_iron_frame)
+	_add_mesh("LiftCwGuide", Vector3(18.65, 2.75, -1.35), Vector3(0.10, 5.5, 0.10), _mat_steel)
+	_add_mesh("LiftLampHousing", Vector3(14.52, 1.75, -1.16), Vector3(0.32, 0.54, 0.24), _mat_iron_frame)
+	_add_mesh("LiftLampBezel", Vector3(14.52, 1.75, -1.04), Vector3(0.24, 0.24, 0.06), _mat_brass)
+	_add_mesh("LiftStatusLamp", Vector3(14.52, 1.75, -1.00), Vector3(0.16, 0.16, 0.05), _mat_lamp_state)
+	_add_sign("LiftSign", "LOWER ARCHIVE LIFT", Vector3(16.5, 3.85, -1.02), Color(0.95, 0.84, 0.48), 0.0046)
 
-	# Visible damaged power cable leading straight from lift to maintenance junction & lever.
-	_add_mesh("PowerCableH", Vector3(23.0, 0.22, -1.62), Vector3(13.0, 0.12, 0.10), _mat_cable)
-	_add_mesh("PowerCableUp", Vector3(29.5, 0.92, -1.62), Vector3(0.12, 1.4, 0.10), _mat_cable)
+	# Visible conduit power cable routed cleanly along floor edge from lift to lever.
+	_add_mesh("PowerCableH", Vector3(23.0, 0.09, -1.45), Vector3(13.0, 0.08, 0.08), _mat_cable)
+	_add_mesh("PowerCableUp", Vector3(29.5, 0.55, -1.45), Vector3(0.08, 0.95, 0.08), _mat_cable)
 
-	# Obstructing fallen metal frame blocking lever reach until moved!
-	_obstructing_frame = _add_box("ObstructingFrame", Vector3(26.6, 0.95, 0.0), Vector3(1.15, 1.85, 1.6), _mat_steel, 1)
-	_add_sign("FrameHint", "MAINTENANCE", Vector3(26.6, 2.55, -0.8), Color(0.95, 0.78, 0.42), 0.0046)
+	# Maintenance rolling museum wooden crate on steel dolly frame (replaces plain grey monolith block).
+	_obstructing_frame = _add_box("ObstructingFrame", Vector3(26.6, 0.92, 0.0), Vector3(1.45, 1.84, 1.4), _mat_wood, 1)
+	for oc: Node in _obstructing_frame.get_children():
+		if oc is MeshInstance3D:
+			(oc as MeshInstance3D).visible = false
+	var dolly := MeshInstance3D.new()
+	var dbm := BoxMesh.new()
+	dbm.size = Vector3(1.62, 0.14, 1.15)
+	dolly.mesh = dbm
+	dolly.material_override = _mat_iron_frame
+	dolly.position = Vector3(0.0, -0.82, 0.0)
+	_obstructing_frame.add_child(dolly)
+	for wx: float in [-0.62, 0.62]:
+		var wheel := MeshInstance3D.new()
+		var wm := CylinderMesh.new()
+		wm.top_radius = 0.10
+		wm.bottom_radius = 0.10
+		wm.height = 0.12
+		wheel.mesh = wm
+		wheel.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+		wheel.material_override = _mat_brass
+		wheel.position = Vector3(wx, -0.88, 0.42)
+		_obstructing_frame.add_child(wheel)
+	var crate_sp := Sprite3D.new()
+	if ResourceLoader.exists(PROP_CRATE_WOOD):
+		crate_sp.texture = load(PROP_CRATE_WOOD) as Texture2D
+	crate_sp.pixel_size = 0.00285
+	crate_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	crate_sp.position = Vector3(0.0, -0.05, 0.0)
+	_obstructing_frame.add_child(crate_sp)
+	var crate_sp2 := Sprite3D.new()
+	if ResourceLoader.exists(PROP_CRATE_WOOD):
+		crate_sp2.texture = load(PROP_CRATE_WOOD) as Texture2D
+	crate_sp2.pixel_size = 0.00205
+	crate_sp2.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	crate_sp2.position = Vector3(0.0, 0.78, -0.04)
+	_obstructing_frame.add_child(crate_sp2)
+	_add_sign("FrameHint", "MAINTENANCE", Vector3(26.6, 2.52, -0.55), Color(0.95, 0.78, 0.42), 0.0046)
 
 	# Physical Lift Lever (LeverMechanism).
 	_lift_lever = LeverMechanism.new()
@@ -477,13 +616,7 @@ func _build_zone1_storage_and_maintenance() -> void:
 	_lift_lever.mode = LeverMechanism.LeverMode.PULL_ONCE
 	_lift_lever.position = Vector3(29.5, 0.0, -0.35)
 	_lift_lever.persist_state = true
-	_archive_service_gate = _add_box("ArchiveServiceGate", Vector3(33.5, 1.9, 0.0), Vector3(0.45, 3.8, 3.8), _mat_steel, 1)
-	var gate_sp := _add_prop("ArchiveGateSp", PROP_IRON_GATE, Vector3(33.5, 1.9, 0.0), 0.0068)
-	if gate_sp != null:
-		gate_sp.reparent(_archive_service_gate, true)
-	for gc: Node in _archive_service_gate.get_children():
-		if gc is MeshInstance3D:
-			(gc as MeshInstance3D).visible = false
+	_archive_service_gate = _add_framed_gate("ArchiveServiceGate", "ArchiveGateSp", 33.5, PROP_IRON_GATE, 0.0066, 1.72)
 	_lift_lever.linked_targets = [_archive_service_gate]
 	_lift_lever.gate_open_offset_y = 4.5
 	_lift_lever.lever_changed.connect(func(_id: String, state_idx: int) -> void:
@@ -498,15 +631,19 @@ func _build_zone1_storage_and_maintenance() -> void:
 
 
 func _build_zone2_hall_of_erased_faces() -> void:
-	# Quiet museum archive stone floor (X = 36..109 m) — low dado wall keeps painted arches visible!
-	_add_box("GalleryFloor", Vector3(72.5, -0.5, 0.0), Vector3(73.0, 1.0, 4.2), _mat_marble)
-	_add_box("GalleryFoundation", Vector3(72.5, -2.5, -0.3), Vector3(73.0, 3.0, 3.8), _mat_wall, 0)
-	_add_box("GalleryBackWall", Vector3(72.5, 0.75, -2.0), Vector3(73.0, 1.5, 0.5), _mat_wall, 0)
+	# Gallery floor split around REAL 9.0 m pit gap (55.5..64.5) beneath the wall-run panel!
+	_add_box("GalleryFloorA", Vector3(45.75, -0.5, 0.0), Vector3(19.5, 1.0, 4.2), _mat_marble)
+	_add_box("GalleryFoundationA", Vector3(45.75, -2.5, -0.3), Vector3(19.5, 3.0, 3.8), _mat_wall, 0)
+	_add_box("GalleryFloorB", Vector3(86.75, -0.5, 0.0), Vector3(44.5, 1.0, 4.2), _mat_marble)
+	_add_box("GalleryFoundationB", Vector3(86.75, -2.5, -0.3), Vector3(44.5, 3.0, 3.8), _mat_wall, 0)
+	# Brass warning edge lips flanking the wall-run pit gap.
+	_add_box("GapEdgeL", Vector3(55.4, 0.03, 0.0), Vector3(0.28, 0.06, 4.2), _mat_brass, 0)
+	_add_box("GapEdgeR", Vector3(64.6, 0.03, 0.0), Vector3(0.28, 0.06, 4.2), _mat_brass, 0)
 
-	# Environmental pillars, sconces, and damaged royal statues (art already depicts erased faces!).
+	# Environmental pillars, sconces, and damaged royal statues (open vista shows full Cairo Museum behind!).
 	for px: float in [40.0, 52.0, 66.0, 84.0, 96.0]:
 		_add_prop("GalleryPillar_%.0f" % px, PROP_PILLAR, Vector3(px, 2.25, -1.65), 0.0068)
-		_add_prop("GallerySconce_%.0f" % px, PROP_SCONCE, Vector3(px + 2.5, 2.75, -1.62), 0.0022)
+		_add_prop("GallerySconce_%.0f" % px, PROP_SCONCE, Vector3(px, 2.65, -1.35), 0.0020)
 
 	for si: int in 2:
 		var sx: float = 44.0 + float(si) * 6.0
@@ -515,8 +652,13 @@ func _build_zone2_hall_of_erased_faces() -> void:
 		_add_mesh("EmptyNamePlate_%d" % (si + 1), Vector3(sx, 0.16, -1.04), Vector3(0.92, 0.24, 0.10), _mat_pillar)
 	_add_sign("HallTitle", "HALL OF ERASED FACES", Vector3(47.0, 3.65, -1.2), Color(0.95, 0.84, 0.44), 0.0054)
 
-	# Preserved authored WallRun surface (X = 55..65 m) with chalk line.
-	var wr_wall := _add_box("GalleryWallRun", Vector3(60.0, 2.35, -1.0), Vector3(10.0, 3.6, 0.42), _mat_pillar, 32)
+	# Preserved authored WallRun surface (X = 55..65 m) spanning REAL pit gap with grounded stone piers & recessed shaft!
+	var wr_pit_mat := _make_mat(TEX_WALL, Color(0.18, 0.14, 0.11), 3.6, 0.92)
+	wr_pit_mat.albedo_color = Color(0.24, 0.20, 0.16, 1.0)
+	_add_box("WallRunPitBack", Vector3(60.0, -5.2, -2.05), Vector3(11.0, 10.6, 0.4), wr_pit_mat, 0)
+	var wr_wall := _add_box("GalleryWallRun", Vector3(60.0, 2.05, -1.0), Vector3(10.0, 4.2, 0.42), _mat_pillar, 32)
+	_add_box("WallRunPierL", Vector3(55.1, -1.5, -1.0), Vector3(1.1, 4.4, 0.62), _mat_wall, 0)
+	_add_box("WallRunPierR", Vector3(64.9, -1.5, -1.0), Vector3(1.1, 4.4, 0.62), _mat_wall, 0)
 	var wr_zone := WallRunZone.new()
 	wr_zone.name = "GalleryWallRunZone"
 	wr_zone.position = Vector3(60.0, 2.3, -0.45)
@@ -527,21 +669,25 @@ func _build_zone2_hall_of_erased_faces() -> void:
 	wr_zone.add_child(wr_cs)
 	world_root.add_child(wr_zone)
 	var chalk_mat := StandardMaterial3D.new()
-	chalk_mat.albedo_color = Color(0.88, 0.80, 0.52)
+	chalk_mat.albedo_color = Color(0.84, 0.72, 0.42, 0.88)
 	var scuff := MeshInstance3D.new()
 	var sm := BoxMesh.new()
-	sm.size = Vector3(9.4, 0.12, 0.06)
+	sm.size = Vector3(9.4, 0.06, 0.05)
 	scuff.mesh = sm
 	scuff.material_override = chalk_mat
-	scuff.position = Vector3(0.0, 0.18, 0.24)
+	scuff.position = Vector3(0.0, 0.14, 0.24)
 	wr_wall.add_child(scuff)
 
-	# Optional elevated ClimbableLedge + ChainTraversal route with extra coins & cache chest.
-	var opt_plat := _add_box("GalleryHighShelf", Vector3(75.5, 2.45, -0.38), Vector3(7.4, 0.40, 1.25), _mat_steel, 1)
-	_add_box("HighShelfLegL", Vector3(72.3, 1.12, -0.88), Vector3(0.28, 2.26, 0.28), _mat_steel, 0)
-	_add_box("HighShelfLegR", Vector3(78.7, 1.12, -0.88), Vector3(0.28, 2.26, 0.28), _mat_steel, 0)
-	_add_box("HighChainPost", Vector3(70.5, 3.05, -0.92), Vector3(0.28, 6.1, 0.28), _mat_steel, 0)
-	_add_box("HighChainBoom", Vector3(71.0, 6.0, -0.45), Vector3(1.6, 0.26, 0.95), _mat_steel, 0)
+	# Optional elevated ClimbableLedge + ChainTraversal route with textured steel bracing.
+	var opt_plat := _add_box("GalleryHighShelf", Vector3(75.5, 2.48, -0.38), Vector3(7.4, 0.34, 1.25), _mat_steel, 1)
+	_add_box("HighShelfFascia", Vector3(75.5, 2.42, 0.24), Vector3(7.48, 0.12, 0.08), _mat_brass, 0)
+	_add_box("HighShelfLegL", Vector3(72.3, 1.16, -0.88), Vector3(0.24, 2.34, 0.24), _mat_iron_frame, 0)
+	_add_box("HighShelfLegR", Vector3(78.7, 1.16, -0.88), Vector3(0.24, 2.34, 0.24), _mat_iron_frame, 0)
+	_add_box("HighShelfFootL", Vector3(72.3, 0.05, -0.88), Vector3(0.56, 0.10, 0.56), _mat_brass, 0)
+	_add_box("HighShelfFootR", Vector3(78.7, 0.05, -0.88), Vector3(0.56, 0.10, 0.56), _mat_brass, 0)
+	_add_brace("HighShelfBraceA", Vector3(72.3, 0.20, -0.88), Vector3(78.7, 2.28, -0.88), 0.08, _mat_iron_frame)
+	_add_brace("HighShelfBraceB", Vector3(78.7, 0.20, -0.88), Vector3(72.3, 2.28, -0.88), 0.08, _mat_iron_frame)
+	_add_chain_gantry("HighChain", 71.2, 5.9, 0.0, -0.82, -1.25)
 	var opt_ledge := ClimbableLedge.new()
 	opt_ledge.name = "GalleryOptionalLedge"
 	opt_ledge.ledge_id = "l02_gallery_opt_ledge"
@@ -553,8 +699,9 @@ func _build_zone2_hall_of_erased_faces() -> void:
 	var opt_chain := ChainTraversal.new()
 	opt_chain.name = "GalleryOptionalChain"
 	opt_chain.position = Vector3(71.2, 5.9, 0.0)
-	opt_chain.variant = ChainTraversal.ChainVariant.VERTICAL
-	opt_chain.length_m = 4.0
+	opt_chain.variant = ChainTraversal.ChainVariant.HANGING_SWING
+	opt_chain.length_m = 3.8
+	opt_chain.sway_angle_deg = 12.0
 	interactables_root.add_child(opt_ledge)
 	interactables_root.add_child(opt_chain)
 	opt_ledge.connected_chain = opt_chain
@@ -563,9 +710,15 @@ func _build_zone2_hall_of_erased_faces() -> void:
 		_spawn_coin("CoinOpt_%02d" % (oi + 1), "s1r_l02_opt_%02d" % (oi + 1), Vector3(73.2 + float(oi) * 1.4, 3.45, 0.0), 10)
 	_spawn_cache_chest("GalleryOptChest", "s1r_l02_chest_gallery", Vector3(78.3, 3.10, 0.0), 30, 8, 20)
 
-	# Main gallery coins (4 x 10 = 40).
-	for mi: int in 4:
-		_spawn_coin("CoinMain_%02d" % (mi + 4), "s1r_l02_main_%02d" % (mi + 4), Vector3(38.5 + float(mi) * 11.5, 0.95, 0.0), 10)
+	# Main gallery coins (4 x 10 = 40; CoinMain_06 rewards crossing the wall-run pit!).
+	var gal_coin_pts: Array[Vector3] = [
+		Vector3(38.5, 0.95, 0.0),
+		Vector3(50.0, 0.95, 0.0),
+		Vector3(60.0, 2.55, 0.0),
+		Vector3(73.0, 0.95, 0.0),
+	]
+	for mi: int in gal_coin_pts.size():
+		_spawn_coin("CoinMain_%02d" % (mi + 4), "s1r_l02_main_%02d" % (mi + 4), gal_coin_pts[mi], 10)
 
 	# Royal Relief (Stone Recall unlock trigger).
 	_add_prop("RoyalRelief", PROP_RELIEF, Vector3(90.5, 2.05, -1.55), 0.0068)
@@ -620,40 +773,52 @@ func _build_zone2_hall_of_erased_faces() -> void:
 
 func _build_symbol_pedestal(sym_id: String, label_txt: String, glyph_txt: String, x_pos: float, col: Color) -> void:
 	_add_box("PedestalBase_" + sym_id, Vector3(x_pos, 0.55, -0.85), Vector3(0.95, 1.1, 0.85), _mat_pillar, 0)
+	_add_box("PedestalCap_" + sym_id, Vector3(x_pos, 1.12, -0.85), Vector3(1.06, 0.10, 0.96), _mat_brass, 0)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = col
 	mat.metallic = 0.45
 	mat.roughness = 0.38
 	var dial := MeshInstance3D.new()
 	dial.name = "Dial_" + sym_id
-	dial.position = Vector3(x_pos, 1.38, -0.85)
+	dial.position = Vector3(x_pos, 1.50, -0.82)
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.36
-	cyl.bottom_radius = 0.36
-	cyl.height = 0.22
+	cyl.top_radius = 0.40
+	cyl.bottom_radius = 0.40
+	cyl.height = 0.16
 	dial.mesh = cyl
 	dial.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	dial.material_override = mat
 	world_root.add_child(dial)
-	var glyph := Label3D.new()
-	glyph.text = glyph_txt
-	glyph.font_size = 42
-	glyph.pixel_size = 0.0085
-	glyph.position = Vector3(x_pos, 1.38, -0.71)
-	glyph.modulate = Color(0.96, 0.84, 0.46)
-	glyph.outline_size = 6
-	glyph.outline_modulate = Color(0.03, 0.03, 0.04, 1.0)
-	world_root.add_child(glyph)
+	var dial_tex_path: String = DIAL_DIR + "prop_dial_%s.png" % sym_id
+	if ResourceLoader.exists(dial_tex_path):
+		var dsp := Sprite3D.new()
+		dsp.name = "DialEmblem_" + sym_id
+		dsp.texture = load(dial_tex_path) as Texture2D
+		dsp.pixel_size = 0.0034
+		dsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		dsp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		dsp.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		dsp.position = Vector3(0.0, 0.095, 0.0)
+		dial.add_child(dsp)
+	else:
+		var glyph := Label3D.new()
+		glyph.text = glyph_txt
+		glyph.font_size = 42
+		glyph.pixel_size = 0.0085
+		glyph.position = Vector3(x_pos, 1.50, -0.71)
+		glyph.modulate = Color(0.96, 0.84, 0.46)
+		glyph.outline_size = 6
+		glyph.outline_modulate = Color(0.03, 0.03, 0.04, 1.0)
+		world_root.add_child(glyph)
 	_symbol_mats[sym_id] = mat
 	_symbol_meshes[sym_id] = dial
-	_add_sign("PedLbl_" + sym_id, label_txt, Vector3(x_pos, 2.02, -0.85), Color(0.95, 0.90, 0.78), 0.0044)
+	_add_sign("PedLbl_" + sym_id, label_txt, Vector3(x_pos, 2.16, -0.82), Color(0.95, 0.90, 0.78), 0.0044)
 
 
 func _build_zone3_keeper_alcove() -> void:
 	# Safe alcove (zero enemies, zero traps) from X = 109..125 m.
 	_add_box("AlcoveFloor", Vector3(117.0, -0.5, 0.0), Vector3(16.0, 1.0, 4.2), _mat_marble)
 	_add_box("AlcoveFoundation", Vector3(117.0, -2.5, -0.3), Vector3(16.0, 3.0, 3.8), _mat_wall, 0)
-	_add_box("AlcoveBackWall", Vector3(117.0, 0.75, -2.0), Vector3(16.0, 1.5, 0.5), _mat_wall, 0)
 	_keeper_statue = KeeperFlameStatue.new()
 	_keeper_statue.name = "KeeperFlameAlcove"
 	_keeper_statue.level_id = 2
@@ -670,7 +835,6 @@ func _build_zone4_ancient_passage_and_sprint() -> void:
 	# Safe observation landing + pop-up spikes corridor (X = 125..152 m).
 	_add_box("PassageFloor", Vector3(138.5, -0.5, 0.0), Vector3(27.0, 1.0, 4.2), _mat_pillar)
 	_add_box("PassageFoundation", Vector3(138.5, -2.5, -0.3), Vector3(27.0, 3.0, 3.8), _mat_wall, 0)
-	_add_box("PassageBackWall", Vector3(138.5, 0.75, -2.0), Vector3(27.0, 1.5, 0.5), _mat_wall, 0)
 	_add_sign("TrapSign", "WATCH THE FLOOR GRATES", Vector3(129.0, 2.9, -1.2), Color(0.96, 0.72, 0.36), 0.0046)
 
 	var spike_xs: Array[float] = [134.5, 140.5, 146.5]
@@ -687,17 +851,20 @@ func _build_zone4_ancient_passage_and_sprint() -> void:
 		interactables_root.add_child(sp)
 		_trap_controller.register_trap(sp)
 
-	# Overhead chain above the final spike grate for alternate swing crossing.
-	_add_box("SpikeChainPost", Vector3(146.5, 3.05, -1.0), Vector3(0.28, 6.1, 0.28), _mat_steel, 0)
-	_add_box("SpikeChainBoom", Vector3(146.5, 5.95, -0.45), Vector3(1.1, 0.25, 1.0), _mat_steel, 0)
+	# Textured iron gantry framed cleanly behind SpikeGrate_3 (zero black post piercing floor spikes).
+	_add_chain_gantry("SpikeChain", 146.5, 5.8, 0.0, -1.85, -1.55)
 	var sp_chain := ChainTraversal.new()
 	sp_chain.name = "SpikeSwingChain"
 	sp_chain.position = Vector3(146.5, 5.8, 0.0)
 	sp_chain.variant = ChainTraversal.ChainVariant.HANGING_SWING
 	sp_chain.length_m = 3.2
+	sp_chain.sway_angle_deg = 12.0
 	interactables_root.add_child(sp_chain)
 
 	# Trap Section B — Unstable Floor Sprint -> LedgeGrip -> Shimmy -> Pull-Up -> ChainTraversal -> Safe Landing!
+	var sprint_pit_mat := _make_mat(TEX_WALL, Color(0.18, 0.14, 0.11), 3.8, 0.92)
+	sprint_pit_mat.albedo_color = Color(0.24, 0.20, 0.16, 1.0)
+	_add_box("SprintPitBack", Vector3(164.5, -5.2, -2.05), Vector3(26.5, 10.6, 0.4), sprint_pit_mat, 0)
 	for ui: int in 3:
 		var seg := CrumblingSlab.new()
 		seg.name = "UnstableTile_%d" % (ui + 1)
@@ -710,9 +877,12 @@ func _build_zone4_ancient_passage_and_sprint() -> void:
 		_trap_controller.register_unstable_segment(seg)
 
 	# First broken gap (161.0..164.6 = 3.6 m fair jump) -> marked ClimbableLedge platform (164.6..171.0, top Y=2.15).
-	var esc_plat := _add_box("L02EscapePlat", Vector3(167.8, 1.95, -0.38), Vector3(6.4, 0.40, 1.25), _mat_steel, 1)
-	_add_box("EscLegL", Vector3(165.1, -1.6, -0.88), Vector3(0.30, 6.8, 0.30), _mat_steel, 0)
-	_add_box("EscLegR", Vector3(170.5, -1.6, -0.88), Vector3(0.30, 6.8, 0.30), _mat_steel, 0)
+	var esc_plat := _add_box("L02EscapePlat", Vector3(167.8, 1.98, -0.38), Vector3(6.4, 0.34, 1.25), _mat_steel, 1)
+	_add_box("EscFascia", Vector3(167.8, 1.92, 0.24), Vector3(6.48, 0.12, 0.08), _mat_brass, 0)
+	_add_box("EscLegL", Vector3(165.1, -1.6, -0.88), Vector3(0.26, 6.8, 0.26), _mat_iron_frame, 0)
+	_add_box("EscLegR", Vector3(170.5, -1.6, -0.88), Vector3(0.26, 6.8, 0.26), _mat_iron_frame, 0)
+	_add_brace("EscBraceA", Vector3(165.1, -1.5, -0.88), Vector3(170.5, 1.75, -0.88), 0.09, _mat_iron_frame)
+	_add_brace("EscBraceB", Vector3(170.5, -1.5, -0.88), Vector3(165.1, 1.75, -0.88), 0.09, _mat_iron_frame)
 	var esc_ledge := ClimbableLedge.new()
 	esc_ledge.name = "L02EscapeLedge"
 	esc_ledge.ledge_id = "l02_escape_ledge"
@@ -724,13 +894,13 @@ func _build_zone4_ancient_passage_and_sprint() -> void:
 	interactables_root.add_child(esc_ledge)
 
 	# Linked ChainTraversal crossing final gap (171.0..176.5) onto safe landing.
-	_add_box("EscChainPost", Vector3(173.8, 1.0, -0.95), Vector3(0.30, 9.8, 0.30), _mat_steel, 0)
-	_add_box("EscChainBoom", Vector3(173.1, 5.8, -0.45), Vector3(1.8, 0.28, 0.95), _mat_steel, 0)
+	_add_chain_gantry("EscChain", 172.6, 5.7, -3.5, 1.35, -1.25)
 	var esc_chain := ChainTraversal.new()
 	esc_chain.name = "L02EscapeChain"
 	esc_chain.position = Vector3(172.6, 5.7, 0.0)
 	esc_chain.variant = ChainTraversal.ChainVariant.HANGING_SWING
 	esc_chain.length_m = 3.8
+	esc_chain.sway_angle_deg = 12.0
 	interactables_root.add_child(esc_chain)
 	esc_ledge.connected_chain = esc_chain
 	esc_chain.connected_ledge = esc_ledge
@@ -744,7 +914,6 @@ func _build_zone5_intruder_chamber() -> void:
 	# Record Storage Chamber (X = 188..224 m) — 3 unnamed human intruders, ZERO named faction or supernatural enemy.
 	_add_box("ChamberFloor", Vector3(206.0, -0.5, 0.0), Vector3(36.0, 1.0, 4.2), _mat_marble)
 	_add_box("ChamberFoundation", Vector3(206.0, -2.5, -0.3), Vector3(36.0, 3.0, 3.8), _mat_wall, 0)
-	_add_box("ChamberBackWall", Vector3(206.0, 0.75, -2.0), Vector3(36.0, 1.5, 0.5), _mat_wall, 0)
 	_add_prop("ChamberToolbench", PROP_WORKBENCH, Vector3(191.5, 0.65, -1.25), 0.0028)
 	_add_prop("ChamberCrateL", PROP_CRATE_WOOD, Vector3(194.0, 0.55, -1.35), 0.0020)
 
@@ -788,33 +957,20 @@ func _build_zone5_intruder_chamber() -> void:
 	i3.defeated.connect(func(_g: int, _a: int) -> void: _on_intruder_down("L02_Intruder_Rifle_3"))
 	_intruders.append(i3)
 
-	_intruder_return_door = _add_box("ReturnServiceDoor", Vector3(221.5, 1.9, 0.0), Vector3(0.45, 3.8, 3.8), _mat_steel, 1)
-	var rd_sp := _add_prop("ReturnDoorSp", PROP_IRON_GATE, Vector3(221.5, 1.9, 0.0), 0.0068)
-	if rd_sp != null:
-		rd_sp.reparent(_intruder_return_door, true)
-	for rc: Node in _intruder_return_door.get_children():
-		if rc is MeshInstance3D:
-			(rc as MeshInstance3D).visible = false
+	_intruder_return_door = _add_framed_gate("ReturnServiceDoor", "ReturnDoorSp", 221.5, PROP_IRON_GATE, 0.0066, 1.72)
 
 
 func _build_zone6_return_and_final_scan() -> void:
 	# Playable service stair route + manual release door (X = 222..253 m) — zero teleportation!
 	_add_box("ReturnFloor", Vector3(237.5, -0.5, 0.0), Vector3(31.0, 1.0, 4.2), _mat_marble)
 	_add_box("ReturnFoundation", Vector3(237.5, -2.5, -0.3), Vector3(31.0, 3.0, 3.8), _mat_wall, 0)
-	_add_box("ReturnBackWall", Vector3(237.5, 0.75, -2.0), Vector3(31.0, 1.5, 0.5), _mat_wall, 0)
 
 	# Physical service stairs steps rising slightly along the return corridor.
 	for st: int in 4:
 		_add_box("ServiceStep_%d" % (st + 1), Vector3(224.5 + float(st) * 1.4, 0.25 * float(st + 1) - 0.125, 0.0), Vector3(1.3, 0.25 * float(st + 1), 3.6), _mat_pillar)
 	_add_box("ServiceLanding", Vector3(232.0, 0.5, 0.0), Vector3(4.0, 1.0, 3.8), _mat_pillar)
 
-	_return_storage_gate = _add_box("StorageReturnGate", Vector3(237.5, 1.9, 0.0), Vector3(0.45, 3.8, 3.8), _mat_steel, 1)
-	var sg_sp := _add_prop("StorageGateSp", PROP_IRON_GATE, Vector3(237.5, 1.9, 0.0), 0.0068)
-	if sg_sp != null:
-		sg_sp.reparent(_return_storage_gate, true)
-	for sgc: Node in _return_storage_gate.get_children():
-		if sgc is MeshInstance3D:
-			(sgc as MeshInstance3D).visible = false
+	_return_storage_gate = _add_framed_gate("StorageReturnGate", "StorageGateSp", 237.5, PROP_IRON_GATE, 0.0066, 1.72)
 
 	_return_lever = LeverMechanism.new()
 	_return_lever.name = "ReturnReleaseLever"
@@ -832,8 +988,9 @@ func _build_zone6_return_and_final_scan() -> void:
 	)
 	interactables_root.add_child(_return_lever)
 
-	# Final exterior scan area (sealed Crate 09 grounded + Nour).
-	_crate_09_final = _build_crate_09("Crate09ScanHero", Vector3(246.5, 0.36, -0.45))
+	# Final exterior scan area (sealed Crate 09 grounded on wooden museum pallet + Nour).
+	_add_box("Crate09FinalPallet", Vector3(246.5, 0.05, -0.45), Vector3(1.52, 0.10, 0.92), _mat_wood, 0)
+	_crate_09_final = _build_crate_09("Crate09ScanHero", Vector3(246.5, 0.44, -0.45))
 	_nour_final = _build_nour_sprite("NourFinal", Vector3(244.1, 0.96, -0.35))
 	_scan_beam = _add_mesh("ExteriorScanBeam", Vector3(246.5, 0.54, 0.05), Vector3(0.08, 1.45, 0.25), _mat_relief_glow)
 	_scan_beam.visible = false
@@ -1313,99 +1470,26 @@ func complete_level() -> void:
 func _build_ending_card() -> void:
 	if _ending_overlay != null:
 		return
-	var root := CenterContainer.new()
-	root.name = "L02EndingCard"
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	$LevelUI.add_child(root)
-
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(780.0, 330.0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.036, 0.052, 0.96)
-	sb.border_color = Color(0.84, 0.68, 0.36, 0.90)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.content_margin_left = 34.0
-	sb.content_margin_right = 34.0
-	sb.content_margin_top = 28.0
-	sb.content_margin_bottom = 28.0
-	panel.add_theme_stylebox_override("panel", sb)
-	root.add_child(panel)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
-	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(vb)
-
-	var tag := Label.new()
-	tag.text = "LEVEL 02 COMPLETE  •  HALL OF ERASED FACES"
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	EclipseAAATheme.style_header(tag, 13, EclipseAAATheme.GOLD_BRIGHT)
-	vb.add_child(tag)
-
-	var body := Label.new()
-	body.text = "Crate 09 stayed sealed inside Cairo Museum.\nThe damaged register survived. The king's name did not."
-	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
-	body.add_theme_font_size_override("font_size", 15)
-	vb.add_child(body)
-
-	var q_lbl := Label.new()
-	q_lbl.name = "FinalQuestionLabel"
-	q_lbl.text = FINAL_QUESTION
-	q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	EclipseAAATheme.style_header(q_lbl, 22, Color(1.0, 0.94, 0.72, 1.0))
-	vb.add_child(q_lbl)
-
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 14)
-	vb.add_child(row)
-
-	var replay_btn := Button.new()
-	replay_btn.name = "ReplayBtn"
-	replay_btn.custom_minimum_size = Vector2(160.0, 44.0)
-	replay_btn.text = "REPLAY LEVEL 02"
-	EclipseAAATheme.style_primary_button(replay_btn)
-	replay_btn.pressed.connect(func() -> void: GameManager.restart_level())
-	row.add_child(replay_btn)
-
-	var next_btn := Button.new()
-	next_btn.name = "NextLevelBtn"
-	next_btn.custom_minimum_size = Vector2(220.0, 44.0)
-	next_btn.text = "CONTINUE TO LEVEL 03"
-	next_btn.visible = true
-	next_btn.disabled = false
-	next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	EclipseAAATheme.style_primary_button(next_btn)
-	_next_level_btn = next_btn
-	next_btn.pressed.connect(_on_continue_next_level)
-	row.add_child(next_btn)
-
-	var upg_btn := Button.new()
-	upg_btn.name = "UpgradesBtn"
-	upg_btn.custom_minimum_size = Vector2(136.0, 44.0)
-	upg_btn.text = "UPGRADES"
-	EclipseAAATheme.style_primary_button(upg_btn)
-	upg_btn.pressed.connect(func() -> void:
-		if _upgrade_bench == null:
-			_upgrade_bench = UPGRADE_BENCH_SCENE.instantiate() as UpgradeBenchUI
-			$LevelUI.add_child(_upgrade_bench)
-		_upgrade_bench.open_bench(player)
-	)
-	row.add_child(upg_btn)
-
-	var title_btn := Button.new()
-	title_btn.name = "TitleBtn"
-	title_btn.custom_minimum_size = Vector2(136.0, 44.0)
-	title_btn.text = "MAIN MENU"
-	EclipseAAATheme.style_primary_button(title_btn)
-	title_btn.pressed.connect(func() -> void: TransitionManager.transition_to_scene(GameManager.TITLE_SCENE_PATH))
-	row.add_child(title_btn)
-
-	_ending_overlay = root
+	var built: Dictionary = EgyptianTempleUI.build_ending_card($LevelUI, "L02EndingCard", {
+		"title": "LEVEL 02 COMPLETE",
+		"subtitle": "HALL OF ERASED FACES  •  CAIRO MUSEUM",
+		"body": "Crate 09 stayed sealed inside Cairo Museum.\nThe damaged register survived. The king's name did not.",
+		"question": FINAL_QUESTION,
+		"replay_text": "REPLAY LEVEL 02",
+		"next_text": "CONTINUE TO LEVEL 03",
+		"upgrades_btn_name": "UpgradesBtn",
+		"menu_btn_name": "TitleBtn",
+		"on_replay": func() -> void: GameManager.restart_level(),
+		"on_next": _on_continue_next_level,
+		"on_upgrades": func() -> void:
+			if _upgrade_bench == null:
+				_upgrade_bench = UPGRADE_BENCH_SCENE.instantiate() as UpgradeBenchUI
+				$LevelUI.add_child(_upgrade_bench)
+			_upgrade_bench.open_bench(player),
+		"on_menu": func() -> void: TransitionManager.transition_to_scene(GameManager.TITLE_SCENE_PATH),
+	})
+	_ending_overlay = built["root"] as Control
+	_next_level_btn = built["next_btn"] as Button
 
 
 func _on_continue_next_level() -> void:

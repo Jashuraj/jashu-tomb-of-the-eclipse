@@ -27,6 +27,8 @@ var _time: float = 0.0
 var _holder: JashuPlayer = null
 var _grab_progress: float = 0.5 # 0 = anchor/top/left, 1 = end/bottom/right
 var _grabbed_physics_frame: int = -1
+var _swing_angle_rad: float = 0.0
+var _swing_ang_vel: float = 0.0
 
 
 func _ready() -> void:
@@ -56,9 +58,9 @@ func _build_visuals() -> void:
 	add_child(cs)
 
 	var chain_tex: Texture2D = load(TEX_CHAIN) as Texture2D if ResourceLoader.exists(TEX_CHAIN) else null
-	var px_sz: float = 0.0044
-	var seg_h: float = (float(chain_tex.get_height()) * px_sz) if chain_tex != null else 2.25
-	var seg_count: int = maxi(1, int(ceilf(length_m / maxf(seg_h * 0.80, 0.5))))
+	var px_sz: float = 0.0020
+	var seg_h: float = (float(chain_tex.get_height()) * px_sz) if chain_tex != null else 1.02
+	var seg_count: int = maxi(1, int(ceilf(length_m / maxf(seg_h * 0.82, 0.35))))
 	var span: float = maxf(0.0, length_m - seg_h)
 	for si: int in seg_count:
 		var sp := Sprite3D.new()
@@ -75,15 +77,62 @@ func _build_visuals() -> void:
 			var y_center: float = (-seg_h * 0.5 - t_pos * span) if seg_count > 1 else (-length_m * 0.5)
 			sp.position = Vector3(0.0, y_center, -0.08 + float(si % 2) * 0.004)
 		_pivot.add_child(sp)
+	# Overhead iron pulley shackle and bottom counterweight ring so chain ends cleanly.
+	if variant != ChainVariant.HORIZONTAL:
+		var iron_mat := StandardMaterial3D.new()
+		iron_mat.albedo_color = Color(0.32, 0.35, 0.40, 1.0)
+		iron_mat.metallic = 0.45
+		iron_mat.roughness = 0.48
+		var shackle := MeshInstance3D.new()
+		shackle.name = "ChainShackle"
+		var shm := BoxMesh.new()
+		shm.size = Vector3(0.28, 0.24, 0.24)
+		shackle.mesh = shm
+		shackle.material_override = iron_mat
+		shackle.position = Vector3(0.0, 0.04, -0.08)
+		_pivot.add_child(shackle)
+		var ring := MeshInstance3D.new()
+		ring.name = "ChainEndWeight"
+		var rm := CylinderMesh.new()
+		rm.top_radius = 0.11
+		rm.bottom_radius = 0.11
+		rm.height = 0.08
+		ring.mesh = rm
+		ring.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+		ring.material_override = iron_mat
+		ring.position = Vector3(0.0, -length_m + 0.04, -0.08)
+		_pivot.add_child(ring)
 
 
 func _physics_process(delta: float) -> void:
-	if variant == ChainVariant.HANGING_SWING:
-		_time += delta
-		var omega: float = TAU / maxf(sway_period_sec, 1.0)
-		_pivot.rotation.z = deg_to_rad(sway_angle_deg) * sin(_time * omega)
+	_time += delta
+	var holding: bool = _holder != null and is_instance_valid(_holder)
+	if variant != ChainVariant.HORIZONTAL:
+		var max_ang: float = deg_to_rad(46.0 if variant == ChainVariant.HANGING_SWING else 28.0)
+		var g_eff: float = 9.8 / maxf(length_m * 0.65, 1.4)
+		if holding:
+			var ax_swing: float = Input.get_axis(&"move_left", &"move_right")
+			if absf(ax_swing) > 0.05:
+				_swing_ang_vel += ax_swing * 4.4 * delta
+			_swing_ang_vel += -g_eff * sin(_swing_angle_rad) * delta
+			_swing_ang_vel *= exp(-1.10 * delta)
+			_swing_angle_rad = clampf(_swing_angle_rad + _swing_ang_vel * delta, -max_ang, max_ang)
+			if absf(_swing_angle_rad) >= max_ang:
+				_swing_ang_vel *= -0.25
+		elif variant == ChainVariant.HANGING_SWING:
+			# Gentle idle harbor sway when unoccupied, keeping pendulum continuity after release.
+			var omega: float = TAU / maxf(sway_period_sec, 1.0)
+			var ambient: float = deg_to_rad(minf(sway_angle_deg, 18.0)) * sin(_time * omega)
+			_swing_ang_vel += -g_eff * sin(_swing_angle_rad - ambient) * delta
+			_swing_ang_vel *= exp(-2.2 * delta)
+			_swing_angle_rad = clampf(_swing_angle_rad + _swing_ang_vel * delta, -max_ang, max_ang)
+		else:
+			_swing_ang_vel += -g_eff * sin(_swing_angle_rad) * delta
+			_swing_ang_vel *= exp(-3.4 * delta)
+			_swing_angle_rad = clampf(_swing_angle_rad + _swing_ang_vel * delta, -max_ang, max_ang)
+		_pivot.rotation.z = _swing_angle_rad
 
-	if _holder != null and is_instance_valid(_holder):
+	if holding:
 		var spd: float = climb_speed * CraftingDB.get_grip_climb_multiplier()
 		if variant == ChainVariant.HORIZONTAL:
 			var ax: float = Input.get_axis(&"move_left", &"move_right")
@@ -91,6 +140,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			var ay: float = Input.get_axis(&"move_up", &"move_down")
 			_grab_progress = clampf(_grab_progress + (ay * spd * delta) / maxf(length_m, 0.5), 0.05, 0.95)
+			var ax_face: float = Input.get_axis(&"move_left", &"move_right")
+			if absf(ax_face) > 0.2:
+				_holder.facing = 1 if ax_face > 0.0 else -1
 		_holder.global_position = get_world_grip_position()
 		_holder.velocity = Vector3.ZERO
 		if Engine.get_physics_frames() == _grabbed_physics_frame:
@@ -99,10 +151,10 @@ func _physics_process(delta: float) -> void:
 			if connected_ledge != null and is_instance_valid(connected_ledge) and _try_transfer_to_connected_ledge(_holder):
 				return
 			var launch_dir: float = float(_holder.facing)
-			var swing_boost: float = 2.6 * cos(_time * (TAU / maxf(sway_period_sec, 1.0))) if variant == ChainVariant.HANGING_SWING else 0.0
-			release_player(Vector3(launch_dir * 6.8 + swing_boost, 9.6, 0.0))
+			var tang_vel: float = _swing_ang_vel * maxf(_grab_progress * length_m, 1.5)
+			release_player(Vector3(launch_dir * 6.8 + tang_vel * 1.15, 9.6, 0.0))
 		elif Input.is_action_just_pressed(&"interact"):
-			release_player(Vector3.ZERO)
+			release_player(Vector3(_swing_ang_vel * length_m * 0.45, 0.0, 0.0))
 
 
 func get_world_grip_position() -> Vector3:
@@ -118,11 +170,13 @@ func grab_player(p: JashuPlayer) -> void:
 		return
 	_holder = p
 	_grabbed_physics_frame = Engine.get_physics_frames()
+	if variant != ChainVariant.HORIZONTAL:
+		_swing_ang_vel += clampf(p.velocity.x * 0.24, -2.2, 2.2)
 	if variant == ChainVariant.HORIZONTAL:
 		_grab_progress = clampf((p.global_position.x - global_position.x) / maxf(length_m, 0.5) + 0.5, 0.05, 0.95)
 	else:
 		_grab_progress = clampf((global_position.y - p.global_position.y) / maxf(length_m, 0.5), 0.05, 0.95)
-	p.set_external_prompt("[W/S] CLIMB  •  [SPACE] JUMP  •  [E] DROP")
+	p.set_external_prompt("[A/D] SWING  •  [W/S] CLIMB  •  [SPACE] JUMP  •  [E] DROP")
 	AudioManager.play_sfx(&"chain_grab", 0.05, -3.0)
 	player_grabbed.emit(self)
 

@@ -16,6 +16,8 @@ const UPGRADE_BENCH_SCENE: PackedScene = preload("res://ui/upgrade_bench/upgrade
 const L01_OPENING_JSON: String = "res://data/season_1_reboot/comics/s1_l01_opening.json"
 
 const TEX_CONCRETE: String = "res://assets/textures/pier_nine/tex_dock_concrete.png"
+const TEX_CONCRETE_LIGHT: String = "res://assets/textures/viaduct/tex_metro_concrete.png"
+const TEX_STEEL_DECK: String = "res://assets/textures/auction_ship/tex_ship_steel_deck.png"
 const TEX_BARGE_WOOD: String = "res://assets/textures/pier_nine/tex_barge_wood.png"
 const TEX_BRICK: String = "res://assets/textures/pier_nine/tex_warehouse_brick.png"
 const TEX_CONTAINER: String = "res://assets/textures/pier_nine/tex_container_rust.png"
@@ -71,6 +73,7 @@ var _mat_wood: StandardMaterial3D = null
 var _mat_brick: StandardMaterial3D = null
 var _mat_rust: StandardMaterial3D = null
 var _mat_dark_steel: StandardMaterial3D = null
+var _mat_steel_beam: StandardMaterial3D = null
 var _mat_hazard: StandardMaterial3D = null
 var _rain_particles: CPUParticles3D = null
 var _fg_parallax: Node3D = null
@@ -291,15 +294,15 @@ func _update_hazards(_delta: float) -> void:
 		var spd: float = float(c["speed"])
 		var ph: float = float(c["phase"])
 		node.position.x = bx + sin(_hazard_time * spd + ph) * amp
-		node.position.y = by + cos(_hazard_time * spd * 1.4 + ph) * 0.22
+		node.position.y = by + cos(_hazard_time * spd * 1.4 + ph) * 0.14
 		var sh: MeshInstance3D = c.get("shadow", null) as MeshInstance3D
 		if sh != null and is_instance_valid(sh):
 			sh.global_position = Vector3(node.position.x, 0.04, 0.0)
-			var low_t: float = clampf(1.0 - (node.position.y - 1.2) / 1.2, 0.25, 0.95)
-			(sh.material_override as StandardMaterial3D).albedo_color.a = 0.28 + 0.36 * low_t
+			var low_t: float = clampf(1.0 - (node.position.y - 1.8) / 1.2, 0.25, 0.95)
+			(sh.material_override as StandardMaterial3D).albedo_color.a = 0.22 + 0.26 * low_t
 		var hit_x: bool = absf(px - node.position.x) <= (1.15 + 0.36)
 		var hit_z: bool = absf(pz - node.position.z) <= 1.10
-		var hit_y: bool = p_max_y >= (node.position.y - 0.72) and p_min_y <= (node.position.y + 0.68)
+		var hit_y: bool = p_max_y >= (node.position.y - 0.82) and p_min_y <= (node.position.y + 0.68)
 		if _hazard_cd <= 0.0 and hit_x and hit_y and hit_z:
 			_hazard_cd = 0.85
 			var hp_before_crane: int = player.hp
@@ -414,14 +417,18 @@ func _cull_lights_to_cap(cap: int) -> void:
 
 
 func _init_materials() -> void:
-	_mat_concrete = _make_mat(TEX_CONCRETE, Color(0.24, 0.26, 0.30, 1.0), 3.6, 0.34, true)
+	_mat_concrete = _make_mat(TEX_CONCRETE_LIGHT, Color(0.54, 0.58, 0.64, 1.0), 3.6, 0.58, true)
+	if _mat_concrete.albedo_texture != null:
+		_mat_concrete.albedo_color = Color(0.62, 0.66, 0.72, 1.0)
 	_mat_wood = _make_mat(TEX_BARGE_WOOD, Color(0.32, 0.22, 0.14, 1.0), 3.2, 0.72, true)
 	_mat_brick = _make_mat(TEX_BRICK, Color(0.20, 0.30, 0.36, 1.0), 2.8, 0.78, true)
 	_mat_rust = _make_mat(TEX_CONTAINER, Color(0.26, 0.20, 0.18, 1.0), 3.2, 0.56, true)
-	_mat_dark_steel = StandardMaterial3D.new()
-	_mat_dark_steel.albedo_color = Color(0.11, 0.13, 0.16, 1.0)
-	_mat_dark_steel.metallic = 0.65
-	_mat_dark_steel.roughness = 0.45
+	_mat_dark_steel = _make_mat(TEX_STEEL_DECK, Color(0.36, 0.40, 0.46, 1.0), 2.4, 0.48, true)
+	_mat_dark_steel.metallic = 0.28
+	_mat_steel_beam = StandardMaterial3D.new()
+	_mat_steel_beam.albedo_color = Color(0.38, 0.42, 0.48, 1.0)
+	_mat_steel_beam.metallic = 0.32
+	_mat_steel_beam.roughness = 0.46
 	_mat_hazard = StandardMaterial3D.new()
 	_mat_hazard.albedo_color = Color(0.76, 0.52, 0.14, 1.0)
 	_mat_hazard.roughness = 0.5
@@ -497,11 +504,11 @@ func _add_crane_load(node_name: String, base_x: float, base_y: float, amp: float
 	if ResourceLoader.exists(PROP_CRANE_LOAD):
 		var c_sp := Sprite3D.new()
 		c_sp.texture = load(PROP_CRANE_LOAD) as Texture2D
-		c_sp.pixel_size = 0.0056
+		c_sp.pixel_size = 0.0048
 		c_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		c_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		c_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		c_sp.position = Vector3(0.0, 0.24, 0.0)
+		c_sp.position = Vector3(0.0, 0.36, 0.0)
 		root.add_child(c_sp)
 	else:
 		var box_mi := MeshInstance3D.new()
@@ -512,10 +519,10 @@ func _add_crane_load(node_name: String, base_x: float, base_y: float, amp: float
 		root.add_child(box_mi)
 	var cable := MeshInstance3D.new()
 	var cm := BoxMesh.new()
-	cm.size = Vector3(0.08, 6.2, 0.08)
+	cm.size = Vector3(0.08, 7.6, 0.08)
 	cable.mesh = cm
-	cable.material_override = _mat_dark_steel
-	cable.position = Vector3(0.0, 4.55, 0.0)
+	cable.material_override = _mat_steel_beam
+	cable.position = Vector3(0.0, 5.2, 0.0)
 	root.add_child(cable)
 	var shadow_mat := StandardMaterial3D.new()
 	shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -553,6 +560,55 @@ func _add_steam_vent(node_name: String, x_pos: float, phase: float) -> void:
 	_steam_vents.append({"plume": plume, "x": x_pos, "phase": phase})
 
 
+func _add_steel_brace(node_name: String, p1: Vector3, p2: Vector3, thick: float) -> void:
+	var diff: Vector3 = p2 - p1
+	var length: float = diff.length()
+	if length < 0.05:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = Vector3(length, thick, thick)
+	mi.mesh = bm
+	mi.material_override = _mat_steel_beam
+	mi.position = (p1 + p2) * 0.5
+	mi.rotation.z = atan2(diff.y, diff.x)
+	world_root.add_child(mi)
+
+
+func _add_sniper_tower(prefix: String, center_x: float, deck_top_y: float, width: float, z_pos: float, floor_y: float) -> void:
+	var deck_h: float = 0.26
+	var deck_cy: float = deck_top_y - deck_h * 0.5
+	_add_box(prefix, Vector3(center_x, deck_cy, z_pos), Vector3(width, deck_h, 2.2), _mat_dark_steel, 1)
+	_add_box(prefix + "_Lip", Vector3(center_x, deck_top_y - 0.14, z_pos + 1.08), Vector3(width + 0.12, 0.14, 0.14), _mat_steel_beam, 0)
+	var leg_lx: float = center_x - width * 0.5 + 0.45
+	var leg_rx: float = center_x + width * 0.5 - 0.45
+	var top_leg_y: float = deck_cy - deck_h * 0.5
+	var base_y: float = floor_y - 0.1
+	var leg_h: float = maxf(0.8, top_leg_y - base_y)
+	var leg_cy: float = base_y + leg_h * 0.5
+	var leg_z: float = z_pos - 0.55
+	_add_box(prefix + "_LegL", Vector3(leg_lx, leg_cy, leg_z), Vector3(0.28, leg_h, 0.28), _mat_steel_beam, 0)
+	_add_box(prefix + "_LegR", Vector3(leg_rx, leg_cy, leg_z), Vector3(0.28, leg_h, 0.28), _mat_steel_beam, 0)
+	_add_box(prefix + "_FootL", Vector3(leg_lx, floor_y + 0.04, leg_z), Vector3(0.62, 0.10, 0.62), _mat_steel_beam, 0)
+	_add_box(prefix + "_FootR", Vector3(leg_rx, floor_y + 0.04, leg_z), Vector3(0.62, 0.10, 0.62), _mat_steel_beam, 0)
+	_add_steel_brace(prefix + "_BraceA", Vector3(leg_lx, base_y + 0.18, leg_z), Vector3(leg_rx, top_leg_y - 0.12, leg_z), 0.10)
+	_add_steel_brace(prefix + "_BraceB", Vector3(leg_rx, base_y + 0.18, leg_z), Vector3(leg_lx, top_leg_y - 0.12, leg_z), 0.10)
+	# Rear safety guardrail & stanchions.
+	var rail_z: float = z_pos - 0.96
+	_add_box(prefix + "_TopRail", Vector3(center_x, deck_top_y + 0.98, rail_z), Vector3(width, 0.08, 0.08), _mat_steel_beam, 0)
+	_add_box(prefix + "_MidRail", Vector3(center_x, deck_top_y + 0.50, rail_z), Vector3(width, 0.06, 0.06), _mat_steel_beam, 0)
+	var post_cnt: int = maxi(2, int(round(width / 2.6)) + 1)
+	for pi: int in post_cnt:
+		var t: float = float(pi) / float(maxi(1, post_cnt - 1))
+		var px: float = lerpf(center_x - width * 0.5 + 0.18, center_x + width * 0.5 - 0.18, t)
+		_add_box(prefix + "_Post_%d" % pi, Vector3(px, deck_top_y + 0.52, rail_z), Vector3(0.08, 1.04, 0.08), _mat_steel_beam, 0)
+
+
+func _add_transition_plate(node_name: String, x_pos: float, y_top: float, z_depth: float) -> void:
+	_add_box(node_name, Vector3(x_pos, y_top + 0.025, 0.0), Vector3(1.15, 0.05, z_depth), _mat_steel_beam, 0)
+
+
 func _add_world_sign(node_name: String, text_val: String, pos: Vector3, col: Color) -> void:
 	var lbl := Label3D.new()
 	lbl.name = node_name
@@ -585,17 +641,20 @@ func _build_geometry_and_hazards() -> void:
 	_add_prop("StartBollard", PROP_BOLLARD, Vector3(18.0, 0.41, -1.45), 0.00113)
 	_add_world_sign("PierSign", "PIER NINE ->", Vector3(10.5, 3.2, -1.2), Color(0.95, 0.80, 0.45))
 
-	# Ledge Grip & Chain Transfer demonstration catwalk (leaves main Y=0.0 dock path 100% clear).
-	var mat_demo_steel := StandardMaterial3D.new()
-	mat_demo_steel.albedo_color = Color(0.24, 0.28, 0.34, 1.0)
-	mat_demo_steel.metallic = 0.52
-	mat_demo_steel.roughness = 0.48
-	var demo_plat := _add_box("LedgeDemoPlatform", Vector3(16.0, 2.45, -0.38), Vector3(6.4, 0.40, 1.25), mat_demo_steel, 1)
-	_add_box("LedgeDemoLegL", Vector3(13.3, 1.12, -0.88), Vector3(0.28, 2.26, 0.28), mat_demo_steel, 0)
-	_add_box("LedgeDemoLegR", Vector3(18.7, 1.12, -0.88), Vector3(0.28, 2.26, 0.28), mat_demo_steel, 0)
-	# Steel gantry arm supporting LedgeDemoChain so it never floats in thin air.
-	_add_box("LedgeChainPost", Vector3(20.95, 3.15, -0.92), Vector3(0.28, 6.3, 0.28), mat_demo_steel, 0)
-	_add_box("LedgeChainBoom", Vector3(20.45, 6.25, -0.45), Vector3(1.5, 0.26, 0.95), mat_demo_steel, 0)
+	# Ledge Grip & Chain Transfer demonstration catwalk (textured steel + X-braces + swing gantry).
+	var demo_plat := _add_box("LedgeDemoPlatform", Vector3(16.0, 2.48, -0.38), Vector3(6.4, 0.34, 1.25), _mat_dark_steel, 1)
+	_add_box("LedgeDemoFascia", Vector3(16.0, 2.42, 0.24), Vector3(6.48, 0.14, 0.08), _mat_steel_beam, 0)
+	_add_box("LedgeDemoLegL", Vector3(13.3, 1.16, -0.88), Vector3(0.26, 2.34, 0.26), _mat_steel_beam, 0)
+	_add_box("LedgeDemoLegR", Vector3(18.7, 1.16, -0.88), Vector3(0.26, 2.34, 0.26), _mat_steel_beam, 0)
+	_add_box("LedgeDemoFootL", Vector3(13.3, 0.05, -0.88), Vector3(0.62, 0.10, 0.56), _mat_steel_beam, 0)
+	_add_box("LedgeDemoFootR", Vector3(18.7, 0.05, -0.88), Vector3(0.62, 0.10, 0.56), _mat_steel_beam, 0)
+	_add_steel_brace("LedgeDemoBraceA", Vector3(13.3, 0.20, -0.88), Vector3(18.7, 2.28, -0.88), 0.08)
+	_add_steel_brace("LedgeDemoBraceB", Vector3(18.7, 0.20, -0.88), Vector3(13.3, 2.28, -0.88), 0.08)
+	# Steel gantry arm with diagonal gusset brace supporting swinging LedgeDemoChain.
+	_add_box("LedgeChainPost", Vector3(20.95, 3.15, -0.92), Vector3(0.26, 6.3, 0.26), _mat_steel_beam, 0)
+	_add_box("LedgeChainFoot", Vector3(20.95, 0.05, -0.92), Vector3(0.64, 0.10, 0.64), _mat_steel_beam, 0)
+	_add_box("LedgeChainBoom", Vector3(20.45, 6.25, -0.45), Vector3(1.5, 0.24, 0.95), _mat_steel_beam, 0)
+	_add_steel_brace("LedgeChainGusset", Vector3(20.95, 5.10, -0.82), Vector3(20.08, 6.18, -0.18), 0.10)
 	var demo_ledge := ClimbableLedge.new()
 	demo_ledge.name = "LedgeDemoEdge"
 	demo_ledge.ledge_id = "l01_demo_ledge"
@@ -608,8 +667,9 @@ func _build_geometry_and_hazards() -> void:
 	var demo_chain := ChainTraversal.new()
 	demo_chain.name = "LedgeDemoChain"
 	demo_chain.position = Vector3(20.1, 6.2, 0.0)
-	demo_chain.variant = ChainTraversal.ChainVariant.VERTICAL
-	demo_chain.length_m = 4.2
+	demo_chain.variant = ChainTraversal.ChainVariant.HANGING_SWING
+	demo_chain.length_m = 4.0
+	demo_chain.sway_angle_deg = 12.0
 	interactables_root.add_child(demo_ledge)
 	interactables_root.add_child(demo_chain)
 	demo_ledge.connected_chain = demo_chain
@@ -618,37 +678,16 @@ func _build_geometry_and_hazards() -> void:
 	l_sign.name = "LedgeDemoSign"
 	l_sign.text = "LEDGE GRIP"
 	l_sign.position = Vector3(16.0, 3.05, -0.45)
-	l_sign.font_size = 28
-	l_sign.pixel_size = 0.0052
-	EclipseAAATheme.style_label_3d(l_sign, false, Color(0.96, 0.84, 0.44))
+	l_sign.font_size = 24
+	l_sign.pixel_size = 0.0046
+	EclipseAAATheme.style_label_3d(l_sign, false, Color(0.92, 0.80, 0.44))
 	world_root.add_child(l_sign)
 
-	# Breakable locked 3/4 side-perspective iron gate facing player at X = 35.2.
-	var lock_gate := _add_box("PierGate", Vector3(35.2, 1.72, 0.0), Vector3(0.45, 3.4, 3.6), _mat_dark_steel, 1)
-	var g_sp := _add_prop("PierGateSprite", PROP_GATE, Vector3(35.2, 1.72, 0.0), 0.0063)
-	if g_sp != null:
-		g_sp.reparent(lock_gate, true)
-	for c: Node in lock_gate.get_children():
-		if c is MeshInstance3D:
-			(c as MeshInstance3D).visible = false
-	var padlock := BreakableLock.new()
-	padlock.name = "PierGatePadlock"
-	padlock.position = Vector3(34.75, 1.25, 0.0)
-	padlock.gate_to_open = lock_gate
-	var p_cs := CollisionShape3D.new()
-	var p_sh := BoxShape3D.new()
-	p_sh.size = Vector3(1.1, 1.6, 2.4)
-	p_cs.shape = p_sh
-	padlock.add_child(p_cs)
-	# Painted lock is already built into prop_iron_gate_side.png (zero double padlock).
-	padlock.broken.connect(func() -> void: AudioManager.play_sfx(&"sfx_hit_armor_clang", 0.08, -2.0))
-	interactables_root.add_child(padlock)
-
-	# Gap 1: 36.0..40.2 (4.2 m jump) -> MidPierA: 40.2..54.0 + Crane Load #1.
+	# Gap 1: 36.0..40.2 (4.2 m jump) -> MidPierA: 40.2..54.0 + raised Crane Load #1.
 	_add_box("MidPierA", Vector3(47.1, -0.5, 0.0), Vector3(13.8, 1.0, 3.8), _mat_concrete)
 	for px2: float in [41.5, 47.0, 52.8]:
 		_add_box("MidPierAPiling", Vector3(px2, -2.4, 0.0), Vector3(1.1, 3.2, 2.8), _mat_concrete, 0)
-	_add_crane_load("CraneLoad1", 47.0, 1.62, 2.8, 1.55, 0.0)
+	_add_crane_load("CraneLoad1", 47.0, 2.24, 2.8, 1.55, 0.0)
 
 	# Gap 2: 54.0..65.0 (11.0 m wall-run along chalked brick pier wall!).
 	var wr_wall := _add_box("WallRunPier_Wall", Vector3(59.5, 2.4, -0.95), Vector3(12.2, 3.8, 0.42), _mat_brick, 32)
@@ -677,19 +716,18 @@ func _build_geometry_and_hazards() -> void:
 	_add_box("MidPierB", Vector3(74.5, -0.5, 0.0), Vector3(19.0, 1.0, 3.8), _mat_concrete)
 	for px3: float in [66.5, 74.5, 82.0]:
 		_add_box("MidPierBPiling", Vector3(px3, -2.4, 0.0), Vector3(1.1, 3.2, 2.8), _mat_concrete, 0)
-	_add_crane_load("CraneLoad2", 74.0, 1.60, 3.1, 1.75, 1.4)
+	_add_crane_load("CraneLoad2", 74.0, 2.24, 3.1, 1.75, 1.4)
 	_add_prop("PierBLamp", PROP_LAMP, Vector3(68.0, 2.75, -1.42), 0.0011)
-	_add_box("PierBLampPost", Vector3(68.0, 1.5, -1.55), Vector3(0.14, 3.0, 0.14), _mat_dark_steel, 0)
+	_add_box("PierBLampPost", Vector3(68.0, 1.5, -1.55), Vector3(0.14, 3.0, 0.14), _mat_steel_beam, 0)
 	_add_box("Gangplank", Vector3(83.5, -0.45, 0.0), Vector3(5.0, 0.9, 3.4), _mat_wood)
+	_add_transition_plate("PierToBargePlate", 81.2, 0.0, 3.55)
 
 	# Zone 3: Barge Deck First Combat (X = 84..132 m).
 	_add_box("BargeDeckCombat", Vector3(108.0, -0.45, 0.0), Vector3(48.0, 1.1, 4.2), _mat_wood)
 	_add_box("BargeHullC", Vector3(108.0, -2.1, -1.8), Vector3(50.0, 2.4, 0.6), _mat_rust, 0)
-	_add_box("BargeRailC", Vector3(108.0, 0.95, -1.85), Vector3(47.0, 0.16, 0.16), _mat_dark_steel, 0)
-	# Layer 2 Sniper catwalk at Z = -4.0 for IronWingRifle.
-	_add_box("SniperCatwalk", Vector3(113.0, 2.0, -4.0), Vector3(8.5, 0.45, 2.2), _mat_dark_steel, 1)
-	_add_box("SniperLegL", Vector3(109.5, 0.0, -4.0), Vector3(0.35, 4.0, 0.35), _mat_dark_steel, 0)
-	_add_box("SniperLegR", Vector3(116.5, 0.0, -4.0), Vector3(0.35, 4.0, 0.35), _mat_dark_steel, 0)
+	_add_box("BargeRailC", Vector3(108.0, 0.95, -1.85), Vector3(47.0, 0.16, 0.16), _mat_steel_beam, 0)
+	# Layer 2 Sniper scaffolding tower at Z = -4.0 for IronWingRifle.
+	_add_sniper_tower("SniperCatwalk", 113.0, 2.225, 8.5, -4.0, 0.10)
 	_add_prop("BargeBollardC", PROP_BOLLARD, Vector3(95.0, 0.51, -1.5), 0.00113)
 	_add_prop("BargeCrateC", PROP_CRATE_WOOD, Vector3(105.0, 0.58, -1.3), 0.00203)
 	_add_box("BargeLampPostC", Vector3(100.0, 1.7, -1.52), Vector3(0.14, 3.4, 0.14), _mat_dark_steel, 0)
@@ -705,7 +743,7 @@ func _build_geometry_and_hazards() -> void:
 
 	# Zone 4: Alarm Pursuit Chase Deck (X = 132..180 m, gaps + swinging beam + UNSTABLE CATWALK + steam vents).
 	_add_box("ChaseDeckA", Vector3(140.0, -0.45, 0.0), Vector3(16.0, 1.1, 4.0), _mat_wood)
-	_add_crane_load("ChaseBeam1", 142.5, 1.62, 2.5, 1.95, 0.5)
+	_add_crane_load("ChaseBeam1", 142.5, 2.24, 2.5, 1.95, 0.5)
 	_add_steam_vent("SteamVent1", 146.5, 0.0)
 	# Gap 148..152.5 (4.5 m) -> 3 connected steel UnstableFloorSegment catwalk slabs (152.5..161.5).
 	for ui: int in 3:
@@ -782,18 +820,17 @@ func _build_geometry_and_hazards() -> void:
 			(c3 as MeshInstance3D).visible = false
 
 	# Zone 7: Timed Extraction Pier -> Recovery Van (X = 248..282 m).
+	_add_transition_plate("SternToPierPlate", 248.0, 0.08, 4.05)
 	_add_box("ExtractPierA", Vector3(254.5, -0.5, 0.0), Vector3(13.0, 1.0, 4.0), _mat_concrete)
 	for px4: float in [249.5, 259.5]:
 		_add_box("ExtractPierAPiling", Vector3(px4, -2.4, 0.0), Vector3(1.1, 3.2, 2.8), _mat_concrete, 0)
-	_add_crane_load("CraneLoad3", 255.0, 1.60, 2.8, 2.1, 2.2)
+	_add_crane_load("CraneLoad3", 255.0, 2.24, 2.8, 2.1, 2.2)
 	# Gap 261..265.2 (4.2 m)
 	_add_box("ExtractPierB", Vector3(273.6, -0.5, 0.0), Vector3(16.8, 1.0, 4.0), _mat_concrete)
 	for px5: float in [266.8, 273.6, 280.4]:
 		_add_box("ExtractPierBPiling", Vector3(px5, -2.4, 0.0), Vector3(1.1, 3.2, 2.8), _mat_concrete, 0)
-	# Grounded Layer 2 catwalk shifted left of Crate 09 & Van for clean framing.
-	_add_box("ExtractSniperCatwalk", Vector3(268.2, 2.0, -4.0), Vector3(5.4, 0.45, 2.2), _mat_dark_steel, 1)
-	_add_box("ExtractSniperLegL", Vector3(266.0, 0.0, -4.0), Vector3(0.35, 4.0, 0.35), _mat_dark_steel, 0)
-	_add_box("ExtractSniperLegR", Vector3(270.4, 0.0, -4.0), Vector3(0.35, 4.0, 0.35), _mat_dark_steel, 0)
+	# Grounded Layer 2 steel scaffolding tower shifted left of Crate 09 & Van.
+	_add_sniper_tower("ExtractSniperCatwalk", 268.2, 2.225, 5.4, -4.0, 0.0)
 	_add_box("RecoveryFrame", Vector3(273.0, 0.14, -0.35), Vector3(2.1, 0.28, 1.8), _mat_dark_steel, 0)
 	_add_box("VanLampPost", Vector3(275.3, 1.55, -1.55), Vector3(0.14, 3.1, 0.14), _mat_dark_steel, 0)
 	_add_prop("VanLamp", PROP_LAMP, Vector3(275.3, 2.75, -1.42), 0.0011)
@@ -820,14 +857,21 @@ func _build_interactables_and_crate_09() -> void:
 	_port_relay.hud_label_override = "CHECKPOINT ACTIVATED"
 	interactables_root.add_child(_port_relay)
 
-	# Visible main-route Expedition Coin trail (6 x 10 = 60 coins).
-	var main_xs: Array[float] = [12.0, 16.0, 20.0, 43.0, 47.0, 51.0]
-	for mi: int in main_xs.size():
-		_spawn_coin("CoinMain_%02d" % (mi + 1), "s1_l01_main_%02d" % (mi + 1), Vector3(main_xs[mi], 0.95, 0.0), 10)
-	# Optional risky crane & wall-run Expedition Coin line (5 x 10 = 50 coins).
+	# Visible main-route Expedition Coin trail (6 x 10 = 60 coins; lowered under raised crane loads).
+	var main_pts: Array[Vector3] = [
+		Vector3(12.0, 0.95, 0.0),
+		Vector3(16.0, 0.95, 0.0),
+		Vector3(20.0, 0.95, 0.0),
+		Vector3(43.0, 0.72, 0.0),
+		Vector3(47.0, 0.72, 0.0),
+		Vector3(51.0, 0.72, 0.0),
+	]
+	for mi: int in main_pts.size():
+		_spawn_coin("CoinMain_%02d" % (mi + 1), "s1_l01_main_%02d" % (mi + 1), main_pts[mi], 10)
+	# Optional risky crane & wall-run Expedition Coin line (5 x 10 = 50 coins; clear of container sprite).
 	var risk_pts: Array[Vector3] = [
-		Vector3(45.5, 3.15, 0.0),
-		Vector3(48.5, 3.15, 0.0),
+		Vector3(45.5, 3.72, 0.0),
+		Vector3(48.5, 3.72, 0.0),
 		Vector3(57.5, 3.25, 0.0),
 		Vector3(60.5, 3.25, 0.0),
 		Vector3(63.5, 3.25, 0.0),
@@ -1535,97 +1579,26 @@ func complete_level() -> void:
 func _build_ending_card() -> void:
 	if _ending_overlay != null:
 		return
-	var root := CenterContainer.new()
-	root.name = "PilotEndingCard"
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	$PilotUI.add_child(root)
-
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(780.0, 340.0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.036, 0.052, 0.96)
-	sb.border_color = Color(0.84, 0.68, 0.36, 0.90)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.content_margin_left = 34.0
-	sb.content_margin_right = 34.0
-	sb.content_margin_top = 28.0
-	sb.content_margin_bottom = 28.0
-	panel.add_theme_stylebox_override("panel", sb)
-	root.add_child(panel)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
-	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(vb)
-
-	var tag := Label.new()
-	tag.text = "LEVEL 01 COMPLETE  •  RAIN ON PIER NINE"
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	EclipseAAATheme.style_header(tag, 13, EclipseAAATheme.GOLD_BRIGHT)
-	vb.add_child(tag)
-
-	var body := Label.new()
-	body.text = "Crate 09 is sealed and riding north toward Cairo Museum.\nNour will scan the outside. Nobody opened the box."
-	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
-	body.add_theme_font_size_override("font_size", 15)
-	vb.add_child(body)
-
-	var q_lbl := Label.new()
-	q_lbl.name = "FinalQuestionLabel"
-	q_lbl.text = FINAL_QUESTION
-	q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	EclipseAAATheme.style_header(q_lbl, 22, Color(1.0, 0.94, 0.72, 1.0))
-	vb.add_child(q_lbl)
-
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	vb.add_child(row)
-
-	var replay_btn := Button.new()
-	replay_btn.name = "ReplayBtn"
-	replay_btn.custom_minimum_size = Vector2(160.0, 44.0)
-	replay_btn.text = "REPLAY LEVEL 01"
-	EclipseAAATheme.style_primary_button(replay_btn)
-	replay_btn.pressed.connect(func() -> void: GameManager.restart_level())
-	row.add_child(replay_btn)
-
-	var next_btn := Button.new()
-	next_btn.name = "NextLevelBtn"
-	next_btn.custom_minimum_size = Vector2(220.0, 44.0)
-	next_btn.text = "CONTINUE TO LEVEL 02"
-	next_btn.visible = true
-	next_btn.disabled = false
-	next_btn.mouse_filter = Control.MOUSE_FILTER_STOP
-	EclipseAAATheme.style_primary_button(next_btn)
-	_next_level_btn = next_btn
-	next_btn.pressed.connect(_on_continue_next_level)
-	row.add_child(next_btn)
-
-	var bench_btn := Button.new()
-	bench_btn.name = "UpgradeBenchBtn"
-	bench_btn.custom_minimum_size = Vector2(136.0, 44.0)
-	bench_btn.text = "UPGRADES"
-	bench_btn.pressed.connect(func() -> void:
-		if _upgrade_bench == null:
-			_upgrade_bench = UPGRADE_BENCH_SCENE.instantiate() as UpgradeBenchUI
-			$PilotUI.add_child(_upgrade_bench)
-		_upgrade_bench.open_bench(player)
-	)
-	row.add_child(bench_btn)
-
-	var menu_btn := Button.new()
-	menu_btn.name = "MenuBtn"
-	menu_btn.custom_minimum_size = Vector2(136.0, 44.0)
-	menu_btn.text = "MAIN MENU"
-	menu_btn.pressed.connect(func() -> void: TransitionManager.transition_to_scene(GameManager.TITLE_SCENE_PATH))
-	row.add_child(menu_btn)
-
-	_ending_overlay = root
+	var built: Dictionary = EgyptianTempleUI.build_ending_card($PilotUI, "PilotEndingCard", {
+		"title": "LEVEL 01 COMPLETE",
+		"subtitle": "RAIN ON PIER NINE  •  ALEXANDRIA HARBOR",
+		"body": "Crate 09 is sealed and riding north toward Cairo Museum.\nNour will scan the outside. Nobody opened the box.",
+		"question": FINAL_QUESTION,
+		"replay_text": "REPLAY LEVEL 01",
+		"next_text": "CONTINUE TO LEVEL 02",
+		"upgrades_btn_name": "UpgradeBenchBtn",
+		"menu_btn_name": "MenuBtn",
+		"on_replay": func() -> void: GameManager.restart_level(),
+		"on_next": _on_continue_next_level,
+		"on_upgrades": func() -> void:
+			if _upgrade_bench == null:
+				_upgrade_bench = UPGRADE_BENCH_SCENE.instantiate() as UpgradeBenchUI
+				$PilotUI.add_child(_upgrade_bench)
+			_upgrade_bench.open_bench(player),
+		"on_menu": func() -> void: TransitionManager.transition_to_scene(GameManager.TITLE_SCENE_PATH),
+	})
+	_ending_overlay = built["root"] as Control
+	_next_level_btn = built["next_btn"] as Button
 
 
 func _on_continue_next_level() -> void:

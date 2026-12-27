@@ -2,8 +2,8 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, unshaded;
 
 // Compatibility-safe animated night harbor water (pure procedural).
-uniform vec4 deep_color : source_color = vec4(0.018, 0.036, 0.068, 1.0);
-uniform vec4 crest_color : source_color = vec4(0.16, 0.25, 0.36, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.032, 0.058, 0.095, 1.0);
+uniform vec4 crest_color : source_color = vec4(0.18, 0.28, 0.39, 1.0);
 uniform vec4 amber_color : source_color = vec4(0.95, 0.62, 0.22, 1.0);
 uniform float time_speed = 1.0;
 
@@ -40,19 +40,19 @@ void fragment() {
 	float depth_fade = smoothstep(-26.0, -3.5, wp.y);
 	float amber = streak_mask * streak_break * (0.28 + 0.72 * crest) * (0.35 + 0.65 * depth_fade);
 
-	// Expanding circular raindrop impact rings tiled softly in world space.
-	vec2 cell_id = floor(wp * 0.55);
-	vec2 cell_uv = fract(wp * 0.55) - 0.5;
+	// Subtle expanding raindrop ripples blended softly into harbor surface.
+	vec2 cell_id = floor(wp * 0.65);
+	vec2 cell_uv = fract(wp * 0.65) - 0.5;
 	float h = hash21(cell_id);
-	float ring_t = fract(t * 0.55 + h * 7.3);
-	float dist = length(cell_uv - vec2((h - 0.5) * 0.32, (fract(h * 13.7) - 0.5) * 0.32));
-	float ring = smoothstep(0.032, 0.0, abs(dist - ring_t * 0.42)) * (1.0 - ring_t) * 0.45;
+	float ring_t = fract(t * 0.60 + h * 7.3);
+	float dist = length(cell_uv - vec2((h - 0.5) * 0.30, (fract(h * 13.7) - 0.5) * 0.30));
+	float ring = smoothstep(0.055, 0.0, abs(dist - ring_t * 0.36)) * (1.0 - ring_t) * 0.14;
 
 	// Subtle dark moody harbor edge mist fading smoothly toward far horizon.
-	vec3 col = mix(deep_color.rgb, crest_color.rgb, crest * 0.55);
-	col += vec3(0.45, 0.58, 0.72) * glint * 0.45;
-	col += amber_color.rgb * amber * 0.42;
-	col += vec3(0.32, 0.46, 0.60) * ring;
+	vec3 col = mix(deep_color.rgb, crest_color.rgb, crest * 0.62);
+	col += vec3(0.38, 0.50, 0.64) * glint * 0.35;
+	col += amber_color.rgb * amber * 0.38;
+	col += vec3(0.28, 0.42, 0.56) * ring;
 
 	float horizon_mist = smoothstep(-9.0, -25.5, wp.y);
 	col = mix(col, vec3(0.059, 0.090, 0.133), horizon_mist * 0.65);

@@ -17,6 +17,7 @@ signal segment_reset(seg: CrumblingSlab)
 var _state: StringName = &"solid"
 var _timer: float = 0.0
 var _base_pos: Vector3 = Vector3.ZERO
+var _visual_root: Node3D = null
 var _mesh: MeshInstance3D = null
 var _col: CollisionShape3D = null
 var _sensor: Area3D = null
@@ -54,12 +55,16 @@ func _build_visuals() -> void:
 		_:
 			mat.albedo_color = Color(0.56, 0.44, 0.30, 1.0)
 
+	_visual_root = Node3D.new()
+	_visual_root.name = "SlabVisualRoot"
+	add_child(_visual_root)
+
 	_mesh = MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size_m
 	_mesh.mesh = bm
 	_mesh.material_override = mat
-	add_child(_mesh)
+	_visual_root.add_child(_mesh)
 
 	if visual_skin == &"stone":
 		const SLAB_TEX := "res://assets/sprites/props/prop_crumbling_slab.png"
@@ -71,10 +76,31 @@ func _build_visuals() -> void:
 			sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			sp.shaded = true
-			sp.pixel_size = (size_m.x * 1.12) / maxf(float(tex.get_width()), 1.0)
-			sp.position = Vector3(0.0, 0.08, size_m.z * 0.28)
-			_mesh.add_child(sp)
-			_mesh.transparency = 1.0
+			var px_s: float = (size_m.x * 1.06) / maxf(float(tex.get_width()), 1.0)
+			sp.pixel_size = px_s
+			# Align opaque top edge of prop_crumbling_slab.png (y=5..75 of 160 px) flush with +size_m.y * 0.5.
+			var tex_h_half: float = float(tex.get_height()) * 0.5
+			var top_offset_m: float = (tex_h_half - 5.0) * px_s
+			sp.position = Vector3(0.0, size_m.y * 0.5 - top_offset_m, size_m.z * 0.34)
+			_visual_root.add_child(sp)
+			# Hide solid opaque BoxMesh cleanly in gl_compatibility (prevents extra tan square under slab).
+			_mesh.visible = false
+			# Subtle rear depth edge matching thin stone ledge thickness (no bulky hanging box).
+			var back_lip := MeshInstance3D.new()
+			var blm := BoxMesh.new()
+			blm.size = Vector3(size_m.x, 0.42, size_m.z * 0.72)
+			back_lip.mesh = blm
+			var bmat := StandardMaterial3D.new()
+			bmat.albedo_color = Color(0.56, 0.44, 0.28, 1.0)
+			if ResourceLoader.exists("res://assets/textures/cairo_museum/tex_museum_pillar.png"):
+				bmat.albedo_texture = load("res://assets/textures/cairo_museum/tex_museum_pillar.png") as Texture2D
+				bmat.albedo_color = Color(0.86, 0.74, 0.56, 1.0)
+				bmat.uv1_triplanar = true
+				bmat.uv1_scale = Vector3(0.32, 0.32, 0.32)
+			bmat.roughness = 0.86
+			back_lip.material_override = bmat
+			back_lip.position = Vector3(0.0, size_m.y * 0.5 - 0.21, -size_m.z * 0.14)
+			_visual_root.add_child(back_lip)
 
 	# Dust burst telegraph on crack & collapse.
 	_dust = CPUParticles3D.new()
@@ -145,9 +171,9 @@ func reset_segment() -> void:
 	position = _base_pos
 	if _col != null:
 		_col.disabled = false
-	if _mesh != null:
-		_mesh.position = Vector3.ZERO
-		_mesh.visible = true
+	if _visual_root != null:
+		_visual_root.position = Vector3.ZERO
+		_visual_root.visible = true
 	if _dust != null:
 		_dust.emitting = false
 	segment_reset.emit(self)
@@ -163,12 +189,14 @@ func _physics_process(delta: float) -> void:
 		&"shaking":
 			_timer += delta
 			var j: float = sin(_timer * 62.0) * 0.055
-			_mesh.position = Vector3(j, -_timer * 0.20, 0.0)
+			if _visual_root != null:
+				_visual_root.position = Vector3(j, -_timer * 0.20, 0.0)
 			if _timer >= crumble_delay_sec:
 				_state = &"fallen"
 				_timer = 0.0
 				_col.disabled = true
-				_mesh.visible = false
+				if _visual_root != null:
+					_visual_root.visible = false
 				if _dust != null:
 					_dust.emitting = false
 				AudioManager.play_sfx_near(global_position, &"sfx_mummy_death_crumble", 14.0, 0.06, -8.0)

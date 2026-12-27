@@ -19,7 +19,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.012, 0.009, 0.007, 0.86)
+color = Color(0.014, 0.010, 0.007, 0.88)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -35,57 +35,56 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeArea/Center"]
-custom_minimum_size = Vector2(920, 0)
+custom_minimum_size = Vector2(960, 0)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Center/Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
+
+[node name="CrestRow" type="CenterContainer" parent="SafeArea/Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CrestRect" type="TextureRect" parent="SafeArea/Center/Panel/VBox/CrestRow"]
+custom_minimum_size = Vector2(236, 56)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Header" type="Label" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-text = "CHOOSE DIFFICULTY"
+text = "CHOOSE YOUR TRIAL"
 horizontal_alignment = 1
 
 [node name="SubHeader" type="Label" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-text = "Select how fiercely the tombs resist you. Medium is recommended for first play."
+text = "Choose how fiercely the tomb resists you. Medium is recommended for your first expedition."
 horizontal_alignment = 1
-
-[node name="HeaderDivider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.86, 0.66, 0.30, 0.55)
 
 [node name="CardsRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
 alignment = 1
-theme_override_constants/separation = 16
-
-[node name="FooterDivider" type="ColorRect" parent="SafeArea/Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.86, 0.66, 0.30, 0.36)
+theme_override_constants/separation = 18
 
 [node name="BtnRow" type="HBoxContainer" parent="SafeArea/Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
 alignment = 1
-theme_override_constants/separation = 18
+theme_override_constants/separation = 22
 
 [node name="StartBtn" type="Button" parent="SafeArea/Center/Panel/VBox/BtnRow"]
-custom_minimum_size = Vector2(260, 48)
+custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "START EXPEDITION"
 
 [node name="BackBtn" type="Button" parent="SafeArea/Center/Panel/VBox/BtnRow"]
-custom_minimum_size = Vector2(180, 48)
+custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
 text = "BACK"
