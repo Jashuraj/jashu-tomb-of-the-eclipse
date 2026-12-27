@@ -4,6 +4,9 @@ extends Control
 ## animated stat count-up, sculpted Rank Medallion stamp, and TransitionManager routing.
 
 const STORY_DEBRIEFS_PATH: String = "res://data/story_debriefs_s1.json"
+const LEADERBOARD_SCENE: PackedScene = preload("res://ui/leaderboard_overlay.tscn")
+
+var _leaderboard_overlay: LeaderboardOverlay = null
 
 var _count_tween: Tween = null
 var _stamp_tween: Tween = null
@@ -62,6 +65,7 @@ func _ready() -> void:
 	apply_summary(GameManager.pending_level_summary)
 	next_btn.pressed.connect(_on_next)
 	replay_btn.pressed.connect(_on_replay)
+	_ensure_leaderboard_btn()
 	title_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		GameManager.clear_level_run_state()
@@ -323,3 +327,26 @@ func _on_replay() -> void:
 	var lvl: int = int(GameManager.pending_level_summary.get("level", 1))
 	GameManager.clear_level_run_state()
 	GameManager.start_level(lvl)
+
+
+func _ensure_leaderboard_btn() -> void:
+	var row: HBoxContainer = $SafeArea/Center/Panel/VBox/BtnRow as HBoxContainer
+	if row == null or row.get_node_or_null("LeaderboardBtn") != null:
+		return
+	var lb_btn := Button.new()
+	lb_btn.name = "LeaderboardBtn"
+	lb_btn.text = "LEADERBOARD"
+	lb_btn.custom_minimum_size = Vector2(142.0, 40.0)
+	lb_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	EgyptianTempleUI.style_temple_btn(lb_btn, 12)
+	lb_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		if _leaderboard_overlay != null and is_instance_valid(_leaderboard_overlay):
+			return
+		_leaderboard_overlay = LEADERBOARD_SCENE.instantiate() as LeaderboardOverlay
+		add_child(_leaderboard_overlay)
+		_leaderboard_overlay.closed.connect(func() -> void:
+			_leaderboard_overlay = null
+		)
+	)
+	row.add_child(lb_btn)

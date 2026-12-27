@@ -336,9 +336,14 @@ static func sanitize_touch_layout(raw: Variant) -> Dictionary:
 
 func reset_for_new_game(slot_path: String = DEFAULT_SLOT_PATH) -> Error:
 	var preserved_settings: Dictionary = get_settings()
+	var preserved_online: Variant = current_data.get("online_profile", null)
 	current_data = create_default_save_data()
 	current_data["campaign_started"] = true
 	current_data["settings"] = preserved_settings
+	if typeof(preserved_online) == TYPE_DICTIONARY:
+		var op: Dictionary = (preserved_online as Dictionary).duplicate(true)
+		op["active_run_id"] = ""
+		current_data["online_profile"] = op
 	return save_game(current_data, slot_path)
 
 

@@ -75,7 +75,7 @@ void fragment() {
 	float lamp_h = hash21(vec2(lamp_cell, 3.7));
 	float lamp_cx = (lamp_cell + 0.25 + lamp_h * 0.5) * 22.0;
 	float dist_x = abs(ref_x - lamp_cx);
-	float shimmer = smoothstep(2.2, 0.0, dist_x) * (0.45 + 0.55 * smoothstep(0.32, 0.82, h0));
+	float shimmer = (1.0 - smoothstep(0.0, 2.2, dist_x)) * (0.45 + 0.55 * smoothstep(0.32, 0.82, h0));
 	float near_fade = smoothstep(-27.0, -3.0, wp.y);
 	col += amber_color.rgb * shimmer * (0.20 + 0.55 * fresnel) * (0.35 + 0.65 * near_fade);
 
@@ -85,11 +85,11 @@ void fragment() {
 	float ch = hash21(cid);
 	float rt = fract(t * 0.52 + ch * 9.1);
 	float rd = length(cuv - vec2((ch - 0.5) * 0.36, (fract(ch * 17.3) - 0.5) * 0.36));
-	float ring = smoothstep(0.04, 0.0, abs(rd - rt * 0.38)) * (1.0 - rt) * 0.12;
+	float ring = (1.0 - smoothstep(0.0, 0.04, abs(rd - rt * 0.38))) * (1.0 - rt) * 0.12;
 	col += moon_color.rgb * ring * 0.55;
 
 	// Soft horizon haze blending water seamlessly into distant night port / Nile banks.
-	float mist = smoothstep(-10.0, -25.8, wp.y);
+	float mist = 1.0 - smoothstep(-25.8, -10.0, wp.y);
 	col = mix(col, vec3(0.045, 0.068, 0.102), mist * 0.72);
 	ALBEDO = col;
 	ALPHA = 1.0;

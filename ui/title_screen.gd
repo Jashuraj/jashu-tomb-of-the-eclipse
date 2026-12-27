@@ -7,6 +7,9 @@ extends Node3D
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const CHAPTER_SELECT_SCENE: PackedScene = preload("res://ui/components/chapter_select_overlay.tscn")
 const DIFFICULTY_SELECT_SCENE: PackedScene = preload("res://ui/difficulty_select_overlay.tscn")
+const REGISTRATION_SCENE: PackedScene = preload("res://ui/registration_overlay.tscn")
+const LEADERBOARD_SCENE: PackedScene = preload("res://ui/leaderboard_overlay.tscn")
+const STATS_SCENE: PackedScene = preload("res://ui/player_stats_overlay.tscn")
 
 const TITLE_LOGO_PATH: String = "res://assets/textures/title_menu/eclipse_title_logo.png"
 const TITLE_LOGO_FALLBACK: String = "res://assets/sprites/ui/title_logo.png"
@@ -48,6 +51,12 @@ var _eye_tween: Tween = null
 var _settings_overlay: SettingsMenu = null
 var _chapter_overlay: ChapterSelectOverlay = null
 var _difficulty_overlay: DifficultySelectOverlay = null
+var _registration_overlay: RegistrationOverlay = null
+var _leaderboard_overlay: LeaderboardOverlay = null
+var _stats_overlay: PlayerStatsOverlay = null
+var _profile_bar: HBoxContainer = null
+var _profile_btn: Button = null
+var _leaderboard_btn: Button = null
 var _item_tweens: Dictionary = {}
 var _item_visuals: Dictionary = {}
 
@@ -136,7 +145,12 @@ func _ready() -> void:
 	SaveManager.settings_changed.connect(_on_settings_changed)
 
 	refresh_buttons()
+	_setup_online_profile_bar()
 	_apply_parallax_transforms()
+	if not OnlineLeaderboardService.profile_changed.is_connected(_on_online_profile_changed):
+		OnlineLeaderboardService.profile_changed.connect(_on_online_profile_changed)
+	if DisplayServer.get_name() != "headless" and OnlineLeaderboardService.needs_first_launch_registration():
+		call_deferred("open_registration")
 
 	btn_continue.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
@@ -174,6 +188,8 @@ func _exit_tree() -> void:
 		_eye_tween = null
 	if SaveManager.settings_changed.is_connected(_on_settings_changed):
 		SaveManager.settings_changed.disconnect(_on_settings_changed)
+	if OnlineLeaderboardService.profile_changed.is_connected(_on_online_profile_changed):
+		OnlineLeaderboardService.profile_changed.disconnect(_on_online_profile_changed)
 	var vp: Viewport = get_viewport()
 	if vp != null and vp.size_changed.is_connected(_apply_safe_areas):
 		vp.size_changed.disconnect(_apply_safe_areas)
@@ -794,3 +810,96 @@ func _open_settings() -> void:
 
 func _on_settings_changed(_settings: Dictionary) -> void:
 	refresh_buttons()
+
+
+func _setup_online_profile_bar() -> void:
+	if _profile_bar != null:
+		return
+	var cl: CanvasLayer = $CanvasLayer
+	_profile_bar = HBoxContainer.new()
+	_profile_bar.name = "OnlineProfileBar"
+	_profile_bar.anchor_left = 1.0
+	_profile_bar.anchor_right = 1.0
+	_profile_bar.anchor_top = 0.0
+	_profile_bar.anchor_bottom = 0.0
+	_profile_bar.offset_left = -410.0
+	_profile_bar.offset_right = -24.0
+	_profile_bar.offset_top = 18.0
+	_profile_bar.offset_bottom = 58.0
+	_profile_bar.alignment = BoxContainer.ALIGNMENT_END
+	_profile_bar.add_theme_constant_override("separation", 8)
+	cl.add_child(_profile_bar)
+
+	_profile_btn = Button.new()
+	_profile_btn.name = "ProfileBadgeBtn"
+	_profile_btn.custom_minimum_size = Vector2(180.0, 36.0)
+	EgyptianTempleUI.style_temple_btn(_profile_btn, 11)
+	_profile_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		if OnlineLeaderboardService.needs_first_launch_registration():
+			open_registration()
+		else:
+			open_player_stats()
+	)
+	_profile_bar.add_child(_profile_btn)
+
+	_leaderboard_btn = Button.new()
+	_leaderboard_btn.name = "GlobalLeaderboardBtn"
+	_leaderboard_btn.text = "LEADERBOARD"
+	_leaderboard_btn.custom_minimum_size = Vector2(142.0, 36.0)
+	EgyptianTempleUI.style_gold_cta(_leaderboard_btn, 11)
+	_leaderboard_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		open_leaderboard()
+	)
+	_profile_bar.add_child(_leaderboard_btn)
+	_refresh_profile_bar()
+
+
+func _refresh_profile_bar() -> void:
+	if _profile_btn == null:
+		return
+	var nick: String = OnlineLeaderboardService.get_display_name()
+	var st: String = OnlineLeaderboardService.get_registration_status()
+	if nick.is_empty():
+		_profile_btn.text = "REGISTER EXPLORER"
+	else:
+		_profile_btn.text = "%s  •  %s" % [nick, st]
+
+
+func _on_online_profile_changed(_prof: Dictionary) -> void:
+	_refresh_profile_bar()
+
+
+func open_registration() -> RegistrationOverlay:
+	if _registration_overlay != null and is_instance_valid(_registration_overlay):
+		return _registration_overlay
+	_registration_overlay = REGISTRATION_SCENE.instantiate() as RegistrationOverlay
+	$CanvasLayer.add_child(_registration_overlay)
+	_registration_overlay.tree_exiting.connect(func() -> void:
+		_registration_overlay = null
+		_refresh_profile_bar()
+	)
+	return _registration_overlay
+
+
+func open_leaderboard() -> LeaderboardOverlay:
+	if _leaderboard_overlay != null and is_instance_valid(_leaderboard_overlay):
+		return _leaderboard_overlay
+	_leaderboard_overlay = LEADERBOARD_SCENE.instantiate() as LeaderboardOverlay
+	$CanvasLayer.add_child(_leaderboard_overlay)
+	_leaderboard_overlay.closed.connect(func() -> void:
+		_leaderboard_overlay = null
+	)
+	return _leaderboard_overlay
+
+
+func open_player_stats() -> PlayerStatsOverlay:
+	if _stats_overlay != null and is_instance_valid(_stats_overlay):
+		return _stats_overlay
+	_stats_overlay = STATS_SCENE.instantiate() as PlayerStatsOverlay
+	$CanvasLayer.add_child(_stats_overlay)
+	_stats_overlay.closed.connect(func() -> void:
+		_stats_overlay = null
+	)
+	return _stats_overlay

@@ -112,7 +112,8 @@ func _run_all() -> void:
 
 	# 6. Boss 1: Engage, Boss Bar, Phase 1 Red Gun-Parry, Phase 2 transition + sand waves + P2 add, Phase 3, Defeat
 	var boss: BossSandWarden = lvl.enemies_root.get_node("BossSandWarden") as BossSandWarden
-	_assert(boss != null and boss.max_hp >= 500 and boss.max_posture >= 200, "BossSandWarden hard-mode tuning missing (hp=%d p=%d)" % [boss.max_hp if boss else -1, boss.max_posture if boss else -1])
+	var expected_hp: int = DifficultyConfig.scale_int(int(roundf(240.0 * 1.65)), DifficultyConfig.get_enemy_hp_mult(SaveManager.get_difficulty()))
+	_assert(boss != null and absi(boss.max_hp - expected_hp) <= 2 and boss.max_posture >= 200, "BossSandWarden difficulty tuning mismatch (hp=%d expected=%d p=%d)" % [boss.max_hp if boss else -1, expected_hp, boss.max_posture if boss else -1])
 	var p2_add: Node3D = lvl.enemies_root.get_node_or_null("Flanker_L5_Arena") as Node3D
 	_assert(p2_add != null and not p2_add.visible, "wave_boss_p2 add must start hidden before Phase 2")
 	lvl.player.global_position = Vector3(102.0, 0.2, 0.0)
@@ -129,7 +130,7 @@ func _run_all() -> void:
 	_assert(boss.phase == 2 and boss._hazards.size() >= 3, "Boss <=60% HP must transition to Phase 2 and spawn >=3 sand waves")
 	_assert(p2_add != null and p2_add.visible, "wave_boss_p2 add must activate cleanly on Phase 2")
 	boss.take_melee_hit(int(boss.max_hp * 0.35), 0) # Drops Boss ~20% HP (<= 25%) -> Phase 3 enrage
-	_assert(boss.phase == 3, "Boss <=25% HP must escalate to Phase 3 (hp=%d/%d phase=%d)" % [boss.hp, boss.max_hp, boss.phase])
+	_assert(boss.phase == 3, "Boss <=25%% HP must escalate to Phase 3 (hp=%d/%d phase=%d)" % [boss.hp, boss.max_hp, boss.phase])
 
 	boss.take_melee_hit(999, 0)
 	_assert(boss.is_dead and not lvl.hud.boss_bar_panel.visible, "Defeating Boss must hide Boss Bar")

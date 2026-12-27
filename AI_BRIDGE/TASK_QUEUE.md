@@ -230,3 +230,13 @@ The user has played through the campaign and reports clearing all levels in roug
   - Added multi-location Recall echoes, Weight Shift steep wall-runs, clue-backed puzzles (`L03–L16`), `L15 Nour` follower + sparing ranged `Kareem`, boosted mummy packs (`L14:10, L15:12, L16:8`), and expanded `L16` (`247m`) with **`Dr. Tariq` visibly appearing** beside `CaveSealBlock` during the finale.
   - Proof: `AI_BRIDGE/VISUAL_REVIEW/mega_v2_fixes_proof.png`. Tests: `14/14 PASS (EXIT=0)`.
   - Note: Newly added text clue beats (`l03_clue_hint`, `l16_clue_seal`) and new non-L11 `mind_rooms` echoes await future voice recording under `T-008`.
+
+
+## Active Task Status — T-047 Online Identity, Leaderboard, Android Hardening & Defect Fixes (2026-12-27)
+- [~] **T-047 (P0 — Code, Local SQLite Backend, UI, 5 Fixes & Tests DONE; Cloudflare Deploy & Physical Android Device Gates OPEN):**
+  - **Backend (`backend/`):** Cloudflare Worker + D1 SQL migrations (`0001_init.sql`), 13 required endpoints + `/v1/health`, `node backend/test/run_backend_tests.mjs` (`43 checks PASS`, `EXIT=0`). Deployment **BLOCKED** locally (`wrangler` missing, no Cloudflare credentials).
+  - **Godot Integration & UI:** `OnlineLeaderboardService.gd` (reusing `SaveManager` + encrypted `user://online_auth.bin`), `RegistrationOverlay`, `LeaderboardOverlay`, `PlayerStatsOverlay`, wired into `TitleScreen`, `PauseMenu`, `LevelComplete`, `EgyptianTempleUI.build_ending_card()`, and `s1r_l01..l16` lifecycle hooks.
+  - **Export & Android Touch:** `export_presets.cfg` sets `permissions/internet=true` and excludes `backend/*`; `TouchActionButton`/`TouchDirectionPad`/`HudMain` release stuck inputs on visibility/focus/pause/modal changes; zero `< TGT`/`TGT >`. Physical Android device run **NOT RUN** (`adb` missing).
+  - **Defects Fixed:** A (`s1r_l14.json` `l14_extra_husk_1` -> `x=91.0`), B (`s1r_l16.json` `crate_09_knock_count_this_level=0`, `oath_stone_knock_count_this_level=3`), C (`s1r_l13.json` removed unapproved `l13_cup_cipher`), D (`harbor_water.gdshader` all 3 reversed `smoothstep` calls fixed), E (`test_m3_step1.gd` aligned to active Medium `396` HP tuning).
+  - **Verification:** `16/16` Godot suites `EXIT=0` (`test_t047_online_and_android` `54 checks`), `CLIENT_SECRET_HITS=0`, 6 proof PNGs captured under `AI_BRIDGE/VISUAL_REVIEW/`.
+  - **Still OPEN:** `T-008` (VO for `l03_clue_hint`, `l16_clue_seal`), `T-014` (real PC/Android runs), `T-016` (audible score/VO audition), Cloudflare D1/Worker remote deploy, physical Android device tests, and `user_approved: false`.

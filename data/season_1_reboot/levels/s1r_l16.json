@@ -30,7 +30,8 @@
     "provisional_story": true,
     "canon_locks": {
       "crate_09_sealed": true,
-      "crate_09_knock_count_this_level": 3,
+      "crate_09_knock_count_this_level": 0,
+      "oath_stone_knock_count_this_level": 3,
       "mummies_allowed": true,
       "mummies_present": true
     },

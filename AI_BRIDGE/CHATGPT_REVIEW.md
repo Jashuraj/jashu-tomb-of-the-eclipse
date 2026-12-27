@@ -943,3 +943,12 @@ For T-016, explicitly reconcile at least these recorded repeated assignments: l2
 - Do not rebuild/publish release packages until the acceptance gates and creator playtest are complete.
 
 **Review status:** T-043 plan delivered. L01/L02 proof visuals and three Egyptian UI proofs reviewed. Campaign-wide implementation, responsive UI testing, T-032 geometry completion, T-014 runtime evidence and T-016 score sign-off remain open. This review did not access D08, modify the locked atlas, restore generated audio, or change user_approved.
+
+---
+
+## Antigravity Handoff Note — T-047 Review Request (2026-12-27)
+
+- **Ready for review on `ai/season1-production`:** Cloudflare Worker + D1 schema & backend (`backend/`), `OnlineLeaderboardService.gd`, Egyptian Registration / Leaderboard / Explorer Chronicle overlays, all UI entry points (`TitleScreen`, `PauseMenu`, `LevelComplete`, `build_ending_card`), L01–L16 active-time tracking, Android touch stuck-input fixes, `permissions/internet=true`, `backend/*` export exclusion, and all 5 named source defects (A–E).
+- **Evidence:** `node backend/test/run_backend_tests.mjs` (`43 checks PASS`), **16/16 Godot suites PASS (`EXIT=0`)**, `CLIENT_SECRET_HITS=0`, 6 live `gl_compatibility` proof screenshots in `AI_BRIDGE/VISUAL_REVIEW/`.
+- **Honest open blockers:** Cloudflare live deployment awaits creator `wrangler` auth / D1 DB ID; physical Android device tests not run (`adb` missing); `T-008` (`l03_clue_hint`, `l16_clue_seal` VO), `T-014` (real PC/Android runs), and `T-016` (audible score/VO audition) remain OPEN; `user_approved: false`.
+- **Protections intact:** `D08` untouched/unstaged, `jashu_sheet.png` SHA256 exact match, `T-034` absent.

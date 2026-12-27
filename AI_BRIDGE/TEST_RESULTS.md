@@ -266,3 +266,33 @@ Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` |
 | `tests/test_batch2_difficulty.tscn` | 49 checks | 0 | **PASS** |
 | `tests/test_aaa_pass1.tscn` | PASS (`run_hip_spread=0.68 px`) | 0 | **PASS** |
 | Live GPU proof (`1280x720`) | `AI_BRIDGE/VISUAL_REVIEW/mega_v2_fixes_proof.png` | 0 | **CAPTURED** |
+
+
+## T-047 Verification (2026-12-27)
+
+Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` | Node: `v26.13.1` (`node:sqlite`)
+
+| Suite / Check | Details | Exit | Status |
+|---|---|---|---|
+| `node backend/test/run_backend_tests.mjs` | 43 checks (exact Worker + `0001_init.sql`, 2-player A/B E2E, 15-level excl, tie-break, top-100 `my_entry`, search, pagination, auth expiry, 429 RL, anti-cheat) | 0 | **PASS** |
+| `tests/test_t047_online_and_android.tscn` | 54 checks (reg, validation, offline `PENDING SYNC`, corruption recovery, pause/leaderboard timer exclusion, UI entry points, 5 defects, export config, multi-touch/stuck release) | 0 | **PASS** |
+| `tests/test_m3_step1.tscn` | PASS (aligned to active Medium `396` HP tuning; zero format errors) | 0 | **PASS** |
+| `tests/test_batch_fixes.tscn` | 23/23 checks | 0 | **PASS** |
+| `tests/test_polish_fixes.tscn` | 44 checks | 0 | **PASS** |
+| `tests/test_touch_hud_editor.tscn` | 18 checks | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 386 checks across L02-L16 | 0 | **PASS** |
+| `tests/test_l12_fixes.tscn` | 20 checks | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1116 checks | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 91 checks | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks | 0 | **PASS** |
+| `tests/test_shared_gates_qa.tscn` | 533 checks (`41` gates, `0` fails) | 0 | **PASS** |
+| `tests/test_shared_v2_systems.tscn` | 43 checks | 0 | **PASS** |
+| `tests/test_ledge_grip.tscn` | 37 checks | 0 | **PASS** |
+| `tests/test_batch1_stability.tscn` | 49 checks | 0 | **PASS** |
+| `tests/test_batch2_difficulty.tscn` | 49 checks | 0 | **PASS** |
+| `tests/test_aaa_pass1.tscn` | PASS (`run_hip_spread=0.68 px`) | 0 | **PASS** |
+| Client secret scan | `CLIENT_SECRET_HITS=0` | 0 | **PASS** |
+| Protection checks | `JASHU_SHA=484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`, `GEN_S1_EXISTS=False`, `D08` unstaged | 0 | **PASS** |
+| 6 Live Proof PNGs (`gl_compatibility`) | `leaderboard_registration_proof`, `leaderboard_global_proof`, `leaderboard_player_stats_proof`, `android_touch_hud_proof`, `android_lifecycle_proof`, `android_leaderboard_proof` | 0 | **CAPTURED (local server)** |
+| Cloudflare remote deploy | `wrangler` missing, no CF env tokens | N/A | **BLOCKED** |
+| Physical Android device / emulator | `adb` missing, no device attached | N/A | **NOT RUN** |

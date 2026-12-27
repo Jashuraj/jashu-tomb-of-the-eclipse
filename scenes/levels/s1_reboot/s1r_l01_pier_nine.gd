@@ -147,10 +147,14 @@ func _ready() -> void:
 	set_meta(&"skip_legacy_dressing", true)
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	var is_retry: bool = bool(GameManager.triggered_flags.get("online_is_retry", false))
 	GameManager.clear_level_run_state()
 	CheckpointManager.clear_level_checkpoints(1, false)
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else "res://scenes/levels/s1_reboot/s1r_l01_pier_nine.tscn"
 	GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "REACH THE BARGE (2:30)")
+	var ols_start: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_start != null:
+		ols_start.call(&"notify_level_started", 1, is_retry)
 
 	hud.bind_player(player)
 	hud.set_coins_label_mode(true)
@@ -1265,6 +1269,9 @@ func _build_rain() -> void:
 
 func _start_opening_comic() -> void:
 	_opening_comic_active = true
+	var ols_cm: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_cm != null:
+		ols_cm.call(&"set_pause_reason", "comic", true)
 	player.set_physics_process(false)
 	_comic_layer = CanvasLayer.new()
 	_comic_layer.name = "OpeningComicLayer"
@@ -1285,6 +1292,9 @@ func _on_opening_comic_finished(_seq_type: String, _completed: bool) -> void:
 	if not _opening_comic_active:
 		return
 	_opening_comic_active = false
+	var ols_cm2: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_cm2 != null:
+		ols_cm2.call(&"set_pause_reason", "comic", false)
 	if _comic_layer != null and is_instance_valid(_comic_layer):
 		_comic_layer.queue_free()
 		_comic_layer = null
@@ -1525,6 +1535,10 @@ func _on_player_died(killer_tip: String) -> void:
 		return
 	_death_shown = true
 	var rem_lives: int = GameManager.consume_life()
+	var ols_d: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_d != null:
+		ols_d.call(&"notify_player_death", 1)
+		ols_d.call(&"set_pause_reason", "death_screen", true)
 	GameManager.last_death_tip = killer_tip
 	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
 	add_child(ds)
@@ -1555,6 +1569,9 @@ func respawn_at_active_checkpoint() -> void:
 		_extract_gate.collision_layer = 0
 	_death_shown = false
 	GameManager.unlock_death_lock()
+	var ols_r: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_r != null:
+		ols_r.call(&"notify_checkpoint_respawn", 1)
 	player.set_external_prompt("RESPAWNED  •  LIVES: %d/%d" % [GameManager.lives, GameManager.MAX_LIVES])
 
 
@@ -1570,6 +1587,9 @@ func complete_level() -> void:
 	AudioManager.set_harbor_alarm(false)
 	AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
 	SaveManager.record_level_complete(1, 1, 0, 0, [], "S" if timer_failures == 0 else "A")
+	var ols_c: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_c != null:
+		ols_c.call(&"notify_level_completed", 1, false)
 	SaveManager.current_data["current_level"] = 2
 	SaveManager.current_data["reboot_resume_scene"] = NEXT_LEVEL_SCENE
 	SaveManager.save_game(SaveManager.current_data)

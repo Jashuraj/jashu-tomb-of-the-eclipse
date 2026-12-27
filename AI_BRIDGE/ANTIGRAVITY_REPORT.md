@@ -339,3 +339,47 @@
 ### Proof & Verification
 - Proof sheet: `AI_BRIDGE/VISUAL_REVIEW/mega_v2_fixes_proof.png`.
 - **14/14 targeted Godot suites PASS (`EXIT=0`)**: `test_batch_fixes` (`23`), `test_polish_fixes` (`44`), `test_touch_hud_editor` (`18`), `test_s1_reboot_campaign` (`387`), `test_l12_fixes` (`20`), `test_s1_production_assets` (`1116`), `test_l01_pilot` (`91`), `test_l02_reboot` (`68`), `test_shared_gates_qa` (`533`), `test_shared_v2_systems` (`43`), `test_ledge_grip` (`37`), `test_batch1_stability` (`49`), `test_batch2_difficulty` (`49`), `test_aaa_pass1` (`PASS`).
+
+---
+
+## T-047 Player Registration, Cloudflare Backend, Global Leaderboard, Android Hardening & Defect Fixes (2026-12-27)
+
+- **Branch:** `ai/season1-production` (built on `983f6ff`)
+- **Engine / Renderer:** Godot `4.7.2.stable.official.ed1daf0bf`, `gl_compatibility`
+- **Protections Verified:** `D08` untouched/unstaged, `jashu_sheet.png` SHA256 `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`, `assets/audio/generated_s1/` absent (`T-034`), `CLIENT_SECRET_HITS=0`, `user_approved: false`.
+
+### Backend & Database (`backend/`)
+- **Files created:** `backend/wrangler.toml`, `backend/migrations/0001_init.sql`, `backend/src/worker.js`, `backend/dev_server.mjs`, `backend/test/run_backend_tests.mjs`, `backend/README.md`.
+- **Schema:** `players`, `campaign_runs`, `level_results`, `idempotency_keys`, `rate_limits` with foreign keys, CHECK constraints, unique `normalized_name` and `(run_id, level_number)`, and leaderboard indexes. Bearer tokens stored strictly as SHA-256 `token_hash` with 90-day expiry.
+- **API routes (13 required + health):** `/v1/health`, `/v1/profile/register`, `/v1/profile/me`, `/v1/runs/start`, `/v1/runs/heartbeat`, `/v1/runs/pause`, `/v1/runs/resume`, `/v1/levels/start`, `/v1/levels/complete`, `/v1/runs/complete`, `/v1/leaderboard/global`, `/v1/leaderboard/first-finishers`, `/v1/leaderboard/level/{level_id}`, `/v1/players/me/stats`.
+- **Verification:** `node backend/test/run_backend_tests.mjs` (`43 checks PASS`, `EXIT=0`) executed the exact Worker handler against Node `node:sqlite` running `0001_init.sql`. Verified Player A (first finisher, slower) vs Player B (faster, #1 Fastest / #2 First Finisher), Player C (15-level run excluded), exact tie timestamp breaking, top-100 cap + `my_entry` rank #105, pagination, search, duplicate/reserved/profane/HTML/Unicode nickname rejection, idempotency replay, pause-gap exclusion, impossible-time flagging, expired-token rejection, and HTTP 429 rate limiting.
+- **Deployment status (honest):** **BLOCKED** locally (`wrangler` CLI is not installed and no `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` credentials exist). Not claimed as live on Cloudflare. Local proof captures ran against the real local Worker+SQLite HTTP server at `127.0.0.1:8788`.
+
+### Godot Integration & UI
+- **Files created:** `autoloads/OnlineLeaderboardService.gd`, `ui/registration_overlay.{gd,tscn}`, `ui/leaderboard_overlay.{gd,tscn}`, `ui/player_stats_overlay.{gd,tscn}`, `tests/test_t047_online_and_android.{gd,tscn}`.
+- **Files modified:** `project.godot`, `export_presets.cfg` (`permissions/internet=true` on Android, `backend/*` excluded on all 3 presets), `autoloads/SaveManager.gd` (`reset_for_new_game()` preserves `online_profile`), `autoloads/GameManager.gd`, `scenes/levels/s1_reboot/{s1r_l01_pier_nine,s1r_l02_hall_of_erased_faces,s1r_level_base}.gd` (level start, retry, death, checkpoint respawn, shard, comic/pause timer gating, level complete), `ui/{title_screen,pause_menu,level_complete}.gd`, `ui/components/{egyptian_temple_ui,touch_action_button,direction_pad}.gd`, `ui/hud_main.gd`.
+- **Zero competing save systems:** non-secret identity, stats, and offline retry queue live under `SaveManager.current_data["online_profile"]`; bearer token stored separately in `user://online_auth.bin` (encrypted with device passphrase where supported).
+- **Zero fabricated rankings:** offline/unconfigured clients display honest `OFFLINE` / `PENDING SYNC` / `CACHED` states and empty rows rather than mock players.
+
+### Named Source Defects Fixed
+- **A (`s1r_l14.json`):** moved `l14_extra_husk_1` from `x=62.0` to `x=91.0` (strictly after Shard 3 at `74.0` and ward break at `76.0`).
+- **B (`s1r_l16.json`):** set `canon_locks.crate_09_knock_count_this_level: 0` and added `oath_stone_knock_count_this_level: 3`.
+- **C (`s1r_l13.json`):** removed unapproved `l13_cup_cipher` puzzle (`puzzles: []`), retaining approved vision beats.
+- **D (`shaders/harbor_water.gdshader`):** fixed all reversed `smoothstep` calls (`1.0 - smoothstep(0.0, 2.2, dist_x)`, ring, mist).
+- **E (`tests/test_m3_step1.gd`):** aligned `BossSandWarden` HP assertion with active `240 * 1.65 * difficulty_mult` tuning (`396` on Medium) and escaped `<=25%%` format string.
+
+### Proof Images & Android Honesty
+- `AI_BRIDGE/VISUAL_REVIEW/leaderboard_registration_proof.png` (`1280x720`)
+- `AI_BRIDGE/VISUAL_REVIEW/leaderboard_global_proof.png` (`1280x720`, local Worker+SQLite HTTP)
+- `AI_BRIDGE/VISUAL_REVIEW/leaderboard_player_stats_proof.png` (`1280x720`, local Worker+SQLite HTTP)
+- `AI_BRIDGE/VISUAL_REVIEW/android_touch_hud_proof.png` (`1560x720` 19.5:9, no `< TGT`/`TGT >`)
+- `AI_BRIDGE/VISUAL_REVIEW/android_lifecycle_proof.png` (`1560x720` PauseMenu + `1024x768` tablet Leaderboard)
+- `AI_BRIDGE/VISUAL_REVIEW/android_leaderboard_proof.png` (`1600x720` 20:9, First Finishers tab)
+- **Android hardware status:** **NOT RUN** on physical device/emulator (`adb` missing, no attached device). Touch multi-finger, release-outside, modal release, safe-area layout, and aspect tests ran in Godot on desktop (`gl_compatibility` / headless).
+
+### Open Acceptance Gates
+- `T-008`: missing creator-approved VO recordings (`l03_clue_hint`, `l16_clue_seal`, non-L11 `mind_rooms` echoes).
+- `T-014`: real PC and physical Android campaign playthroughs pending.
+- `T-016`: live PC and Android score/VO listening audition pending.
+- `Cloudflare deploy`: awaits `wrangler login`, D1 database ID, `migrations apply`, and `wrangler deploy`.
+- `user_approved`: remains `false`.

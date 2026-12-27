@@ -345,6 +345,9 @@ func start_new_game(diff_id: String = "") -> Error:
 		cp_mgr.call(&"clear_all_checkpoints", false)
 	clear_level_run_state()
 	SaveManager.reset_for_new_game()
+	var ols: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols != null:
+		ols.call(&"start_campaign_run", SaveManager.get_difficulty())
 	return load_scene(INTRO_SCENE_PATH)
 
 
@@ -401,6 +404,7 @@ func restart_level() -> Error:
 	SaveManager.save_game(SaveManager.current_data)
 	clear_level_run_state()
 	checkpoint_scene_path = target
+	triggered_flags["online_is_retry"] = true
 	return load_scene(target)
 
 
@@ -457,6 +461,9 @@ func prepare_level_complete(
 	}
 	if level_num > 0:
 		SaveManager.record_level_complete(season, level_num, gold_earned, shards_count, mind_lie_ids, rank)
+		var ols: Node = get_node_or_null("/root/OnlineLeaderboardService")
+		if ols != null and level_num <= 16:
+			ols.call(&"notify_level_completed", level_num, shards_count > 0)
 	return pending_level_summary
 
 

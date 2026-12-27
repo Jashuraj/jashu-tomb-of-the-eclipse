@@ -174,12 +174,16 @@ func _ready() -> void:
 	set_meta(&"skip_legacy_dressing", true)
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	var is_retry: bool = bool(GameManager.triggered_flags.get("online_is_retry", false))
 	GameManager.clear_level_run_state()
 
 	_load_level_data()
 	var meta: Dictionary = level_data.get("meta", {})
 	level_num = int(meta.get("level_num", 3))
 	CheckpointManager.clear_level_checkpoints(level_num, false)
+	var ols_start: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_start != null:
+		ols_start.call(&"notify_level_started", level_num, is_retry)
 	level_title = str(meta.get("title", "LEVEL %02d" % level_num))
 	ending_question = str(meta.get("ending_question", ""))
 	next_level_scene = str(meta.get("next_level_scene", ""))
@@ -2327,6 +2331,9 @@ func trigger_active_interaction() -> void:
 				sh_lbl_hide.visible = false
 			SaveManager.current_data["scarab_shards"] = maxi(int(SaveManager.current_data.get("scarab_shards", 0)), int(rec["shard_num"]))
 			SaveManager.save_game(SaveManager.current_data)
+			var ols_sh: Node = get_node_or_null("/root/OnlineLeaderboardService")
+			if ols_sh != null:
+				ols_sh.call(&"notify_shard_collected", level_num)
 			_show_toast("HEART SCARAB SHARD %d/4 COLLECTED" % int(rec["shard_num"]), 2.8)
 			_active_prompt["used"] = true
 		&"oath_stone":
@@ -2447,6 +2454,9 @@ func _start_comic_sequence(json_path: String, kind: StringName, cta_txt: String)
 		_comic_layer.queue_free()
 	_comic_active = true
 	_active_comic_kind = kind
+	var ols_cm: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_cm != null:
+		ols_cm.call(&"set_pause_reason", "comic", true)
 	player.set_physics_process(false)
 	_comic_layer = CanvasLayer.new()
 	_comic_layer.name = "ComicLayer_" + String(kind)
@@ -2476,6 +2486,9 @@ func _on_comic_finished(_seq_type: String, _completed: bool) -> void:
 	var kind: StringName = _active_comic_kind
 	_comic_active = false
 	_active_comic_kind = &""
+	var ols_cm2: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_cm2 != null:
+		ols_cm2.call(&"set_pause_reason", "comic", false)
 	if _comic_layer != null and is_instance_valid(_comic_layer):
 		_comic_layer.queue_free()
 		_comic_layer = null
@@ -2505,6 +2518,10 @@ func _on_player_died(killer_tip: String) -> void:
 		return
 	_death_shown = true
 	var rem_lives: int = GameManager.consume_life()
+	var ols_d: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_d != null:
+		ols_d.call(&"notify_player_death", level_num)
+		ols_d.call(&"set_pause_reason", "death_screen", true)
 	GameManager.last_death_tip = killer_tip
 	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
 	add_child(ds)
@@ -2524,6 +2541,9 @@ func respawn_at_active_checkpoint() -> void:
 				g_open.collision_layer = 0
 	_death_shown = false
 	GameManager.unlock_death_lock()
+	var ols_r: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_r != null:
+		ols_r.call(&"notify_checkpoint_respawn", level_num)
 	_show_toast("RESPAWNED  •  LIVES: %d/%d" % [GameManager.lives, GameManager.MAX_LIVES], 2.2)
 
 
@@ -2534,6 +2554,9 @@ func complete_level() -> void:
 	# T-034: finale/complete generated stingers were removed; proceed directly to completion persistence.
 	CheckpointManager.clear_level_checkpoints(level_num, false)
 	SaveManager.record_level_complete(1, level_num, 0, int(SaveManager.current_data.get("scarab_shards", 0)), [], "S")
+	var ols_c: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_c != null:
+		ols_c.call(&"notify_level_completed", level_num, _shard_collected)
 	if not is_finale and not next_level_scene.is_empty():
 		var nxt_num: int = mini(16, level_num + 1)
 		SaveManager.current_data["current_level"] = nxt_num

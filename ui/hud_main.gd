@@ -1601,6 +1601,7 @@ func set_modal_overlay_active(active: bool) -> void:
 	if _aim_reticle != null:
 		_aim_reticle.set_suppressed(_modal_ui_blocked)
 	if _modal_ui_blocked:
+		release_all_touch_inputs()
 		tutorial_banner.visible = false
 		context_pill.visible = false
 		touch_root.visible = false
@@ -1608,6 +1609,14 @@ func set_modal_overlay_active(active: bool) -> void:
 		refresh_tutorial_text()
 		context_pill.visible = not context_label.text.is_empty()
 		_refresh_touch_visibility()
+
+
+func release_all_touch_inputs() -> void:
+	if direction_pad != null:
+		direction_pad.release_input()
+	for btn: TouchActionButton in [btn_jump, btn_shoot, btn_sword, btn_parry, btn_dodge, btn_reload, btn_craft, btn_cycle_power, btn_power]:
+		if btn != null:
+			btn.release_input()
 
 
 func set_tutorial_prompt(prompt_id: StringName, pc_text: String, touch_text: String) -> void:

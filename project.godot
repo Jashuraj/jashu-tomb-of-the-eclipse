@@ -30,6 +30,7 @@ CraftingDB="*res://autoloads/CraftingDB.gd"
 TransitionManager="*res://autoloads/TransitionManager.gd"
 CombatDirector="*res://systems/combat_director.gd"
 LiveLevelEditor="*res://autoloads/LiveLevelEditor.gd"
+OnlineLeaderboardService="*res://autoloads/OnlineLeaderboardService.gd"
 
 [display]
 

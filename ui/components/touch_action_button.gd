@@ -28,6 +28,21 @@ func _ready() -> void:
 	queue_redraw()
 
 
+func _exit_tree() -> void:
+	release_input()
+
+
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()) or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		release_input()
+
+
+func release_input() -> void:
+	_finger_id = -1
+	_mouse_active = false
+	_end_press()
+
+
 func _process(delta: float) -> void:
 	if _pressed and long_press_sec > 0.0 and not _long_fired:
 		_hold_time += delta
@@ -53,6 +68,11 @@ func _input(event: InputEvent) -> void:
 			_finger_id = -1
 			_end_press()
 			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and _mouse_active:
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+			_mouse_active = false
+			_end_press()
 
 
 func _gui_input(event: InputEvent) -> void:

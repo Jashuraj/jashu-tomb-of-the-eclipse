@@ -131,10 +131,14 @@ func _ready() -> void:
 	set_meta(&"skip_legacy_dressing", true)
 	Engine.time_scale = 1.0
 	get_tree().paused = false
+	var is_retry: bool = bool(GameManager.triggered_flags.get("online_is_retry", false))
 	GameManager.clear_level_run_state()
 	CheckpointManager.clear_level_checkpoints(2, false)
 	GameManager.checkpoint_scene_path = scene_file_path if not scene_file_path.is_empty() else "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn"
 	GameManager.set_level_info(1, 2, "HALL OF ERASED FACES", "RESTORE POWER TO THE LOWER ARCHIVE")
+	var ols_start: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_start != null:
+		ols_start.call(&"notify_level_started", 2, is_retry)
 
 	hud.bind_player(player)
 	hud.set_coins_label_mode(true)
@@ -1353,6 +1357,9 @@ func _start_comic_sequence(json_path: String, kind: StringName, cta_txt: String)
 		_comic_layer.queue_free()
 	_comic_active = true
 	_active_comic_kind = kind
+	var ols_cm: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_cm != null:
+		ols_cm.call(&"set_pause_reason", "comic", true)
 	player.set_physics_process(false)
 	_comic_layer = CanvasLayer.new()
 	_comic_layer.name = "ComicLayer_" + String(kind)
@@ -1382,6 +1389,9 @@ func _on_comic_finished(_seq_type: String, _completed: bool) -> void:
 	var finished_kind: StringName = _active_comic_kind
 	_comic_active = false
 	_active_comic_kind = &""
+	var ols_cm2: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_cm2 != null:
+		ols_cm2.call(&"set_pause_reason", "comic", false)
 	if _comic_layer != null and is_instance_valid(_comic_layer):
 		_comic_layer.queue_free()
 		_comic_layer = null
@@ -1411,6 +1421,10 @@ func _on_player_died(killer_tip: String) -> void:
 		return
 	_death_shown = true
 	var rem_lives: int = GameManager.consume_life()
+	var ols_d: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_d != null:
+		ols_d.call(&"notify_player_death", 2)
+		ols_d.call(&"set_pause_reason", "death_screen", true)
 	GameManager.last_death_tip = killer_tip
 	var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
 	add_child(ds)
@@ -1425,6 +1439,9 @@ func respawn_at_active_checkpoint() -> void:
 		_intruder_return_door.collision_layer = 0
 	_death_shown = false
 	GameManager.unlock_death_lock()
+	var ols_r: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_r != null:
+		ols_r.call(&"notify_checkpoint_respawn", 2)
 	_show_toast("RESPAWNED  •  LIVES: %d/%d" % [GameManager.lives, GameManager.MAX_LIVES], 2.2)
 
 
@@ -1435,6 +1452,9 @@ func complete_level() -> void:
 	CheckpointManager.clear_level_checkpoints(2, false)
 	AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
 	SaveManager.record_level_complete(1, 2, 0, 0, [], "S")
+	var ols_c: Node = get_node_or_null("/root/OnlineLeaderboardService")
+	if ols_c != null:
+		ols_c.call(&"notify_level_completed", 2, false)
 	SaveManager.current_data["current_level"] = 3
 	SaveManager.current_data["reboot_resume_scene"] = NEXT_LEVEL_SCENE
 	SaveManager.save_game(SaveManager.current_data)

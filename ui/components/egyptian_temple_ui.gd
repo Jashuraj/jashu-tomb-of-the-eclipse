@@ -370,7 +370,7 @@ static func build_ending_card(parent_ui: Node, card_name: String, cfg: Dictionar
 	root.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(856.0, 434.0)
+	panel.custom_minimum_size = Vector2(900.0, 440.0)
 	panel.add_theme_stylebox_override("panel", make_panel_style(0.0, 0.0))
 	center.add_child(panel)
 
@@ -433,7 +433,7 @@ static func build_ending_card(parent_ui: Node, card_name: String, cfg: Dictionar
 
 	var replay_btn := Button.new()
 	replay_btn.name = "ReplayBtn"
-	replay_btn.custom_minimum_size = Vector2(158.0, 44.0)
+	replay_btn.custom_minimum_size = Vector2(138.0, 44.0)
 	replay_btn.text = str(cfg.get("replay_text", "REPLAY"))
 	style_temple_btn(replay_btn)
 	replay_btn.pressed.connect(cfg["on_replay"] as Callable)
@@ -444,7 +444,7 @@ static func build_ending_card(parent_ui: Node, card_name: String, cfg: Dictionar
 	if not next_txt.is_empty():
 		next_btn = Button.new()
 		next_btn.name = "NextLevelBtn"
-		next_btn.custom_minimum_size = Vector2(226.0, 46.0)
+		next_btn.custom_minimum_size = Vector2(204.0, 46.0)
 		next_btn.text = next_txt
 		next_btn.visible = true
 		next_btn.disabled = false
@@ -455,15 +455,31 @@ static func build_ending_card(parent_ui: Node, card_name: String, cfg: Dictionar
 
 	var upg_btn := Button.new()
 	upg_btn.name = str(cfg.get("upgrades_btn_name", "UpgradesBtn"))
-	upg_btn.custom_minimum_size = Vector2(138.0, 44.0)
+	upg_btn.custom_minimum_size = Vector2(124.0, 44.0)
 	upg_btn.text = "UPGRADES"
 	style_temple_btn(upg_btn)
 	upg_btn.pressed.connect(cfg["on_upgrades"] as Callable)
 	row.add_child(upg_btn)
 
+	var lb_btn := Button.new()
+	lb_btn.name = "LeaderboardBtn"
+	lb_btn.custom_minimum_size = Vector2(134.0, 44.0)
+	lb_btn.text = "LEADERBOARD"
+	style_temple_btn(lb_btn)
+	lb_btn.pressed.connect(func() -> void:
+		if parent_ui.get_node_or_null("EndingLeaderboardOverlay") != null:
+			return
+		var lb_scene: PackedScene = load("res://ui/leaderboard_overlay.tscn") as PackedScene
+		if lb_scene != null:
+			var lb_inst: Control = lb_scene.instantiate() as Control
+			lb_inst.name = "EndingLeaderboardOverlay"
+			parent_ui.add_child(lb_inst)
+	)
+	row.add_child(lb_btn)
+
 	var menu_btn := Button.new()
 	menu_btn.name = str(cfg.get("menu_btn_name", "MenuBtn"))
-	menu_btn.custom_minimum_size = Vector2(138.0, 44.0)
+	menu_btn.custom_minimum_size = Vector2(124.0, 44.0)
 	menu_btn.text = "MAIN MENU"
 	style_temple_btn(menu_btn)
 	menu_btn.pressed.connect(cfg["on_menu"] as Callable)

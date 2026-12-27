@@ -8,9 +8,13 @@ signal quit_to_title_requested()
 
 const SETTINGS_SCENE: PackedScene = preload("res://ui/settings_menu.tscn")
 const CONTROLS_SCENE: PackedScene = preload("res://ui/components/controls_panel.tscn")
+const LEADERBOARD_SCENE: PackedScene = preload("res://ui/leaderboard_overlay.tscn")
+const STATS_SCENE: PackedScene = preload("res://ui/player_stats_overlay.tscn")
 
 var _settings_overlay: SettingsMenu = null
 var _controls_overlay: ControlsPanel = null
+var _leaderboard_overlay: LeaderboardOverlay = null
+var _stats_overlay: PlayerStatsOverlay = null
 var _open_tween: Tween = null
 var _hud_owner: Node = null
 
@@ -74,6 +78,28 @@ func _ready() -> void:
 		sb_btn.custom_minimum_size.y = 34.0
 	EgyptianTempleUI.style_danger_btn(title_btn, 12)
 	title_btn.custom_minimum_size.y = 36.0
+	if vbox != null and vbox.get_node_or_null("OnlineBtnsRow") == null:
+		var online_row := HBoxContainer.new()
+		online_row.name = "OnlineBtnsRow"
+		online_row.add_theme_constant_override("separation", 6)
+		var lb_btn := Button.new()
+		lb_btn.name = "LeaderboardBtn"
+		lb_btn.text = "LEADERBOARD"
+		lb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lb_btn.custom_minimum_size.y = 32.0
+		EgyptianTempleUI.style_temple_btn(lb_btn, 11)
+		lb_btn.pressed.connect(_on_leaderboard)
+		online_row.add_child(lb_btn)
+		var st_btn := Button.new()
+		st_btn.name = "PlayerStatsBtn"
+		st_btn.text = "MY STATS"
+		st_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		st_btn.custom_minimum_size.y = 32.0
+		EgyptianTempleUI.style_temple_btn(st_btn, 11)
+		st_btn.pressed.connect(_on_stats)
+		online_row.add_child(st_btn)
+		vbox.add_child(online_row)
+		vbox.move_child(online_row, maxi(0, title_btn.get_index()))
 	if DisplayServer.get_name() != "headless":
 		resume_btn.call_deferred("grab_focus")
 
@@ -154,7 +180,7 @@ func _apply_safe() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _settings_overlay != null or _controls_overlay != null:
+	if _settings_overlay != null or _controls_overlay != null or _leaderboard_overlay != null or _stats_overlay != null:
 		return
 	if event.is_action_pressed(&"pause"):
 		_on_resume()
@@ -194,6 +220,28 @@ func _on_settings() -> void:
 	add_child(_settings_overlay)
 	_settings_overlay.closed.connect(func() -> void:
 		_settings_overlay = null
+	)
+
+
+func _on_leaderboard() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	if _leaderboard_overlay != null and is_instance_valid(_leaderboard_overlay):
+		return
+	_leaderboard_overlay = LEADERBOARD_SCENE.instantiate() as LeaderboardOverlay
+	add_child(_leaderboard_overlay)
+	_leaderboard_overlay.closed.connect(func() -> void:
+		_leaderboard_overlay = null
+	)
+
+
+func _on_stats() -> void:
+	AudioManager.play_sfx(&"ui_click", 0.04)
+	if _stats_overlay != null and is_instance_valid(_stats_overlay):
+		return
+	_stats_overlay = STATS_SCENE.instantiate() as PlayerStatsOverlay
+	add_child(_stats_overlay)
+	_stats_overlay.closed.connect(func() -> void:
+		_stats_overlay = null
 	)
 
 

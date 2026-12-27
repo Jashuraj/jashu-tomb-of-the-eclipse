@@ -227,29 +227,7 @@
       "label": "OVERRIDE BULKHEAD"
     }
   ],
-  "puzzles": [
-    {
-      "id": "l13_cup_cipher",
-      "x": 162.0,
-      "y": 0.55,
-      "sequence": [
-        "scale",
-        "sun",
-        "scarab"
-      ],
-      "choices": [
-        "scarab",
-        "scale",
-        "sun"
-      ],
-      "title": "STANDING STONE LOCK",
-      "label": "STANDING STONE LOCK",
-      "hint_text": "Carved on the Sinai boulder: SCALE -> SUN -> SCARAB",
-      "sprite": "switch",
-      "reward_coins": 35,
-      "requires_power": "weight_shift"
-    }
-  ],
+  "puzzles": [],
   "traps": [
     {
       "id": "SinaiStone_1",
