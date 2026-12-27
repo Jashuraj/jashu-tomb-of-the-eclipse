@@ -31,6 +31,12 @@ const ICON_SETTINGS_PATH: String = "res://assets/sprites/ui/icon_settings.png"
 const ICON_MAP_PATH: String = "res://assets/sprites/ui/icon_map.png"
 const EGYPT_DIR: String = "res://assets/sprites/ui/egyptian_hud/"
 const TEX_HUD_TOPLEFT: String = EGYPT_DIR + "hud_topleft_frame.png"
+const TEX_HUD_TOPLEFT_V2: String = EGYPT_DIR + "hud_topleft_v2.png"
+const TEX_HUD_LIVES_BAR: String = EGYPT_DIR + "hud_lives_bar.png"
+const TEX_HUD_LIFE_FULL: String = EGYPT_DIR + "hud_life_ankh_full.png"
+const TEX_HUD_LIFE_EMPTY: String = EGYPT_DIR + "hud_life_ankh_empty.png"
+const TEX_HUD_OBJECTIVE_BANNER: String = EGYPT_DIR + "hud_objective_banner.png"
+const TEX_HUD_BOSS_FRAME: String = EGYPT_DIR + "hud_boss_bar_frame.png"
 const TEX_HUD_CREST: String = EGYPT_DIR + "hud_topcenter_crest.png"
 const TEX_HUD_AMMO: String = EGYPT_DIR + "hud_ammo_frame.png"
 const TEX_HUD_POWER: String = EGYPT_DIR + "hud_power_frame.png"
@@ -157,7 +163,7 @@ var _last_gold_amount: int = 0
 var _portrait_style_gold: StyleBoxFlat = null
 var _portrait_style_low_hp: StyleBoxFlat = null
 var _portrait_style_low_luc: StyleBoxFlat = null
-var _hud_style: String = "noir"
+var _hud_style: String = "egyptian"
 var _hp_fill_flat: StyleBox = null
 var _luc_fill_flat: StyleBox = null
 var _boss_fill_flat: StyleBox = null
@@ -171,6 +177,8 @@ var _luc_fog_mat: ShaderMaterial = null
 var _boss_liquid_mat: ShaderMaterial = null
 var _banner_noir_sb: StyleBox = null
 var _boss_noir_sb: StyleBox = null
+var _banner_egypt_sb: StyleBox = null
+var _boss_egypt_sb: StyleBox = null
 var _banner_minimal_sb: StyleBox = null
 var _last_mag: int = 12
 var _last_reserve: int = 36
@@ -181,6 +189,9 @@ var _top_align_spacer: Control = null
 var _lives_badge: PanelContainer = null
 var _lives_label: Label = null
 var _lives_pips: Array[ColorRect] = []
+var _lives_ankh_rects: Array[TextureRect] = []
+var _tex_life_full: Texture2D = null
+var _tex_life_empty: Texture2D = null
 
 @onready var safe_area_hud: MarginContainer = $SafeAreaHUD
 @onready var top_left_panel: PanelContainer = $SafeAreaHUD/RootVBox/TopRow/TopLeft
@@ -388,6 +399,30 @@ func _setup_aaa_chrome() -> void:
 	_luc_fill_noir = _make_gradient_bar_style(Color(0.05, 0.30, 0.40, 1.0), Color(0.14, 0.64, 0.78, 1.0), Color(0.46, 0.90, 0.98, 1.0))
 	_setup_noir_bar_fx()
 	_setup_power_icon_slot()
+	if ResourceLoader.exists(TEX_HUD_OBJECTIVE_BANNER):
+		var eb_sb := StyleBoxTexture.new()
+		eb_sb.texture = load(TEX_HUD_OBJECTIVE_BANNER) as Texture2D
+		eb_sb.content_margin_left = 54.0
+		eb_sb.content_margin_right = 54.0
+		eb_sb.content_margin_top = 20.0
+		eb_sb.content_margin_bottom = 20.0
+		_banner_egypt_sb = eb_sb
+	if ResourceLoader.exists(TEX_HUD_BOSS_FRAME):
+		var ebf_sb := StyleBoxTexture.new()
+		ebf_sb.texture = load(TEX_HUD_BOSS_FRAME) as Texture2D
+		ebf_sb.content_margin_left = 44.0
+		ebf_sb.content_margin_right = 44.0
+		ebf_sb.content_margin_top = 34.0
+		ebf_sb.content_margin_bottom = 18.0
+		_boss_egypt_sb = ebf_sb
+	if ResourceLoader.exists(TEX_HUD_LIFE_FULL):
+		_tex_life_full = load(TEX_HUD_LIFE_FULL) as Texture2D
+	if ResourceLoader.exists(TEX_HUD_LIFE_EMPTY):
+		_tex_life_empty = load(TEX_HUD_LIFE_EMPTY) as Texture2D
+	if context_pill != null:
+		EgyptianTempleUI.style_banner_pill(context_pill, EgyptianTempleUI.GOLD_BORDER, 20.0, 8.0)
+	if tutorial_banner != null:
+		EgyptianTempleUI.style_banner_pill(tutorial_banner, EgyptianTempleUI.GOLD_BRIGHT, 18.0, 8.0)
 	if ResourceLoader.exists(TEX_NOIR_BANNER):
 		var nb_tex: Texture2D = load(TEX_NOIR_BANNER) as Texture2D
 		var bn_sb := StyleBoxTexture.new()
@@ -411,7 +446,7 @@ func _setup_aaa_chrome() -> void:
 		portrait_rect.material = cmat
 	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 
-	_apply_hud_style(str(SaveManager.get_settings().get("hud_style", "noir")))
+	_apply_hud_style(str(SaveManager.get_settings().get("hud_style", "egyptian")))
 
 
 func _setup_noir_bar_fx() -> void:
@@ -497,7 +532,7 @@ func _setup_power_icon_slot() -> void:
 
 
 func _sync_noir_bar_fx() -> void:
-	var active: bool = (_hud_style == "noir")
+	var active: bool = (_hud_style == "noir" or _hud_style == "egyptian")
 	var luc_ratio: float = clampf(float(_current_lucidity) / float(maxi(1, _max_lucidity)), 0.0, 1.0)
 	if _hp_liquid_rect != null:
 		_hp_liquid_rect.visible = active and (_hp_ratio > 0.002)
@@ -545,16 +580,16 @@ func _apply_hud_style(style_id: String) -> void:
 		_hud_style = "minimal"
 	else:
 		_hud_style = "noir"
-	var use_egypt: bool = (_hud_style == "egyptian") and ResourceLoader.exists(TEX_HUD_TOPLEFT)
+	var use_egypt: bool = (_hud_style == "egyptian") and (ResourceLoader.exists(TEX_HUD_TOPLEFT_V2) or ResourceLoader.exists(TEX_HUD_TOPLEFT))
 	var use_noir: bool = (_hud_style == "noir") and ResourceLoader.exists(TEX_NOIR_TOPLEFT)
 	var bars_v: VBoxContainer = hp_bar.get_parent() as VBoxContainer
 	var luc_row: HBoxContainer = lucidity_bar.get_parent() as HBoxContainer
 	var counters_row: HBoxContainer = gold_label.get_parent().get_parent() as HBoxContainer
 
 	if _crest_emblem != null:
-		_crest_emblem.visible = use_egypt
+		_crest_emblem.visible = use_egypt and _banner_egypt_sb == null
 	if _boss_crest_emblem != null:
-		_boss_crest_emblem.visible = use_egypt
+		_boss_crest_emblem.visible = use_egypt and _boss_egypt_sb == null
 	if _top_align_spacer != null:
 		_top_align_spacer.visible = use_egypt or use_noir
 		_top_align_spacer.custom_minimum_size = Vector2(0.0, 6.0 if use_noir else 0.0)
@@ -611,56 +646,89 @@ func _apply_hud_style(style_id: String) -> void:
 			boss_bar_panel.add_theme_stylebox_override("panel", _boss_noir_sb)
 		boss_bar_panel.self_modulate = Color.WHITE
 	elif use_egypt:
-		var tl_tex: Texture2D = load(TEX_HUD_TOPLEFT) as Texture2D
+		# Museum-grade Nano Banana 3 sculpted antique gold & obsidian Egyptian vitals bezel.
+		var has_v2: bool = ResourceLoader.exists(TEX_HUD_TOPLEFT_V2)
+		var tl_tex: Texture2D = load(TEX_HUD_TOPLEFT_V2 if has_v2 else TEX_HUD_TOPLEFT) as Texture2D
 		var tl_sb := StyleBoxTexture.new()
 		tl_sb.texture = tl_tex
-		tl_sb.content_margin_left = 29.0
-		tl_sb.content_margin_top = 12.0
-		tl_sb.content_margin_right = 20.0
-		tl_sb.content_margin_bottom = 35.0
-		top_left_panel.custom_minimum_size = Vector2(435.0, 151.0)
+		if has_v2:
+			# Measured hole: x=[0.068..0.303] y=[0.161..0.796]; troughs at x=[0.369..0.981].
+			tl_sb.content_margin_left = 30.0
+			tl_sb.content_margin_top = 24.0
+			tl_sb.content_margin_right = 14.0
+			tl_sb.content_margin_bottom = 18.0
+			top_left_panel.custom_minimum_size = Vector2(426.0, 154.0)
+			top_left_hbox.add_theme_constant_override("separation", 31)
+			portrait_frame.custom_minimum_size = Vector2(96.0, 96.0)
+			hp_bar.custom_minimum_size = Vector2(252.0, 26.0)
+			lucidity_bar.custom_minimum_size = Vector2(230.0, 16.0)
+			if counters_row != null:
+				counters_row.custom_minimum_size.y = 14.0
+				counters_row.add_theme_constant_override("separation", 12)
+			if bars_v != null:
+				bars_v.size_flags_vertical = Control.SIZE_FILL
+				bars_v.add_theme_constant_override("separation", 26)
+			if _top_align_spacer != null:
+				_top_align_spacer.visible = false
+			if _hp_trail_overlay != null:
+				_hp_trail_overlay.bevel_px = 0.0
+				_hp_trail_overlay.queue_redraw()
+			lucidity_icon.custom_minimum_size = Vector2(0.0, 18.0)
+			lucidity_icon.modulate.a = 0.0
+		else:
+			tl_sb.content_margin_left = 29.0
+			tl_sb.content_margin_top = 12.0
+			tl_sb.content_margin_right = 20.0
+			tl_sb.content_margin_bottom = 35.0
+			top_left_panel.custom_minimum_size = Vector2(435.0, 151.0)
+			top_left_hbox.add_theme_constant_override("separation", 53)
+			portrait_frame.custom_minimum_size = Vector2(104.0, 104.0)
+			hp_bar.custom_minimum_size = Vector2(218.0, 18.0)
+			lucidity_bar.custom_minimum_size = Vector2(200.0, 15.0)
+			if counters_row != null:
+				counters_row.custom_minimum_size.y = 28.0
+				counters_row.add_theme_constant_override("separation", 8)
+			if bars_v != null:
+				bars_v.size_flags_vertical = Control.SIZE_FILL
+				bars_v.add_theme_constant_override("separation", 14)
 		top_left_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		top_left_panel.add_theme_stylebox_override("panel", tl_sb)
-		top_left_hbox.add_theme_constant_override("separation", 53)
-		portrait_frame.custom_minimum_size = Vector2(104.0, 104.0)
 		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		portrait_frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		for st: StyleBoxFlat in [_portrait_style_gold, _portrait_style_low_hp, _portrait_style_low_luc]:
-			st.set_corner_radius_all(52)
+			st.set_corner_radius_all(50)
 			st.set_border_width_all(2)
-			st.bg_color = Color(0.03, 0.04, 0.06, 1.0)
+			st.bg_color = Color(0.03, 0.024, 0.018, 1.0)
 		_portrait_style_gold.border_color = Color(0.88, 0.72, 0.36, 0.0)
-		hp_bar.custom_minimum_size = Vector2(218.0, 18.0)
-		lucidity_bar.custom_minimum_size = Vector2(200.0, 15.0)
-		if _hp_trail_overlay != null:
-			_hp_trail_overlay.bevel_px = 0.0
-			_hp_trail_overlay.queue_redraw()
-		lucidity_icon.custom_minimum_size = Vector2(0.0, 18.0)
-		lucidity_icon.modulate.a = 0.0
 		if luc_row != null:
 			luc_row.add_theme_constant_override("separation", 0)
 		gold_icon.custom_minimum_size = Vector2(14.0, 14.0)
 		shards_icon.custom_minimum_size = Vector2(14.0, 14.0)
 		gold_label.add_theme_font_size_override("font_size", 11)
 		shards_label.add_theme_font_size_override("font_size", 11)
-		if counters_row != null:
-			counters_row.custom_minimum_size.y = 28.0
-			counters_row.add_theme_constant_override("separation", 8)
-		if bars_v != null:
-			bars_v.size_flags_vertical = Control.SIZE_FILL
-			bars_v.add_theme_constant_override("separation", 14)
 		var empty_bg := StyleBoxEmpty.new()
 		hp_bar.add_theme_stylebox_override("background", empty_bg)
 		lucidity_bar.add_theme_stylebox_override("background", empty_bg)
-		if _hp_fill_flat != null:
-			hp_bar.add_theme_stylebox_override("fill", _hp_fill_flat)
-		if _luc_fill_flat != null:
-			lucidity_bar.add_theme_stylebox_override("fill", _luc_fill_flat)
-		if _boss_fill_flat != null:
+		hp_bar.add_theme_stylebox_override("fill", empty_bg if (has_v2 and _hp_liquid_rect != null) else (_hp_fill_flat if _hp_fill_flat != null else _hp_fill_noir))
+		lucidity_bar.add_theme_stylebox_override("fill", empty_bg if (has_v2 and _luc_fog_rect != null) else (_luc_fill_flat if _luc_fill_flat != null else _luc_fill_noir))
+		if has_v2 and _boss_liquid_rect != null:
+			boss_hp_bar.add_theme_stylebox_override("fill", empty_bg)
+		elif _boss_fill_flat != null:
 			boss_hp_bar.add_theme_stylebox_override("fill", _boss_fill_flat)
-		if _banner_minimal_sb != null:
+		if _banner_egypt_sb != null:
+			banner_panel.custom_minimum_size = Vector2(520.0, 86.0)
+			banner_panel.add_theme_stylebox_override("panel", _banner_egypt_sb)
+			banner_title.add_theme_font_size_override("font_size", 13)
+			banner_objective.add_theme_font_size_override("font_size", 11)
+		elif _banner_minimal_sb != null:
 			banner_panel.add_theme_stylebox_override("panel", _banner_minimal_sb)
-		boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(_boss_staggered))
+		if _boss_egypt_sb != null:
+			boss_bar_panel.custom_minimum_size = Vector2(560.0, 110.0)
+			boss_hp_bar.custom_minimum_size.y = 18.0
+			boss_name_label.add_theme_font_size_override("font_size", 13)
+			boss_bar_panel.add_theme_stylebox_override("panel", _boss_egypt_sb)
+		else:
+			boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(_boss_staggered))
 		boss_bar_panel.self_modulate = Color.WHITE
 	else:
 		# Sleek Obsidian Minimal AAA HUD.
@@ -986,29 +1054,51 @@ func _setup_lives_badge() -> void:
 	var badge := PanelContainer.new()
 	badge.name = "LivesBadge"
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	EgyptianTempleUI.style_banner_pill(badge, EgyptianTempleUI.GOLD_BORDER, 10.0, 4.0)
+	if ResourceLoader.exists(TEX_HUD_LIVES_BAR):
+		var lb_sb := StyleBoxTexture.new()
+		lb_sb.texture = load(TEX_HUD_LIVES_BAR) as Texture2D
+		lb_sb.content_margin_left = 18.0
+		lb_sb.content_margin_right = 18.0
+		lb_sb.content_margin_top = 8.0
+		lb_sb.content_margin_bottom = 8.0
+		badge.add_theme_stylebox_override("panel", lb_sb)
+		badge.custom_minimum_size = Vector2(204.0, 56.0)
+	else:
+		EgyptianTempleUI.style_banner_pill(badge, EgyptianTempleUI.GOLD_BORDER, 12.0, 5.0)
 
 	var hb := HBoxContainer.new()
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hb.add_theme_constant_override("separation", 6)
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb.add_theme_constant_override("separation", 8)
 	badge.add_child(hb)
 
 	var lbl := Label.new()
 	lbl.name = "LivesLabel"
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.text = "LIVES"
-	EclipseAAATheme.style_header(lbl, 11, EclipseAAATheme.GOLD_BRIGHT)
+	EclipseAAATheme.style_header(lbl, 11, EgyptianTempleUI.GOLD_BRIGHT)
 	hb.add_child(lbl)
 
 	_lives_pips.clear()
+	_lives_ankh_rects.clear()
 	for i: int in GameManager.MAX_LIVES:
+		var ankh := TextureRect.new()
+		ankh.name = "LifeAnkh_%d" % i
+		ankh.custom_minimum_size = Vector2(28.0, 28.0)
+		ankh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ankh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ankh.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ankh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ankh.texture = _tex_life_full
+		hb.add_child(ankh)
+		_lives_ankh_rects.append(ankh)
 		var pip := ColorRect.new()
 		pip.name = "LifePip_%d" % i
-		pip.custom_minimum_size = Vector2(11.0, 11.0)
-		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pip.visible = (_tex_life_full == null)
+		pip.custom_minimum_size = Vector2(10.0, 10.0)
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pip.color = Color(0.92, 0.22, 0.20, 1.0)
-		hb.add_child(pip)
+		ankh.add_child(pip)
 		_lives_pips.append(pip)
 
 	_lives_badge = badge
@@ -1030,8 +1120,12 @@ func _setup_lives_badge() -> void:
 func _on_lives_changed(new_lives: int, max_lives: int) -> void:
 	if _lives_label != null:
 		_lives_label.text = "LIVES %d/%d" % [new_lives, max_lives]
-	for i: int in _lives_pips.size():
-		_lives_pips[i].color = Color(0.92, 0.22, 0.20, 1.0) if i < new_lives else Color(0.18, 0.16, 0.18, 0.72)
+	for i: int in _lives_ankh_rects.size():
+		if _tex_life_full != null and _tex_life_empty != null:
+			_lives_ankh_rects[i].texture = _tex_life_full if i < new_lives else _tex_life_empty
+			_lives_ankh_rects[i].modulate = Color.WHITE if i < new_lives else Color(0.82, 0.78, 0.74, 0.85)
+		if i < _lives_pips.size():
+			_lives_pips[i].color = Color(0.92, 0.22, 0.20, 1.0) if i < new_lives else Color(0.18, 0.16, 0.18, 0.72)
 
 
 func _on_weight_shift_changed(active: bool, stamina: float, max_stamina: float) -> void:
@@ -1059,7 +1153,10 @@ func show_boss_bar(boss_name: String, hp_ratio: float, posture_ratio: float, sta
 	boss_hp_bar.value = clamped_hp * 100.0
 	boss_posture_bar.max_value = 100.0
 	boss_posture_bar.value = clampf(posture_ratio * 100.0, 0.0, 100.0)
-	if _hud_style == "noir" and _boss_noir_sb != null:
+	if _hud_style == "egyptian" and _boss_egypt_sb != null:
+		boss_bar_panel.add_theme_stylebox_override("panel", _boss_egypt_sb)
+		boss_bar_panel.self_modulate = Color(1.18, 1.06, 0.84, 1.0) if staggered else Color.WHITE
+	elif _hud_style == "noir" and _boss_noir_sb != null:
 		boss_bar_panel.add_theme_stylebox_override("panel", _boss_noir_sb)
 		boss_bar_panel.self_modulate = Color(1.16, 1.06, 0.84, 1.0) if staggered else Color.WHITE
 	else:
@@ -1666,4 +1763,4 @@ func _animate_level_banner() -> void:
 	_banner_tween.tween_property(banner_panel, "modulate:a", 1.0, 0.28)
 	_banner_tween.parallel().tween_property(banner_panel, "scale", Vector2.ONE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_banner_tween.tween_interval(3.9)
-	_banner_tween.tween_property(banner_panel, "modulate:a", 0.16, 0.72).set_trans(Tween.TRANS_CUBIC)
+	_banner_tween.tween_property(banner_panel, "modulate:a", 0.84, 0.72).set_trans(Tween.TRANS_CUBIC)

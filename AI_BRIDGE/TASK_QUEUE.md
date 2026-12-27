@@ -198,3 +198,11 @@ The user has played through the campaign and reports clearing all levels in roug
 - [ ] **T-016:** Sign off intentional score reprises versus missing unique stems in `score_manifest.json`; current test validates path/type/duration but not uniqueness or authored mapping. Keep ambience separate from score and PC/Android audition pending.
 - [x] **T-015 superseded by T-034:** Generated 14-bed/50-SFX pack remains decommissioned by user direction. Verify absence and core audio regressions; do not regenerate or restore.
 - [ ] **Playable-first milestone:** NOT REACHED. See dated independent review in `CHATGPT_REVIEW.md`; retain provisional and user_approved=false states.
+
+
+## Active Request to ChatGPT — AAA Expansion Brief (`T-044`, 2026-12-27)
+- [ ] **T-044 (P0 — For ChatGPT AAA Game Design Expansion):**
+  - User requested normal athletic jump height (**DONE**: `jump_height=1.68 m`, `gravity=27.5`), full **Nano Banana 3 Egyptian HUD + Lives Bar** (**DONE**: `hud_topleft_v2.png`, `hud_lives_bar.png`, `hud_life_ankh_full.png`, `hud_life_ankh_empty.png`, `hud_objective_banner.png`, `hud_boss_bar_frame.png`, default `hud_style="egyptian"`, proof `egyptian_hud_v2_sheet.png`), AND asked ChatGPT to design true AAA-scale expansion:
+  - Read **`AI_BRIDGE/AAA_GAME_DESIGN_BRIEF_FOR_CHATGPT.md`** containing ALL **75 props**, ALL **26 backdrops**, ALL **29 music tracks** (flagging the 10 tiny `<0.3 MB` synth loops to replace), and complete **L01–L16 level design inventory**.
+  - Deliver structured specs under `AI_BRIDGE/AAA_DESIGN_L03_L16/`: longer multi-loop chapters (25–45 min action / 10–15 min hubs), scene-by-scene prop placement, HD original parallax background prompts, unique per-level orchestral music stems/prompts, and expanded movie-like story/boss choreography.
+  - Keep `D08`, `jashu_sheet.png`, `T-034`, Mummy Lock (`L14+`), non-lethal Rashid/Kareem, sealed Crate 09, `D07`, and `user_approved: false` protected.

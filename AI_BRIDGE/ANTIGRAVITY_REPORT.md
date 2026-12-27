@@ -251,3 +251,16 @@
 - `T-014`: PC + Android real-device smoke playthroughs & creator visual sign-off on `t043_*.png`.
 - `T-016`: PC + Android audible score/VO listening audition.
 - Public release rebuild (`< 45 MB` APK, EXE, Web) on `jashuraj.github.io` held until gates pass.
+
+
+---
+
+## T-044 Normal Jump, Nano Banana 3 Egyptian HUD v2 & ChatGPT AAA Brief (2026-12-27)
+
+- **Normal Athletic Jump (`resources/tuning_config.gd`):** `jump_height 2.35 -> 1.68 m`, `gravity 24.0 -> 27.5`, `apex_gravity_scale 0.5 -> 0.65`, `release_gravity_scale 3.0 -> 3.2`, `wall_kick_up_speed 10.4 -> 9.2`. Live measured peak `JUMP_PEAK_Y=1.81` (~1.76 m athletic height over 0.05 spawn). All ledge-grip and campaign tests `EXIT=0`.
+- **Nano Banana 3 Egyptian HUD Suite (`assets/sprites/ui/egyptian_hud/` + `ui/hud_main.gd` + `autoloads/SaveManager.gd`):**
+  - Generated & chroma-keyed 6 cohesive hammered-gold & dark-obsidian assets: `hud_topleft_v2.png`, `hud_lives_bar.png`, `hud_life_ankh_full.png`, `hud_life_ankh_empty.png`, `hud_objective_banner.png`, `hud_boss_bar_frame.png`.
+  - Defaulted `SaveManager.hud_style` to `"egyptian"` with animated crimson blood & cyan fog shaders inside the sculpted troughs, ruby-gold/cracked-obsidian Ankh life medallions, twin-cobra boss frame, lotus-bud objective cartouche (resting alpha `0.84`), and gilded context/tutorial pills.
+  - Live proof: `AI_BRIDGE/VISUAL_REVIEW/egyptian_hud_v2_sheet.png`.
+- **AAA Brief for ChatGPT:** Created `AI_BRIDGE/AAA_GAME_DESIGN_BRIEF_FOR_CHATGPT.md` documenting all 75 props, 26 backgrounds, 29 music tracks (including 10 tiny `<0.3 MB` synth tracks needing full orchestral replacement), and full L01–L16 layout inventory.
+- **Protections Verified:** `D08` untouched, `jashu_sheet.png` unchanged, `T-034` absent, `user_approved: false`.

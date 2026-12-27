@@ -30,7 +30,7 @@ func create_default_settings() -> Dictionary:
 		"touch_opacity": 0.78,
 		"touch_scale": 1.0,
 		"subtitle_size": "normal",
-		"hud_style": "noir",
+		"hud_style": "egyptian",
 		"touch_mode": "auto",
 		"touch_layout": {},
 		"difficulty": "medium",
@@ -293,7 +293,7 @@ func update_settings(new_settings: Dictionary, slot_path: String = DEFAULT_SLOT_
 	if merged["subtitle_size"] != "normal" and merged["subtitle_size"] != "large":
 		merged["subtitle_size"] = "normal"
 	if merged["hud_style"] != "noir" and merged["hud_style"] != "minimal" and merged["hud_style"] != "egyptian":
-		merged["hud_style"] = "noir"
+		merged["hud_style"] = "egyptian"
 	if merged["touch_mode"] != "auto" and merged["touch_mode"] != "on" and merged["touch_mode"] != "off":
 		merged["touch_mode"] = "auto"
 	merged["difficulty"] = DifficultyConfig.normalize_id(str(merged.get("difficulty", "medium")))
