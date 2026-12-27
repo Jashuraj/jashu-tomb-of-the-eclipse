@@ -739,7 +739,9 @@ func _build_gates_levers_puzzles() -> void:
 			sp.texture = load(g_tex_path) as Texture2D
 			sp.pixel_size = 0.0066
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-			sp.position = Vector3(0.0, -0.10, 0.0)
+			sp.position = Vector3(0.0, -0.10 if is_tomb else 0.05, 0.0)
+			if not is_tomb:
+				sp.rotation_degrees.y = -74.0
 			body.add_child(sp)
 			for c: Node in body.get_children():
 				if c is MeshInstance3D:

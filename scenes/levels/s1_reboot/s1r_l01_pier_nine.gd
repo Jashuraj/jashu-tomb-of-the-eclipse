@@ -734,8 +734,9 @@ func _build_geometry_and_hazards() -> void:
 	_add_prop("BargeLanternC", PROP_LANTERN, Vector3(100.0, 3.05, -1.35), 0.0011)
 	# Locked 3/4 side-perspective deck gate opened only after all 4 combat-1 guards fall.
 	_deck_combat_gate = _add_box("BargeDeckGate", Vector3(129.0, 1.82, 0.0), Vector3(0.45, 3.5, 3.8), _mat_dark_steel, 1)
-	var cg_sp := _add_prop("DeckGateSp", PROP_GATE, Vector3(129.0, 1.82, 0.0), 0.0063)
+	var cg_sp := _add_prop("DeckGateSp", PROP_GATE, Vector3(129.0, 1.82, 0.0), 0.0065)
 	if cg_sp != null:
+		cg_sp.rotation_degrees.y = -74.0
 		cg_sp.reparent(_deck_combat_gate, true)
 	for c2: Node in _deck_combat_gate.get_children():
 		if c2 is MeshInstance3D:
@@ -800,8 +801,9 @@ func _build_geometry_and_hazards() -> void:
 
 	# Hold exit gate stays closed until Jashu inspects the sealed Crate 09.
 	_hold_exit_gate = _add_box("HoldExitGate", Vector3(215.2, 1.82, 0.0), Vector3(0.45, 3.5, 3.8), _mat_dark_steel, 1)
-	var he_sp := _add_prop("HoldExitGateSp", PROP_GATE, Vector3(215.2, 1.82, 0.0), 0.0063)
+	var he_sp := _add_prop("HoldExitGateSp", PROP_GATE, Vector3(215.2, 1.82, 0.0), 0.0065)
 	if he_sp != null:
+		he_sp.rotation_degrees.y = -74.0
 		he_sp.reparent(_hold_exit_gate, true)
 	for c4: Node in _hold_exit_gate.get_children():
 		if c4 is MeshInstance3D:
@@ -812,8 +814,9 @@ func _build_geometry_and_hazards() -> void:
 	_add_box("SternHull", Vector3(232.0, -2.1, -1.8), Vector3(34.0, 2.4, 0.6), _mat_rust, 0)
 	_add_box("SternRail", Vector3(232.0, 0.95, -1.85), Vector3(31.0, 0.16, 0.16), _mat_dark_steel, 0)
 	_extract_gate = _add_box("ExtractionGate", Vector3(246.0, 1.82, 0.0), Vector3(0.45, 3.5, 3.8), _mat_dark_steel, 1)
-	var eg_sp := _add_prop("ExtractGateSp", PROP_GATE, Vector3(246.0, 1.82, 0.0), 0.0063)
+	var eg_sp := _add_prop("ExtractGateSp", PROP_GATE, Vector3(246.0, 1.82, 0.0), 0.0065)
 	if eg_sp != null:
+		eg_sp.rotation_degrees.y = -74.0
 		eg_sp.reparent(_extract_gate, true)
 	for c3: Node in _extract_gate.get_children():
 		if c3 is MeshInstance3D:

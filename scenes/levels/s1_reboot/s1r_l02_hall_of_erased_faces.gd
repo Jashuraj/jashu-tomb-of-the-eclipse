@@ -309,6 +309,9 @@ func _add_framed_gate(node_name: String, sp_name: String, x_pos: float, tex_path
 	var gate_body := _add_box(node_name, Vector3(x_pos, 1.82, 0.0), Vector3(0.45, 3.8, 3.8), _mat_steel, 1)
 	var sp := _add_prop(sp_name, tex_path, Vector3(x_pos, sp_y, 0.0), pixel_size)
 	if sp != null:
+		if tex_path == PROP_IRON_GATE:
+			sp.rotation_degrees.y = -74.0
+			sp.position.y = 1.85
 		sp.reparent(gate_body, true)
 	for gc: Node in gate_body.get_children():
 		if gc is MeshInstance3D:
