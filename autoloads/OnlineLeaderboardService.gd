@@ -22,7 +22,7 @@ signal connectivity_restored()
 
 const RELEASE_CONFIG_PATH: String = "res://data/legal/release_config.json"
 const USER_CONFIG_PATH: String = "user://leaderboard_config.json"
-const GAME_VERSION: String = "1.0.0"
+const GAME_VERSION: String = "0.0.1"
 const DEFAULT_TERMS_VERSION: String = "1.0.0-draft"
 const DEFAULT_PRIVACY_VERSION: String = "1.0.0-draft"
 const TOTAL_LEVELS: int = 16
