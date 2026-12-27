@@ -2580,6 +2580,10 @@ func _build_ending_card() -> void:
 		"next_text": ("CONTINUE TO LEVEL %02d" % (level_num + 1)) if (not is_finale and not next_level_scene.is_empty()) else "",
 		"upgrades_btn_name": "UpgradesBtn",
 		"menu_btn_name": "MenuBtn",
+		"postgame_btn_text": "UNLOCK FIRST ADVENTURE" if is_finale else "",
+		"on_postgame": func() -> void:
+			AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
+			OS.shell_open("https://jashuraj.github.io/the-game/"),
 		"on_replay": func() -> void: GameManager.restart_level(),
 		"on_next": _on_continue_next_level,
 		"on_upgrades": func() -> void:
