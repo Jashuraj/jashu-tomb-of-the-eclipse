@@ -9,8 +9,13 @@ import worker from "./src/worker.js";
 export function createSqliteD1(dbPath = ":memory:") {
 	const db = new DatabaseSync(dbPath);
 	db.exec("PRAGMA foreign_keys = ON;");
-	const schemaPath = path.resolve(import.meta.dirname, "migrations", "0001_init.sql");
-	db.exec(fs.readFileSync(schemaPath, "utf8"));
+	const migDir = path.resolve(import.meta.dirname, "migrations");
+	for (const fname of ["0001_init.sql", "0002_t048_compliance_security.sql"]) {
+		const mp = path.join(migDir, fname);
+		if (fs.existsSync(mp)) {
+			db.exec(fs.readFileSync(mp, "utf8"));
+		}
+	}
 
 	function makeStmt(sql, params = []) {
 		return {

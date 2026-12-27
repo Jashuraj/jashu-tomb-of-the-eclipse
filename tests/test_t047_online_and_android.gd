@@ -31,11 +31,13 @@ func _run_all() -> void:
 			default_raw_backup = bf.get_as_text()
 			bf.close()
 
-	# 1. Fresh registration & nickname validation
+	# 1. Fresh agreement + registration & nickname validation
 	OnlineLeaderboardService.set_api_base_url("", false)
 	OnlineLeaderboardService.set_offline_mode_forced(true)
 	OnlineLeaderboardService.recover_corrupted_profile()
-	_check(OnlineLeaderboardService.needs_first_launch_registration(), "fresh profile needs first-launch registration")
+	_check(OnlineLeaderboardService.needs_agreement_gate(), "fresh profile needs EXPLORER AGREEMENT gate")
+	_check(OnlineLeaderboardService.record_agreement_decision(true, true, "18_plus", true, "test_t047"), "agreement recorded")
+	_check(OnlineLeaderboardService.needs_first_launch_registration(), "fresh eligible profile needs first-launch registration")
 	_check(not bool(OnlineLeaderboardService.validate_nickname_local("ab")["ok"]), "reject <3 chars")
 	_check(not bool(OnlineLeaderboardService.validate_nickname_local("a_very_long_name_123")["ok"]), "reject >16 chars")
 	_check(not bool(OnlineLeaderboardService.validate_nickname_local("<b>bad</b>")["ok"]), "reject HTML")

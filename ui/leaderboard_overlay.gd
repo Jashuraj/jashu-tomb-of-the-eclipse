@@ -6,6 +6,8 @@ extends Control
 signal closed()
 
 const STATS_SCENE: PackedScene = preload("res://ui/player_stats_overlay.tscn")
+const PRIVACY_SCENE: PackedScene = preload("res://ui/privacy_settings_overlay.tscn")
+const POLL_INTERVAL_SEC: float = 45.0
 
 var _active_tab: String = "fastest" # fastest | first | level
 var _selected_level: int = 1
@@ -14,6 +16,10 @@ var _limit: int = 25
 var _total_entries: int = 0
 var _search_query: String = ""
 var _stats_overlay: PlayerStatsOverlay = null
+var _privacy_overlay: PrivacySettingsOverlay = null
+var _poll_timer: float = 0.0
+var _request_in_flight: bool = false
+var _last_updated_utc: String = ""
 
 var _safe: MarginContainer = null
 var _panel: PanelContainer = null
@@ -43,6 +49,9 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_safe)
 	OnlineLeaderboardService.leaderboard_loaded.connect(_on_board_loaded)
 	OnlineLeaderboardService.leaderboard_error.connect(_on_board_error)
+	OnlineLeaderboardService.level_sync_acknowledged.connect(_on_sync_event)
+	OnlineLeaderboardService.campaign_verified.connect(_on_campaign_event)
+	OnlineLeaderboardService.connectivity_restored.connect(refresh_board)
 	OnlineLeaderboardService.set_pause_reason("leaderboard", true)
 	refresh_board()
 
@@ -53,9 +62,34 @@ func _exit_tree() -> void:
 		OnlineLeaderboardService.leaderboard_loaded.disconnect(_on_board_loaded)
 	if OnlineLeaderboardService.leaderboard_error.is_connected(_on_board_error):
 		OnlineLeaderboardService.leaderboard_error.disconnect(_on_board_error)
+	if OnlineLeaderboardService.level_sync_acknowledged.is_connected(_on_sync_event):
+		OnlineLeaderboardService.level_sync_acknowledged.disconnect(_on_sync_event)
+	if OnlineLeaderboardService.campaign_verified.is_connected(_on_campaign_event):
+		OnlineLeaderboardService.campaign_verified.disconnect(_on_campaign_event)
+	if OnlineLeaderboardService.connectivity_restored.is_connected(refresh_board):
+		OnlineLeaderboardService.connectivity_restored.disconnect(refresh_board)
 	var vp: Viewport = get_viewport()
 	if vp != null and vp.size_changed.is_connected(_apply_safe):
 		vp.size_changed.disconnect(_apply_safe)
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree() or _request_in_flight or OnlineLeaderboardService.api_base_url.is_empty():
+		return
+	_poll_timer += delta
+	if _poll_timer >= POLL_INTERVAL_SEC:
+		_poll_timer = 0.0
+		refresh_board()
+
+
+func _on_sync_event(_lvl: int, _vst: String) -> void:
+	if is_visible_in_tree():
+		refresh_board()
+
+
+func _on_campaign_event(_run_data: Dictionary) -> void:
+	if is_visible_in_tree():
+		refresh_board()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -177,10 +211,18 @@ func _build_ui() -> void:
 	var stats_btn := Button.new()
 	stats_btn.name = "PlayerStatsBtn"
 	stats_btn.text = "MY STATS"
-	stats_btn.custom_minimum_size = Vector2(98.0, 34.0)
+	stats_btn.custom_minimum_size = Vector2(90.0, 34.0)
 	EgyptianTempleUI.style_gold_cta(stats_btn, 11)
 	stats_btn.pressed.connect(_open_stats)
 	tools.add_child(stats_btn)
+
+	var priv_btn := Button.new()
+	priv_btn.name = "PrivacyBtn"
+	priv_btn.text = "PRIVACY"
+	priv_btn.custom_minimum_size = Vector2(82.0, 34.0)
+	EgyptianTempleUI.style_temple_btn(priv_btn, 11)
+	priv_btn.pressed.connect(_open_privacy)
+	tools.add_child(priv_btn)
 
 	var close_btn := Button.new()
 	close_btn.text = "CLOSE"
@@ -311,10 +353,14 @@ func _expected_board_key() -> String:
 
 
 func refresh_board() -> void:
+	if _request_in_flight:
+		return
+	_poll_timer = 0.0
 	_retry_btn.visible = false
-	_source_badge.text = "LOADING..."
-	_state_lbl.text = "Fetching verified rankings..."
-	_my_rank_lbl.text = "Explorer: %s  •  Status: %s" % [OnlineLeaderboardService.get_display_name() if not OnlineLeaderboardService.get_display_name().is_empty() else "UNREGISTERED", OnlineLeaderboardService.get_registration_status()]
+	_request_in_flight = true
+	_source_badge.text = "SYNCING..."
+	_state_lbl.text = "Fetching server-validated rankings..."
+	_my_rank_lbl.text = "Explorer: %s  •  Status: %s" % [OnlineLeaderboardService.get_display_name() if not OnlineLeaderboardService.get_display_name().is_empty() else "OFFLINE EXPLORER", OnlineLeaderboardService.get_registration_status()]
 	if _active_tab == "fastest":
 		OnlineLeaderboardService.fetch_fastest_campaign(_page, _limit, _search_query)
 	elif _active_tab == "first":
@@ -342,15 +388,15 @@ func _medal_color(rank: int) -> Color:
 	return EclipseAAATheme.IVORY
 
 
-func _make_row(c1: String, c2: String, c3: String, c4: String, c5: String, is_hdr: bool, rank_num: int) -> PanelContainer:
+func _make_row(c1: String, c2: String, c3: String, c4: String, c5: String, is_hdr: bool, rank_num: int, can_moderate: bool = false, target_name: String = "") -> PanelContainer:
 	var row := PanelContainer.new()
 	var bg: Color = Color(0.11, 0.082, 0.044, 0.96) if is_hdr else (Color(0.088, 0.068, 0.036, 0.94) if rank_num in [1, 2, 3] else Color(0.052, 0.040, 0.030, 0.90))
 	var brd: Color = EgyptianTempleUI.GOLD_BORDER if is_hdr else (_medal_color(rank_num) if rank_num in [1, 2, 3] else Color(0.62, 0.48, 0.24, 0.28))
 	row.add_theme_stylebox_override("panel", EgyptianTempleUI.make_btn_style(bg, brd, 1))
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 8)
+	hb.add_theme_constant_override("separation", 6)
 	row.add_child(hb)
-	var cols: Array = [[c1, 0.12], [c2, 0.28], [c3, 0.28], [c4, 0.17], [c5, 0.15]]
+	var cols: Array = [[c1, 0.10], [c2, 0.26], [c3, 0.26], [c4, 0.14], [c5, 0.10]]
 	for idx: int in cols.size():
 		var col_spec: Array = cols[idx]
 		var lbl := Label.new()
@@ -362,10 +408,36 @@ func _make_row(c1: String, c2: String, c3: String, c4: String, c5: String, is_hd
 		var col_c: Color = EgyptianTempleUI.GOLD_BRIGHT if is_hdr else (_medal_color(rank_num) if idx == 0 else EclipseAAATheme.IVORY)
 		lbl.add_theme_color_override("font_color", col_c)
 		hb.add_child(lbl)
+	if can_moderate and not target_name.is_empty():
+		var r_btn := Button.new()
+		r_btn.text = "RPT"
+		r_btn.tooltip_text = "Report nickname"
+		r_btn.custom_minimum_size = Vector2(44.0, 24.0)
+		EgyptianTempleUI.style_temple_btn(r_btn, 9)
+		r_btn.pressed.connect(func() -> void:
+			OnlineLeaderboardService.submit_moderation_report(target_name, "other", "reported_from_board")
+			_state_lbl.text = "Reported " + target_name + "."
+		)
+		hb.add_child(r_btn)
+		var h_btn := Button.new()
+		h_btn.text = "HIDE"
+		h_btn.tooltip_text = "Hide player"
+		h_btn.custom_minimum_size = Vector2(46.0, 24.0)
+		EgyptianTempleUI.style_danger_btn(h_btn, 9)
+		h_btn.pressed.connect(func() -> void:
+			OnlineLeaderboardService.block_nickname(target_name)
+			refresh_board()
+		)
+		hb.add_child(h_btn)
+	else:
+		var mod_spacer := Control.new()
+		mod_spacer.custom_minimum_size = Vector2(96.0, 0.0)
+		hb.add_child(mod_spacer)
 	return row
 
 
 func _on_board_loaded(board_key: String, payload: Dictionary) -> void:
+	_request_in_flight = false
 	if board_key != _expected_board_key():
 		return
 	apply_board_payload(payload)
@@ -375,10 +447,14 @@ func apply_board_payload(payload: Dictionary) -> void:
 	for ch: Node in _rows_box.get_children():
 		ch.queue_free()
 	var src: String = str(payload.get("source", "CACHED"))
-	_source_badge.text = "LIVE" if src == "LIVE" else "CACHED / OFFLINE"
+	var upd: String = str(payload.get("updated_at", "")).replace("T", " ").substr(11, 8)
+	if not upd.is_empty():
+		_last_updated_utc = upd
+	_source_badge.text = ("LIVE  •  %s UTC" % _last_updated_utc) if src == "LIVE" else ("CACHED  •  %s UTC" % (_last_updated_utc if not _last_updated_utc.is_empty() else "OFFLINE"))
 	_source_badge.add_theme_color_override("font_color", EgyptianTempleUI.TEAL_ACCENT if src == "LIVE" else EgyptianTempleUI.GOLD_BRIGHT)
 	_retry_btn.visible = (src != "LIVE")
 
+	var blocked: Array = OnlineLeaderboardService.get_blocked_nicknames()
 	var entries: Array = payload.get("entries", []) as Array
 	_total_entries = int(payload.get("total", entries.size()))
 	var pages: int = maxi(1, int(ceil(float(_total_entries) / float(_limit))))
@@ -386,33 +462,32 @@ func apply_board_payload(payload: Dictionary) -> void:
 	_prev_btn.disabled = (_page <= 1)
 	_next_btn.disabled = (_page >= pages)
 
-	# Update header third column cleanly for First Finishers vs Time boards.
 	var hdr_hb: HBoxContainer = _header_row.get_child(0) as HBoxContainer
 	if hdr_hb != null and hdr_hb.get_child_count() >= 3:
 		(hdr_hb.get_child(2) as Label).text = "COMPLETED (UTC)  /  TIME" if _active_tab == "first" else "ACTIVE TIME"
 
 	if entries.is_empty():
-		_state_lbl.text = "No verified rankings recorded yet."
+		_state_lbl.text = "No server-validated rankings recorded yet."
 	else:
 		_state_lbl.text = ""
 		for item: Variant in entries:
 			if typeof(item) != TYPE_DICTIONARY:
 				continue
 			var r: Dictionary = item as Dictionary
+			var d_name: String = str(r.get("display_name", ""))
+			if blocked.has(d_name):
+				continue
 			var rnk: int = int(r.get("rank", 0))
 			var time_val: float = float(r.get("total_active_seconds", r.get("active_play_seconds", 0.0)))
 			var col3: String = _fmt_time(time_val)
 			if _active_tab == "first":
 				var utc_s: String = str(r.get("completion_timestamp", "")).replace("T", " ").substr(0, 16)
 				col3 = "%s UTC (%s)" % [utc_s, _fmt_time(time_val)]
+			var is_self: bool = bool(r.get("is_self", false))
 			_rows_box.add_child(_make_row(
-				"#%d" % rnk,
-				str(r.get("display_name", "")),
-				col3,
+				"#%d" % rnk, d_name, col3,
 				str(r.get("difficulty", "medium")).to_upper(),
-				str(int(r.get("deaths", 0))),
-				false,
-				rnk
+				str(int(r.get("deaths", 0))), false, rnk, not is_self, d_name
 			))
 
 	var my_e: Variant = payload.get("my_entry", null)
@@ -430,16 +505,28 @@ func apply_board_payload(payload: Dictionary) -> void:
 		_my_rank_lbl.text = "YOUR RANK: UNRANKED  •  Complete all 16 verified levels to enter global rankings."
 
 
-func _on_board_error(board_key: String, _code: String, message: String) -> void:
+func _on_board_error(board_key: String, code: String, message: String) -> void:
+	_request_in_flight = false
 	if board_key != _expected_board_key():
 		return
 	for ch: Node in _rows_box.get_children():
 		ch.queue_free()
-	_source_badge.text = "OFFLINE"
+	_source_badge.text = "OFFLINE (NOT DEPLOYED)" if code == "NOT_DEPLOYED" else "OFFLINE"
 	_source_badge.add_theme_color_override("font_color", EgyptianTempleUI.CRIMSON_BRIGHT)
 	_state_lbl.text = message
 	_retry_btn.visible = true
-	_my_rank_lbl.text = "Explorer: %s  •  Status: %s" % [OnlineLeaderboardService.get_display_name() if not OnlineLeaderboardService.get_display_name().is_empty() else "UNREGISTERED", OnlineLeaderboardService.get_registration_status()]
+	_my_rank_lbl.text = "Explorer: %s  •  Status: %s" % [OnlineLeaderboardService.get_display_name() if not OnlineLeaderboardService.get_display_name().is_empty() else "OFFLINE EXPLORER", OnlineLeaderboardService.get_registration_status()]
+
+
+func _open_privacy() -> void:
+	if _privacy_overlay != null and is_instance_valid(_privacy_overlay):
+		return
+	_privacy_overlay = PRIVACY_SCENE.instantiate() as PrivacySettingsOverlay
+	add_child(_privacy_overlay)
+	_privacy_overlay.closed.connect(func() -> void:
+		_privacy_overlay = null
+		refresh_board()
+	)
 
 
 func _open_stats() -> void:

@@ -674,6 +674,10 @@ func play_vo(vo_path: String, context: String = "") -> bool:
 	return true
 
 
+func is_vo_playing() -> bool:
+	return _can_submit_playback() and _vo_player != null and is_instance_valid(_vo_player) and _vo_player.playing
+
+
 func stop_vo() -> void:
 	if _vo_player != null:
 		_vo_player.stop()

@@ -1,0 +1,9 @@
+{
+  "api_base_url": "",
+  "policy_base_url": "",
+  "terms_version": "1.0.0-draft",
+  "privacy_notice_version": "1.0.0-draft",
+  "release_status": "PUBLIC_RELEASE_BLOCKED",
+  "d1_region_status": "UNDECIDED_CREATOR_REQUIRED",
+  "note": "Populate api_base_url and policy_base_url ONLY after creator completes legal/LEGAL_RELEASE_BLOCKERS.md and deploys Worker+D1."
+}

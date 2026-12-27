@@ -232,6 +232,9 @@ func _process(delta: float) -> void:
 	if (not _is_pill_mode) and p != null and _has_origin:
 		moved_far = absf(p.global_position.x - _origin_x) > AUTO_DISMISS_DIST_M
 	if _auto_timer >= _auto_limit or moved_far:
+		# Never cut off an actively playing story voice line early (especially end-of-level narrator).
+		if AudioManager.is_vo_playing():
+			return
 		_queue.clear()
 		_active = false
 		_is_auto_dismiss_line = false

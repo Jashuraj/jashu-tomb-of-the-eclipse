@@ -7,7 +7,9 @@ extends Control
 signal sequence_finished(sequence_type: String, completed: bool)
 signal panel_changed(panel_index: int, panel_count: int)
 
-const VO_TAIL_SEC: float = 0.85
+const VO_TAIL_SEC: float = 0.95
+const VO_END_TAIL_SEC: float = 1.25
+const SLIDE_INPUT_GUARD_SEC: float = 0.55
 
 const MOTION_PRESETS: Array[Dictionary] = [
 	{"s0": Vector2(1.03, 1.03), "s1": Vector2(1.10, 1.10), "p0": Vector2(0.0, 0.0), "p1": Vector2(-16.0, -6.0)},
@@ -27,6 +29,8 @@ var _slide_elapsed: float = 0.0
 var _slide_display_dur: float = 6.0
 var _vo_was_busy: bool = false
 var _vo_tail_elapsed: float = 0.0
+var _slide_vo_expected_sec: float = 0.0
+var _completed_naturally: bool = false
 var _knock_played: bool = false
 var _paused: bool = false
 var _finished: bool = false
@@ -87,7 +91,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_panel_vo_active = false
 	_panel_vo_lines.clear()
-	AudioManager.stop_vo()
+	if not _completed_naturally:
+		AudioManager.stop_vo()
 	if AudioManager._vo_player != null and AudioManager._vo_player.finished.is_connected(_on_panel_vo_finished):
 		AudioManager._vo_player.finished.disconnect(_on_panel_vo_finished)
 	var vp: Viewport = get_viewport()
@@ -188,6 +193,10 @@ func _apply_settings(s: Dictionary) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _finished or not visible:
 		return
+	# Prevent buffered level-exit Jump/Interact/Accept presses from skipping the ending voice!
+	if _slide_elapsed < SLIDE_INPUT_GUARD_SEC and (event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump") or event.is_action_pressed(&"ui_accept")):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
 		advance_slide()
 		get_viewport().set_input_as_handled()
@@ -217,14 +226,18 @@ func _process(delta: float) -> void:
 			_knock_played = true
 			AudioManager.play_sfx(&"crate_knock_three", 0.0, 2.5)
 
-	var vo_busy: bool = AudioManager._can_submit_playback() and ((AudioManager._vo_player != null and AudioManager._vo_player.playing) or _panel_vo_active)
+	var is_last_slide: bool = (_slide_index >= _scenes.size() - 1)
+	var tail_req: float = VO_END_TAIL_SEC if is_last_slide else VO_TAIL_SEC
+	var vo_busy: bool = AudioManager.is_vo_playing() or _panel_vo_active
 	if vo_busy:
 		_vo_was_busy = true
 		_vo_tail_elapsed = 0.0
 	elif _vo_was_busy:
 		_vo_tail_elapsed += delta
-	var vo_holding: bool = _vo_was_busy and (vo_busy or _vo_tail_elapsed < 0.45)
-	var safety_cap: float = maxf(dur + 18.0, 40.0)
+	# Wait until real VO finishes + clean tail AND at least the measured clip duration (protects against Web/Android AudioStreamPlayer flicker).
+	var min_vo_hold: bool = (_slide_vo_expected_sec > 0.1) and (_slide_elapsed < _slide_vo_expected_sec + tail_req)
+	var vo_holding: bool = min_vo_hold or (_vo_was_busy and (vo_busy or _vo_tail_elapsed < tail_req))
+	var safety_cap: float = maxf(maxf(_slide_vo_expected_sec + 12.0, dur + 22.0), 50.0)
 
 	var fade_alpha: float = 0.0
 	if _slide_elapsed < 0.35:
@@ -233,7 +246,7 @@ func _process(delta: float) -> void:
 		fade_alpha = 1.0 - ((dur - _slide_elapsed) / 0.35)
 	fade_rect.color.a = clampf(fade_alpha, 0.0, 1.0)
 
-	if _auto_play and ((_slide_elapsed >= dur and not vo_holding) or _slide_elapsed >= safety_cap):
+	if _auto_play and ((_slide_elapsed >= dur and not vo_holding) or (_slide_elapsed >= safety_cap and not vo_busy)):
 		_show_slide(_slide_index + 1)
 
 
@@ -280,9 +293,11 @@ func finish_sequence(completed: bool) -> void:
 	if _finished:
 		return
 	_finished = true
+	_completed_naturally = completed
 	_panel_vo_active = false
 	_panel_vo_lines.clear()
-	AudioManager.stop_vo()
+	if not completed:
+		AudioManager.stop_vo()
 	sequence_finished.emit(_sequence_type, completed)
 	if not _replay_mode and not _next_scene_path.is_empty():
 		TransitionManager.transition_to_scene(_next_scene_path)
@@ -354,6 +369,8 @@ func _show_slide(idx: int) -> void:
 	_slide_elapsed = 0.0
 	_vo_was_busy = false
 	_vo_tail_elapsed = 0.0
+	_slide_vo_expected_sec = 0.0
+	_completed_naturally = false
 	_knock_played = false
 	slide_progress.value = 0.0
 	var entry: Dictionary = _scenes[idx]
@@ -395,7 +412,8 @@ func _show_slide(idx: int) -> void:
 		else:
 			if not panel_subtitle.strip_edges().is_empty():
 				push_warning("ComicSequencePlayer: silent spoken panel. Sequence='%s' panel=%d speaker='%s' subtitle='%s'. Add a matching entry to %s." % [_sequence_title, idx + 1, panel_speaker, panel_subtitle, DialogueManager.VOICE_MANIFEST_PATH])
-	_slide_display_dur = maxf(vo_len + VO_TAIL_SEC, fallback_dur) if vo_len > 0.1 else fallback_dur
+	_slide_vo_expected_sec = vo_len
+	_slide_display_dur = maxf(vo_len + VO_END_TAIL_SEC, fallback_dur) if vo_len > 0.1 else fallback_dur
 
 	var preset: Dictionary = MOTION_PRESETS[idx % MOTION_PRESETS.size()]
 	slide_rect.offset_transform_scale = preset["s0"]

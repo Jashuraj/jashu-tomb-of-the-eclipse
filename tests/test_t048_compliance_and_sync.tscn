@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/test_t048_compliance_and_sync.gd" id="1"]
+
+[node name="TestT048ComplianceAndSync" type="Node"]
+script = ExtResource("1")

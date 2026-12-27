@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete Account (Draft) — Jashu: Tomb of the Eclipse</title>
+<style>
+  body { font-family: Georgia, serif; background:#0d0a08; color:#f0e6d2; margin:0; padding:24px; line-height:1.6; }
+  main { max-width:780px; margin:0 auto; background:#17120d; border:1px solid #c99d45; border-radius:6px; padding:24px; }
+  h1,h2 { color:#f5cf6e; }
+  label { display:block; margin-top:12px; }
+  input { width:100%; padding:10px; background:#0f0b08; color:#f0e6d2; border:1px solid #c99d45; border-radius:4px; box-sizing:border-box; }
+  button { margin-top:16px; padding:12px 18px; background:#731d19; color:#fff; border:1px solid #e05246; border-radius:4px; cursor:pointer; }
+  .warn { background:#2a170b; border-left:4px solid #e05246; padding:12px; margin:16px 0; }
+  a { color:#52ded4; }
+  nav a { margin-right:14px; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/community-guidelines">Community Rules</a><a href="/delete-account">Delete Account</a></nav>
+  <h1>External Account Deletion (Post-Uninstall)</h1>
+  <div class="warn"><strong>PUBLIC RELEASE BLOCKED — DRAFT ONLY.</strong> Connect <code>API_BASE_URL</code> after deploying the Worker+D1 backend.</div>
+  <p>Enter your explorer nickname and one-time recovery code to permanently delete your online account, revoke all tokens, and remove public leaderboard rows without needing the app installed.</p>
+  <form id="delForm">
+    <label>Explorer Nickname <input id="nick" maxlength="16" required placeholder="Explorer_Name"></label>
+    <label>One-Time Recovery Code <input id="code" required placeholder="jrec_..."></label>
+    <button type="submit">Delete My Online Account</button>
+  </form>
+  <p id="out"></p>
+  <p><strong>Deletion Timeframe &amp; Support Fallback:</strong> [CREATOR/COUNSEL TO COMPLETE]</p>
+</main>
+<script>
+const API_BASE_URL = ""; // [CREATOR TO SET deployed HTTPS Worker URL]
+document.getElementById("delForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = document.getElementById("out");
+  if (!API_BASE_URL) { out.textContent = "Backend is not yet deployed. Contact [CREATOR/COUNSEL TO COMPLETE]."; return; }
+  const res = await fetch(API_BASE_URL + "/v1/account/delete/external", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nickname: document.getElementById("nick").value, recovery_code: document.getElementById("code").value }),
+  });
+  const data = await res.json();
+  out.textContent = res.ok ? "Account deleted. Reference: " + data.deletion_ref : (data.error?.message || "Deletion failed.");
+});
+</script>
+</body>
+</html>

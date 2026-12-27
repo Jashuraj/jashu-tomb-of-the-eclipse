@@ -383,3 +383,52 @@
 - `T-016`: live PC and Android score/VO listening audition pending.
 - `Cloudflare deploy`: awaits `wrangler login`, D1 database ID, `migrations apply`, and `wrangler deploy`.
 - `user_approved`: remains `false`.
+
+---
+
+## T-048 First-Run Agreement Gate, Compliance, Security Hardening, Outbox Sync & Ending VO Cutoff Fix (2026-12-28)
+
+- **Branch / Base:** `ai/season1-production` (built on `f9cb9a324fcf60adf7f8c2809829580f434e887d`)
+- **Engine / Renderer:** Godot `4.7.2.stable.official.ed1daf0bf`, `gl_compatibility`
+- **Protections Verified:** `D08` (`data/levels/s1_l02.json`) untouched/unstaged, `jashu_sheet.png` SHA256 `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`, `assets/audio/generated_s1/` absent (`T-034`), `user_approved: false`, `PUBLIC RELEASE BLOCKED`.
+
+### Exact Status Breakdown
+- `IMPLEMENTED LOCALLY`: **YES**
+- `TESTED AGAINST LOCAL SQLITE`: **YES** (`node backend/test/run_backend_tests.mjs`, `34 checks`, `EXIT=0`)
+- `TESTED AGAINST LIVE CLOUD BACKEND`: **NO** (Cloudflare Worker + D1 not deployed remotely)
+- `TESTED ON DESKTOP`: **YES** (`10/10` Godot suites `EXIT=0`; `test_t048_compliance_and_sync` re-verified at `54 checks`, `EXIT=0` after row spacer alignment)
+- `TESTED ON ANDROID EMULATOR`: **NO**
+- `TESTED ON PHYSICAL ANDROID`: **NO** (`adb` installed, `adb devices` empty)
+- `LEGAL DRAFT READY FOR COUNSEL`: **YES**
+- `COUNSEL-APPROVED`: **NO**
+- `PUBLISHER-APPROVED`: **NO**
+
+### Files Created / Modified
+- **Legal, Public Policy & Release Config:**
+  - Created `legal/TERMS_OF_USE_DRAFT.md`, `legal/PRIVACY_NOTICE_DRAFT.md`, `legal/LEADERBOARD_RULES_AND_COMMUNITY_STANDARDS_DRAFT.md`, `legal/DATA_RETENTION_AND_DELETION_DRAFT.md`, `legal/CHILD_SAFETY_AND_AGE_POLICY_DRAFT.md`, `legal/PROCESSOR_AND_DATA_FLOW_REGISTER.md`, `legal/LEGAL_RELEASE_BLOCKERS.md`, `legal/SECURITY_AND_BREACH_RUNBOOK.md`.
+  - Created `public_legal/{privacy,terms,community-guidelines,delete-account}.html` (mobile-friendly templates; external deletion calls `/v1/account/delete/external` using nickname + recovery code).
+  - Created `data/legal/release_config.json` (`api_base_url: ""`, `release_status: "PUBLIC_RELEASE_BLOCKED"`, `d1_region_status: "UNDECIDED_CREATOR_REQUIRED"`).
+  - Created `tools/build_release.ps1` (enforces `jashu_sheet.png` SHA256, `T-034` absence, `export_presets.cfg` checks, zero client secrets, Web export SQL leak check, optional Android APK permission dump).
+- **Backend (`backend/`):**
+  - Created `backend/migrations/0002_t048_compliance_security.sql`.
+  - Updated `backend/src/worker.js`, `backend/wrangler.toml`, `backend/dev_server.mjs`, `backend/test/run_backend_tests.mjs`, `backend/README.md`.
+  - Hardened strict CORS allowlist + `Vary: Origin`, atomic `UPSERT ... RETURNING` rate limit, `CF-Connecting-IP` daily-salted SHA-256 hashing in prod, idempotent registration race handling, short-lived `24h` access tokens + rotating refresh tokens with family-revocation replay detection + one-time `jrec_...` recovery code, player rights endpoints (`export`, `delete/request`, `delete/confirm`, `delete/external`, `privacy/consent`, `consent/withdraw`, `leaderboard-opt-out`, `profile/correction`), moderation endpoints (`report`, `block`, admin-only `queue`/`action`), `campaign` vs `standalone` `run_type`, `is_interrupted`/`offline_sync` exclusion, and public leaderboard rows omitting `player_id` and enforcing `public_leaderboard_opt_in = 1`.
+- **Godot Compliance, Vault & Sync:**
+  - Rewrote `autoloads/OnlineLeaderboardService.gd`: fail-closed vault (`memory_only_fail_closed` unless native Keystore/Keychain/DPAPI singleton exists; zero `OS.get_unique_id()` keying, zero plaintext `online_auth.bin`), loads `res://data/legal/release_config.json`, auditable UTC consent ledger, `needs_agreement_gate()`, zero telemetry for under-18/unknown/opted-out, durable outbox preserving 4xx conflict metadata, `is_interrupted` continuity tracking, `standalone` Chapter Select tagging, honest `NOT_DEPLOYED` / `OFFLINE` / `OPTED OUT` / `PENDING SYNC` states.
+  - Created `ui/agreement_gate_overlay.{gd,tscn}` (first interactive screen before title/registration, scrollable Terms/Privacy tabs, age selector disabling opt-in for under-18/unknown, 3 separate default-OFF checkboxes, Back/Escape blocked, `DECLINE & EXIT`, `ACCEPT & ENTER`).
+  - Created `ui/privacy_settings_overlay.{gd,tscn}` (versions, UTC timestamp, storage mode, recovery code, opt-in toggle, withdraw, export viewer, correction, report, 2-step delete, external deletion note, grievance placeholder).
+  - Updated `ui/leaderboard_overlay.gd` (`45s` bounded auto-poll, stops when hidden, live UTC badge, `OFFLINE (NOT DEPLOYED)` clarity, `RPT`/`HIDE`/`PRIVACY` buttons, `96px` spacer on header/self rows for razor-straight column alignment).
+  - Updated `ui/title_screen.gd` (`AgreementGateOverlay` precedes Registration; added `PRIVACY` button) and `ui/pause_menu.gd` (added `PRIVACY` button).
+  - Updated local `.gitignore`d `export_presets.cfg` (`include_filter` adds `data/legal/*.json,legal/*.md`).
+- **End-of-Level Story Voice Cutoff Fix:**
+  - Root causes: `s1_l02_ending.json` p3 (`10.30s < 10.63s`) and `s1_l16_ending.json` p1 (`8.80s < 8.95s`) duration too short; buffered exit `E`/`Space`/`Enter` skipping ending comic panel; `finish_sequence()`/`_exit_tree()` cutting active VO on natural completion; `DialogueOverlay._process()` hiding/stopping active `S1_L01_NARRATOR_END.ogg` (`11.52s`).
+  - Fixed `data/season_1_reboot/comics/s1_l02_ending.json` (`11.6`), `data/season_1_reboot/comics/s1_l16_ending.json` (`9.8`), `autoloads/AudioManager.gd` (`is_vo_playing()`), `ui/comic_player/comic_sequence_player.gd` (`SLIDE_INPUT_GUARD_SEC = 0.55`, `VO_END_TAIL_SEC = 1.25`, `_slide_vo_expected_sec`, nested `maxf(..., 50.0)`, `_completed_naturally`), and `ui/dialogue_overlay.gd` (`if AudioManager.is_vo_playing(): return`).
+- **Tests & Proof PNGs:**
+  - Created `tests/test_t048_compliance_and_sync.{gd,tscn}`, updated `tests/test_t047_online_and_android.gd`.
+  - Captured `AI_BRIDGE/VISUAL_REVIEW/t048_{agreement_gate,privacy_reader,privacy_center,leaderboard_mod}_proof.png` (`1280x720`, `gl_compatibility`).
+  - Rebuilt Web export via `tools/build_release.ps1` (`BUILD_EXIT=0`, `Web PCK bytes: 141090164`, zero SQL leak).
+
+### Live Leaderboard Root Cause & Deployment Blockers
+- Web, APK, and EXE cannot show shared real-time rankings yet because `backend/` is not deployed to Cloudflare (`data/legal/release_config.json` has `api_base_url: ""` and `backend/wrangler.toml` keeps placeholder D1 IDs).
+- Production D1 creation is held until creator chooses D1 region (`EU`/`FedRAMP`/`US`; no India-only D1 option exists) and completes `legal/LEGAL_RELEASE_BLOCKERS.md`.
+- Note: local `wrangler` CLI is not globally installed and credentials were never inspected or printed.

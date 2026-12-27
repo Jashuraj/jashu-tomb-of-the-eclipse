@@ -952,3 +952,16 @@ For T-016, explicitly reconcile at least these recorded repeated assignments: l2
 - **Evidence:** `node backend/test/run_backend_tests.mjs` (`43 checks PASS`), **16/16 Godot suites PASS (`EXIT=0`)**, `CLIENT_SECRET_HITS=0`, 6 live `gl_compatibility` proof screenshots in `AI_BRIDGE/VISUAL_REVIEW/`.
 - **Honest open blockers:** Cloudflare live deployment awaits creator `wrangler` auth / D1 DB ID; physical Android device tests not run (`adb` missing); `T-008` (`l03_clue_hint`, `l16_clue_seal` VO), `T-014` (real PC/Android runs), and `T-016` (audible score/VO audition) remain OPEN; `user_approved: false`.
 - **Protections intact:** `D08` untouched/unstaged, `jashu_sheet.png` SHA256 exact match, `T-034` absent.
+
+---
+
+## Antigravity Handoff Note — T-048 Review Request (2026-12-28)
+
+- **Ready for review on `ai/season1-production`:**
+  - First-run `AgreementGateOverlay` (Terms/Privacy reader, age selector, 3 separate default-OFF checkboxes, Back/Escape blocked), `PrivacySettingsOverlay`, `legal/` (8 drafts + breach runbook), `public_legal/` (4 HTML templates), `data/legal/release_config.json`, `tools/build_release.ps1`.
+  - Backend compliance/security hardening (`0002_t048_compliance_security.sql`, `worker.js`, `wrangler.toml`, `dev_server.mjs`, `run_backend_tests.mjs`), fail-closed vault (`memory_only_fail_closed`), rotating refresh + family revocation + `jrec_` recovery code, durable outbox, `45s` bounded polling, `RPT`/`HIDE`/`PRIVACY` UI + `96px` column alignment spacer.
+  - End-of-level story VO cutoff fix (`s1_l02_ending.json` p3 `11.6s`, `s1_l16_ending.json` p1 `9.8s`, `AudioManager.is_vo_playing()`, `ComicSequencePlayer` input guard/VO tail/natural completion, `DialogueOverlay._process()` VO hold).
+- **Evidence:** `node backend/test/run_backend_tests.mjs` (`34 checks PASS`), `10/10` Godot suites `EXIT=0` (`test_t048` `54 checks`, `test_t047` `56 checks`), `tools/build_release.ps1` Web export (`EXIT=0`, `141090164` bytes, 0 SQL leak), 4 live proof PNGs in `AI_BRIDGE/VISUAL_REVIEW/`.
+- **Exact status gates:** `IMPLEMENTED LOCALLY: YES`, `TESTED AGAINST LOCAL SQLITE: YES`, `TESTED AGAINST LIVE CLOUD BACKEND: NO`, `TESTED ON DESKTOP: YES`, `TESTED ON ANDROID EMULATOR: NO`, `TESTED ON PHYSICAL ANDROID: NO`, `LEGAL DRAFT READY FOR COUNSEL: YES`, `COUNSEL-APPROVED: NO`, `PUBLISHER-APPROVED: NO`.
+- **Open blockers:** `legal/LEGAL_RELEASE_BLOCKERS.md` (creator identity/jurisdiction/D1 region/counsel approval), Cloudflare remote deployment, `T-008`, `T-014`, `T-016`, `PUBLIC RELEASE BLOCKED`, `user_approved: false`.
+- **Protections intact:** `D08` untouched/unstaged, `jashu_sheet.png` SHA256 exact match, `T-034` absent.

@@ -1,46 +1,35 @@
-# JASHU Global Leaderboard Backend (Cloudflare Worker + D1)
+# JASHU Global Leaderboard Backend — Operations & Security README (T-048)
 
-Deploy-ready serverless backend for `JASHU: Tomb of the Eclipse` (Season 1: *The Second Crown*).
+> **PUBLIC RELEASE STATUS: `BLOCKED`**
+> **LIVE CLOUDFLARE DEPLOYMENT STATUS: `NOT DEPLOYED`** (`backend/wrangler.toml` still has placeholder `database_id`; `data/legal/release_config.json` has empty `api_base_url`).
 
-## Status
-- **Source & Schema:** Complete (`src/worker.js`, `migrations/0001_init.sql`, `wrangler.toml`).
-- **Local Verification:** Verified against Node built-in SQLite (`node:sqlite`) running the exact migration and Worker handler (`node backend/test/run_backend_tests.mjs`).
-- **Cloudflare Live Deployment:** **BLOCKED** locally (`wrangler` CLI is not installed and no `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` environment credentials are present).
+## Architecture
+- **Runtime:** Cloudflare Workers (`backend/src/worker.js`) + Cloudflare D1 (`backend/migrations/0001_init.sql`, `0002_t048_compliance_security.sql`).
+- **Local Verification Harness:** `backend/dev_server.mjs` runs the exact Worker handler against Node `node:sqlite`.
+- **D1 Location Disclosure:** Cloudflare D1 automatic placement creates the primary database near the creating request. Supported explicit jurisdiction constraints are `EU`, `FedRAMP`, and `US` only. **No India-only D1 jurisdiction exists.** Jurisdiction is fixed at creation. Choose before creating the production DB.
 
-## Endpoints (13 required + health)
-- `GET /v1/health`
-- `POST /v1/profile/register`
-- `GET /v1/profile/me`
-- `POST /v1/runs/start`
-- `POST /v1/runs/heartbeat`
-- `POST /v1/runs/pause`
-- `POST /v1/runs/resume`
-- `POST /v1/levels/start`
-- `POST /v1/levels/complete`
-- `POST /v1/runs/complete`
-- `GET /v1/leaderboard/global` (Fastest Campaign — verified L01–L16 only)
-- `GET /v1/leaderboard/first-finishers` (First Finishers — earliest UTC completion timestamp)
-- `GET /v1/leaderboard/level/{level_id}` (L01–L16 individual boards)
-- `GET /v1/players/me/stats` (full L01–L16 table + own ranks outside top 100)
+## Migrations
+1. `0001_init.sql`: `players`, `campaign_runs`, `level_results`, `idempotency_keys`, `rate_limits`.
+2. `0002_t048_compliance_security.sql`: `public_leaderboard_opt_in`, `age_verified_18_plus`, `terms_version`, `privacy_notice_version`, `recovery_hash`, `token_version`, `run_type`, `is_interrupted`, `refresh_tokens`, `consent_records`, `deletion_requests`, `moderation_reports`, `player_blocks`.
 
-## Deploy to Cloudflare (when credentials are ready)
+## Deployment Steps (After Legal Blocker Sign-Off & D1 Region Choice)
 ```powershell
-npm install -g wrangler
-wrangler login
-wrangler d1 create jashu-eclipse-db
-# Copy returned database_id into backend/wrangler.toml
-wrangler d1 migrations apply jashu-eclipse-db --remote
-wrangler deploy
+npx wrangler login
+# Staging first (choose --location / --jurisdiction deliberately!)
+npx wrangler d1 create jashu-eclipse-db-staging
+npx wrangler d1 migrations apply jashu-eclipse-db-staging --env staging --remote
+npx wrangler secret put ADMIN_MODERATION_TOKEN --env staging
+npx wrangler secret put IP_HASH_SALT --env staging
+npx wrangler deploy --env staging
 ```
-Set the deployed HTTPS URL as the game's `API_BASE_URL` via `SaveManager` / `OnlineLeaderboardService` config (`https://<worker>.workers.dev`). Zero admin credentials or service keys exist in Godot scripts, APKs, or Web exports.
+Then put the real staging/production HTTPS URL and exact `ALLOWED_ORIGINS` into `backend/wrangler.toml` and `data/legal/release_config.json`, run live 2-player smoke tests, and rebuild exports via `tools/build_release.ps1`.
 
-## Local Dev Server
-```powershell
-node backend/dev_server.mjs
-```
+## Token, Recovery & Moderation Model
+- Short-lived access tokens (`24h`), one-time rotating refresh tokens (`90d`, replay revokes token family), and one-time recovery code (`jrec_...`) hashed via SHA-256.
+- Client removes `OS.get_unique_id()` keying and plaintext disk fallbacks; platforms without native hardware vaults run fail-closed (in-memory session / re-auth).
+- Moderator endpoints (`/v1/moderation/queue`, `/v1/moderation/action`) require `ADMIN_MODERATION_TOKEN` (never in client builds).
 
-## Anti-Cheat & Client Timing Limitations (Honest Disclosure)
-- The server never accepts arbitrary campaign total time; totals are summed strictly from persisted `level_results.active_play_seconds`.
-- Sequence order (L01–L16), pause/resume gaps, heartbeat intervals, minimum level durations, duplicate submissions, and expired bearer tokens are enforced server-side.
-- Because gameplay runs locally on player devices without authoritative server-side physics replay, a determined attacker with a modified client could still pause/throttle network clocks or wait out minimum durations. Stronger verification would require server-replayed input logs or platform attestation (Play Integrity API).
-- Offline-synced runs are marked `offline_synced` / excluded from competitive `VERIFIED` boards to protect ranking integrity while never blocking offline play.
+## Limitations & Anti-Cheat Honesty
+- Rankings are **SERVER-VALIDATED** under documented checks (L01-L16 sequence for `campaign` runs, individual level validation for `standalone` runs, active-play accounting, heartbeat continuity, minimum durations, duplicate rejection, and interruption exclusion).
+- Gameplay physics execute locally on client devices; a modified client could still manipulate inputs. Do **not** claim cheat-proof protection.
+- Public leaderboard rows omit persistent `player_id`, tokens, hashes, and internal moderation fields.

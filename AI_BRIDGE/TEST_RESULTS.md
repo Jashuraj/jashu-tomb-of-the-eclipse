@@ -296,3 +296,26 @@ Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` |
 | 6 Live Proof PNGs (`gl_compatibility`) | `leaderboard_registration_proof`, `leaderboard_global_proof`, `leaderboard_player_stats_proof`, `android_touch_hud_proof`, `android_lifecycle_proof`, `android_leaderboard_proof` | 0 | **CAPTURED (local server)** |
 | Cloudflare remote deploy | `wrangler` missing, no CF env tokens | N/A | **BLOCKED** |
 | Physical Android device / emulator | `adb` missing, no device attached | N/A | **NOT RUN** |
+
+## T-048 Verification — Compliance, Security, Sync & Ending VO Fix (2026-12-28)
+
+Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` | Node: `v26.13.1` (`node:sqlite`)
+
+| Suite / Check | Details | Exit | Status |
+|---|---|---|---|
+| `node backend/test/run_backend_tests.mjs` | 34 checks (`0001` + `0002` migrations, CORS allowlist, atomic rate limit, parallel idempotent register race, 18+ gate, refresh rotation + replay family revoke, recovery, consent/withdraw/opt-out, export no-hash leak, 2-step & external delete, report/block/admin 403, `standalone`/`is_interrupted` excl, zero `player_id` leak) | 0 | **PASS** |
+| `tests/test_t048_compliance_and_sync.tscn` | 54 checks (re-run after `LeaderboardOverlay` `96px` column spacer edit) | 0 | **PASS** |
+| `tests/test_t047_online_and_android.tscn` | 56 checks (`PENDING SYNC` when local nick saved & URL empty) | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 91 checks | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks (verified post `maxf` fix in `comic_sequence_player.gd`) | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 386 checks across L02–L16 | 0 | **PASS** |
+| `tests/test_batch_fixes.tscn` | 23 checks | 0 | **PASS** |
+| `tests/test_polish_fixes.tscn` | 44 checks | 0 | **PASS** |
+| `tests/test_m3_step1.tscn` | Medium `396` HP BossSandWarden alignment | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1116 checks | 0 | **PASS** |
+| `tests/test_touch_hud_editor.tscn` | 18 checks | 0 | **PASS** |
+| `tools/build_release.ps1` (Web export) | `jashu_sheet.png` SHA256 exact, `generated_s1` absent, `export_presets.cfg` OK, 0 client secrets, `0001_init.sql` absent in PCK, `Web PCK bytes: 141090164` | 0 | **PASS** |
+| 4 Live Proof PNGs (`1280x720`, `gl_compatibility`) | `t048_agreement_gate_proof.png`, `t048_privacy_reader_proof.png`, `t048_privacy_center_proof.png`, `t048_leaderboard_mod_proof.png` | 0 | **CAPTURED (local SQLite server)** |
+| Live Cloudflare backend | Not deployed (`api_base_url: ""`, placeholder D1 IDs, region undecided) | N/A | **NO (NOT DEPLOYED)** |
+| Android emulator / physical device | `adb` installed (`platform-tools`), `adb devices` empty | N/A | **NOT RUN** |
+| Counsel / publisher legal approval | Drafts ready under `legal/` & `public_legal/` | N/A | **NO (PUBLIC RELEASE BLOCKED)** |

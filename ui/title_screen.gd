@@ -10,6 +10,8 @@ const DIFFICULTY_SELECT_SCENE: PackedScene = preload("res://ui/difficulty_select
 const REGISTRATION_SCENE: PackedScene = preload("res://ui/registration_overlay.tscn")
 const LEADERBOARD_SCENE: PackedScene = preload("res://ui/leaderboard_overlay.tscn")
 const STATS_SCENE: PackedScene = preload("res://ui/player_stats_overlay.tscn")
+const AGREEMENT_SCENE: PackedScene = preload("res://ui/agreement_gate_overlay.tscn")
+const PRIVACY_SCENE: PackedScene = preload("res://ui/privacy_settings_overlay.tscn")
 
 const TITLE_LOGO_PATH: String = "res://assets/textures/title_menu/eclipse_title_logo.png"
 const TITLE_LOGO_FALLBACK: String = "res://assets/sprites/ui/title_logo.png"
@@ -54,6 +56,8 @@ var _difficulty_overlay: DifficultySelectOverlay = null
 var _registration_overlay: RegistrationOverlay = null
 var _leaderboard_overlay: LeaderboardOverlay = null
 var _stats_overlay: PlayerStatsOverlay = null
+var _agreement_overlay: AgreementGateOverlay = null
+var _privacy_overlay: PrivacySettingsOverlay = null
 var _profile_bar: HBoxContainer = null
 var _profile_btn: Button = null
 var _leaderboard_btn: Button = null
@@ -149,8 +153,11 @@ func _ready() -> void:
 	_apply_parallax_transforms()
 	if not OnlineLeaderboardService.profile_changed.is_connected(_on_online_profile_changed):
 		OnlineLeaderboardService.profile_changed.connect(_on_online_profile_changed)
-	if DisplayServer.get_name() != "headless" and OnlineLeaderboardService.needs_first_launch_registration():
-		call_deferred("open_registration")
+	if DisplayServer.get_name() != "headless":
+		if OnlineLeaderboardService.needs_agreement_gate():
+			call_deferred("open_agreement_gate")
+		elif OnlineLeaderboardService.needs_first_launch_registration():
+			call_deferred("open_registration")
 
 	btn_continue.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
@@ -836,7 +843,9 @@ func _setup_online_profile_bar() -> void:
 	EgyptianTempleUI.style_temple_btn(_profile_btn, 11)
 	_profile_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
-		if OnlineLeaderboardService.needs_first_launch_registration():
+		if OnlineLeaderboardService.needs_agreement_gate():
+			open_agreement_gate()
+		elif OnlineLeaderboardService.needs_first_launch_registration():
 			open_registration()
 		else:
 			open_player_stats()
@@ -853,6 +862,18 @@ func _setup_online_profile_bar() -> void:
 		open_leaderboard()
 	)
 	_profile_bar.add_child(_leaderboard_btn)
+
+	var priv_btn := Button.new()
+	priv_btn.name = "PrivacyCenterBtn"
+	priv_btn.text = "PRIVACY"
+	priv_btn.custom_minimum_size = Vector2(90.0, 36.0)
+	EgyptianTempleUI.style_temple_btn(priv_btn, 10)
+	priv_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"ui_click", 0.04)
+		open_privacy_settings()
+	)
+	_profile_bar.add_child(priv_btn)
+	_profile_bar.offset_left = -520.0
 	_refresh_profile_bar()
 
 
@@ -869,6 +890,35 @@ func _refresh_profile_bar() -> void:
 
 func _on_online_profile_changed(_prof: Dictionary) -> void:
 	_refresh_profile_bar()
+
+
+func open_agreement_gate() -> AgreementGateOverlay:
+	if _agreement_overlay != null and is_instance_valid(_agreement_overlay):
+		return _agreement_overlay
+	_agreement_overlay = AGREEMENT_SCENE.instantiate() as AgreementGateOverlay
+	$CanvasLayer.add_child(_agreement_overlay)
+	_agreement_overlay.agreement_accepted.connect(func(_opt_in: bool, _age: String) -> void:
+		_agreement_overlay = null
+		_refresh_profile_bar()
+		if DisplayServer.get_name() != "headless" and OnlineLeaderboardService.needs_first_launch_registration():
+			call_deferred("open_registration")
+	)
+	_agreement_overlay.tree_exiting.connect(func() -> void:
+		_agreement_overlay = null
+	)
+	return _agreement_overlay
+
+
+func open_privacy_settings() -> PrivacySettingsOverlay:
+	if _privacy_overlay != null and is_instance_valid(_privacy_overlay):
+		return _privacy_overlay
+	_privacy_overlay = PRIVACY_SCENE.instantiate() as PrivacySettingsOverlay
+	$CanvasLayer.add_child(_privacy_overlay)
+	_privacy_overlay.closed.connect(func() -> void:
+		_privacy_overlay = null
+		_refresh_profile_bar()
+	)
+	return _privacy_overlay
 
 
 func open_registration() -> RegistrationOverlay:
