@@ -702,15 +702,6 @@ func _build_geometry_and_hazards() -> void:
 	wr_cs.shape = wr_sh
 	wr_zone.add_child(wr_cs)
 	world_root.add_child(wr_zone)
-	var scuff := MeshInstance3D.new()
-	var sm := BoxMesh.new()
-	sm.size = Vector3(11.4, 0.14, 0.06)
-	scuff.mesh = sm
-	var s_mat := StandardMaterial3D.new()
-	s_mat.albedo_color = Color(0.84, 0.78, 0.56, 0.90)
-	scuff.material_override = s_mat
-	scuff.position = Vector3(0.0, 0.15, 0.24)
-	wr_wall.add_child(scuff)
 	for wx: float in [-4.5, 0.0, 4.5]:
 		_add_box("WallPierLeg", Vector3(59.5 + wx, -1.35, -1.0), Vector3(1.2, 4.5, 0.65), _mat_concrete, 0)
 

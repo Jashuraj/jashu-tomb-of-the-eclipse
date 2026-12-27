@@ -8,8 +8,17 @@ uniform float tile_x : hint_range(0.5, 6.0) = 1.65;
 uniform float fill_ratio : hint_range(0.0, 1.0) = 1.0;
 uniform float bar_width_px : hint_range(16.0, 1024.0) = 252.0;
 uniform float bevel_px : hint_range(0.0, 32.0) = 0.0;
+uniform sampler2D mask_tex : filter_linear;
+uniform float use_mask : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
+	float m = 1.0;
+	if (use_mask > 0.5) {
+		m = texture(mask_tex, UV).r;
+		if (m < 0.25) {
+			discard;
+		}
+	}
 	float x_bar_px = UV.x * bar_width_px;
 	float fill_px = clamp(fill_ratio, 0.0, 1.0) * bar_width_px;
 	if (x_bar_px > fill_px) {
@@ -31,5 +40,5 @@ void fragment() {
 	vec3 col = mist * pulse + vec3(0.48, 0.94, 1.0) * (top_wisp + lead_glow);
 	float rim = smoothstep(0.0, 0.14, UV.y) * smoothstep(1.0, 0.84, UV.y);
 	col *= mix(0.66, 1.0, rim);
-	COLOR = vec4(clamp(col, 0.0, 1.0), 1.0);
+	COLOR = vec4(clamp(col, 0.0, 1.0), smoothstep(0.25, 0.75, m));
 }

@@ -32,6 +32,8 @@ const ICON_MAP_PATH: String = "res://assets/sprites/ui/icon_map.png"
 const EGYPT_DIR: String = "res://assets/sprites/ui/egyptian_hud/"
 const TEX_HUD_TOPLEFT: String = EGYPT_DIR + "hud_topleft_frame.png"
 const TEX_HUD_TOPLEFT_V2: String = EGYPT_DIR + "hud_topleft_v2.png"
+const TEX_HUD_HP_MASK: String = EGYPT_DIR + "hud_hp_trough_mask.png"
+const TEX_HUD_LUC_MASK: String = EGYPT_DIR + "hud_luc_trough_mask.png"
 const TEX_HUD_LIVES_BAR: String = EGYPT_DIR + "hud_lives_bar.png"
 const TEX_HUD_LIFE_FULL: String = EGYPT_DIR + "hud_life_ankh_full.png"
 const TEX_HUD_LIFE_EMPTY: String = EGYPT_DIR + "hud_life_ankh_empty.png"
@@ -62,8 +64,6 @@ const TEX_NOIR_LUC_FOG: String = NOIR_DIR + "noir_lucidity_fog.png"
 const POWER_ICON_PATHS: Dictionary = {
 	&"stone_recall": NOIR_DIR + "power_icon_recall.png",
 	&"weight_shift": NOIR_DIR + "power_icon_weight.png",
-	&"self_blind": NOIR_DIR + "power_icon_blind.png",
-	&"cold_weld": NOIR_DIR + "power_icon_weld.png",
 }
 const SHADER_LIQUID_BAR: String = "res://shaders/liquid_bar.gdshader"
 const SHADER_FOG_BAR: String = "res://shaders/magic_fog_bar.gdshader"
@@ -74,14 +74,10 @@ const TRAIL_DRAIN_RATE: float = 2.4
 const POWER_LABELS: Dictionary = {
 	&"stone_recall": "RECALL",
 	&"weight_shift": "WEIGHT",
-	&"self_blind": "BLIND",
-	&"cold_weld": "WELD",
 }
 const POWER_COLORS: Dictionary = {
 	&"stone_recall": Color(0.23, 0.91, 1.0, 1.0),
 	&"weight_shift": Color(0.95, 0.80, 0.32, 1.0),
-	&"self_blind": Color(0.76, 0.68, 0.98, 1.0),
-	&"cold_weld": Color(1.0, 0.56, 0.24, 1.0),
 }
 
 
@@ -232,6 +228,7 @@ var _tex_life_empty: Texture2D = null
 @onready var btn_sword: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnSword
 @onready var btn_parry: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnParry
 @onready var btn_dodge: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnDodge
+@onready var btn_reload: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnReload
 @onready var btn_craft: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnCraft
 @onready var btn_cycle_power: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnCyclePower
 @onready var btn_power: TouchActionButton = $SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc/BtnPower
@@ -552,22 +549,62 @@ func _sync_noir_bar_fx() -> void:
 	var luc_ratio: float = clampf(float(_current_lucidity) / float(maxi(1, _max_lucidity)), 0.0, 1.0)
 	if _hp_liquid_rect != null:
 		_hp_liquid_rect.visible = active and (_hp_ratio > 0.002)
-		_hp_liquid_rect.anchor_right = 1.0
-		_hp_liquid_rect.offset_left = 0.0
-		_hp_liquid_rect.offset_right = 0.0
+		var use_eg_hp_mask: bool = (_hud_style == "egyptian") and ResourceLoader.exists(TEX_HUD_HP_MASK)
+		_hp_liquid_rect.anchor_left = 0.0
+		_hp_liquid_rect.anchor_right = 0.0 if use_eg_hp_mask else 1.0
+		_hp_liquid_rect.anchor_top = 0.0
+		_hp_liquid_rect.anchor_bottom = 0.0 if use_eg_hp_mask else 1.0
+		var hp_w_eff: float = maxf(16.0, hp_bar.size.x if hp_bar.size.x > 16.0 else 276.0)
+		if use_eg_hp_mask:
+			# Measured exact carved trough inside 440x160 hud_topleft_v2: (130.6, 18.4, 302.0x42.8).
+			var hp_local: Vector2 = (hp_bar.global_position - top_left_panel.global_position) if (hp_bar.size.x > 10.0 and top_left_panel.size.x > 10.0) else Vector2(155.0, 22.0)
+			_hp_liquid_rect.offset_left = 130.6 - hp_local.x
+			_hp_liquid_rect.offset_top = 18.4 - hp_local.y
+			_hp_liquid_rect.offset_right = _hp_liquid_rect.offset_left + 302.0
+			_hp_liquid_rect.offset_bottom = _hp_liquid_rect.offset_top + 42.8
+			hp_w_eff = 302.0
+		else:
+			_hp_liquid_rect.offset_left = 0.0
+			_hp_liquid_rect.offset_top = 0.0
+			_hp_liquid_rect.offset_right = 0.0
+			_hp_liquid_rect.offset_bottom = 0.0
 		if _hp_liquid_mat != null:
 			_hp_liquid_mat.set_shader_parameter("fill_ratio", clampf(_hp_ratio, 0.001, 1.0))
-			_hp_liquid_mat.set_shader_parameter("bar_width_px", maxf(16.0, hp_bar.size.x if hp_bar.size.x > 16.0 else 276.0))
+			_hp_liquid_mat.set_shader_parameter("bar_width_px", hp_w_eff)
 			_hp_liquid_mat.set_shader_parameter("bevel_px", 0.0)
+			_hp_liquid_mat.set_shader_parameter("use_mask", 1.0 if use_eg_hp_mask else 0.0)
+			if use_eg_hp_mask:
+				_hp_liquid_mat.set_shader_parameter("mask_tex", load(TEX_HUD_HP_MASK) as Texture2D)
 	if _luc_fog_rect != null:
 		_luc_fog_rect.visible = active and (luc_ratio > 0.002)
-		_luc_fog_rect.anchor_right = 1.0
-		_luc_fog_rect.offset_left = 0.0
-		_luc_fog_rect.offset_right = 0.0
+		var use_eg_luc_mask: bool = (_hud_style == "egyptian") and ResourceLoader.exists(TEX_HUD_LUC_MASK)
+		_luc_fog_rect.anchor_left = 0.0
+		_luc_fog_rect.anchor_right = 0.0 if use_eg_luc_mask else 1.0
+		_luc_fog_rect.anchor_top = 0.0
+		_luc_fog_rect.anchor_bottom = 0.0 if use_eg_luc_mask else 1.0
+		var luc_w_eff: float = maxf(16.0, lucidity_bar.size.x if lucidity_bar.size.x > 16.0 else 252.0)
+		if use_eg_luc_mask:
+			# Measured exact carved trough inside 440x160 hud_topleft_v2: (153.5, 79.5, 256.7x26.2).
+			var luc_local: Vector2 = (lucidity_bar.global_position - top_left_panel.global_position) if (lucidity_bar.size.x > 10.0 and top_left_panel.size.x > 10.0) else Vector2(155.0, 81.0)
+			_luc_fog_rect.offset_left = 153.5 - luc_local.x
+			_luc_fog_rect.offset_top = 79.5 - luc_local.y
+			_luc_fog_rect.offset_right = _luc_fog_rect.offset_left + 256.7
+			_luc_fog_rect.offset_bottom = _luc_fog_rect.offset_top + 26.2
+			luc_w_eff = 256.7
+		else:
+			_luc_fog_rect.offset_left = 0.0
+			_luc_fog_rect.offset_top = 0.0
+			_luc_fog_rect.offset_right = 0.0
+			_luc_fog_rect.offset_bottom = 0.0
 		if _luc_fog_mat != null:
 			_luc_fog_mat.set_shader_parameter("fill_ratio", maxf(luc_ratio, 0.001))
-			_luc_fog_mat.set_shader_parameter("bar_width_px", maxf(16.0, lucidity_bar.size.x if lucidity_bar.size.x > 16.0 else 252.0))
+			_luc_fog_mat.set_shader_parameter("bar_width_px", luc_w_eff)
 			_luc_fog_mat.set_shader_parameter("bevel_px", 0.0)
+			_luc_fog_mat.set_shader_parameter("use_mask", 1.0 if use_eg_luc_mask else 0.0)
+			if use_eg_luc_mask:
+				_luc_fog_mat.set_shader_parameter("mask_tex", load(TEX_HUD_LUC_MASK) as Texture2D)
+	if _hp_trail_overlay != null:
+		_hp_trail_overlay.visible = not (_hud_style == "egyptian" and ResourceLoader.exists(TEX_HUD_HP_MASK))
 	if _boss_liquid_rect != null:
 		_boss_liquid_rect.visible = active and (_boss_hp_ratio > 0.002)
 		_boss_liquid_rect.anchor_right = 1.0
@@ -902,6 +939,7 @@ func _apply_hud_style(style_id: String) -> void:
 	_load_hud_icons()
 	_on_active_power_changed(GameManager.active_power)
 	_sync_noir_bar_fx()
+	call_deferred("_sync_noir_bar_fx")
 	_on_ammo_changed(_last_mag, _last_reserve, _last_reloading)
 
 
@@ -1300,6 +1338,10 @@ func _setup_touch_controls() -> void:
 		if _player != null:
 			_player.request_shoot()
 	)
+	btn_reload.action_pressed.connect(func() -> void:
+		if _player != null:
+			_player.request_reload()
+	)
 	btn_craft.action_pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		craft_requested.emit()
@@ -1332,6 +1374,7 @@ func _get_touch_control_map() -> Dictionary:
 		"btn_parry": btn_parry,
 		"btn_shoot": btn_shoot,
 		"btn_dodge": btn_dodge,
+		"btn_reload": btn_reload,
 		"btn_craft": btn_craft,
 		"btn_cycle_power": btn_cycle_power,
 		"btn_power": btn_power,
@@ -1475,7 +1518,7 @@ func _restore_interactive_filters() -> void:
 	pause_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	direction_pad.mouse_filter = Control.MOUSE_FILTER_STOP
-	for btn: TouchActionButton in [btn_jump, btn_shoot, btn_sword, btn_parry, btn_dodge, btn_craft, btn_cycle_power, btn_power]:
+	for btn: TouchActionButton in [btn_jump, btn_shoot, btn_sword, btn_parry, btn_dodge, btn_reload, btn_craft, btn_cycle_power, btn_power]:
 		btn.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -1483,6 +1526,7 @@ func _apply_safe_area_margins() -> void:
 	SafeAreaHelper.apply_margins(safe_area_hud, get_viewport(), 16.0, 12.0, 16.0, 12.0)
 	var vp_w: float = get_viewport().get_visible_rect().size.x
 	_position_boss_bar_top_center(vp_w)
+	call_deferred("_sync_noir_bar_fx")
 	if not _touch_defaults.is_empty():
 		call_deferred("_apply_touch_layout", SaveManager.get_settings())
 

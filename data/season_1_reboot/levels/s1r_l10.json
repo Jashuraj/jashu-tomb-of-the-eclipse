@@ -673,24 +673,6 @@
   },
   "props": [
     {
-      "id": "L10_SignalEntry",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
-      "position": [
-        11.0,
-        1.174,
-        -1.75
-      ],
-      "scale": 0.00448,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "L10_MineCart",
       "asset": "res://assets/sprites/props/prop_mine_cart.png",
       "position": [
@@ -778,24 +760,6 @@
       ],
       "depth_layer": "midground",
       "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W2_L10_Prop1",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
-      "position": [
-        131.0,
-        1.174,
-        -1.75
-      ],
-      "scale": 0.00448,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
       "collision": false
     },
     {

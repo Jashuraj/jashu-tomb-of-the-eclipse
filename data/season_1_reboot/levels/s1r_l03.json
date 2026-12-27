@@ -569,24 +569,6 @@
   },
   "props": [
     {
-      "id": "P9_SignalStart",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
-      "position": [
-        9.0,
-        1.156,
-        -1.75
-      ],
-      "scale": 0.00443,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "P9_Barrels",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
@@ -659,24 +641,6 @@
       "collision": false
     },
     {
-      "id": "Cabin_SignalRelay",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
-      "position": [
-        86.0,
-        1.156,
-        -1.75
-      ],
-      "scale": 0.00443,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
       "id": "Cabin_WoodBrace",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
@@ -739,24 +703,6 @@
         -1.65
       ],
       "scale": 0.00183,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Trench_Relay",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
-      "position": [
-        162.5,
-        -0.07,
-        -1.75
-      ],
-      "scale": 0.00433,
       "rotation_degrees": [
         0.0,
         0.0,

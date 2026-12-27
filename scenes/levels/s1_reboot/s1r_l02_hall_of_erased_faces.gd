@@ -638,15 +638,6 @@ func _build_zone2_hall_of_erased_faces() -> void:
 	wr_cs.shape = wr_sh
 	wr_zone.add_child(wr_cs)
 	world_root.add_child(wr_zone)
-	var chalk_mat := StandardMaterial3D.new()
-	chalk_mat.albedo_color = Color(0.84, 0.72, 0.42, 0.88)
-	var scuff := MeshInstance3D.new()
-	var sm := BoxMesh.new()
-	sm.size = Vector3(9.4, 0.06, 0.05)
-	scuff.mesh = sm
-	scuff.material_override = chalk_mat
-	scuff.position = Vector3(0.0, 0.14, 0.24)
-	wr_wall.add_child(scuff)
 
 	# Optional elevated ClimbableLedge + ChainTraversal route with carved stone balcony.
 	var opt_plat := _add_box("GalleryHighShelf", Vector3(75.5, 2.48, -0.38), Vector3(7.4, 0.34, 1.25), _mat_steel, 1)

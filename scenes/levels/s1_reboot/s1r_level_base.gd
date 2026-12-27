@@ -589,34 +589,6 @@ func _build_traversals() -> void:
 		_add_box(wr_id + "_SupportR", Vector3(xe - 0.15, base_y * 0.5 - 1.2, -0.98), Vector3(0.95, base_y + 2.8, 0.58), frame_mat, 0)
 		if base_y > 0.08:
 			_add_box(wr_id + "_SupportC", Vector3(cx, base_y * 0.5, -0.95), Vector3(0.36, base_y, 0.34), accent_mat, 0)
-		var scuff := MeshInstance3D.new()
-		var sm := BoxMesh.new()
-		sm.size = Vector3(w - 0.6, 0.036, 0.045)
-		scuff.mesh = sm
-		scuff.material_override = accent_mat
-		scuff.position = Vector3(0.0, 0.14, 0.22)
-		wall.add_child(scuff)
-		# Sculpted grip trim line + evenly spaced wall-run cleats (zero bright yellow bar).
-		var trim := MeshInstance3D.new()
-		var tm := BoxMesh.new()
-		tm.size = Vector3(w - 0.8, 0.018, 0.025)
-		trim.mesh = tm
-		var chalk_muted := StandardMaterial3D.new()
-		chalk_muted.albedo_color = Color(0.76, 0.67, 0.48, 0.72)
-		chalk_muted.roughness = 0.92
-		trim.material_override = chalk_muted
-		trim.position = Vector3(0.0, 0.175, 0.235)
-		wall.add_child(trim)
-		var cleat_n: int = maxi(2, int(w / 2.4))
-		for ci: int in cleat_n:
-			var clx: float = -w * 0.44 + w * 0.88 * (float(ci) / maxf(1.0, float(cleat_n - 1)))
-			var cl := MeshInstance3D.new()
-			var clm := BoxMesh.new()
-			clm.size = Vector3(0.11, 0.085, 0.06)
-			cl.mesh = clm
-			cl.material_override = frame_mat
-			cl.position = Vector3(clx, 0.125, 0.22)
-			wall.add_child(cl)
 		var zone := WallRunZone.new()
 		zone.name = wr_id + "_Zone"
 		zone.position = Vector3(cx, base_y + h * 0.5, -0.45)

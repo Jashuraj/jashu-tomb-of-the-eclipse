@@ -1523,10 +1523,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameManager.set_active_power(&"stone_recall")
 	elif event.is_action_pressed(&"power_2"):
 		GameManager.set_active_power(&"weight_shift")
-	elif event.is_action_pressed(&"power_3"):
-		GameManager.set_active_power(&"self_blind")
-	elif event.is_action_pressed(&"power_4"):
-		GameManager.set_active_power(&"cold_weld")
 	elif event.is_action_pressed(&"target_prev"):
 		cycle_target(-1)
 	elif event.is_action_pressed(&"target_next"):

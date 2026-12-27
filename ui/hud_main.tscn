@@ -520,6 +520,18 @@ offset_bottom = 156.0
 script = ExtResource("2_btn")
 label_text = "DODGE"
 
+[node name="BtnReload" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
+layout_mode = 0
+offset_left = 94.0
+offset_top = 110.0
+offset_right = 154.0
+offset_bottom = 170.0
+script = ExtResource("2_btn")
+label_text = "RELOAD"
+button_color = Color(0.16, 0.12, 0.06, 0.86)
+border_color = Color(0.925, 0.804, 0.494, 0.95)
+active_color = Color(0.92, 0.72, 0.24, 0.94)
+
 [node name="BtnCraft" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
 offset_left = 84.0

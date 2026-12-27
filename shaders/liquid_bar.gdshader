@@ -10,8 +10,17 @@ uniform float is_boss : hint_range(0.0, 1.0) = 0.0;
 uniform float fill_ratio : hint_range(0.0, 1.0) = 1.0;
 uniform float bar_width_px : hint_range(16.0, 1024.0) = 276.0;
 uniform float bevel_px : hint_range(0.0, 32.0) = 0.0;
+uniform sampler2D mask_tex : filter_linear;
+uniform float use_mask : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
+	float m = 1.0;
+	if (use_mask > 0.5) {
+		m = texture(mask_tex, UV).r;
+		if (m < 0.25) {
+			discard;
+		}
+	}
 	float x_bar_px = UV.x * bar_width_px;
 	float fill_px = clamp(fill_ratio, 0.0, 1.0) * bar_width_px;
 	// Discard past active HP fill ratio (flat right edge matches straight gold bezel frame).
@@ -36,5 +45,5 @@ void fragment() {
 	vec3 col = base * depth_shade + vec3(0.98, 0.36, 0.28) * (top_gloss + ripple_spec * (0.65 + is_boss * 0.55) + edge_glow);
 	float rim = smoothstep(0.0, 0.12, UV.y) * smoothstep(1.0, 0.86, UV.y);
 	col *= mix(0.72, 1.0, rim);
-	COLOR = vec4(clamp(col, 0.0, 1.0), 1.0);
+	COLOR = vec4(clamp(col, 0.0, 1.0), smoothstep(0.25, 0.75, m));
 }

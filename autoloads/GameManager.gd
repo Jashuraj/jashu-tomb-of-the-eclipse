@@ -91,8 +91,6 @@ const REBOOT_LEVEL_SCENES: Dictionary = {
 const POWER_ORDER: Array[StringName] = [
 	&"stone_recall",
 	&"weight_shift",
-	&"self_blind",
-	&"cold_weld",
 ]
 
 var current_season: int = 1

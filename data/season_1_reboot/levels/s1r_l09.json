@@ -696,24 +696,6 @@
       "collision": false
     },
     {
-      "id": "L09_SignalEnd",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
-      "position": [
-        106.0,
-        1.15,
-        -1.8
-      ],
-      "scale": 0.00439,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
       "id": "W2_L09_Prop2",
       "asset": "res://assets/sprites/props/prop_mine_cart.png",
       "position": [
@@ -801,24 +783,6 @@
       ],
       "depth_layer": "midground",
       "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W3_L09_Prop5",
-      "asset": "res://assets/sprites/props/prop_signal_relay.png",
-      "position": [
-        305.2,
-        1.45,
-        -1.8
-      ],
-      "scale": 0.00439,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
       "collision": false
     }
   ]
