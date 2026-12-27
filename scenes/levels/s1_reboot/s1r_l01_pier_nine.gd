@@ -1501,12 +1501,18 @@ func get_active_prompt_text() -> String:
 
 
 func _on_water_or_timer_fail(tip: String) -> void:
+	if _death_shown or level_completed:
+		return
 	timer_failures += 1
 	var rem_lives: int = GameManager.consume_life()
-	GameManager.unlock_death_lock()
 	if rem_lives <= 0:
-		_on_player_died(tip)
+		_death_shown = true
+		GameManager.last_death_tip = tip
+		var ds: DeathScreen = DEATH_SCENE.instantiate() as DeathScreen
+		add_child(ds)
+		ds.configure_for_lives(0, GameManager.MAX_LIVES, Callable(self, "respawn_at_active_checkpoint"))
 		return
+	GameManager.unlock_death_lock()
 	player.global_position = _checkpoint_pos
 	player.velocity = Vector3.ZERO
 	player.hp = player.max_hp

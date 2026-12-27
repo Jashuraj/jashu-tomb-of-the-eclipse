@@ -569,11 +569,13 @@ func _sync_noir_bar_fx() -> void:
 			_luc_fog_mat.set_shader_parameter("bevel_px", 0.0)
 	if _boss_liquid_rect != null:
 		_boss_liquid_rect.visible = active and (_boss_hp_ratio > 0.002)
-		_boss_liquid_rect.anchor_right = clampf(_boss_hp_ratio, 0.0, 1.0)
+		_boss_liquid_rect.anchor_right = 1.0
 		_boss_liquid_rect.offset_left = 0.0
 		_boss_liquid_rect.offset_right = 0.0
 		if _boss_liquid_mat != null:
 			_boss_liquid_mat.set_shader_parameter("fill_ratio", clampf(_boss_hp_ratio, 0.001, 1.0))
+			_boss_liquid_mat.set_shader_parameter("bar_width_px", maxf(16.0, boss_hp_bar.size.x if boss_hp_bar.size.x > 16.0 else 484.0))
+			_boss_liquid_mat.set_shader_parameter("bevel_px", 0.0)
 
 
 func _make_gradient_bar_style(c0: Color, c1: Color, c2: Color) -> StyleBoxTexture:

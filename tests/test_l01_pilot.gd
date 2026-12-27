@@ -233,8 +233,68 @@ func _run_all() -> void:
 	_assert(SaveManager.is_level_unlocked(2) and not SaveManager.is_level_unlocked(3), "Only Levels 1-2 should be unlocked after L01")
 	_assert(lvl.find_child("UpgradeBenchBtn", true, false) is Button, "UPGRADES bench button missing on ending card")
 
-	# Restore real user save.
+	# 9. Regression: Last-life timer failure must emit lives_changed ONCE, keep death lock, show GAME OVER, and never double-spawn.
 	lvl.queue_free()
+	await tree.process_frame
+	CheckpointManager.clear_runtime_cache()
+	var lvl_ll := (load("res://scenes/levels/s1_reboot/s1r_l01_pier_nine.tscn") as PackedScene).instantiate()
+	tree.root.add_child(lvl_ll)
+	for _f: int in 4:
+		await tree.process_frame
+	if lvl_ll.has_method("skip_opening_comic"):
+		lvl_ll.call("skip_opening_comic")
+	await tree.process_frame
+	GameManager.lives = 1
+	GameManager.unlock_death_lock()
+	var lc_events: Array[int] = []
+	var lc_cb := func(new_l: int, _max_l: int) -> void:
+		lc_events.append(new_l)
+	GameManager.lives_changed.connect(lc_cb)
+	lvl_ll.active_timer_mode = &"dock"
+	lvl_ll.dock_time_remaining = 0.02
+	for _i: int in 4:
+		await tree.physics_frame
+	_assert(GameManager.lives == 0, "Last-life timer fail must leave lives == 0")
+	_assert(lc_events.size() == 1 and lc_events[0] == 0, "Last-life timer fail must emit lives_changed(0) exactly once (got %s)" % str(lc_events))
+	_assert(bool(GameManager.get("_life_death_lock")), "Last-life timer fail must keep _life_death_lock == true")
+	_assert(lvl_ll._death_shown, "Last-life timer fail must set _death_shown == true")
+	var ds_nodes: Array[Node] = []
+	for ch: Node in lvl_ll.get_children():
+		if ch is DeathScreen:
+			ds_nodes.append(ch)
+	_assert(ds_nodes.size() == 1, "Last-life timer fail must mount exactly 1 DeathScreen (got %d)" % ds_nodes.size())
+	if ds_nodes.size() == 1:
+		var ds_ll: DeathScreen = ds_nodes[0] as DeathScreen
+		_assert(ds_ll.is_game_over, "Last-life DeathScreen must have is_game_over == true")
+		_assert(ds_ll.retry_btn != null and ds_ll.retry_btn.text == "RESTART LEVEL", "Last-life DeathScreen button must read RESTART LEVEL")
+	var tf_after_first: int = lvl_ll.timer_failures
+	lvl_ll._on_water_or_timer_fail("Duplicate check")
+	_assert(lvl_ll.timer_failures == tf_after_first and lc_events.size() == 1, "Repeated timer fail after GAME OVER must be ignored")
+	if GameManager.lives_changed.is_connected(lc_cb):
+		GameManager.lives_changed.disconnect(lc_cb)
+
+	# 10. Regression: Boss liquid bar keeps anchor_right == 1.0 at 50% HP (no quadratic double-depletion).
+	var hud_chk: Node = lvl_ll.find_child("HudMain", true, false)
+	if hud_chk != null and hud_chk.has_method("show_boss_bar"):
+		hud_chk.call("show_boss_bar", "TEST BOSS", 0.5, 0.0, false)
+		var b_rect: TextureRect = hud_chk.get("_boss_liquid_rect") as TextureRect
+		var b_mat: ShaderMaterial = hud_chk.get("_boss_liquid_mat") as ShaderMaterial
+		_assert(b_rect != null and is_equal_approx(b_rect.anchor_right, 1.0), "Boss liquid rect anchor_right must remain 1.0")
+		_assert(b_mat != null and is_equal_approx(float(b_mat.get_shader_parameter("fill_ratio")), 0.5), "Boss liquid shader fill_ratio must match 0.5")
+
+	# 11. Desktop High Graphics profile verification (ACES + bloom + contrast/saturation + 1.0 scale).
+	var we_ll: WorldEnvironment = lvl_ll.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var prev_s: Dictionary = SaveManager.get_settings().duplicate(true)
+	prev_s["graphics_preset"] = "high"
+	SaveManager.update_settings(prev_s)
+	SaveManager.apply_graphics_profile(tree.root, we_ll)
+	_assert(we_ll != null and we_ll.environment != null and we_ll.environment.tonemap_mode == Environment.TONE_MAPPER_ACES, "High mode must enable ACES tonemap")
+	_assert(we_ll != null and we_ll.environment != null and we_ll.environment.glow_enabled and we_ll.environment.adjustment_enabled, "High mode must enable glow and adjustments")
+	_assert(is_equal_approx(tree.root.scaling_3d_scale, 1.0), "High mode must render at native 1.0 scale")
+	print("DESKTOP_HIGH_OK: tonemap=ACES glow=true adj=true scale=%.2f" % tree.root.scaling_3d_scale)
+
+	# Restore real user save.
+	lvl_ll.queue_free()
 	await tree.process_frame
 	CheckpointManager.clear_runtime_cache()
 	if had_save:
