@@ -121,10 +121,18 @@
       "style": "steel"
     },
     {
-      "id": "CraneRigging_Lane",
+      "id": "CraneRigging_Takeoff",
       "x_start": 48.0,
+      "x_end": 50.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "CraneRigging_Lane",
+      "x_start": 57.0,
       "x_end": 82.0,
-      "top_y": 0.4,
+      "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
@@ -165,8 +173,8 @@
   "wall_runs": [
     {
       "id": "Rigging_SideRun",
-      "x_start": 48.0,
-      "x_end": 58.0,
+      "x_start": 49.5,
+      "x_end": 57.5,
       "base_y": 1.0,
       "height": 3.2,
       "weight_shift_required": false

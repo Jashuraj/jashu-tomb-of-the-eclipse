@@ -69,9 +69,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.025, 0.04, 0.72)
+	bg.color = Color(0.015, 0.011, 0.008, 0.84)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+
+	var embers := EgyptianTempleUI.TempleEmbers.new()
+	embers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(embers)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -79,30 +83,24 @@ func _build_ui() -> void:
 
 	var card := PanelContainer.new()
 	card.name = "GlyphPuzzleCard"
-	card.custom_minimum_size = Vector2(560.0, 290.0)
-	card.add_theme_stylebox_override("panel", EclipseAAATheme.make_panel_style(EclipseAAATheme.GOLD, 2, 26.0, 22.0, Color(0.04, 0.05, 0.07, 0.96)))
+	card.custom_minimum_size = Vector2(660.0, 392.0)
+	card.add_theme_stylebox_override("panel", EgyptianTempleUI.make_panel_style(0.0, 0.0))
 	center.add_child(card)
 	_card = card
 
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 40)
+	pad.add_theme_constant_override("margin_right", 40)
+	pad.add_theme_constant_override("margin_top", 28)
+	pad.add_theme_constant_override("margin_bottom", 28)
+	card.add_child(pad)
+
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
+	vb.add_theme_constant_override("separation", 13)
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	card.add_child(vb)
+	pad.add_child(vb)
 
-	var title := Label.new()
-	title.text = _title_text.to_upper()
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	EclipseAAATheme.style_header(title, 20, EclipseAAATheme.GOLD_BRIGHT)
-	vb.add_child(title)
-
-	var hint := Label.new()
-	hint.name = "HintLabel"
-	hint.text = _hint_text
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.add_theme_font_size_override("font_size", 14)
-	hint.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
-	vb.add_child(hint)
+	EgyptianTempleUI.build_crest_header(vb, _title_text.to_upper(), _hint_text, 34.0)
 
 	var slots_row := HBoxContainer.new()
 	slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -111,8 +109,8 @@ func _build_ui() -> void:
 	var total: int = _kit.required_sequence.size() if _kit != null else 0
 	for si: int in total:
 		var pill := PanelContainer.new()
-		pill.custom_minimum_size = Vector2(126.0, 40.0)
-		pill.add_theme_stylebox_override("panel", EclipseAAATheme.make_button_style(Color(0.07, 0.08, 0.11, 0.92), EclipseAAATheme.GOLD_MUTED, 1, 8.0, 4.0))
+		pill.custom_minimum_size = Vector2(138.0, 42.0)
+		pill.add_theme_stylebox_override("panel", EgyptianTempleUI.make_btn_style(Color(0.075, 0.056, 0.036, 0.94), EgyptianTempleUI.GOLD_DIM, 1))
 		var lbl := Label.new()
 		lbl.text = "%d. —" % (si + 1)
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -125,37 +123,59 @@ func _build_ui() -> void:
 
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 12)
+	btn_row.add_theme_constant_override("separation", 14)
 	vb.add_child(btn_row)
 	for ci: int in _choices.size():
 		var sym: String = _choices[ci]
 		var b := Button.new()
 		b.name = "GlyphBtn_" + sym
-		b.text = "[%d] %s" % [ci + 1, sym.to_upper()]
-		b.custom_minimum_size = Vector2(138.0, 48.0)
+		b.custom_minimum_size = Vector2(146.0, 118.0)
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
-		EclipseAAATheme.style_primary_button(b)
+		EgyptianTempleUI.style_temple_btn(b, 12)
+		var b_vb := VBoxContainer.new()
+		b_vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		b_vb.alignment = BoxContainer.ALIGNMENT_CENTER
+		b_vb.add_theme_constant_override("separation", 6)
+		b_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var dial_p: String = "res://assets/sprites/props/puzzle_dials/prop_dial_%s.png" % sym
+		if ResourceLoader.exists(dial_p):
+			var tex_r := TextureRect.new()
+			tex_r.texture = load(dial_p) as Texture2D
+			tex_r.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+			tex_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tex_r.custom_minimum_size = Vector2(62.0, 62.0)
+			tex_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b_vb.add_child(tex_r)
+		var b_lbl := Label.new()
+		b_lbl.text = "[%d] %s" % [ci + 1, sym.to_upper()]
+		b_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b_lbl.add_theme_color_override("font_color", EgyptianTempleUI.GOLD_BRIGHT)
+		b_lbl.add_theme_font_size_override("font_size", 12)
+		b_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b_vb.add_child(b_lbl)
+		b.add_child(b_vb)
 		b.pressed.connect(func() -> void: submit_symbol(sym))
 		btn_row.add_child(b)
 		_buttons[sym] = b
 
 	_status_label = Label.new()
 	_status_label.name = "StatusLabel"
-	_status_label.text = "Select the symbols in order."
+	_status_label.text = "Select the medallions in order."
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_size_override("font_size", 13)
-	_status_label.add_theme_color_override("font_color", Color(0.68, 0.88, 0.96))
+	_status_label.add_theme_color_override("font_color", Color(0.76, 0.90, 0.96))
 	vb.add_child(_status_label)
 
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
-	foot.add_theme_constant_override("separation", 12)
+	foot.add_theme_constant_override("separation", 14)
 	vb.add_child(foot)
 
 	var reset_btn := Button.new()
 	reset_btn.name = "ResetBtn"
 	reset_btn.text = "RESET"
-	reset_btn.custom_minimum_size = Vector2(120.0, 44.0)
+	reset_btn.custom_minimum_size = Vector2(130.0, 44.0)
+	EgyptianTempleUI.style_temple_btn(reset_btn)
 	reset_btn.pressed.connect(func() -> void:
 		if _kit != null:
 			_kit.reset_puzzle()
@@ -168,9 +188,12 @@ func _build_ui() -> void:
 	var close_btn := Button.new()
 	close_btn.name = "CloseBtn"
 	close_btn.text = "CLOSE [ESC]"
-	close_btn.custom_minimum_size = Vector2(136.0, 44.0)
+	close_btn.custom_minimum_size = Vector2(148.0, 44.0)
+	EgyptianTempleUI.style_temple_btn(close_btn)
 	close_btn.pressed.connect(close)
 	foot.add_child(close_btn)
+
+	EgyptianTempleUI.attach_panel_ornament(card, EgyptianTempleUI.GOLD_BORDER)
 
 
 func submit_symbol(sym_id: String) -> bool:

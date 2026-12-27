@@ -57,7 +57,7 @@
     {
       "id": "QuarryStart",
       "x_start": -3.0,
-      "x_end": 54.0,
+      "x_end": 44.5,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -71,18 +71,50 @@
       "style": "steel"
     },
     {
-      "id": "W2_L09_DeckA",
+      "id": "CutStone_Trench",
       "x_start": 122.0,
+      "x_end": 155.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "ObeliskHaul_Lane",
+      "x_start": 158.5,
+      "x_end": 185.0,
+      "top_y": 0.6,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "TurretRidge_Deck",
+      "x_start": 188.0,
       "x_end": 214.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
     {
-      "id": "W3_L09_DeckB",
+      "id": "GraniteCut_Takeoff",
       "x_start": 226.2,
-      "x_end": 320.2,
+      "x_end": 241.2,
       "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "HaulLine_Deck",
+      "x_start": 249.7,
+      "x_end": 279.7,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "QuarryExit_Landing",
+      "x_start": 279.7,
+      "x_end": 320.2,
+      "top_y": 0.3,
       "thickness": 1.2,
       "style": "floor"
     }
@@ -99,8 +131,8 @@
     },
     {
       "id": "W3_L09_WallRun",
-      "x_start": 242.2,
-      "x_end": 252.2,
+      "x_start": 240.7,
+      "x_end": 250.2,
       "base_y": 0.4,
       "height": 3.5
     }
@@ -203,7 +235,7 @@
     {
       "id": "W3_L09_ExitGate",
       "x": 308.2,
-      "y": 1.85,
+      "y": 2.15,
       "w": 0.55,
       "h": 3.7,
       "style": "iron"
@@ -231,7 +263,7 @@
     {
       "id": "QuarryTurret_1",
       "type": "turret",
-      "x": 52.0,
+      "x": 60.0,
       "y": 0.0,
       "range_m": 10.0,
       "phase_offset": 0.0
@@ -265,7 +297,7 @@
       "id": "W2_L09_PendulumA",
       "type": "pendulum",
       "x": 161.0,
-      "y": 0.0,
+      "y": 0.6,
       "damage": 22,
       "phase_offset": 0.5
     },
@@ -289,7 +321,7 @@
       "id": "W3_L09_Boulder",
       "type": "boulder",
       "x": 292.2,
-      "y": 0.0,
+      "y": 0.3,
       "run_distance_m": 20.0,
       "damage": 24
     }
@@ -515,7 +547,7 @@
       "id": "w2_l09_e3",
       "archetype": "breacher_shotgun",
       "x": 174.0,
-      "y": 0.12,
+      "y": 0.72,
       "hp": 115,
       "gate_unlock_id": "W2_L09_Gate"
     },
@@ -523,14 +555,14 @@
       "id": "w2_l09_e4",
       "archetype": "saboteur_grenadier",
       "x": 184.0,
-      "y": 0.12,
+      "y": 0.72,
       "hp": 95,
       "gate_unlock_id": "W2_L09_Gate"
     },
     {
       "id": "w3_l09_e1",
       "archetype": "ironwing_rifle",
-      "x": 245.2,
+      "x": 252.2,
       "y": 2.2,
       "hp": 85,
       "gate_unlock_id": "W3_L09_ExitGate",
@@ -556,7 +588,7 @@
       "id": "w3_l09_e4",
       "archetype": "ironwing_shield",
       "x": 288.2,
-      "y": 0.12,
+      "y": 0.42,
       "hp": 125,
       "gate_unlock_id": "W3_L09_ExitGate"
     },

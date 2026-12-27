@@ -986,16 +986,7 @@ func _setup_lives_badge() -> void:
 	var badge := PanelContainer.new()
 	badge.name = "LivesBadge"
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.032, 0.04, 0.06, 0.86)
-	sb.border_color = Color(0.84, 0.68, 0.36, 0.72)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 10.0
-	sb.content_margin_right = 10.0
-	sb.content_margin_top = 4.0
-	sb.content_margin_bottom = 4.0
-	badge.add_theme_stylebox_override("panel", sb)
+	EgyptianTempleUI.style_banner_pill(badge, EgyptianTempleUI.GOLD_BORDER, 10.0, 4.0)
 
 	var hb := HBoxContainer.new()
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE

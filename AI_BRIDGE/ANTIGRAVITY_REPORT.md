@@ -206,3 +206,48 @@
    - Unified `EgyptianTempleUI` styling across Pause, Settings, Chapter Select, Death Screen, Dialogue/Objectives, and Level Complete / Upgrade Bench.
    - Keep `D08`, locked `jashu_sheet.png`, `T-034`, and `user_approved: false` protected.
 3. Optional bespoke art prompts already delivered to creator: `prop_archive_lift.png`, `prop_maintenance_frame.png`, `prop_chain_gantry_museum.png`.
+
+
+---
+
+## T-043 Campaign-Wide Implementation Report (2026-12-27)
+
+- **Branch / Base:** `ai/season1-production` (built on ChatGPT review `9c0f2b51652d6fb7b6658deebb92cf8eb97344a5`)
+- **Engine / Renderer:** Godot `4.7.2.stable.official.ed1daf0bf`, `gl_compatibility` (OpenGL 3.3, Intel UHD Graphics 620)
+- **Protections Verified:**
+  - `data/levels/s1_l02.json` (`D08`): UNTOUCHED (unstaged ` M`).
+  - `assets/sprites/player/jashu_sheet.png`: SHA256 `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3` (UNCHANGED).
+  - `assets/audio/generated_s1/` (`T-034`): `False` (ABSENT).
+  - `user_approved`: remains `false` across all levels.
+
+### Key Changes Delivered
+1. **Shared Biome-Aware Visual Builders (`scenes/levels/s1_reboot/s1r_level_base.gd`):**
+   - Added `_mat_iron_frame`, `_mat_brass`, `_mat_pit_back`, textured `_mat_steel`, `_add_brace()`.
+   - Updated `_update_backdrop_zones()` to accept both `x_min/x_max/biome_mode/backdrop_path` and legacy `x_start/x_end/mode/path`.
+   - Upgraded `_build_traversals()`: industrial (`3,4,9,10,11,12`) vs ancient framing, recessed `_PitBack` behind every wall-run and unstable slab, retaining piers (`_SupportL`/`_SupportR` preserved), X-braced ledges, gusseted chain gantries.
+   - Upgraded `_build_gates_levers_puzzles()` & `_build_traps_and_hazards()`: floor rail sills, rear jambs, grounded sprite Y offset, brass counterweight collar/pulley cap, hidden turret cube behind `prop_turret.png`, carved medallions above stands.
+   - Kept sniper scaffold post name `_PerchPost` / `_PerchPostR` compatible with `test_l12_fixes.tscn`.
+2. **10 New Carved Puzzle Medallions (`assets/sprites/props/puzzle_dials/`):**
+   - Imported `prop_dial_{seal,sun,scale,weight,bird,keycard,scarab,iron,weld,bind}.png` + `.import`.
+3. **L03–L16 Real Pits + `T-032` Route Differentiation (`data/season_1_reboot/levels/s1r_l04..l16.json`):**
+   - Carved real pit gaps under all **16 `NO_GAP` wall-runs** (`L04, L05, L06, L08, L09, L10, L11, L12, L13, L14, L15, L16`).
+   - Normalized `L08` `meta.backdrop_zones` keys cleanly (`x=-100..26` exterior -> `26..999` interior).
+   - Moved `L09 QuarryTurret_1 -> 60.0`, `L10 QuarryRigChain -> 27.2`, `L11 l11_rifle_1 -> 52.0`, `L16 SummitTrap_1 -> 14.5`.
+   - Replaced copy-pasted `W2_Lxx_DeckA`/`W3_Lxx_DeckB` slabs across `L05–L15` with distinct multi-segment biome-named chambers, stepped elevations (`0.20..0.60 m`), mid-wing jump gaps (`3.0..3.8 m`), shifted `W3` wall-run pits, and grounded `w3_lxx_e1` on landing decks. Kept `L07` calm (zero hazard pits) and `L16` compact 3-stage summit finale.
+4. **Unified `EgyptianTempleUI` Migration:**
+   - Extended `ui/components/egyptian_temple_ui.gd` (`CRIMSON_*`, `TEAL_ACCENT`, `style_danger_btn`, `style_banner_pill`, `wrap_with_temple_frame`, `replace_divider_with_temple`, `add_temple_embers_behind`, tinted crest header).
+   - Migrated `glyph_puzzle_overlay.gd` (with `62x62` carved medallions), `pause_menu.gd` (compact `720px`-safe), `settings_menu.gd` (compact `720px`-safe), `chapter_select_overlay.gd` (1/2/3 responsive columns), `death_screen.gd` (crimson temple variant), `dialogue_overlay.gd`, `hud_main.gd` (`LivesBadge`), and `s1r_level_base.gd` (`StatusPill`/`InteractBtn`).
+5. **Score Mapping Table (`T-016`):**
+   - Created `AI_BRIDGE/SCORE_DECISION_TABLE.md` reconciling all 7 repeated track assignments across `L03–L16`.
+
+### Visual Proof Sheets (`AI_BRIDGE/VISUAL_REVIEW/`)
+- `t043_act1.png` (16 tiles: L01–L04 live, incl. L02 pit descent & L04 ship vault)
+- `t043_act2.png` (16 tiles: L05–L08 live, incl. L08 exterior/interior transition)
+- `t043_act3.png` (16 tiles: L09–L12 live, incl. quarry/flank/hull pits & L12 workers/Rashid)
+- `t043_act4.png` (16 tiles: L13–L16 live, incl. L14 Husk, L15 Kareem ally, L16 eclipse Oath Stone)
+- `t043_ui_responsive.png` (12 tiles: Chapters, Death full opacity, GlyphPuzzle, Pause 1280/1366/1920/800/390, Settings 1280/800/390)
+
+### Remaining Open Gates
+- `T-014`: PC + Android real-device smoke playthroughs & creator visual sign-off on `t043_*.png`.
+- `T-016`: PC + Android audible score/VO listening audition.
+- Public release rebuild (`< 45 MB` APK, EXE, Web) on `jashuraj.github.io` held until gates pass.

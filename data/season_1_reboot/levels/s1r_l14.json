@@ -109,16 +109,48 @@
       "style": "floor"
     },
     {
-      "id": "W2_L14_DeckA",
+      "id": "MineGallery_West",
       "x_start": 124.0,
+      "x_end": 153.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "WardSeal_Chamber",
+      "x_start": 157.0,
+      "x_end": 187.5,
+      "top_y": 0.4,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "CrystalBridge_Deck",
+      "x_start": 190.8,
       "x_end": 216.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
-      "id": "W3_L14_DeckB",
+      "id": "TurquoiseShaft_Takeoff",
       "x_start": 228.2,
+      "x_end": 246.7,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "MineRail_Walk",
+      "x_start": 255.2,
+      "x_end": 291.2,
+      "top_y": 0.5,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "HuskEscape_Deck",
+      "x_start": 291.2,
       "x_end": 322.2,
       "top_y": 0.0,
       "thickness": 1.2,
@@ -137,9 +169,9 @@
     },
     {
       "id": "W3_L14_WallRun",
-      "x_start": 244.2,
-      "x_end": 254.2,
-      "base_y": 0.4,
+      "x_start": 246.2,
+      "x_end": 255.7,
+      "base_y": 0.85,
       "height": 3.5
     }
   ],
@@ -288,7 +320,7 @@
       "id": "W2_L14_PendulumA",
       "type": "pendulum",
       "x": 163.0,
-      "y": 0.0,
+      "y": 0.4,
       "damage": 22,
       "phase_offset": 0.5
     },
@@ -303,7 +335,7 @@
       "id": "W3_L14_SpikesB",
       "type": "spikes",
       "x": 258.2,
-      "y": 0.0,
+      "y": 0.5,
       "width_m": 2.8,
       "damage": 20,
       "phase_offset": 0.4
@@ -523,7 +555,7 @@
       "id": "w2_l14_e2",
       "archetype": "linen_husk",
       "x": 158.0,
-      "y": 0.12,
+      "y": 0.52,
       "hp": 105,
       "gate_unlock_id": "W2_L14_Gate"
     },
@@ -531,7 +563,7 @@
       "id": "w2_l14_e3",
       "archetype": "scarab_swarm",
       "x": 176.0,
-      "y": 0.12,
+      "y": 0.52,
       "hp": 70,
       "gate_unlock_id": "W2_L14_Gate"
     },
@@ -539,15 +571,15 @@
       "id": "w2_l14_e4",
       "archetype": "linen_husk",
       "x": 186.0,
-      "y": 0.12,
+      "y": 0.52,
       "hp": 115,
       "gate_unlock_id": "W2_L14_Gate"
     },
     {
       "id": "w3_l14_e1",
       "archetype": "linen_husk",
-      "x": 247.2,
-      "y": 0.12,
+      "x": 257.7,
+      "y": 0.62,
       "hp": 105,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
@@ -555,7 +587,7 @@
       "id": "w3_l14_e2",
       "archetype": "scarab_swarm",
       "x": 263.2,
-      "y": 0.12,
+      "y": 0.62,
       "hp": 70,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
@@ -563,7 +595,7 @@
       "id": "w3_l14_e3",
       "archetype": "linen_husk",
       "x": 276.2,
-      "y": 0.12,
+      "y": 0.62,
       "hp": 120,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
@@ -571,7 +603,7 @@
       "id": "w3_l14_e4",
       "archetype": "linen_husk",
       "x": 290.2,
-      "y": 0.12,
+      "y": 0.62,
       "hp": 105,
       "gate_unlock_id": "W3_L14_ExitGate"
     },

@@ -57,6 +57,14 @@
     {
       "id": "PinkDeckA",
       "x_start": -3.0,
+      "x_end": 41.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PinkDeckA_Bow",
+      "x_start": 49.5,
       "x_end": 54.0,
       "top_y": 0.0,
       "thickness": 1.2,
@@ -71,18 +79,50 @@
       "style": "floor"
     },
     {
-      "id": "W2_L11_DeckA",
+      "id": "BargeHull_Midship",
       "x_start": 120.0,
+      "x_end": 150.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "EchoThreshold_Deck",
+      "x_start": 153.8,
+      "x_end": 186.0,
+      "top_y": 0.35,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "EvidenceGallery_Landing",
+      "x_start": 189.0,
       "x_end": 212.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
     {
-      "id": "W3_L11_DeckB",
+      "id": "SternHull_Takeoff",
       "x_start": 224.2,
-      "x_end": 318.2,
+      "x_end": 238.7,
       "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "RiverDrop_Walk",
+      "x_start": 247.2,
+      "x_end": 283.2,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "RockfallEscape_Deck",
+      "x_start": 283.2,
+      "x_end": 318.2,
+      "top_y": 0.5,
       "thickness": 1.2,
       "style": "floor"
     }
@@ -91,16 +131,16 @@
   "wall_runs": [
     {
       "id": "BargeHullRun",
-      "x_start": 40.0,
-      "x_end": 51.0,
+      "x_start": 40.5,
+      "x_end": 50.0,
       "base_y": 0.6,
       "height": 3.4,
       "weight_shift_required": false
     },
     {
       "id": "W3_L11_WallRun",
-      "x_start": 240.2,
-      "x_end": 250.2,
+      "x_start": 238.2,
+      "x_end": 247.7,
       "base_y": 0.4,
       "height": 3.5
     }
@@ -203,7 +243,7 @@
     {
       "id": "W3_L11_ExitGate",
       "x": 306.2,
-      "y": 1.85,
+      "y": 2.35,
       "w": 0.55,
       "h": 3.7,
       "style": "iron"
@@ -425,7 +465,7 @@
       "id": "W2_L11_PendulumA",
       "type": "pendulum",
       "x": 159.0,
-      "y": 0.0,
+      "y": 0.35,
       "damage": 22,
       "phase_offset": 0.5
     },
@@ -449,7 +489,7 @@
       "id": "W3_L11_Boulder",
       "type": "boulder",
       "x": 290.2,
-      "y": 0.0,
+      "y": 0.5,
       "run_distance_m": 20.0,
       "damage": 24
     }
@@ -651,7 +691,7 @@
     {
       "id": "l11_rifle_1",
       "archetype": "ironwing_rifle",
-      "x": 48.0,
+      "x": 52.0,
       "y": 0.12
     },
     {
@@ -677,7 +717,7 @@
     {
       "id": "w2_l11_e2",
       "archetype": "knife_flanker",
-      "x": 154.0,
+      "x": 148.5,
       "y": 0.12,
       "hp": 80,
       "gate_unlock_id": "W2_L11_Gate"
@@ -686,7 +726,7 @@
       "id": "w2_l11_e3",
       "archetype": "breacher_shotgun",
       "x": 172.0,
-      "y": 0.12,
+      "y": 0.47,
       "hp": 115,
       "gate_unlock_id": "W2_L11_Gate"
     },
@@ -702,7 +742,7 @@
     {
       "id": "w3_l11_e1",
       "archetype": "knife_flanker",
-      "x": 243.2,
+      "x": 249.7,
       "y": 0.12,
       "hp": 80,
       "gate_unlock_id": "W3_L11_ExitGate"
@@ -728,7 +768,7 @@
       "id": "w3_l11_e4",
       "archetype": "smuggler_melee",
       "x": 286.2,
-      "y": 0.12,
+      "y": 0.62,
       "hp": 90,
       "gate_unlock_id": "W3_L11_ExitGate"
     },
@@ -736,7 +776,7 @@
       "id": "w3_l11_e5",
       "archetype": "knife_flanker",
       "x": 298.2,
-      "y": 0.12,
+      "y": 0.62,
       "hp": 80,
       "gate_unlock_id": "W3_L11_ExitGate"
     }

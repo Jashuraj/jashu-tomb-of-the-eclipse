@@ -174,17 +174,14 @@ The user has played through the campaign and reports clearing all levels in roug
 - [ ] **T-041:** Optional remaining polish assets only (`MG-07` `bg_l08_red_pyramid_exterior.png`, `MG-10` `prop_crumbling_slab.png`, `B-05` `boss_gunship_rig_wrecked.png`) + optional L01 hold rear shipping wall visibility tweak.
 
 ## Active Request to ChatGPT — Campaign-Wide Level 2 Quality & UI/UX Pass (2026-12-27)
-- [ ] **T-043 (P0 — For ChatGPT Review + L01–L16 Upgrade Plan):**
-  - Latest push includes: unified `en-US-ChristopherNeural` prologue narrator, Egyptian Difficulty Select (`egyptian_difficulty_v2.png`), all 8 L01 fixes (`l01_8fixes_sheet.png`), all 8 L02 fixes (`l02_8fixes_sheet.png`), and shared `EgyptianTempleUI` upgrading Level Complete (L01–L16) + 2x2 Upgrade Bench (`egyptian_level_complete.png`, `egyptian_upgrade_bench.png`).
-  - **User request to ChatGPT:** Review this commit and specify a concrete level-by-level fix & UI/UX plan so **all levels from 1 to 16** match **Level 2's quality bar**:
-    1. Open comic-matched backdrops aligned to `Y=0` (remove blocking mid-wall slabs, mount sconces on pilasters/walls).
-    2. Replace every remaining untextured grey/black placeholder box (lifts, crates, consoles, puzzle bases, balconies, gantries) with biome-matched props & framing.
-    3. Ensure every `WallRunZone` spans a real gap/pit with recessed biome-matched pit walls (zero black void under pits or `CrumblingSlab` runs).
-    4. Anchor every 3/4 gate/door on a flush sill + flanking jambs (zero floating gates).
-    5. Upgrade L03–L16 puzzle dials/buttons/props to carved icon medallions matching L02 (`assets/sprites/props/puzzle_dials/`).
-    6. Upgrade remaining plain chain posts to braced biome-matched gantries and check `E` priority against levers/puzzles.
-    7. Extend unified `EgyptianTempleUI` across remaining HUD/menus (Pause, Settings, Chapter Select, Death Screen, Objective/Context banners) with zero overlap on PC & Android.
-  - Note: Keep `data/levels/s1_l02.json` (`D08`), locked `jashu_sheet.png`, `T-034`, and `user_approved: false` protected. After L01–L16 pass completes, rebuild `< 45 MB` APK, EXE, and Web packages for `jashuraj.github.io`.
+- [~] **T-043 (P0 — Campaign-Wide Implementation COMPLETE; Creator Review & Device Gates OPEN):**
+  - Executed ChatGPT's plan from `CHATGPT_REVIEW.md` (`9c0f2b5`) across L01–L16 without touching `D08`, `jashu_sheet.png`, `T-034`, or `user_approved: false`.
+  - **Shared builder (`s1r_level_base.gd`):** biome-aware braced ledges/chains/retaining piers/recessed pit backs, grounded rail-sill gates, hidden turret cubes, `L08` dual-key backdrop parser, carved medallions above stands.
+  - **10 new carved puzzle medallions** (`assets/sprites/props/puzzle_dials/prop_dial_{seal,sun,scale,weight,bird,keycard,scarab,iron,weld,bind}.png`).
+  - **Geometry & `T-032` routes (`s1r_l04..l16.json`):** carved real pits under all **16 `NO_GAP` wall-runs**, normalized `L08` `backdrop_zones`, replaced copy-pasted `W2_Lxx_DeckA`/`W3_Lxx_DeckB` across `L05–L15` with distinct multi-segment biome-authored routes/gaps/terraces/offsets (`L07` calm spur, `L16` compact 3-stage finale). `L10` `QuarryRigChain` moved to `x=27.2`.
+  - **Unified `EgyptianTempleUI`:** extended helpers + migrated `GlyphPuzzleOverlay`, `PauseMenu` (compact), `SettingsMenu` (compact), `ChapterSelectOverlay` (1/2/3 cols), `DeathScreen` (crimson temple variant), `DialogueOverlay`, `HudMain` `LivesBadge`, and `S1RebootLevelBase` `StatusPill`/`InteractBtn`.
+  - **Evidence:** **16/16 headless suites `EXIT=0`** (2,147+ checks), `audit_s1r_pacing.py` `WARNINGS: 0`, **64 live `gl_compatibility` campaign frames** (`t043_act1..act4.png`), **12 responsive UI tiles** (`t043_ui_responsive.png`), and `AI_BRIDGE/SCORE_DECISION_TABLE.md`.
+  - **Still OPEN:** Creator visual sign-off (`user_approved: false`), `T-014` PC/Android real-device playthroughs, `T-016` live listening audition, and deferred public release publish to `jashuraj.github.io`.
 
 ## Independent Monitor Follow-up — 2026-12-26
 

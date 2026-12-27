@@ -35,19 +35,47 @@ func _ready() -> void:
 	if is_instance_valid(_hud_owner) and _hud_owner.has_method("set_modal_overlay_active"):
 		_hud_owner.call("set_modal_overlay_active", true)
 	EclipseAAATheme.apply_to(self)
-	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
+	dim_rect.color = Color(0.012, 0.009, 0.007, 0.80)
+	EgyptianTempleUI.add_temple_embers_behind(self, dim_rect)
+	var inner_pad: MarginContainer = EgyptianTempleUI.wrap_with_temple_frame(panel, 30, 18, EgyptianTempleUI.GOLD_BORDER, EgyptianTempleUI.OBSIDIAN_BG)
+	var vbox: VBoxContainer = inner_pad.get_node_or_null("VBox") as VBoxContainer
+	if vbox != null:
+		vbox.add_theme_constant_override("separation", 7)
+	var header: Label = vbox.get_node_or_null("Header") as Label if vbox != null else null
 	if header != null:
 		header.text = EclipseAAATheme.format_tracked("PAUSED")
-		EclipseAAATheme.style_header(header, 24, EclipseAAATheme.GOLD_BRIGHT)
+		EclipseAAATheme.style_header(header, 22, EgyptianTempleUI.GOLD_BRIGHT)
+		if ResourceLoader.exists(EgyptianTempleUI.TEX_CREST) and vbox.get_node_or_null("TempleCrest") == null:
+			var c_row := CenterContainer.new()
+			c_row.name = "TempleCrest"
+			c_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var crest := TextureRect.new()
+			crest.texture = load(EgyptianTempleUI.TEX_CREST) as Texture2D
+			crest.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+			crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			crest.custom_minimum_size = Vector2(118.0, 28.0)
+			crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c_row.add_child(crest)
+			vbox.add_child(c_row)
+			vbox.move_child(c_row, 0)
+	if vbox != null:
+		EgyptianTempleUI.replace_divider_with_temple(vbox.get_node_or_null("Divider"), EgyptianTempleUI.GOLD_BRIGHT)
 	if GameManager.current_level > 0:
 		chapter_sub.text = "CHAPTER %02d  •  %s" % [GameManager.current_level, GameManager.current_level_title.to_upper()]
 	else:
 		chapter_sub.text = GameManager.current_level_title.to_upper()
 	chapter_sub.add_theme_font_size_override("font_size", 11)
 	chapter_sub.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT_DIM)
-	EclipseAAATheme.style_header(difficulty_badge, 12, EclipseAAATheme.GOLD_BRIGHT)
-	EclipseAAATheme.style_primary_button(resume_btn)
-	EclipseAAATheme.style_danger_button(title_btn)
+	EclipseAAATheme.style_header(difficulty_badge, 12, EgyptianTempleUI.GOLD_BRIGHT)
+	EgyptianTempleUI.style_gold_cta(resume_btn, 13)
+	resume_btn.custom_minimum_size.y = 38.0
+	for sb_btn: Button in [restart_btn, controls_btn, hud_style_btn, touch_mode_btn, edit_touch_btn, settings_btn]:
+		EgyptianTempleUI.style_temple_btn(sb_btn, 12)
+		sb_btn.custom_minimum_size.y = 34.0
+	EgyptianTempleUI.style_danger_btn(title_btn, 12)
+	title_btn.custom_minimum_size.y = 36.0
+	if DisplayServer.get_name() != "headless":
+		resume_btn.call_deferred("grab_focus")
 
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	for b: Button in [resume_btn, restart_btn, controls_btn, hud_style_btn, touch_mode_btn, edit_touch_btn, settings_btn, title_btn]:

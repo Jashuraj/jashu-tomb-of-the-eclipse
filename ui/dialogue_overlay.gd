@@ -44,9 +44,9 @@ var _hud_style: String = "noir"
 func _ready() -> void:
 	layer = 15
 	EclipseAAATheme.apply_to(safe_area)
-	EclipseAAATheme.style_header(speaker_label, 12, EclipseAAATheme.GOLD_BRIGHT)
-	EclipseAAATheme.style_primary_button(next_btn)
-	_card_minimal_style = EclipseAAATheme.make_hud_card_style(true, Color(0.84, 0.68, 0.36, 0.86), Color(0.022, 0.028, 0.045, 0.92))
+	EclipseAAATheme.style_header(speaker_label, 12, EgyptianTempleUI.GOLD_BRIGHT)
+	EgyptianTempleUI.style_gold_cta(next_btn, 12)
+	_card_minimal_style = EgyptianTempleUI.make_panel_style(18.0, 12.0, EgyptianTempleUI.GOLD_BORDER, EgyptianTempleUI.OBSIDIAN_BG)
 	var noir_dlg_path: String = "res://assets/sprites/ui/noir_hud/noir_dialogue_frame.png"
 	if ResourceLoader.exists(noir_dlg_path):
 		var nd_sb := StyleBoxTexture.new()

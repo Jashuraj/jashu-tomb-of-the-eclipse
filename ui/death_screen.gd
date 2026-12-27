@@ -13,6 +13,8 @@ var _hud_owner: Node = null
 var is_game_over: bool = true
 var _respawn_cb: Callable = Callable()
 
+var _header_label: Label = null
+
 @onready var fade_rect: ColorRect = $FadeRect
 @onready var safe_area: MarginContainer = $SafeArea
 @onready var tip_label: Label = $SafeArea/Center/Panel/VBox/TipLabel
@@ -27,13 +29,32 @@ func _ready() -> void:
 	if is_instance_valid(_hud_owner) and _hud_owner.has_method("set_modal_overlay_active"):
 		_hud_owner.call("set_modal_overlay_active", true)
 	EclipseAAATheme.apply_to(self)
-	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
-	if header != null:
-		header.text = EclipseAAATheme.format_tracked("FALLEN IN THE DARK")
-		EclipseAAATheme.style_header(header, 26, EclipseAAATheme.CRIMSON_BRIGHT)
-	panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_panel_style(EclipseAAATheme.CRIMSON, 1, 28.0, 22.0, EclipseAAATheme.OBSIDIAN_DEEP))
+	EgyptianTempleUI.add_temple_embers_behind(self, fade_rect)
+	var inner_pad: MarginContainer = EgyptianTempleUI.wrap_with_temple_frame(panel, 36, 28, EgyptianTempleUI.CRIMSON_BORDER, EgyptianTempleUI.OBSIDIAN_CRIMSON)
+	var vbox: VBoxContainer = inner_pad.get_node_or_null("VBox") as VBoxContainer
+	_header_label = vbox.get_node_or_null("Header") as Label if vbox != null else null
+	if _header_label != null:
+		_header_label.text = EclipseAAATheme.format_tracked("FALLEN IN THE DARK")
+		EclipseAAATheme.style_header(_header_label, 24, EgyptianTempleUI.CRIMSON_BRIGHT)
+		if ResourceLoader.exists(EgyptianTempleUI.TEX_CREST) and vbox.get_node_or_null("TempleCrest") == null:
+			var c_row := CenterContainer.new()
+			c_row.name = "TempleCrest"
+			c_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var crest := TextureRect.new()
+			crest.texture = load(EgyptianTempleUI.TEX_CREST) as Texture2D
+			crest.modulate = Color(1.0, 0.44, 0.36, 0.92)
+			crest.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+			crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			crest.custom_minimum_size = Vector2(150.0, 38.0)
+			crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c_row.add_child(crest)
+			vbox.add_child(c_row)
+			vbox.move_child(c_row, 0)
+	if vbox != null:
+		EgyptianTempleUI.replace_divider_with_temple(vbox.get_node_or_null("Divider"), EgyptianTempleUI.CRIMSON_BORDER)
 	tip_label.add_theme_color_override("font_color", EclipseAAATheme.PARCHMENT)
-	EclipseAAATheme.style_danger_button(retry_btn)
+	EgyptianTempleUI.style_danger_btn(retry_btn, 13)
+	EgyptianTempleUI.style_temple_btn(camp_btn, 12)
 
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	retry_btn.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -60,7 +81,7 @@ func _apply_lives_ui(lives_remaining: int = -1, max_lives: int = -1) -> void:
 	var rem: int = GameManager.lives if lives_remaining < 0 else lives_remaining
 	var mx: int = GameManager.MAX_LIVES if max_lives < 0 else max_lives
 	is_game_over = (rem <= 0) or not _respawn_cb.is_valid()
-	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
+	var header: Label = _header_label if _header_label != null else (get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label)
 	if header != null:
 		if not is_game_over:
 			header.text = EclipseAAATheme.format_tracked("FALLEN  •  LIVES: %d / %d" % [rem, mx])

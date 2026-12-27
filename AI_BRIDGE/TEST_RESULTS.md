@@ -191,3 +191,31 @@ See [FINAL_CONSOLIDATED_REVIEW.md](FINAL_CONSOLIDATED_REVIEW.md) for the complet
 | `tests/test_s1_reboot_campaign.tscn` | 356 checks across L02–L16 | 0 | 0 | **PASS** |
 | `tests/test_s1_production_assets.tscn` | 1131 checks | 0 | 0 | **PASS** |
 | Proof sheet (`1280x720`, `gl_compatibility`) | `VISUAL_REVIEW/new_5_mg_proof_sheet.png` (5 live captures) | 0 | 0 | **CAPTURED** |
+
+
+## T-043 Campaign-Wide Visual Parity & UI Migration Sweep (2026-12-27)
+
+Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` (Intel UHD Graphics 620 for GPU captures)
+
+| Check / Suite | Details | Exit | Status |
+|---|---|---|---|
+| `tools/audit_s1r_pacing.py` | L03–L16 pacing, prop counts, checkpoint safety | 0 | **PASS (`WARNINGS: 0`)** |
+| `tests/test_batch1_stability.tscn` | 49 checks | 0 | **PASS** |
+| `tests/test_batch2_difficulty.tscn` | 49 checks (re-run after Pause/Settings compact edit) | 0 | **PASS** |
+| `tests/test_touch_hud_editor.tscn` | 18 checks (re-run after Pause/Settings compact edit) | 0 | **PASS** |
+| `tests/test_eclipse_menu.tscn` | Sanctuary menu checks (re-run after Settings edit) | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 74 checks | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks | 0 | **PASS** |
+| `tests/test_l01_to_l02_progression.tscn` | 75 checks | 0 | **PASS** |
+| `tests/test_l12_fixes.tscn` | 20 checks | 0 | **PASS** |
+| `tests/test_t022_real_puzzles.tscn` | 26 checks | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 356 checks across L02–L16 | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1131 checks | 0 | **PASS** |
+| `tests/test_s1_audio_pack.tscn` | 89 checks (`T-034` removal preserved) | 0 | **PASS** |
+| `tests/test_jashu_scale_consistency.tscn` | 67 checks (locked `jashu_sheet.png` intact) | 0 | **PASS** |
+| `tests/test_ledge_grip.tscn` | 37 checks | 0 | **PASS** |
+| `tests/test_polish_fixes.tscn` | 43 checks | 0 | **PASS** |
+| `tests/test_shared_v2_systems.tscn` | 43 checks | 0 | **PASS** |
+| Live GPU capture (`gl_compatibility`) | 64 frames L01–L16 (`t043_act1..act4.png`) + 12 UI tiles (`t043_ui_responsive.png`) | 0 | **CAPTURED** |
+| `T-014` PC/Android device playthrough | Not yet executed on physical Android / manual full run | — | **OPEN** |
+| `T-016` listening audition | Structural map in `SCORE_DECISION_TABLE.md`; listening pending | — | **OPEN** |

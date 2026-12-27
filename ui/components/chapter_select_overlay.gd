@@ -147,13 +147,18 @@ static func get_chapter_title(level_num: int) -> String:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	EclipseAAATheme.apply_to(self)
-	EclipseAAATheme.style_header(header_label, 28, EclipseAAATheme.IVORY)
+	EgyptianTempleUI.add_temple_embers_behind(self, get_node_or_null("Backdrop"))
+	EclipseAAATheme.style_header(header_label, 28, EgyptianTempleUI.GOLD_BRIGHT)
 	season_label.text = EclipseAAATheme.format_tracked("SEASON I  •  %s" % GameManager.get_season_public_title(1))
 	season_label.add_theme_font_override("font", EclipseAAATheme.get_header_font())
-	season_label.add_theme_color_override("font_color", EclipseAAATheme.GOLD)
+	season_label.add_theme_color_override("font_color", EgyptianTempleUI.GOLD_BORDER)
 	season_label.add_theme_font_size_override("font_size", 12)
 	header_label.text = EclipseAAATheme.format_tracked("CHAPTERS")
-	EclipseAAATheme.style_header(progress_tag, 12, EclipseAAATheme.GOLD_BRIGHT)
+	EclipseAAATheme.style_header(progress_tag, 12, EgyptianTempleUI.GOLD_BRIGHT)
+	EgyptianTempleUI.replace_divider_with_temple(content_box.get_node_or_null("Divider"), EgyptianTempleUI.GOLD_BRIGHT)
+	EgyptianTempleUI.replace_divider_with_temple(content_box.get_node_or_null("FooterDivider"), EgyptianTempleUI.GOLD_DIM)
+	EgyptianTempleUI.style_temple_btn(test_room_btn, 11)
+	EgyptianTempleUI.style_gold_cta(back_btn, 12)
 
 	_grad_tex = _make_card_scrim_texture()
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
@@ -188,9 +193,10 @@ func _exit_tree() -> void:
 
 
 func _apply_safe() -> void:
-	SafeAreaHelper.apply_margins(safe_area, get_viewport(), 44.0, 28.0, 44.0, 26.0)
 	var vp_w: float = get_viewport().get_visible_rect().size.x
-	cards_grid.columns = 2 if vp_w < 960.0 else 3
+	var side_pad: float = 16.0 if vp_w < 720.0 else 44.0
+	SafeAreaHelper.apply_margins(safe_area, get_viewport(), side_pad, 24.0, side_pad, 22.0)
+	cards_grid.columns = 1 if vp_w < 680.0 else (2 if vp_w < 1040.0 else 3)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -233,7 +239,7 @@ func _build_chapter_card(entry: Dictionary, unlocked: bool, rank_txt: String) ->
 	var lvl: int = int(entry["level"])
 	var wrapper := Control.new()
 	wrapper.name = "ChapterCard_%02d" % lvl
-	wrapper.custom_minimum_size = Vector2(320.0, 188.0)
+	wrapper.custom_minimum_size = Vector2(260.0, 174.0)
 	wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 

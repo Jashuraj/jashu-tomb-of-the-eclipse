@@ -71,18 +71,50 @@
       "style": "floor"
     },
     {
-      "id": "W2_L13_DeckA",
+      "id": "StandingStone_Path",
       "x_start": 114.0,
-      "x_end": 206.0,
+      "x_end": 141.5,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
-      "id": "W3_L13_DeckB",
+      "id": "CupVision_Terrace",
+      "x_start": 145.0,
+      "x_end": 173.5,
+      "top_y": 0.55,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "ExposedRidge_Deck",
+      "x_start": 177.0,
+      "x_end": 206.0,
+      "top_y": 0.2,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "CliffShadow_Takeoff",
       "x_start": 218.2,
-      "x_end": 312.2,
+      "x_end": 233.2,
       "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "RidgeRun_Walk",
+      "x_start": 241.7,
+      "x_end": 274.7,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "SinaiReturn_Deck",
+      "x_start": 274.7,
+      "x_end": 312.2,
+      "top_y": 0.35,
       "thickness": 1.2,
       "style": "floor"
     }
@@ -91,8 +123,8 @@
   "wall_runs": [
     {
       "id": "W3_L13_WallRun",
-      "x_start": 234.2,
-      "x_end": 244.2,
+      "x_start": 232.7,
+      "x_end": 242.2,
       "base_y": 0.4,
       "height": 3.5
     }
@@ -171,7 +203,7 @@
     {
       "id": "W2_L13_Gate",
       "x": 200.0,
-      "y": 1.85,
+      "y": 2.05,
       "w": 0.55,
       "h": 3.7,
       "style": "tomb"
@@ -179,7 +211,7 @@
     {
       "id": "W3_L13_ExitGate",
       "x": 300.2,
-      "y": 1.85,
+      "y": 2.2,
       "w": 0.55,
       "h": 3.7,
       "style": "tomb"
@@ -189,7 +221,7 @@
     {
       "id": "w2_l13_lever",
       "x": 194.0,
-      "y": 0.0,
+      "y": 0.2,
       "unlocks_gate_id": "W2_L13_Gate",
       "label": "OVERRIDE BULKHEAD"
     }
@@ -224,7 +256,7 @@
       "id": "W2_L13_PendulumA",
       "type": "pendulum",
       "x": 153.0,
-      "y": 0.0,
+      "y": 0.55,
       "damage": 22,
       "phase_offset": 0.5
     },
@@ -232,7 +264,7 @@
       "id": "W2_L13_FallA",
       "type": "falling_stone",
       "x": 186.0,
-      "y": 0.0,
+      "y": 0.2,
       "damage": 20
     },
     {
@@ -248,7 +280,7 @@
       "id": "W3_L13_Boulder",
       "type": "boulder",
       "x": 284.2,
-      "y": 0.0,
+      "y": 0.35,
       "run_distance_m": 20.0,
       "damage": 24
     }
@@ -458,7 +490,7 @@
       "id": "w2_l13_e2",
       "archetype": "saboteur_grenadier",
       "x": 148.0,
-      "y": 0.12,
+      "y": 0.67,
       "hp": 95,
       "gate_unlock_id": "W2_L13_Gate"
     },
@@ -474,15 +506,15 @@
     {
       "id": "w2_l13_e4",
       "archetype": "cultist_brute",
-      "x": 176.0,
-      "y": 0.12,
+      "x": 178.5,
+      "y": 0.32,
       "hp": 165,
       "gate_unlock_id": "W2_L13_Gate"
     },
     {
       "id": "w3_l13_e1",
       "archetype": "saboteur_grenadier",
-      "x": 237.2,
+      "x": 244.2,
       "y": 0.12,
       "hp": 95,
       "gate_unlock_id": "W3_L13_ExitGate"
@@ -508,7 +540,7 @@
       "id": "w3_l13_e4",
       "archetype": "scarab_swarm",
       "x": 280.2,
-      "y": 0.12,
+      "y": 0.47,
       "hp": 70,
       "gate_unlock_id": "W3_L13_ExitGate"
     },
@@ -516,7 +548,7 @@
       "id": "w3_l13_e5",
       "archetype": "saboteur_grenadier",
       "x": 292.2,
-      "y": 0.12,
+      "y": 0.47,
       "hp": 95,
       "gate_unlock_id": "W3_L13_ExitGate"
     }

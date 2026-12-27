@@ -36,73 +36,47 @@ var _open_tween: Tween = null
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	EclipseAAATheme.apply_to(self)
-	# Match sculpted dark-temple aesthetic from the main menu.
-	var temple_sb := StyleBoxFlat.new()
-	temple_sb.bg_color = Color(0.032, 0.024, 0.018, 0.94)
-	temple_sb.border_width_left = 2
-	temple_sb.border_width_top = 2
-	temple_sb.border_width_right = 2
-	temple_sb.border_width_bottom = 2
-	temple_sb.border_color = Color(0.86, 0.66, 0.30, 0.85)
-	temple_sb.set_corner_radius_all(4)
-	temple_sb.content_margin_left = 30.0
-	temple_sb.content_margin_right = 30.0
-	temple_sb.content_margin_top = 22.0
-	temple_sb.content_margin_bottom = 22.0
-	temple_sb.shadow_color = Color(1.0, 0.58, 0.12, 0.14)
-	temple_sb.shadow_size = 24
-	panel.add_theme_stylebox_override("panel", temple_sb)
-	dim_rect.color = Color(0.012, 0.009, 0.007, 0.82)
+	dim_rect.color = Color(0.012, 0.009, 0.007, 0.84)
+	EgyptianTempleUI.add_temple_embers_behind(self, dim_rect)
+	var inner_pad: MarginContainer = EgyptianTempleUI.wrap_with_temple_frame(panel, 30, 16, EgyptianTempleUI.GOLD_BORDER, EgyptianTempleUI.OBSIDIAN_BG)
+	var vbox: VBoxContainer = inner_pad.get_node_or_null("VBox") as VBoxContainer
+	if vbox != null:
+		vbox.add_theme_constant_override("separation", 7)
+		var grid_n: GridContainer = vbox.get_node_or_null("Grid") as GridContainer
+		if grid_n != null:
+			grid_n.add_theme_constant_override("v_separation", 6)
 
-	var header: Label = get_node_or_null("SafeArea/Center/Panel/VBox/Header") as Label
+	var header: Label = vbox.get_node_or_null("Header") as Label if vbox != null else null
 	if header != null:
 		header.text = EclipseAAATheme.format_tracked("SETTINGS")
-		EclipseAAATheme.style_header(header, 24, EclipseAAATheme.IVORY)
-		const GEAR_ICON := "res://assets/textures/title_menu/menu_icon_gear.png"
-		if ResourceLoader.exists(GEAR_ICON) and header.get_parent().get_node_or_null("GearEmblem") == null:
-			var g_row := HBoxContainer.new()
-			g_row.name = "GearRow"
-			g_row.alignment = BoxContainer.ALIGNMENT_CENTER
-			g_row.add_theme_constant_override("separation", 10)
-			g_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var gear_tex := TextureRect.new()
-			gear_tex.name = "GearEmblem"
-			gear_tex.texture = load(GEAR_ICON) as Texture2D
-			gear_tex.custom_minimum_size = Vector2(34.0, 34.0)
-			gear_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			gear_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			gear_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var parent_v: Node = header.get_parent()
-			var idx: int = header.get_index()
-			parent_v.add_child(g_row)
-			parent_v.move_child(g_row, idx)
-			parent_v.remove_child(header)
-			g_row.add_child(gear_tex)
-			g_row.add_child(header)
+		EclipseAAATheme.style_header(header, 22, EgyptianTempleUI.GOLD_BRIGHT)
+		if ResourceLoader.exists(EgyptianTempleUI.TEX_CREST) and vbox.get_node_or_null("TempleCrest") == null:
+			var c_row := CenterContainer.new()
+			c_row.name = "TempleCrest"
+			c_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var crest := TextureRect.new()
+			crest.texture = load(EgyptianTempleUI.TEX_CREST) as Texture2D
+			crest.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+			crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			crest.custom_minimum_size = Vector2(118.0, 28.0)
+			crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c_row.add_child(crest)
+			vbox.add_child(c_row)
+			vbox.move_child(c_row, 0)
+	if vbox != null:
+		EgyptianTempleUI.replace_divider_with_temple(vbox.get_node_or_null("HeaderDivider"), EgyptianTempleUI.GOLD_BRIGHT)
+		EgyptianTempleUI.replace_divider_with_temple(vbox.get_node_or_null("FooterDivider"), EgyptianTempleUI.GOLD_DIM)
 
-	# Give SAVE button the same sculpted molten-gold bar on hover/active!
-	for act_btn: Button in [save_btn, back_btn]:
-		var b_bar := EclipseMenuBar.new()
-		b_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		b_bar.is_active = false
-		b_bar.glow_amount = 0.0
-		b_bar.show_bottom_divider = true
-		act_btn.add_child(b_bar)
-		act_btn.move_child(b_bar, 0)
-		act_btn.custom_minimum_size = Vector2(200.0, 48.0)
-		act_btn.flat = true
-		act_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		act_btn.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
-		act_btn.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
-		act_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		act_btn.add_theme_color_override("font_color", EclipseAAATheme.IVORY)
-		act_btn.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.84, 1.0))
-		act_btn.mouse_entered.connect(func() -> void: b_bar.glow_amount = 1.0)
-		act_btn.mouse_exited.connect(func() -> void: b_bar.glow_amount = 0.0)
-		act_btn.focus_entered.connect(func() -> void: b_bar.glow_amount = 1.0)
-		act_btn.focus_exited.connect(func() -> void: b_bar.glow_amount = 0.0)
+	for opt_c: OptionButton in [graphics_opt, subtitle_opt, hud_style_opt, touch_mode_opt, difficulty_opt]:
+		opt_c.custom_minimum_size.y = 30.0
+	EgyptianTempleUI.style_temple_btn(edit_touch_btn, 12)
+	edit_touch_btn.custom_minimum_size.y = 34.0
+	EgyptianTempleUI.style_gold_cta(save_btn, 13)
+	EgyptianTempleUI.style_temple_btn(back_btn, 12)
+	save_btn.custom_minimum_size = Vector2(180.0, 40.0)
+	back_btn.custom_minimum_size = Vector2(150.0, 40.0)
 	for vl: Label in [master_val, music_val, sfx_val, touch_op_val, touch_sc_val]:
-		EclipseAAATheme.style_header(vl, 13, EclipseAAATheme.GOLD_BRIGHT)
+		EclipseAAATheme.style_header(vl, 13, EgyptianTempleUI.GOLD_BRIGHT)
 
 	SafeAreaHelper.set_tree_mouse_ignore(safe_area)
 	for c: Control in [

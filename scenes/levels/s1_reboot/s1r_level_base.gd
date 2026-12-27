@@ -77,6 +77,9 @@ var require_enemies_cleared_for_exit: bool = false
 var _mat_floor: StandardMaterial3D = null
 var _mat_wall: StandardMaterial3D = null
 var _mat_steel: StandardMaterial3D = null
+var _mat_iron_frame: StandardMaterial3D = null
+var _mat_brass: StandardMaterial3D = null
+var _mat_pit_back: StandardMaterial3D = null
 var _mat_chalk: StandardMaterial3D = null
 var _mat_hazard: StandardMaterial3D = null
 
@@ -199,8 +202,9 @@ func _ready() -> void:
 	player.stone_recall_requested.connect(_open_mind_room)
 	DialogueManager.dialogue_started.connect(_on_dialogue_started)
 	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
-	EclipseAAATheme.style_primary_button(interact_btn)
-	EclipseAAATheme.style_header(status_label, 14, EclipseAAATheme.GOLD_BRIGHT)
+	EgyptianTempleUI.style_gold_cta(interact_btn, 13)
+	EgyptianTempleUI.style_banner_pill(status_pill, EgyptianTempleUI.GOLD_BORDER, 18.0, 8.0)
+	EclipseAAATheme.style_header(status_label, 14, EgyptianTempleUI.GOLD_BRIGHT)
 	interact_btn.pressed.connect(trigger_active_interaction)
 	CheckpointManager.checkpoint_activated.connect(_on_checkpoint_activated)
 
@@ -327,10 +331,19 @@ func _init_materials(meta: Dictionary) -> void:
 	var w_tint: Color = Color.from_string(str(vp.get("wall_tint", "#D6D1C7")), Color(0.84, 0.82, 0.78, 1.0))
 	_mat_floor = _make_mat(str(meta.get("floor_texture", "")), Color(0.30, 0.28, 0.25, 1.0), 4.0, 0.72, f_tint)
 	_mat_wall = _make_mat(str(meta.get("wall_texture", "")), Color(0.24, 0.22, 0.19, 1.0), 4.2, 0.84, w_tint)
-	_mat_steel = _make_mat("res://assets/textures/auction_ship/tex_ship_steel_deck.png", Color(0.28, 0.31, 0.36, 1.0), 3.6, 0.48)
-	_mat_steel.metallic = 0.52
+	_mat_steel = _make_mat("res://assets/textures/auction_ship/tex_ship_steel_deck.png", Color(0.32, 0.36, 0.42, 1.0), 3.0, 0.48)
+	_mat_steel.metallic = 0.28
+	_mat_iron_frame = StandardMaterial3D.new()
+	_mat_iron_frame.albedo_color = Color(0.30, 0.33, 0.38, 1.0)
+	_mat_iron_frame.metallic = 0.36
+	_mat_iron_frame.roughness = 0.46
+	_mat_brass = StandardMaterial3D.new()
+	_mat_brass.albedo_color = Color(0.76, 0.58, 0.28, 1.0)
+	_mat_brass.metallic = 0.52
+	_mat_brass.roughness = 0.36
+	_mat_pit_back = _make_mat(str(meta.get("wall_texture", "")), Color(0.14, 0.12, 0.10, 1.0), 4.0, 0.94, Color(0.24, 0.20, 0.18, 1.0))
 	_mat_chalk = StandardMaterial3D.new()
-	_mat_chalk.albedo_color = Color(0.88, 0.80, 0.48, 0.92)
+	_mat_chalk.albedo_color = Color(0.86, 0.74, 0.44, 0.88)
 	_mat_chalk.roughness = 0.9
 	_mat_hazard = StandardMaterial3D.new()
 	_mat_hazard.albedo_color = Color(0.92, 0.30, 0.16, 1.0)
@@ -407,15 +420,17 @@ func _update_backdrop_zones(force: bool = false) -> void:
 	var match_idx: int = -1
 	for i: int in _backdrop_zones.size():
 		var z: Dictionary = _backdrop_zones[i]
-		if px >= float(z.get("x_min", -9999.0)) and px < float(z.get("x_max", 99999.0)):
+		var xmin: float = float(z.get("x_min", z.get("x_start", -9999.0)))
+		var xmax: float = float(z.get("x_max", z.get("x_end", 99999.0)))
+		if px >= xmin and px < xmax:
 			match_idx = i
 			break
 	if match_idx < 0 or (not force and match_idx == _active_backdrop_zone_idx):
 		return
 	_active_backdrop_zone_idx = match_idx
 	var z: Dictionary = _backdrop_zones[match_idx]
-	var mode: StringName = StringName(str(z.get("biome_mode", "tomb")))
-	var pano: String = str(z.get("backdrop_path", ""))
+	var mode: StringName = StringName(str(z.get("biome_mode", z.get("mode", "tomb"))))
+	var pano: String = str(z.get("backdrop_path", z.get("path", "")))
 	var y_off: float = float(z.get("backdrop_y_offset", 0.8))
 	var sc: float = float(z.get("backdrop_scale", 0.92))
 	var bt: Color = Color.from_string(str(z.get("backdrop_tint", "#FFFFFF")), Color.WHITE)
@@ -535,31 +550,53 @@ func _floor_top_y_under_x(x_val: float) -> float:
 	return 0.0
 
 
+func _add_brace(node_name: String, p1: Vector3, p2: Vector3, thick: float, mat: StandardMaterial3D) -> void:
+	var diff: Vector3 = p2 - p1
+	var length: float = diff.length()
+	if length < 0.05:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = Vector3(length, thick, thick)
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = (p1 + p2) * 0.5
+	mi.rotation.z = atan2(diff.y, diff.x)
+	world_root.add_child(mi)
+
+
 func _build_traversals() -> void:
+	var is_industrial_biome: bool = level_num in [3, 4, 9, 10, 11, 12]
+	var frame_mat: StandardMaterial3D = _mat_iron_frame if is_industrial_biome else _mat_wall
+	var accent_mat: StandardMaterial3D = _mat_steel if is_industrial_biome else _mat_brass
+
 	for wr_raw: Variant in level_data.get("wall_runs", []):
 		var wr: Dictionary = wr_raw as Dictionary
+		var wr_id: String = str(wr.get("id", "WallRun"))
 		var xs: float = float(wr.get("x_start", 0.0))
 		var xe: float = float(wr.get("x_end", 10.0))
 		var base_y: float = float(wr.get("base_y", 0.5))
 		var h: float = float(wr.get("height", 3.6))
 		var cx: float = (xs + xe) * 0.5
 		var w: float = xe - xs
-		var wall := _add_box(str(wr.get("id", "WallRun")), Vector3(cx, base_y + h * 0.5, -0.95), Vector3(w, h, 0.42), _mat_wall, 32)
-		# Ground elevated wall-run slabs down to deck level so zero panels visually float.
+		# Add recessed biome-matched pit backing beneath every wall-run span (zero black void).
+		_add_box(wr_id + "_PitBack", Vector3(cx, -5.2, -2.05), Vector3(w + 1.6, 10.5, 0.4), _mat_pit_back, 0)
+		var wall := _add_box(wr_id, Vector3(cx, base_y + h * 0.5, -0.95), Vector3(w, h, 0.42), _mat_wall, 32)
+		# Grounded retaining piers framing takeoff & landing edges into the pit shaft.
+		_add_box(wr_id + "_SupportL", Vector3(xs + 0.15, base_y * 0.5 - 1.2, -0.98), Vector3(0.95, base_y + 2.8, 0.58), frame_mat, 0)
+		_add_box(wr_id + "_SupportR", Vector3(xe - 0.15, base_y * 0.5 - 1.2, -0.98), Vector3(0.95, base_y + 2.8, 0.58), frame_mat, 0)
 		if base_y > 0.08:
-			var sup_mat: StandardMaterial3D = _mat_steel
-			_add_box(str(wr.get("id", "WallRun")) + "_SupportL", Vector3(xs + 0.55, base_y * 0.5, -0.95), Vector3(0.45, base_y, 0.36), sup_mat, 0)
-			_add_box(str(wr.get("id", "WallRun")) + "_SupportR", Vector3(xe - 0.55, base_y * 0.5, -0.95), Vector3(0.45, base_y, 0.36), sup_mat, 0)
-			_add_box(str(wr.get("id", "WallRun")) + "_SupportC", Vector3(cx, base_y * 0.5, -0.95), Vector3(0.45, base_y, 0.36), sup_mat, 0)
+			_add_box(wr_id + "_SupportC", Vector3(cx, base_y * 0.5, -0.95), Vector3(0.36, base_y, 0.34), accent_mat, 0)
 		var scuff := MeshInstance3D.new()
 		var sm := BoxMesh.new()
-		sm.size = Vector3(w - 0.6, 0.14, 0.06)
+		sm.size = Vector3(w - 0.6, 0.07, 0.05)
 		scuff.mesh = sm
 		scuff.material_override = _mat_chalk
-		scuff.position = Vector3(0.0, 0.15, 0.24)
+		scuff.position = Vector3(0.0, 0.14, 0.24)
 		wall.add_child(scuff)
 		var zone := WallRunZone.new()
-		zone.name = str(wr.get("id", "WallRun")) + "_Zone"
+		zone.name = wr_id + "_Zone"
 		zone.position = Vector3(cx, base_y + h * 0.5, -0.45)
 		var cs := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
@@ -579,13 +616,18 @@ func _build_traversals() -> void:
 		var ly: float = float(lg.get("y", 2.6))
 		var lw: float = float(lg.get("width_m", 4.5))
 		var base_fl: float = _floor_top_y_under_x(lx)
-		var leg_h: float = maxf(0.5, (ly - 0.4) - base_fl)
+		var leg_h: float = maxf(0.6, (ly - 0.34) - base_fl)
 		var leg_cy: float = base_fl + leg_h * 0.5
-		var is_modern_ledge: bool = level_num in [3, 4, 9, 10, 11]
-		var ledge_mat: StandardMaterial3D = _mat_steel if is_modern_ledge else _mat_wall
-		var plat := _add_box(lid + "_Platform", Vector3(lx, ly - 0.2, -0.35), Vector3(lw, 0.4, 1.3), _mat_steel if is_modern_ledge else _mat_floor, 1)
-		_add_box(lid + "_LegL", Vector3(lx - lw * 0.42, leg_cy, -0.85), Vector3(0.26, leg_h, 0.26), ledge_mat, 0)
-		_add_box(lid + "_LegR", Vector3(lx + lw * 0.42, leg_cy, -0.85), Vector3(0.26, leg_h, 0.26), ledge_mat, 0)
+		var leg_lx: float = lx - lw * 0.42
+		var leg_rx: float = lx + lw * 0.42
+		var plat := _add_box(lid + "_Platform", Vector3(lx, ly - 0.17, -0.35), Vector3(lw, 0.34, 1.3), _mat_steel if is_industrial_biome else _mat_floor, 1)
+		_add_box(lid + "_Fascia", Vector3(lx, ly - 0.22, 0.29), Vector3(lw + 0.08, 0.12, 0.08), accent_mat, 0)
+		_add_box(lid + "_LegL", Vector3(leg_lx, leg_cy, -0.85), Vector3(0.24, leg_h, 0.24), frame_mat, 0)
+		_add_box(lid + "_LegR", Vector3(leg_rx, leg_cy, -0.85), Vector3(0.24, leg_h, 0.24), frame_mat, 0)
+		_add_box(lid + "_FootL", Vector3(leg_lx, base_fl + 0.05, -0.85), Vector3(0.56, 0.10, 0.56), accent_mat, 0)
+		_add_box(lid + "_FootR", Vector3(leg_rx, base_fl + 0.05, -0.85), Vector3(0.56, 0.10, 0.56), accent_mat, 0)
+		_add_brace(lid + "_BraceA", Vector3(leg_lx, base_fl + 0.16, -0.85), Vector3(leg_rx, ly - 0.38, -0.85), 0.08, frame_mat)
+		_add_brace(lid + "_BraceB", Vector3(leg_rx, base_fl + 0.16, -0.85), Vector3(leg_lx, ly - 0.38, -0.85), 0.08, frame_mat)
 		var ledge := ClimbableLedge.new()
 		ledge.name = lid
 		ledge.ledge_id = lid
@@ -603,9 +645,14 @@ func _build_traversals() -> void:
 		var top_y: float = float(ch.get("top_y", 6.0))
 		var length_m: float = float(ch.get("length_m", 4.2))
 		var ch_fl: float = _floor_top_y_under_x(cx)
-		var post_h: float = maxf(1.0, top_y - ch_fl)
-		_add_box(cid + "_Post", Vector3(cx + 0.65, ch_fl + post_h * 0.5, -0.9), Vector3(0.24, post_h, 0.24), _mat_steel, 0)
-		_add_box(cid + "_Boom", Vector3(cx + 0.30, top_y, -0.45), Vector3(1.1, 0.24, 0.9), _mat_steel, 0)
+		var post_x: float = cx + 0.92
+		var post_h: float = maxf(1.6, top_y - ch_fl)
+		_add_box(cid + "_Post", Vector3(post_x, ch_fl + post_h * 0.5, -1.22), Vector3(0.24, post_h, 0.24), frame_mat, 0)
+		_add_box(cid + "_Foot", Vector3(post_x, ch_fl + 0.05, -1.22), Vector3(0.60, 0.10, 0.60), accent_mat, 0)
+		_add_box(cid + "_Collar", Vector3(post_x, ch_fl + 0.55, -1.22), Vector3(0.32, 0.14, 0.32), accent_mat, 0)
+		_add_box(cid + "_Boom", Vector3((post_x + cx) * 0.5, top_y + 0.08, -0.58), Vector3(1.55, 0.22, 1.48), frame_mat, 0)
+		_add_box(cid + "_BoomCap", Vector3(cx, top_y + 0.08, 0.0), Vector3(0.34, 0.26, 0.34), accent_mat, 0)
+		_add_brace(cid + "_Gusset", Vector3(post_x, top_y - 1.05, -1.08), Vector3(cx + 0.16, top_y + 0.02, -0.18), 0.10, accent_mat)
 		var chain := ChainTraversal.new()
 		chain.name = cid
 		chain.position = Vector3(cx, top_y, 0.0)
@@ -622,10 +669,14 @@ func _build_traversals() -> void:
 
 	for uf_raw: Variant in level_data.get("unstable_floors", []):
 		var uf: Dictionary = uf_raw as Dictionary
+		var uf_x: float = float(uf.get("x", 0.0))
+		var uf_w: float = float(uf.get("w", 3.0))
+		# Ensure carved recessed backing below every unstable floor slab so collapse reveals shaft depth.
+		_add_box(str(uf.get("id", "UnstableSlab")) + "_PitBack", Vector3(uf_x, -5.2, -2.05), Vector3(uf_w + 1.2, 10.5, 0.4), _mat_pit_back, 0)
 		var seg := CrumblingSlab.new()
 		seg.name = str(uf.get("id", "UnstableSlab"))
-		seg.position = Vector3(float(uf.get("x", 0.0)), float(uf.get("y", -0.25)), 0.0)
-		seg.size_m = Vector3(float(uf.get("w", 3.0)), float(uf.get("h", 0.65)), 3.6)
+		seg.position = Vector3(uf_x, float(uf.get("y", -0.25)), 0.0)
+		seg.size_m = Vector3(uf_w, float(uf.get("h", 0.65)), 3.6)
 		seg.crumble_delay_sec = float(uf.get("delay_s", 0.72))
 		seg.auto_reform = bool(uf.get("auto_reform", false))
 		seg.visual_skin = StringName(str(uf.get("skin", "stone")))
@@ -643,17 +694,24 @@ func _build_gates_levers_puzzles() -> void:
 		var h: float = float(g.get("h", 3.6))
 		var gx: float = float(g.get("x", 0.0))
 		var gy: float = float(g.get("y", h * 0.5))
+		var floor_y: float = _floor_top_y_under_x(gx)
+		var is_tomb: bool = str(g.get("style", "iron")) == "tomb"
 		var body := _add_box(gid, Vector3(gx, gy, 0.0), Vector3(w, h, 3.8), _mat_steel, 1)
-		var g_tex_path: String = "res://assets/sprites/props/prop_tomb_door_side.png" if str(g.get("style", "iron")) == "tomb" else "res://assets/sprites/props/prop_iron_gate_side.png"
+		var g_tex_path: String = "res://assets/sprites/props/prop_tomb_door_side.png" if is_tomb else "res://assets/sprites/props/prop_iron_gate_side.png"
 		if ResourceLoader.exists(g_tex_path):
 			var sp := Sprite3D.new()
 			sp.texture = load(g_tex_path) as Texture2D
-			sp.pixel_size = 0.0064
+			sp.pixel_size = 0.0066
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			sp.position = Vector3(0.0, -0.10, 0.0)
 			body.add_child(sp)
 			for c: Node in body.get_children():
 				if c is MeshInstance3D:
 					(c as MeshInstance3D).visible = false
+		# Grounded threshold track sill & rear door jamb anchoring every 3/4 gate cleanly to floor.
+		var sill_mat: StandardMaterial3D = _mat_wall if is_tomb else _mat_iron_frame
+		_add_box(gid + "_Sill", Vector3(gx, floor_y + 0.025, -0.05), Vector3(0.42, 0.05, 3.6), sill_mat, 0)
+		_add_box(gid + "_JambBack", Vector3(gx, floor_y + h * 0.5, -1.78), Vector3(0.62, h + 0.1, 0.36), _mat_wall if is_tomb else _mat_iron_frame, 0)
 		_gates[gid] = body
 		_gate_open_offsets[gid] = float(g.get("open_offset_y", 4.6))
 		_gate_open_state[gid] = false
@@ -715,9 +773,10 @@ func _build_gates_levers_puzzles() -> void:
 			var b_end: float = float(cd.get("bridge_end_y", -0.15))
 			var bw: float = float(cd.get("bridge_w", 2.8))
 			var slab := _add_box(pid + "_CounterweightSlab", Vector3(sx, s_start, -1.05), Vector3(1.15, 1.45, 0.9), _mat_wall, 0)
-			# Attach overhead iron guide chain so counterweight never visually floats in mid-air.
-			var guide_chain := _add_box(pid + "_CounterweightChain", Vector3(sx, s_start + 2.4, -1.05), Vector3(0.14, 4.8, 0.14), _mat_steel, 0)
+			_add_box(pid + "_CwCollar", Vector3(0.0, 0.0, 0.0), Vector3(1.26, 0.16, 0.98), _mat_brass, 0).reparent(slab, false)
+			var guide_chain := _add_box(pid + "_CounterweightChain", Vector3(sx, s_start + 2.4, -1.05), Vector3(0.12, 4.8, 0.12), _mat_iron_frame, 0)
 			guide_chain.name = pid + "_CounterweightChain"
+			_add_box(pid + "_CwPulleyCap", Vector3(sx, s_start + 4.8, -1.05), Vector3(0.75, 0.24, 0.56), _mat_brass, 0)
 			var bridge := _add_box(pid + "_CounterweightBridge", Vector3(bx, b_start, 0.0), Vector3(bw, 0.36, 2.2), _mat_steel, 1)
 			_puzzle_counterweights[pid] = {
 				"slab": slab, "s_end": s_end,
@@ -776,7 +835,21 @@ func _build_gates_levers_puzzles() -> void:
 			for ch: Node in ped.get_children():
 				if ch is MeshInstance3D:
 					(ch as MeshInstance3D).visible = false
-		_add_sign(pid + "_Hint", str(pz.get("hint_text", "PUZZLE")), Vector3(px, py + 1.8, -0.6), Color(0.65, 0.90, 1.0))
+		# Display sculpted carved stone/bronze sequence medallions above the puzzle stand.
+		if pz_skin != "pressure" or seq.size() >= 2:
+			for di: int in seq.size():
+				var d_path: String = "res://assets/sprites/props/puzzle_dials/prop_dial_%s.png" % seq[di]
+				if not ResourceLoader.exists(d_path):
+					continue
+				var dx: float = px + (float(di) - float(seq.size() - 1) * 0.5) * 0.78
+				var dsp := Sprite3D.new()
+				dsp.name = "%s_Medallion_%s" % [pid, seq[di]]
+				dsp.texture = load(d_path) as Texture2D
+				dsp.pixel_size = 0.0026
+				dsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+				dsp.position = Vector3(dx, py + 1.15, -0.78)
+				world_root.add_child(dsp)
+		_add_sign(pid + "_Hint", str(pz.get("hint_text", "PUZZLE")), Vector3(px, py + 2.05, -0.6), Color(0.95, 0.84, 0.44))
 		var choices: Array[String] = []
 		var raw_choices: Array = pz.get("choices", [])
 		if raw_choices.is_empty():
@@ -846,12 +919,16 @@ func _build_traps_and_hazards() -> void:
 				_trap_controller.register_trap(fs)
 			"turret":
 				var t_body := _add_box(tid, Vector3(tx, ty + 0.9, -0.5), Vector3(0.9, 1.8, 0.9), _mat_steel, 0)
+				_add_box(tid + "_BasePlate", Vector3(tx, ty + 0.06, -0.5), Vector3(1.15, 0.12, 0.95), _mat_iron_frame, 0)
 				if ResourceLoader.exists("res://assets/sprites/props/prop_turret.png"):
 					var tsp := Sprite3D.new()
 					tsp.texture = load("res://assets/sprites/props/prop_turret.png") as Texture2D
 					tsp.pixel_size = 0.0042
 					tsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 					t_body.add_child(tsp)
+					for tc: Node in t_body.get_children():
+						if tc is MeshInstance3D:
+							(tc as MeshInstance3D).visible = false
 				var beam := MeshInstance3D.new()
 				var qm := QuadMesh.new()
 				qm.size = Vector2(float(tr.get("range_m", 9.0)), 0.14)
@@ -1359,7 +1436,7 @@ func _build_enemies() -> void:
 			var post_top_y: float = perch_y - 0.13
 			var ph: float = maxf(1.2, post_top_y - post_bottom_y)
 			for side_l: float in [-1.0, 1.0]:
-				_add_box(inst.name + ("_PerchPostL" if side_l < 0.0 else "_PerchPostR"), Vector3(px + side_l * 1.32, post_bottom_y + ph * 0.5, pz - 0.35), Vector3(0.24, ph, 0.24), _mat_steel, 0)
+				_add_box(inst.name + ("_PerchPost" if side_l < 0.0 else "_PerchPostR"), Vector3(px + side_l * 1.32, post_bottom_y + ph * 0.5, pz - 0.35), Vector3(0.24, ph, 0.24), _mat_steel, 0)
 			var diag_len: float = Vector2(2.64, ph * 0.86).length()
 			var diag_ang: float = atan2(ph * 0.86, 2.64)
 			for bs: float in [-1.0, 1.0]:

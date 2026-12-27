@@ -64,8 +64,16 @@
       "style": "floor"
     },
     {
-      "id": "GunshipArena",
+      "id": "GunshipArena_West",
       "x_start": 24.0,
+      "x_end": 29.5,
+      "top_y": 0.0,
+      "thickness": 1.4,
+      "style": "steel"
+    },
+    {
+      "id": "GunshipArena",
+      "x_start": 38.0,
       "x_end": 84.0,
       "top_y": 0.0,
       "thickness": 1.4,
@@ -80,16 +88,48 @@
       "style": "floor"
     },
     {
-      "id": "W2_L10_DeckA",
+      "id": "RigGantry_West",
       "x_start": 120.0,
+      "x_end": 148.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "WreckageSpan_Deck",
+      "x_start": 151.8,
+      "x_end": 180.0,
+      "top_y": 0.5,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "EscapeSpur_Landing",
+      "x_start": 183.5,
       "x_end": 212.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
     {
-      "id": "W3_L10_DeckB",
+      "id": "CliffDrop_Takeoff",
       "x_start": 224.2,
+      "x_end": 243.2,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "Derailment_Bridge",
+      "x_start": 251.7,
+      "x_end": 284.7,
+      "top_y": 0.3,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "QuarryEscape_Deck",
+      "x_start": 284.7,
       "x_end": 318.2,
       "top_y": 0.0,
       "thickness": 1.2,
@@ -100,17 +140,17 @@
   "wall_runs": [
     {
       "id": "QuarryFlankWall",
-      "x_start": 40.0,
-      "x_end": 52.0,
+      "x_start": 29.0,
+      "x_end": 38.5,
       "base_y": 0.6,
       "height": 3.4,
       "weight_shift_required": false
     },
     {
       "id": "W3_L10_WallRun",
-      "x_start": 240.2,
-      "x_end": 250.2,
-      "base_y": 0.4,
+      "x_start": 242.7,
+      "x_end": 252.2,
+      "base_y": 0.65,
       "height": 3.5
     }
   ],
@@ -137,7 +177,7 @@
   "chains": [
     {
       "id": "QuarryRigChain",
-      "x": 35.0,
+      "x": 27.2,
       "top_y": 6.6,
       "length_m": 4.1,
       "variant": "swing",
@@ -300,7 +340,7 @@
       "id": "W2_L10_PendulumA",
       "type": "pendulum",
       "x": 159.0,
-      "y": 0.0,
+      "y": 0.5,
       "damage": 22,
       "phase_offset": 0.5
     },
@@ -315,7 +355,7 @@
       "id": "W3_L10_SpikesB",
       "type": "spikes",
       "x": 254.2,
-      "y": 0.0,
+      "y": 0.3,
       "width_m": 2.8,
       "damage": 20,
       "phase_offset": 0.4
@@ -394,8 +434,8 @@
       },
       {
         "id": "s1r_l10_coin_04",
-        "x": 45.0,
-        "y": 2.2,
+        "x": 33.8,
+        "y": 2.35,
         "value": 20
       },
       {
@@ -548,14 +588,14 @@
       "id": "w2_l10_e3",
       "archetype": "breacher_shotgun",
       "x": 172.0,
-      "y": 0.12,
+      "y": 0.62,
       "hp": 115,
       "gate_unlock_id": "W2_L10_Gate"
     },
     {
       "id": "w2_l10_e4",
       "archetype": "cultist_brute",
-      "x": 182.0,
+      "x": 185.0,
       "y": 0.12,
       "hp": 165,
       "gate_unlock_id": "W2_L10_Gate"
@@ -563,7 +603,7 @@
     {
       "id": "w3_l10_e1",
       "archetype": "ironwing_rifle",
-      "x": 243.2,
+      "x": 254.2,
       "y": 2.2,
       "hp": 85,
       "gate_unlock_id": "W3_L10_ExitGate",
@@ -573,7 +613,7 @@
       "id": "w3_l10_e2",
       "archetype": "breacher_shotgun",
       "x": 259.2,
-      "y": 0.12,
+      "y": 0.42,
       "hp": 115,
       "gate_unlock_id": "W3_L10_ExitGate"
     },
@@ -581,7 +621,7 @@
       "id": "w3_l10_e3",
       "archetype": "cultist_brute",
       "x": 272.2,
-      "y": 0.12,
+      "y": 0.42,
       "hp": 165,
       "gate_unlock_id": "W3_L10_ExitGate"
     },

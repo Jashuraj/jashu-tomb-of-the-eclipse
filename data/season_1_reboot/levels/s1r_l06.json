@@ -110,16 +110,48 @@
       "style": "floor"
     },
     {
-      "id": "W2_L06_DeckA",
+      "id": "QuarryVault_Approach",
       "x_start": 106.0,
+      "x_end": 135.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "WardenHall_Terrace",
+      "x_start": 138.5,
+      "x_end": 171.0,
+      "top_y": 0.45,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "DeepCrypt_Threshold",
+      "x_start": 174.0,
       "x_end": 198.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
-      "id": "W3_L06_DeckB",
+      "id": "ChasmBrink_Takeoff",
       "x_start": 210.2,
+      "x_end": 225.7,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "ClueShaft_Bridge",
+      "x_start": 234.2,
+      "x_end": 264.2,
+      "top_y": 0.35,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "SanctumExit_Deck",
+      "x_start": 264.2,
       "x_end": 304.2,
       "top_y": 0.0,
       "thickness": 1.2,
@@ -130,9 +162,9 @@
   "wall_runs": [
     {
       "id": "W3_L06_WallRun",
-      "x_start": 226.2,
-      "x_end": 236.2,
-      "base_y": 0.4,
+      "x_start": 225.2,
+      "x_end": 234.7,
+      "base_y": 0.7,
       "height": 3.5
     }
   ],
@@ -262,7 +294,7 @@
       "id": "W2_L06_PendulumA",
       "type": "pendulum",
       "x": 145.0,
-      "y": 0.0,
+      "y": 0.45,
       "damage": 22,
       "phase_offset": 0.5
     },
@@ -277,7 +309,7 @@
       "id": "W3_L06_SpikesB",
       "type": "spikes",
       "x": 240.2,
-      "y": 0.0,
+      "y": 0.35,
       "width_m": 2.8,
       "damage": 20,
       "phase_offset": 0.4
@@ -481,7 +513,7 @@
       "id": "w2_l06_e2",
       "archetype": "scarab_swarm",
       "x": 140.0,
-      "y": 0.12,
+      "y": 0.57,
       "hp": 70,
       "gate_unlock_id": "W2_L06_Gate"
     },
@@ -489,7 +521,7 @@
       "id": "w2_l06_e3",
       "archetype": "cultist_brute",
       "x": 158.0,
-      "y": 0.12,
+      "y": 0.57,
       "hp": 165,
       "gate_unlock_id": "W2_L06_Gate"
     },
@@ -505,8 +537,8 @@
     {
       "id": "w3_l06_e1",
       "archetype": "scarab_swarm",
-      "x": 229.2,
-      "y": 0.12,
+      "x": 236.7,
+      "y": 0.47,
       "hp": 70,
       "gate_unlock_id": "W3_L06_ExitGate"
     },
@@ -514,7 +546,7 @@
       "id": "w3_l06_e2",
       "archetype": "cultist_brute",
       "x": 245.2,
-      "y": 0.12,
+      "y": 0.47,
       "hp": 165,
       "gate_unlock_id": "W3_L06_ExitGate"
     },

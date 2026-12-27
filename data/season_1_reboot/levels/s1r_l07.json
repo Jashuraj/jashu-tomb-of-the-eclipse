@@ -63,10 +63,18 @@
       "style": "floor"
     },
     {
-      "id": "W2_L07_DeckA",
+      "id": "TrainingSpur_Approach",
       "x_start": 96.0,
-      "x_end": 160.0,
+      "x_end": 124.0,
       "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "MaintenanceSpur_Deck",
+      "x_start": 124.0,
+      "x_end": 160.0,
+      "top_y": 0.35,
       "thickness": 1.2,
       "style": "floor"
     }
@@ -263,7 +271,7 @@
       "id": "w2_l07_e1",
       "archetype": "smuggler_melee",
       "x": 134.0,
-      "y": 0.12,
+      "y": 0.47,
       "hp": 80
     }
   ],

@@ -10,7 +10,11 @@ const TEX_SHARD: String = "res://assets/sprites/ui/egyptian_hud/hud_icon_shard.p
 const GOLD_BRIGHT := Color(0.98, 0.84, 0.44, 1.0)
 const GOLD_BORDER := Color(0.88, 0.68, 0.30, 0.92)
 const GOLD_DIM := Color(0.76, 0.56, 0.24, 0.42)
+const CRIMSON_BRIGHT := Color(0.96, 0.38, 0.32, 1.0)
+const CRIMSON_BORDER := Color(0.80, 0.22, 0.18, 0.92)
+const TEAL_ACCENT := Color(0.32, 0.88, 0.84, 1.0)
 const OBSIDIAN_BG := Color(0.036, 0.028, 0.022, 0.96)
+const OBSIDIAN_CRIMSON := Color(0.048, 0.018, 0.016, 0.96)
 const CARD_BG := Color(0.056, 0.044, 0.032, 0.94)
 
 
@@ -202,6 +206,92 @@ static func style_maxed_badge_btn(btn: Button) -> void:
 	btn.add_theme_font_size_override("font_size", 12)
 
 
+static func style_danger_btn(btn: Button, font_size: int = 12) -> void:
+	btn.add_theme_stylebox_override("normal", make_btn_style(Color(0.24, 0.055, 0.050, 0.98), CRIMSON_BORDER, 2, 0.22))
+	btn.add_theme_stylebox_override("hover", make_btn_style(Color(0.36, 0.085, 0.072, 1.0), Color(1.0, 0.48, 0.38, 1.0), 2, 0.34))
+	btn.add_theme_stylebox_override("pressed", make_btn_style(Color(0.16, 0.036, 0.032, 1.0), CRIMSON_BRIGHT, 2, 0.10))
+	btn.add_theme_stylebox_override("focus", make_btn_style(Color(0.30, 0.070, 0.062, 1.0), Color(1.0, 0.48, 0.38, 1.0), 2, 0.28))
+	btn.add_theme_stylebox_override("disabled", make_btn_style(Color(0.08, 0.05, 0.05, 0.70), Color(0.42, 0.24, 0.22, 0.40), 1, 0.0))
+	btn.add_theme_color_override("font_color", Color(1.0, 0.90, 0.86, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.92, 1.0))
+	btn.add_theme_color_override("font_pressed_color", CRIMSON_BRIGHT)
+	btn.add_theme_color_override("font_disabled_color", Color(0.60, 0.48, 0.46, 0.65))
+	btn.add_theme_font_size_override("font_size", font_size)
+	var fnt: Font = EclipseAAATheme.get_display_font()
+	if fnt != null:
+		btn.add_theme_font_override("font", fnt)
+
+
+static func style_banner_pill(panel: PanelContainer, accent: Color = GOLD_BORDER, pad_x: float = 18.0, pad_y: float = 8.0) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.036, 0.028, 0.020, 0.92)
+	sb.border_color = Color(accent.r, accent.g, accent.b, 0.86)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
+	sb.shadow_size = 8
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	panel.add_theme_stylebox_override("panel", sb)
+
+
+static func wrap_with_temple_frame(panel: PanelContainer, pad_x: int, pad_y: int, accent: Color = GOLD_BORDER, bg: Color = OBSIDIAN_BG) -> MarginContainer:
+	## Moves existing direct children under an InnerPad MarginContainer so TempleOrnament
+	## aligns cleanly flush to the outer PanelContainer border without clipping content.
+	var existing_pad: MarginContainer = panel.get_node_or_null("InnerPad") as MarginContainer
+	if existing_pad != null:
+		return existing_pad
+	panel.add_theme_stylebox_override("panel", make_panel_style(0.0, 0.0, accent, bg))
+	var old_children: Array[Node] = []
+	for ch: Node in panel.get_children():
+		if ch.name != "TempleOrnament":
+			old_children.append(ch)
+	var pad := MarginContainer.new()
+	pad.name = "InnerPad"
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad.add_theme_constant_override("margin_left", pad_x)
+	pad.add_theme_constant_override("margin_right", pad_x)
+	pad.add_theme_constant_override("margin_top", pad_y)
+	pad.add_theme_constant_override("margin_bottom", pad_y)
+	panel.add_child(pad)
+	for ch: Node in old_children:
+		panel.remove_child(ch)
+		pad.add_child(ch)
+	attach_panel_ornament(panel, accent)
+	return pad
+
+
+static func replace_divider_with_temple(div_node: Node, accent: Color = GOLD_BRIGHT) -> void:
+	if div_node == null or not is_instance_valid(div_node):
+		return
+	var parent_n: Node = div_node.get_parent()
+	if parent_n == null:
+		return
+	var idx: int = div_node.get_index()
+	var tdiv := TempleDivider.new(12.0)
+	tdiv.accent = accent
+	tdiv.name = div_node.name
+	parent_n.add_child(tdiv)
+	parent_n.move_child(tdiv, idx)
+	parent_n.remove_child(div_node)
+	div_node.queue_free()
+
+
+static func add_temple_embers_behind(root_ctrl: Control, sibling_after: Node) -> TempleEmbers:
+	var existing: TempleEmbers = root_ctrl.get_node_or_null("TempleEmbers") as TempleEmbers
+	if existing != null:
+		return existing
+	var embers := TempleEmbers.new()
+	embers.name = "TempleEmbers"
+	embers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root_ctrl.add_child(embers)
+	if sibling_after != null:
+		root_ctrl.move_child(embers, sibling_after.get_index() + 1)
+	return embers
+
+
 static func attach_panel_ornament(panel: PanelContainer, accent: Color = GOLD_BORDER) -> void:
 	var orn := TemplePanelFrame.new()
 	orn.name = "TempleOrnament"
@@ -210,11 +300,13 @@ static func attach_panel_ornament(panel: PanelContainer, accent: Color = GOLD_BO
 	panel.add_child(orn)
 
 
-static func build_crest_header(parent_vb: VBoxContainer, title_txt: String, sub_txt: String = "", crest_h: float = 42.0) -> void:
+static func build_crest_header(parent_vb: VBoxContainer, title_txt: String, sub_txt: String = "", crest_h: float = 42.0, crest_tint: Color = Color.WHITE, title_col: Color = GOLD_BRIGHT) -> void:
 	if ResourceLoader.exists(TEX_CREST):
 		var c_row := CenterContainer.new()
+		c_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var crest := TextureRect.new()
 		crest.texture = load(TEX_CREST) as Texture2D
+		crest.modulate = crest_tint
 		crest.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 		crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		crest.custom_minimum_size = Vector2(crest_h * 3.8, crest_h)
@@ -225,13 +317,15 @@ static func build_crest_header(parent_vb: VBoxContainer, title_txt: String, sub_
 	var tag := Label.new()
 	tag.text = title_txt
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	EclipseAAATheme.style_header(tag, 18, GOLD_BRIGHT)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	EclipseAAATheme.style_header(tag, 18, title_col)
 	parent_vb.add_child(tag)
 
 	if not sub_txt.is_empty():
 		var sub := Label.new()
 		sub.text = sub_txt
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sub.add_theme_color_override("font_color", Color(0.84, 0.78, 0.64, 0.90))
 		sub.add_theme_font_size_override("font_size", 12)
 		parent_vb.add_child(sub)

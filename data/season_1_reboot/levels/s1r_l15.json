@@ -101,16 +101,48 @@
       "style": "floor"
     },
     {
-      "id": "W2_L15_DeckA",
+      "id": "ShrineVestibule_Entry",
       "x_start": 124.0,
-      "x_end": 216.0,
+      "x_end": 155.5,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
-      "id": "W3_L15_DeckB",
+      "id": "CrawlerGallery_Deck",
+      "x_start": 159.0,
+      "x_end": 186.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "GuardianBridge_Landing",
+      "x_start": 189.2,
+      "x_end": 216.0,
+      "top_y": 0.45,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "ShrineChasm_Takeoff",
       "x_start": 228.2,
+      "x_end": 242.7,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "BrokenSeal_Walk",
+      "x_start": 251.2,
+      "x_end": 281.2,
+      "top_y": 0.35,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "ShardChamber_Exit",
+      "x_start": 281.2,
       "x_end": 322.2,
       "top_y": 0.0,
       "thickness": 1.2,
@@ -121,9 +153,9 @@
   "wall_runs": [
     {
       "id": "W3_L15_WallRun",
-      "x_start": 244.2,
-      "x_end": 254.2,
-      "base_y": 0.4,
+      "x_start": 242.2,
+      "x_end": 251.7,
+      "base_y": 0.7,
       "height": 3.5
     }
   ],
@@ -217,7 +249,7 @@
     {
       "id": "W2_L15_Gate",
       "x": 210.0,
-      "y": 1.85,
+      "y": 2.3,
       "w": 0.55,
       "h": 3.7,
       "style": "tomb"
@@ -235,7 +267,7 @@
     {
       "id": "w2_l15_lever",
       "x": 204.0,
-      "y": 0.0,
+      "y": 0.45,
       "unlocks_gate_id": "W2_L15_Gate",
       "label": "OVERRIDE BULKHEAD"
     }
@@ -308,14 +340,14 @@
       "id": "W2_L15_FallA",
       "type": "falling_stone",
       "x": 196.0,
-      "y": 0.0,
+      "y": 0.45,
       "damage": 20
     },
     {
       "id": "W3_L15_SpikesB",
       "type": "spikes",
       "x": 258.2,
-      "y": 0.0,
+      "y": 0.35,
       "width_m": 2.8,
       "damage": 20,
       "phase_offset": 0.4
@@ -559,7 +591,7 @@
     {
       "id": "w2_l15_e2",
       "archetype": "tomb_crawler",
-      "x": 158.0,
+      "x": 154.0,
       "y": 0.12,
       "hp": 95,
       "gate_unlock_id": "W2_L15_Gate"
@@ -584,8 +616,8 @@
     {
       "id": "w3_l15_e1",
       "archetype": "tomb_crawler",
-      "x": 247.2,
-      "y": 0.12,
+      "x": 253.7,
+      "y": 0.47,
       "hp": 95,
       "gate_unlock_id": "W3_L15_ExitGate"
     },
@@ -593,7 +625,7 @@
       "id": "w3_l15_e2",
       "archetype": "khopesh_guardian",
       "x": 263.2,
-      "y": 0.12,
+      "y": 0.47,
       "hp": 140,
       "gate_unlock_id": "W3_L15_ExitGate"
     },
