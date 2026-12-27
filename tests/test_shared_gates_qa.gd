@@ -103,7 +103,7 @@ func _run() -> void:
 			var sill_diff: float = absf(sill_top_y - (floor_y + 0.05))
 
 			# 3. Verify rotation & texture matching style
-			var expected_rot: float = 0.0 if style == "tomb" else -74.0
+			var expected_rot: float = -80.0 if style == "tomb" else -74.0
 			var rot_ok: bool = absf(sp.rotation_degrees.y - expected_rot) <= 0.5
 			if style == "tomb":
 				tomb_gates += 1

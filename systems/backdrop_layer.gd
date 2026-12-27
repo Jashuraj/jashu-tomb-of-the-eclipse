@@ -9,14 +9,15 @@ const PANORAMA_Z: float = -28.0
 const PARALLAX_MID_Z: float = -18.0
 const PARALLAX_FG_Z: float = 2.35
 const PARALLAX_RATE: float = 0.14
-const PARALLAX_MID_RATE: float = 0.28
-const PARALLAX_FG_RATE: float = 1.24
+const PARALLAX_SKY_RATE: float = 0.04
+const PARALLAX_MID_RATE: float = 0.24
+const PARALLAX_FG_RATE: float = 1.28
 const PARALLAX_MAX_SHIFT: float = 12.0
 const LEVEL_MID_X: float = 96.0
 const HARBOR_HORIZON_UV_Y: float = 0.64
 const PX_DIR: String = "res://assets/textures/parallax/"
-const MID_TILE_W: float = 34.0
-const MID_TILE_H: float = 14.6
+const MID_TILE_W: float = 39.2
+const MID_TILE_H: float = 16.8
 const FG_TILE_W: float = 28.4
 const FG_TILE_H: float = 7.1
 
@@ -25,8 +26,8 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l01_harbor_mid.png",
 		"fg": PX_DIR + "px_l01_harbor_fg.png",
-		"mid_y": 2.8,
-		"mid_alpha": 0.98,
+		"mid_y": 2.1,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l01_cargo_hold_interior.png": {
 		"sky": "",
@@ -37,23 +38,23 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": "",
 		"mid": PX_DIR + "px_l02_museum_mid.png",
 		"fg": PX_DIR + "px_l02_museum_fg.png",
-		"mid_y": 4.4,
-		"mid_alpha": 0.56,
-		"sky_tint": Color(0.92, 0.90, 0.88, 1.0),
+		"mid_y": 3.8,
+		"mid_alpha": 0.48,
+		"sky_tint": Color(0.95, 0.93, 0.90, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l3_viaduct_chase.png": {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l03_viaduct_mid.png",
 		"fg": PX_DIR + "px_l03_viaduct_fg.png",
-		"mid_y": 3.8,
-		"mid_alpha": 0.98,
+		"mid_y": 1.4,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l4_auction_ship.png": {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l04_ship_mid.png",
 		"fg": PX_DIR + "px_l04_ship_fg.png",
-		"mid_y": 3.2,
-		"mid_alpha": 0.98,
+		"mid_y": 2.0,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l04_ship_vault_interior.png": {
 		"sky": "",
@@ -64,14 +65,14 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_bent_exterior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
-		"mid_y": 3.6,
-		"mid_alpha": 0.98,
+		"mid_y": 2.2,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l7_the_angle_breaks.png": {
 		"sky": "",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
-		"mid_y": 3.8,
+		"mid_y": 3.0,
 		"mid_alpha": 0.72,
 		"sky_tint": Color(0.76, 0.72, 0.66, 1.0),
 	},
@@ -79,7 +80,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": "",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
-		"mid_y": 3.8,
+		"mid_y": 3.0,
 		"mid_alpha": 0.70,
 		"sky_tint": Color(0.74, 0.70, 0.64, 1.0),
 	},
@@ -87,29 +88,29 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": "",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
-		"mid_y": 4.2,
-		"mid_alpha": 0.58,
+		"mid_y": 3.4,
+		"mid_alpha": 0.54,
 		"sky_tint": Color(0.84, 0.78, 0.70, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png": {
-		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
+		"sky": PX_DIR + "px_sky_dahshur_day.png",
 		"mid": PX_DIR + "px_l07_red_camp_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
-		"mid_y": 3.4,
-		"mid_alpha": 0.98,
+		"mid_y": 2.0,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l08_red_pyramid_exterior.png": {
-		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
+		"sky": PX_DIR + "px_sky_dahshur_day.png",
 		"mid": PX_DIR + "px_l07_red_camp_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
-		"mid_y": 3.5,
-		"mid_alpha": 0.98,
+		"mid_y": 2.0,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l9_red_pyramid.png": {
 		"sky": "",
 		"mid": PX_DIR + "px_l08_red_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
-		"mid_y": 3.8,
+		"mid_y": 3.0,
 		"mid_alpha": 0.74,
 		"sky_tint": Color(0.74, 0.68, 0.66, 1.0),
 	},
@@ -117,68 +118,69 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l09_quarry_mid.png",
 		"fg": PX_DIR + "px_l09_quarry_fg.png",
-		"mid_y": 3.6,
-		"mid_alpha": 0.98,
+		"mid_y": 2.0,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l10_gunship_rig_arena.png": {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l09_quarry_mid.png",
 		"fg": PX_DIR + "px_l09_quarry_fg.png",
-		"mid_y": 3.4,
-		"mid_alpha": 0.95,
+		"mid_y": 2.0,
+		"mid_alpha": 0.98,
 	},
 	"res://assets/textures/backgrounds/bg_l11_nile_barge_day.png": {
 		"sky": PX_DIR + "px_sky_nile_day.png",
 		"mid": PX_DIR + "px_l11_nile_day_mid.png",
 		"fg": PX_DIR + "px_l04_ship_fg.png",
-		"mid_y": 3.0,
-		"mid_alpha": 0.98,
+		"mid_y": 2.0,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l14_granite_cage.png": {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l12_prison_mid.png",
 		"fg": PX_DIR + "px_l09_quarry_fg.png",
-		"mid_y": 3.2,
-		"mid_alpha": 0.92,
-		"mid_tint": Color(0.76, 0.80, 0.84, 1.0),
+		"mid_y": 2.2,
+		"mid_alpha": 0.96,
+		"mid_tint": Color(0.84, 0.86, 0.90, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l16_forest_of_stones.png": {
 		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l13_sinai_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
-		"mid_y": 2.8,
-		"mid_alpha": 0.98,
+		"mid_y": 1.9,
+		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l17_first_alphabet.png": {
 		"sky": "",
 		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
-		"mid_y": 3.8,
-		"mid_alpha": 0.72,
+		"mid_y": 3.0,
+		"mid_alpha": 0.76,
 		"sky_tint": Color(0.76, 0.84, 0.86, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l18_turquoise_cave.png": {
 		"sky": "",
 		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
-		"mid_y": 3.8,
-		"mid_alpha": 0.70,
+		"mid_y": 3.0,
+		"mid_alpha": 0.74,
 		"sky_tint": Color(0.74, 0.86, 0.88, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l19_broken_seal.png": {
 		"sky": "",
-		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
+		"mid": PX_DIR + "px_l15_shrine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
-		"mid_y": 4.0,
-		"mid_alpha": 0.62,
-		"sky_tint": Color(0.80, 0.86, 0.88, 1.0),
+		"mid_y": 3.2,
+		"mid_alpha": 0.82,
+		"sky_tint": Color(0.76, 0.86, 0.88, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l20_oath_stone.png": {
-		"sky": PX_DIR + "px_sky_sinai_night.png",
+		"sky": PX_DIR + "px_sky_eclipse_summit.png",
 		"mid": PX_DIR + "px_l16_summit_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
-		"mid_y": 3.4,
-		"mid_alpha": 0.96,
+		"mid_y": 2.4,
+		"mid_alpha": 1.0,
+		"sky_y_bias": -10.5,
 	},
 }
 
@@ -263,7 +265,8 @@ func _make_strip_mat(tex_path: String, alpha: float, tiles_x: float, tint: Color
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
 	m.albedo_texture = load(tex_path) as Texture2D
 	m.albedo_color = Color(tint.r, tint.g, tint.b, alpha)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	var is_high: bool = str(SaveManager.get_settings().get("graphics_preset", "medium")) == "high"
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if is_high else BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.uv1_scale = Vector3(tiles_x, 0.992, 1.0)
 	m.uv1_offset = Vector3(0.0, 0.004, 0.0)
@@ -410,8 +413,9 @@ func _sync_parallax() -> void:
 	if _sky_quad != null:
 		if _sky_mat_scrolling != null:
 			_sky_quad.position.x = cx
-			_sky_quad.position.y = maxf(cy + 2.5, 4.0)
-			_sky_mat_scrolling.uv1_offset.x = fposmod(cx * 0.0022, 1.0)
+			_sky_quad.position.y = maxf(cy + 3.0, 4.4) + float(_active_kit.get("sky_y_bias", 0.0))
+			# Sky drifts slowly at 0.04x across repeating 120/1.4=85.7 m tile for true depth separation.
+			_sky_mat_scrolling.uv1_offset.x = fposmod((cx * PARALLAX_SKY_RATE) / (120.0 / 1.4), 1.0)
 		else:
 			# Enormous 120x68 camera-tracking vista guarantees 100% viewport fill (zero black voids top/bottom/behind).
 			var drift_x: float = clampf((cx - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
@@ -427,7 +431,7 @@ func _sync_parallax() -> void:
 				_sky_quad.position.y = cy + y_bias + _panorama_y_offset
 	if _mid_quad != null and _mid_quad.visible and _mid_mat != null:
 		_mid_quad.position.x = cx
-		_mid_quad.position.y = _mid_y_bias + (cy - 2.2) * 0.14
+		_mid_quad.position.y = _mid_y_bias
 		_mid_mat.uv1_offset.x = fposmod((cx * PARALLAX_MID_RATE) / MID_TILE_W, 1.0)
 	if _fg_quad != null and _fg_quad.visible and _fg_mat != null:
 		_fg_quad.position.x = cx

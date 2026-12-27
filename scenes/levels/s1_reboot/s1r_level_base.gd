@@ -334,10 +334,8 @@ func _init_materials(meta: Dictionary) -> void:
 	_mat_wall = _make_mat(str(meta.get("wall_texture", "")), Color(0.24, 0.22, 0.19, 1.0), 4.2, 0.84, w_tint)
 	_mat_steel = _make_mat("res://assets/textures/auction_ship/tex_ship_steel_deck.png", Color(0.32, 0.36, 0.42, 1.0), 3.0, 0.48)
 	_mat_steel.metallic = 0.28
-	_mat_iron_frame = StandardMaterial3D.new()
-	_mat_iron_frame.albedo_color = Color(0.30, 0.33, 0.38, 1.0)
+	_mat_iron_frame = _make_mat("res://assets/textures/auction_ship/tex_ship_steel_deck.png", Color(0.28, 0.31, 0.36, 1.0), 2.4, 0.48, Color(0.72, 0.76, 0.82, 1.0))
 	_mat_iron_frame.metallic = 0.36
-	_mat_iron_frame.roughness = 0.46
 	_mat_brass = StandardMaterial3D.new()
 	_mat_brass.albedo_color = Color(0.76, 0.58, 0.28, 1.0)
 	_mat_brass.metallic = 0.52
@@ -381,6 +379,7 @@ func _apply_level_lighting(meta: Dictionary) -> void:
 			we.environment.ambient_light_color = Color.from_string(str(vp["ambient_color"]), we.environment.ambient_light_color)
 		if vp.has("ambient_energy"):
 			we.environment.ambient_light_energy = float(vp["ambient_energy"])
+	SaveManager.apply_graphics_profile(get_viewport(), we)
 	var sun: DirectionalLight3D = get_node_or_null("SunLight") as DirectionalLight3D
 	if sun != null:
 		if vp.has("sun_color"):
@@ -740,18 +739,17 @@ func _build_gates_levers_puzzles() -> void:
 			sp.texture = load(g_tex_path) as Texture2D
 			sp.pixel_size = 0.0066
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-			sp.position = Vector3(0.0, 0.05 if not is_tomb else 0.02, 0.0)
-			if not is_tomb:
-				sp.rotation_degrees.y = -74.0
+			sp.position = Vector3(0.0, 0.05 if not is_tomb else -0.01, 0.0)
+			sp.rotation_degrees.y = -80.0 if is_tomb else -74.0
 			body.add_child(sp)
 			for c: Node in body.get_children():
 				if c is MeshInstance3D:
 					(c as MeshInstance3D).visible = false
-		# Grounded threshold track sill anchoring every gate flush to floor; compact rear socket avoids blocking opened gates.
+		# Grounded threshold track sill anchoring every gate flush to floor; low rear steel anchor keeps decks clean.
 		var sill_mat: StandardMaterial3D = _mat_wall if is_tomb else _mat_iron_frame
 		_add_box(gid + "_Sill", Vector3(gx, floor_y + 0.025, -0.05), Vector3(0.42, 0.05, 3.6), sill_mat, 0)
-		var jamb_h: float = 0.24 if not is_tomb else h + 0.1
-		_add_box(gid + "_JambBack", Vector3(gx, floor_y + jamb_h * 0.5, -1.78), Vector3(0.46 if not is_tomb else 0.62, jamb_h, 0.36), _mat_wall if is_tomb else _mat_iron_frame, 0)
+		var jamb_h: float = 0.12 if not is_tomb else h + 0.1
+		_add_box(gid + "_JambBack", Vector3(gx, floor_y + jamb_h * 0.5, -1.78), Vector3(0.42 if not is_tomb else 0.62, jamb_h, 0.32 if not is_tomb else 0.36), _mat_wall if is_tomb else _mat_iron_frame, 0)
 		_gates[gid] = body
 		_gate_base_y[gid] = body.position.y
 		_gate_open_offsets[gid] = float(g.get("open_offset_y", 4.6))
@@ -2335,10 +2333,7 @@ func _show_toast(msg: String, dur: float = 2.2) -> void:
 
 
 func _on_pit_fall() -> void:
-	if _trap_controller != null:
-		_trap_controller.reset_all()
-	CheckpointManager.respawn_player(player, level_num, default_spawn, 0.75)
-	_show_toast("RETURNED TO CHECKPOINT", 2.0)
+	_on_player_died("Mind the gap — time your jump, ledge grab, or chain transfer.")
 
 
 func _on_player_died(killer_tip: String) -> void:

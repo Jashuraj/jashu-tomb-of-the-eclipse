@@ -1,18 +1,41 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, unshaded;
 
-// Compatibility-safe animated night harbor water (pure procedural).
-uniform vec4 deep_color : source_color = vec4(0.032, 0.058, 0.095, 1.0);
-uniform vec4 crest_color : source_color = vec4(0.18, 0.28, 0.39, 1.0);
-uniform vec4 amber_color : source_color = vec4(0.95, 0.62, 0.22, 1.0);
-uniform float time_speed = 1.0;
+// Realistic cinematic harbor/Nile reflective water shader (gl_compatibility safe).
+// Computes analytic wave normals, Fresnel sky reflection, moon/lamp specular glints,
+// raindrop ripples, and soft horizon atmospheric fade.
+uniform vec4 deep_color : source_color = vec4(0.014, 0.028, 0.048, 1.0);
+uniform vec4 sky_refl_color : source_color = vec4(0.14, 0.23, 0.34, 1.0);
+uniform vec4 moon_color : source_color = vec4(0.76, 0.85, 0.96, 1.0);
+uniform vec4 amber_color : source_color = vec4(0.96, 0.62, 0.22, 1.0);
+uniform float time_speed = 0.85;
 
 varying vec3 v_world_pos;
 
 float hash21(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21));
-	p += dot(p, p + 45.32);
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 34.5);
 	return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm_wave(vec2 p, float t) {
+	float v = 0.0;
+	v += vnoise(p * 0.42 + vec2(t * 0.36, -t * 0.22)) * 0.48;
+	v += vnoise(p * 0.98 + vec2(-t * 0.48, t * 0.34)) * 0.30;
+	v += vnoise(p * 2.15 + vec2(t * 0.72, t * 0.56)) * 0.14;
+	v += vnoise(p * 4.40 + vec2(-t * 0.95, -t * 0.62)) * 0.08;
+	return v;
 }
 
 void vertex() {
@@ -22,41 +45,52 @@ void vertex() {
 void fragment() {
 	float t = TIME * time_speed;
 	vec2 wp = v_world_pos.xz;
+	// Finite-difference analytic water normal from layered FBM ripples.
+	float eps = 0.16;
+	float h0 = fbm_wave(wp, t);
+	float hx = fbm_wave(wp + vec2(eps, 0.0), t);
+	float hz = fbm_wave(wp + vec2(0.0, eps), t);
+	vec3 n = normalize(vec3((h0 - hx) * 1.45, 1.0, (h0 - hz) * 2.65));
 
-	// Multi-layered choppy wave heightfield for normal-like shading shimmer.
-	float w1 = sin(wp.x * 0.65 + t * 1.45 + cos(wp.y * 0.85 - t * 0.9) * 1.2);
-	float w2 = sin(wp.x * 1.35 - t * 1.85 + wp.y * 1.15);
-	float w3 = cos(wp.y * 2.40 + t * 2.10 - wp.x * 0.45);
-	float wave = (w1 * 0.48 + w2 * 0.32 + w3 * 0.20) * 0.5 + 0.5;
+	vec3 view_dir = normalize(CAMERA_POSITION_WORLD - v_world_pos);
+	float ndv = clamp(dot(n, view_dir), 0.0, 1.0);
+	float fresnel = pow(1.0 - ndv, 3.6);
+	fresnel = clamp(fresnel * 1.15 + 0.06, 0.06, 0.94);
 
-	// Subtle horizontal moonlit specular crests.
-	float crest = smoothstep(0.68, 0.96, wave);
-	float glint = smoothstep(0.84, 0.99, sin(wp.x * 2.1 + wp.y * 4.5 + t * 2.8) * 0.5 + 0.5) * crest;
+	// Reflected ray sky gradient (dark indigo zenith -> misty horizon + moon glow).
+	vec3 rdir = reflect(-view_dir, n);
+	float sky_up = clamp(rdir.y * 1.6 + 0.18, 0.0, 1.0);
+	vec3 refl = mix(sky_refl_color.rgb * 1.25, deep_color.rgb * 1.8, sky_up);
 
-	// Shimmering vertical warm amber port-light reflection streaks across water.
-	float lane = fract(wp.x * 0.055 + 0.15);
-	float streak_mask = smoothstep(0.11, 0.0, abs(lane - 0.5));
-	float streak_break = 0.55 + 0.45 * sin(wp.y * 2.6 + t * 3.1 + wp.x * 1.8);
-	float depth_fade = smoothstep(-26.0, -3.5, wp.y);
-	float amber = streak_mask * streak_break * (0.28 + 0.72 * crest) * (0.35 + 0.65 * depth_fade);
+	// Rippled moonlight specular path aligned opposite viewing angle.
+	vec3 moon_dir = normalize(vec3(-0.18, 0.24, -0.95));
+	float m_spec = pow(max(dot(rdir, moon_dir), 0.0), 42.0);
+	float m_broad = pow(max(dot(rdir, moon_dir), 0.0), 8.0) * 0.11;
+	vec3 col = mix(deep_color.rgb, refl, fresnel * 0.78);
+	col += moon_color.rgb * (m_spec * 0.48 + m_broad);
 
-	// Subtle expanding raindrop ripples blended softly into harbor surface.
-	vec2 cell_id = floor(wp * 0.65);
-	vec2 cell_uv = fract(wp * 0.65) - 0.5;
-	float h = hash21(cell_id);
-	float ring_t = fract(t * 0.60 + h * 7.3);
-	float dist = length(cell_uv - vec2((h - 0.5) * 0.30, (fract(h * 13.7) - 0.5) * 0.30));
-	float ring = smoothstep(0.055, 0.0, abs(dist - ring_t * 0.36)) * (1.0 - ring_t) * 0.14;
+	// Broken realistic amber harbor/Cairo shore-light vertical reflections distorted by normal.x.
+	float ref_x = wp.x + n.x * 2.4;
+	float lamp_cell = floor(ref_x / 22.0);
+	float lamp_h = hash21(vec2(lamp_cell, 3.7));
+	float lamp_cx = (lamp_cell + 0.25 + lamp_h * 0.5) * 22.0;
+	float dist_x = abs(ref_x - lamp_cx);
+	float shimmer = smoothstep(2.2, 0.0, dist_x) * (0.45 + 0.55 * smoothstep(0.32, 0.82, h0));
+	float near_fade = smoothstep(-27.0, -3.0, wp.y);
+	col += amber_color.rgb * shimmer * (0.20 + 0.55 * fresnel) * (0.35 + 0.65 * near_fade);
 
-	// Subtle dark moody harbor edge mist fading smoothly toward far horizon.
-	vec3 col = mix(deep_color.rgb, crest_color.rgb, crest * 0.62);
-	col += vec3(0.38, 0.50, 0.64) * glint * 0.35;
-	col += amber_color.rgb * amber * 0.38;
-	col += vec3(0.28, 0.42, 0.56) * ring;
+	// Delicate expanding raindrop rings across dark surface.
+	vec2 cid = floor(wp * 0.55);
+	vec2 cuv = fract(wp * 0.55) - 0.5;
+	float ch = hash21(cid);
+	float rt = fract(t * 0.52 + ch * 9.1);
+	float rd = length(cuv - vec2((ch - 0.5) * 0.36, (fract(ch * 17.3) - 0.5) * 0.36));
+	float ring = smoothstep(0.04, 0.0, abs(rd - rt * 0.38)) * (1.0 - rt) * 0.12;
+	col += moon_color.rgb * ring * 0.55;
 
-	float horizon_mist = smoothstep(-9.0, -25.5, wp.y);
-	col = mix(col, vec3(0.059, 0.090, 0.133), horizon_mist * 0.65);
-
+	// Soft horizon haze blending water seamlessly into distant night port / Nile banks.
+	float mist = smoothstep(-10.0, -25.8, wp.y);
+	col = mix(col, vec3(0.045, 0.068, 0.102), mist * 0.72);
 	ALBEDO = col;
 	ALPHA = 1.0;
 }

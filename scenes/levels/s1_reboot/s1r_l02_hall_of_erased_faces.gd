@@ -152,6 +152,7 @@ func _ready() -> void:
 
 	_init_materials()
 	_build_backdrop()
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
 	_build_zone1_storage_and_maintenance()
 	_build_zone2_hall_of_erased_faces()
 	_build_zone3_keeper_alcove()
@@ -312,6 +313,9 @@ func _add_framed_gate(node_name: String, sp_name: String, x_pos: float, tex_path
 		if tex_path == PROP_IRON_GATE:
 			sp.rotation_degrees.y = -74.0
 			sp.position.y = 1.85
+		elif tex_path == PROP_TOMB_DOOR:
+			sp.rotation_degrees.y = -80.0
+			sp.position.y = 1.86
 		sp.reparent(gate_body, true)
 	for gc: Node in gate_body.get_children():
 		if gc is MeshInstance3D:
@@ -706,8 +710,9 @@ func _build_zone2_hall_of_erased_faces() -> void:
 
 	# Three-symbol puzzle backed by PuzzleComponentKit.
 	_sealed_puzzle_wall = _add_box("SealedPuzzleWall", Vector3(106.5, 2.2, 0.0), Vector3(0.75, 4.4, 3.8), _mat_pillar, 1)
-	var door_sp := _add_prop("SealedWallSp", PROP_TOMB_DOOR, Vector3(106.5, 1.82, 0.0), 0.0072)
+	var door_sp := _add_prop("SealedWallSp", PROP_TOMB_DOOR, Vector3(106.5, 1.85, 0.0), 0.0072)
 	if door_sp != null:
+		door_sp.rotation_degrees.y = -80.0
 		door_sp.reparent(_sealed_puzzle_wall, true)
 	for sc: Node in _sealed_puzzle_wall.get_children():
 		if sc is MeshInstance3D:
@@ -1390,10 +1395,7 @@ func _on_comic_finished(_seq_type: String, _completed: bool) -> void:
 
 
 func _on_pit_fall() -> void:
-	if _trap_controller != null:
-		_trap_controller.reset_all()
-	CheckpointManager.respawn_player(player, 2, DEFAULT_SPAWN, 0.75)
-	_show_toast("RETURNED TO CHECKPOINT", 2.0)
+	_on_player_died("Watch the gaps — jump, grab the ledge, or swing across the chain.")
 
 
 func _on_player_died(killer_tip: String) -> void:

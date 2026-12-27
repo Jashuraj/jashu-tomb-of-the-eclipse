@@ -392,6 +392,37 @@ func record_level_complete(
 	return save_game(current_data, slot_path)
 
 
+func apply_graphics_profile(vp: Viewport = null, world_env: WorldEnvironment = null) -> void:
+	var preset: String = str(get_settings().get("graphics_preset", "medium"))
+	if vp != null:
+		vp.scaling_3d_scale = 0.85 if preset == "low" else 1.0
+	if world_env != null and world_env.environment != null:
+		var env: Environment = world_env.environment
+		if preset == "high":
+			env.tonemap_mode = Environment.TONE_MAPPER_ACES
+			env.tonemap_exposure = 1.04
+			env.tonemap_white = 1.25
+			env.glow_enabled = true
+			env.glow_intensity = 0.42
+			env.glow_strength = 0.85
+			env.glow_bloom = 0.08
+			env.adjustment_enabled = true
+			env.adjustment_contrast = 1.08
+			env.adjustment_saturation = 1.06
+		elif preset == "low":
+			env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+			env.tonemap_exposure = 1.0
+			env.glow_enabled = false
+			env.adjustment_enabled = false
+		else:
+			env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+			env.tonemap_exposure = 1.0
+			env.glow_enabled = true
+			env.glow_intensity = 0.24
+			env.glow_bloom = 0.04
+			env.adjustment_enabled = false
+
+
 func _emit_and_apply_settings() -> void:
 	var s: Dictionary = get_settings()
 	AudioManager.apply_volume_settings(
@@ -399,6 +430,10 @@ func _emit_and_apply_settings() -> void:
 		float(s.get("music_volume", 0.8)),
 		float(s.get("sfx_volume", 1.0))
 	)
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		var we: WorldEnvironment = tree.current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment if tree.current_scene != null else null
+		apply_graphics_profile(tree.root, we)
 	settings_changed.emit(s)
 
 

@@ -475,8 +475,8 @@ func _setup_noir_bar_fx() -> void:
 		_hp_liquid_mat.set_shader_parameter("tile_x", 1.8)
 		_hp_liquid_mat.set_shader_parameter("is_boss", 0.0)
 		_hp_liquid_mat.set_shader_parameter("fill_ratio", 1.0)
-		_hp_liquid_mat.set_shader_parameter("bar_width_px", 269.0)
-		_hp_liquid_mat.set_shader_parameter("bevel_px", 8.0)
+		_hp_liquid_mat.set_shader_parameter("bar_width_px", 276.0)
+		_hp_liquid_mat.set_shader_parameter("bevel_px", 0.0)
 		_hp_liquid_rect = TextureRect.new()
 		_hp_liquid_rect.name = "HpLiquidStream"
 		_hp_liquid_rect.texture = liq_tex
@@ -518,8 +518,8 @@ func _setup_noir_bar_fx() -> void:
 		_luc_fog_mat.set_shader_parameter("flow_speed", 0.14)
 		_luc_fog_mat.set_shader_parameter("tile_x", 1.65)
 		_luc_fog_mat.set_shader_parameter("fill_ratio", 1.0)
-		_luc_fog_mat.set_shader_parameter("bar_width_px", 217.0)
-		_luc_fog_mat.set_shader_parameter("bevel_px", 5.5)
+		_luc_fog_mat.set_shader_parameter("bar_width_px", 252.0)
+		_luc_fog_mat.set_shader_parameter("bevel_px", 0.0)
 		_luc_fog_rect = TextureRect.new()
 		_luc_fog_rect.name = "LucidityMagicFog"
 		_luc_fog_rect.texture = fog_tex
@@ -551,18 +551,22 @@ func _sync_noir_bar_fx() -> void:
 	var luc_ratio: float = clampf(float(_current_lucidity) / float(maxi(1, _max_lucidity)), 0.0, 1.0)
 	if _hp_liquid_rect != null:
 		_hp_liquid_rect.visible = active and (_hp_ratio > 0.002)
-		_hp_liquid_rect.anchor_right = clampf(_hp_ratio, 0.0, 1.0)
+		_hp_liquid_rect.anchor_right = 1.0
 		_hp_liquid_rect.offset_left = 0.0
 		_hp_liquid_rect.offset_right = 0.0
 		if _hp_liquid_mat != null:
 			_hp_liquid_mat.set_shader_parameter("fill_ratio", clampf(_hp_ratio, 0.001, 1.0))
+			_hp_liquid_mat.set_shader_parameter("bar_width_px", maxf(16.0, hp_bar.size.x if hp_bar.size.x > 16.0 else 276.0))
+			_hp_liquid_mat.set_shader_parameter("bevel_px", 0.0)
 	if _luc_fog_rect != null:
 		_luc_fog_rect.visible = active and (luc_ratio > 0.002)
-		_luc_fog_rect.anchor_right = luc_ratio
+		_luc_fog_rect.anchor_right = 1.0
 		_luc_fog_rect.offset_left = 0.0
 		_luc_fog_rect.offset_right = 0.0
 		if _luc_fog_mat != null:
 			_luc_fog_mat.set_shader_parameter("fill_ratio", maxf(luc_ratio, 0.001))
+			_luc_fog_mat.set_shader_parameter("bar_width_px", maxf(16.0, lucidity_bar.size.x if lucidity_bar.size.x > 16.0 else 252.0))
+			_luc_fog_mat.set_shader_parameter("bevel_px", 0.0)
 	if _boss_liquid_rect != null:
 		_boss_liquid_rect.visible = active and (_boss_hp_ratio > 0.002)
 		_boss_liquid_rect.anchor_right = clampf(_boss_hp_ratio, 0.0, 1.0)
@@ -675,7 +679,7 @@ func _apply_hud_style(style_id: String) -> void:
 			top_left_panel.custom_minimum_size = Vector2(440.0, 160.0)
 			top_left_hbox.add_theme_constant_override("separation", 29)
 			portrait_frame.custom_minimum_size = Vector2(96.0, 96.0)
-			hp_bar.custom_minimum_size = Vector2(276.0, 32.0)
+			hp_bar.custom_minimum_size = Vector2(276.0, 34.0)
 			hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			lucidity_bar.custom_minimum_size = Vector2(252.0, 20.0)
 			lucidity_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

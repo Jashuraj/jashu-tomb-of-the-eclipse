@@ -169,6 +169,7 @@ func _ready() -> void:
 
 	_init_materials()
 	_build_backdrop()
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
 	_fg_parallax = find_child("ForegroundParallaxLayer", true, false) as Node3D
 	_build_geometry_and_hazards()
 	_build_interactables_and_crate_09()
@@ -251,7 +252,7 @@ func _physics_process(delta: float) -> void:
 		_alarm_light.visible = false
 
 	if player.global_position.y < -8.0:
-		_on_water_or_timer_fail("Stay on the wet pier and time the crane loads.")
+		_on_player_died("Watch the wet pier edge — time your jump, ledge grab, or chain swing.")
 
 
 func _update_timers(delta: float) -> void:
@@ -766,8 +767,9 @@ func _build_geometry_and_hazards() -> void:
 	_add_world_sign("HoldSign", "CARGO HOLD ->", Vector3(176.5, 3.2, -1.2), Color(0.95, 0.80, 0.45))
 	# 3/4 side-perspective cargo hold blast shutter drops behind Jashu to halt pursuers.
 	_hold_blast_shutter = _add_box("HoldBlastShutter", Vector3(179.0, 6.2, 0.0), Vector3(0.45, 4.2, 4.0), _mat_dark_steel, 1)
-	var bs_sp := _add_prop("HoldBlastShutterSp", PROP_BLAST_SHUTTER, Vector3(179.0, 6.2, 0.0), 0.0074)
+	var bs_sp := _add_prop("HoldBlastShutterSp", PROP_BLAST_SHUTTER, Vector3(179.0, 6.2, 0.0), 0.0075)
 	if bs_sp != null:
+		bs_sp.rotation_degrees.y = -90.0
 		bs_sp.reparent(_hold_blast_shutter, true)
 	for bsc: Node in _hold_blast_shutter.get_children():
 		if bsc is MeshInstance3D:
@@ -1500,14 +1502,20 @@ func get_active_prompt_text() -> String:
 
 func _on_water_or_timer_fail(tip: String) -> void:
 	timer_failures += 1
+	var rem_lives: int = GameManager.consume_life()
+	GameManager.unlock_death_lock()
+	if rem_lives <= 0:
+		_on_player_died(tip)
+		return
 	player.global_position = _checkpoint_pos
 	player.velocity = Vector3.ZERO
 	player.hp = player.max_hp
+	player.health_changed.emit(player.hp, player.max_hp)
 	if not is_carrying_crate_09() and not crate_09_loaded_in_van and _crate_09_root != null and _crate_09_root.global_position.y < -4.0:
 		_crate_09_root.global_position = _checkpoint_pos + Vector3(0.75, -0.24, -0.15)
 	if _trap_controller != null:
 		_trap_controller.reset_all()
-	player.set_external_prompt(tip)
+	player.set_external_prompt("%s  •  LIVES: %d/%d" % [tip, rem_lives, GameManager.MAX_LIVES])
 	if active_timer_mode == &"dock":
 		dock_time_remaining = DOCK_TIMER_SEC
 	elif active_timer_mode == &"extract":

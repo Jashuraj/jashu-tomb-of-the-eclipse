@@ -164,10 +164,18 @@ func _run_all() -> void:
 				vis_lights += 1
 		_assert(vis_lights <= 4, "L%02d exceeded 4 active lights (%d)" % [num, vis_lights])
 
-		# Pit fall checkpoint recovery.
+		# Pit fall decrements a life, opens DeathScreen, and recovers cleanly at checkpoint.
+		var lives_before_pit: int = GameManager.lives
 		lvl.player.global_position = Vector3(lvl.default_spawn.x, -12.0, 0.0)
 		await tree.physics_frame
-		_assert(lvl.player.global_position.y >= -1.0, "L%02d pit fall did not recover player" % num)
+		_assert(GameManager.lives == lives_before_pit - 1, "L%02d pit fall did not decrement lives (%d -> %d)" % [num, lives_before_pit, GameManager.lives])
+		for ch: Node in lvl.get_children():
+			if ch is DeathScreen:
+				ch.queue_free()
+		lvl.respawn_at_active_checkpoint()
+		await tree.physics_frame
+		_assert(lvl.player.global_position.y >= -1.0, "L%02d pit fall respawn did not recover player" % num)
+		GameManager.reset_lives()
 
 		# Interactable trigger sanity (levers, puzzles, shards, Oath Stone).
 		# Skip l12_cell_lever and mind_room entries here so dedicated L11/L12 blocks test their full flows cleanly.
