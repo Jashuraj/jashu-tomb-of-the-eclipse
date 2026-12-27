@@ -648,15 +648,32 @@ func _build_zone2_hall_of_erased_faces() -> void:
 	scuff.position = Vector3(0.0, 0.14, 0.24)
 	wr_wall.add_child(scuff)
 
-	# Optional elevated ClimbableLedge + ChainTraversal route with textured steel bracing.
+	# Optional elevated ClimbableLedge + ChainTraversal route with carved stone balcony.
 	var opt_plat := _add_box("GalleryHighShelf", Vector3(75.5, 2.48, -0.38), Vector3(7.4, 0.34, 1.25), _mat_steel, 1)
-	_add_box("HighShelfFascia", Vector3(75.5, 2.42, 0.24), Vector3(7.48, 0.12, 0.08), _mat_brass, 0)
-	_add_box("HighShelfLegL", Vector3(72.3, 1.16, -0.88), Vector3(0.24, 2.34, 0.24), _mat_iron_frame, 0)
-	_add_box("HighShelfLegR", Vector3(78.7, 1.16, -0.88), Vector3(0.24, 2.34, 0.24), _mat_iron_frame, 0)
-	_add_box("HighShelfFootL", Vector3(72.3, 0.05, -0.88), Vector3(0.56, 0.10, 0.56), _mat_brass, 0)
-	_add_box("HighShelfFootR", Vector3(78.7, 0.05, -0.88), Vector3(0.56, 0.10, 0.56), _mat_brass, 0)
-	_add_brace("HighShelfBraceA", Vector3(72.3, 0.20, -0.88), Vector3(78.7, 2.28, -0.88), 0.08, _mat_iron_frame)
-	_add_brace("HighShelfBraceB", Vector3(78.7, 0.20, -0.88), Vector3(72.3, 2.28, -0.88), 0.08, _mat_iron_frame)
+	var b_path: String = "res://assets/sprites/props/prop_ledge_platform_ancient.png"
+	if ResourceLoader.exists(b_path):
+		for pch: Node in opt_plat.get_children():
+			if pch is MeshInstance3D:
+				(pch as MeshInstance3D).visible = false
+		var b_tex: Texture2D = load(b_path) as Texture2D
+		var l_sp := Sprite3D.new()
+		l_sp.name = "GalleryHighShelfBalcony"
+		l_sp.texture = b_tex
+		l_sp.pixel_size = 0.005
+		l_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		l_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		l_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		l_sp.scale = Vector3(7.72 / (maxf(1.0, float(b_tex.get_width())) * 0.005), 2.65 / (maxf(1.0, float(b_tex.get_height())) * 0.005), 1.0)
+		l_sp.position = Vector3(75.5, 1.325, -0.34)
+		world_root.add_child(l_sp)
+	else:
+		_add_box("HighShelfFascia", Vector3(75.5, 2.42, 0.24), Vector3(7.48, 0.12, 0.08), _mat_brass, 0)
+		_add_box("HighShelfLegL", Vector3(72.3, 1.16, -0.88), Vector3(0.24, 2.34, 0.24), _mat_iron_frame, 0)
+		_add_box("HighShelfLegR", Vector3(78.7, 1.16, -0.88), Vector3(0.24, 2.34, 0.24), _mat_iron_frame, 0)
+		_add_box("HighShelfFootL", Vector3(72.3, 0.05, -0.88), Vector3(0.56, 0.10, 0.56), _mat_brass, 0)
+		_add_box("HighShelfFootR", Vector3(78.7, 0.05, -0.88), Vector3(0.56, 0.10, 0.56), _mat_brass, 0)
+		_add_brace("HighShelfBraceA", Vector3(72.3, 0.20, -0.88), Vector3(78.7, 2.28, -0.88), 0.08, _mat_iron_frame)
+		_add_brace("HighShelfBraceB", Vector3(78.7, 0.20, -0.88), Vector3(72.3, 2.28, -0.88), 0.08, _mat_iron_frame)
 	_add_chain_gantry("HighChain", 71.2, 5.9, 0.0, -0.82, -1.25)
 	var opt_ledge := ClimbableLedge.new()
 	opt_ledge.name = "GalleryOptionalLedge"

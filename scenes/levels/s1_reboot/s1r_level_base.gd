@@ -29,6 +29,7 @@ const ENEMY_SCENES: Dictionary = {
 	"boss_kareem": "res://scenes/enemies/boss_duelist.tscn",
 }
 const MUMMY_ARCHETYPES: Array[String] = ["linen_husk", "tomb_crawler", "khopesh_guardian"]
+const PROP_LEDGE_ANCIENT: String = "res://assets/sprites/props/prop_ledge_platform_ancient.png"
 const LEVEL_AMBIENCE_PATHS: Dictionary = {}
 const LEVEL_FLOOR_SURFACES: Dictionary = {
 	3: &"metal",
@@ -642,13 +643,32 @@ func _build_traversals() -> void:
 		var leg_lx: float = lx - lw * 0.42
 		var leg_rx: float = lx + lw * 0.42
 		var plat := _add_box(lid + "_Platform", Vector3(lx, ly - 0.17, -0.35), Vector3(lw, 0.34, 1.3), _mat_steel if is_industrial_biome else _mat_floor, 1)
-		_add_box(lid + "_Fascia", Vector3(lx, ly - 0.22, 0.29), Vector3(lw + 0.08, 0.12, 0.08), accent_mat, 0)
-		_add_box(lid + "_LegL", Vector3(leg_lx, leg_cy, -0.85), Vector3(0.24, leg_h, 0.24), frame_mat, 0)
-		_add_box(lid + "_LegR", Vector3(leg_rx, leg_cy, -0.85), Vector3(0.24, leg_h, 0.24), frame_mat, 0)
-		_add_box(lid + "_FootL", Vector3(leg_lx, base_fl + 0.05, -0.85), Vector3(0.56, 0.10, 0.56), accent_mat, 0)
-		_add_box(lid + "_FootR", Vector3(leg_rx, base_fl + 0.05, -0.85), Vector3(0.56, 0.10, 0.56), accent_mat, 0)
-		_add_brace(lid + "_BraceA", Vector3(leg_lx, base_fl + 0.16, -0.85), Vector3(leg_rx, ly - 0.38, -0.85), 0.08, frame_mat)
-		_add_brace(lid + "_BraceB", Vector3(leg_rx, base_fl + 0.16, -0.85), Vector3(leg_lx, ly - 0.38, -0.85), 0.08, frame_mat)
+		if not is_industrial_biome and ResourceLoader.exists(PROP_LEDGE_ANCIENT):
+			for pch: Node in plat.get_children():
+				if pch is MeshInstance3D:
+					(pch as MeshInstance3D).visible = false
+			var b_tex: Texture2D = load(PROP_LEDGE_ANCIENT) as Texture2D
+			var span_h: float = maxf(1.2, ly - base_fl)
+			var l_sp := Sprite3D.new()
+			l_sp.name = lid + "_BalconySprite"
+			l_sp.texture = b_tex
+			l_sp.pixel_size = 0.005
+			l_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			l_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			l_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var bw_px: float = maxf(1.0, float(b_tex.get_width()))
+			var bh_px: float = maxf(1.0, float(b_tex.get_height()))
+			l_sp.scale = Vector3((lw + 0.32) / (bw_px * 0.005), span_h / (bh_px * 0.005), 1.0)
+			l_sp.position = Vector3(lx, base_fl + span_h * 0.5, -0.32)
+			world_root.add_child(l_sp)
+		else:
+			_add_box(lid + "_Fascia", Vector3(lx, ly - 0.22, 0.29), Vector3(lw + 0.08, 0.12, 0.08), accent_mat, 0)
+			_add_box(lid + "_LegL", Vector3(leg_lx, leg_cy, -0.85), Vector3(0.24, leg_h, 0.24), frame_mat, 0)
+			_add_box(lid + "_LegR", Vector3(leg_rx, leg_cy, -0.85), Vector3(0.24, leg_h, 0.24), frame_mat, 0)
+			_add_box(lid + "_FootL", Vector3(leg_lx, base_fl + 0.05, -0.85), Vector3(0.56, 0.10, 0.56), accent_mat, 0)
+			_add_box(lid + "_FootR", Vector3(leg_rx, base_fl + 0.05, -0.85), Vector3(0.56, 0.10, 0.56), accent_mat, 0)
+			_add_brace(lid + "_BraceA", Vector3(leg_lx, base_fl + 0.16, -0.85), Vector3(leg_rx, ly - 0.38, -0.85), 0.08, frame_mat)
+			_add_brace(lid + "_BraceB", Vector3(leg_rx, base_fl + 0.16, -0.85), Vector3(leg_lx, ly - 0.38, -0.85), 0.08, frame_mat)
 		var ledge := ClimbableLedge.new()
 		ledge.name = lid
 		ledge.ledge_id = lid

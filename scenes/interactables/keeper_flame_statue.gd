@@ -62,8 +62,8 @@ func _build_visuals() -> void:
 			tex_path = TEX_RELAY
 			ps = 0.0052
 			sprite_y = 1.40
-			flame_offsets = [Vector3(-0.34, 2.78, 0.16), Vector3(0.34, 2.78, 0.16)]
-			chest_pos = Vector3(-0.14, 1.38, 0.20)
+			flame_offsets = [Vector3(-0.65, 2.49, 0.14), Vector3(0.67, 2.50, 0.14)]
+			chest_pos = Vector3(0.0, 1.43, 0.16)
 		CheckpointSkin.CAMP_BRAZIER:
 			tex_path = TEX_BRAZIER
 			ps = 0.0038
@@ -105,44 +105,38 @@ func _build_visuals() -> void:
 	add_child(_chest_glow)
 
 	if _is_modern_relay:
-		# Grounded steel mounting pad and sleek industrial beacon lamps (zero cartoon fire plumes).
-		var base_mat := StandardMaterial3D.new()
-		base_mat.albedo_color = Color(0.28, 0.31, 0.35, 1.0)
-		base_mat.metallic = 0.35
-		base_mat.roughness = 0.52
-		var pad := MeshInstance3D.new()
-		pad.name = "RelayBasePad"
-		var pbm := BoxMesh.new()
-		pbm.size = Vector3(1.55, 0.08, 0.62)
-		pad.mesh = pbm
-		pad.material_override = base_mat
-		pad.position = Vector3(0.0, 0.04, -0.35)
-		add_child(pad)
-
+		# Soft additive status halos placed flush over the two painted relay lamp lenses (no floating 3D housings).
+		var lgrad := Gradient.new()
+		lgrad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		lgrad.colors = PackedColorArray([
+			Color(1.0, 1.0, 1.0, 0.92),
+			Color(1.0, 1.0, 1.0, 0.34),
+			Color(1.0, 1.0, 1.0, 0.0),
+		])
+		var ltex := GradientTexture2D.new()
+		ltex.gradient = lgrad
+		ltex.fill = GradientTexture2D.FILL_RADIAL
+		ltex.fill_from = Vector2(0.5, 0.5)
+		ltex.fill_to = Vector2(0.5, 0.0)
+		ltex.width = 64
+		ltex.height = 64
 		for i: int in 2:
-			var housing := MeshInstance3D.new()
-			housing.name = "RelayBeaconHousing%d" % (i + 1)
-			var hm := CylinderMesh.new()
-			hm.top_radius = 0.08
-			hm.bottom_radius = 0.10
-			hm.height = 0.12
-			housing.mesh = hm
-			housing.material_override = base_mat
-			housing.position = flame_offsets[i] + Vector3(0.0, 0.0, -0.35)
-			add_child(housing)
-
 			var bmat := StandardMaterial3D.new()
 			bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			bmat.albedo_color = Color(0.88, 0.54, 0.16, 0.85)
-			var dome := MeshInstance3D.new()
-			dome.name = "RelayBeaconLED%d" % (i + 1)
-			var dm := SphereMesh.new()
-			dm.radius = 0.075
-			dm.height = 0.14
-			dome.mesh = dm
-			dome.material_override = bmat
-			dome.position = flame_offsets[i] + Vector3(0.0, 0.10, -0.35)
-			add_child(dome)
+			bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			bmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			bmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+			bmat.albedo_texture = ltex
+			bmat.albedo_color = Color(1.0, 0.72, 0.24, 0.28)
+			var halo := MeshInstance3D.new()
+			halo.name = "RelayLampHalo%d" % (i + 1)
+			var qm_r := QuadMesh.new()
+			qm_r.size = Vector2(0.56, 0.56)
+			halo.mesh = qm_r
+			halo.material_override = bmat
+			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			halo.position = flame_offsets[i] + Vector3(0.0, 0.0, -0.35)
+			add_child(halo)
 			_beacon_mats.append(bmat)
 	else:
 		# Soft radial additive flame texture (no flat orange square quads).
@@ -279,7 +273,7 @@ func _apply_lit_visuals(play_fx: bool) -> void:
 		fl.visible = true
 		fl.emitting = true
 	for bmat: StandardMaterial3D in _beacon_mats:
-		bmat.albedo_color = Color(0.28, 1.0, 0.76, 1.0)
+		bmat.albedo_color = Color(0.28, 1.0, 0.78, 0.86)
 	if _light != null:
 		_light.visible = true
 		var target_e: float = 1.05 if _is_modern_relay else 2.8
