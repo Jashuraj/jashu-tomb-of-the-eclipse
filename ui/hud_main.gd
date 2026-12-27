@@ -667,22 +667,24 @@ func _apply_hud_style(style_id: String) -> void:
 		var tl_sb := StyleBoxTexture.new()
 		tl_sb.texture = tl_tex
 		if has_v2:
-			# Measured hole: x=[0.068..0.303] y=[0.161..0.796]; troughs at x=[0.369..0.981].
+			# Measured (960x348 -> 440x160): hole x=[0.068..0.303], troughs x=[0.351..0.981], y=[0.135..0.353]/[0.511..0.635]/[0.770..0.845].
 			tl_sb.content_margin_left = 30.0
-			tl_sb.content_margin_top = 24.0
-			tl_sb.content_margin_right = 14.0
+			tl_sb.content_margin_top = 22.0
+			tl_sb.content_margin_right = 9.0
 			tl_sb.content_margin_bottom = 18.0
-			top_left_panel.custom_minimum_size = Vector2(426.0, 154.0)
-			top_left_hbox.add_theme_constant_override("separation", 31)
+			top_left_panel.custom_minimum_size = Vector2(440.0, 160.0)
+			top_left_hbox.add_theme_constant_override("separation", 29)
 			portrait_frame.custom_minimum_size = Vector2(96.0, 96.0)
-			hp_bar.custom_minimum_size = Vector2(252.0, 26.0)
-			lucidity_bar.custom_minimum_size = Vector2(230.0, 16.0)
+			hp_bar.custom_minimum_size = Vector2(276.0, 32.0)
+			hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			lucidity_bar.custom_minimum_size = Vector2(252.0, 20.0)
+			lucidity_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			if counters_row != null:
 				counters_row.custom_minimum_size.y = 14.0
 				counters_row.add_theme_constant_override("separation", 12)
 			if bars_v != null:
 				bars_v.size_flags_vertical = Control.SIZE_FILL
-				bars_v.add_theme_constant_override("separation", 26)
+				bars_v.add_theme_constant_override("separation", 25)
 			if _top_align_spacer != null:
 				_top_align_spacer.visible = false
 			if _hp_trail_overlay != null:
@@ -807,29 +809,31 @@ func _apply_hud_style(style_id: String) -> void:
 		top_right_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		var ammo_sb := StyleBoxTexture.new()
 		ammo_sb.texture = load(TEX_HUD_AMMO_V2 if ammo_v2 else TEX_HUD_AMMO) as Texture2D
-		ammo_sb.content_margin_left = 128.0 if ammo_v2 else 112.0
-		ammo_sb.content_margin_right = 16.0 if ammo_v2 else 18.0
+		ammo_sb.content_margin_left = 138.0 if ammo_v2 else 112.0
+		ammo_sb.content_margin_right = 34.0 if ammo_v2 else 18.0
 		ammo_sb.content_margin_top = 8.0 if ammo_v2 else 14.0
 		ammo_sb.content_margin_bottom = 8.0 if ammo_v2 else 14.0
-		ammo_label.custom_minimum_size = Vector2(246.0, 58.0) if ammo_v2 else Vector2(228.0, 78.0)
+		ammo_label.custom_minimum_size = Vector2(250.0, 58.0) if ammo_v2 else Vector2(228.0, 78.0)
 		ammo_label.size_flags_horizontal = Control.SIZE_SHRINK_END
-		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if ammo_v2 else HORIZONTAL_ALIGNMENT_CENTER
 		ammo_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ammo_label.add_theme_font_size_override("font_size", 15 if ammo_v2 else 16)
 		ammo_label.add_theme_stylebox_override("normal", ammo_sb)
 
 		var pwr_sb := StyleBoxTexture.new()
 		pwr_sb.texture = load(TEX_HUD_POWER_V2 if pwr_v2 else TEX_HUD_POWER) as Texture2D
-		pwr_sb.content_margin_left = 94.0 if pwr_v2 else 66.0
-		pwr_sb.content_margin_right = 18.0 if pwr_v2 else 20.0
+		pwr_sb.content_margin_left = 96.0 if pwr_v2 else 66.0
+		pwr_sb.content_margin_right = 30.0 if pwr_v2 else 20.0
 		pwr_sb.content_margin_top = 8.0
 		pwr_sb.content_margin_bottom = 8.0
-		power_badge.custom_minimum_size = Vector2(248.0, 58.0) if pwr_v2 else Vector2(240.0, 47.0)
+		power_badge.custom_minimum_size = Vector2(250.0, 58.0) if pwr_v2 else Vector2(240.0, 47.0)
 		power_badge.add_theme_constant_override("outline_size", 3)
-		power_badge.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.96))
+		power_badge.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.98))
+		power_badge.add_theme_font_size_override("font_size", 11 if pwr_v2 else 12)
 		ammo_label.add_theme_constant_override("outline_size", 3)
-		ammo_label.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.96))
+		ammo_label.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.98))
 		power_badge.size_flags_horizontal = Control.SIZE_SHRINK_END
-		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if pwr_v2 else HORIZONTAL_ALIGNMENT_CENTER
 		power_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		power_badge.add_theme_stylebox_override("normal", pwr_sb)
 	elif has_noir_tr:
