@@ -26,6 +26,8 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l01_harbor_mid.png",
 		"fg": PX_DIR + "px_l01_harbor_fg.png",
+		"fg_h": 8.4,
+		"fg_bottom_off": 4.92,
 		"mid_y": 2.1,
 		"mid_alpha": 1.0,
 	},
@@ -38,6 +40,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l02_museum_mid.png",
 		"fg": PX_DIR + "px_l02_museum_fg.png",
+		"fg_h": 8.8,
 		"mid_y": 3.4,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.62, 0.66, 0.76, 1.0),
@@ -46,6 +49,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l03_viaduct_mid.png",
 		"fg": PX_DIR + "px_l03_viaduct_fg.png",
+		"fg_h": 6.4,
 		"mid_y": 1.4,
 		"mid_alpha": 1.0,
 	},
@@ -53,6 +57,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l04_ship_mid.png",
 		"fg": PX_DIR + "px_l04_ship_fg.png",
+		"fg_h": 7.2,
 		"mid_y": 2.0,
 		"mid_alpha": 1.0,
 	},
@@ -65,6 +70,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_bent_exterior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"fg_h": 10.6,
 		"mid_y": 2.2,
 		"mid_alpha": 1.0,
 	},
@@ -72,6 +78,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"fg_h": 10.6,
 		"mid_y": 3.0,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.24, 0.19, 0.15, 1.0),
@@ -80,6 +87,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"fg_h": 10.6,
 		"mid_y": 3.0,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.24, 0.19, 0.15, 1.0),
@@ -88,6 +96,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"fg_h": 10.6,
 		"mid_y": 3.2,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.26, 0.21, 0.16, 1.0),
@@ -96,6 +105,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_day.png",
 		"mid": PX_DIR + "px_l07_red_camp_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"fg_h": 10.6,
 		"mid_y": 2.0,
 		"mid_alpha": 1.0,
 	},
@@ -103,6 +113,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_day.png",
 		"mid": PX_DIR + "px_l07_red_camp_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"fg_h": 10.6,
 		"mid_y": 2.0,
 		"mid_alpha": 1.0,
 	},
@@ -110,6 +121,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_day.png",
 		"mid": PX_DIR + "px_l08_red_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"fg_h": 10.6,
 		"mid_y": 3.0,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.45, 0.40, 0.36, 1.0),
@@ -118,6 +130,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l09_quarry_mid.png",
 		"fg": PX_DIR + "px_l09_quarry_fg.png",
+		"fg_h": 6.4,
 		"mid_y": 2.0,
 		"mid_alpha": 1.0,
 	},
@@ -125,6 +138,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l09_quarry_mid.png",
 		"fg": PX_DIR + "px_l09_quarry_fg.png",
+		"fg_h": 6.4,
 		"mid_y": 2.0,
 		"mid_alpha": 0.98,
 	},
@@ -132,6 +146,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_nile_day.png",
 		"mid": PX_DIR + "px_l11_nile_day_mid.png",
 		"fg": PX_DIR + "px_l04_ship_fg.png",
+		"fg_h": 7.2,
 		"mid_y": 2.0,
 		"mid_alpha": 1.0,
 	},
@@ -139,6 +154,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l12_prison_mid.png",
 		"fg": PX_DIR + "px_l09_quarry_fg.png",
+		"fg_h": 6.4,
 		"mid_y": 2.2,
 		"mid_alpha": 0.96,
 		"mid_tint": Color(0.84, 0.86, 0.90, 1.0),
@@ -147,6 +163,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l13_sinai_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"fg_h": 8.4,
 		"mid_y": 1.9,
 		"mid_alpha": 1.0,
 	},
@@ -154,6 +171,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"fg_h": 8.4,
 		"mid_y": 3.0,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.24, 0.30, 0.34, 1.0),
@@ -162,6 +180,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"fg_h": 8.4,
 		"mid_y": 3.0,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.22, 0.30, 0.34, 1.0),
@@ -170,6 +189,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l15_shrine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"fg_h": 8.4,
 		"mid_y": 3.2,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.26, 0.34, 0.38, 1.0),
@@ -178,6 +198,7 @@ const PARALLAX_KITS: Dictionary = {
 		"sky": PX_DIR + "px_sky_eclipse_summit.png",
 		"mid": PX_DIR + "px_l16_summit_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"fg_h": 8.4,
 		"mid_y": 2.4,
 		"mid_alpha": 1.0,
 		"sky_y_bias": -10.5,
@@ -195,6 +216,8 @@ var _sky_mat_scrolling: StandardMaterial3D = null
 var _active_kit: Dictionary = {}
 var _active_panorama_path: String = ""
 var _mid_y_bias: float = 3.6
+var _fg_h: float = FG_TILE_H
+var _fg_tile_w: float = FG_TILE_W
 var _skyline_root: Node3D = null
 var _water_plane: MeshInstance3D = null
 var _water_mat: StandardMaterial3D = null
@@ -317,7 +340,12 @@ func _apply_parallax_kit(panorama_path: String) -> void:
 
 	if _fg_quad != null:
 		if not fg_path.is_empty() and ResourceLoader.exists(fg_path):
-			_fg_mat = _make_strip_mat(fg_path, 0.78, 1.5, Color.WHITE)
+			_fg_h = float(_active_kit.get("fg_h", FG_TILE_H))
+			_fg_tile_w = _fg_h * 4.0
+			if _fg_quad.mesh is QuadMesh:
+				(_fg_quad.mesh as QuadMesh).size = Vector2(_fg_tile_w * 1.5, _fg_h)
+			_fg_mat = _make_strip_mat(fg_path, 1.0, 1.5, Color.WHITE)
+			_fg_mat.render_priority = 4
 			_fg_quad.material_override = _fg_mat
 			_fg_quad.visible = true
 		else:
@@ -436,8 +464,9 @@ func _sync_parallax() -> void:
 		_mid_mat.uv1_offset.x = fposmod((cx * PARALLAX_MID_RATE) / MID_TILE_W, 1.0)
 	if _fg_quad != null and _fg_quad.visible and _fg_mat != null:
 		_fg_quad.position.x = cx
-		_fg_quad.position.y = cy - 1.12
-		_fg_mat.uv1_offset.x = fposmod((cx * PARALLAX_FG_RATE) / FG_TILE_W, 1.0)
+		var bot_off: float = float(_active_kit.get("fg_bottom_off", 3.58))
+		_fg_quad.position.y = (cy - bot_off) + _fg_h * 0.5
+		_fg_mat.uv1_offset.x = fposmod((cx * PARALLAX_FG_RATE) / maxf(1.0, _fg_tile_w), 1.0)
 	if _skyline_root != null:
 		_skyline_root.position.x = px * 0.55
 	if _water_plane != null:
