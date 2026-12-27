@@ -26,7 +26,7 @@ func create_default_settings() -> Dictionary:
 		"sfx_volume": 1.0,
 		"vo_volume": 1.0,
 		"subtitle_enabled": true,
-		"graphics_preset": "high" if OS.get_name() in ["Android", "Windows", "macOS", "LinuxBSD"] else "medium",
+		"graphics_preset": "high" if OS.get_name() in ["Android", "Windows", "macOS", "Linux"] else "medium",
 		"touch_opacity": 0.78,
 		"touch_scale": 1.0,
 		"subtitle_size": "normal",
