@@ -39,7 +39,10 @@ const TEX_HUD_OBJECTIVE_BANNER: String = EGYPT_DIR + "hud_objective_banner.png"
 const TEX_HUD_BOSS_FRAME: String = EGYPT_DIR + "hud_boss_bar_frame.png"
 const TEX_HUD_CREST: String = EGYPT_DIR + "hud_topcenter_crest.png"
 const TEX_HUD_AMMO: String = EGYPT_DIR + "hud_ammo_frame.png"
+const TEX_HUD_AMMO_V2: String = EGYPT_DIR + "hud_ammo_frame_v2.png"
 const TEX_HUD_POWER: String = EGYPT_DIR + "hud_power_frame.png"
+const TEX_HUD_POWER_V2: String = EGYPT_DIR + "hud_power_frame_v2.png"
+const TEX_HUD_CONTEXT_PILL: String = EGYPT_DIR + "hud_context_pill_frame.png"
 const TEX_HUD_BTN_SETTINGS: String = EGYPT_DIR + "hud_btn_settings.png"
 const TEX_HUD_BTN_PAUSE: String = EGYPT_DIR + "hud_btn_pause.png"
 const TEX_HUD_BTN_MAP: String = EGYPT_DIR + "hud_btn_map.png"
@@ -419,10 +422,22 @@ func _setup_aaa_chrome() -> void:
 		_tex_life_full = load(TEX_HUD_LIFE_FULL) as Texture2D
 	if ResourceLoader.exists(TEX_HUD_LIFE_EMPTY):
 		_tex_life_empty = load(TEX_HUD_LIFE_EMPTY) as Texture2D
-	if context_pill != null:
-		EgyptianTempleUI.style_banner_pill(context_pill, EgyptianTempleUI.GOLD_BORDER, 20.0, 8.0)
-	if tutorial_banner != null:
-		EgyptianTempleUI.style_banner_pill(tutorial_banner, EgyptianTempleUI.GOLD_BRIGHT, 18.0, 8.0)
+	if ResourceLoader.exists(TEX_HUD_CONTEXT_PILL):
+		var cp_sb := StyleBoxTexture.new()
+		cp_sb.texture = load(TEX_HUD_CONTEXT_PILL) as Texture2D
+		cp_sb.content_margin_left = 36.0
+		cp_sb.content_margin_right = 36.0
+		cp_sb.content_margin_top = 10.0
+		cp_sb.content_margin_bottom = 10.0
+		if context_pill != null:
+			context_pill.add_theme_stylebox_override("panel", cp_sb)
+		if tutorial_banner != null:
+			tutorial_banner.add_theme_stylebox_override("panel", cp_sb)
+	else:
+		if context_pill != null:
+			EgyptianTempleUI.style_banner_pill(context_pill, EgyptianTempleUI.GOLD_BORDER, 20.0, 8.0)
+		if tutorial_banner != null:
+			EgyptianTempleUI.style_banner_pill(tutorial_banner, EgyptianTempleUI.GOLD_BRIGHT, 18.0, 8.0)
 	if ResourceLoader.exists(TEX_NOIR_BANNER):
 		var nb_tex: Texture2D = load(TEX_NOIR_BANNER) as Texture2D
 		var bn_sb := StyleBoxTexture.new()
@@ -783,30 +798,36 @@ func _apply_hud_style(style_id: String) -> void:
 
 	_refresh_portrait_texture()
 
-	var has_tr_skin: bool = use_egypt and ResourceLoader.exists(TEX_HUD_AMMO) and ResourceLoader.exists(TEX_HUD_POWER)
+	var has_tr_skin: bool = use_egypt and (ResourceLoader.exists(TEX_HUD_AMMO_V2) or ResourceLoader.exists(TEX_HUD_AMMO)) and (ResourceLoader.exists(TEX_HUD_POWER_V2) or ResourceLoader.exists(TEX_HUD_POWER))
 	var has_noir_tr: bool = use_noir and ResourceLoader.exists(TEX_NOIR_TACTICAL)
 	if has_tr_skin:
+		var ammo_v2: bool = ResourceLoader.exists(TEX_HUD_AMMO_V2)
+		var pwr_v2: bool = ResourceLoader.exists(TEX_HUD_POWER_V2)
 		top_right_panel.custom_minimum_size = Vector2.ZERO
 		top_right_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		var ammo_sb := StyleBoxTexture.new()
-		ammo_sb.texture = load(TEX_HUD_AMMO) as Texture2D
-		ammo_sb.content_margin_left = 112.0
-		ammo_sb.content_margin_right = 18.0
-		ammo_sb.content_margin_top = 14.0
-		ammo_sb.content_margin_bottom = 14.0
-		ammo_label.custom_minimum_size = Vector2(228.0, 78.0)
+		ammo_sb.texture = load(TEX_HUD_AMMO_V2 if ammo_v2 else TEX_HUD_AMMO) as Texture2D
+		ammo_sb.content_margin_left = 128.0 if ammo_v2 else 112.0
+		ammo_sb.content_margin_right = 16.0 if ammo_v2 else 18.0
+		ammo_sb.content_margin_top = 8.0 if ammo_v2 else 14.0
+		ammo_sb.content_margin_bottom = 8.0 if ammo_v2 else 14.0
+		ammo_label.custom_minimum_size = Vector2(246.0, 58.0) if ammo_v2 else Vector2(228.0, 78.0)
 		ammo_label.size_flags_horizontal = Control.SIZE_SHRINK_END
 		ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ammo_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ammo_label.add_theme_stylebox_override("normal", ammo_sb)
 
 		var pwr_sb := StyleBoxTexture.new()
-		pwr_sb.texture = load(TEX_HUD_POWER) as Texture2D
-		pwr_sb.content_margin_left = 66.0
-		pwr_sb.content_margin_right = 20.0
+		pwr_sb.texture = load(TEX_HUD_POWER_V2 if pwr_v2 else TEX_HUD_POWER) as Texture2D
+		pwr_sb.content_margin_left = 94.0 if pwr_v2 else 66.0
+		pwr_sb.content_margin_right = 18.0 if pwr_v2 else 20.0
 		pwr_sb.content_margin_top = 8.0
 		pwr_sb.content_margin_bottom = 8.0
-		power_badge.custom_minimum_size = Vector2(240.0, 47.0)
+		power_badge.custom_minimum_size = Vector2(248.0, 58.0) if pwr_v2 else Vector2(240.0, 47.0)
+		power_badge.add_theme_constant_override("outline_size", 3)
+		power_badge.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.96))
+		ammo_label.add_theme_constant_override("outline_size", 3)
+		ammo_label.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.96))
 		power_badge.size_flags_horizontal = Control.SIZE_SHRINK_END
 		power_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		power_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -666,14 +666,29 @@ func _build_traversals() -> void:
 		var top_y: float = float(ch.get("top_y", 6.0))
 		var length_m: float = float(ch.get("length_m", 4.2))
 		var ch_fl: float = _floor_top_y_under_x(cx)
-		var post_x: float = cx + 0.92
-		var post_h: float = maxf(1.6, top_y - ch_fl)
-		_add_box(cid + "_Post", Vector3(post_x, ch_fl + post_h * 0.5, -1.22), Vector3(0.24, post_h, 0.24), frame_mat, 0)
-		_add_box(cid + "_Foot", Vector3(post_x, ch_fl + 0.05, -1.22), Vector3(0.60, 0.10, 0.60), accent_mat, 0)
-		_add_box(cid + "_Collar", Vector3(post_x, ch_fl + 0.55, -1.22), Vector3(0.32, 0.14, 0.32), accent_mat, 0)
-		_add_box(cid + "_Boom", Vector3((post_x + cx) * 0.5, top_y + 0.08, -0.58), Vector3(1.55, 0.22, 1.48), frame_mat, 0)
-		_add_box(cid + "_BoomCap", Vector3(cx, top_y + 0.08, 0.0), Vector3(0.34, 0.26, 0.34), accent_mat, 0)
-		_add_brace(cid + "_Gusset", Vector3(post_x, top_y - 1.05, -1.08), Vector3(cx + 0.16, top_y + 0.02, -0.18), 0.10, accent_mat)
+		const GANTRY_TEX := "res://assets/sprites/props/prop_chain_gantry_museum.png"
+		if ResourceLoader.exists(GANTRY_TEX):
+			var span_h: float = maxf(2.2, top_y - ch_fl)
+			var px_sz: float = span_h / (960.0 * 0.855)
+			var gsp := Sprite3D.new()
+			gsp.name = cid + "_GantrySprite"
+			gsp.texture = load(GANTRY_TEX) as Texture2D
+			gsp.pixel_size = px_sz
+			gsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			gsp.flip_h = true
+			var ring_off_x: float = -(0.400 * 506.0 * px_sz)
+			var ring_off_y: float = (0.355 * 960.0 * px_sz)
+			gsp.position = Vector3(cx - ring_off_x, top_y - ring_off_y, -0.35)
+			world_root.add_child(gsp)
+		else:
+			var post_x: float = cx + 0.92
+			var post_h: float = maxf(1.6, top_y - ch_fl)
+			_add_box(cid + "_Post", Vector3(post_x, ch_fl + post_h * 0.5, -1.22), Vector3(0.24, post_h, 0.24), frame_mat, 0)
+			_add_box(cid + "_Foot", Vector3(post_x, ch_fl + 0.05, -1.22), Vector3(0.60, 0.10, 0.60), accent_mat, 0)
+			_add_box(cid + "_Collar", Vector3(post_x, ch_fl + 0.55, -1.22), Vector3(0.32, 0.14, 0.32), accent_mat, 0)
+			_add_box(cid + "_Boom", Vector3((post_x + cx) * 0.5, top_y + 0.08, -0.58), Vector3(1.55, 0.22, 1.48), frame_mat, 0)
+			_add_box(cid + "_BoomCap", Vector3(cx, top_y + 0.08, 0.0), Vector3(0.34, 0.26, 0.34), accent_mat, 0)
+			_add_brace(cid + "_Gusset", Vector3(post_x, top_y - 1.05, -1.08), Vector3(cx + 0.16, top_y + 0.02, -0.18), 0.10, accent_mat)
 		var chain := ChainTraversal.new()
 		chain.name = cid
 		chain.position = Vector3(cx, top_y, 0.0)
@@ -1703,6 +1718,17 @@ func _on_boss_defeated() -> void:
 		var after_vo: String = str(level_data.get("meta", {}).get("boss_defeated_vo_path", ""))
 		DialogueManager.show_line("Narrator", after_msg, after_vo, "pill")
 		_show_toast("ENCOUNTER CLEARED", 2.8)
+		if level_num == 10 and world_root.get_node_or_null("GunshipWreckageProp") == null:
+			const WRECK_TEX := "res://assets/sprites/props/boss_gunship_rig_wrecked.png"
+			if ResourceLoader.exists(WRECK_TEX):
+				var wx: float = _boss_node.global_position.x if _boss_node != null else 52.0
+				var wsp := Sprite3D.new()
+				wsp.name = "GunshipWreckageProp"
+				wsp.texture = load(WRECK_TEX) as Texture2D
+				wsp.pixel_size = 0.0086
+				wsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+				wsp.position = Vector3(wx, _floor_top_y_under_x(wx) + 2.15, -1.35)
+				world_root.add_child(wsp)
 	_combat_music_on = false
 	_combat_calm_timer = 0.0
 	AudioManager.play_music(_music_explore, 0.9)

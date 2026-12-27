@@ -320,6 +320,23 @@ func _add_framed_gate(node_name: String, sp_name: String, x_pos: float, tex_path
 
 
 func _add_chain_gantry(prefix: String, x_pos: float, top_y: float, floor_y: float, post_dx: float, z_post: float = -1.35) -> void:
+	const GANTRY_TEX := "res://assets/sprites/props/prop_chain_gantry_museum.png"
+	if ResourceLoader.exists(GANTRY_TEX):
+		var span_h: float = maxf(2.2, top_y - floor_y)
+		# Measured iron shackle ring center in (506x960) PNG: x=0.900, y=0.145.
+		var px_sz: float = span_h / (960.0 * 0.855)
+		var gsp := Sprite3D.new()
+		gsp.name = prefix + "_GantrySprite"
+		gsp.texture = load(GANTRY_TEX) as Texture2D
+		gsp.pixel_size = px_sz
+		gsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		var face_left: bool = (post_dx > 0.0)
+		gsp.flip_h = face_left
+		var ring_off_x: float = (0.400 * 506.0 * px_sz) * (-1.0 if face_left else 1.0)
+		var ring_off_y: float = (0.355 * 960.0 * px_sz)
+		gsp.position = Vector3(x_pos - ring_off_x, top_y - ring_off_y, -0.35)
+		world_root.add_child(gsp)
+		return
 	var post_x: float = x_pos + post_dx
 	var h: float = maxf(2.0, top_y - floor_y)
 	_add_box(prefix + "_Post", Vector3(post_x, floor_y + h * 0.5, z_post), Vector3(0.24, h, 0.24), _mat_iron_frame, 0)
@@ -515,51 +532,20 @@ func _build_zone1_storage_and_maintenance() -> void:
 	_add_sign("CrateSign", "CRATE 09 — SEALED", Vector3(5.6, 1.55, -0.4), Color(0.95, 0.84, 0.44), 0.0046)
 	_nour_storage = _build_nour_sprite("NourStorage", Vector3(8.6, 0.96, -0.35))
 
-	# Ornate Cairo Museum brass-and-iron service freight lift (textured shaft, rails, cables, pulley, counterweight).
-	_add_box("LiftShaftBack", Vector3(16.5, 2.75, -1.72), Vector3(3.6, 5.5, 0.24), _mat_steel, 0)
-	_add_box("LiftTopBeam", Vector3(16.5, 5.55, -1.25), Vector3(4.2, 0.36, 1.35), _mat_iron_frame, 0)
-	_add_box("LiftTopTrim", Vector3(16.5, 5.75, -1.20), Vector3(4.36, 0.10, 1.42), _mat_brass, 0)
-	for lx: float in [14.78, 18.22]:
-		_add_box("LiftColumn", Vector3(lx, 2.75, -1.22), Vector3(0.24, 5.5, 0.28), _mat_iron_frame, 0)
-		_add_box("LiftRail", Vector3(lx + (0.20 if lx < 16.0 else -0.20), 2.75, -1.02), Vector3(0.08, 5.4, 0.08), _mat_brass, 0)
-		_add_box("LiftFoot", Vector3(lx, 0.05, -1.22), Vector3(0.46, 0.10, 0.46), _mat_brass, 0)
-	for ry: float in [1.8, 3.6, 5.0]:
-		_add_mesh("LiftCrossBar", Vector3(16.5, ry, -1.56), Vector3(3.3, 0.10, 0.10), _mat_brass)
-	for cx: float in [15.5, 17.5]:
-		_add_mesh("LiftHoistCable", Vector3(cx, 3.05, -1.18), Vector3(0.04, 5.0, 0.04), _mat_iron_frame)
-	var pulley := MeshInstance3D.new()
-	pulley.name = "LiftPulleyWheel"
-	var pm := CylinderMesh.new()
-	pm.top_radius = 0.42
-	pm.bottom_radius = 0.42
-	pm.height = 0.16
-	pulley.mesh = pm
-	pulley.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	pulley.material_override = _mat_brass
-	pulley.position = Vector3(16.5, 5.38, -1.15)
-	world_root.add_child(pulley)
-	_lift_platform = _add_mesh("ArchiveLiftPlatform", Vector3(16.5, 0.28, -0.82), Vector3(2.9, 0.24, 1.35), _mat_wood)
-	_add_mesh("LiftDeckRim", Vector3(0.0, 0.0, 0.0), Vector3(3.0, 0.10, 1.42), _mat_brass)
-	var deck_rim: MeshInstance3D = world_root.get_node_or_null("LiftDeckRim") as MeshInstance3D
-	if deck_rim != null:
-		deck_rim.reparent(_lift_platform, false)
-	for side_x: float in [-1.36, 1.36]:
-		var post := MeshInstance3D.new()
-		var pbm := BoxMesh.new()
-		pbm.size = Vector3(0.08, 1.15, 0.08)
-		post.mesh = pbm
-		post.material_override = _mat_brass
-		post.position = Vector3(side_x, 0.65, 0.56)
-		_lift_platform.add_child(post)
-	var rail_f := MeshInstance3D.new()
-	var rfm := BoxMesh.new()
-	rfm.size = Vector3(2.8, 0.07, 0.07)
-	rail_f.mesh = rfm
-	rail_f.material_override = _mat_brass
-	rail_f.position = Vector3(0.0, 1.20, 0.56)
-	_lift_platform.add_child(rail_f)
+	# Painted Cairo Museum freight archive lift shaft + interactive status lamp & deck.
+	const LIFT_TEX := "res://assets/sprites/props/prop_archive_lift.png"
+	if ResourceLoader.exists(LIFT_TEX):
+		var lsp := Sprite3D.new()
+		lsp.name = "ArchiveLiftSprite"
+		lsp.texture = load(LIFT_TEX) as Texture2D
+		lsp.pixel_size = 0.00545
+		lsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		lsp.position = Vector3(16.5, 2.79, -1.18)
+		world_root.add_child(lsp)
+	_lift_platform = _add_mesh("ArchiveLiftPlatform", Vector3(16.5, 0.28, -0.82), Vector3(2.4, 0.22, 1.15), _mat_wood)
+	_lift_platform.visible = not ResourceLoader.exists(LIFT_TEX)
 	_lift_counterweight = _add_mesh("LiftCounterweight", Vector3(18.65, 3.6, -1.22), Vector3(0.46, 1.05, 0.42), _mat_iron_frame)
-	_add_mesh("LiftCwGuide", Vector3(18.65, 2.75, -1.35), Vector3(0.10, 5.5, 0.10), _mat_steel)
+	_lift_counterweight.visible = not ResourceLoader.exists(LIFT_TEX)
 	_add_mesh("LiftLampHousing", Vector3(14.52, 1.75, -1.16), Vector3(0.32, 0.54, 0.24), _mat_iron_frame)
 	_add_mesh("LiftLampBezel", Vector3(14.52, 1.75, -1.04), Vector3(0.24, 0.24, 0.06), _mat_brass)
 	_add_mesh("LiftStatusLamp", Vector3(14.52, 1.75, -1.00), Vector3(0.16, 0.16, 0.05), _mat_lamp_state)
@@ -569,43 +555,20 @@ func _build_zone1_storage_and_maintenance() -> void:
 	_add_mesh("PowerCableH", Vector3(23.0, 0.09, -1.45), Vector3(13.0, 0.08, 0.08), _mat_cable)
 	_add_mesh("PowerCableUp", Vector3(29.5, 0.55, -1.45), Vector3(0.08, 0.95, 0.08), _mat_cable)
 
-	# Maintenance rolling museum wooden crate on steel dolly frame (replaces plain grey monolith block).
+	# Painted maintenance crates strapped on iron dolly (replaces procedural dolly/boxes).
 	_obstructing_frame = _add_box("ObstructingFrame", Vector3(26.6, 0.92, 0.0), Vector3(1.45, 1.84, 1.4), _mat_wood, 1)
 	for oc: Node in _obstructing_frame.get_children():
 		if oc is MeshInstance3D:
 			(oc as MeshInstance3D).visible = false
-	var dolly := MeshInstance3D.new()
-	var dbm := BoxMesh.new()
-	dbm.size = Vector3(1.62, 0.14, 1.15)
-	dolly.mesh = dbm
-	dolly.material_override = _mat_iron_frame
-	dolly.position = Vector3(0.0, -0.82, 0.0)
-	_obstructing_frame.add_child(dolly)
-	for wx: float in [-0.62, 0.62]:
-		var wheel := MeshInstance3D.new()
-		var wm := CylinderMesh.new()
-		wm.top_radius = 0.10
-		wm.bottom_radius = 0.10
-		wm.height = 0.12
-		wheel.mesh = wm
-		wheel.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-		wheel.material_override = _mat_brass
-		wheel.position = Vector3(wx, -0.88, 0.42)
-		_obstructing_frame.add_child(wheel)
-	var crate_sp := Sprite3D.new()
-	if ResourceLoader.exists(PROP_CRATE_WOOD):
-		crate_sp.texture = load(PROP_CRATE_WOOD) as Texture2D
-	crate_sp.pixel_size = 0.00285
-	crate_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	crate_sp.position = Vector3(0.0, -0.05, 0.0)
-	_obstructing_frame.add_child(crate_sp)
-	var crate_sp2 := Sprite3D.new()
-	if ResourceLoader.exists(PROP_CRATE_WOOD):
-		crate_sp2.texture = load(PROP_CRATE_WOOD) as Texture2D
-	crate_sp2.pixel_size = 0.00205
-	crate_sp2.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	crate_sp2.position = Vector3(0.0, 0.78, -0.04)
-	_obstructing_frame.add_child(crate_sp2)
+	const MAINT_TEX := "res://assets/sprites/props/prop_maintenance_frame.png"
+	if ResourceLoader.exists(MAINT_TEX):
+		var msp := Sprite3D.new()
+		msp.name = "MaintenanceFrameSprite"
+		msp.texture = load(MAINT_TEX) as Texture2D
+		msp.pixel_size = 0.00285
+		msp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		msp.position = Vector3(0.0, 0.18, 0.0)
+		_obstructing_frame.add_child(msp)
 	_add_sign("FrameHint", "MAINTENANCE", Vector3(26.6, 2.52, -0.55), Color(0.95, 0.78, 0.42), 0.0046)
 
 	# Physical Lift Lever (LeverMechanism).
