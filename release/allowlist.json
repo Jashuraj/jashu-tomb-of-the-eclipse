@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "project": "JASHU: Tomb of the Eclipse",
+  "season": "Season 1 — The Second Crown",
+  "required_jashu_atlas_sha256": "484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3",
+  "forbidden_paths": [
+    "assets/audio/generated_s1",
+    "backend/",
+    "raw_art/",
+    "Uploads/",
+    "backups/",
+    "AI_BRIDGE/",
+    "scratch/",
+    ".env",
+    ".sqlite",
+    ".keystore",
+    ".jks"
+  ],
+  "forbidden_patterns": [
+    "ADMIN_MODERATION_TOKEN",
+    "IP_HASH_SALT",
+    "CLOUDFLARE_API_TOKEN",
+    "RELEASES_REPO_TOKEN",
+    "BEGIN PRIVATE KEY",
+    "BEGIN RSA PRIVATE KEY",
+    "0001_init.sql",
+    "0002_t048_compliance_security.sql",
+    "C:\\\\Users\\\\4N0NYM0U5",
+    "service_role"
+  ],
+  "required_pck_entries": [
+    "TERMS_OF_USE_DRAFT.md",
+    "PRIVACY_NOTICE_DRAFT.md",
+    "boot_splash_eclipse.png"
+  ],
+  "platforms": {
+    "web": {
+      "allowed_files": [
+        "index.html",
+        "index.js",
+        "index.wasm",
+        "index.pck",
+        "index.png",
+        "index.icon.png",
+        "index.apple-touch-icon.png",
+        "index.audio.worklet.js",
+        "index.audio.position.worklet.js"
+      ],
+      "required_files": [
+        "index.html",
+        "index.js",
+        "index.wasm",
+        "index.pck",
+        "index.audio.worklet.js",
+        "index.audio.position.worklet.js"
+      ]
+    },
+    "windows": {
+      "allowed_extensions": [".exe", ".pck", ".dll", ".txt"],
+      "required_files": [
+        "JashuTombOfTheEclipse.exe",
+        "JashuTombOfTheEclipse.pck",
+        "README_INSTALL.txt"
+      ]
+    },
+    "android": {
+      "allowed_extensions": [".apk"],
+      "required_permissions": ["android.permission.INTERNET"],
+      "require_release_signature": true
+    }
+  },
+  "public_release_repo_allowed_files": [
+    "README.md",
+    "RELEASE_POLICY.md",
+    "CHANGELOG.md",
+    "latest-release.json",
+    "SHA256SUMS.txt",
+    ".github/workflows/validate-metadata.yml"
+  ]
+}

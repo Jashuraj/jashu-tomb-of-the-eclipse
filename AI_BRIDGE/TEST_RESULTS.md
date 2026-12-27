@@ -319,3 +319,21 @@ Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` |
 | Live Cloudflare backend | Not deployed (`api_base_url: ""`, placeholder D1 IDs, region undecided) | N/A | **NO (NOT DEPLOYED)** |
 | Android emulator / physical device | `adb` installed (`platform-tools`), `adb devices` empty | N/A | **NOT RUN** |
 | Counsel / publisher legal approval | Drafts ready under `legal/` & `public_legal/` | N/A | **NO (PUBLIC RELEASE BLOCKED)** |
+
+## T-049 Verification — Release Pipeline, Draft Builds, SEO & Sync Fix (2026-12-28)
+
+Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` | Source commit built: `9ea385aa5c42af6af0a9553e97e17a8b1ae3a4b7`
+
+| Suite / Check | Details | Exit | Status |
+|---|---|---|---|
+| `tests/test_t047_online_and_android.tscn` | 56 checks (post `_sync_in_flight` & explanation fix) | 0 | **PASS** |
+| `tests/test_t048_compliance_and_sync.tscn` | 54 checks (post `_sync_in_flight` & explanation fix) | 0 | **PASS** |
+| `node backend/test/run_backend_tests.mjs` | 34 checks | 0 | **PASS** |
+| `tools/build_release.ps1 -Version 1.0.0-draft -ExportWeb -ExportWindows` | Web ZIP `150,461,061` B (`cf419893...`), Win64 ZIP `176,467,372` B (`ce35cb8d...`, `NotSigned`), allowlist/secret/SQL/runbook scan clean, `SHA256SUMS.txt` + `release-manifest.json` written | 0 | **PASS (DRAFT ONLY)** |
+| `zipfile.testzip()` | Web ZIP (`9` files) & Win64 ZIP (`3` files) | 0 | **PASS (`None`)** |
+| `seo_audit.py` (`jashuraj.github.io`) | Unique titles/descs, canonicals, OG/Twitter, JSON-LD valid, 0 broken local links, 0 missing alt, `sitemap.xml` (6 URLs), `robots.txt` valid | 0 | **PASS** |
+| 6 Proof PNGs (`AI_BRIDGE/VISUAL_REVIEW/t049_*.png`) | Homepage, Tomb game page dock, Downloads desktop `1280px` & mobile `390px` iframe, honest local staging README & draft manifest | 0 | **CAPTURED** |
+| Android signed release APK | Only `debug_keystore` found; no release keystore | N/A | **BLOCKED** |
+| New GitHub repo & draft upload | `gh` CLI absent; repo not found via `git ls-remote` | N/A | **NOT CREATED / NOT UPLOADED** |
+| Windows clean-machine & browser matrix QA | Not run on separate clean machine / Firefox / physical Android | N/A | **NOT RUN** |
+| Cloudflare live deployment | `api_base_url: ""`, D1 region undecided | N/A | **NOT DEPLOYED** |

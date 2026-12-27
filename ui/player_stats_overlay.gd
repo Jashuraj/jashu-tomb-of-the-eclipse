@@ -255,7 +255,7 @@ func apply_stats_payload(payload: Dictionary) -> void:
 			str(int(r.get("deaths", 0))),
 			false
 		))
-	_status_lbl.text = "Live server data." if src == "LIVE" else "Showing local offline statistics (server offline or not deployed)."
+	_status_lbl.text = "Live server data." if src == "LIVE" else ("Local telemetry — " + OnlineLeaderboardService.get_sync_status_explanation())
 
 
 func _on_close() -> void:

@@ -513,7 +513,7 @@ func _on_board_error(board_key: String, code: String, message: String) -> void:
 		ch.queue_free()
 	_source_badge.text = "OFFLINE (NOT DEPLOYED)" if code == "NOT_DEPLOYED" else "OFFLINE"
 	_source_badge.add_theme_color_override("font_color", EgyptianTempleUI.CRIMSON_BRIGHT)
-	_state_lbl.text = message
+	_state_lbl.text = message + "  " + OnlineLeaderboardService.get_sync_status_explanation()
 	_retry_btn.visible = true
 	_my_rank_lbl.text = "Explorer: %s  •  Status: %s" % [OnlineLeaderboardService.get_display_name() if not OnlineLeaderboardService.get_display_name().is_empty() else "OFFLINE EXPLORER", OnlineLeaderboardService.get_registration_status()]
 

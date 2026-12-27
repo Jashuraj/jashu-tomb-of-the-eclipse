@@ -965,3 +965,17 @@ For T-016, explicitly reconcile at least these recorded repeated assignments: l2
 - **Exact status gates:** `IMPLEMENTED LOCALLY: YES`, `TESTED AGAINST LOCAL SQLITE: YES`, `TESTED AGAINST LIVE CLOUD BACKEND: NO`, `TESTED ON DESKTOP: YES`, `TESTED ON ANDROID EMULATOR: NO`, `TESTED ON PHYSICAL ANDROID: NO`, `LEGAL DRAFT READY FOR COUNSEL: YES`, `COUNSEL-APPROVED: NO`, `PUBLISHER-APPROVED: NO`.
 - **Open blockers:** `legal/LEGAL_RELEASE_BLOCKERS.md` (creator identity/jurisdiction/D1 region/counsel approval), Cloudflare remote deployment, `T-008`, `T-014`, `T-016`, `PUBLIC RELEASE BLOCKED`, `user_approved: false`.
 - **Protections intact:** `D08` untouched/unstaged, `jashu_sheet.png` SHA256 exact match, `T-034` absent.
+
+---
+
+## Antigravity Handoff Note — T-049 Review Request (2026-12-28)
+
+- **Delivered:**
+  - Private source (`ai/season1-production`): `export_presets.template.cfg`, `release/allowlist.json`, portable `tools/build_release.ps1`, `.github/workflows/release-build.yml`, `.gitignore` `release_out/`, client PCK leak fixes (removed `release/*`, `SECURITY_AND_BREACH_RUNBOOK.md`, `LEGAL_RELEASE_BLOCKERS.md`, `PROCESSOR_AND_DATA_FLOW_REGISTER.md`), `OnlineLeaderboardService.gd` `_sync_in_flight` async fix + `get_sync_status_explanation()` in `PlayerStatsOverlay` & `LeaderboardOverlay`.
+  - PCK jump root cause (`20.52 MB -> 143.90 MB`): documented byte-for-byte (`ogg_imported` `6.41 -> 71.89 MB`, `ctex_imported` `8.29 -> 53.72 MB`, `wav_sample_imported` `1.69 -> 6.62 MB`, `boot_splash_eclipse.png` `1.75 MB`).
+  - Draft builds (`release_out/`, `source_commit=9ea385a`): Web ZIP (`150,461,061` B, `cf419893...`), Win64 ZIP (`176,467,372` B, `NotSigned`, `ce35cb8d...`). Android release APK blocked (no release keystore).
+  - Existing site (`Jashuraj/jashuraj.github.io` `main`): upgraded `index.html`, `tomb-of-the-eclipse/index.html`, `tomb-of-the-eclipse/downloads.html` (`390px` mobile verified), `sitemap.xml`, `README.md`. Dec 26 files preserved untouched.
+  - Local staging repo for `Jashuraj/jashu-tomb-of-the-eclipse-downloads`: metadata-only files ready (`gh` CLI absent; not created on GitHub yet).
+- **Evidence:** `test_t047` (`56`), `test_t048` (`54`), `run_backend_tests.mjs` (`34`), `build_release.ps1` (`EXIT=0`), `testzip: None`, `seo_audit.py` (`ALL_SEO_CHECKS_PASSED`), 6 proof PNGs (`t049_*.png`).
+- **Honest open blockers:** `gh` CLI + GitHub repo creation + draft asset upload, creator release keystore + Android device QA, Windows clean-machine QA, Cloudflare Worker/D1 deployment (`api_base_url: ""`), `legal/LEGAL_RELEASE_BLOCKERS.md`, `T-008`, `T-014`, `T-016`, `PUBLIC_RELEASE_BLOCKED`, `user_approved: false`.
+- **Protections intact:** `D08` untouched/unstaged, `jashu_sheet.png` SHA256 exact match, `T-034` absent.

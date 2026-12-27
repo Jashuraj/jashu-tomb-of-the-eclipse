@@ -432,3 +432,46 @@
 - Web, APK, and EXE cannot show shared real-time rankings yet because `backend/` is not deployed to Cloudflare (`data/legal/release_config.json` has `api_base_url: ""` and `backend/wrangler.toml` keeps placeholder D1 IDs).
 - Production D1 creation is held until creator chooses D1 region (`EU`/`FedRAMP`/`US`; no India-only D1 option exists) and completes `legal/LEGAL_RELEASE_BLOCKERS.md`.
 - Note: local `wrangler` CLI is not globally installed and credentials were never inspected or printed.
+
+---
+
+## T-049 SEO Rebuild, Reproducible Release Pipeline, Website Upgrade & Sync Fix (2026-12-28)
+
+- **Private Source Repo:** `Jashuraj/jashu-tomb-of-the-eclipse` (`ai/season1-production`, audited baseline `9ea385aa5c42af6af0a9553e97e17a8b1ae3a4b7`). Remains **PRIVATE**.
+- **Public Website Repo:** `Jashuraj/jashuraj.github.io` (`main`, baseline `55a28ce2821a0cbe5bf52bfa5f5654677bc90723`). Existing Dec 26 files preserved untouched.
+- **New Public Release Repo (`Jashuraj/jashu-tomb-of-the-eclipse-downloads`):** Confirmed **NOT FOUND** on GitHub (`git ls-remote`). `gh` CLI is **NOT INSTALLED** locally. Created clean metadata-only local staging repository (`README.md`, `RELEASE_POLICY.md`, `CHANGELOG.md`, `latest-release.json`, `.github/workflows/validate-metadata.yml`). Zero game source or binaries staged.
+- **Protections Verified:** `D08` (`data/levels/s1_l02.json`) untouched/unstaged, `jashu_sheet.png` SHA256 `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`, `assets/audio/generated_s1/` absent (`T-034`), `user_approved: false`, `PUBLIC_RELEASE_BLOCKED`.
+
+### PCK Size Jump Audit (`20.52 MB` Dec 26 -> `143.90 MB` Current)
+- **Root cause verified byte-for-byte** (real authored content growth, zero SQL/secret leak):
+  - `ogg_imported`: `6.41 MB` (`0.16 MB` short loops) -> **`71.89 MB`** (`+65.48 MB` full-length stereo orchestral score + VO).
+  - `ctex_imported`: `8.29 MB` -> **`53.72 MB`** (`+45.43 MB` HD backgrounds, parallax strips, Egyptian HUD v2, comics, props).
+  - `wav_sample_imported`: `1.69 MB` -> **`6.62 MB`** (`+4.93 MB`).
+  - Raw `assets/` (`boot_splash_eclipse.png`): `0.17 MB` -> **`1.75 MB`**.
+
+### Release Pipeline & Security Fixes (Private Repo)
+- Created `export_presets.template.cfg` (non-secret template; zero keystores/passwords).
+- Created `release/allowlist.json` (per-platform allowlist + forbidden secret/SQL/developer-path scan patterns).
+- Rewrote `tools/build_release.ps1` (portable Godot/SDK/`aapt2`/`apksigner` discovery, clean-clone preset materialization, complete Web + Windows ZIP builds, refuses `--export-debug` for Android release, secret/leak scanner, `SHA256SUMS.txt`, `release-manifest.json`).
+- Created `.github/workflows/release-build.yml` (manual dispatch/tag only, fork-safe, minimal permissions, `RELEASES_REPO_TOKEN` draft-only cross-repo upload; action SHAs explicitly flagged `PIN_SHA_BEFORE_ENABLE`).
+- Updated `.gitignore` to ignore `release_out/`.
+- **Leak scanner caught real issues & fixed them immediately:** removed `release/*`, `release_out/*`, and internal ops docs (`SECURITY_AND_BREACH_RUNBOOK.md`, `LEGAL_RELEASE_BLOCKERS.md`, `PROCESSOR_AND_DATA_FLOW_REGISTER.md`) from client PCK export filters. Only `TERMS_OF_USE_DRAFT.md` and `PRIVACY_NOTICE_DRAFT.md` ship in client PCKs.
+
+### Local Verified Draft Build Artifacts (`release_out/`, Source `9ea385a`)
+- `JashuTombOfTheEclipse-v1.0.0-draft-web.zip`: `150,461,061` B | `9` allowlisted files | `testzip: None` | SHA-256 `cf419893fe2c116c75069b87ebda3cf71392e9672b958daa813e5318721e16f4` | `index.pck`: `143,901,252` B | `index.wasm`: `39,514,754` B | `index.html`: `195,978` B.
+- `JashuTombOfTheEclipse-v1.0.0-draft-win64.zip`: `176,467,372` B | `3` files (`EXE`, `PCK`, `README_INSTALL.txt`) | `testzip: None` | Authenticode: **`NotSigned`** | SHA-256 `ce35cb8d869edad407adc1876cac9cfe90cafc2c46ebe92f4a4ef622f3b5f62a`.
+- Android Release APK: **`BLOCKED_NO_RELEASE_KEYSTORE`** (only `debug_keystore` exists locally; no fake/debug APK shipped).
+- Note: Draft assets are **NOT uploaded to GitHub** yet because `gh` CLI is absent and the target repository does not exist yet.
+
+### Online Sync / `PENDING SYNC` Investigation & Fixes
+- **Root cause #1 (Primary):** `data/legal/release_config.json` has `api_base_url: ""` because Cloudflare Worker + D1 is not deployed remotely yet.
+- **Root cause #2 (Real client bug FIXED):** In `autoloads/OnlineLeaderboardService.gd`, `flush_pending_sync()` reset `_sync_in_flight = false` synchronously while `_perform_register_request()` ran asynchronously. Fixed `_sync_in_flight` lifecycle inside `_perform_register_request()`.
+- **Root cause #3 (UX honesty FIXED):** Added `get_sync_status_explanation()` explaining exact reason (`server not deployed yet`, `session locked after restart`, `opt-in OFF`, `under 18`, or active queue count) inside `ui/player_stats_overlay.gd` and `ui/leaderboard_overlay.gd`.
+
+### Website SEO Upgrades (`Jashuraj/jashuraj.github.io`)
+- Dec 26 legacy checksums recorded: `web.zip` (`47085078...`), `win64.zip` (`fca0ea96...`), `apk` (`fa3fc2eb...`). Kept intact.
+- `index.html`: added `JASHU: TOMB OF THE ECLIPSE — Downloads` section, dropped obsolete `meta keywords`, preserved Case 1 and JSON-LD.
+- `tomb-of-the-eclipse/index.html`: preserved working Dec 26 Web loader/PCK, added canonical/OG/Twitter meta, `sr-only` H1, and slim non-blocking top navigation dock.
+- `tomb-of-the-eclipse/downloads.html`: full Egyptian SEO landing page (`BreadcrumbList` + `VideoGame` JSON-LD, unique title/156-char desc/canonical/OG/Twitter, 4 platform cards with honest `Coming Soon` + labeled legacy Dec 26 previews & SHA-256s, install guide, editable HUD guide, estimated requirements, FAQ, mobile `390px` overflow fixed).
+- `sitemap.xml`: updated `<lastmod>` to `2026-12-28` + added image entry for `downloads.html`. `README.md`: added `downloads.html` link.
+- Automated SEO audit: **`ALL_SEO_CHECKS_PASSED`**. 6 proof PNGs captured under `AI_BRIDGE/VISUAL_REVIEW/t049_*.png` (staging previews honestly labeled local-only).

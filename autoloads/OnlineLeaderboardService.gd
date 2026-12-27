@@ -426,6 +426,23 @@ func get_registration_status() -> String:
 	return st
 
 
+func get_sync_status_explanation() -> String:
+	if not is_age_eligible_for_online():
+		return "Offline only (under 18 or age unconfirmed). Progress stays local."
+	if not is_public_leaderboard_opted_in():
+		return "Leaderboard opt-in is OFF. Stats remain on this device."
+	if api_base_url.is_empty():
+		return "Queued locally as PENDING SYNC — cloud leaderboard server is not deployed yet."
+	if _offline_mode_forced:
+		return "Offline mode enabled. Stats are saved locally."
+	if _token_expired_halted or (_auth_token.is_empty() and not get_display_name().is_empty()):
+		return "Session locked (fail-closed vault) — enter recovery code in Privacy Settings to sync."
+	var q_sz: int = get_pending_queue_size()
+	if q_sz > 0:
+		return "Syncing %d queued event(s) with cloud leaderboard..." % q_sz
+	return "Connected and synchronized."
+
+
 func get_display_name() -> String:
 	return str(_ensure_profile_defaults().get("display_name", ""))
 
@@ -543,7 +560,9 @@ func register_player(raw_nickname: String, force_offline: bool = false) -> void:
 
 func _perform_register_request(nick: String, idem_key: String, emit_signal: bool) -> void:
 	if not can_use_online_features():
+		_sync_in_flight = false
 		return
+	_sync_in_flight = true
 	var c: Dictionary = get_consent()
 	var headers: Array[String] = ["Content-Type: application/json", "Idempotency-Key: " + idem_key]
 	var body: String = JSON.stringify({
@@ -558,6 +577,7 @@ func _perform_register_request(nick: String, idem_key: String, emit_signal: bool
 		"platform": _platform_tag(),
 	})
 	_http_request(HTTPClient.METHOD_POST, "/v1/profile/register", headers, body, func(ok: bool, status: int, data: Dictionary, err_msg: String) -> void:
+		_sync_in_flight = false
 		var prof: Dictionary = _ensure_profile_defaults()
 		if ok and (status == 200 or status == 201) and bool(data.get("ok", false)):
 			var p_obj: Dictionary = data.get("player", {}) as Dictionary
@@ -1025,7 +1045,6 @@ func flush_pending_sync() -> void:
 		if can_use_online_features() and str(prof.get("registration_status", "")) == "PENDING SYNC" and not str(prof.get("display_name", "")).is_empty():
 			_sync_in_flight = true
 			_perform_register_request(str(prof["display_name"]), str(prof["registration_idem_key"]), false)
-			_sync_in_flight = false
 		return
 	if _auth_token.is_empty():
 		return

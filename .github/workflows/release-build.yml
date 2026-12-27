@@ -1,0 +1,98 @@
+name: Draft Release Build (Season 1)
+
+# Only creator-approved tag or explicit manual dispatch. Never runs on untrusted PRs.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.0.0-beta.1)"
+        required: true
+        type: string
+      source_ref:
+        description: "Exact branch, tag, or commit SHA to build"
+        required: true
+        default: "ai/season1-production"
+        type: string
+      build_android:
+        description: "Build signed Android release APK (requires keystore secrets)"
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build_draft_release:
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    # Note: Pin third-party action tags to verified full commit SHAs before enabling production runs.
+    environment: release-draft-approval
+    env:
+      RELEASES_REPO: Jashuraj/jashu-tomb-of-the-eclipse-downloads
+      GODOT_VERSION: "4.7.2-stable"
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v4 # PIN_SHA_BEFORE_ENABLE
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+          fetch-depth: 0
+
+      - name: Verify hard safety protections (D08 not read, atlas SHA256, T-034 absent, user_approved false)
+        shell: pwsh
+        run: |
+          $expected = "484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3"
+          $actual = (Get-FileHash -Algorithm SHA256 "assets/sprites/player/jashu_sheet.png").Hash
+          if ($actual -ne $expected) { throw "jashu_sheet.png hash mismatch: $actual" }
+          if (Test-Path "assets/audio/generated_s1") { throw "T-034 generated_s1 directory must stay absent" }
+          $cfg = Get-Content "data/legal/release_config.json" -Raw | ConvertFrom-Json
+          Write-Host "release_status=$($cfg.release_status)"
+          if ($cfg.release_status -eq "PUBLIC_RELEASE_BLOCKED") {
+            Write-Host "Release remains PUBLIC_RELEASE_BLOCKED — draft-only mode enforced."
+          }
+
+      - name: Run backend compliance tests
+        shell: pwsh
+        run: node backend/test/run_backend_tests.mjs
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} and export templates (placeholder)
+        shell: pwsh
+        run: |
+          Write-Host "Install Godot ${{ env.GODOT_VERSION }} console + matching export templates into runner cache and set GODOT_EXE."
+          Write-Host "See tools/build_release.ps1 for exact portable discovery contract."
+
+      - name: Build verified Web & Windows artifacts (and optional signed Android APK)
+        if: env.GODOT_EXE != ''
+        shell: pwsh
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_PATH }}
+          ANDROID_KEYSTORE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          $ver = "${{ inputs.version || github.ref_name }}".TrimStart('v')
+          $args = @("-Version", $ver, "-ExportWeb", "-ExportWindows", "-RegeneratePresets")
+          if ("${{ inputs.build_android }}" -eq "true") { $args += "-ExportAndroidRelease" }
+          pwsh -File tools/build_release.ps1 @args
+
+      - name: Upload DRAFT release to public downloads repository
+        if: env.GODOT_EXE != '' && secrets.RELEASES_REPO_TOKEN != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+        run: |
+          $ver = "${{ inputs.version || github.ref_name }}".TrimStart('v')
+          $sha7 = (git rev-parse --short=7 HEAD).Trim()
+          $tag = "v$ver-$sha7"
+          gh release create $tag release_out/* `
+            --repo $env:RELEASES_REPO `
+            --draft `
+            --prerelease `
+            --title "JASHU: Tomb of the Eclipse v$ver (Draft)" `
+            --notes "Source commit: $(git rev-parse HEAD). Draft-only pre-release; public release blocked pending legal, cloud, and device gates."

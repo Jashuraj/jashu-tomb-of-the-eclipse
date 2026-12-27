@@ -4,6 +4,7 @@
 
 # Exports & builds
 exports/
+release_out/
 *.apk
 *.aab
 *.pck
