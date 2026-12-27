@@ -303,3 +303,39 @@
 - New regression suite: `tests/test_batch_fixes.tscn` (`15/15 PASS`, `EXIT=0`).
 - **13/14 suites PASS (`EXIT=0`)**. Known legacy mismatch: `tests/test_m3_step1.tscn` (`EXIT=1`, expects `BossSandWarden.max_hp >= 500`, Medium returns `396`).
 - **Request to ChatGPT:** Please review this commit's GDScript/JSON diff (combat edge clamp, `_sweep_fallen_enemies`, VO hold, NPC flee, difficulty ramp, HUD layout) and log any bugs or follow-ups in `AI_BRIDGE/CHATGPT_REVIEW.md`.
+
+
+---
+
+## T-046 Visual Polish, High Grading, Boss End Placement, L15/L16 Expansion & HUD Icons (2026-12-27)
+
+- **Branch:** `ai/season1-production` (built on `13150a434fa3b3015ae59898ce0a69728a87dd9c`)
+- **Engine / Renderer:** Godot `4.7.2.stable.official.ed1daf0bf`, `gl_compatibility`
+- **Protections Verified:** `D08` untouched, `jashu_sheet.png` SHA256 intact, `T-034` absent, `user_approved: false`.
+
+### Changes Delivered
+1. **New Assets Extracted & Wired:**
+   - `assets/sprites/props/prop_desert_camp_tent.png` (`927x512`, replaced with newly uploaded `raw_art/STORY NOVELS/prop_desert_camp_tent_3780f564.png`, watermark removed, bottom padded tightly, L07 grounded at `y=1.434, scale=0.0056`).
+   - `assets/sprites/ui/egyptian_hud/hud_dialogue_frame.png` (`1198x324`, generated hammered-gold & obsidian frame wired into both `"card"` and `"pill"` modes in `ui/dialogue_overlay.gd` with centered `content_margin`).
+   - `assets/sprites/ui/egyptian_hud/btn_reload_icon.png` (`128x128`, generated antique-gold reload glyph wired into `BtnReload` in `ui/hud_main.gd` and `ui/components/touch_hud_editor.gd`).
+2. **HUD & Portrait Fixes (`ui/hud_main.gd`, `ui/components/touch_hud_editor.gd`):**
+   - Filled Jashu portrait circle edge-to-edge inside `hud_topleft_v2.png` (`content_margin_left=28, top=24, portrait_frame=107x107, separation=20` matching exact measured `104.5x104.8` hole).
+   - Completely removed unused `< TGT` and `TGT >` buttons from `HudMain` and `TouchHudEditor`.
+3. **High Graphics Color Grading (`autoloads/SaveManager.gd`):**
+   - Replaced blown-out ACES `tonemap_white=1.25` / heavy bloom with balanced ACES `tonemap_white=6.0, exposure=1.0, glow_intensity=0.14, glow_strength=0.50, glow_bloom=0.01, adjustment_contrast=1.02, adjustment_saturation=0.96`.
+4. **Sniper Perch Base Fix (`scenes/levels/s1_reboot/s1r_level_base.gd`):**
+   - Built grounded steel scaffolding perches (`_Perch` collision layer `1`, guardrails, cross-braces, vertical legs) at `z=-4.0` for **ALL** `ironwing_rifle` snipers (fixing floating `L11 l11_rifle_1`).
+5. **Prop Grounding, L03/L05 Placements & Boss End Arenas (`s1r_l03..l16.json`):**
+   - Extended prop grounding audit verified `TOTAL_UNGROUNDED_PROPS= 0`.
+   - Moved `L03 Nour` to final train (`Express_TrainRear`, `x=193.0, y=0.8`).
+   - Moved `L05 s1r_l05_cp_1` Keeper Flame Statue onto open sand **before** `L05_EntryArch` (`x=10.5`).
+   - Relocated early bosses to final arenas: `L06 BossSandWarden -> x=282.0`, `L10 BossGunshipRig -> x=300.0`, `L12 BossRashid -> x=292.0` (moved `w3_l12_e4/e5` before arena so duel stays clean).
+6. **Multi-Power Usage, Puzzles & Clues (`s1r_l03..l16.json`):**
+   - Added `weight_shift_required: true` steep wall-runs, subtle canon-safe `mind_rooms` (`stone_recall` fragments), and clue-backed `puzzles` across `L03–L16`. (New clue beats marked pending T-008 voice recording.)
+7. **L15 Companions & Multi-Mummy Packs + L16 Expansion & Visible Tariq (`s1r_level_base.gd`, `s1r_l14..l16.json`):**
+   - `L15`: Added `Nour` as `companion_follower`, tuned `Kareem` to sparing `ranged_assist` (`shoot_cooldown=11.0s, min_enemies_for_shot=2, melee_cooldown=4.5s, damage=12`) with gold tracer VFX (`&"pistol_shot"`), boosted mummies to `10` (`L14`), `12` (`L15`), `8` (`L16`).
+   - `L16`: Expanded from `118m` to **`exit_x=247.0`** (4 chambers, `8` mummies, `2` Recall echoes, `2` Weight Shift cliff runs, `1` Oath Seal puzzle + clue, `BossKareem` duel at `x=194.0`, `OathStone` at `x=239.0`, `Nour` at `x=243.0`, **`Dr. Tariq` (`reveal_on_oath_stone: true`) physically appearing at `x=232.0` beside `CaveSealBlock` (`228.0`)** during the betrayal finale).
+
+### Proof & Verification
+- Proof sheet: `AI_BRIDGE/VISUAL_REVIEW/mega_v2_fixes_proof.png`.
+- **14/14 targeted Godot suites PASS (`EXIT=0`)**: `test_batch_fixes` (`23`), `test_polish_fixes` (`44`), `test_touch_hud_editor` (`18`), `test_s1_reboot_campaign` (`387`), `test_l12_fixes` (`20`), `test_s1_production_assets` (`1116`), `test_l01_pilot` (`91`), `test_l02_reboot` (`68`), `test_shared_gates_qa` (`533`), `test_shared_v2_systems` (`43`), `test_ledge_grip` (`37`), `test_batch1_stability` (`49`), `test_batch2_difficulty` (`49`), `test_aaa_pass1` (`PASS`).

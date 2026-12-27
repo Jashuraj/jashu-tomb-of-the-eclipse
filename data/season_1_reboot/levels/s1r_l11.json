@@ -142,7 +142,8 @@
       "x_start": 238.2,
       "x_end": 247.7,
       "base_y": 0.4,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -258,7 +259,28 @@
       "label": "OVERRIDE BULKHEAD"
     }
   ],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l11_barge_manifest_lock",
+      "x": 198.0,
+      "y": 0.0,
+      "sequence": [
+        "seal",
+        "bird",
+        "scale"
+      ],
+      "choices": [
+        "scale",
+        "seal",
+        "bird"
+      ],
+      "title": "EVIDENCE LOCKER",
+      "label": "EVIDENCE LOCKER",
+      "hint_text": "Stamped manifest clue: SEAL -> BIRD -> SCALE",
+      "sprite": "switch",
+      "reward_coins": 35
+    }
+  ],
   "mind_rooms": [
     {
       "id": "l11_false_memory",
@@ -435,6 +457,59 @@
         }
       ],
       "reveal_vo_path": "res://assets/audio/voice/s1/unified/l11_mr_01_2d0a0f1b.ogg"
+    },
+    {
+      "id": "l11_dock_echo",
+      "x": 28.0,
+      "y": 0.0,
+      "title": "Barge Timber Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "A second knife mark sits lower on the rope than anyone noticed.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Pink dust coats an old mooring cleat.",
+          "echoes": [
+            {
+              "id": "l11_dock_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                26.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l11_dock_echo",
+              "title": "Splintered Rope",
+              "note": "A second knife mark sits lower on the rope than anyone noticed.",
+              "world_pos": [
+                28.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ],
   "traps": [

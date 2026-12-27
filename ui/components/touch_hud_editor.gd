@@ -7,17 +7,16 @@ signal saved(layout: Dictionary)
 signal closed()
 
 const CONTROL_DEFS: Array[Dictionary] = [
-	{"id": "dpad", "label": "DPAD", "kind": "dpad", "base_size": Vector2(180.0, 84.0), "nx": 0.088, "ny": 0.900, "icon": ""},
-	{"id": "btn_jump", "label": "JUMP", "kind": "circle", "base_size": Vector2(62.0, 62.0), "nx": 0.964, "ny": 0.692, "icon": "res://assets/sprites/ui/icon_jump.png"},
-	{"id": "btn_sword", "label": "SLASH", "kind": "circle", "base_size": Vector2(62.0, 62.0), "nx": 0.903, "ny": 0.703, "icon": "res://assets/sprites/ui/icon_sword.png"},
-	{"id": "btn_parry", "label": "PARRY", "kind": "circle", "base_size": Vector2(60.0, 60.0), "nx": 0.841, "ny": 0.744, "icon": "res://assets/sprites/ui/icon_parry.png"},
-	{"id": "btn_shoot", "label": "SHOOT", "kind": "circle", "base_size": Vector2(62.0, 62.0), "nx": 0.964, "ny": 0.797, "icon": "res://assets/sprites/ui/icon_shoot.png"},
-	{"id": "btn_dodge", "label": "DODGE", "kind": "circle", "base_size": Vector2(62.0, 62.0), "nx": 0.900, "ny": 0.814, "icon": "res://assets/sprites/ui/icon_dodge.png"},
-	{"id": "btn_craft", "label": "CRAFT", "kind": "circle", "base_size": Vector2(60.0, 60.0), "nx": 0.827, "ny": 0.922, "icon": "res://assets/sprites/ui/icon_craft.png"},
-	{"id": "btn_cycle_power", "label": "CYCLE", "kind": "circle", "base_size": Vector2(62.0, 62.0), "nx": 0.889, "ny": 0.924, "icon": ""},
-	{"id": "btn_power", "label": "POWER", "kind": "circle", "base_size": Vector2(76.0, 76.0), "nx": 0.957, "ny": 0.922, "icon": "res://assets/sprites/ui/icon_mind_power.png"},
-	{"id": "btn_tgt_prev", "label": "< TGT", "kind": "pill", "base_size": Vector2(54.0, 32.0), "nx": 0.922, "ny": 0.610, "icon": ""},
-	{"id": "btn_tgt_next", "label": "TGT >", "kind": "pill", "base_size": Vector2(54.0, 32.0), "nx": 0.969, "ny": 0.610, "icon": ""},
+	{"id": "dpad", "label": "DPAD", "kind": "dpad", "base_size": Vector2(192.0, 92.0), "nx": 0.091, "ny": 0.908, "icon": ""},
+	{"id": "btn_reload", "label": "RELOAD", "kind": "circle", "base_size": Vector2(58.0, 58.0), "nx": 0.888, "ny": 0.635, "icon": "res://assets/sprites/ui/egyptian_hud/btn_reload_icon.png"},
+	{"id": "btn_craft", "label": "CRAFT", "kind": "circle", "base_size": Vector2(58.0, 58.0), "nx": 0.955, "ny": 0.635, "icon": "res://assets/sprites/ui/icon_craft.png"},
+	{"id": "btn_cycle_power", "label": "CYCLE", "kind": "circle", "base_size": Vector2(58.0, 58.0), "nx": 0.955, "ny": 0.735, "icon": ""},
+	{"id": "btn_parry", "label": "PARRY", "kind": "circle", "base_size": Vector2(60.0, 60.0), "nx": 0.820, "ny": 0.733, "icon": "res://assets/sprites/ui/icon_parry.png"},
+	{"id": "btn_jump", "label": "JUMP", "kind": "circle", "base_size": Vector2(66.0, 66.0), "nx": 0.888, "ny": 0.796, "icon": "res://assets/sprites/ui/icon_jump.png"},
+	{"id": "btn_power", "label": "POWER", "kind": "circle", "base_size": Vector2(72.0, 72.0), "nx": 0.755, "ny": 0.842, "icon": "res://assets/sprites/ui/icon_mind_power.png"},
+	{"id": "btn_shoot", "label": "SHOOT", "kind": "circle", "base_size": Vector2(68.0, 68.0), "nx": 0.956, "ny": 0.850, "icon": "res://assets/sprites/ui/icon_shoot.png"},
+	{"id": "btn_dodge", "label": "DODGE", "kind": "circle", "base_size": Vector2(64.0, 64.0), "nx": 0.827, "ny": 0.925, "icon": "res://assets/sprites/ui/icon_dodge.png"},
+	{"id": "btn_sword", "label": "SLASH", "kind": "circle", "base_size": Vector2(72.0, 72.0), "nx": 0.892, "ny": 0.925, "icon": "res://assets/sprites/ui/icon_sword.png"},
 ]
 
 var _canvas: Control = null

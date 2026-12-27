@@ -5,7 +5,7 @@
     "slug": "the_oath_stone",
     "title": "THE OATH STONE",
     "location": "Oath Stone Summit",
-    "objective_start": "FACE KAREEM & TOUCH THE OATH STONE",
+    "objective_start": "REACH THE OATH STONE & CONFRONT KAREEM",
     "ending_question": "Can Nour and Kareem save Jashu before the mountain closes?",
     "ending_summary": "Season 1 Finale. Non-lethal Kareem duel, exact 3-knock echo (D02), full 5-part Tariq betrayal truth, cave collapse seal-in, Nour & Kareem rescue start, locked D07 ending card.",
     "biome_mode": "desert",
@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 118.0,
+    "exit_x": 247.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
     "next_level_scene": "",
@@ -57,31 +57,39 @@
     {
       "id": "SummitStart",
       "x_start": -3.0,
-      "x_end": 20.5,
+      "x_end": 28.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
-      "id": "SummitTakeoff_Ledge",
-      "x_start": 28.0,
-      "x_end": 30.0,
+      "id": "MummyCourt",
+      "x_start": 37.5,
+      "x_end": 92.0,
       "top_y": 0.0,
       "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "OathAntechamber",
+      "x_start": 92.0,
+      "x_end": 148.0,
+      "top_y": 0.0,
+      "thickness": 1.3,
       "style": "floor"
     },
     {
       "id": "SummitArena",
-      "x_start": 38.0,
-      "x_end": 92.0,
+      "x_start": 157.0,
+      "x_end": 218.0,
       "top_y": 0.0,
       "thickness": 1.4,
       "style": "floor"
     },
     {
       "id": "SummitOath",
-      "x_start": 92.0,
-      "x_end": 124.0,
+      "x_start": 218.0,
+      "x_end": 256.0,
       "top_y": 0.0,
       "thickness": 1.4,
       "style": "floor"
@@ -91,11 +99,19 @@
   "wall_runs": [
     {
       "id": "SummitCliffRun",
-      "x_start": 20.0,
-      "x_end": 28.5,
+      "x_start": 27.5,
+      "x_end": 38.0,
       "base_y": 0.7,
-      "height": 3.4,
-      "weight_shift_required": false
+      "height": 3.5,
+      "weight_shift_required": true
+    },
+    {
+      "id": "OathAscentRun",
+      "x_start": 147.5,
+      "x_end": 157.5,
+      "base_y": 0.8,
+      "height": 3.6,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -104,13 +120,19 @@
       "x": 16.0,
       "y": 2.5,
       "width_m": 4.6
+    },
+    {
+      "id": "AntechamberShelf",
+      "x": 122.0,
+      "y": 2.6,
+      "width_m": 5.0
     }
   ],
   "chains": [],
   "unstable_floors": [
     {
       "id": "SummitRun_1",
-      "x": 32.0,
+      "x": 31.0,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
@@ -119,7 +141,25 @@
     },
     {
       "id": "SummitRun_2",
-      "x": 35.5,
+      "x": 34.8,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.68,
+      "skin": "stone"
+    },
+    {
+      "id": "OathRun_1",
+      "x": 151.0,
+      "y": -0.25,
+      "w": 3.0,
+      "h": 0.65,
+      "delay_s": 0.68,
+      "skin": "stone"
+    },
+    {
+      "id": "OathRun_2",
+      "x": 154.5,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
@@ -129,8 +169,24 @@
   ],
   "gates": [
     {
-      "id": "OathGate",
+      "id": "MummyCourtGate",
       "x": 92.0,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
+    },
+    {
+      "id": "OathSealPuzzleGate",
+      "x": 145.0,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
+    },
+    {
+      "id": "OathGate",
+      "x": 218.0,
       "y": 1.9,
       "w": 0.6,
       "h": 3.8,
@@ -138,7 +194,30 @@
     }
   ],
   "levers": [],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l16_oath_seal_puzzle",
+      "x": 139.0,
+      "y": 0.0,
+      "sequence": [
+        "sun",
+        "scarab",
+        "crown"
+      ],
+      "choices": [
+        "crown",
+        "sun",
+        "scarab"
+      ],
+      "title": "OATH ANTECHAMBER SEAL",
+      "label": "UNLOCK OATH SEAL",
+      "hint_text": "Inscription beside the pillar: SUN -> SCARAB -> CROWN",
+      "unlocks_gate_id": "OathSealPuzzleGate",
+      "requires_power": "weight_shift",
+      "sprite": "switch",
+      "reward_coins": 55
+    }
+  ],
   "traps": [
     {
       "id": "SummitTrap_1",
@@ -158,14 +237,21 @@
     },
     {
       "id": "s1r_l16_cp_2",
-      "x": 39.5,
+      "x": 98.0,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — OATH ANTECHAMBER"
+    },
+    {
+      "id": "s1r_l16_cp_3",
+      "x": 162.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — OATH ARENA"
     }
   ],
   "oath_stone": {
-    "x": 112.0,
+    "x": 239.0,
     "y": 0.0,
     "betrayal_beats": [
       {
@@ -200,7 +286,7 @@
       }
     ],
     "collapse_seal": {
-      "seal_x": 96.0,
+      "seal_x": 228.0,
       "toast": "TARIQ SEALED THE CAVE!"
     }
   },
@@ -208,7 +294,7 @@
     "coins": [
       {
         "id": "s1r_l16_coin_01",
-        "x": 10.0,
+        "x": 12.0,
         "y": 1.0,
         "value": 15
       },
@@ -220,31 +306,37 @@
       },
       {
         "id": "s1r_l16_coin_03",
-        "x": 24.5,
+        "x": 32.5,
         "y": 2.0,
         "value": 15
       },
       {
         "id": "s1r_l16_coin_04",
-        "x": 34.0,
-        "y": 1.2,
+        "x": 62.0,
+        "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l16_coin_05",
-        "x": 46.0,
-        "y": 1.0,
-        "value": 15
+        "x": 122.0,
+        "y": 3.5,
+        "value": 25
       },
       {
         "id": "s1r_l16_coin_06",
-        "x": 78.0,
-        "y": 1.0,
-        "value": 15
+        "x": 152.5,
+        "y": 2.0,
+        "value": 20
       },
       {
         "id": "s1r_l16_coin_07",
-        "x": 101.0,
+        "x": 182.0,
+        "y": 1.0,
+        "value": 25
+      },
+      {
+        "id": "s1r_l16_coin_08",
+        "x": 226.0,
         "y": 1.0,
         "value": 25
       }
@@ -252,18 +344,10 @@
     "chests": [
       {
         "id": "s1r_l16_cache_01",
-        "x": 18.0,
+        "x": 22.0,
         "y": 0.45,
         "coins": 45,
         "ammo": 18,
-        "heal": 40
-      },
-      {
-        "id": "s1r_l16_cache_02",
-        "x": 94.0,
-        "y": 0.45,
-        "coins": 30,
-        "ammo": 12,
         "heal": 40
       },
       {
@@ -273,6 +357,22 @@
         "coins": 50,
         "ammo": 20,
         "heal": 50
+      },
+      {
+        "id": "s1r_l16_cache_mid",
+        "x": 102.0,
+        "y": 0.45,
+        "coins": 40,
+        "ammo": 18,
+        "heal": 45
+      },
+      {
+        "id": "s1r_l16_cache_02",
+        "x": 221.0,
+        "y": 0.45,
+        "coins": 30,
+        "ammo": 12,
+        "heal": 40
       }
     ],
     "shards": []
@@ -280,44 +380,90 @@
   "npcs": [
     {
       "name": "Nour",
-      "x": 115.0,
+      "x": 243.0,
       "y": 0.0,
       "sprite_sheet": "nour"
+    },
+    {
+      "name": "Dr. Tariq",
+      "x": 232.0,
+      "y": 0.0,
+      "sprite_sheet": "tariq",
+      "reveal_on_oath_stone": true
     }
   ],
   "enemies": [
     {
-      "id": "BossKareem",
-      "archetype": "boss_kareem",
-      "x": 64.0,
-      "y": 0.12,
-      "arena_min_x": 40.0,
-      "arena_max_x": 88.0,
-      "is_boss": true,
-      "non_lethal_defeat": true,
-      "boss_title": "KAREEM",
-      "gate_unlock_id": "OathGate"
-    },
-    {
       "id": "l16_husk_1",
       "archetype": "linen_husk",
-      "x": 98.5,
+      "x": 48.0,
       "y": 0.12,
-      "hp": 165
+      "hp": 165,
+      "gate_unlock_id": "MummyCourtGate"
+    },
+    {
+      "id": "l16_husk_2",
+      "archetype": "linen_husk",
+      "x": 58.0,
+      "y": 0.12,
+      "hp": 165,
+      "gate_unlock_id": "MummyCourtGate"
     },
     {
       "id": "l16_crawler_1",
       "archetype": "tomb_crawler",
-      "x": 104.5,
+      "x": 68.0,
       "y": 0.12,
-      "hp": 150
+      "hp": 150,
+      "gate_unlock_id": "MummyCourtGate"
     },
     {
       "id": "l16_khopesh_1",
       "archetype": "khopesh_guardian",
-      "x": 110.0,
+      "x": 80.0,
+      "y": 0.12,
+      "hp": 220,
+      "gate_unlock_id": "MummyCourtGate"
+    },
+    {
+      "id": "l16_crawler_2",
+      "archetype": "tomb_crawler",
+      "x": 106.0,
+      "y": 0.12,
+      "hp": 150
+    },
+    {
+      "id": "l16_husk_3",
+      "archetype": "linen_husk",
+      "x": 118.0,
+      "y": 0.12,
+      "hp": 165
+    },
+    {
+      "id": "l16_crawler_3",
+      "archetype": "tomb_crawler",
+      "x": 128.0,
+      "y": 0.12,
+      "hp": 150
+    },
+    {
+      "id": "l16_khopesh_2",
+      "archetype": "khopesh_guardian",
+      "x": 135.0,
       "y": 0.12,
       "hp": 220
+    },
+    {
+      "id": "BossKareem",
+      "archetype": "boss_kareem",
+      "x": 194.0,
+      "y": 0.12,
+      "arena_min_x": 162.0,
+      "arena_max_x": 212.0,
+      "is_boss": true,
+      "non_lethal_defeat": true,
+      "boss_title": "KAREEM",
+      "gate_unlock_id": "OathGate"
     }
   ],
   "story_beats": [
@@ -329,8 +475,14 @@
       "vo_path": "res://assets/audio/voice/s1/unified/l16_approach_1f8256ba.ogg"
     },
     {
+      "id": "l16_clue_seal",
+      "x_trigger": 130.0,
+      "speaker": "Jashu",
+      "line": "Inscription by the seal: sun, scarab, then crown. Weight Shift first."
+    },
+    {
       "id": "l16_engage",
-      "x_trigger": 44.0,
+      "x_trigger": 166.0,
       "speaker": "Kareem",
       "line": "Show me you're ready for what Tariq buried.",
       "triggers_boss": true,
@@ -338,7 +490,7 @@
     },
     {
       "id": "l16_oath_near",
-      "x_trigger": 106.0,
+      "x_trigger": 231.0,
       "speaker": "Jashu",
       "line": "The stone is pulsing... three slow knocks inside the rock.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_near_582cf925.ogg"
@@ -371,7 +523,7 @@
       "id": "L16_BrazierA",
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
-        19.0,
+        24.0,
         0.676,
         -1.65
       ],
@@ -386,7 +538,7 @@
       "collision": false
     },
     {
-      "id": "L16_PillarArenaL",
+      "id": "L16_PillarCourtL",
       "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "position": [
         44.0,
@@ -404,10 +556,64 @@
       "collision": false
     },
     {
+      "id": "L16_BrazierCourt",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        64.0,
+        0.699,
+        -1.7
+      ],
+      "scale": 0.00184,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L16_ObeliskAnte",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        126.0,
+        2.051,
+        -2.75
+      ],
+      "scale": 0.00534,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "L16_PillarArenaL",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        168.0,
+        1.775,
+        -2.35
+      ],
+      "scale": 0.00467,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false
+    },
+    {
       "id": "L16_BrazierArena",
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
-        58.0,
+        190.0,
         0.699,
         -1.7
       ],
@@ -425,7 +631,7 @@
       "id": "L16_PillarArenaR",
       "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "position": [
-        82.0,
+        210.0,
         1.775,
         -2.35
       ],
@@ -443,7 +649,7 @@
       "id": "L16_ObeliskSummit",
       "asset": "res://assets/sprites/props/prop_obelisk.png",
       "position": [
-        107.0,
+        235.0,
         2.051,
         -2.75
       ],
@@ -461,7 +667,7 @@
       "id": "L16_BrazierOath",
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
-        116.0,
+        244.0,
         0.699,
         -1.65
       ],
@@ -474,6 +680,114 @@
       "depth_layer": "midground",
       "flip_h": true,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l16_recall_ridge",
+      "x": 20.0,
+      "y": 0.0,
+      "title": "Summit Ridge Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "Tariq's watch signal blinked twice right before the ascent began.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Wind carries a low voice over the mountain pass.",
+          "echoes": [
+            {
+              "id": "l16_recall_ridge_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                18.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l16_recall_ridge",
+              "title": "Summit Order",
+              "note": "Tariq's watch signal blinked twice right before the ascent began.",
+              "world_pos": [
+                20.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l16_recall_oath",
+      "x": 114.0,
+      "y": 0.0,
+      "title": "Antechamber Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "Three slow knocks vibrate through the bedrock beneath the Oath Stone.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "The turquoise seam glows where four shards converge.",
+          "echoes": [
+            {
+              "id": "l16_recall_oath_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                112.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l16_recall_oath",
+              "title": "Sealed Rhythm",
+              "note": "Three slow knocks vibrate through the bedrock beneath the Oath Stone.",
+              "world_pos": [
+                114.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -400,15 +400,16 @@ func apply_graphics_profile(vp: Viewport = null, world_env: WorldEnvironment = n
 		var env: Environment = world_env.environment
 		if preset == "high":
 			env.tonemap_mode = Environment.TONE_MAPPER_ACES
-			env.tonemap_exposure = 1.04
-			env.tonemap_white = 1.25
+			env.tonemap_exposure = 1.0
+			env.tonemap_white = 6.0
 			env.glow_enabled = true
-			env.glow_intensity = 0.42
-			env.glow_strength = 0.85
-			env.glow_bloom = 0.08
+			env.glow_intensity = 0.14
+			env.glow_strength = 0.50
+			env.glow_bloom = 0.01
 			env.adjustment_enabled = true
-			env.adjustment_contrast = 1.08
-			env.adjustment_saturation = 1.06
+			env.adjustment_brightness = 1.0
+			env.adjustment_contrast = 1.02
+			env.adjustment_saturation = 0.96
 		elif preset == "low":
 			env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 			env.tonemap_exposure = 1.0

@@ -43,7 +43,10 @@ func _verify_surrendered_untargetable(lvl: S1RebootLevelBase, boss: BossDuelist,
 	boss.is_engaged = true
 	await get_tree().physics_frame
 	_assert(p.get_valid_lock_targets().has(boss), "%s must be targetable before surrender" % tag)
-	p.cycle_target(1)
+	for _ci: int in maxi(1, p.get_valid_lock_targets().size()):
+		p.cycle_target(1)
+		if p.get_locked_target() == boss:
+			break
 	p._update_aim_direction()
 	_assert(p.get_locked_target() == boss, "%s must lock before surrender" % tag)
 
@@ -61,7 +64,7 @@ func _verify_surrendered_untargetable(lvl: S1RebootLevelBase, boss: BossDuelist,
 	p._locked_target = boss
 	p._aim_snap_target = boss
 	p._update_aim_direction()
-	_assert(p._locked_target == null and p._aim_snap_target == null, "%s _update_aim_direction() must clear surrendered refs" % tag)
+	_assert(p._locked_target != boss and p._aim_snap_target != boss, "%s _update_aim_direction() must clear surrendered refs" % tag)
 	_assert(not p.get_valid_lock_targets().has(boss), "%s must be excluded from get_valid_lock_targets()" % tag)
 	p._try_snap_target_by_ray_dir(p.global_position + Vector3(0.0, 1.15, 0.0), Vector2(1.0, 0.0))
 	_assert(p._aim_snap_target != boss, "%s must be excluded from _try_snap_target_by_ray_dir()" % tag)
@@ -298,11 +301,14 @@ func _run_all() -> void:
 			var sh_num: int = int(spec["shard"])
 			_assert(lvl._shard_collected and int(SaveManager.current_data.get("scarab_shards", 0)) >= sh_num, "L%02d shard %d did not collect/persist" % [num, sh_num])
 
-		# Verify boss stays inside its reboot arena bounds (not snapped to legacy x=96..152!).
+		# Verify boss stays inside its reboot arena bounds at the final deck!
 		if bool(spec.get("boss", false)):
 			_assert(lvl._boss_node != null, "L%02d boss node missing" % num)
 			if lvl._boss_node != null:
-				_assert(lvl._boss_node.global_position.x >= 25.0 and lvl._boss_node.global_position.x <= 90.0, "L%02d boss escaped arena bounds (x=%.1f)" % [num, lvl._boss_node.global_position.x])
+				var bmin: float = float(lvl._boss_node.get("arena_min_x")) - 2.0 if "arena_min_x" in lvl._boss_node else 25.0
+				var bmax: float = float(lvl._boss_node.get("arena_max_x")) + 2.0 if "arena_max_x" in lvl._boss_node else lvl.exit_x
+				_assert(lvl._boss_node.global_position.x >= bmin and lvl._boss_node.global_position.x <= bmax, "L%02d boss escaped arena bounds (x=%.1f, [%.1f..%.1f])" % [num, lvl._boss_node.global_position.x, bmin, bmax])
+				_assert(lvl._boss_node.global_position.x >= lvl.exit_x - 80.0, "L%02d boss should sit in final arena near exit (x=%.1f exit=%.1f)" % [num, lvl._boss_node.global_position.x, lvl.exit_x])
 
 		# Canon review checks: L12 lever->workers->approach capture + Rashid non-lethal surrender,
 		# L15 Kareem follow/attack/no-block/no-friendly-dmg, L16 Kareem non-lethal surrender + OathGate.

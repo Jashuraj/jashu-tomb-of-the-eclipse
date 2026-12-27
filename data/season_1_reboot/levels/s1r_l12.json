@@ -135,7 +135,8 @@
       "x_start": 235.7,
       "x_end": 245.2,
       "base_y": 0.8,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -244,7 +245,29 @@
       "label": "OVERRIDE BULKHEAD"
     }
   ],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l12_yard_decree_puzzle",
+      "x": 84.0,
+      "y": 0.0,
+      "sequence": [
+        "seal",
+        "iron",
+        "bind"
+      ],
+      "choices": [
+        "bind",
+        "seal",
+        "iron"
+      ],
+      "title": "YARD GATE DECREE",
+      "label": "YARD GATE DECREE",
+      "hint_text": "Notice etched beside the bars: SEAL -> IRON -> BIND",
+      "sprite": "switch",
+      "reward_coins": 35,
+      "unlocks_gate_id": "YardExitGate"
+    }
+  ],
   "traps": [
     {
       "id": "CellSpikes_1",
@@ -495,14 +518,14 @@
     {
       "id": "BossRashid",
       "archetype": "boss_rashid",
-      "x": 64.0,
+      "x": 292.0,
       "y": 0.12,
-      "arena_min_x": 39.0,
-      "arena_max_x": 88.0,
+      "arena_min_x": 276.0,
+      "arena_max_x": 305.0,
       "is_boss": true,
       "non_lethal_defeat": true,
       "boss_title": "CAPTAIN RASHID",
-      "gate_unlock_id": "YardExitGate"
+      "gate_unlock_id": "W3_L12_ExitGate"
     },
     {
       "id": "w2_l12_e1",
@@ -565,7 +588,7 @@
     {
       "id": "w3_l12_e4",
       "archetype": "ironwing_shield",
-      "x": 280.2,
+      "x": 262.0,
       "y": 0.12,
       "hp": 170,
       "gate_unlock_id": "W3_L12_ExitGate"
@@ -573,7 +596,7 @@
     {
       "id": "w3_l12_e5",
       "archetype": "knife_flanker",
-      "x": 292.2,
+      "x": 269.0,
       "y": 0.12,
       "hp": 105,
       "gate_unlock_id": "W3_L12_ExitGate"
@@ -589,7 +612,7 @@
     },
     {
       "id": "l12_engage",
-      "x_trigger": 40.0,
+      "x_trigger": 276.0,
       "speaker": "Captain Rashid",
       "line": "You should have stopped asking questions, scout.",
       "triggers_boss": true,
@@ -852,6 +875,61 @@
       "depth_layer": "midground",
       "flip_h": true,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l12_order_echo",
+      "x": 48.0,
+      "y": 0.0,
+      "title": "Barracks Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "The seal is pressed deeply with a Cairo office signet.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "A signed ledger rests open beneath the oil lamp.",
+          "echoes": [
+            {
+              "id": "l12_order_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                46.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l12_order_echo",
+              "title": "Wax Stamp",
+              "note": "The seal is pressed deeply with a Cairo office signet.",
+              "world_pos": [
+                48.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

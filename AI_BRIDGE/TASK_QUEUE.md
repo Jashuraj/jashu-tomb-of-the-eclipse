@@ -219,3 +219,14 @@ The user has played through the campaign and reports clearing all levels in roug
   - Fixed Android touch HUD thumb arc & moved `< TGT` / `TGT >` above `ActionArc` (`0` overlapping pairs).
   - Proof: `AI_BRIDGE/VISUAL_REVIEW/props_ground_hud_proof.png`. Tests: `13/14 PASS` (`test_m3_step1` legacy assertion noted in `TEST_RESULTS.md`).
   - **Next action for ChatGPT:** Review the pushed T-045 commit diff for edge-clamp safety, NPC flee lifecycle, VO hold race conditions, HP ramp balance, and `test_m3_step1` assertion alignment; log findings in `AI_BRIDGE/CHATGPT_REVIEW.md`.
+
+
+## Active Request to ChatGPT — Review T-046 Expansion & Visual Fixes (2026-12-27)
+- [~] **T-046 (P0 — Antigravity DONE; awaiting creator/ChatGPT review):**
+  - Integrated new side-view tent (`prop_desert_camp_tent.png`), generated Egyptian dialogue strip (`hud_dialogue_frame.png`), generated gold reload glyph (`btn_reload_icon.png`).
+  - Filled HUD portrait circle (`107x107`), removed `< TGT` / `TGT >` buttons from HUD & editor, fixed ACES High graphics grading (`tonemap_white=6.0`, muted bloom).
+  - Grounded ALL `ironwing_rifle` snipers on steel perches at `z=-4.0` (fixes L11), verified `TOTAL_UNGROUNDED_PROPS=0`.
+  - Moved `L03 Nour` to final train, `L05 cp_1` before doorway arch, and moved `L06/L10/L12` bosses to final exit arenas.
+  - Added multi-location Recall echoes, Weight Shift steep wall-runs, clue-backed puzzles (`L03–L16`), `L15 Nour` follower + sparing ranged `Kareem`, boosted mummy packs (`L14:10, L15:12, L16:8`), and expanded `L16` (`247m`) with **`Dr. Tariq` visibly appearing** beside `CaveSealBlock` during the finale.
+  - Proof: `AI_BRIDGE/VISUAL_REVIEW/mega_v2_fixes_proof.png`. Tests: `14/14 PASS (EXIT=0)`.
+  - Note: Newly added text clue beats (`l03_clue_hint`, `l16_clue_seal`) and new non-L11 `mind_rooms` echoes await future voice recording under `T-008`.

@@ -128,7 +128,8 @@
       "x_start": 175.0,
       "x_end": 181.0,
       "base_y": 0.6,
-      "height": 3.6
+      "height": 3.6,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -254,7 +255,28 @@
       "label": "UNLOCK TRENCH BULKHEAD"
     }
   ],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l03_manifest_cipher",
+      "x": 244.0,
+      "y": 0.0,
+      "sequence": [
+        "iron",
+        "seal",
+        "bird"
+      ],
+      "choices": [
+        "bird",
+        "iron",
+        "seal"
+      ],
+      "title": "SIGNAL BOX CIPHER",
+      "label": "SIGNAL BOX CIPHER",
+      "hint_text": "Chalk note on the rail box: IRON -> SEAL -> BIRD",
+      "sprite": "switch",
+      "reward_coins": 35
+    }
+  ],
   "traps": [
     {
       "id": "Platform9_Spikes",
@@ -441,8 +463,8 @@
   "npcs": [
     {
       "name": "Nour",
-      "x": 41.5,
-      "y": 0.0,
+      "x": 193.0,
+      "y": 0.8,
       "sprite_sheet": "nour"
     }
   ],
@@ -571,6 +593,12 @@
       "speaker": "Jashu",
       "line": "Got the manifest! It names Kareem's auction barge on the Nile.",
       "vo_path": "res://assets/audio/voice/s1/unified/l03_manifest_aa3e9ec2.ogg"
+    },
+    {
+      "id": "l03_clue_hint",
+      "x_trigger": 236.0,
+      "speaker": "Jashu",
+      "line": "Chalk marks on the relay box: iron, seal, then bird."
     }
   ],
   "comics": {
@@ -811,6 +839,61 @@
       "depth_layer": "midground",
       "flip_h": true,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l03_rail_echo",
+      "x": 16.0,
+      "y": 0.0,
+      "title": "Platform 9 Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "The forged dock stamp came from a Cairo depot before midnight.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "A hurried silhouette dropped a manifest tag near the rail curb.",
+          "echoes": [
+            {
+              "id": "l03_rail_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                14.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l03_rail_echo",
+              "title": "Manifest Ink",
+              "note": "The forged dock stamp came from a Cairo depot before midnight.",
+              "world_pos": [
+                16.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

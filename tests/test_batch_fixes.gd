@@ -55,8 +55,53 @@ func _run() -> void:
 			nour_found = c as Node3D
 	_check(nour_found != null, "L03 missing Nour NPC near train")
 	if nour_found != null:
-		_check(absf(nour_found.position.x - 41.5) < 0.5 and absf(nour_found.position.y) < 0.1, "L03 Nour misplaced: %s" % str(nour_found.position))
+		_check(absf(nour_found.position.x - 193.0) < 0.5 and absf(nour_found.position.y - 0.8) < 0.1, "L03 Nour misplaced: %s" % str(nour_found.position))
 	l03.queue_free()
+	await _wait_frames(2)
+
+	# 2b. L05 statue before arch & L11 sniper perch base
+	var l05_chk: Node = (load("res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn") as PackedScene).instantiate()
+	add_child(l05_chk)
+	await _wait_frames(3)
+	if l05_chk.has_method(&"skip_active_comic"):
+		l05_chk.call(&"skip_active_comic")
+	var cp1_l05: Node3D = l05_chk.find_child("s1r_l05_cp_1", true, false) as Node3D
+	_check(cp1_l05 != null and cp1_l05.position.x <= 12.0, "L05 cp_1 should sit before arch (x=%.1f)" % (cp1_l05.position.x if cp1_l05 != null else -1.0))
+	l05_chk.queue_free()
+	await _wait_frames(2)
+
+	var l11_chk: Node = (load("res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn") as PackedScene).instantiate()
+	add_child(l11_chk)
+	await _wait_frames(3)
+	if l11_chk.has_method(&"skip_active_comic"):
+		l11_chk.call(&"skip_active_comic")
+	var perch_n: Node3D = l11_chk.find_child("l11_rifle_1_Perch", true, false) as Node3D
+	_check(perch_n != null and absf(perch_n.position.z - (-4.0)) < 0.2, "L11 l11_rifle_1 missing steel perch at z=-4.0")
+	l11_chk.queue_free()
+	await _wait_frames(2)
+
+	# 2c. L15 Nour follower & sparing Kareem + L16 expanded Tariq reveal
+	var l15_chk: Node = (load("res://scenes/levels/s1_reboot/s1r_l15_the_broken_seal.tscn") as PackedScene).instantiate()
+	add_child(l15_chk)
+	await _wait_frames(3)
+	if l15_chk.has_method(&"skip_active_comic"):
+		l15_chk.call(&"skip_active_comic")
+	_check((l15_chk.get("_companions") as Array).size() >= 1, "L15 missing Nour companion follower")
+	var l15_allies: Array = l15_chk.get("_allies") as Array
+	_check(not l15_allies.is_empty() and bool((l15_allies[0] as Dictionary).get("ranged_assist", false)), "L15 Kareem missing sparing ranged_assist")
+	l15_chk.queue_free()
+	await _wait_frames(2)
+
+	var l16_chk: Node = (load("res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn") as PackedScene).instantiate()
+	add_child(l16_chk)
+	await _wait_frames(3)
+	if l16_chk.has_method(&"skip_active_comic"):
+		l16_chk.call(&"skip_active_comic")
+	_check(float(l16_chk.get("exit_x")) >= 240.0, "L16 should be expanded (>=240m)")
+	l16_chk.call("trigger_oath_stone_echo")
+	var t_npcs: Array = l16_chk.get("_oath_reveal_npcs") as Array
+	_check(not t_npcs.is_empty() and ((t_npcs[0] as Dictionary)["node"] as Node3D).visible, "L16 Dr. Tariq did not appear visibly at Oath Stone finale")
+	l16_chk.queue_free()
 	await _wait_frames(2)
 
 	# 3. L04 single boat + Kareem flee
@@ -127,6 +172,9 @@ func _run() -> void:
 				overlaps += 1
 				printerr("HUD_OVERLAP: %s %s <-> %s %s" % [btns[i].name, str(ri), btns[j].name, str(rj)])
 	_check(overlaps == 0, "Android ActionArc has %d overlapping button pairs" % overlaps)
+	var rel_btn: TouchActionButton = hud_node.find_child("BtnReload", true, false) as TouchActionButton
+	_check(rel_btn != null and rel_btn.icon_texture != null, "BtnReload missing custom gold icon_texture")
+	_check(hud_node.find_child("BtnTargetPrev", true, false) == null and hud_node.find_child("BtnTargetNext", true, false) == null, "Removed < TGT / TGT > buttons still present")
 	hud_node.queue_free()
 
 	# 6. ComicSequencePlayer VO hold logic exists

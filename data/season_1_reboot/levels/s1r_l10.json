@@ -151,7 +151,8 @@
       "x_start": 242.7,
       "x_end": 252.2,
       "base_y": 0.65,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -310,7 +311,30 @@
       "label": "OVERRIDE BULKHEAD"
     }
   ],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l10_hangar_override_puzzle",
+      "x": 76.0,
+      "y": 0.0,
+      "sequence": [
+        "keycard",
+        "weld",
+        "iron"
+      ],
+      "choices": [
+        "iron",
+        "keycard",
+        "weld"
+      ],
+      "title": "HANGAR GATE OVERRIDE",
+      "label": "HANGAR GATE OVERRIDE",
+      "hint_text": "Painted beside the winch console: KEYCARD -> WELD -> IRON",
+      "sprite": "switch",
+      "reward_coins": 35,
+      "unlocks_gate_id": "GunshipExitGate",
+      "requires_power": "weight_shift"
+    }
+  ],
   "traps": [
     {
       "id": "ArenaTurret_1",
@@ -558,14 +582,14 @@
     {
       "id": "BossGunshipRig",
       "archetype": "boss_gunship_rig",
-      "x": 52.0,
+      "x": 300.0,
       "y": 4.2,
       "z": -4.0,
-      "arena_min_x": 28.0,
-      "arena_max_x": 80.0,
+      "arena_min_x": 285.5,
+      "arena_max_x": 312.0,
       "is_boss": true,
       "boss_title": "IRON WING GUNSHIP RIG",
-      "gate_unlock_id": "GunshipExitGate"
+      "gate_unlock_id": "W3_L10_ExitGate"
     },
     {
       "id": "w2_l10_e1",
@@ -653,7 +677,7 @@
     },
     {
       "id": "l10_engage",
-      "x_trigger": 26.5,
+      "x_trigger": 285.5,
       "speaker": "Jashu",
       "line": "Gunship overhead! Use the chains and shoot it during the red flare!",
       "triggers_boss": true,
@@ -851,6 +875,61 @@
       "depth_layer": "midground",
       "flip_h": true,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l10_wing_echo",
+      "x": 112.0,
+      "y": 0.0,
+      "title": "Wreckage Tag Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "The shipping tag bears a museum archive code, scratched out halfway.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "A painted stencil glints under scorched aluminum.",
+          "echoes": [
+            {
+              "id": "l10_wing_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                110.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l10_wing_echo",
+              "title": "Cairo Stencil",
+              "note": "The shipping tag bears a museum archive code, scratched out halfway.",
+              "world_pos": [
+                112.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -185,7 +185,7 @@
       "x_end": 190.5,
       "base_y": 0.6,
       "height": 3.6,
-      "weight_shift_required": false
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -335,6 +335,27 @@
       "sprite": "pressure",
       "hint_text": "SEAL -> CROWN",
       "label": "UNLOCK VAULT"
+    },
+    {
+      "id": "l04_ballast_valve",
+      "x": 174.0,
+      "y": 0.0,
+      "sequence": [
+        "scale",
+        "iron",
+        "bind"
+      ],
+      "choices": [
+        "bind",
+        "scale",
+        "iron"
+      ],
+      "title": "BALLAST VALVE LOCK",
+      "label": "BALLAST VALVE LOCK",
+      "hint_text": "Stenciled on the iron bulkhead: SCALE -> IRON -> BIND",
+      "sprite": "switch",
+      "reward_coins": 35,
+      "requires_power": "weight_shift"
     }
   ],
   "traps": [
@@ -842,6 +863,61 @@
       "depth_layer": "midground",
       "flip_h": false,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l04_tag_echo",
+      "x": 104.0,
+      "y": 0.4,
+      "title": "Cargo Tag Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "An incomplete glimpse shows someone sealing a clay tag in haste.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Two dockhands hurried a wrapped crate below deck.",
+          "echoes": [
+            {
+              "id": "l04_tag_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                102.8,
+                1.424,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l04_tag_echo",
+              "title": "Dry Wax",
+              "note": "An incomplete glimpse shows someone sealing a clay tag in haste.",
+              "world_pos": [
+                104.2,
+                2.2,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

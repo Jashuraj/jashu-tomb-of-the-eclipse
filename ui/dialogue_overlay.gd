@@ -26,7 +26,7 @@ var _card_minimal_style: StyleBoxFlat = null
 var _card_noir_style: StyleBox = null
 var _card_egypt_style: StyleBox = null
 var _portrait_ring_noir: StyleBoxFlat = null
-var _pill_style: StyleBoxFlat = null
+var _pill_style: StyleBox = null
 var _fade_tween: Tween = null
 var _gold_ring_overlay: TextureRect = null
 var _pyramid_spacer: Control = null
@@ -66,18 +66,35 @@ func _ready() -> void:
 	_portrait_ring_noir.set_content_margin_all(0.0)
 	var dlg_tex_path: String = "res://assets/sprites/ui/egyptian_hud/hud_dialogue_frame.png"
 	if ResourceLoader.exists(dlg_tex_path):
+		var d_tex: Texture2D = load(dlg_tex_path) as Texture2D
 		var d_sb := StyleBoxTexture.new()
-		d_sb.texture = load(dlg_tex_path) as Texture2D
+		d_sb.texture = d_tex
+		d_sb.texture_margin_left = 48.0
+		d_sb.texture_margin_right = 48.0
+		d_sb.texture_margin_top = 24.0
+		d_sb.texture_margin_bottom = 24.0
 		d_sb.content_margin_left = 34.0
 		d_sb.content_margin_right = 32.0
-		d_sb.content_margin_top = 16.0
-		d_sb.content_margin_bottom = 16.0
+		d_sb.content_margin_top = 14.0
+		d_sb.content_margin_bottom = 14.0
 		_card_egypt_style = d_sb
+		var p_sb := StyleBoxTexture.new()
+		p_sb.texture = d_tex
+		p_sb.texture_margin_left = 42.0
+		p_sb.texture_margin_right = 42.0
+		p_sb.texture_margin_top = 20.0
+		p_sb.texture_margin_bottom = 20.0
+		p_sb.content_margin_left = 36.0
+		p_sb.content_margin_right = 36.0
+		p_sb.content_margin_top = 18.0
+		p_sb.content_margin_bottom = 18.0
+		_pill_style = p_sb as StyleBox
 	else:
 		_card_egypt_style = _card_minimal_style
 	_hud_style = str(SaveManager.get_settings().get("hud_style", "noir"))
 	_card_style = _card_egypt_style if _hud_style == "egyptian" else (_card_minimal_style if _hud_style == "minimal" else _card_noir_style)
-	_pill_style = EclipseAAATheme.make_pill_subtitle_style()
+	if _pill_style == null:
+		_pill_style = EclipseAAATheme.make_pill_subtitle_style()
 	var clip_sh_path: String = "res://shaders/circle_clip.gdshader"
 	if ResourceLoader.exists(clip_sh_path):
 		var cmat := ShaderMaterial.new()
@@ -235,7 +252,7 @@ func _on_dialogue_started(speaker: String, line: String) -> void:
 		_auto_limit = (vo_len + PILL_VO_TAIL_SEC) if vo_len > 0.1 else PILL_FALLBACK_SEC
 		next_btn.visible = false
 		next_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.custom_minimum_size = Vector2(420, 62)
+		panel.custom_minimum_size = Vector2(460, 82)
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_theme_stylebox_override("panel", _pill_style)
 		portrait_frame.custom_minimum_size = Vector2(50, 50)

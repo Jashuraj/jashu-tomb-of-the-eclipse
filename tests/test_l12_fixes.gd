@@ -38,8 +38,8 @@ func _run_all() -> void:
 		_assert(rashid.non_lethal_defeat, "Rashid must remain non-lethal (D04)")
 		_assert(rashid.max_hp == 429, "Rashid Medium HP expected 429 (got %d)" % rashid.max_hp)
 		_assert(rashid._counter_parry_chance <= 0.20, "Rashid counter parry chance too punishing (%.2f)" % rashid._counter_parry_chance)
-		# Move player into arena to engage boss bar.
-		l12.player.global_position = Vector3(60.0, 0.5, 0.0)
+		# Move player into arena to engage boss bar (Rashid now fights in final arena).
+		l12.player.global_position = Vector3(rashid.global_position.x - 4.0, 0.5, 0.0)
 		rashid.engage()
 		for _i: int in 4:
 			await tree.physics_frame

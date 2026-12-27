@@ -36,8 +36,8 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var wl: Dictionary = editor.get_working_layout()
-	_check(wl.size() == 11, "editor tracks all 11 controls (dpad + 8 actions + 2 target)")
-	_check(wl.has("dpad") and wl.has("btn_jump") and wl.has("btn_power") and wl.has("btn_tgt_prev"), "expected IDs present")
+	_check(wl.size() == 10, "editor tracks all 10 controls (dpad + 9 actions)")
+	_check(wl.has("dpad") and wl.has("btn_jump") and wl.has("btn_power") and wl.has("btn_reload"), "expected IDs present")
 	editor.set_control_entry_for_test("dpad", 0.16, 0.78, 1.25, 0.92)
 	editor.set_control_entry_for_test("btn_jump", 0.82, 0.54, 1.35, 0.65)
 	await get_tree().process_frame

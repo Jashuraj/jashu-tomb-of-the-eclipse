@@ -126,7 +126,8 @@
       "x_start": 232.7,
       "x_end": 242.2,
       "base_y": 0.4,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -226,7 +227,29 @@
       "label": "OVERRIDE BULKHEAD"
     }
   ],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l13_cup_cipher",
+      "x": 162.0,
+      "y": 0.55,
+      "sequence": [
+        "scale",
+        "sun",
+        "scarab"
+      ],
+      "choices": [
+        "scarab",
+        "scale",
+        "sun"
+      ],
+      "title": "STANDING STONE LOCK",
+      "label": "STANDING STONE LOCK",
+      "hint_text": "Carved on the Sinai boulder: SCALE -> SUN -> SCARAB",
+      "sprite": "switch",
+      "reward_coins": 35,
+      "requires_power": "weight_shift"
+    }
+  ],
   "traps": [
     {
       "id": "SinaiStone_1",
@@ -864,6 +887,61 @@
       "depth_layer": "midground",
       "flip_h": false,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l13_well_echo",
+      "x": 52.0,
+      "y": 0.0,
+      "title": "Sinai Camp Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "Something bitter dried along the rim before the night watch changed.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Bitter dust lingers around an overturned brass cup.",
+          "echoes": [
+            {
+              "id": "l13_well_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                50.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l13_well_echo",
+              "title": "Dark Residue",
+              "note": "Something bitter dried along the rim before the night watch changed.",
+              "world_pos": [
+                52.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

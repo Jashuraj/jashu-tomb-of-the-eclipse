@@ -242,3 +242,27 @@ Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` |
 | `tests/test_m2_step4.tscn` | PASS (on `medium` difficulty) | 0 | **PASS** |
 | `tests/test_m3_step1.tscn` | Legacy pre-difficulty assertion (`max_hp >= 500`, Medium `BossSandWarden` = `396`) | 1 | **FAIL (LEGACY)** |
 | Live GPU proof (`1280x720`) | `AI_BRIDGE/VISUAL_REVIEW/props_ground_hud_proof.png` (8 tiles, `L04_BOAT_COUNT=1`) | 0 | **CAPTURED** |
+
+
+## T-046 Verification (2026-12-27)
+
+Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` | Preset: `high` (proof), `medium` (save)
+
+| Suite / Check | Details | Exit | Status |
+|---|---|---|---|
+| Prop Grounding Audit | `TOTAL_UNGROUNDED_PROPS=0` across `s1r_l03..l16.json` | 0 | **PASS** |
+| `tests/test_batch_fixes.tscn` | 23 checks (tent, statue, L03 Nour, L05 cp_1, L11 perch, L15 allies, L16 Tariq, HUD reload, no TGT) | 0 | **PASS** |
+| `tests/test_polish_fixes.tscn` | 44 checks | 0 | **PASS** |
+| `tests/test_touch_hud_editor.tscn` | 18 checks (10 controls incl. `btn_reload`) | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 387 checks across L02–L16 (boss end-arena bounds verified) | 0 | **PASS** |
+| `tests/test_l12_fixes.tscn` | 20 checks | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1116 checks | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 91 checks (ACES `tonemap_white=6.0` verified) | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks | 0 | **PASS** |
+| `tests/test_shared_gates_qa.tscn` | 533 checks (`41` gates, `0` fails) | 0 | **PASS** |
+| `tests/test_shared_v2_systems.tscn` | 43 checks | 0 | **PASS** |
+| `tests/test_ledge_grip.tscn` | 37 checks | 0 | **PASS** |
+| `tests/test_batch1_stability.tscn` | 49 checks | 0 | **PASS** |
+| `tests/test_batch2_difficulty.tscn` | 49 checks | 0 | **PASS** |
+| `tests/test_aaa_pass1.tscn` | PASS (`run_hip_spread=0.68 px`) | 0 | **PASS** |
+| Live GPU proof (`1280x720`) | `AI_BRIDGE/VISUAL_REVIEW/mega_v2_fixes_proof.png` | 0 | **CAPTURED** |

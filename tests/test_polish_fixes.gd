@@ -235,8 +235,9 @@ func _run_all() -> void:
 	l01._update_hazards(0.016)
 	_assert(l01.player.hp == hp_before_expired - 12, "CraneLoad1 stopped damaging the player after dodge immunity expired")
 
-	# Android touch target-switch buttons exist in HudMain.
-	_assert(l01.hud.find_child("BtnTargetPrev", true, false) is Button and l01.hud.find_child("BtnTargetNext", true, false) is Button, "Touch target-switch buttons missing in HudMain")
+	# Android reload button icon exists and removed < TGT / TGT > buttons are gone.
+	_assert(l01.hud.find_child("BtnReload", true, false) is TouchActionButton, "Touch BtnReload missing in HudMain")
+	_assert(l01.hud.find_child("BtnTargetPrev", true, false) == null and l01.hud.find_child("BtnTargetNext", true, false) == null, "Removed < TGT / TGT > buttons still present in HudMain")
 
 	# Chaser_2 spawns on solid ChaseDeckC (>= 166.5), never on UnstableCatwalk_1.
 	l01.start_barge_chase()

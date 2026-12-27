@@ -483,10 +483,10 @@
       "asset": "res://assets/sprites/props/prop_desert_camp_tent.png",
       "position": [
         16.5,
-        1.442,
+        1.434,
         -1.72
       ],
-      "scale": 0.0062,
+      "scale": 0.0056,
       "rotation_degrees": [
         0.0,
         0.0,

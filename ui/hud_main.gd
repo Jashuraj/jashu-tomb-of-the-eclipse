@@ -711,14 +711,14 @@ func _apply_hud_style(style_id: String) -> void:
 		var tl_sb := StyleBoxTexture.new()
 		tl_sb.texture = tl_tex
 		if has_v2:
-			# Measured (960x348 -> 440x160): hole x=[0.068..0.303], troughs x=[0.351..0.981], y=[0.135..0.353]/[0.511..0.635]/[0.770..0.845].
-			tl_sb.content_margin_left = 30.0
-			tl_sb.content_margin_top = 22.0
+			# Measured (960x348 -> 440x160): hole x=[29.3..133.8] w=104.5, y=[25.3..130.1] h=104.8.
+			tl_sb.content_margin_left = 28.0
+			tl_sb.content_margin_top = 24.0
 			tl_sb.content_margin_right = 9.0
 			tl_sb.content_margin_bottom = 18.0
 			top_left_panel.custom_minimum_size = Vector2(440.0, 160.0)
-			top_left_hbox.add_theme_constant_override("separation", 29)
-			portrait_frame.custom_minimum_size = Vector2(96.0, 96.0)
+			top_left_hbox.add_theme_constant_override("separation", 20)
+			portrait_frame.custom_minimum_size = Vector2(107.0, 107.0)
 			hp_bar.custom_minimum_size = Vector2(276.0, 34.0)
 			hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			lucidity_bar.custom_minimum_size = Vector2(252.0, 20.0)
@@ -1342,6 +1342,12 @@ func _setup_touch_controls() -> void:
 		if _player != null:
 			_player.request_reload()
 	)
+	var rel_icon_path: String = EGYPT_DIR + "btn_reload_icon.png"
+	if ResourceLoader.exists(rel_icon_path):
+		btn_reload.icon_texture = load(rel_icon_path) as Texture2D
+		btn_reload.icon_scale = 0.72
+		btn_reload.label_text = ""
+		btn_reload.queue_redraw()
 	btn_craft.action_pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"ui_click", 0.04)
 		craft_requested.emit()
@@ -1482,28 +1488,9 @@ func _apply_touch_layout(settings: Dictionary) -> void:
 
 
 func _build_touch_target_switch_buttons() -> void:
-	if action_arc == null:
-		return
-	var mk := func(bname: String, label_txt: String, offset_x: float, dir_val: int) -> Button:
-		var b := Button.new()
-		b.name = bname
-		b.text = label_txt
-		b.custom_minimum_size = Vector2(54.0, 32.0)
-		b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		b.offset_left = offset_x
-		b.offset_right = offset_x + 88.0
-		b.offset_top = -340.0
-		b.offset_bottom = -298.0
-		b.mouse_filter = Control.MOUSE_FILTER_STOP
-		EclipseAAATheme.style_primary_button(b)
-		b.pressed.connect(func() -> void:
-			if _player != null:
-				_player.cycle_target(dir_val)
-		)
-		action_arc.add_child(b)
-		return b
-	_btn_tgt_prev = mk.call("BtnTargetPrev", "< TGT", -190.0, -1)
-	_btn_tgt_next = mk.call("BtnTargetNext", "TGT >", -92.0, 1)
+	# Removed < TGT / TGT > buttons per creator request (auto target-lock handles aiming cleanly).
+	_btn_tgt_prev = null
+	_btn_tgt_next = null
 
 
 func _enforce_mouse_filter_ignore(node: Node) -> void:

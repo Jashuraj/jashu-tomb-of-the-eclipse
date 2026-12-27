@@ -134,7 +134,9 @@ var workers_freed: bool = false
 var workers_capture_arrived: bool = false
 var rashid_captured_by_workers: bool = false
 var _allies: Array[Dictionary] = []
+var _companions: Array[Dictionary] = []
 var _fleeing_npcs: Array[Dictionary] = []
+var _oath_reveal_npcs: Array[Dictionary] = []
 var ally_attacks_landed: int = 0
 var _speaker_npcs: Dictionary = {}
 var _active_talking_sprites: Array[AnimatedSprite3D] = []
@@ -1363,8 +1365,20 @@ func _build_npcs_and_oath_stone() -> void:
 				if not _speaker_npcs.has("quarry worker"):
 					_speaker_npcs["quarry worker"] = []
 				(_speaker_npcs["quarry worker"] as Array).append(sp)
+		if bool(n.get("reveal_on_oath_stone", false)):
+			root.visible = false
+			_oath_reveal_npcs.append({"node": root, "sprite": sp, "name": nname})
 		if role == "prison_worker":
 			_prison_workers.append({"node": root, "sprite": sp, "home_x": nx, "freed": false})
+		elif role == "companion_follower":
+			_companions.append({
+				"node": root,
+				"sprite": sp,
+				"name": nname,
+				"move_speed": float(n.get("move_speed", 4.9)),
+				"facing": 1,
+				"offset_behind": float(n.get("offset_behind", 3.3)),
+			})
 		elif not str(n.get("flee_on_beat", "")).is_empty():
 			_fleeing_npcs.append({
 				"node": root,
@@ -1380,10 +1394,15 @@ func _build_npcs_and_oath_stone() -> void:
 				"node": root,
 				"sprite": sp,
 				"name": nname,
-				"cooldown": 0.4,
+				"cooldown": 0.6,
+				"melee_cooldown": float(n.get("melee_cooldown", 4.5)),
+				"ranged_assist": bool(n.get("ranged_assist", false)),
+				"shoot_cooldown": float(n.get("shoot_cooldown", 11.0)),
+				"shoot_timer": 3.0,
+				"min_enemies_for_shot": int(n.get("min_enemies_for_shot", 2)),
 				"atk_timer": 0.0,
-				"damage": int(n.get("damage", 18)),
-				"posture": int(n.get("posture", 14)),
+				"damage": int(n.get("damage", 14)),
+				"posture": int(n.get("posture", 12)),
 				"move_speed": float(n.get("move_speed", 4.6)),
 				"facing": 1,
 				"greeted": false,
@@ -1463,14 +1482,17 @@ func _build_enemies() -> void:
 		_enemy_by_id[eid] = inst
 		if not bool(e.get("is_boss", false)):
 			_tracked_required_enemies.append(eid)
-		# Give elevated background snipers a structured steel scaffolding perch (rails + twin legs + cross-braces).
-		if arch == "ironwing_rifle" and inst.position.y >= 1.2 and inst.position.z <= -2.0:
+		# Give ALL background snipers a structured steel scaffolding perch at z=-4.0 (matching IronWingRifle._ready()).
+		if arch == "ironwing_rifle":
 			var deck_y: float = _floor_top_y_under_x(inst.position.x)
-			var perch_top_y: float = inst.position.y - 0.02
+			var sniper_y: float = maxf(inst.position.y, deck_y + 0.12)
+			inst.position.y = sniper_y
+			inst.position.z = -4.0
+			var perch_top_y: float = sniper_y - 0.02
 			var perch_y: float = perch_top_y - 0.13
 			var px: float = inst.position.x
-			var pz: float = inst.position.z
-			_add_box(inst.name + "_Perch", Vector3(px, perch_y, pz), Vector3(3.6, 0.26, 1.4), _mat_steel, 0)
+			var pz: float = -4.0
+			_add_box(inst.name + "_Perch", Vector3(px, perch_y, pz), Vector3(3.6, 0.26, 1.4), _mat_steel, 1)
 			_add_box(inst.name + "_PerchLip", Vector3(px, perch_top_y - 0.09, pz + 0.68), Vector3(3.68, 0.12, 0.10), _mat_steel, 0)
 			_add_box(inst.name + "_PerchRail", Vector3(px, perch_top_y + 0.92, pz - 0.62), Vector3(3.6, 0.07, 0.07), _mat_steel, 0)
 			_add_box(inst.name + "_PerchMidRail", Vector3(px, perch_top_y + 0.46, pz - 0.62), Vector3(3.6, 0.06, 0.06), _mat_steel, 0)
@@ -1683,8 +1705,61 @@ func _update_fleeing_npcs(delta: float) -> void:
 				sp.play(&"walk")
 
 
+func _spawn_ally_tracer(from_pos: Vector3, to_pos: Vector3) -> void:
+	var dir: Vector3 = to_pos - from_pos
+	var dist: float = maxf(dir.length(), 0.2)
+	var bm := BoxMesh.new()
+	bm.size = Vector3(dist, 0.06, 0.06)
+	var mi := MeshInstance3D.new()
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.84, 0.36, 0.92)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.72, 0.24)
+	mat.emission_energy_multiplier = 2.0
+	mi.material_override = mat
+	mi.position = (from_pos + to_pos) * 0.5
+	mi.rotation.z = atan2(dir.y, dir.x)
+	add_child(mi)
+	var tw: Tween = create_tween()
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.14)
+	tw.finished.connect(func() -> void:
+		if is_instance_valid(mi):
+			mi.queue_free()
+	)
+
+
 func _update_allies(delta: float) -> void:
 	var px: float = player.global_position.x
+	for comp: Dictionary in _companions:
+		var cnode: Node3D = comp["node"] as Node3D
+		var csp: AnimatedSprite3D = comp["sprite"] as AnimatedSprite3D
+		if cnode == null or not is_instance_valid(cnode):
+			continue
+		var c_tx: float = px - float(comp["offset_behind"]) * float(player.facing)
+		var c_span: Vector2 = _floor_span_under_x(cnode.position.x)
+		var cp_span: Vector2 = _floor_span_under_x(px)
+		var c_moving: bool = false
+		if cp_span != c_span and absf(px - cnode.position.x) > 4.5:
+			cnode.position.x = lerpf(cnode.position.x, clampf(c_tx, cp_span.x, cp_span.y), minf(1.0, delta * 2.5))
+			c_moving = true
+		else:
+			var clamped_ctx: float = clampf(c_tx, c_span.x, c_span.y)
+			var cdx: float = clamped_ctx - cnode.position.x
+			if absf(cdx) > 0.35:
+				cnode.position.x += signf(cdx) * float(comp["move_speed"]) * delta
+				cnode.position.x = clampf(cnode.position.x, c_span.x, c_span.y)
+				comp["facing"] = 1 if cdx > 0.0 else -1
+				c_moving = true
+		if csp != null:
+			csp.flip_h = (int(comp["facing"]) < 0)
+			if csp.sprite_frames != null:
+				if c_moving and csp.sprite_frames.has_animation(&"walk") and csp.animation != &"walk":
+					csp.play(&"walk")
+				elif not c_moving and csp.sprite_frames.has_animation(&"idle") and csp.animation != &"idle":
+					csp.play(&"idle")
+
 	for a: Dictionary in _allies:
 		var node: Node3D = a["node"] as Node3D
 		var sp: AnimatedSprite3D = a["sprite"] as AnimatedSprite3D
@@ -1692,14 +1767,16 @@ func _update_allies(delta: float) -> void:
 			continue
 		if not bool(a["greeted"]) and absf(px - node.position.x) <= 9.0:
 			a["greeted"] = true
-			DialogueManager.show_line(str(a["name"]), "Stay sharp! I'll fight beside you through this shrine.", "", "pill")
+			DialogueManager.show_line(str(a["name"]), "Stay sharp. I'll cover you if they swarm.", "", "pill")
 		a["cooldown"] = maxf(0.0, float(a["cooldown"]) - delta)
+		a["shoot_timer"] = maxf(0.0, float(a["shoot_timer"]) - delta)
 		if float(a["atk_timer"]) > 0.0:
 			a["atk_timer"] = maxf(0.0, float(a["atk_timer"]) - delta)
 			if float(a["atk_timer"]) <= 0.0 and sp != null and sp.sprite_frames.has_animation(&"idle"):
 				sp.play(&"idle")
 		var best_enemy: Node3D = null
-		var best_d: float = 8.5
+		var best_d: float = 11.5
+		var nearby_enemies: int = 0
 		for en_raw: Node in enemies_root.get_children():
 			var en: Node3D = en_raw as Node3D
 			if en == null or not is_instance_valid(en):
@@ -1711,14 +1788,17 @@ func _update_allies(delta: float) -> void:
 			if absf(en.global_position.z) > 1.5:
 				continue
 			var d: float = absf(en.global_position.x - node.global_position.x)
+			if d <= 13.0:
+				nearby_enemies += 1
 			if d < best_d:
 				best_d = d
 				best_enemy = en
 		var target_x: float = px - 2.2 * float(player.facing)
-		if best_enemy != null:
+		if best_enemy != null and not bool(a["ranged_assist"]):
 			target_x = best_enemy.global_position.x - signf(best_enemy.global_position.x - node.global_position.x) * 1.45
+		elif best_enemy != null and best_d <= 3.0:
+			target_x = best_enemy.global_position.x - signf(best_enemy.global_position.x - node.global_position.x) * 1.65
 		var span: Vector2 = _floor_span_under_x(node.position.x)
-		# Advance across bridged gap once player safely stands on the next deck.
 		var p_span: Vector2 = _floor_span_under_x(px)
 		var ally_moving: bool = false
 		if p_span != span and absf(px - node.position.x) > 4.0 and best_enemy == null:
@@ -1739,8 +1819,23 @@ func _update_allies(delta: float) -> void:
 					sp.play(&"walk")
 				elif not ally_moving and sp.sprite_frames.has_animation(&"idle") and sp.animation != &"idle":
 					sp.play(&"idle")
-		if best_enemy != null and absf(best_enemy.global_position.x - node.global_position.x) <= 2.3 and float(a["cooldown"]) <= 0.0:
-			a["cooldown"] = 1.35
+		if best_enemy != null and bool(a["ranged_assist"]) and nearby_enemies >= int(a["min_enemies_for_shot"]) and float(a["shoot_timer"]) <= 0.0 and best_d >= 3.2:
+			a["shoot_timer"] = float(a["shoot_cooldown"])
+			a["atk_timer"] = 0.42
+			a["facing"] = 1 if best_enemy.global_position.x >= node.global_position.x else -1
+			if sp != null:
+				sp.flip_h = (int(a["facing"]) < 0)
+				if sp.sprite_frames.has_animation(&"attack"):
+					sp.play(&"attack")
+			_spawn_ally_tracer(node.global_position + Vector3(float(a["facing"]) * 0.65, 1.32, 0.0), best_enemy.global_position + Vector3(0.0, 1.15, 0.0))
+			if best_enemy.has_method(&"take_bullet_hit"):
+				best_enemy.call(&"take_bullet_hit", int(a["damage"]), false)
+			elif best_enemy.has_method(&"take_melee_hit"):
+				best_enemy.call(&"take_melee_hit", int(a["damage"]), int(a["posture"]))
+			ally_attacks_landed += 1
+			AudioManager.play_sfx(&"pistol_shot", 0.08, -6.0)
+		elif best_enemy != null and absf(best_enemy.global_position.x - node.global_position.x) <= 2.3 and float(a["cooldown"]) <= 0.0:
+			a["cooldown"] = float(a["melee_cooldown"])
 			a["atk_timer"] = 0.42
 			a["facing"] = 1 if best_enemy.global_position.x >= node.global_position.x else -1
 			if sp != null:
@@ -2313,6 +2408,15 @@ func trigger_oath_stone_echo() -> void:
 		player.add_trauma(0.55)
 		_show_toast(str((seal_cfg as Dictionary).get("toast", "TARIQ SEALED THE CAVE!")), 3.6)
 		seal.visible = true
+		for rn: Dictionary in _oath_reveal_npcs:
+			var rnode: Node3D = rn["node"] as Node3D
+			var rsp: AnimatedSprite3D = rn["sprite"] as AnimatedSprite3D
+			if rnode != null and is_instance_valid(rnode):
+				rnode.visible = true
+			if rsp != null and is_instance_valid(rsp):
+				rsp.flip_h = (player.global_position.x < rnode.global_position.x)
+				if rsp.sprite_frames != null and rsp.sprite_frames.has_animation(&"talk"):
+					rsp.play(&"talk")
 	else:
 		_show_toast("OATH STONE ACTIVATED", 2.8)
 

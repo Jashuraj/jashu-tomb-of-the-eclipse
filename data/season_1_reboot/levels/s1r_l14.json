@@ -172,7 +172,8 @@
       "x_start": 246.2,
       "x_end": 255.7,
       "base_y": 0.85,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -614,6 +615,20 @@
       "y": 0.12,
       "hp": 100,
       "gate_unlock_id": "W3_L14_ExitGate"
+    },
+    {
+      "id": "l14_extra_husk_1",
+      "archetype": "linen_husk",
+      "x": 62.0,
+      "y": 0.12,
+      "hp": 150
+    },
+    {
+      "id": "l14_extra_crawler_1",
+      "archetype": "tomb_crawler",
+      "x": 86.0,
+      "y": 0.12,
+      "hp": 135
     }
   ],
   "story_beats": [
@@ -924,6 +939,61 @@
       "depth_layer": "midground",
       "flip_h": true,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l14_alphabet_echo",
+      "x": 24.0,
+      "y": 0.0,
+      "title": "First Alphabet Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "One royal cartouche was struck away deliberately while the ink was wet.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Chiseled turquoise walls hum with ancient names.",
+          "echoes": [
+            {
+              "id": "l14_alphabet_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                22.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l14_alphabet_echo",
+              "title": "Erased Glyph",
+              "note": "One royal cartouche was struck away deliberately while the ink was wet.",
+              "world_pos": [
+                24.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

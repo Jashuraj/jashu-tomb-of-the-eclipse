@@ -165,7 +165,8 @@
       "x_start": 225.2,
       "x_end": 234.7,
       "base_y": 0.7,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -270,7 +271,30 @@
       "label": "OVERRIDE BULKHEAD"
     }
   ],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l06_sanctum_seal_puzzle",
+      "x": 72.0,
+      "y": 0.0,
+      "sequence": [
+        "scarab",
+        "sun",
+        "crown"
+      ],
+      "choices": [
+        "crown",
+        "scarab",
+        "sun"
+      ],
+      "title": "WARDEN GATE SEAL",
+      "label": "WARDEN GATE SEAL",
+      "hint_text": "Stela clue by the gate: SCARAB -> SUN -> CROWN",
+      "sprite": "switch",
+      "reward_coins": 35,
+      "unlocks_gate_id": "WardenExitGate",
+      "requires_power": "weight_shift"
+    }
+  ],
   "traps": [
     {
       "id": "EntrySpikes",
@@ -493,13 +517,13 @@
     {
       "id": "BossSandWarden",
       "archetype": "boss_sand_warden",
-      "x": 54.0,
+      "x": 282.0,
       "y": 0.12,
-      "arena_min_x": 30.0,
-      "arena_max_x": 74.0,
+      "arena_min_x": 265.0,
+      "arena_max_x": 296.0,
       "is_boss": true,
       "boss_title": "THE SAND WARDEN",
-      "gate_unlock_id": "WardenExitGate"
+      "gate_unlock_id": "W3_L06_ExitGate"
     },
     {
       "id": "w2_l06_e1",
@@ -579,7 +603,7 @@
   "story_beats": [
     {
       "id": "l06_engage",
-      "x_trigger": 28.0,
+      "x_trigger": 266.0,
       "speaker": "Jashu",
       "line": "Watch its shield slam — wait for the amber spark to deflect!",
       "triggers_boss": true,
@@ -885,6 +909,61 @@
       "depth_layer": "background",
       "flip_h": true,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l06_claw_echo",
+      "x": 94.0,
+      "y": 0.0,
+      "title": "Claw Rubbing Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "The grooves are rhythmic like a locked mechanism, not random tools.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Old stone dust drifts along deep scratches beside the wall.",
+          "echoes": [
+            {
+              "id": "l06_claw_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                92.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l06_claw_echo",
+              "title": "Gouged Sandstone",
+              "note": "The grooves are rhythmic like a locked mechanism, not random tools.",
+              "world_pos": [
+                94.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

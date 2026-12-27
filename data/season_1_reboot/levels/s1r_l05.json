@@ -186,7 +186,8 @@
       "x_start": 244.2,
       "x_end": 253.7,
       "base_y": 0.4,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -364,6 +365,26 @@
         "bridge_end_y": -0.15,
         "bridge_w": 2.8
       }
+    },
+    {
+      "id": "l05_sun_gallery_lock",
+      "x": 162.0,
+      "y": 0.55,
+      "sequence": [
+        "sun",
+        "scale",
+        "seal"
+      ],
+      "choices": [
+        "seal",
+        "sun",
+        "scale"
+      ],
+      "title": "SUN GALLERY LOCK",
+      "label": "SUN GALLERY LOCK",
+      "hint_text": "Carved inscription on the doorway: SUN -> SCALE -> SEAL",
+      "sprite": "switch",
+      "reward_coins": 35
     }
   ],
   "traps": [
@@ -429,7 +450,7 @@
   "checkpoints": [
     {
       "id": "s1r_l05_cp_1",
-      "x": 19.0,
+      "x": 10.5,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — UPPER RAMP"
@@ -1021,6 +1042,61 @@
       "depth_layer": "background",
       "flip_h": false,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l05_slope_echo",
+      "x": 30.0,
+      "y": 0.0,
+      "title": "Bent Stone Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "Someone painted red plumb marks across the bent passage long before today.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Survey pegs rattle inside the limestone crack.",
+          "echoes": [
+            {
+              "id": "l05_slope_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                28.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l05_slope_echo",
+              "title": "Tilted Angle",
+              "note": "Someone painted red plumb marks across the bent passage long before today.",
+              "world_pos": [
+                30.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

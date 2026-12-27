@@ -134,7 +134,8 @@
       "x_start": 240.7,
       "x_end": 250.2,
       "base_y": 0.4,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -258,7 +259,29 @@
       "label": "OVERRIDE BULKHEAD"
     }
   ],
-  "puzzles": [],
+  "puzzles": [
+    {
+      "id": "l09_obelisk_cipher",
+      "x": 174.0,
+      "y": 0.6,
+      "sequence": [
+        "iron",
+        "weight",
+        "sun"
+      ],
+      "choices": [
+        "sun",
+        "iron",
+        "weight"
+      ],
+      "title": "OBELISK WINCH LOCK",
+      "label": "OBELISK WINCH LOCK",
+      "hint_text": "Quarry marker reads: IRON -> WEIGHT -> SUN",
+      "sprite": "switch",
+      "reward_coins": 35,
+      "requires_power": "weight_shift"
+    }
+  ],
   "traps": [
     {
       "id": "QuarryTurret_1",
@@ -787,6 +810,61 @@
       "depth_layer": "midground",
       "flip_h": false,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l09_quarry_echo",
+      "x": 36.0,
+      "y": 0.0,
+      "title": "Granite Chisel Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "Someone shipped quarry tools under an unlisted permit number.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Half-finished wedges ring with iron strikes inside the quarry.",
+          "echoes": [
+            {
+              "id": "l09_quarry_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                34.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l09_quarry_echo",
+              "title": "Iron Wedge",
+              "note": "Someone shipped quarry tools under an unlisted permit number.",
+              "world_pos": [
+                36.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

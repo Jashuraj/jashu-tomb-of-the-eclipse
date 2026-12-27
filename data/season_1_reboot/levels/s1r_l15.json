@@ -156,7 +156,8 @@
       "x_start": 242.2,
       "x_end": 251.7,
       "base_y": 0.7,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -556,9 +557,22 @@
       "y": 0.0,
       "role": "fighting_ally",
       "sprite_sheet": "kareem_ally",
-      "damage": 18,
+      "damage": 12,
       "posture": 14,
-      "move_speed": 4.8
+      "move_speed": 4.8,
+      "ranged_assist": true,
+      "shoot_cooldown": 11.0,
+      "min_enemies_for_shot": 2,
+      "melee_cooldown": 4.5
+    },
+    {
+      "name": "Nour",
+      "x": 11.0,
+      "y": 0.0,
+      "role": "companion_follower",
+      "sprite_sheet": "nour",
+      "move_speed": 4.9,
+      "offset_behind": 3.4
     }
   ],
   "enemies": [
@@ -656,6 +670,20 @@
       "y": 0.12,
       "hp": 140,
       "gate_unlock_id": "W3_L15_ExitGate"
+    },
+    {
+      "id": "l15_extra_husk_1",
+      "archetype": "linen_husk",
+      "x": 48.0,
+      "y": 0.12,
+      "hp": 155
+    },
+    {
+      "id": "l15_extra_crawler_1",
+      "archetype": "tomb_crawler",
+      "x": 80.0,
+      "y": 0.12,
+      "hp": 140
     }
   ],
   "story_beats": [
@@ -966,6 +994,61 @@
       "depth_layer": "background",
       "flip_h": true,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l15_seal_echo",
+      "x": 72.0,
+      "y": 0.0,
+      "title": "Broken Seal Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "Someone forced this seal inward from the shrine entrance.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Turquoise dust spins across cracked masonry.",
+          "echoes": [
+            {
+              "id": "l15_seal_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                70.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l15_seal_echo",
+              "title": "Hidden Order",
+              "note": "Someone forced this seal inward from the shrine entrance.",
+              "world_pos": [
+                72.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

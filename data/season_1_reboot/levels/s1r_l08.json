@@ -162,7 +162,8 @@
       "x_start": 247.2,
       "x_end": 256.7,
       "base_y": 0.8,
-      "height": 3.5
+      "height": 3.5,
+      "weight_shift_required": true
     }
   ],
   "ledges": [
@@ -962,6 +963,61 @@
       "depth_layer": "background",
       "flip_h": false,
       "collision": false
+    }
+  ],
+  "mind_rooms": [
+    {
+      "id": "l08_degree_echo",
+      "x": 142.0,
+      "y": 0.0,
+      "title": "Forty-Three Degree Echo",
+      "sign_text": "STONE RECALL [E]",
+      "label": "STONE RECALL — INSPECT ECHO",
+      "reward_coins": 25,
+      "reveal_speaker": "Jashu",
+      "reveal_line": "A faded tally counts forty-three degrees beside the reversed cipher.",
+      "steps": [
+        {
+          "label": "ECHO",
+          "summary": "Ancient builders braced the red blocks against downward slip.",
+          "echoes": [
+            {
+              "id": "l08_degree_echo_e1",
+              "sheet": "npc",
+              "cell": [
+                0,
+                0
+              ],
+              "world_pos": [
+                140.8,
+                1.024,
+                -0.8
+              ],
+              "flip_h": false,
+              "tint": [
+                0.28,
+                0.92,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "clues": [
+            {
+              "id": "clue_l08_degree_echo",
+              "title": "Plumb Line",
+              "note": "A faded tally counts forty-three degrees beside the reversed cipher.",
+              "world_pos": [
+                142.2,
+                1.8,
+                -0.4
+              ],
+              "is_mind_lie": false,
+              "lie_hint": "Stone echo fragment recorded."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
