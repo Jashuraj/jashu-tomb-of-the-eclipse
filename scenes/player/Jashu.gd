@@ -76,6 +76,7 @@ const LEDGE_SHIMMY_SPEED: float = 2.4
 const LEDGE_MANTLE_DURATION: float = 0.26
 const LEDGE_REGRAB_COOLDOWN: float = 0.38
 const LEDGE_GRAB_SETTLE_TIME: float = 0.08
+const CHAIN_REGRAB_COOLDOWN: float = 0.45
 
 @export var tuning: TuningConfig = preload("res://resources/tuning_config.tres")
 
@@ -122,6 +123,8 @@ var _is_lane_hopping: bool = false
 var _overlapping_portals: Array[Node] = []
 var _overlapping_chains: Array[Node] = []
 var _active_chain: Node = null
+var _chain_regrab_cooldown: float = 0.0
+var _chain_released_frame: int = -1
 var _overlapping_ledges: Array[Node] = []
 var _active_ledge: ClimbableLedge = null
 var _is_ledge_hanging: bool = false
@@ -873,9 +876,20 @@ func unregister_chain(chain: Node) -> void:
 	_overlapping_chains.erase(chain)
 
 
-func clear_active_chain(chain: Node) -> void:
+func clear_active_chain(chain: Node, cooldown_sec: float = CHAIN_REGRAB_COOLDOWN) -> void:
 	if _active_chain == chain:
 		_active_chain = null
+		_chain_regrab_cooldown = maxf(_chain_regrab_cooldown, cooldown_sec)
+		_chain_released_frame = Engine.get_physics_frames()
+
+
+func _prune_overlapping_chains() -> void:
+	for i: int in range(_overlapping_chains.size() - 1, -1, -1):
+		var ch: Node = _overlapping_chains[i]
+		if ch == null or not is_instance_valid(ch):
+			_overlapping_chains.remove_at(i)
+		elif ch.has_method(&"is_player_in_reach") and not bool(ch.call(&"is_player_in_reach", self)):
+			_overlapping_chains.remove_at(i)
 
 
 func _is_near_priority_interactable() -> bool:
@@ -1209,7 +1223,9 @@ func _transfer_to_connected_ledge(target: ClimbableLedge, arrival_x: float) -> v
 
 
 func _transfer_to_connected_chain() -> bool:
-	if _active_ledge == null or _active_ledge.connected_chain == null:
+	if _active_ledge == null or _active_ledge.connected_chain == null or is_carrying_item():
+		return false
+	if _chain_regrab_cooldown > 0.0 or Engine.get_physics_frames() == _chain_released_frame:
 		return false
 	var ch: ChainTraversal = _active_ledge.connected_chain
 	var hand_y: float = global_position.y + ClimbableLedge.HAND_OFFSET_Y
@@ -1285,6 +1301,17 @@ func heal(amount: int) -> void:
 
 
 func revive_at_position(pos: Vector3, hp_restore: int, facing_dir: int = 1) -> void:
+	if _active_chain != null and is_instance_valid(_active_chain) and _active_chain.has_method(&"release_player"):
+		_active_chain.call(&"release_player", Vector3.ZERO)
+	_active_chain = null
+	_overlapping_chains.clear()
+	_overlapping_ledges.clear()
+	_active_ledge = null
+	_is_ledge_hanging = false
+	_mantle_active = false
+	_chain_regrab_cooldown = 0.0
+	_ledge_regrab_cooldown = 0.0
+	sprite.position.z = 0.0
 	_is_dead = false
 	_hurt_anim_timer = 0.0
 	_iframe_timer = 1.2
@@ -1694,13 +1721,15 @@ func _physics_process(delta: float) -> void:
 		else:
 			_update_camera(delta)
 			return
-	elif not _overlapping_chains.is_empty() and Input.is_action_just_pressed(&"interact") and not _is_near_priority_interactable():
-		var ch: Node = _overlapping_chains[_overlapping_chains.size() - 1]
-		if is_instance_valid(ch) and ch.has_method(&"grab_player"):
-			_active_chain = ch
-			ch.call(&"grab_player", self)
-			_update_camera(delta)
-			return
+	elif not _overlapping_chains.is_empty() and _chain_regrab_cooldown <= 0.0 and Engine.get_physics_frames() != _chain_released_frame and not is_carrying_item() and Input.is_action_just_pressed(&"interact") and not _is_near_priority_interactable():
+		_prune_overlapping_chains()
+		if not _overlapping_chains.is_empty():
+			var ch: Node = _overlapping_chains[_overlapping_chains.size() - 1]
+			if is_instance_valid(ch) and ch.has_method(&"grab_player"):
+				_active_chain = ch
+				ch.call(&"grab_player", self)
+				_update_camera(delta)
+				return
 
 	if _is_ledge_hanging or _mantle_active:
 		_process_ledge_hang(delta)
@@ -1773,6 +1802,7 @@ func _tick_timers(delta: float) -> void:
 	_skid_dust_cooldown = maxf(0.0, _skid_dust_cooldown - delta)
 	_wall_run_cooldown = maxf(0.0, _wall_run_cooldown - delta)
 	_ledge_regrab_cooldown = maxf(0.0, _ledge_regrab_cooldown - delta)
+	_chain_regrab_cooldown = maxf(0.0, _chain_regrab_cooldown - delta)
 	_dodge_timer = maxf(0.0, _dodge_timer - delta)
 	_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
 	_iframe_timer = maxf(0.0, _iframe_timer - delta)

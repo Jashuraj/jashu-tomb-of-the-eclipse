@@ -107,6 +107,9 @@ func _build_visuals() -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	var holding: bool = _holder != null and is_instance_valid(_holder)
+	if _holder != null and (not is_instance_valid(_holder) or _holder._is_dead):
+		release_player(Vector3.ZERO)
+		holding = false
 	if variant != ChainVariant.HORIZONTAL:
 		var max_ang: float = deg_to_rad(46.0 if variant == ChainVariant.HANGING_SWING else 28.0)
 		var g_eff: float = 9.8 / maxf(length_m * 0.65, 1.4)
@@ -148,13 +151,33 @@ func _physics_process(delta: float) -> void:
 		if Engine.get_physics_frames() == _grabbed_physics_frame:
 			return
 		if Input.is_action_just_pressed(&"jump"):
-			if connected_ledge != null and is_instance_valid(connected_ledge) and _try_transfer_to_connected_ledge(_holder):
+			var move_ax: float = Input.get_axis(&"move_left", &"move_right")
+			var pushing_away_from_ledge: bool = false
+			if connected_ledge != null and is_instance_valid(connected_ledge):
+				var ledge_dir: float = signf(connected_ledge.global_position.x - get_world_grip_position().x)
+				pushing_away_from_ledge = (ledge_dir != 0.0 and move_ax * ledge_dir < -0.25)
+			if not pushing_away_from_ledge and connected_ledge != null and is_instance_valid(connected_ledge) and _try_transfer_to_connected_ledge(_holder):
 				return
 			var launch_dir: float = float(_holder.facing)
 			var tang_vel: float = _swing_ang_vel * maxf(_grab_progress * length_m, 1.5)
 			release_player(Vector3(launch_dir * 6.8 + tang_vel * 1.15, 9.6, 0.0))
 		elif Input.is_action_just_pressed(&"interact"):
 			release_player(Vector3(_swing_ang_vel * length_m * 0.45, 0.0, 0.0))
+
+
+func is_player_in_reach(p: JashuPlayer) -> bool:
+	if p == null or not is_instance_valid(p) or p._is_dead:
+		return false
+	var grab_mult: float = CraftingDB.get_grip_grab_multiplier() if CraftingDB != null else 1.0
+	var pp: Vector3 = p.global_position
+	if variant == ChainVariant.HORIZONTAL:
+		return absf(pp.x - global_position.x) <= length_m * 0.5 + 0.8 and absf(pp.y - global_position.y) <= 1.8 * grab_mult
+	var bot_pt: Vector3 = global_position + (_pivot.transform.basis * Vector3(0.0, -length_m, 0.0))
+	var min_x: float = minf(global_position.x, bot_pt.x) - 1.35 * grab_mult
+	var max_x: float = maxf(global_position.x, bot_pt.x) + 1.35 * grab_mult
+	var min_y: float = minf(global_position.y, bot_pt.y) - 0.9
+	var max_y: float = maxf(global_position.y, bot_pt.y) + 0.6
+	return pp.x >= min_x and pp.x <= max_x and pp.y >= min_y and pp.y <= max_y
 
 
 func get_world_grip_position() -> Vector3:
@@ -190,6 +213,8 @@ func release_player(launch_vel: Vector3) -> void:
 		p.velocity = launch_vel
 		if p.has_method(&"clear_active_chain"):
 			p.call(&"clear_active_chain", self)
+		if not is_player_in_reach(p) and p.has_method(&"unregister_chain"):
+			p.call(&"unregister_chain", self)
 	player_released.emit(self)
 
 
@@ -217,13 +242,13 @@ func is_holding_player() -> bool:
 func _on_body_entered(body: Node3D) -> void:
 	if body is JashuPlayer:
 		var p: JashuPlayer = body as JashuPlayer
-		if p != _holder:
+		if p != _holder and not p.is_carrying_item() and not p._is_dead:
 			p.set_external_prompt("[E] GRAB CHAIN")
 		if p.has_method(&"register_chain"):
 			p.call(&"register_chain", self)
 
 
 func _on_body_exited(body: Node3D) -> void:
-	if body is JashuPlayer and body != _holder:
-		if body.has_method(&"unregister_chain"):
+	if body is JashuPlayer:
+		if body.has_method(&"unregister_chain") and body != _holder:
 			body.call(&"unregister_chain", self)

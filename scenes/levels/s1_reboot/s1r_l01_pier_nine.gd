@@ -160,6 +160,7 @@ func _ready() -> void:
 	player.global_position = _checkpoint_pos
 	player.died.connect(_on_player_died)
 	EclipseAAATheme.style_primary_button(interact_btn)
+	interact_btn.focus_mode = Control.FOCUS_NONE
 	EclipseAAATheme.style_header(timer_label, 14, EclipseAAATheme.GOLD_BRIGHT)
 	interact_btn.pressed.connect(trigger_active_interaction)
 

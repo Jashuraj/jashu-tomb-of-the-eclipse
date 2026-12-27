@@ -293,6 +293,33 @@ func _run_all() -> void:
 	_assert(is_equal_approx(tree.root.scaling_3d_scale, 1.0), "High mode must render at native 1.0 scale")
 	print("DESKTOP_HIGH_OK: tonemap=ACES glow=true adj=true scale=%.2f" % tree.root.scaling_3d_scale)
 
+	# 12. Regression: Chain grab cannot re-grab on same-frame drop, stale remote chain, or after revive.
+	var p_ch: JashuPlayer = lvl_ll.player
+	var ch_node: ChainTraversal = lvl_ll.find_child("LedgeDemoChain", true, false) as ChainTraversal
+	_assert(ch_node != null, "L01 must include LedgeDemoChain")
+	if p_ch != null and ch_node != null:
+		p_ch.revive_at_position(Vector3(199.5, 0.5, 0.0), 100, 1)
+		p_ch.register_chain(ch_node)
+		Input.action_press(&"interact")
+		await tree.physics_frame
+		Input.action_release(&"interact")
+		await tree.physics_frame
+		_assert(not p_ch.is_on_chain() and p_ch.global_position.x > 190.0, "Stale chain ref must never teleport player back to x=20.1 on [E]")
+		p_ch.global_position = ch_node.global_position + Vector3(0.0, -2.0, 0.0)
+		p_ch._chain_regrab_cooldown = 0.0
+		p_ch.register_chain(ch_node)
+		p_ch._active_chain = ch_node
+		ch_node.grab_player(p_ch)
+		await tree.physics_frame
+		await tree.physics_frame
+		Input.action_press(&"interact")
+		await tree.physics_frame
+		Input.action_release(&"interact")
+		await tree.physics_frame
+		_assert(not p_ch.is_on_chain(), "Dropping chain with [E] must not immediately re-grab on same frame")
+		p_ch.revive_at_position(Vector3(3.0, 0.5, 0.0), 100, 1)
+		_assert(p_ch._overlapping_chains.is_empty() and not p_ch.is_on_chain(), "revive_at_position must clear chain refs")
+
 	# Restore real user save.
 	lvl_ll.queue_free()
 	await tree.process_frame
