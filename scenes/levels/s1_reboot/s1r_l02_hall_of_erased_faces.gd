@@ -436,9 +436,9 @@ func _spawn_cache_chest(n: String, pid: String, pos: Vector3, coins: int, ammo: 
 	if ResourceLoader.exists(CHEST_TEX):
 		var csp := Sprite3D.new()
 		csp.texture = load(CHEST_TEX) as Texture2D
-		csp.pixel_size = 0.0028
+		csp.pixel_size = 0.0018
 		csp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		csp.position = Vector3(0.0, 0.22, -0.15)
+		csp.position = Vector3(0.0, -0.02, -0.15)
 		ch.add_child(csp)
 	interactables_root.add_child(ch)
 

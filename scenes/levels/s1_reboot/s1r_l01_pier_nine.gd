@@ -367,7 +367,7 @@ func _update_zone_triggers() -> void:
 		_set_combat_music(false)
 		if _hold_blast_shutter != null:
 			var tw: Tween = create_tween()
-			tw.tween_property(_hold_blast_shutter, "position:y", 2.2, 0.35).set_trans(Tween.TRANS_BOUNCE)
+			tw.tween_property(_hold_blast_shutter, "position:y", 2.1, 0.35).set_trans(Tween.TRANS_BOUNCE)
 		_checkpoint_pos = Vector3(182.0, 0.6, 0.0)
 		CheckpointManager.activate_checkpoint(1, "l01_cargo_hold", _checkpoint_pos, 1, "CARGO HOLD REACHED", false)
 		GameManager.set_level_info(1, 1, "RAIN ON PIER NINE", "FIND CRATE 09 IN THE CARGO HOLD")

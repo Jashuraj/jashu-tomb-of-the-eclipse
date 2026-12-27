@@ -6,14 +6,193 @@ extends Node3D
 const SKY_SHADER: Shader = preload("res://shaders/sky_gradient.gdshader")
 const HARBOR_WATER_SHADER: Shader = preload("res://shaders/harbor_water.gdshader")
 const PANORAMA_Z: float = -28.0
+const PARALLAX_MID_Z: float = -18.0
+const PARALLAX_FG_Z: float = 2.35
 const PARALLAX_RATE: float = 0.14
+const PARALLAX_MID_RATE: float = 0.28
+const PARALLAX_FG_RATE: float = 1.24
 const PARALLAX_MAX_SHIFT: float = 12.0
 const LEVEL_MID_X: float = 96.0
 const HARBOR_HORIZON_UV_Y: float = 0.64
+const PX_DIR: String = "res://assets/textures/parallax/"
+const MID_TILE_W: float = 34.0
+const MID_TILE_H: float = 14.6
+const FG_TILE_W: float = 28.4
+const FG_TILE_H: float = 7.1
+
+const PARALLAX_KITS: Dictionary = {
+	"res://assets/textures/backgrounds/bg_l1_pier_nine.png": {
+		"sky": PX_DIR + "px_sky_cairo_night.png",
+		"mid": PX_DIR + "px_l01_harbor_mid.png",
+		"fg": PX_DIR + "px_l01_harbor_fg.png",
+		"mid_y": 2.8,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l01_cargo_hold_interior.png": {
+		"sky": "",
+		"mid": "",
+		"fg": "",
+	},
+	"res://assets/textures/backgrounds/bg_l2_cairo_museum.png": {
+		"sky": "",
+		"mid": PX_DIR + "px_l02_museum_mid.png",
+		"fg": PX_DIR + "px_l02_museum_fg.png",
+		"mid_y": 4.4,
+		"mid_alpha": 0.56,
+		"sky_tint": Color(0.92, 0.90, 0.88, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l3_viaduct_chase.png": {
+		"sky": PX_DIR + "px_sky_cairo_night.png",
+		"mid": PX_DIR + "px_l03_viaduct_mid.png",
+		"fg": PX_DIR + "px_l03_viaduct_fg.png",
+		"mid_y": 3.8,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l4_auction_ship.png": {
+		"sky": PX_DIR + "px_sky_cairo_night.png",
+		"mid": PX_DIR + "px_l04_ship_mid.png",
+		"fg": PX_DIR + "px_l04_ship_fg.png",
+		"mid_y": 3.2,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l04_ship_vault_interior.png": {
+		"sky": "",
+		"mid": "",
+		"fg": "",
+	},
+	"res://assets/textures/backgrounds/bg_l5_bent_pyramid.png": {
+		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
+		"mid": PX_DIR + "px_l05_bent_exterior_mid.png",
+		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"mid_y": 3.6,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l7_the_angle_breaks.png": {
+		"sky": "",
+		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
+		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"mid_y": 3.8,
+		"mid_alpha": 0.72,
+		"sky_tint": Color(0.76, 0.72, 0.66, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l6_two_doors.png": {
+		"sky": "",
+		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
+		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"mid_y": 3.8,
+		"mid_alpha": 0.70,
+		"sky_tint": Color(0.74, 0.70, 0.64, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l06_sand_warden_arena.png": {
+		"sky": "",
+		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
+		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"mid_y": 4.2,
+		"mid_alpha": 0.58,
+		"sky_tint": Color(0.84, 0.78, 0.70, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png": {
+		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
+		"mid": PX_DIR + "px_l07_red_camp_mid.png",
+		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"mid_y": 3.4,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l08_red_pyramid_exterior.png": {
+		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
+		"mid": PX_DIR + "px_l07_red_camp_mid.png",
+		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"mid_y": 3.5,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l9_red_pyramid.png": {
+		"sky": "",
+		"mid": PX_DIR + "px_l08_red_interior_mid.png",
+		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"mid_y": 3.8,
+		"mid_alpha": 0.74,
+		"sky_tint": Color(0.74, 0.68, 0.66, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l10_aswan_quarry.png": {
+		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
+		"mid": PX_DIR + "px_l09_quarry_mid.png",
+		"fg": PX_DIR + "px_l09_quarry_fg.png",
+		"mid_y": 3.6,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l10_gunship_rig_arena.png": {
+		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
+		"mid": PX_DIR + "px_l09_quarry_mid.png",
+		"fg": PX_DIR + "px_l09_quarry_fg.png",
+		"mid_y": 3.4,
+		"mid_alpha": 0.95,
+	},
+	"res://assets/textures/backgrounds/bg_l11_nile_barge_day.png": {
+		"sky": PX_DIR + "px_sky_nile_day.png",
+		"mid": PX_DIR + "px_l11_nile_day_mid.png",
+		"fg": PX_DIR + "px_l04_ship_fg.png",
+		"mid_y": 3.0,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l14_granite_cage.png": {
+		"sky": PX_DIR + "px_sky_cairo_night.png",
+		"mid": PX_DIR + "px_l12_prison_mid.png",
+		"fg": PX_DIR + "px_l09_quarry_fg.png",
+		"mid_y": 3.2,
+		"mid_alpha": 0.92,
+		"mid_tint": Color(0.76, 0.80, 0.84, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l16_forest_of_stones.png": {
+		"sky": PX_DIR + "px_sky_sinai_night.png",
+		"mid": PX_DIR + "px_l13_sinai_mid.png",
+		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"mid_y": 2.8,
+		"mid_alpha": 0.98,
+	},
+	"res://assets/textures/backgrounds/bg_l17_first_alphabet.png": {
+		"sky": "",
+		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
+		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"mid_y": 3.8,
+		"mid_alpha": 0.72,
+		"sky_tint": Color(0.76, 0.84, 0.86, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l18_turquoise_cave.png": {
+		"sky": "",
+		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
+		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"mid_y": 3.8,
+		"mid_alpha": 0.70,
+		"sky_tint": Color(0.74, 0.86, 0.88, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l19_broken_seal.png": {
+		"sky": "",
+		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
+		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"mid_y": 4.0,
+		"mid_alpha": 0.62,
+		"sky_tint": Color(0.80, 0.86, 0.88, 1.0),
+	},
+	"res://assets/textures/backgrounds/bg_l20_oath_stone.png": {
+		"sky": PX_DIR + "px_sky_sinai_night.png",
+		"mid": PX_DIR + "px_l16_summit_mid.png",
+		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"mid_y": 3.4,
+		"mid_alpha": 0.96,
+	},
+}
 
 var _mode: StringName = &"harbor"
 var _target: Node3D = null
 var _sky_quad: MeshInstance3D = null
+var _mid_quad: MeshInstance3D = null
+var _fg_quad: MeshInstance3D = null
+var _mid_mat: StandardMaterial3D = null
+var _fg_mat: StandardMaterial3D = null
+var _sky_mat_scrolling: StandardMaterial3D = null
+var _active_kit: Dictionary = {}
+var _active_panorama_path: String = ""
+var _mid_y_bias: float = 3.6
 var _skyline_root: Node3D = null
 var _water_plane: MeshInstance3D = null
 var _water_mat: StandardMaterial3D = null
@@ -32,9 +211,12 @@ func configure_visual_parity(y_offset: float = 0.0, scale_mult: float = 1.0, tin
 	_panorama_tint = tint
 	if _sky_quad != null and _has_panorama:
 		if _sky_quad.mesh is QuadMesh:
-			(_sky_quad.mesh as QuadMesh).size = Vector2(120.0 * _panorama_scale_mult, 68.0 * _panorama_scale_mult)
+			# Preserve 120x68 floor coverage when multi-plane scrolling sky strip is active.
+			var eff_scale: float = 1.0 if _sky_mat_scrolling != null else _panorama_scale_mult
+			(_sky_quad.mesh as QuadMesh).size = Vector2(120.0 * eff_scale, 68.0 * eff_scale)
 		if _sky_quad.material_override is StandardMaterial3D:
-			(_sky_quad.material_override as StandardMaterial3D).albedo_color = _panorama_tint
+			var st: Color = _active_kit.get("sky_tint", Color.WHITE) if _sky_mat_scrolling == null else Color.WHITE
+			(_sky_quad.material_override as StandardMaterial3D).albedo_color = _panorama_tint * st
 	_sync_parallax()
 
 
@@ -43,22 +225,100 @@ func set_zone_backdrop(mode: StringName, panorama_path: String, y_offset: float 
 	_panorama_y_offset = y_offset
 	_panorama_scale_mult = clampf(scale_mult, 0.55, 1.35)
 	_panorama_tint = tint
-	if _sky_quad != null and not panorama_path.is_empty() and ResourceLoader.exists(panorama_path):
-		_has_panorama = true
-		if _sky_quad.mesh is QuadMesh:
-			(_sky_quad.mesh as QuadMesh).size = Vector2(120.0 * _panorama_scale_mult, 68.0 * _panorama_scale_mult)
-		var pm := StandardMaterial3D.new()
-		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		pm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
-		pm.albedo_texture = load(panorama_path) as Texture2D
-		pm.albedo_color = _panorama_tint
-		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_sky_quad.material_override = pm
+	_apply_parallax_kit(panorama_path)
 	if _water_plane != null:
 		_water_plane.visible = (mode == &"harbor" or mode == &"ship")
 	if _foreground_layer != null:
 		_foreground_layer.switch_mode(mode)
 	_sync_parallax()
+
+
+func _ensure_parallax_planes() -> void:
+	if _mid_quad == null:
+		_mid_quad = MeshInstance3D.new()
+		_mid_quad.name = "ParallaxMidPlane"
+		var mq := QuadMesh.new()
+		mq.size = Vector2(MID_TILE_W * 3.0, MID_TILE_H)
+		_mid_quad.mesh = mq
+		_mid_quad.position = Vector3(0.0, _mid_y_bias, PARALLAX_MID_Z)
+		_mid_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_mid_quad.visible = false
+		add_child(_mid_quad)
+	if _fg_quad == null:
+		_fg_quad = MeshInstance3D.new()
+		_fg_quad.name = "ParallaxFgPlane"
+		var fq := QuadMesh.new()
+		fq.size = Vector2(FG_TILE_W * 1.5, FG_TILE_H)
+		_fg_quad.mesh = fq
+		_fg_quad.position = Vector3(0.0, 1.08, PARALLAX_FG_Z)
+		_fg_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_fg_quad.visible = false
+		add_child(_fg_quad)
+
+
+func _make_strip_mat(tex_path: String, alpha: float, tiles_x: float, tint: Color = Color.WHITE) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if alpha < 0.999 or tex_path.ends_with("_mid.png") or tex_path.ends_with("_fg.png") else BaseMaterial3D.TRANSPARENCY_DISABLED
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+	m.albedo_texture = load(tex_path) as Texture2D
+	m.albedo_color = Color(tint.r, tint.g, tint.b, alpha)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.uv1_scale = Vector3(tiles_x, 0.992, 1.0)
+	m.uv1_offset = Vector3(0.0, 0.004, 0.0)
+	return m
+
+
+func _apply_parallax_kit(panorama_path: String) -> void:
+	_ensure_parallax_planes()
+	_active_panorama_path = panorama_path
+	_active_kit = PARALLAX_KITS.get(panorama_path, {}) as Dictionary
+	var sky_path: String = str(_active_kit.get("sky", ""))
+	var mid_path: String = str(_active_kit.get("mid", ""))
+	var fg_path: String = str(_active_kit.get("fg", ""))
+	var use_sky_strip: bool = (not sky_path.is_empty() and ResourceLoader.exists(sky_path))
+	var chosen_plane0: String = sky_path if use_sky_strip else panorama_path
+
+	if _sky_quad != null and not chosen_plane0.is_empty() and ResourceLoader.exists(chosen_plane0):
+		_has_panorama = true
+		var eff_scale: float = 1.0 if use_sky_strip else _panorama_scale_mult
+		if _sky_quad.mesh is QuadMesh:
+			(_sky_quad.mesh as QuadMesh).size = Vector2(120.0 * eff_scale, 68.0 * eff_scale)
+		if use_sky_strip:
+			_sky_mat_scrolling = _make_strip_mat(chosen_plane0, 1.0, 1.4, _panorama_tint)
+			_sky_quad.material_override = _sky_mat_scrolling
+		else:
+			_sky_mat_scrolling = null
+			var pm := StandardMaterial3D.new()
+			pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			pm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+			pm.albedo_texture = load(chosen_plane0) as Texture2D
+			var st: Color = _active_kit.get("sky_tint", Color.WHITE)
+			pm.albedo_color = _panorama_tint * st
+			pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			_sky_quad.material_override = pm
+
+	if _mid_quad != null:
+		if not mid_path.is_empty() and ResourceLoader.exists(mid_path):
+			_mid_y_bias = float(_active_kit.get("mid_y", 3.6))
+			var ma: float = float(_active_kit.get("mid_alpha", 0.96))
+			var mt: Color = _active_kit.get("mid_tint", Color.WHITE)
+			_mid_mat = _make_strip_mat(mid_path, ma, 3.0, mt)
+			_mid_quad.material_override = _mid_mat
+			_mid_quad.visible = true
+		else:
+			_mid_mat = null
+			_mid_quad.visible = false
+
+	if _fg_quad != null:
+		if not fg_path.is_empty() and ResourceLoader.exists(fg_path):
+			_fg_mat = _make_strip_mat(fg_path, 0.78, 1.5, Color.WHITE)
+			_fg_quad.material_override = _fg_mat
+			_fg_quad.visible = true
+		else:
+			_fg_mat = null
+			_fg_quad.visible = false
 
 
 func get_active_mode() -> StringName:
@@ -148,20 +408,31 @@ func _sync_parallax() -> void:
 	var cy: float = cam.global_position.y if cam != null else (_target.global_position.y + 2.2)
 	var px: float = _target.global_position.x
 	if _sky_quad != null:
-		# Enormous 120x68 camera-tracking vista guarantees 100% viewport fill (zero black voids top/bottom/behind).
-		var drift_x: float = clampf((cx - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
-		_sky_quad.position.x = cx - drift_x
-		if _mode == &"harbor" and _has_panorama:
-			# Align painted harbor horizon (~64% down quad) right behind pier edge at Y = +0.05 m; bottom edge <= -24 m.
-			var quad_h: float = (_sky_quad.mesh as QuadMesh).size.y if _sky_quad.mesh is QuadMesh else 68.0
-			var horizon_center_y: float = 0.05 + (HARBOR_HORIZON_UV_Y - 0.5) * quad_h
-			_sky_quad.position.y = horizon_center_y + _panorama_y_offset
-		elif _mode == &"desert":
-			# Keep desert dunes & pyramid bases well below arena ground slab while allowing per-level sky landmark framing.
-			_sky_quad.position.y = maxf(cy + 4.5, 6.0) + _panorama_y_offset
+		if _sky_mat_scrolling != null:
+			_sky_quad.position.x = cx
+			_sky_quad.position.y = maxf(cy + 2.5, 4.0)
+			_sky_mat_scrolling.uv1_offset.x = fposmod(cx * 0.0022, 1.0)
 		else:
-			var y_bias: float = -1.6 if _mode == &"ship" else (1.8 if _mode == &"viaduct" else 0.4)
-			_sky_quad.position.y = cy + y_bias + _panorama_y_offset
+			# Enormous 120x68 camera-tracking vista guarantees 100% viewport fill (zero black voids top/bottom/behind).
+			var drift_x: float = clampf((cx - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
+			_sky_quad.position.x = cx - drift_x
+			if _mode == &"harbor" and _has_panorama:
+				var quad_h: float = (_sky_quad.mesh as QuadMesh).size.y if _sky_quad.mesh is QuadMesh else 68.0
+				var horizon_center_y: float = 0.05 + (HARBOR_HORIZON_UV_Y - 0.5) * quad_h
+				_sky_quad.position.y = horizon_center_y + _panorama_y_offset
+			elif _mode == &"desert":
+				_sky_quad.position.y = maxf(cy + 4.5, 6.0) + _panorama_y_offset
+			else:
+				var y_bias: float = -1.6 if _mode == &"ship" else (1.8 if _mode == &"viaduct" else 0.4)
+				_sky_quad.position.y = cy + y_bias + _panorama_y_offset
+	if _mid_quad != null and _mid_quad.visible and _mid_mat != null:
+		_mid_quad.position.x = cx
+		_mid_quad.position.y = _mid_y_bias + (cy - 2.2) * 0.14
+		_mid_mat.uv1_offset.x = fposmod((cx * PARALLAX_MID_RATE) / MID_TILE_W, 1.0)
+	if _fg_quad != null and _fg_quad.visible and _fg_mat != null:
+		_fg_quad.position.x = cx
+		_fg_quad.position.y = cy - 1.12
+		_fg_mat.uv1_offset.x = fposmod((cx * PARALLAX_FG_RATE) / FG_TILE_W, 1.0)
 	if _skyline_root != null:
 		_skyline_root.position.x = px * 0.55
 	if _water_plane != null:
@@ -231,6 +502,8 @@ func _build_sky_backdrop(panorama_path: String) -> void:
 		_sky_quad.material_override = sm
 	_sky_quad.mesh = qm
 	add_child(_sky_quad)
+	if _has_panorama:
+		_apply_parallax_kit(panorama_path)
 
 
 func _build_animated_harbor_water(y_level: float) -> void:

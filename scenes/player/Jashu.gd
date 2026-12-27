@@ -180,9 +180,12 @@ var _sparks: Array[MeshInstance3D] = []
 var _spark_timers: PackedFloat32Array = PackedFloat32Array()
 var _spark_vels: Array[Vector3] = []
 var _spark_cursor: int = 0
-var _dust_pool: Array[MeshInstance3D] = []
+var _dust_pool: Array[Sprite3D] = []
 var _dust_timers: PackedFloat32Array = PackedFloat32Array()
 var _dust_cursor: int = 0
+const FOOT_DUST_TEX_PATH: String = "res://assets/sprites/vfx/vfx_foot_dust_sheet.png"
+const FOOT_DUST_DURATION: float = 0.36
+const FOOT_DUST_FRAMES: int = 4
 var _last_run_dust_frame: int = -1
 var _breath_time: float = 0.0
 var _visual_scale: Vector2 = Vector2.ONE
@@ -550,23 +553,26 @@ func _init_vfx_pools() -> void:
 		_spark_timers[i] = 0.0
 		_spark_vels.append(Vector3.ZERO)
 
-	# Boot-contact footstep dust/splash pool.
-	var dust_mat := StandardMaterial3D.new()
-	dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dust_mat.albedo_color = Color(0.72, 0.80, 0.88, 0.55)
-	dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var dust_quad := QuadMesh.new()
-	dust_quad.size = Vector2(0.28, 0.16)
+	# Boot-contact animated 4-frame footstep dust sprite sheet pool.
+	var dust_tex: Texture2D = load(FOOT_DUST_TEX_PATH) as Texture2D if ResourceLoader.exists(FOOT_DUST_TEX_PATH) else null
 	_dust_timers.resize(DUST_POOL_SIZE)
 	for i: int in DUST_POOL_SIZE:
-		var dm := MeshInstance3D.new()
-		dm.mesh = dust_quad
-		dm.material_override = dust_mat
-		dm.top_level = true
-		dm.visible = false
-		dm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(dm)
-		_dust_pool.append(dm)
+		var ds := Sprite3D.new()
+		ds.texture = dust_tex
+		ds.hframes = FOOT_DUST_FRAMES
+		ds.vframes = 1
+		ds.frame = 0
+		ds.pixel_size = 0.0029
+		ds.centered = true
+		ds.shaded = false
+		ds.transparent = true
+		ds.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		ds.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		ds.top_level = true
+		ds.visible = false
+		ds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(ds)
+		_dust_pool.append(ds)
 		_dust_timers[i] = 0.0
 
 	# Curved silver-white steel slash-arc VFX (0.12 s fade).
@@ -2412,11 +2418,16 @@ func _spawn_hit_sparks(pos: Vector3, dir_vec: Vector3 = Vector3(1.0, 0.25, 0.0))
 func _spawn_foot_dust() -> void:
 	var idx: int = _dust_cursor
 	_dust_cursor = (_dust_cursor + 1) % DUST_POOL_SIZE
-	var m: MeshInstance3D = _dust_pool[idx]
-	m.global_position = Vector3(global_position.x - float(facing) * 0.18, global_position.y + 0.10, global_position.z + 0.12)
-	m.scale = Vector3(0.7, 0.7, 1.0)
-	m.visible = true
-	_dust_timers[idx] = 0.22
+	var ds: Sprite3D = _dust_pool[idx]
+	if ds.texture == null:
+		return
+	ds.global_position = Vector3(global_position.x - float(facing) * 0.24, global_position.y + 0.34, global_position.z + 0.14)
+	ds.flip_h = facing < 0
+	ds.frame = 0
+	ds.modulate = Color(1.0, 0.96, 0.90, 0.90)
+	ds.scale = Vector3.ONE * 0.82
+	ds.visible = true
+	_dust_timers[idx] = FOOT_DUST_DURATION
 	if is_on_floor():
 		# Use the existing core footstep cue; generated material-specific pack was removed.
 		AudioManager.play_sfx(&"footstep_wet", 0.14, -10.0)
@@ -2434,11 +2445,15 @@ func _update_vfx(delta: float) -> void:
 	for i: int in DUST_POOL_SIZE:
 		if _dust_timers[i] > 0.0:
 			_dust_timers[i] -= delta
-			var ratio: float = clampf(_dust_timers[i] / 0.22, 0.0, 1.0)
-			_dust_pool[i].scale = Vector3(1.5 - ratio * 0.8, 1.3 - ratio * 0.6, 1.0)
-			_dust_pool[i].global_position.y += 0.45 * delta
+			var ds: Sprite3D = _dust_pool[i]
+			var prog: float = clampf(1.0 - (_dust_timers[i] / FOOT_DUST_DURATION), 0.0, 1.0)
+			ds.frame = mini(int(floorf(prog * float(FOOT_DUST_FRAMES))), FOOT_DUST_FRAMES - 1)
+			var sc: float = lerpf(0.82, 1.18, prog)
+			ds.scale = Vector3(sc, sc, 1.0)
+			ds.global_position.y += 0.22 * delta
+			ds.modulate.a = 0.90 * (1.0 - pow(prog, 2.2))
 			if _dust_timers[i] <= 0.0:
-				_dust_pool[i].visible = false
+				ds.visible = false
 
 	if _slash_arc_timer > 0.0 and _slash_arc_mesh != null:
 		_slash_arc_timer -= delta
