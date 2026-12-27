@@ -677,3 +677,269 @@ The task queue and source confirm T-015's 14-bed/50-SFX pack was removed under T
 
 ### Status
 Playable-first milestone **NOT REACHED**. Current work is a substantial provisional implementation with positive source-level and headless evidence, but authored-route parity, per-level live capture matrix, device playthroughs, score-reuse sign-off, and user approval remain open. Keep story/art/user approval provisional. Preserve D01–D10, especially no physical mummy before L14 and Rashid/Kareem survival.
+
+
+---
+
+## Independent Review — T-043 Campaign-Wide Level 2 Quality Plan (2026-12-27)
+
+**Repository:** Jashuraj/jashu-tomb-of-the-eclipse  
+**Reviewed branch/head:** ai/season1-production — f3a32312ec3c933137eb3e437e4cfa8155a1753a  
+**Scope:** T-043, AI_BRIDGE/ANTIGRAVITY_REPORT.md, AI_BRIDGE/TASK_QUEUE.md, L01/L02 proof sheets, three Egyptian UI proofs, reboot level data L03–L16, and the relevant shared level/UI scripts.  
+**Review type:** Pushed-source, data, report, task-queue and visual-proof review. Not a manual 16-level playthrough.
+
+### 1. Executive review decision
+
+**Level 2 is accepted as the current visual and interaction-quality reference for the remaining campaign.** The L02 proof demonstrates the required direction: full environment framing, coherent museum prop staging, grounded crate/lift/gates, a real wall-run gap with deliberate pit treatment, sculpted puzzle medallions, and braced chain supports with interaction priority.
+
+L01 is also materially improved and should be treated as a stable harbour-specific implementation, not redesigned to look like the museum.
+
+The pushed work is a strong first visual benchmark, but **T-043 is not complete**. The next pass must be a controlled campaign-wide parity pass with per-level authored solutions, current runtime evidence, and PC/Android layout checks. Do not apply a blind global reskin or add pits/chains/puzzles where they do not belong.
+
+### 2. Review of all five pushed visual proofs
+
+| Proof | Review | Decision / follow-up |
+|---|---|---|
+| AI_BRIDGE/VISUAL_REVIEW/l01_8fixes_sheet.png | The ledge trim and chain silhouette are cleaner; harbour water/horizon reads as water rather than a floating black foreground slab; the unwanted first pier gate is gone; crane containers are lifted and readable; the relay now reads as a modern status beacon; sniper scaffolds have convincing bracing/guardrails; concrete/steel/wood transitions are materially differentiated. | **Accept as the L01 baseline.** Recheck the chain-swing launch and ledge grab at gameplay speed, not only in static frames. Preserve the wet harbour identity and the ancient-statue vs modern-relay distinction. |
+| AI_BRIDGE/VISUAL_REVIEW/l02_8fixes_sheet.png | The museum statues and display cases are no longer obscured by large mid-wall blocks. Crate 09 is staged on a pallet with clear face visibility; the archive lift has a proper shaft/cage/rail/counterweight read; the maintenance obstruction reads as movable cargo; puzzle medallions are legible and thematic; the gates have floor sills/jambs; the chain supports read as gantries. | **Accept as the campaign quality benchmark.** One visual QA item remains: in the wall-run/crumbling-slab proof crops, the lower pit area reads nearly black. Confirm in a live camera scroll that this is a deliberate recessed shaft with visible depth/backing, not an untextured clear-colour void. Do not change it if runtime inspection proves the backing is correctly rendered. |
+| AI_BRIDGE/VISUAL_REVIEW/egyptian_difficulty_v2.png | The winged-sun crest, three trial cards, medallions, colour-coded stat gauges, stepped border, and selected Medium state form a coherent Egyptian visual identity. Text and gauges are readable in the 1280x720 capture. | **Accept the desktop visual direction.** Still test 16:9, 16:10, 4:3 fallback, narrow Android portrait/landscape, touch hit targets, text scaling and keyboard/controller focus. The small descriptive/stat text must not clip or become unreadable on mobile. |
+| AI_BRIDGE/VISUAL_REVIEW/egyptian_level_complete.png | Strong visual hierarchy: crest, title, level/location, currency/reward pills, narrative line, ending question, and clear primary Continue action. The darkened gameplay scene is a suitable backdrop. | **Accept the reusable Level Complete design.** Verify all 16 level names, rewards, shards, ending questions, button actions, keyboard focus and long-text wrapping. Confirm the overlay does not expose an unintended active HUD interaction underneath. |
+| AI_BRIDGE/VISUAL_REVIEW/egyptian_upgrade_bench.png | The 2x2 relic grid has clear category identity, tier pips, price actions, and a legible MAXED state. The coin pill and outer carved frame match the Level Complete panel. | **Accept the desktop visual direction.** Test insufficient-funds, max-tier, purchase confirmation, rapid repeated input, controller focus, touch hit areas, and small-screen scrolling. Ensure each upgrade's cost/effect copy remains accurate and never overflows its card. |
+
+### 3. Code and project findings relevant to T-043
+
+1. The latest report confirms that L01 and L02 use bespoke scripts, while L03–L16 are built through the shared reboot level base. The shared backdrop-zone mechanism and the Level Complete helper are good foundations for the pass.
+2. L03 and L04 currently have six named, level-specific floor sections each. L05–L15 still contain generic floor IDs of the W2_Lxx_DeckA / W3_Lxx_DeckB family (L07 has one generic W2 deck). The JSON also contains repeated W2/W3 prop, enemy, trap and traversal IDs in these later wings. **These IDs are a warning for T-032, not proof by themselves that coordinates or geometry are identical.** Compare route topology and encounter placement before changing them.
+3. L16 has a compact three-floor summit route. That may be correct for a focused finale. It needs a deliberate set-piece audit, not automatic expansion into generic W2/W3 wings.
+4. EgyptianTempleUI is currently used for the shared Level Complete card and Upgrade Bench. The reviewed Pause, Settings, Chapter Select and Death Screen scripts still primarily style themselves through EclipseAAATheme; Chapter Select and other overlays therefore have not yet demonstrated the requested unified EgyptianTempleUI implementation. HudMain already contains Egyptian HUD assets/custom styling, but its objective/context/boss/lives surfaces still need a consistency and overlap audit.
+5. The shared Level Complete implementation is reported as wired through L01, L02 and S1RebootLevelBase for L03–L16. Treat this as source-level coverage, then prove each level's actual runtime data and button flow.
+6. Keep the creator-supplied/previously integrated assets already recorded in the bridge. Do not ask for the same image batch again, and do not turn optional MG-07, MG-10 or B-05 polish into a blocker for this quality pass.
+
+### 4. Campaign-wide Level 2 quality contract
+
+Apply the following rules to every level, with each solution adapted to its biome and gameplay function.
+
+**A. Backdrop and environment framing**
+- The playable floor top remains the visual alignment reference at Y=0 unless a level intentionally uses a raised/depressed route.
+- Background architecture must read as a continuous place behind the gameplay plane. Remove or shorten only visual blocker meshes that hide the authored environment; do not remove real collision walls, cover, puzzle blockers or authored occluders without checking gameplay.
+- Mount sconces, lamps and wall ornaments to plausible pilasters, brackets, beams or masonry rather than floating in front of a blank plane.
+- Verify every backdrop zone at its transition boundary, at camera start, and during vertical camera movement. Use the correct biome, tint, scale and Y offset. No stretched seams, sudden exposure shifts or unexplained day/night changes.
+- The horizon/sky/water/shaft visible behind a pit must match the level's physical location.
+
+**B. Props and set dressing**
+- Replace plain grey/black placeholder monoliths with named, biome-matched, readable constructions: framed lifts, braced scaffolds, cargo stacks, consoles, pedestals, mine supports, gantries, stone machinery, or service structures.
+- A functional collision box may remain simple internally, but its visible presentation must use the correct material, frame, trim and silhouette. Do not sacrifice collision reliability to achieve decoration.
+- Check prop baseline, scale, anchoring, collision, depth layer, shadow and player occlusion. Do not let props float, sink, cover the player, hide objectives or visually intersect gates.
+
+**C. Wall-run pits and traversal**
+- Audit every existing WallRunZone against its actual floor geometry. A wall-run must have a believable launch, traversable wall face, real gap/pit beneath the route, and a safe landing/return route.
+- Give the pit a recessed, biome-matched back wall/shaft/water/rock depth. A dark pit can be appropriate; a featureless black clear-colour void is not.
+- Keep visible floor lips, wall-run trim and collision bounds aligned. Test at full camera speed and after death/respawn.
+- Do not add wall-runs to levels whose authored gameplay does not call for them. L07 is intentionally a quieter workbench hub; it does not need an artificial hazard pit.
+
+**D. Gates and doors**
+- Every visible 3/4 gate/door must visually sit on a floor-level track/sill and be framed by believable stone, steel or timber jambs.
+- Verify the gate base intersects the sill correctly, its height clears the player, its collision opens with the visual, and its open/closed states remain aligned.
+- Check the door from both sides and at the player's camera height. No floating lower edge, detached padlock, invisible blocker or gate that opens into a wall.
+
+**E. Chains, gantries and interaction priority**
+- Every existing traversal chain needs an appropriately braced, biome-matched support: top shackle, cross-member, uprights, footplates/anchor, and visible load path.
+- Chain art, collision/catch zone, swing arc, linked ledge and release point must agree.
+- Reuse the existing priority guard for nearby levers/puzzles so E never selects an overhead chain when the player is intentionally facing a lever or puzzle. Audit each mixed-interaction space, not only L02.
+- Do not add a chain where there is no designed chain traversal.
+
+**F. Puzzle medallions and interaction props**
+- Convert existing puzzle choices to the L02 sculpted stone/bronze medallion language, using symbols that match the actual sequence and hints.
+- Use separate icon silhouettes and labels; do not rely on colour alone. Keep the order feedback, selected state, correct/wrong response and controller/touch target clear.
+- A level without a puzzle does not need a made-up dial. Levers, workbenches and story interactions should use a fitting control/prop rather than a puzzle medallion.
+
+**G. EgyptianTempleUI**
+- Reuse EgyptianTempleUI's frame, crest, panel, typography, focus, button and ornament helpers. Avoid implementing slightly different one-off gold borders in each screen.
+- Bring Pause, Settings, Chapter Select, Death/Game Over, Dialogue, Objective/Context banners, upgrade/bench interactions and all Level Complete screens into the same visual family.
+- Allow functional variants: crimson danger/death, teal/cyan upgrade or shard accent, and biome/story accents. Consistency does not mean every screen must be identical.
+- Retain HUD information priority: health/lives and boss danger first; objective and interaction prompts next; secondary currency/status last.
+- Respect safe areas and touch controls. No overlap among HUD, boss bar, dialogue, objective/context banner, mobile buttons, interaction prompt, pause panel or death panel.
+- Support keyboard, controller and touch with visible focus/pressed/disabled states. Never reduce text below comfortable mobile readability to make a fixed panel fit; reflow or scroll instead.
+
+### 5. Level-by-level implementation plan
+
+#### L01 — RAIN ON PIER NINE
+**Status:** L01 proof fixes are accepted as the harbour-specific starting baseline.
+
+- Preserve the cleaned harbour horizon/water, amber ledge trim, smaller chain presentation, first-gate removal, raised crane containers, modern relay LEDs, textured sniper scaffolds, and timber/steel/concrete transitions.
+- Runtime-check the chain's A/D swing and tangential jump launch, ledge grab/pull-up, crane-container clearance, coin placement, and sniper-tower cover. Check water and foreground at both pier and cargo-hold camera positions.
+- Preserve the cargo-hold backdrop zone and its correct interior floor framing. The visual pass must not let the corrugated shipping wall conceal the key cargo/Crate 09 read.
+- Bring the timer/objective/interact prompts and pause/settings/death overlays into the shared Egyptian UI family without obscuring the L01 timed objective.
+- Acceptance: one clean start, traversal/chain, crane/sniper set-piece and extraction capture; no unintended first PierGate return, no floating foreground boxes, and no new Crate 09 interaction.
+
+#### L02 — HALL OF ERASED FACES
+**Status:** Canonical visual reference; preserve the creator-approved standard.
+
+- Keep the open gallery framing, full statue/sphinx/glass-case read, grounded Crate 09 on its pallet, rebuilt archive lift, movable maintenance crate/dolly, real wall-run pit, four carved puzzle medallions, grounded service gates, and braced chain gantries.
+- Check the nearly black lower pit region noted in the proof sheet in a live camera scroll. Confirm the shaft backing is visible and continuous; adjust only if it is genuinely an untextured void.
+- Recheck puzzle icon legibility and E-priority near the medallions, gates, chains and lift controls.
+- Preserve Crate 09 sealed and its single isolated Level 02 knock. Do not access or alter the protected legacy D08 file.
+- Acceptance: keep the current L02 proof as a reference sheet; add a live pit descent/return frame and a mobile HUD overlap check to the campaign evidence pack.
+
+#### L03 — THE NIGHT VIADUCT
+- Preserve the distinctive six-part route: Platform 9 approach, train-roof crossing, signal cabin, switchyard trench, express-roof chase and manifest platform. Do not replace this already-authored route with a generic wing.
+- Give both wall-run sections (Platform 9 bridge and Express Roof gap) a visible track/river/viaduct drop with concrete/steel sidewalls and clear landing platforms. The pit should read as a railway/urban drop, not a black void.
+- Rebuild the three chain supports as railway maintenance gantries with bolted footplates, cable brackets and proper top shackles. Ground ViaductGate, Switchyard_Bulkhead and Manifest_ExitGate on matching rail sills/jambs.
+- Dress the signal cabin with an illuminated signal lever/control plaque and make its interaction unambiguous; use a medallion-style control only if the mechanic presents a genuine multi-symbol puzzle.
+- Keep train roofs, signal equipment, safety rails, cables and station architecture visually distinct. Verify the moving-train/express chase backdrop does not slide out of alignment with the floor.
+- UI focus: objective/chase timer, signal interaction prompt, damage/lives and boss/encounter prompts must not overlap.
+
+#### L04 — THE AUCTION SHIP
+- Preserve the six named ship sections: stern boarding deck, crane rigging, auction hold, ballast crawlspace, winch gallery and Nesu-Nakht vault.
+- Verify the backdrop sequence actually switches ship → new enclosed ship-vault interior → ship → vault at the authored x ranges, with each image framed to its correct floor baseline and no exterior view showing through the vault.
+- Give all three chain points shipyard-grade support gantries. Ground AuctionVaultGate, Winch_BulkheadGate and NesuVault_ExitGate on steel sills with hull ribs/jambs.
+- Upgrade the cargo-lock Seal/Crown sequence from a generic pressure placeholder into two unmistakable L02-style carved medallions with matching interaction feedback.
+- Keep wet planks, swing blades and ballast hazards aligned to the ship's actual hull/floor. Mount lamps on bulkhead brackets.
+- Acceptance: capture all four visual states (boarding, auction hold, ballast/winch, vault + Shard 1) and prove the shard/exit route.
+
+#### L05 — THE BENT PASSAGE
+- Replace generic W2_L05_DeckA and W3_L05_DeckB route sections with genuinely authored bent-pyramid rooms: compressed entry, counterweight chamber, corbelled squeeze/turn, secondary wall-run approach and hidden-seal exit. Do not merely rename IDs.
+- Retain the Weight Shift tutorial and counterweight sequence. Convert SUN / SCALE / WEIGHT into distinct carved medallions with a clear physical counterweight mechanism and visible chain load path.
+- Both wall-run sections need real floor gaps and deep limestone shaft backing. Ensure the BentSteepWall run and later run have clear take-off/landing space.
+- Brace BentChain and the later chain on Egyptian stone/bronze gantries. Ground BentSealGate, CounterweightGate and the two wing gates.
+- Validate the backdrop zones and their Y offsets through the desert entry, inner pyramid and deeper two-door chamber; floor top and wall trim must visually meet at transitions.
+- Keep the sealed-mummy canon: this level teaches Weight Shift and reveals the hidden chamber; it must not introduce a physical mummy.
+
+#### L06 — THE SAND WARDEN
+- Keep the Warden entry, dedicated arena, claw-mark clue hall and later exit progression. The boss arena needs a strong landmark silhouette, readable arena boundaries, clean approach/retreat space and no decorative wall blocking the boss.
+- Replace generic W2/W3 decks, chain, gates, trap/enemy/prop identifiers with level-authored quarry-pyramid chambers and meaningful placements after geometry review.
+- Ground WardenExitGate and both later gates. Brace the later chain to a limestone/iron gantry; build the W3 wall-run over a real recessed chasm with visible stone depth.
+- Keep the claw-mark evidence and roar presentation. L06 shows claw marks only: no wrapped-body mural here and no physical mummy.
+- Boss health bar, telegraphs, arena boundary and difficulty feedback must remain readable without colliding with the Egyptian HUD.
+- Acceptance: live capture at arena start, mid-fight, clue hall and exit; show the arena backdrop transition at its x boundary.
+
+#### L07 — THE RED DUST WORKBENCH
+- Preserve its role as a quieter camp/rest/workbench chapter, not a forced combat gauntlet. The current layout has a long CampFloor plus one generic secondary deck, one ledge/chain, one gate and the Cold-Weld puzzle/bench.
+- Replace the generic secondary deck with a genuinely authored camp approach and optional training/maintenance spur. Give the route a reason to exist: a safe place to learn Cold-Weld, resupply and understand the next pyramid approach.
+- Stage the Cold-Weld workbench as a distinctive, grounded ancient/industrial hybrid: stable work surface, tool rack, heated clamp/forge detail, readable input state and clear reward/result feedback. Reuse the Egyptian panel language, but do not confuse this workbench with the separate 2x2 Upgrade Bench.
+- Give the chain a small but properly braced camp gantry and ground CampPathGate. Use the existing camp tent/brazier assets as appropriate.
+- Do not add a wall-run pit, spikes or extra hazards merely to match L02. Make the calm hub's visual identity and interaction loop feel deliberate.
+- Acceptance: bench use, cancel/back, reward state, checkpoint, and exit tested on touch and keyboard.
+
+#### L08 — FORTY-THREE DEGREES
+- Preserve the desert exterior → Red Pyramid interior transition at x=26. The JSON stores these zone bounds as x_start/x_end and uses mode/path fields; do not accidentally parse them as x_min/x_max. Capture both sides of the boundary and check the two backdrops align with floor Y=0.
+- Author the generic W2/W3 areas as distinct red-pyramid chambers: sloped exterior bridge, relief/mural threshold, reversed-inscription chamber, and final sealed route. Do not keep repeated placeholder rooms.
+- The two wall-run zones must cross real pyramid shafts with sandstone backing; brace the chain inside a credible masonry/bronze support.
+- Ground MuralSealGate and later service/exit gates on stone tracks and jambs.
+- Rebuild the reversed Spell 30B interaction as L02-style medallions with backward-order feedback. Keep the wrapped figure mural as a mural only. No physical mummy before L14.
+- Make eight authored traps legible and consistently aligned; do not stack multiple hazards invisibly at the same floor point.
+
+#### L09 — THE UNFINISHED OBELISK
+- Keep the Aswan pink-granite quarry identity and the two named starting decks. Replace W2/W3 placeholder wings with distinct quarry extraction stages: cut-stone trench, obelisk loading/haul lane, turret exposure route, and final quarry exit.
+- The two wall-run routes should cross actual quarry cuts with granite retaining walls and visible lower trench depth. Brace QuarryLoadChain and the later chain with crane/haul gantries sized for an obelisk load.
+- Ground QuarryGate and later gates. Give QuarryTurret props stable mounts, firing lanes and safe cover; make boulder/trap warning readable.
+- The two levers need clearly staged, grounded control stations. Add medallions only if a real multi-step power/weight puzzle is authored; do not invent a symbolic dial just to satisfy the art rule.
+- Ensure the level remains quarry traversal and turret pressure, not a premature Gunship boss fight.
+
+#### L10 — IRON WING DOWN
+- Preserve the entry → Gunship arena → collapsing escape deck sequence. The Gunship Rig must dominate the arena as the signature set-piece; the crane stone-load interaction and power-routing levers must be visible, grounded and understandable before combat pressure peaks.
+- Replace W2/W3 generic wings with authored quarry gantry, wreckage route and post-boss escape path geometry. Make the escape structurally distinct from the boss arena, not just another floor and gate.
+- Both wall-run zones need real gaps in the quarry/gunship environment, with visible cliff/rig depth and safe landings. Brace both chains to crane/rig gantries.
+- Ground GunshipExitGate and later gates on quarry/steel sills. Integrate unstable floors with the collapsing escape sequence and communicate the collapse direction.
+- Use current wreckage/rig props first. B-05 remains optional polish, not a blocker unless an actual missing silhouette cannot be solved with existing assets.
+- UI: boss phase/weak-point cues and escape objective/timer must not obscure each other or the player's controls.
+
+#### L11 — PINK STONE ECHO
+- Preserve the daylight Nile barge backdrop and the full three-step Mind Room / Lie Breaker reveal. The barge identity must remain visible behind the route; do not switch back to a generic dry-pit background.
+- Replace generic W2/W3 wings with authored barge hull, crane deck, echo-room threshold, three evidence/reversal rooms and rockfall escape geometry.
+- The two wall-run sections must read as gaps beside/below the barge hull, with river/water or deep hull backing rather than empty black space. Brace BargeCraneChain and the second chain to believable barge rigging.
+- Ground EchoSealGate and later gates. Frame falling blocks and unstable planks so their danger is readable in daylight.
+- Convert the three Lie Breaker steps into distinct, tactile medallion/evidence interactions. Keep the reveal in L11; do not move it earlier. No physical mummy appears here.
+- Stage Kareem's rescue and rockfall escape as a readable story/gameplay transition, not a static dialogue line.
+
+#### L12 — THE CAPTAIN'S DECREE
+- Preserve the prison-cell release, worker yard and non-lethal Rashid capture/warning beat. Keep the three freed workers visible and able to reach the capture staging area.
+- Replace generic W2/W3 wings with distinct prison maintenance route, service trench, yard defence position and capture/exit corridor geometry.
+- Ground all four gates, especially CellGate and YardExitGate, with prison-grade iron rails, stone/steel posts, hinges and visible floor anchoring. Ensure gate animation and collision match.
+- Brace the existing chain to a prison crane/hoist gantry. The wall-run must cross an actual drainage/service-trench gap with masonry backing.
+- Make both levers visually distinct and accessible: cell release and yard/service control must not compete with chain interaction. E should choose the intended control in close proximity.
+- Keep the Rashid encounter non-lethal. The presentation must end with disarm/capture alive and his Tariq warning; no normal death presentation.
+
+#### L13 — THE BITTER CUP
+- Preserve the Sinai forest-of-stones/camp identity, Khaled's tea beat, golden cup vision and wrapped-shadow vision. These are vision-only hints; do not add a physical mummy or a wrapped enemy.
+- Replace W2/W3 generic wings with a distinctive camp → standing-stone path → vision site → exposed ridge/return route. Make the story transition spatially and visually clear.
+- Brace the existing chain with a rugged cliff/standing-stone support and provide a real pit/backing for the wall-run.
+- Ground the two gates. Dress the cup vision spot with a focal golden cup, subtle light distortion and restrained silhouettes/vision treatment that never reads as a physical enemy.
+- There is no puzzle in the current level data: do not fabricate a dial. Use a clear contextual story-interaction prompt and preserve the short, unsettling vision rhythm.
+
+#### L14 — THE FIRST ALPHABET
+- Preserve the two turquoise-mine backdrop zones: First Alphabet mine → deeper turquoise cave. Validate the x=124 transition and align both background plates to the mine floor and support geometry.
+- Replace W2/W3 placeholder wings with named mine galleries, ward/seal chamber, crystal/mining bridge and escape route.
+- Build L02-style alphabet medallions for BIRD / CROWN / SEAL; the carvings should read as ancient letters/symbols, with distinct selected/correct states.
+- Ground AlphabetGate and the later mine gates. Brace the chain to a timber-and-iron mine gantry, using the existing timber-post asset; keep the mine cart, rails and timber braces planted on the floor.
+- Both wall-run routes need real shaft gaps with turquoise-rock backing and believable ledges.
+- Preserve the exact mummy debut: the first physical Linen Husk appears only after Shard 3 breaks the ward. Earlier spaces show no waking mummy.
+
+#### L15 — THE BROKEN SEAL
+- Preserve the turquoise-cave → inner-shrine backdrop transition, Shard 4, Tariq keycards, Tomb Crawlers/Khopesh Guardians and Kareem as an active ally.
+- Replace W2/W3 generic wings with distinct inner-shrine approach, sealed keycard vestibule, crawler gallery, guardian bridge and shard chamber/exit route.
+- Upgrade KEYCARD / SCARAB / SEAL into three sculpted L02-style medallions. The keycard must remain a functional item input and not become a purely decorative dial.
+- Ground ShrineVaultGate and both later gates with carved stone thresholds and matching jambs. Brace both chains to turquoise-stone/bronze gantries.
+- Make the wall-run cross a real shrine chasm with turquoise-cave backing. Ensure chain launch, ledge catch and Kareem AI cannot collide or cause E to target the wrong object.
+- Keep Kareem's ally role readable: safe follow spacing, attack target selection, no friendly fire, no blocking gates/puzzle stands, and clear stop state when the encounter ends.
+
+#### L16 — THE OATH STONE
+- Preserve the compact three-stage summit route; do not add generic W2/W3 wings or gratuitous chains. This finale should feel intentionally focused.
+- Make SummitCliffRun a genuine cliff-side run with a visible mountain drop, layered rock face and safe landing shelf. Ground OathGate on a distinct threshold/sill and frame it with summit stonework.
+- Give the Oath Stone a unique, monumental visual presentation: four shard sockets, carved surface, visible activation response and clear interaction prompt. This is a story relic, not a generic puzzle pedestal.
+- Stage the non-lethal Kareem duel, Oath Stone activation, exact three-knock echo, five-part Tariq betrayal-memory sequence, cave collapse/seal-in, and the start of Nour/Kareem's rescue as distinct readable beats.
+- Use EgyptianTempleUI framing for the memory/canon cards and ending panel, with restrained crimson/ember/cyan story-state accents. Keep the ending question verbatim: “Can Nour and Kareem save Jashu before the mountain closes?”
+- Preserve the exact three knocks only at the Oath Stone in L16. Do not add Crate 09 sounds elsewhere.
+
+### 6. Cross-level UI/UX implementation plan
+
+The present UI evidence proves Difficulty Select, Level Complete and Upgrade Bench. It does **not** prove that Pause, Settings, Chapter Select, Death Screen, Dialogue and Objective/Context banners have all migrated to EgyptianTempleUI.
+
+Implement in this order:
+
+1. **Shared primitives:** extend EgyptianTempleUI with responsive panel layout, heading/body typography, small and large medallions, section dividers, primary/secondary/danger buttons, focus/pressed/disabled states and reusable safe-area margins. Keep a restrained variant palette rather than copying the same gold panel into every gameplay surface.
+2. **Pause and Settings:** migrate from direct EclipseAAATheme styling to the shared frame/buttons. Preserve all existing controls, touch-HUD editor, audio sliders, graphics, subtitles, HUD style, touch mode and difficulty options. Add clear current-value labels and save/back confirmation only where needed.
+3. **Chapter Select:** apply the shared outer frame and cards, but preserve per-level unlock/complete/locked states and meaningful level summaries. Ensure 16 cards remain navigable and scrollable on mobile; don't shrink them into unreadable thumbnails.
+4. **Death / Game Over:** retain the crimson danger state and life count, but use the same temple structure/typography/focus system. Distinguish checkpoint respawn from true Game Over. Ensure the modal suppresses aim reticle/sniper beacon and blocks gameplay input without hiding the correct respawn action.
+5. **Dialogue / Objective / Context:** use compact top/bottom banners with consistent crest/icon and text hierarchy. Keep captions/subtitles unobstructed, ensure prompts do not overlap with the top objective, boss bar, touch controls or one another, and preserve dialogue/VO timing.
+6. **HUD:** harmonise portrait frame, health/lives, shards, coins, power/ability, boss bar and objective banner. Maintain readable high-contrast bars and avoid an ornate frame that reduces combat visibility.
+7. **Level Complete / Upgrade Bench:** retain the approved implementation; only fix data correctness, keyboard/controller/touch focus, scrolling and responsive layout issues found in testing.
+
+**Responsive acceptance:** test 1280x720 desktop, 1920x1080, 1366x768, Android 16:9 landscape, tall portrait safe-area mode, touch editor, and at least one narrow-screen fallback. Record resolution and device for every UI screenshot. No clipped text, overlapping panels, off-screen primary buttons, inaccessible focus targets or touch areas smaller than their visible controls.
+
+### 7. T-032, T-014 and T-016 — keep these open and run alongside T-043
+
+| Task | Current status | Required closure evidence |
+|---|---|---|
+| T-032 — Act II–IV bespoke layouts | **OPEN.** L05–L15 still contain generic W2/W3 floor IDs and repeated placeholder-style entity IDs. | Compare actual coordinates, widths, heights, vertical lanes, gaps, route topology, branches, return paths, encounter placement and checkpoint relation. Deliver distinct routes and encounter grammars. Renaming IDs alone is not acceptance. Add tests that compare layout signatures/meaningful route differences. |
+| T-014 — runtime proof gate | **OPEN.** Historical headless results and older screenshots do not prove the current head on PC and Android. | Minimum 4 unique live captures for each L03–L16 (56 total): start, signature traversal/puzzle, encounter/set-piece, exit/story beat. For this T-043 all-level review, add 4 fresh L01/L02 reference captures (64 total campaign set). Record exact tested commit, Godot version, renderer, export/build, resolution/device, test command, exit code and manual checklist. Run PC and Android campaign smoke routes, including save/resume and Chapter Select. |
+| T-016 — score mapping and audition | **OPEN.** Existing score manifest reuses multiple level tracks; this may be intentional motif reuse but is not signed off. | For each L03–L16 explore/combat assignment, mark each reuse as an intentional thematic reprise or a missing unique stem. Preserve explore/combat contrast, distinguish score from ambience, add manifest tests for the approved mapping, and perform PC/Android listening checks. Do not claim an audition that was not performed. |
+
+For T-016, explicitly reconcile at least these recorded repeated assignments: l2_museum_combat across L04/L05/L08/L14; l3_viaduct_chase across L03/L09; boss_sand_warden across L06/L10/L15; l6_crypt_explore across L06/L12; l7_bent_interior across L07 explore/L13 combat; l10_aswan_quarry across L09/L10; and l17_turquoise_tombs across L14/L15.
+
+**T-034 is protected:** the generated S1 ambience/SFX pack remains decommissioned. Do not restore its generator, generated directory, mappings or triggers. Preserve original score, VO, subtitles and core SFX. The L16-only original three-knock routing must remain intact.
+
+### 8. Execution order and review gates
+
+1. **Freeze L01/L02 as visual references.** Fix only verified regressions. Capture their responsive UI and live traversal/pit evidence.
+2. **Build the shared visual/UX utilities.** Audit backdrop baselines, pit backing, gate sill/jamb construction, chain gantry framing and interaction priority, puzzle medallion presentation, and EgyptianTempleUI responsive primitives. Make reusable helpers only where the resulting structures remain biome-specific.
+3. **Complete Act I parity: L03–L04.** These routes already have named floor sections; focus on visual framing, gates, chain supports, puzzle props and live captures rather than re-blocking their routes.
+4. **Complete Act II authored pass: L05–L08.** Resolve T-032 geometry; preserve Warden/mural/mummy canon and L07's rest-hub role.
+5. **Complete Act III authored pass: L09–L12.** Make quarry, gunship escape, barge-memory sequence and prison/capture staging unmistakably different.
+6. **Complete Act IV authored pass: L13–L16.** Preserve vision-only hints until the first physical Linen Husk debut in L14; keep Kareem's ally role and the exact L16 non-lethal finale.
+7. **Run the UI migration across all screens and all levels.** Verify actual game states, not only isolated mockups.
+8. **Run T-014/T-016 evidence gates.** Refresh tests after the latest code changes; do full PC and Android smoke/audition passes. Record failures rather than suppressing them.
+9. **Deliver one consolidated review package.** Include 64 current runtime captures, per-level checklist, responsive UI proofs, layout-difference report, music mapping decision table, test log and concise list of remaining blockers.
+
+### 9. Non-negotiable project protections
+
+- Never open, read, edit, format, restore, migrate, rename, stage, commit, delete or otherwise touch **data/levels/s1_l02.json** (D08). Use only the separate reboot level data where required.
+- Keep the locked **jashu_sheet.png** bit-for-bit unchanged. Do not regenerate, repack, resize, rename, reimport as a changed source, or modify its atlas layout.
+- Keep **T-034** decommissioned. Preserve original audio only.
+- Keep **user_approved: false** across all levels, story/art and project status until the creator personally reviews and approves.
+- Do not overwrite manually authored level data with a generator. Before any generator run, document exact target files and overwrite behaviour.
+- Do not add wall-runs, chains, traps, medallion puzzles or branches merely to make the checklist uniform. Add only what the level's authored design supports.
+- Do not mark T-032, T-014, T-016 or T-043 complete from headless tests alone.
+- Do not rebuild/publish release packages until the acceptance gates and creator playtest are complete.
+
+**Review status:** T-043 plan delivered. L01/L02 proof visuals and three Egyptian UI proofs reviewed. Campaign-wide implementation, responsive UI testing, T-032 geometry completion, T-014 runtime evidence and T-016 score sign-off remain open. This review did not access D08, modify the locked atlas, restore generated audio, or change user_approved.
