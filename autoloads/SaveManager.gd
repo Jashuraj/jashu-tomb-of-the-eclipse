@@ -7,16 +7,53 @@ signal save_loaded(data: Dictionary)
 signal save_failed(reason: String)
 signal settings_changed(settings: Dictionary)
 signal coins_changed(new_total: int)
+signal runtime_perf_downgraded(new_preset: String, reason: String)
 
 const DEFAULT_SLOT_PATH: String = "user://save_slot_1.json"
 const SCHEMA_VERSION: int = 2
+const MEMORY_BUDGET_BYTES: int = 2048 * 1024 * 1024
+const MEMORY_SOFT_LIMIT_BYTES: int = 1536 * 1024 * 1024
+const LOW_RAM_ANDROID_BYTES: int = 4 * 1024 * 1024 * 1024
+const PERF_CHECK_INTERVAL_SEC: float = 2.0
+const LOW_FPS_THRESHOLD: float = 35.0
+const LOW_FPS_STRIKES_REQUIRED: int = 3
 
 var current_data: Dictionary = {}
+var _runtime_effective_preset: String = ""
+var _runtime_downgrade_reason: String = ""
+var _runtime_render_scale_cap: float = 1.0
+var _perf_accum_sec: float = 0.0
+var _low_fps_strikes: int = 0
 
 
 func _ready() -> void:
 	current_data = load_or_default()
 	_emit_and_apply_settings()
+
+
+func _process(delta: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_perf_accum_sec += delta
+	if _perf_accum_sec < PERF_CHECK_INTERVAL_SEC:
+		return
+	_perf_accum_sec = 0.0
+	evaluate_runtime_budget()
+
+
+static func detect_default_graphics_preset() -> String:
+	var os_name: String = OS.get_name()
+	if os_name == "Web":
+		return "medium"
+	if os_name == "Android":
+		var mem_info: Dictionary = OS.get_memory_info()
+		var phys: int = int(mem_info.get("physical", 0))
+		if phys > 0 and phys < LOW_RAM_ANDROID_BYTES:
+			return "medium"
+		return "high"
+	if os_name in ["Windows", "macOS", "Linux"]:
+		return "high"
+	return "medium"
 
 
 func create_default_settings() -> Dictionary:
@@ -26,7 +63,7 @@ func create_default_settings() -> Dictionary:
 		"sfx_volume": 1.0,
 		"vo_volume": 1.0,
 		"subtitle_enabled": true,
-		"graphics_preset": "high" if OS.get_name() in ["Android", "Windows", "macOS", "Linux"] else "medium",
+		"graphics_preset": detect_default_graphics_preset(),
 		"touch_opacity": 0.78,
 		"touch_scale": 1.0,
 		"subtitle_size": "normal",
@@ -289,7 +326,11 @@ func update_settings(new_settings: Dictionary, slot_path: String = DEFAULT_SLOT_
 	merged["touch_opacity"] = clampf(float(merged["touch_opacity"]), 0.30, 1.0)
 	merged["touch_scale"] = clampf(float(merged["touch_scale"]), 0.75, 1.35)
 	if merged["graphics_preset"] != "low" and merged["graphics_preset"] != "medium" and merged["graphics_preset"] != "high":
-		merged["graphics_preset"] = "medium"
+		merged["graphics_preset"] = detect_default_graphics_preset()
+	_runtime_effective_preset = ""
+	_runtime_downgrade_reason = ""
+	_runtime_render_scale_cap = 1.0
+	_low_fps_strikes = 0
 	if merged["subtitle_size"] != "normal" and merged["subtitle_size"] != "large":
 		merged["subtitle_size"] = "normal"
 	if merged["hud_style"] != "noir" and merged["hud_style"] != "minimal" and merged["hud_style"] != "egyptian":
@@ -397,10 +438,68 @@ func record_level_complete(
 	return save_game(current_data, slot_path)
 
 
+func get_effective_graphics_preset() -> String:
+	if not _runtime_effective_preset.is_empty():
+		return _runtime_effective_preset
+	return str(get_settings().get("graphics_preset", detect_default_graphics_preset()))
+
+
+func get_runtime_perf_snapshot() -> Dictionary:
+	var static_bytes: int = int(OS.get_static_memory_usage())
+	var vram_bytes: int = int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+	var tracked_total: int = static_bytes + vram_bytes
+	return {
+		"os_name": OS.get_name(),
+		"saved_preset": str(get_settings().get("graphics_preset", detect_default_graphics_preset())),
+		"effective_preset": get_effective_graphics_preset(),
+		"downgrade_reason": _runtime_downgrade_reason,
+		"render_scale_cap": _runtime_render_scale_cap,
+		"static_mem_mb": snappedf(float(static_bytes) / 1048576.0, 0.1),
+		"vram_mb": snappedf(float(vram_bytes) / 1048576.0, 0.1),
+		"tracked_total_mb": snappedf(float(tracked_total) / 1048576.0, 0.1),
+		"budget_mb": 2048.0,
+		"within_budget": tracked_total <= MEMORY_BUDGET_BYTES,
+		"fps": snappedf(Engine.get_frames_per_second(), 0.1),
+	}
+
+
+func evaluate_runtime_budget(override_tracked_bytes: int = -1, override_fps: float = -1.0) -> bool:
+	var cur: String = get_effective_graphics_preset()
+	if cur == "low":
+		return false
+	var static_bytes: int = int(OS.get_static_memory_usage())
+	var vram_bytes: int = int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+	var tracked: int = override_tracked_bytes if override_tracked_bytes >= 0 else (static_bytes + vram_bytes)
+	var fps: float = override_fps if override_fps >= 0.0 else Engine.get_frames_per_second()
+	var reason: String = ""
+	if tracked >= MEMORY_SOFT_LIMIT_BYTES:
+		reason = "memory_pressure"
+	elif fps > 1.0 and fps < LOW_FPS_THRESHOLD:
+		_low_fps_strikes += 1
+		if _low_fps_strikes >= LOW_FPS_STRIKES_REQUIRED:
+			reason = "sustained_low_fps"
+	else:
+		_low_fps_strikes = 0
+	if reason.is_empty():
+		return false
+	_low_fps_strikes = 0
+	var next_preset: String = "medium" if cur == "high" else "low"
+	_runtime_effective_preset = next_preset
+	_runtime_downgrade_reason = reason
+	_runtime_render_scale_cap = 0.85 if next_preset == "medium" else 0.75
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		var we: WorldEnvironment = tree.current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment if tree.current_scene != null else null
+		apply_graphics_profile(tree.root, we)
+	runtime_perf_downgraded.emit(next_preset, reason)
+	return true
+
+
 func apply_graphics_profile(vp: Viewport = null, world_env: WorldEnvironment = null) -> void:
-	var preset: String = str(get_settings().get("graphics_preset", "medium"))
+	var preset: String = get_effective_graphics_preset()
 	if vp != null:
-		vp.scaling_3d_scale = 0.85 if preset == "low" else 1.0
+		var target_scale: float = 0.85 if preset == "low" else 1.0
+		vp.scaling_3d_scale = minf(target_scale, _runtime_render_scale_cap)
 	if world_env != null and world_env.environment != null:
 		var env: Environment = world_env.environment
 		if preset == "high":

@@ -5,8 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (e.g. 1.0.0-beta.1)"
+        description: "Release version (e.g. 0.0.1)"
         required: true
+        default: "0.0.1"
         type: string
       source_ref:
         description: "Exact branch, tag, or commit SHA to build"
@@ -33,19 +34,21 @@ jobs:
   build_draft_release:
     if: github.event_name != 'pull_request'
     runs-on: windows-latest
-    # Note: Pin third-party action tags to verified full commit SHAs before enabling production runs.
+    # Pin third-party action tags to verified full commit SHAs before enabling production runs.
     environment: release-draft-approval
     env:
       RELEASES_REPO: Jashuraj/jashu-tomb-of-the-eclipse-downloads
       GODOT_VERSION: "4.7.2-stable"
+      GODOT_TEMPLATE_DIR_NAME: "4.7.2.stable"
+      GODOT_BASE_URL: "https://github.com/godotengine/godot/releases/download/4.7.2-stable"
     steps:
       - name: Checkout private source
-        uses: actions/checkout@v4 # PIN_SHA_BEFORE_ENABLE
+        uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_ref || github.sha }}
           fetch-depth: 0
 
-      - name: Verify hard safety protections (D08 not read, atlas SHA256, T-034 absent, user_approved false)
+      - name: Verify hard safety protections
         shell: pwsh
         run: |
           $expected = "484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3"
@@ -55,21 +58,88 @@ jobs:
           $cfg = Get-Content "data/legal/release_config.json" -Raw | ConvertFrom-Json
           Write-Host "release_status=$($cfg.release_status)"
           if ($cfg.release_status -eq "PUBLIC_RELEASE_BLOCKED") {
-            Write-Host "Release remains PUBLIC_RELEASE_BLOCKED — draft-only mode enforced."
+            Write-Host "Release remains PUBLIC_RELEASE_BLOCKED; draft-only mode enforced."
           }
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Run backend compliance tests
         shell: pwsh
         run: node backend/test/run_backend_tests.mjs
 
-      - name: Install Godot ${{ env.GODOT_VERSION }} and export templates (placeholder)
+      - name: Cache Godot 4.7.2 binary and export templates
+        id: godot_cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            C:\godot-ci
+            ${{ runner.temp }}\godot-templates
+          key: godot-${{ env.GODOT_VERSION }}-win64-v1
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} and export templates
         shell: pwsh
         run: |
-          Write-Host "Install Godot ${{ env.GODOT_VERSION }} console + matching export templates into runner cache and set GODOT_EXE."
-          Write-Host "See tools/build_release.ps1 for exact portable discovery contract."
+          $godotDir = "C:\godot-ci"
+          $exe = Join-Path $godotDir "Godot_v${env:GODOT_VERSION}_win64_console.exe"
+          $tplCache = Join-Path "${{ runner.temp }}" "godot-templates"
+          $tplDest = Join-Path $env:APPDATA "Godot\export_templates\${env:GODOT_TEMPLATE_DIR_NAME}"
 
-      - name: Build verified Web & Windows artifacts (and optional signed Android APK)
-        if: env.GODOT_EXE != ''
+          if (-not (Test-Path $exe)) {
+            New-Item -ItemType Directory -Path $godotDir -Force | Out-Null
+            $zip = Join-Path $godotDir "godot.zip"
+            $url = "${env:GODOT_BASE_URL}/Godot_v${env:GODOT_VERSION}_win64.exe.zip"
+            Invoke-WebRequest -Uri $url -OutFile $zip
+            Expand-Archive -Path $zip -DestinationPath $godotDir -Force
+            Remove-Item $zip -Force
+          }
+          if (-not (Test-Path $exe)) { throw "Godot console executable missing after install: $exe" }
+
+          if (-not (Test-Path (Join-Path $tplCache "version.txt"))) {
+            New-Item -ItemType Directory -Path $tplCache -Force | Out-Null
+            $tpz = Join-Path $tplCache "templates.zip"
+            $tpzUrl = "${env:GODOT_BASE_URL}/Godot_v${env:GODOT_VERSION}_export_templates.tpz"
+            Invoke-WebRequest -Uri $tpzUrl -OutFile $tpz
+            $extract = Join-Path $tplCache "_ext"
+            Expand-Archive -Path $tpz -DestinationPath $extract -Force
+            Copy-Item (Join-Path $extract "templates\*") $tplCache -Recurse -Force
+            Remove-Item $extract -Recurse -Force
+            Remove-Item $tpz -Force
+          }
+          if (-not (Test-Path (Join-Path $tplCache "version.txt"))) {
+            throw "Godot export templates missing version.txt after install"
+          }
+
+          New-Item -ItemType Directory -Path $tplDest -Force | Out-Null
+          Copy-Item (Join-Path $tplCache "*") $tplDest -Recurse -Force
+          if (-not (Test-Path (Join-Path $tplDest "web_nothreads_release.zip"))) {
+            throw "Required Web release template missing in $tplDest"
+          }
+          if (-not (Test-Path (Join-Path $tplDest "windows_release_x86_64.exe"))) {
+            throw "Required Windows x64 release template missing in $tplDest"
+          }
+
+          "GODOT_EXE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "GODOT_EXE=$exe"
+          & $exe --version
+
+      - name: Install ffmpeg for Web audio optimization
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+          }
+          ffmpeg -version | Select-Object -First 1
+
+      - name: Import Godot project cache
+        shell: pwsh
+        run: |
+          & $env:GODOT_EXE --headless --path . --import
+          if ($LASTEXITCODE -ne 0) { throw "Godot headless import failed ($LASTEXITCODE)" }
+
+      - name: Build verified Web and Windows artifacts
         shell: pwsh
         env:
           ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_PATH }}
@@ -77,12 +147,34 @@ jobs:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
           $ver = "${{ inputs.version || github.ref_name }}".TrimStart('v')
-          $args = @("-Version", $ver, "-ExportWeb", "-ExportWindows", "-RegeneratePresets")
-          if ("${{ inputs.build_android }}" -eq "true") { $args += "-ExportAndroidRelease" }
-          pwsh -File tools/build_release.ps1 @args
+          $buildArgs = @("-Version", $ver, "-ExportWeb", "-WebOptimizeAudio", "-ExportWindows", "-RegeneratePresets", "-OutDir", "release_out")
+          if ("${{ inputs.build_android }}" -eq "true") {
+            if ([string]::IsNullOrWhiteSpace($env:ANDROID_KEYSTORE_PATH) -or [string]::IsNullOrWhiteSpace($env:ANDROID_KEYSTORE_USER) -or [string]::IsNullOrWhiteSpace($env:ANDROID_KEYSTORE_PASS)) {
+              throw "build_android=true requested but signing keystore secrets are missing."
+            }
+            $buildArgs += "-ExportAndroidRelease"
+          }
+          pwsh -File tools/build_release.ps1 @buildArgs
+          if ($LASTEXITCODE -ne 0) { throw "build_release.ps1 failed ($LASTEXITCODE)" }
+
+      - name: Validate manifest and checksums
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "release_out/release-manifest.json")) { throw "Missing release-manifest.json" }
+          if (-not (Test-Path "release_out/SHA256SUMS.txt")) { throw "Missing SHA256SUMS.txt" }
+          Get-Content "release_out/SHA256SUMS.txt"
+          Get-Content "release_out/release-manifest.json"
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: jashu-tomb-of-the-eclipse-release-${{ inputs.version || github.ref_name }}
+          path: release_out/*
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload DRAFT release to public downloads repository
-        if: env.GODOT_EXE != '' && secrets.RELEASES_REPO_TOKEN != ''
+        if: secrets.RELEASES_REPO_TOKEN != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}

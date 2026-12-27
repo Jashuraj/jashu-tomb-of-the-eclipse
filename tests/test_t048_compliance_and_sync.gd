@@ -162,9 +162,10 @@ func _run_all() -> void:
 	var l16e: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/season_1_reboot/comics/s1_l16_ending.json")) as Dictionary
 	_check(float((l16e["scenes"][0] as Dictionary)["duration_sec"]) >= 9.5, "L16 ending p1 duration >= 9.5s (> 8.95s OGG)")
 
-	# 13. Export presets include legal/*.md and data/legal/*.json
+	# 13. Export presets include player-facing legal docs + release_config.json and exclude ops runbooks
 	var exp_cfg: String = FileAccess.get_file_as_string("res://export_presets.cfg")
-	_check(exp_cfg.contains("legal/*.md") and exp_cfg.contains("data/legal/*.json"), "export_presets.cfg includes legal docs and release_config.json")
+	_check(exp_cfg.contains("legal/TERMS_OF_USE_DRAFT.md") and exp_cfg.contains("legal/PRIVACY_NOTICE_DRAFT.md") and exp_cfg.contains("data/legal/*.json"), "export_presets.cfg includes player-facing legal docs and release_config.json")
+	_check(exp_cfg.contains("legal/SECURITY_AND_BREACH_RUNBOOK.md"), "export_presets.cfg excludes internal security runbook")
 
 	# 14. LeaderboardOverlay shows NOT DEPLOYED honestly + polling + Privacy button
 	var lb: LeaderboardOverlay = (load("res://ui/leaderboard_overlay.tscn") as PackedScene).instantiate() as LeaderboardOverlay

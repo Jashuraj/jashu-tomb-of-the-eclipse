@@ -1,12 +1,14 @@
-# Reproducible, portable release build & verification script (no signing secrets in Git).
+﻿# Reproducible, portable release build & verification script (no signing secrets in Git).
 # Supports -GodotExe / $env:GODOT_EXE / PATH discovery, clean-clone preset materialization,
 # Android SDK / aapt2 / apksigner discovery, Web/Windows ZIP packaging, secret/leak scanning,
 # SHA256SUMS.txt, and release-manifest.json.
 param(
     [string]$GodotExe = "",
-    [string]$Version = "1.0.0",
+    [string]$Version = "0.0.1",
     [string]$OutDir = "release_out",
     [switch]$ExportWeb = $true,
+    [switch]$WebOptimizeAudio,
+    [int64]$MaxWebPckBytes = 99614720,
     [switch]$ExportWindows,
     [switch]$ExportAndroidRelease,
     [switch]$RegeneratePresets
@@ -46,6 +48,14 @@ function Resolve-AndroidTool([string]$ToolName) {
             }
         }
     }
+    return ""
+}
+
+function Resolve-FfmpegExe {
+    $cmd = Get-Command ffmpeg -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $wg = Get-ChildItem (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages") -Filter "ffmpeg.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($wg) { return $wg.FullName }
     return ""
 }
 
@@ -105,15 +115,90 @@ $platformStatuses = [ordered]@{}
 if ($ExportWeb) {
     Write-Output "=== EXPORTING WEB ==="
     New-Item -ItemType Directory -Path "exports/web" -Force | Out-Null
-    & $GodotExe --headless --path . --export-release "Web" "exports/web/index.html"
-    if ($LASTEXITCODE -ne 0) { throw "Web export failed (exit $LASTEXITCODE)" }
+    $sha7 = (git rev-parse --short=7 HEAD).Trim()
+    $musicBackupDir = ""
+    $musicBackups = @()
+    try {
+        if ($WebOptimizeAudio) {
+            $ffmpegExe = Resolve-FfmpegExe
+            if ([string]::IsNullOrWhiteSpace($ffmpegExe)) {
+                throw "ffmpeg not found; required for -WebOptimizeAudio."
+            }
+            $musicBackupDir = Join-Path ([System.IO.Path]::GetTempPath()) ("jashu_web_music_" + [guid]::NewGuid().ToString("N"))
+            New-Item -ItemType Directory -Path (Join-Path $musicBackupDir "ogg") -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $musicBackupDir "imported") -Force | Out-Null
+            $targets = Get-ChildItem "assets/audio/music" -Filter "*.ogg" -File | Where-Object { $_.Length -gt 500000 }
+            Write-Output "Web audio optimization: transcoding $($targets.Count) music tracks with ffmpeg (40k stereo 32kHz Vorbis)..."
+            foreach ($t in $targets) {
+                $bakOgg = Join-Path $musicBackupDir ("ogg\" + $t.Name)
+                Copy-Item $t.FullName $bakOgg -Force
+                $origHash = (Get-FileHash -Algorithm SHA256 $t.FullName).Hash
+                $impFiles = @(Get-ChildItem ".godot/imported" -Filter ($t.Name + "-*") -File -ErrorAction SilentlyContinue)
+                $impBaks = @()
+                foreach ($im in $impFiles) {
+                    $bakImp = Join-Path $musicBackupDir ("imported\" + $im.Name)
+                    Copy-Item $im.FullName $bakImp -Force
+                    $impBaks += @{ Src = $im.FullName; Bak = $bakImp }
+                }
+                $sideImp = $t.FullName + ".import"
+                if (Test-Path $sideImp) {
+                    $bakSide = Join-Path $musicBackupDir ("ogg\" + $t.Name + ".import")
+                    Copy-Item $sideImp $bakSide -Force
+                    $impBaks += @{ Src = $sideImp; Bak = $bakSide }
+                }
+                $musicBackups += @{ Src = $t.FullName; Bak = $bakOgg; Hash = $origHash; Imported = $impBaks }
+                $tmpOut = Join-Path $musicBackupDir ("enc_" + $t.Name)
+                & $ffmpegExe -y -loglevel error -i $bakOgg -vn -c:a libvorbis -b:a 40k -ac 2 -ar 32000 $tmpOut
+                if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tmpOut)) {
+                    throw "ffmpeg failed for $($t.Name) (exit $LASTEXITCODE)"
+                }
+                Copy-Item $tmpOut $t.FullName -Force
+            }
+            & $GodotExe --headless --path . --import
+            if ($LASTEXITCODE -ne 0) { throw "Godot import failed after Web audio optimization ($LASTEXITCODE)" }
+        }
 
-    $webHtml = Get-Content "exports/web/index.html" -Raw
+        & $GodotExe --headless --path . --export-release "Web" "exports/web/index.html"
+        if ($LASTEXITCODE -ne 0) { throw "Web export failed (exit $LASTEXITCODE)" }
+    } finally {
+        if ($musicBackups.Count -gt 0) {
+            Write-Output "Restoring original full-bitrate music tracks and import cache..."
+            foreach ($b in $musicBackups) {
+                Copy-Item $b.Bak $b.Src -Force
+                $restoredHash = (Get-FileHash -Algorithm SHA256 $b.Src).Hash
+                if ($restoredHash -ne $b.Hash) {
+                    throw "CRITICAL: failed restoring original SHA256 for $($b.Src)"
+                }
+                foreach ($ib in $b.Imported) {
+                    Copy-Item $ib.Bak $ib.Src -Force
+                }
+            }
+        }
+        if (-not [string]::IsNullOrWhiteSpace($musicBackupDir) -and (Test-Path $musicBackupDir)) {
+            Remove-Item $musicBackupDir -Recurse -Force
+        }
+    }
+
+    $webHtml = [System.IO.File]::ReadAllText((Resolve-Path "exports/web/index.html").Path, [System.Text.UTF8Encoding]::new($false))
+    $buildStamp = "v$Version-preview - $sha7"
+    if ($webHtml -match "__BUILD_STAMP__") {
+        $webHtml = $webHtml.Replace("__BUILD_STAMP__", $buildStamp)
+        [System.IO.File]::WriteAllText((Resolve-Path "exports/web/index.html").Path, $webHtml, [System.Text.UTF8Encoding]::new($false))
+    }
     if ($webHtml -notmatch "AWAKENING THE ECLIPSE" -or $webHtml -notmatch "data:image/webp;base64,") {
         throw "Custom Egyptian Web shell missing from exports/web/index.html!"
     }
+    if ($webHtml -notmatch "fullscreen-btn" -or $webHtml -notmatch "Complete Season 1 to unlock") {
+        throw "Fullscreen toggle or First Adventure teaser missing from exports/web/index.html!"
+    }
+    if ($webHtml -match "__BUILD_STAMP__") { throw "Unreplaced __BUILD_STAMP__ placeholder in index.html!" }
     if ($webHtml -match "#242424") { throw "Default Godot grey loading screen leaked into exports/web/index.html!" }
     if (([regex]::Matches($webHtml, '\$GODOT_[A-Z_]+')).Count -gt 0) { throw "Unreplaced GODOT template placeholder in index.html!" }
+
+    $pckBytesCheck = (Get-Item "exports/web/index.pck").Length
+    if ($WebOptimizeAudio -and $pckBytesCheck -gt $MaxWebPckBytes) {
+        throw "Web index.pck exceeds limit: $pckBytesCheck B > $MaxWebPckBytes B"
+    }
 
     foreach ($req in $allowlist.required_pck_entries) {
         if (-not (Select-String -Path "exports/web/index.pck" -Pattern ([regex]::Escape($req)) -Quiet)) {
