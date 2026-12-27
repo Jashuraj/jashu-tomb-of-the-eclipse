@@ -736,7 +736,7 @@
       "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         170.0,
-        1.92,
+        2.52,
         -1.95
       ],
       "scale": 0.005,
@@ -808,7 +808,7 @@
       "asset": "res://assets/sprites/props/prop_signal_relay.png",
       "position": [
         305.2,
-        1.15,
+        1.45,
         -1.8
       ],
       "scale": 0.00439,

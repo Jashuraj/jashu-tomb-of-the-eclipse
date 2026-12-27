@@ -719,7 +719,7 @@
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
         53.0,
-        0.921,
+        0.523,
         -1.65
       ],
       "scale": 0.00144,
@@ -737,7 +737,7 @@
       "asset": "res://assets/sprites/props/prop_ancient_crate.png",
       "position": [
         66.0,
-        0.967,
+        0.572,
         -1.75
       ],
       "scale": 0.00245,

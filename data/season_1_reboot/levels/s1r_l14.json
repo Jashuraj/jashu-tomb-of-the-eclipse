@@ -804,7 +804,7 @@
       "asset": "res://assets/sprites/props/prop_wall_relief.png",
       "position": [
         172.0,
-        1.251,
+        1.651,
         -2.25
       ],
       "scale": 0.00339,
@@ -858,7 +858,7 @@
       "asset": "res://assets/sprites/props/prop_sarcophagus.png",
       "position": [
         255.2,
-        0.776,
+        1.276,
         -1.9
       ],
       "scale": 0.00202,
@@ -876,7 +876,7 @@
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         274.2,
-        0.676,
+        1.18,
         -1.65
       ],
       "scale": 0.00178,

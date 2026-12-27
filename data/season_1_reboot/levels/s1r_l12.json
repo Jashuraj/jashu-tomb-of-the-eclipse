@@ -786,7 +786,7 @@
       "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "position": [
         245.2,
-        1.725,
+        2.184,
         -2.35
       ],
       "scale": 0.00454,
@@ -804,7 +804,7 @@
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         264.2,
-        0.676,
+        1.13,
         -1.65
       ],
       "scale": 0.00178,

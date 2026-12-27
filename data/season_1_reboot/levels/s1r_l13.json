@@ -723,7 +723,7 @@
       "asset": "res://assets/sprites/props/prop_boulder.png",
       "position": [
         162.0,
-        0.676,
+        1.226,
         -1.8
       ],
       "scale": 0.00176,
@@ -741,7 +741,7 @@
       "asset": "res://assets/sprites/props/prop_stela.png",
       "position": [
         182.0,
-        1.551,
+        1.751,
         -2.35
       ],
       "scale": 0.00404,
@@ -813,7 +813,7 @@
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         282.2,
-        0.623,
+        0.976,
         -1.65
       ],
       "scale": 0.00164,
@@ -831,7 +831,7 @@
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         297.2,
-        0.623,
+        0.976,
         -1.65
       ],
       "scale": 0.00164,

@@ -821,7 +821,7 @@
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
         168.0,
-        0.599,
+        1.099,
         -1.75
       ],
       "scale": 0.00192,
@@ -857,7 +857,7 @@
       "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         270.2,
-        1.92,
+        2.22,
         -2.05
       ],
       "scale": 0.005,

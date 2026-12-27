@@ -765,7 +765,7 @@
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         154.0,
-        0.699,
+        1.153,
         -1.65
       ],
       "scale": 0.00184,
@@ -819,7 +819,7 @@
       "asset": "res://assets/sprites/props/prop_wall_relief.png",
       "position": [
         237.2,
-        1.299,
+        1.649,
         -2.6
       ],
       "scale": 0.00352,
@@ -837,7 +837,7 @@
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         256.2,
-        0.699,
+        1.053,
         -1.65
       ],
       "scale": 0.00184,

@@ -356,7 +356,7 @@
       "position": [
         49.0,
         1.92,
-        -2.05
+        -1.78
       ],
       "scale": 0.005,
       "rotation_degrees": [
@@ -392,7 +392,7 @@
       "position": [
         74.0,
         1.325,
-        -2.35
+        -1.78
       ],
       "scale": 0.00345,
       "rotation_degrees": [
@@ -445,7 +445,7 @@
       "asset": "res://assets/sprites/props/prop_ancient_crate.png",
       "position": [
         125.0,
-        0.525,
+        0.878,
         -1.75
       ],
       "scale": 0.00226,
@@ -463,7 +463,7 @@
       "asset": "res://assets/sprites/props/prop_workbench.png",
       "position": [
         144.0,
-        0.726,
+        1.081,
         -1.75
       ],
       "scale": 0.00278,
@@ -481,8 +481,8 @@
       "asset": "res://assets/sprites/props/prop_desert_camp_tent.png",
       "position": [
         16.5,
-        1.4,
-        -2.45
+        1.18,
+        -1.72
       ],
       "scale": 0.0062,
       "rotation_degrees": [

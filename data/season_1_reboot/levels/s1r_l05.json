@@ -192,9 +192,9 @@
   "ledges": [
     {
       "id": "BentStepLedge",
-      "x": 38.0,
+      "x": 41.0,
       "y": 2.4,
-      "width_m": 4.4
+      "width_m": 10.2
     },
     {
       "id": "W2_L05_LedgeA",
@@ -880,7 +880,7 @@
       "asset": "res://assets/sprites/props/prop_wall_relief.png",
       "position": [
         170.0,
-        1.199,
+        1.749,
         -2.2
       ],
       "scale": 0.00325,
@@ -970,7 +970,7 @@
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         290.2,
-        0.65,
+        1.053,
         -1.65
       ],
       "scale": 0.00171,
@@ -988,7 +988,7 @@
       "asset": "res://assets/sprites/props/prop_tomb_door_side.png",
       "position": [
         305.2,
-        1.428,
+        1.833,
         -2.2
       ],
       "scale": 0.00527,

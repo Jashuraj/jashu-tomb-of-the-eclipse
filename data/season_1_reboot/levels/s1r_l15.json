@@ -861,7 +861,7 @@
       "asset": "res://assets/sprites/props/prop_wall_relief.png",
       "position": [
         192.0,
-        1.277,
+        1.727,
         -2.35
       ],
       "scale": 0.00346,
@@ -897,7 +897,7 @@
       "asset": "res://assets/sprites/props/prop_wall_relief.png",
       "position": [
         255.2,
-        1.277,
+        1.627,
         -2.35
       ],
       "scale": 0.00346,
@@ -915,7 +915,7 @@
       "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "position": [
         274.2,
-        1.725,
+        2.084,
         -2.25
       ],
       "scale": 0.00454,

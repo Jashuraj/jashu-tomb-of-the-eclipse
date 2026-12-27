@@ -951,7 +951,7 @@
       "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
         168.0,
-        1.92,
+        2.27,
         -1.95
       ],
       "scale": 0.005,
@@ -1023,7 +1023,7 @@
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
         288.2,
-        0.526,
+        1.026,
         -1.65
       ],
       "scale": 0.00145,
@@ -1041,7 +1041,7 @@
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
         303.2,
-        0.526,
+        1.026,
         -1.65
       ],
       "scale": 0.00145,

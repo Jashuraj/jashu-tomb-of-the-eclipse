@@ -839,7 +839,7 @@
       "asset": "res://assets/sprites/props/prop_stela.png",
       "position": [
         192.0,
-        1.375,
+        1.875,
         -2.35
       ],
       "scale": 0.00358,
@@ -893,7 +893,7 @@
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         274.2,
-        0.676,
+        1.13,
         -1.65
       ],
       "scale": 0.00178,
@@ -911,7 +911,7 @@
       "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "position": [
         292.2,
-        1.725,
+        2.184,
         -2.25
       ],
       "scale": 0.00454,
