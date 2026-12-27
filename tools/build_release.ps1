@@ -25,6 +25,11 @@ Write-Output "Exporting Web release..."
 & $GodotExe --headless --path . --export-release "Web" "exports/web/index.html"
 if ($LASTEXITCODE -ne 0) { throw "Web export failed" }
 if (Select-String -Path "exports/web/index.pck" -Pattern "0001_init.sql" -Quiet) { throw "Backend SQL leaked into Web PCK!" }
+if (-not (Select-String -Path "exports/web/index.pck" -Pattern "TERMS_OF_USE_DRAFT.md" -Quiet)) { throw "legal/*.md missing from Web PCK!" }
+$webHtml = Get-Content "exports/web/index.html" -Raw
+if ($webHtml -notmatch "AWAKENING THE ECLIPSE" -or $webHtml -notmatch "data:image/webp;base64,") { throw "Custom Egyptian Web shell missing from exports/web/index.html!" }
+if ($webHtml -match "#242424") { throw "Default Godot grey loading screen leaked into exports/web/index.html!" }
+Write-Output ("Web HTML bytes: " + (Get-Item "exports/web/index.html").Length)
 Write-Output ("Web PCK bytes: " + (Get-Item "exports/web/index.pck").Length)
 
 if ($ExportAndroid) {
