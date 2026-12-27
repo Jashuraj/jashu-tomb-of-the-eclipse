@@ -185,3 +185,19 @@ The user has played through the campaign and reports clearing all levels in roug
     6. Upgrade remaining plain chain posts to braced biome-matched gantries and check `E` priority against levers/puzzles.
     7. Extend unified `EgyptianTempleUI` across remaining HUD/menus (Pause, Settings, Chapter Select, Death Screen, Objective/Context banners) with zero overlap on PC & Android.
   - Note: Keep `data/levels/s1_l02.json` (`D08`), locked `jashu_sheet.png`, `T-034`, and `user_approved: false` protected. After L01–L16 pass completes, rebuild `< 45 MB` APK, EXE, and Web packages for `jashuraj.github.io`.
+
+## Independent Monitor Follow-up — 2026-12-26
+
+- [ ] **T-032 Act II–IV bespoke route implementation remains OPEN:** latest source audit at `9aab7c8d9a5c` found generic `W2_Lxx_DeckA` / `W3_Lxx_DeckB` floor IDs still in L05/L06/L08/L09/L10/L11/L12/L13/L14/L15, and generic `W2_L07_DeckA` in L07. Continue authored layouts by act. Renaming IDs without changing geometry/encounter grammar is not acceptance.
+- [ ] **T-014 runtime evidence gate remains OPEN:** refresh all tests after the latest L08 backdrop/touch-HUD changes; capture four live frames for each L03–L16 (start, signature mechanic, encounter/set-piece, exit/story beat), and run PC + Android campaign smoke tests. Historical captures and headless results are not current device evidence.
+- [ ] **T-016 live score verification remains OPEN:** reconcile each L03–L16 explore/combat assignment against `score_manifest.json`; distinguish score from ambience and retain PC/Android audition as pending until actually heard.
+- [x] **L08 exterior backdrop wiring:** `cca23eb` adds `bg_l08_red_pyramid_exterior.png` and a desert-to-tomb backdrop zone transition in `s1r_l08.json`; include this in refreshed runtime evidence.
+- **T-015:** keep generated ambience/SFX pack decommissioned under T-034; do not restore generator or triggers without a new explicit user request.
+
+
+## Independent Monitor — 2026-12-27 follow-up
+- [ ] **T-032 / T-014:** Resolve geometry-level bespoke route audit for generic wing floors still present in L05–L15 (see `CHATGPT_REVIEW.md`, 2026-12-27). IDs alone are not acceptance; compare coordinates/route topology and author distinct geometry/encounters.
+- [ ] **T-014 evidence gate:** Supply 4 current live captures per L03–L16 (start, signature mechanic, encounter/set-piece, exit/story beat), exact commit/engine/renderer metadata, manual checklist, and fresh PC + Android campaign smoke runs. Existing historical capture lists/headless tests do not close this.
+- [ ] **T-016:** Sign off intentional score reprises versus missing unique stems in `score_manifest.json`; current test validates path/type/duration but not uniqueness or authored mapping. Keep ambience separate from score and PC/Android audition pending.
+- [x] **T-015 superseded by T-034:** Generated 14-bed/50-SFX pack remains decommissioned by user direction. Verify absence and core audio regressions; do not regenerate or restore.
+- [ ] **Playable-first milestone:** NOT REACHED. See dated independent review in `CHATGPT_REVIEW.md`; retain provisional and user_approved=false states.

@@ -588,3 +588,92 @@ Reviewed Antigravity commit `9276a7dbc9b3e8720ccf89477ad8e9b3dd32ee34` and its c
 7. Preserve D08 exactly. Do not access `data/levels/s1_l02.json`.
 
 **Status:** All-level source review completed at data/script level. This is not a manual playthrough of every level. Novel prompt pack committed; no novel manuscripts have been generated or approved yet.
+
+
+---
+
+## Independent Monitor Review — 2026-12-26 (head `cca23ebcab81`)
+
+### Verified positive changes
+- Commit `cca23eb` adds a dedicated L08 Red Pyramid exterior plate and changes `s1r_l08.json` to transition from desert exterior to tomb interior at x=26. This is a real authored backdrop-zone improvement, not just a report.
+- Commit `a14f312` adds the touch-HUD editor and scale-consistency fixes. The branch contains the creator-art integration path; `AI_BRIDGE/USER_ASSET_REQUESTS.md` now records UA-01..UA-04 and BG-L06/BG-L10 as integrated. Do not ask the user to regenerate these.
+- The current audio brief explicitly decommissions the generated 14-bed/50-SFX pack under T-034. This is the correct user-directed state; do not restore `tools/generate_s1_audio_pack.py` or generated triggers.
+- The audio regression source now checks the generated pack is absent, core sounds/music/VO remain loadable, and the Oath Stone knock is L16-gated. PC/Android audibility remains unverified.
+
+### Actionable T-014 design-parity gap (source inspection)
+Inspected all 14 current JSON files `data/season_1_reboot/levels/s1r_l03.json` through `s1r_l16.json` at this head (D08 file was not accessed). The newer layouts are not yet consistently bespoke:
+- L05, L06, L08, L09, L10, L11, L12, L13, L14 and L15 still include generic floor IDs `W2_Lxx_DeckA` / `W3_Lxx_DeckB`.
+- L07 has only `CampFloor` plus generic `W2_L07_DeckA`.
+- L16 remains a 3-floor summit route; verify this compact route is intentionally complete and sufficiently playable, not just present.
+- L03/L04 are the strongest examples: six named, level-specific floor sections each. L05/L06/L08/etc. have some named landmarks, but the generic wings show that T-032 Act II–IV bespoke layout work is not complete.
+- All 14 files still set `meta.provisional_story: true`; this is appropriately not user-approved.
+
+Acceptance: replace each remaining W2/W3 placeholder with named spaces and actual route geometry, optional risk/reward branch, authored encounters and grounded non-template pickups/checkpoints; retain each level's signature mechanic and canon. Add per-level source-backed layout assertions. Do not simply rename generic IDs while retaining identical geometry/encounter patterns.
+
+### Evidence gap
+`AI_BRIDGE/TEST_RESULTS.md` contains many historical green headless suites and a number of GPU screenshots, but the latest recorded results predate this head. Current evidence does not demonstrate four distinct live runtime captures for every L03–L16 (start, signature mechanic, encounter/set-piece, exit/story beat), nor current PC and Android full-campaign smoke runs. Headless JSON/scene tests do not satisfy the visual/playability gate. The report itself still marks user approval false and live device/audio checks not run.
+
+### Required next work
+1. Continue T-032 bespoke layouts Act II (L05–L08), Act III (L09–L12), Act IV (L13–L16); do not mark T-014 complete until the per-level runtime evidence matrix is present.
+2. Refresh test/capture evidence against the current head after the L08 backdrop and touch-HUD commits; include exact command, exit code, engine/renderer and capture filenames.
+3. Keep T-015 decommissioned. For T-016, verify the current score manifest against each level's explore/combat assignments; report score separately from ambience. Live PC/Android audition remains open.
+4. Do not mark the playable-first milestone complete until the full campaign acceptance gates in the monitor task are evidenced.
+
+No game source, scene, asset, or level JSON was edited by this review. D08 remains untouched.
+
+
+---
+
+## Independent Monitor Review — 2026-12-27 (head `4c1499388135`)
+
+### Scope and safety
+Reviewed the latest pushed commits `4c149938`, `9aab7c8d`, `cca23ebc`, and `a14f3122`; inspected the actual L03–L16 reboot JSONs, shared reboot builder, AudioManager, score manifest, campaign/audio/production-assets tests, parity brief, user asset manifest, test results and bridge status. **Did not access `data/levels/s1_l02.json` (D08).** No game source, scene, asset or level data was changed.
+
+### Verified current positives
+- L03–L16 now have multiple authored floor/checkpoint entries, level-specific textures/backdrops, props, and story/mechanic structures. L08 exterior-to-interior backdrop zoning is a real improvement in `cca23ebc`.
+- L10 JSON now has a `collapsing_escape` field and dedicated Gunship arena backdrop; L11 exposes `mind_rooms`; L16 has an Oath Stone route and finale data. The campaign test source contains explicit assertions for non-lethal Rashid/Kareem, L12 worker capture, L15 Kareem ally, L11 three-step Lie Breaker and L16 Oath Stone/seal/ending. These are source/test positives, not proof of a full manual playthrough.
+- UA-01..UA-04 and BG-L06/BG-L10 are recorded as integrated; do not ask the user to regenerate or upload them. The prior six prompt images are already in the project workflow.
+- T-015 generated ambience/SFX pack is intentionally decommissioned by T-034. Current `AudioManager.gd` has `LEVEL_AMBIENCE_PATHS = {}`; the generated directory and generator are expected to remain absent. Do not restore them or treat this as an integration defect.
+- Exact Oath Stone knock routing uses the original `crate_knock_three.wav` and the audio regression test checks the event is blocked outside level 16. Preserve this.
+
+### P1 — authored route geometry remains incomplete (T-014 / T-032)
+Actual JSON inspection still finds generic wing floor IDs:
+- L05: `W2_L05_DeckA`, `W3_L05_DeckB`
+- L06: `W2_L06_DeckA`, `W3_L06_DeckB`
+- L07: `W2_L07_DeckA`
+- L08: `W2_L08_DeckA`, `W3_L08_DeckB`
+- L09: `W2_L09_DeckA`, `W3_L09_DeckB`
+- L10: `W2_L10_DeckA`, `W3_L10_DeckB`
+- L11: `W2_L11_DeckA`, `W3_L11_DeckB`
+- L12: `W2_L12_DeckA`, `W3_L12_DeckB`
+- L13: `W2_L13_DeckA`, `W3_L13_DeckB`
+- L14: `W2_L14_DeckA`, `W3_L14_DeckB`
+- L15: `W2_L15_DeckA`, `W3_L15_DeckB`
+
+The generic identifiers alone do not prove the geometry is identical, but they conflict with the claimed completion of bespoke Act II–IV route authorship and need a geometry-level comparison. L03/L04 show more descriptive route naming; L16 has only three named floors and must be assessed against its intended compact finale.
+
+**Acceptance:** inspect actual coordinates, widths, heights, gaps, vertical lanes, branch/return paths, hazard/encounter placements and checkpoint relation. Replace placeholder wings with genuinely different route geometry and authored encounter grammar; do not merely rename IDs. Add tests that compare layout signatures / meaningful route differences, not only floor counts or IDs.
+
+### P1 — runtime evidence is still insufficient
+The latest bridge has historical GPU captures and headless suite summaries, but no current evidence matrix proving four *distinct live runtime* captures for each of L03–L16 (start, signature mechanic, encounter/set-piece, exit/story beat), nor fresh PC and Android campaign smoke runs. T-033 paired comic/game boards and a list of older screenshots do not automatically satisfy that per-level evidence requirement. Test-results entries contain multiple historical check totals and dates; record the exact commit each run tested.
+
+**Acceptance:** provide 56 uniquely identified current-head runtime captures (4 × 14), plus exact engine/renderer/build/device details and manual play checklist; run PC and Android campaign start → L16 ending/save-resume/Chapter Select route. Headless JSON/scene tests remain necessary but not sufficient.
+
+### P1 — score manifest still reuses multiple explore/combat cues (T-016)
+Actual `data/season_1_reboot/score_manifest.json` still assigns reused tracks, including:
+- `l2_museum_combat.ogg` for L04/L05/L08/L14 combat;
+- `l3_viaduct_chase.ogg` for L03/L09 combat;
+- `boss_sand_warden.ogg` for L06/L10/L15 combat;
+- `l6_crypt_explore.ogg` for L06/L12 explore;
+- `l7_bent_interior.ogg` for L07 explore/L13 combat;
+- `l10_aswan_quarry.ogg` for L09/L10 explore;
+- `l17_turquoise_tombs.ogg` for L14/L15 explore.
+This may be intentional motif reuse, but it does not demonstrate 14 distinct level identities or 11 missing stems resolved. The current production-assets test checks manifest size, path existence, OGG type and duration, not uniqueness/intentional motif mapping.
+
+**Acceptance:** label each repeated track as intentional thematic reprise or outstanding unique stem; ensure explore/combat contrast is intentional per level; add manifest assertions for expected mapping and no accidental cross-level reuse. Do not count ambience as score. PC/Android audition remains pending.
+
+### T-015 supersession check
+The task queue and source confirm T-015's 14-bed/50-SFX pack was removed under T-034. Current audio tests verify absence, original core assets, VO ducking and L16-only three-knock guard. Do not reinstate the generated pack. Actual PC/Android speaker audibility remains unverified.
+
+### Status
+Playable-first milestone **NOT REACHED**. Current work is a substantial provisional implementation with positive source-level and headless evidence, but authored-route parity, per-level live capture matrix, device playthroughs, score-reuse sign-off, and user approval remain open. Keep story/art/user approval provisional. Preserve D01–D10, especially no physical mummy before L14 and Rashid/Kareem survival.
