@@ -94,6 +94,7 @@ var _music_explore: String = AudioManager.MUSIC_L5_EXPLORE
 var _music_combat: String = AudioManager.MUSIC_L1_COMBAT
 
 var _gates: Dictionary = {} # gate_id -> StaticBody3D
+var _gate_base_y: Dictionary = {} # gate_id -> float closed Y
 var _gate_open_offsets: Dictionary = {} # gate_id -> float
 var _gate_open_state: Dictionary = {} # gate_id -> bool
 var _gate_wave_counts: Dictionary = {} # gate_id -> int remaining enemies
@@ -739,18 +740,20 @@ func _build_gates_levers_puzzles() -> void:
 			sp.texture = load(g_tex_path) as Texture2D
 			sp.pixel_size = 0.0066
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-			sp.position = Vector3(0.0, -0.10 if is_tomb else 0.05, 0.0)
+			sp.position = Vector3(0.0, 0.05 if not is_tomb else 0.02, 0.0)
 			if not is_tomb:
 				sp.rotation_degrees.y = -74.0
 			body.add_child(sp)
 			for c: Node in body.get_children():
 				if c is MeshInstance3D:
 					(c as MeshInstance3D).visible = false
-		# Grounded threshold track sill & rear door jamb anchoring every 3/4 gate cleanly to floor.
+		# Grounded threshold track sill anchoring every gate flush to floor; compact rear socket avoids blocking opened gates.
 		var sill_mat: StandardMaterial3D = _mat_wall if is_tomb else _mat_iron_frame
 		_add_box(gid + "_Sill", Vector3(gx, floor_y + 0.025, -0.05), Vector3(0.42, 0.05, 3.6), sill_mat, 0)
-		_add_box(gid + "_JambBack", Vector3(gx, floor_y + h * 0.5, -1.78), Vector3(0.62, h + 0.1, 0.36), _mat_wall if is_tomb else _mat_iron_frame, 0)
+		var jamb_h: float = 0.24 if not is_tomb else h + 0.1
+		_add_box(gid + "_JambBack", Vector3(gx, floor_y + jamb_h * 0.5, -1.78), Vector3(0.46 if not is_tomb else 0.62, jamb_h, 0.36), _mat_wall if is_tomb else _mat_iron_frame, 0)
 		_gates[gid] = body
+		_gate_base_y[gid] = body.position.y
 		_gate_open_offsets[gid] = float(g.get("open_offset_y", 4.6))
 		_gate_open_state[gid] = false
 
@@ -1939,6 +1942,7 @@ func open_gate(gid: String) -> void:
 		var g_keep: StaticBody3D = _gates[gid] as StaticBody3D
 		if g_keep != null:
 			g_keep.collision_layer = 0
+			g_keep.position.y = float(_gate_base_y.get(gid, g_keep.position.y)) + float(_gate_open_offsets.get(gid, 4.6))
 		return
 	_gate_open_state[gid] = true
 	GameManager.record_gate_opened(gid)
