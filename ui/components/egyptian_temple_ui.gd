@@ -426,6 +426,22 @@ static func build_ending_card(parent_ui: Node, card_name: String, cfg: Dictionar
 		EclipseAAATheme.style_header(s2, 13, EclipseAAATheme.GOLD)
 		vb.add_child(s2)
 
+
+	var postgame_txt: String = str(cfg.get("postgame_btn_text", ""))
+	var postgame_cb: Variant = cfg.get("on_postgame", Callable())
+	if not postgame_txt.is_empty() and postgame_cb is Callable and (postgame_cb as Callable).is_valid():
+		var postgame_row := HBoxContainer.new()
+		postgame_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		postgame_row.add_theme_constant_override("separation", 8)
+		var postgame_btn := Button.new()
+		postgame_btn.name = "PostgameFirstAdventureBtn"
+		postgame_btn.custom_minimum_size = Vector2(340.0, 44.0)
+		postgame_btn.text = postgame_txt
+		style_gold_cta(postgame_btn)
+		postgame_btn.pressed.connect(postgame_cb as Callable)
+		postgame_row.add_child(postgame_btn)
+		vb.add_child(postgame_row)
+
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
