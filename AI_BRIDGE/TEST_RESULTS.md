@@ -337,3 +337,25 @@ Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` |
 | New GitHub repo & draft upload | `gh` CLI absent; repo not found via `git ls-remote` | N/A | **NOT CREATED / NOT UPLOADED** |
 | Windows clean-machine & browser matrix QA | Not run on separate clean machine / Firefox / physical Android | N/A | **NOT RUN** |
 | Cloudflare live deployment | `api_base_url: ""`, D1 region undecided | N/A | **NOT DEPLOYED** |
+
+## v0.0.1 Release Verification (`e9ae46c`, 2026-12-28)
+
+Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` | Hardware: Dell Latitude 5490, i5-8350U, Intel UHD 620, 7.8 GB RAM
+
+| Suite / Check | Details | Exit | Status |
+|---|---|---|---|
+| `node backend/test/run_backend_tests.mjs` | 34 checks | 0 | **PASS** |
+| `tests/test_t047_online_and_android.tscn` | 56 checks | 0 | **PASS** |
+| `tests/test_t048_compliance_and_sync.tscn` | 55 checks (updated preset test to assert player-facing legal docs + runbook exclusion) | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 91 checks | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 386 checks across L02–L16 | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1116 checks | 0 | **PASS** |
+| `tests/test_batch_fixes.tscn` | 23 checks | 0 | **PASS** |
+| `tests/test_polish_fixes.tscn` | 44 checks | 0 | **PASS** |
+| `tests/test_batch2_difficulty.tscn` | 49 checks | 0 | **PASS** |
+| `tests/test_touch_hud_editor.tscn` | 18 checks | 0 | **PASS** |
+| `check_v001.gd` (`SaveManager` adaptive guard) | `version=0.0.1`, `window/mode=3`, Windows default `high`, soft-mem `high->medium->low`, saved setting preserved, 3 low-FPS strikes fallback, invalid fallback | 0 | **PASS** |
+| `tools/build_release.ps1 -Version 0.0.1 -ExportWeb -WebOptimizeAudio -ExportWindows` | Web PCK `96,408,516` B (`016bc2ea...`), Web ZIP `103,669,251` B (`dce0ce80...`), Win64 ZIP `176,473,740` B (`57b77cea...`, `NotSigned`), `assets/audio/music/` cleanly restored (`git status` empty) | 0 | **PASS** |
+| Windows x64 clean temp extract smoke test | `1920x1082` on `1920x1080`, `Responding=True`, `WorkingSet=522.3 MB`, `PeakWS=522.6 MB`, `Private=418.2 MB` (`<= 2048 MB` budget), clean close | 0 | **PASS** |
+| Android release APK & device QA | Only `debug.keystore`; `adb devices` empty | N/A | **BLOCKED** |

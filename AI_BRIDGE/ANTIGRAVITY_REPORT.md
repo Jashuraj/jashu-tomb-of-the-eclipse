@@ -475,3 +475,14 @@
 - `tomb-of-the-eclipse/downloads.html`: full Egyptian SEO landing page (`BreadcrumbList` + `VideoGame` JSON-LD, unique title/156-char desc/canonical/OG/Twitter, 4 platform cards with honest `Coming Soon` + labeled legacy Dec 26 previews & SHA-256s, install guide, editable HUD guide, estimated requirements, FAQ, mobile `390px` overflow fixed).
 - `sitemap.xml`: updated `<lastmod>` to `2026-12-28` + added image entry for `downloads.html`. `README.md`: added `downloads.html` link.
 - Automated SEO audit: **`ALL_SEO_CHECKS_PASSED`**. 6 proof PNGs captured under `AI_BRIDGE/VISUAL_REVIEW/t049_*.png` (staging previews honestly labeled local-only).
+
+---
+
+## v0.0.1 Release Engineering & Live Web Preview (`e9ae46c` / `1343e8a`, 2026-12-28)
+
+- **Source Commit Built:** `e9ae46ca24dfdcc78dde5cdcebbcc828142f7602` on `ai/season1-production` (includes `e98e19c` version/FPS/fullscreen/CTA commits + `e9ae46c` adaptive perf guard, Web fullscreen shell, First Adventure teaser, Web-only audio optimization, and real pinned Godot `4.7.2-stable` GitHub Actions workflow).
+- **Live Public Website Commit:** `1343e8a9ff75b15cc11a4d8641ad2fa1b0f780e0` on `Jashuraj/jashuraj.github.io` (`main`). Root `index.html` redirects non-loopingly to `tomb-of-the-eclipse/` with fallback links to `/the-game/` and `/about/`. `downloads.html` publishes verified `v0.0.1-preview` checksums and honest `Upload Pending` / `Signing Pending` statuses while labeling Dec 26 files as legacy previews.
+- **Web Build (`v0.0.1-preview`, `WebOptimizeAudio` 40k stereo 32kHz Vorbis temporary transcode with verified SHA-256 restore):** `index.pck` `96,408,516` B (`91.94 MiB`, safely under GitHub 100 MiB hard limit), `index.wasm` `39,514,754` B, `index.html` `200,153` B (self-contained inline WebP splash + Fullscreen button + First Adventure teaser + `v0.0.1-preview - e9ae46c` stamp). Web ZIP: `103,669,251` B (`DCE0CE804E514C434BEA8E1047683DE5EB71C86B9E8A989D71436E1324410AD4`).
+- **Windows x64 Build (`v0.0.1-preview`, full-bitrate music):** ZIP `176,473,740` B (`57B77CEAA6B3CEECC6713DD261AEC730161CB7F026FD8A4F2AAE714901195395`), EXE `109,128,192` B (`NotSigned`), PCK `143,905,348` B. Smoke-tested on Dell Latitude 5490 (i5-8350U, 7.8 GB RAM, Intel UHD 620): fullscreen `1920x1082` on `1920x1080`, `PeakWS=522.6 MB`, `Private=418.2 MB` (under 2048 MB budget). Not uploaded to GitHub Pages (exceeds 100 MiB Git limit; `gh` CLI absent).
+- **Android APK (`v0.0.1`):** `BLOCKED_NO_RELEASE_KEYSTORE` (only `debug.keystore` present; `adb devices` empty).
+- **Hard Protections Verified:** `D08` (`data/levels/s1_l02.json`) untouched, `jashu_sheet.png` SHA-256 `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`, `assets/audio/generated_s1/` absent (`T-034`), `user_approved: false`, `release_status: PUBLIC_RELEASE_BLOCKED`.

@@ -7,7 +7,7 @@
 **Base Commit (`master`):** `3fd30c5146797bb2b783ec87fa1a6fb879725f58`
 **Active Work Branch:** `ai/season1-production`
 **GitHub Remote:** `https://github.com/Jashuraj/jashu-tomb-of-the-eclipse.git` (connected as `origin`)
-**Public Release Site:** `https://jashuraj.github.io/tomb-of-the-eclipse/` (last published from `cca23eb`; rebuild pending after L01–L16 pass)
+**Public Release Site:** `https://jashuraj.github.io/` -> redirects to `/tomb-of-the-eclipse/` (pushed `v0.0.1-preview` from `e9ae46c` as site commit `1343e8a`; `PUBLIC_RELEASE_BLOCKED`, `user_approved: false`)
 
 ## Three-Party Workflow
 - **User:** Creative Director and final game tester.
