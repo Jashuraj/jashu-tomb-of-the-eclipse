@@ -43,8 +43,8 @@
       "sun_energy": 0.62,
       "omni_color": "#FFB459",
       "omni_energy": 2.1,
-      "floor_tint": "#7D8B99",
-      "wall_tint": "#68737E",
+      "floor_tint": "#A2B0BD",
+      "wall_tint": "#808C99",
       "backdrop_y_offset": 2.8,
       "backdrop_scale": 0.92,
       "backdrop_tint": "#EBF2FF",
@@ -385,28 +385,28 @@
       "x": 18.0,
       "y": 0.4,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 BOARDING DECK"
+      "hud_label": "CHECKPOINT — BOARDING DECK"
     },
     {
       "id": "s1r_l04_cp_2",
       "x": 79.0,
       "y": 0.4,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 AUCTION HOLD"
+      "hud_label": "CHECKPOINT — AUCTION HOLD"
     },
     {
       "id": "s1r_l04_cp_ballast",
       "x": 127.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT \u2014 BALLAST DECK"
+      "hud_label": "CHECKPOINT — BALLAST DECK"
     },
     {
       "id": "s1r_l04_cp_vault",
       "x": 236.0,
       "y": 0.4,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT \u2014 NESU-NAKHT VAULT"
+      "hud_label": "CHECKPOINT — NESU-NAKHT VAULT"
     }
   ],
   "pickups": {
@@ -633,7 +633,7 @@
       "id": "l04_flee",
       "x_trigger": 279.0,
       "speaker": "Nour",
-      "line": "That clay tag reads Nesu-Nakht! And Kareem just ran \u2014 he looked terrified of it.",
+      "line": "That clay tag reads Nesu-Nakht! And Kareem just ran — he looked terrified of it.",
       "vo_path": "res://assets/audio/voice/s1/unified/l04_flee_c32cb3b8.ogg"
     }
   ],

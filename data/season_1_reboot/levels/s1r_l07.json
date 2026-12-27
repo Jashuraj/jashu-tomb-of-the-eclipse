@@ -10,7 +10,7 @@
     "ending_summary": "Provisional camp chapter. Cold-Weld unlocked. Old Khaled refuses bare Dahshur iron.",
     "biome_mode": "desert",
     "backdrop_path": "res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png",
-    "floor_texture": "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
+    "floor_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
     "wall_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
     "music_explore": "res://assets/audio/music/l7_bent_interior.ogg",
     "music_combat": "res://assets/audio/music/l6_crypt_explore.ogg",
@@ -43,8 +43,8 @@
       "sun_energy": 0.7,
       "omni_color": "#FFBF82",
       "omni_energy": 1.75,
-      "floor_tint": "#967F70",
-      "wall_tint": "#857164",
+      "floor_tint": "#D6BE96",
+      "wall_tint": "#B8A27E",
       "backdrop_y_offset": -3.4,
       "backdrop_scale": 0.88,
       "backdrop_tint": "#FFEDE0",
@@ -132,21 +132,21 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 RED DUST CAMP"
+      "hud_label": "CHECKPOINT — RED DUST CAMP"
     },
     {
       "id": "s1r_l07_cp_2",
       "x": 62.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 EAST RIDGE"
+      "hud_label": "CHECKPOINT — EAST RIDGE"
     },
     {
       "id": "s1r_l07_w2_cp",
       "x": 102.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 OUTER RIDGE"
+      "hud_label": "CHECKPOINT — OUTER RIDGE"
     }
   ],
   "pickups": {

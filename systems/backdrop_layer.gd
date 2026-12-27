@@ -35,12 +35,12 @@ const PARALLAX_KITS: Dictionary = {
 		"fg": "",
 	},
 	"res://assets/textures/backgrounds/bg_l2_cairo_museum.png": {
-		"sky": "",
+		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l02_museum_mid.png",
 		"fg": PX_DIR + "px_l02_museum_fg.png",
-		"mid_y": 3.8,
-		"mid_alpha": 0.48,
-		"sky_tint": Color(0.95, 0.93, 0.90, 1.0),
+		"mid_y": 3.4,
+		"mid_alpha": 1.0,
+		"sky_tint": Color(0.62, 0.66, 0.76, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l3_viaduct_chase.png": {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
@@ -69,28 +69,28 @@ const PARALLAX_KITS: Dictionary = {
 		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l7_the_angle_breaks.png": {
-		"sky": "",
+		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
 		"mid_y": 3.0,
-		"mid_alpha": 0.72,
-		"sky_tint": Color(0.76, 0.72, 0.66, 1.0),
+		"mid_alpha": 1.0,
+		"sky_tint": Color(0.24, 0.19, 0.15, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l6_two_doors.png": {
-		"sky": "",
+		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
 		"mid_y": 3.0,
-		"mid_alpha": 0.70,
-		"sky_tint": Color(0.74, 0.70, 0.64, 1.0),
+		"mid_alpha": 1.0,
+		"sky_tint": Color(0.24, 0.19, 0.15, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l06_sand_warden_arena.png": {
-		"sky": "",
+		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_crypt_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
-		"mid_y": 3.4,
-		"mid_alpha": 0.54,
-		"sky_tint": Color(0.84, 0.78, 0.70, 1.0),
+		"mid_y": 3.2,
+		"mid_alpha": 1.0,
+		"sky_tint": Color(0.26, 0.21, 0.16, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l8_red_dust_workbench.png": {
 		"sky": PX_DIR + "px_sky_dahshur_day.png",
@@ -107,12 +107,12 @@ const PARALLAX_KITS: Dictionary = {
 		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l9_red_pyramid.png": {
-		"sky": "",
+		"sky": PX_DIR + "px_sky_dahshur_day.png",
 		"mid": PX_DIR + "px_l08_red_interior_mid.png",
 		"fg": PX_DIR + "px_l05_pyramid_fg.png",
 		"mid_y": 3.0,
-		"mid_alpha": 0.74,
-		"sky_tint": Color(0.74, 0.68, 0.66, 1.0),
+		"mid_alpha": 1.0,
+		"sky_tint": Color(0.45, 0.40, 0.36, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l10_aswan_quarry.png": {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
@@ -151,28 +151,28 @@ const PARALLAX_KITS: Dictionary = {
 		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l17_first_alphabet.png": {
-		"sky": "",
+		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
 		"mid_y": 3.0,
-		"mid_alpha": 0.76,
-		"sky_tint": Color(0.76, 0.84, 0.86, 1.0),
+		"mid_alpha": 1.0,
+		"sky_tint": Color(0.24, 0.30, 0.34, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l18_turquoise_cave.png": {
-		"sky": "",
+		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l14_turquoise_mine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
 		"mid_y": 3.0,
-		"mid_alpha": 0.74,
-		"sky_tint": Color(0.74, 0.86, 0.88, 1.0),
+		"mid_alpha": 1.0,
+		"sky_tint": Color(0.22, 0.30, 0.34, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l19_broken_seal.png": {
-		"sky": "",
+		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l15_shrine_mid.png",
 		"fg": PX_DIR + "px_l15_shrine_fg.png",
 		"mid_y": 3.2,
-		"mid_alpha": 0.82,
-		"sky_tint": Color(0.76, 0.86, 0.88, 1.0),
+		"mid_alpha": 1.0,
+		"sky_tint": Color(0.26, 0.34, 0.38, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l20_oath_stone.png": {
 		"sky": PX_DIR + "px_sky_eclipse_summit.png",
@@ -289,7 +289,8 @@ func _apply_parallax_kit(panorama_path: String) -> void:
 		if _sky_quad.mesh is QuadMesh:
 			(_sky_quad.mesh as QuadMesh).size = Vector2(120.0 * eff_scale, 68.0 * eff_scale)
 		if use_sky_strip:
-			_sky_mat_scrolling = _make_strip_mat(chosen_plane0, 1.0, 1.4, _panorama_tint)
+			var st_s: Color = _active_kit.get("sky_tint", Color.WHITE)
+			_sky_mat_scrolling = _make_strip_mat(chosen_plane0, 1.0, 1.4, _panorama_tint * st_s)
 			_sky_quad.material_override = _sky_mat_scrolling
 		else:
 			_sky_mat_scrolling = null

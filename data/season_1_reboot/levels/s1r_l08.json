@@ -31,7 +31,7 @@
       }
     ],
     "floor_texture": "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
-    "wall_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
+    "wall_texture": "res://assets/textures/red_pyramid/tex_red_pyramid_stone.png",
     "music_explore": "res://assets/audio/music/l9_red_kiln.ogg",
     "music_combat": "res://assets/audio/music/l2_museum_combat.ogg",
     "spawn_point": [
@@ -63,8 +63,8 @@
       "sun_energy": 0.7,
       "omni_color": "#FFB475",
       "omni_energy": 1.75,
-      "floor_tint": "#8C6F60",
-      "wall_tint": "#7A6256",
+      "floor_tint": "#B88A74",
+      "wall_tint": "#A67D6B",
       "backdrop_y_offset": 1.0,
       "backdrop_scale": 0.92,
       "backdrop_tint": "#F5EBE4",

@@ -353,6 +353,7 @@ func _setup_aaa_chrome() -> void:
 	power_badge.add_theme_font_size_override("font_size", 12)
 	tutorial_label.add_theme_font_override("font", EclipseAAATheme.get_header_font())
 	boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(false))
+	_float_boss_bar_top_center()
 
 	_portrait_style_gold = _make_portrait_ring(Color(0.88, 0.72, 0.36, 0.90))
 	_portrait_style_low_hp = _make_portrait_ring(EclipseAAATheme.CRIMSON_BRIGHT)
@@ -746,13 +747,20 @@ func _apply_hud_style(style_id: String) -> void:
 		elif _banner_minimal_sb != null:
 			banner_panel.add_theme_stylebox_override("panel", _banner_minimal_sb)
 		if _boss_egypt_sb != null:
-			boss_bar_panel.custom_minimum_size = Vector2(560.0, 110.0)
-			boss_hp_bar.custom_minimum_size.y = 18.0
+			_boss_egypt_sb.content_margin_left = 40.0
+			_boss_egypt_sb.content_margin_right = 40.0
+			_boss_egypt_sb.content_margin_top = 30.0
+			_boss_egypt_sb.content_margin_bottom = 16.0
+			boss_bar_panel.custom_minimum_size = Vector2(460.0, 92.0)
+			boss_hp_bar.custom_minimum_size.y = 14.0
 			boss_name_label.add_theme_font_size_override("font_size", 13)
+			boss_name_label.add_theme_constant_override("outline_size", 3)
+			boss_name_label.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.02, 0.96))
 			boss_bar_panel.add_theme_stylebox_override("panel", _boss_egypt_sb)
 		else:
 			boss_bar_panel.add_theme_stylebox_override("panel", EclipseAAATheme.make_boss_bar_frame_style(_boss_staggered))
 		boss_bar_panel.self_modulate = Color.WHITE
+		_position_boss_bar_top_center(get_viewport().get_visible_rect().size.x if get_viewport() != null else 1280.0)
 	else:
 		# Sleek Obsidian Minimal AAA HUD.
 		top_left_panel.custom_minimum_size = Vector2(292.0, 0.0)
@@ -1198,6 +1206,7 @@ func show_boss_bar(boss_name: String, hp_ratio: float, posture_ratio: float, sta
 		_boss_trail_overlay.trail_ratio = maxf(_boss_trail_ratio, _boss_hp_ratio)
 		_boss_trail_overlay.queue_redraw()
 	_sync_noir_bar_fx()
+	_position_boss_bar_top_center(get_viewport().get_visible_rect().size.x if get_viewport() != null else 1280.0)
 	boss_bar_panel.visible = true
 
 	if was_hidden and DisplayServer.get_name() != "headless":
@@ -1212,6 +1221,46 @@ func show_boss_bar(boss_name: String, hp_ratio: float, posture_ratio: float, sta
 		_boss_tween.tween_property(boss_bar_panel, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_boss_tween.tween_property(boss_bar_panel, "offset_transform_position:y", 0.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_update_process_state()
+
+
+func _float_boss_bar_top_center() -> void:
+	# Detach BossBarPanel from RootVBox so tall TopLeft + LivesBadge never pushes it into screen center.
+	if boss_bar_panel == null or boss_bar_panel.get_parent() == self:
+		return
+	boss_bar_panel.reparent(self, false)
+	boss_bar_panel.anchor_left = 0.5
+	boss_bar_panel.anchor_right = 0.5
+	boss_bar_panel.anchor_top = 0.0
+	boss_bar_panel.anchor_bottom = 0.0
+	boss_bar_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	boss_bar_panel.z_index = 2
+	_position_boss_bar_top_center(get_viewport().get_visible_rect().size.x if get_viewport() != null else 1280.0)
+
+
+func _position_boss_bar_top_center(vp_w: float) -> void:
+	if boss_bar_panel == null:
+		return
+	var boss_w: float = clampf(vp_w * 0.36, 320.0, 460.0)
+	var top_y: float = 102.0 if _hud_style == "egyptian" else 88.0
+	var center_x: float = vp_w * 0.5
+	if banner_panel != null and banner_panel.size.x > 40.0:
+		center_x = banner_panel.get_global_rect().get_center().x
+		top_y = maxf(top_y, banner_panel.get_global_rect().end.y + 4.0)
+	center_x = clampf(center_x, boss_w * 0.5 + 16.0, vp_w - boss_w * 0.5 - 16.0)
+	var bar_h: float = 92.0 if _hud_style == "egyptian" else 84.0
+	boss_bar_panel.anchor_left = 0.0
+	boss_bar_panel.anchor_right = 0.0
+	boss_bar_panel.anchor_top = 0.0
+	boss_bar_panel.anchor_bottom = 0.0
+	boss_bar_panel.custom_minimum_size.x = boss_w
+	boss_bar_panel.offset_left = center_x - boss_w * 0.5
+	boss_bar_panel.offset_right = center_x + boss_w * 0.5
+	boss_bar_panel.offset_top = top_y
+	boss_bar_panel.offset_bottom = top_y + bar_h
+	if boss_hp_bar != null:
+		boss_hp_bar.custom_minimum_size.x = boss_w - 80.0
+	if boss_posture_bar != null:
+		boss_posture_bar.custom_minimum_size.x = boss_w - 80.0
 
 
 func hide_boss_bar() -> void:
@@ -1433,10 +1482,7 @@ func _restore_interactive_filters() -> void:
 func _apply_safe_area_margins() -> void:
 	SafeAreaHelper.apply_margins(safe_area_hud, get_viewport(), 16.0, 12.0, 16.0, 12.0)
 	var vp_w: float = get_viewport().get_visible_rect().size.x
-	var boss_w: float = clampf(vp_w * 0.46, 360.0, 540.0)
-	boss_bar_panel.custom_minimum_size.x = boss_w
-	boss_hp_bar.custom_minimum_size.x = boss_w - 36.0
-	boss_posture_bar.custom_minimum_size.x = boss_w - 36.0
+	_position_boss_bar_top_center(vp_w)
 	if not _touch_defaults.is_empty():
 		call_deferred("_apply_touch_layout", SaveManager.get_settings())
 
