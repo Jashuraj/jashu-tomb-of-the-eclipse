@@ -428,9 +428,9 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = -104.0
-offset_right = 192.0
+offset_left = 20.0
+offset_top = -112.0
+offset_right = 212.0
 offset_bottom = -20.0
 grow_vertical = 0
 mouse_filter = 2
@@ -446,15 +446,15 @@ script = ExtResource("3_dpad")
 
 [node name="BtnLeft" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/DirectionPadAnchor/DirectionPad"]
 layout_mode = 0
-offset_right = 84.0
-offset_bottom = 84.0
+offset_right = 88.0
+offset_bottom = 88.0
 mouse_filter = 2
 
 [node name="BtnRight" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/DirectionPadAnchor/DirectionPad"]
 layout_mode = 0
-offset_left = 96.0
-offset_right = 180.0
-offset_bottom = 84.0
+offset_left = 104.0
+offset_right = 192.0
+offset_bottom = 88.0
 mouse_filter = 2
 
 [node name="ActionArc" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls"]
@@ -464,38 +464,38 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -336.0
-offset_top = -256.0
-offset_right = -6.0
-offset_bottom = -6.0
+offset_left = -368.0
+offset_top = -294.0
+offset_right = -8.0
+offset_bottom = -8.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="BtnJump" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 258.0
-offset_top = 6.0
-offset_right = 320.0
-offset_bottom = 68.0
+offset_left = 192.0
+offset_top = 114.0
+offset_right = 258.0
+offset_bottom = 180.0
 script = ExtResource("2_btn")
 label_text = "JUMP"
 
 [node name="BtnSword" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 180.0
-offset_top = 14.0
-offset_right = 242.0
-offset_bottom = 76.0
+offset_left = 194.0
+offset_top = 204.0
+offset_right = 266.0
+offset_bottom = 276.0
 script = ExtResource("2_btn")
 label_text = "SLASH"
 
 [node name="BtnParry" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 102.0
-offset_top = 46.0
-offset_right = 162.0
-offset_bottom = 106.0
+offset_left = 108.0
+offset_top = 72.0
+offset_right = 168.0
+offset_bottom = 132.0
 script = ExtResource("2_btn")
 label_text = "PARRY"
 button_color = Color(0.05, 0.14, 0.20, 0.86)
@@ -504,28 +504,28 @@ active_color = Color(0.24, 0.76, 0.92, 0.94)
 
 [node name="BtnShoot" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 258.0
-offset_top = 82.0
-offset_right = 320.0
-offset_bottom = 144.0
+offset_left = 278.0
+offset_top = 152.0
+offset_right = 346.0
+offset_bottom = 220.0
 script = ExtResource("2_btn")
 label_text = "SHOOT"
 
 [node name="BtnDodge" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 176.0
-offset_top = 94.0
-offset_right = 238.0
-offset_bottom = 156.0
+offset_left = 114.0
+offset_top = 208.0
+offset_right = 178.0
+offset_bottom = 272.0
 script = ExtResource("2_btn")
 label_text = "DODGE"
 
 [node name="BtnReload" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 94.0
-offset_top = 110.0
-offset_right = 154.0
-offset_bottom = 170.0
+offset_left = 196.0
+offset_top = 10.0
+offset_right = 254.0
+offset_bottom = 68.0
 script = ExtResource("2_btn")
 label_text = "RELOAD"
 button_color = Color(0.16, 0.12, 0.06, 0.86)
@@ -534,19 +534,19 @@ active_color = Color(0.92, 0.72, 0.24, 0.94)
 
 [node name="BtnCraft" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 84.0
-offset_top = 174.0
-offset_right = 144.0
-offset_bottom = 234.0
+offset_left = 282.0
+offset_top = 10.0
+offset_right = 340.0
+offset_bottom = 68.0
 script = ExtResource("2_btn")
 label_text = "CRAFT"
 
 [node name="BtnCyclePower" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 162.0
-offset_top = 174.0
-offset_right = 224.0
-offset_bottom = 236.0
+offset_left = 282.0
+offset_top = 82.0
+offset_right = 340.0
+offset_bottom = 140.0
 script = ExtResource("2_btn")
 label_text = "CYCLE"
 button_color = Color(0.08, 0.09, 0.14, 0.86)
@@ -555,10 +555,10 @@ active_color = Color(0.88, 0.66, 0.20, 0.94)
 
 [node name="BtnPower" type="Control" parent="SafeAreaHUD/RootVBox/BottomArea/TouchControls/ActionArc"]
 layout_mode = 0
-offset_left = 242.0
-offset_top = 166.0
-offset_right = 318.0
-offset_bottom = 242.0
+offset_left = 18.0
+offset_top = 144.0
+offset_right = 90.0
+offset_bottom = 216.0
 script = ExtResource("2_btn")
 label_text = "RECALL"
 button_color = Color(0.06, 0.20, 0.28, 0.88)

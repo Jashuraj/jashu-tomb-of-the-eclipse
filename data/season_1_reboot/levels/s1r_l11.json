@@ -266,7 +266,7 @@
       "y": 0.0,
       "title": "Pink Granite Echo",
       "sign_text": "STONE RECALL [E]",
-      "label": "STONE RECALL \u2014 EXPOSE FALSE MEMORY",
+      "label": "STONE RECALL — EXPOSE FALSE MEMORY",
       "unlocks_gate_id": "EchoSealGate",
       "reward_coins": 45,
       "reveal_speaker": "Jashu",
@@ -500,28 +500,28 @@
       "x": 16.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 FORE DECK"
+      "hud_label": "CHECKPOINT — FORE DECK"
     },
     {
       "id": "s1r_l11_cp_2",
       "x": 77.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 ECHO BLOCK"
+      "hud_label": "CHECKPOINT — ECHO BLOCK"
     },
     {
       "id": "s1r_l11_w2_cp",
       "x": 126.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT \u2014 CARGO BAYS"
+      "hud_label": "CHECKPOINT — CARGO BAYS"
     },
     {
       "id": "s1r_l11_w3_cp",
       "x": 229.7,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT \u2014 AFT LOCK"
+      "hud_label": "CHECKPOINT — AFT LOCK"
     }
   ],
   "pickups": {
@@ -686,32 +686,36 @@
       "id": "l11_flank_1",
       "archetype": "knife_flanker",
       "x": 29.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 100
     },
     {
       "id": "l11_rifle_1",
       "archetype": "ironwing_rifle",
       "x": 52.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 110
     },
     {
       "id": "l11_breach_1",
       "archetype": "breacher_shotgun",
       "x": 66.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 145
     },
     {
       "id": "l11_smug_1",
       "archetype": "smuggler_melee",
       "x": 102.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 115
     },
     {
       "id": "w2_l11_e1",
       "archetype": "smuggler_melee",
       "x": 140.0,
       "y": 0.12,
-      "hp": 90,
+      "hp": 115,
       "gate_unlock_id": "W2_L11_Gate"
     },
     {
@@ -719,7 +723,7 @@
       "archetype": "knife_flanker",
       "x": 148.5,
       "y": 0.12,
-      "hp": 80,
+      "hp": 100,
       "gate_unlock_id": "W2_L11_Gate"
     },
     {
@@ -727,7 +731,7 @@
       "archetype": "breacher_shotgun",
       "x": 172.0,
       "y": 0.47,
-      "hp": 115,
+      "hp": 145,
       "gate_unlock_id": "W2_L11_Gate"
     },
     {
@@ -735,7 +739,7 @@
       "archetype": "ironwing_rifle",
       "x": 182.0,
       "y": 2.2,
-      "hp": 85,
+      "hp": 110,
       "gate_unlock_id": "W2_L11_Gate",
       "z": -3.6
     },
@@ -744,7 +748,7 @@
       "archetype": "knife_flanker",
       "x": 249.7,
       "y": 0.12,
-      "hp": 80,
+      "hp": 100,
       "gate_unlock_id": "W3_L11_ExitGate"
     },
     {
@@ -752,7 +756,7 @@
       "archetype": "breacher_shotgun",
       "x": 259.2,
       "y": 0.12,
-      "hp": 115,
+      "hp": 145,
       "gate_unlock_id": "W3_L11_ExitGate"
     },
     {
@@ -760,7 +764,7 @@
       "archetype": "ironwing_rifle",
       "x": 272.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 110,
       "gate_unlock_id": "W3_L11_ExitGate",
       "z": -3.6
     },
@@ -769,7 +773,7 @@
       "archetype": "smuggler_melee",
       "x": 286.2,
       "y": 0.62,
-      "hp": 90,
+      "hp": 115,
       "gate_unlock_id": "W3_L11_ExitGate"
     },
     {
@@ -777,7 +781,7 @@
       "archetype": "knife_flanker",
       "x": 298.2,
       "y": 0.62,
-      "hp": 80,
+      "hp": 100,
       "gate_unlock_id": "W3_L11_ExitGate"
     }
   ],
@@ -793,7 +797,7 @@
       "id": "l11_save",
       "x_trigger": 72.0,
       "speaker": "Kareem",
-      "line": "Get down! That rock's loose! Touch the dry stone \u2014 the memory they fed you is fake!",
+      "line": "Get down! That rock's loose! Touch the dry stone — the memory they fed you is fake!",
       "vo_path": "res://assets/audio/voice/s1/unified/l11_save_f3172dbb.ogg"
     }
   ],
@@ -842,7 +846,7 @@
       "id": "L11_WoodBrace",
       "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
-        42.0,
+        39.5,
         1.92,
         -1.95
       ],
@@ -968,7 +972,7 @@
       "id": "W2_L11_Prop4",
       "asset": "res://assets/sprites/props/prop_ancient_crate.png",
       "position": [
-        188.0,
+        191.2,
         0.574,
         -1.7
       ],

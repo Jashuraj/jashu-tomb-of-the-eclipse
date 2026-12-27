@@ -134,6 +134,7 @@ var workers_freed: bool = false
 var workers_capture_arrived: bool = false
 var rashid_captured_by_workers: bool = false
 var _allies: Array[Dictionary] = []
+var _fleeing_npcs: Array[Dictionary] = []
 var ally_attacks_landed: int = 0
 var _speaker_npcs: Dictionary = {}
 var _active_talking_sprites: Array[AnimatedSprite3D] = []
@@ -307,7 +308,9 @@ func _physics_process(delta: float) -> void:
 	_hazard_time += delta
 	_hazard_cd = maxf(0.0, _hazard_cd - delta)
 	_update_turrets_and_fumes(delta)
+	_sweep_fallen_enemies()
 	_update_allies(delta)
+	_update_fleeing_npcs(delta)
 	_update_backdrop_zones()
 	_update_story_beats()
 	_update_boss_bar()
@@ -1362,6 +1365,16 @@ func _build_npcs_and_oath_stone() -> void:
 				(_speaker_npcs["quarry worker"] as Array).append(sp)
 		if role == "prison_worker":
 			_prison_workers.append({"node": root, "sprite": sp, "home_x": nx, "freed": false})
+		elif not str(n.get("flee_on_beat", "")).is_empty():
+			_fleeing_npcs.append({
+				"node": root,
+				"sprite": sp,
+				"beat": str(n.get("flee_on_beat", "")),
+				"target_x": float(n.get("flee_target_x", exit_x)),
+				"speed": float(n.get("flee_speed", 6.8)),
+				"active": false,
+				"done": false,
+			})
 		elif role == "fighting_ally":
 			_allies.append({
 				"node": root,
@@ -1623,6 +1636,51 @@ func _floor_span_under_x(x_val: float) -> Vector2:
 		if x_val >= xs and x_val <= xe:
 			return Vector2(xs + 0.8, xe - 0.8)
 	return Vector2(x_val - 2.0, x_val + 2.0)
+
+
+func _sweep_fallen_enemies() -> void:
+	for en_raw: Node in enemies_root.get_children():
+		var en: Node3D = en_raw as Node3D
+		if en == null or not is_instance_valid(en):
+			continue
+		if en == _boss_node:
+			continue
+		if "is_dead" in en and bool(en.get("is_dead")):
+			continue
+		if "is_surrendered" in en and bool(en.get("is_surrendered")):
+			continue
+		if en.global_position.y < kill_y:
+			var eid: String = str(en.get_meta(&"enemy_id", ""))
+			var ugid: String = str(en.get_meta(&"gate_unlock_id", ""))
+			if "is_dead" in en:
+				en.set("is_dead", true)
+			CombatDirector.unregister_enemy(en)
+			if not eid.is_empty():
+				register_enemy_defeated(eid, ugid)
+			en.queue_free()
+
+
+func _update_fleeing_npcs(delta: float) -> void:
+	for fn: Dictionary in _fleeing_npcs:
+		if not bool(fn["active"]) or bool(fn["done"]):
+			continue
+		var node: Node3D = fn["node"] as Node3D
+		var sp: AnimatedSprite3D = fn["sprite"] as AnimatedSprite3D
+		if node == null or not is_instance_valid(node):
+			fn["done"] = true
+			continue
+		var tx: float = float(fn["target_x"])
+		var spd: float = float(fn["speed"])
+		var dx: float = tx - node.position.x
+		if absf(dx) <= 0.45:
+			fn["done"] = true
+			node.visible = false
+			continue
+		node.position.x += signf(dx) * minf(absf(dx), spd * delta)
+		if sp != null:
+			sp.flip_h = (dx < 0.0)
+			if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"walk") and sp.animation != &"walk":
+				sp.play(&"walk")
 
 
 func _update_allies(delta: float) -> void:
@@ -2028,6 +2086,12 @@ func _update_story_beats() -> void:
 					_combat_music_on = true
 					_combat_calm_timer = 4.0
 					AudioManager.play_music(_music_combat, 0.8)
+			for fn: Dictionary in _fleeing_npcs:
+				if str(fn["beat"]) == bid and not bool(fn["done"]):
+					fn["active"] = true
+					var fsp: AnimatedSprite3D = fn["sprite"] as AnimatedSprite3D
+					if fsp != null and fsp.sprite_frames != null and fsp.sprite_frames.has_animation(&"walk"):
+						fsp.play(&"walk")
 
 
 func get_alive_enemy_count() -> int:
@@ -2043,6 +2107,8 @@ func get_alive_enemy_count() -> int:
 			continue
 		if "is_surrendered" in en and bool(en.get("is_surrendered")):
 			continue
+		if en != _boss_node and en.global_position.y < kill_y:
+			continue
 		alive += 1
 	return alive
 
@@ -2056,6 +2122,8 @@ func _has_active_nearby_enemy(radius_m: float = 14.0) -> bool:
 		if "is_dead" in en and bool(en.get("is_dead")):
 			continue
 		if "is_surrendered" in en and bool(en.get("is_surrendered")):
+			continue
+		if en != _boss_node and en.global_position.y < kill_y:
 			continue
 		if en == _boss_node and "is_engaged" in en and bool(en.get("is_engaged")):
 			return true

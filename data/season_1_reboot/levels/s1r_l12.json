@@ -303,28 +303,28 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 CELL BLOCK"
+      "hud_label": "CHECKPOINT — CELL BLOCK"
     },
     {
       "id": "s1r_l12_cp_2",
       "x": 38.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 PRISON YARD"
+      "hud_label": "CHECKPOINT — PRISON YARD"
     },
     {
       "id": "s1r_l12_w2_cp",
       "x": 120.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 CELL BLOCK B"
+      "hud_label": "CHECKPOINT — CELL BLOCK B"
     },
     {
       "id": "s1r_l12_w3_cp",
       "x": 223.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 QUARRY GATE"
+      "hud_label": "CHECKPOINT — QUARRY GATE"
     }
   ],
   "pickups": {
@@ -509,7 +509,7 @@
       "archetype": "ironwing_shield",
       "x": 134.0,
       "y": 0.12,
-      "hp": 125,
+      "hp": 170,
       "gate_unlock_id": "W2_L12_Gate"
     },
     {
@@ -517,7 +517,7 @@
       "archetype": "knife_flanker",
       "x": 145.0,
       "y": 0.12,
-      "hp": 80,
+      "hp": 105,
       "gate_unlock_id": "W2_L12_Gate"
     },
     {
@@ -525,7 +525,7 @@
       "archetype": "ironwing_rifle",
       "x": 166.0,
       "y": 2.2,
-      "hp": 85,
+      "hp": 115,
       "gate_unlock_id": "W2_L12_Gate",
       "z": -4.0
     },
@@ -534,7 +534,7 @@
       "archetype": "cultist_brute",
       "x": 176.0,
       "y": 0.12,
-      "hp": 165,
+      "hp": 220,
       "gate_unlock_id": "W2_L12_Gate"
     },
     {
@@ -542,7 +542,7 @@
       "archetype": "knife_flanker",
       "x": 247.2,
       "y": 0.57,
-      "hp": 80,
+      "hp": 105,
       "gate_unlock_id": "W3_L12_ExitGate"
     },
     {
@@ -550,7 +550,7 @@
       "archetype": "ironwing_rifle",
       "x": 253.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 115,
       "gate_unlock_id": "W3_L12_ExitGate",
       "z": -4.0
     },
@@ -559,7 +559,7 @@
       "archetype": "cultist_brute",
       "x": 266.2,
       "y": 0.57,
-      "hp": 165,
+      "hp": 220,
       "gate_unlock_id": "W3_L12_ExitGate"
     },
     {
@@ -567,7 +567,7 @@
       "archetype": "ironwing_shield",
       "x": 280.2,
       "y": 0.12,
-      "hp": 125,
+      "hp": 170,
       "gate_unlock_id": "W3_L12_ExitGate"
     },
     {
@@ -575,7 +575,7 @@
       "archetype": "knife_flanker",
       "x": 292.2,
       "y": 0.12,
-      "hp": 80,
+      "hp": 105,
       "gate_unlock_id": "W3_L12_ExitGate"
     }
   ],
@@ -749,7 +749,7 @@
       "id": "W2_L12_Prop4",
       "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "position": [
-        182.0,
+        178.5,
         1.725,
         -2.35
       ],

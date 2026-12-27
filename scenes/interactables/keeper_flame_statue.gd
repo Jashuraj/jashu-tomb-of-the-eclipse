@@ -52,9 +52,9 @@ func _ready() -> void:
 func _build_visuals() -> void:
 	var tex_path: String = TEX_STATUE
 	var ps: float = 0.0052
-	var sprite_y: float = 1.54
-	var flame_offsets: Array[Vector3] = [Vector3(-1.12, 2.38, 0.14), Vector3(1.12, 2.38, 0.14)]
-	var chest_pos := Vector3(0.0, 2.12, 0.18)
+	var sprite_y: float = 1.56
+	var flame_offsets: Array[Vector3] = [Vector3(-0.99, 2.727, 0.14), Vector3(1.008, 2.724, 0.14)]
+	var chest_pos := Vector3(-0.028, 2.055, 0.18)
 
 	_is_modern_relay = skin in [CheckpointSkin.PORT_RELAY, CheckpointSkin.METRO_RELAY, CheckpointSkin.WINCH_STATION]
 	match skin:
@@ -73,9 +73,9 @@ func _build_visuals() -> void:
 		_:
 			tex_path = TEX_STATUE
 			ps = 0.0052
-			sprite_y = 1.54
-			flame_offsets = [Vector3(-1.12, 2.38, 0.14), Vector3(1.12, 2.38, 0.14)]
-			chest_pos = Vector3(0.0, 2.12, 0.18)
+			sprite_y = 1.56
+			flame_offsets = [Vector3(-0.99, 2.727, 0.14), Vector3(1.008, 2.724, 0.14)]
+			chest_pos = Vector3(-0.028, 2.055, 0.18)
 
 	_sprite = Sprite3D.new()
 	_sprite.name = "CheckpointVisual"

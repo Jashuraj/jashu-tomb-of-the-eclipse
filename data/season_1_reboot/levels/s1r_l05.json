@@ -432,28 +432,28 @@
       "x": 19.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 UPPER RAMP"
+      "hud_label": "CHECKPOINT — UPPER RAMP"
     },
     {
       "id": "s1r_l05_cp_2",
       "x": 78.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 BENT SEAL"
+      "hud_label": "CHECKPOINT — BENT SEAL"
     },
     {
       "id": "s1r_l05_w2_cp",
       "x": 128.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SUN GALLERY"
+      "hud_label": "CHECKPOINT — SUN GALLERY"
     },
     {
       "id": "s1r_l05_w3_cp",
       "x": 231.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 DESCENT SHAFT"
+      "hud_label": "CHECKPOINT — DESCENT SHAFT"
     }
   ],
   "pickups": {
@@ -603,19 +603,22 @@
       "id": "l05_scarab_1",
       "archetype": "scarab_swarm",
       "x": 22.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 70
     },
     {
       "id": "l05_gren_1",
       "archetype": "saboteur_grenadier",
       "x": 58.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 95
     },
     {
       "id": "l05_smug_1",
       "archetype": "smuggler_melee",
       "x": 94.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 90
     },
     {
       "id": "w2_l05_e1",
@@ -647,7 +650,7 @@
       "archetype": "cultist_brute",
       "x": 188.5,
       "y": 0.12,
-      "hp": 165,
+      "hp": 160,
       "gate_unlock_id": "W2_L05_Gate"
     },
     {
@@ -672,7 +675,7 @@
       "archetype": "cultist_brute",
       "x": 274.2,
       "y": 0.12,
-      "hp": 165,
+      "hp": 160,
       "gate_unlock_id": "W3_L05_ExitGate"
     },
     {

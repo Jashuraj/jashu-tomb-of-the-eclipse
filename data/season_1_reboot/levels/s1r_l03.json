@@ -303,28 +303,28 @@
       "x": 21.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT \u2014 PLATFORM 9"
+      "hud_label": "CHECKPOINT — PLATFORM 9"
     },
     {
       "id": "s1r_l03_cp_2",
       "x": 75.5,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT \u2014 SIGNAL CABIN"
+      "hud_label": "CHECKPOINT — SIGNAL CABIN"
     },
     {
       "id": "s1r_l03_cp_trench",
       "x": 122.0,
       "y": -1.2,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT \u2014 SWITCHYARD TRENCH"
+      "hud_label": "CHECKPOINT — SWITCHYARD TRENCH"
     },
     {
       "id": "s1r_l03_cp_manifest",
       "x": 230.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
-      "hud_label": "CHECKPOINT \u2014 MANIFEST PLATFORM"
+      "hud_label": "CHECKPOINT — MANIFEST PLATFORM"
     }
   ],
   "pickups": {
@@ -438,35 +438,43 @@
     ],
     "shards": []
   },
-  "npcs": [],
+  "npcs": [
+    {
+      "name": "Nour",
+      "x": 41.5,
+      "y": 0.0,
+      "sprite_sheet": "nour"
+    }
+  ],
   "enemies": [
     {
       "id": "p9_ambush_1",
       "archetype": "smuggler_melee",
       "x": 24.5,
       "y": 0.12,
-      "hp": 85
+      "hp": 75
     },
     {
       "id": "roof_shield_1",
       "archetype": "ironwing_shield",
       "x": 48.0,
       "y": 0.12,
-      "hp": 115
+      "hp": 110
     },
     {
       "id": "roof_sniper_1",
       "archetype": "ironwing_rifle",
       "x": 54.0,
       "y": 2.2,
-      "z": -3.8
+      "z": -3.8,
+      "hp": 75
     },
     {
       "id": "cabin_flanker_1",
       "archetype": "knife_flanker",
       "x": 88.0,
       "y": 0.12,
-      "hp": 80,
+      "hp": 70,
       "gate_unlock_id": "ViaductGate"
     },
     {
@@ -482,7 +490,7 @@
       "archetype": "ironwing_shield",
       "x": 140.0,
       "y": -1.08,
-      "hp": 120,
+      "hp": 110,
       "gate_unlock_id": "Switchyard_Bulkhead"
     },
     {
@@ -490,7 +498,7 @@
       "archetype": "knife_flanker",
       "x": 152.0,
       "y": -1.08,
-      "hp": 85,
+      "hp": 70,
       "gate_unlock_id": "Switchyard_Bulkhead"
     },
     {
@@ -498,21 +506,22 @@
       "archetype": "knife_flanker",
       "x": 190.0,
       "y": 0.92,
-      "hp": 85
+      "hp": 70
     },
     {
       "id": "express_sniper_1",
       "archetype": "ironwing_rifle",
       "x": 208.0,
       "y": 2.9,
-      "z": -3.8
+      "z": -3.8,
+      "hp": 75
     },
     {
       "id": "manifest_smug_1",
       "archetype": "smuggler_melee",
       "x": 250.0,
       "y": 0.12,
-      "hp": 95,
+      "hp": 75,
       "gate_unlock_id": "Manifest_ExitGate"
     },
     {
@@ -520,7 +529,7 @@
       "archetype": "ironwing_shield",
       "x": 265.0,
       "y": 0.12,
-      "hp": 125,
+      "hp": 110,
       "gate_unlock_id": "Manifest_ExitGate"
     },
     {
@@ -529,14 +538,15 @@
       "x": 276.0,
       "y": 2.2,
       "z": -3.8,
-      "gate_unlock_id": "Manifest_ExitGate"
+      "gate_unlock_id": "Manifest_ExitGate",
+      "hp": 75
     },
     {
       "id": "manifest_flanker_1",
       "archetype": "knife_flanker",
       "x": 288.0,
       "y": 0.12,
-      "hp": 85,
+      "hp": 70,
       "gate_unlock_id": "Manifest_ExitGate"
     }
   ],
@@ -681,7 +691,7 @@
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
         139.0,
-        0.871,
+        -0.326,
         -1.85
       ],
       "scale": 0.0028,

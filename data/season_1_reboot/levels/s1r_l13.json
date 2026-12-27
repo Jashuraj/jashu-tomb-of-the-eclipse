@@ -291,28 +291,28 @@
       "x": 16.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 TEA FIRE"
+      "hud_label": "CHECKPOINT — TEA FIRE"
     },
     {
       "id": "s1r_l13_cp_2",
       "x": 68.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 STANDING STONES"
+      "hud_label": "CHECKPOINT — STANDING STONES"
     },
     {
       "id": "s1r_l13_w2_cp",
       "x": 120.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 CANYON PASS"
+      "hud_label": "CHECKPOINT — CANYON PASS"
     },
     {
       "id": "s1r_l13_w3_cp",
       "x": 223.7,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
-      "hud_label": "CHECKPOINT \u2014 MINE MOUTH"
+      "hud_label": "CHECKPOINT — MINE MOUTH"
     }
   ],
   "pickups": {
@@ -464,26 +464,29 @@
       "archetype": "ironwing_rifle",
       "x": 38.0,
       "y": 2.2,
-      "z": -4.0
+      "z": -4.0,
+      "hp": 115
     },
     {
       "id": "l13_scarab_1",
       "archetype": "scarab_swarm",
       "x": 66.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 95
     },
     {
       "id": "l13_gren_1",
       "archetype": "saboteur_grenadier",
       "x": 81.5,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 130
     },
     {
       "id": "w2_l13_e1",
       "archetype": "scarab_swarm",
       "x": 134.0,
       "y": 0.12,
-      "hp": 70,
+      "hp": 95,
       "gate_unlock_id": "W2_L13_Gate"
     },
     {
@@ -491,7 +494,7 @@
       "archetype": "saboteur_grenadier",
       "x": 148.0,
       "y": 0.67,
-      "hp": 95,
+      "hp": 130,
       "gate_unlock_id": "W2_L13_Gate"
     },
     {
@@ -499,7 +502,7 @@
       "archetype": "ironwing_rifle",
       "x": 166.0,
       "y": 2.2,
-      "hp": 85,
+      "hp": 115,
       "gate_unlock_id": "W2_L13_Gate",
       "z": -3.6
     },
@@ -508,7 +511,7 @@
       "archetype": "cultist_brute",
       "x": 178.5,
       "y": 0.32,
-      "hp": 165,
+      "hp": 230,
       "gate_unlock_id": "W2_L13_Gate"
     },
     {
@@ -516,7 +519,7 @@
       "archetype": "saboteur_grenadier",
       "x": 244.2,
       "y": 0.12,
-      "hp": 95,
+      "hp": 130,
       "gate_unlock_id": "W3_L13_ExitGate"
     },
     {
@@ -524,7 +527,7 @@
       "archetype": "ironwing_rifle",
       "x": 253.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 115,
       "gate_unlock_id": "W3_L13_ExitGate",
       "z": -3.6
     },
@@ -533,7 +536,7 @@
       "archetype": "cultist_brute",
       "x": 266.2,
       "y": 0.12,
-      "hp": 165,
+      "hp": 230,
       "gate_unlock_id": "W3_L13_ExitGate"
     },
     {
@@ -541,7 +544,7 @@
       "archetype": "scarab_swarm",
       "x": 280.2,
       "y": 0.47,
-      "hp": 70,
+      "hp": 95,
       "gate_unlock_id": "W3_L13_ExitGate"
     },
     {
@@ -549,7 +552,7 @@
       "archetype": "saboteur_grenadier",
       "x": 292.2,
       "y": 0.47,
-      "hp": 95,
+      "hp": 130,
       "gate_unlock_id": "W3_L13_ExitGate"
     }
   ],
@@ -558,7 +561,7 @@
       "id": "l13_cup_vision",
       "x_trigger": 14.0,
       "speaker": "Old Khaled",
-      "line": "Drink up, boy. The Sinai night turns cold... wait \u2014 why are you staring at the cup?",
+      "line": "Drink up, boy. The Sinai night turns cold... wait — why are you staring at the cup?",
       "vo_path": "res://assets/audio/voice/s1/unified/l13_cup_vision_98c0f20d.ogg"
     },
     {
@@ -704,7 +707,7 @@
       "id": "W2_L13_Prop2",
       "asset": "res://assets/sprites/props/prop_stela.png",
       "position": [
-        143.0,
+        139.5,
         1.501,
         -2.3
       ],
@@ -849,7 +852,7 @@
       "asset": "res://assets/sprites/props/prop_vision_golden_cup.png",
       "position": [
         12.8,
-        0.56,
+        0.461,
         -1.45
       ],
       "scale": 0.0018,

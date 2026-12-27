@@ -534,7 +534,10 @@
       "name": "Kareem",
       "x": 291.0,
       "y": 0.4,
-      "sprite_sheet": "kareem_ally"
+      "sprite_sheet": "kareem_ally",
+      "flee_on_beat": "l04_flee",
+      "flee_target_x": 314.0,
+      "flee_speed": 7.4
     }
   ],
   "enemies": [
@@ -543,7 +546,7 @@
       "archetype": "breacher_shotgun",
       "x": 30.0,
       "y": 0.52,
-      "hp": 95
+      "hp": 105
     },
     {
       "id": "rig_flanker_1",
@@ -564,28 +567,28 @@
       "archetype": "smuggler_melee",
       "x": 105.0,
       "y": 0.52,
-      "hp": 90
+      "hp": 85
     },
     {
       "id": "ballast_flanker_1",
       "archetype": "knife_flanker",
       "x": 141.0,
       "y": 0.12,
-      "hp": 80
+      "hp": 75
     },
     {
       "id": "ballast_smug_1",
       "archetype": "smuggler_melee",
       "x": 166.0,
       "y": 0.12,
-      "hp": 95
+      "hp": 85
     },
     {
       "id": "winch_breacher_1",
       "archetype": "breacher_shotgun",
       "x": 202.0,
       "y": 1.32,
-      "hp": 110,
+      "hp": 105,
       "gate_unlock_id": "Winch_BulkheadGate"
     },
     {
@@ -593,7 +596,7 @@
       "archetype": "ironwing_shield",
       "x": 212.0,
       "y": 1.32,
-      "hp": 120,
+      "hp": 115,
       "gate_unlock_id": "Winch_BulkheadGate"
     },
     {
@@ -601,7 +604,7 @@
       "archetype": "knife_flanker",
       "x": 248.0,
       "y": 0.52,
-      "hp": 85,
+      "hp": 75,
       "gate_unlock_id": "NesuVault_ExitGate"
     },
     {
@@ -609,7 +612,7 @@
       "archetype": "breacher_shotgun",
       "x": 262.0,
       "y": 0.52,
-      "hp": 115,
+      "hp": 105,
       "gate_unlock_id": "NesuVault_ExitGate"
     },
     {
@@ -617,7 +620,7 @@
       "archetype": "ironwing_shield",
       "x": 274.0,
       "y": 0.52,
-      "hp": 125,
+      "hp": 115,
       "gate_unlock_id": "NesuVault_ExitGate"
     }
   ],
@@ -718,7 +721,7 @@
       "id": "Rig_Bollard",
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
-        53.0,
+        59.5,
         0.523,
         -1.65
       ],
@@ -831,24 +834,6 @@
         -1.65
       ],
       "scale": 0.00144,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Vault_ExitBoat",
-      "asset": "res://assets/sprites/props/prop_exit_zodiac_boat.png",
-      "position": [
-        300.0,
-        1.229,
-        -2.2
-      ],
-      "scale": 0.00582,
       "rotation_degrees": [
         0.0,
         0.0,

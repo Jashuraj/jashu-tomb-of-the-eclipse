@@ -619,5 +619,6 @@ func _physics_process(delta: float) -> void:
 	# All 3 newly packed mummy sheets naturally face RIGHT -> flip when facing LEFT.
 	sprite.flip_h = (_facing < 0)
 	_sync_bars()
+	velocity.x = CombatDirector.clamp_vx_to_edges(self, velocity.x, 0.85)
 	move_and_slide()
 	global_position.z = _home_z

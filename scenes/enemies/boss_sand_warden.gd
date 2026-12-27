@@ -848,6 +848,7 @@ func _physics_process(delta: float) -> void:
 			var is_red_atk: bool = (_attack_count % 2 == 0) or (phase >= 2 and (_attack_count % 3 == 0) and _unblockable_frequency >= 0.4)
 			_start_attack(is_red_atk)
 
+	velocity.x = CombatDirector.clamp_vx_to_edges(self, velocity.x, 0.96)
 	move_and_slide()
 	global_position.z = 0.0
 	global_position.x = clampf(global_position.x, arena_min_x, arena_max_x)

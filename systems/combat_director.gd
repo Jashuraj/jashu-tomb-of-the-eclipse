@@ -200,8 +200,9 @@ func has_floor_ahead(enemy: CharacterBody3D, dir_x: float, look_dist: float = 0.
 func clamp_vx_to_edges(enemy: CharacterBody3D, desired_vx: float, look_dist: float = 0.82) -> float:
 	if absf(desired_vx) < 0.05:
 		return 0.0
-	if enemy != null and not enemy.is_on_floor():
+	if enemy == null or not enemy.is_on_floor():
 		return desired_vx
-	if has_floor_ahead(enemy, desired_vx, look_dist):
+	var probe_dist: float = maxf(look_dist, absf(desired_vx) * enemy.get_physics_process_delta_time() + 0.65)
+	if has_floor_ahead(enemy, desired_vx, probe_dist):
 		return desired_vx
 	return 0.0

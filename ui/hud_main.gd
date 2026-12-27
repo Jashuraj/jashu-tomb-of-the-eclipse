@@ -1491,9 +1491,9 @@ func _build_touch_target_switch_buttons() -> void:
 		b.custom_minimum_size = Vector2(54.0, 32.0)
 		b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		b.offset_left = offset_x
-		b.offset_right = offset_x + 54.0
-		b.offset_top = -188.0
-		b.offset_bottom = -156.0
+		b.offset_right = offset_x + 88.0
+		b.offset_top = -340.0
+		b.offset_bottom = -298.0
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
 		EclipseAAATheme.style_primary_button(b)
 		b.pressed.connect(func() -> void:
@@ -1502,8 +1502,8 @@ func _build_touch_target_switch_buttons() -> void:
 		)
 		action_arc.add_child(b)
 		return b
-	_btn_tgt_prev = mk.call("BtnTargetPrev", "< TGT", -122.0, -1)
-	_btn_tgt_next = mk.call("BtnTargetNext", "TGT >", -62.0, 1)
+	_btn_tgt_prev = mk.call("BtnTargetPrev", "< TGT", -190.0, -1)
+	_btn_tgt_next = mk.call("BtnTargetNext", "TGT >", -92.0, 1)
 
 
 func _enforce_mouse_filter_ignore(node: Node) -> void:

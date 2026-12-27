@@ -367,28 +367,28 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SHRINE ENTRY"
+      "hud_label": "CHECKPOINT — SHRINE ENTRY"
     },
     {
       "id": "s1r_l15_cp_2",
       "x": 61.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 INNER SHRINE"
+      "hud_label": "CHECKPOINT — INNER SHRINE"
     },
     {
       "id": "s1r_l15_w2_cp",
       "x": 130.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 OUTER SANCTUM"
+      "hud_label": "CHECKPOINT — OUTER SANCTUM"
     },
     {
       "id": "s1r_l15_w3_cp",
       "x": 233.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 ASCENT GATE"
+      "hud_label": "CHECKPOINT — ASCENT GATE"
     }
   ],
   "pickups": {
@@ -566,26 +566,29 @@
       "id": "l15_crawler_1",
       "archetype": "tomb_crawler",
       "x": 42.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 140
     },
     {
       "id": "l15_khopesh_1",
       "archetype": "khopesh_guardian",
       "x": 86.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 210
     },
     {
       "id": "l15_crawler_2",
       "archetype": "tomb_crawler",
       "x": 96.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 140
     },
     {
       "id": "w2_l15_e1",
       "archetype": "linen_husk",
       "x": 144.0,
       "y": 0.12,
-      "hp": 105,
+      "hp": 160,
       "gate_unlock_id": "W2_L15_Gate"
     },
     {
@@ -593,7 +596,7 @@
       "archetype": "tomb_crawler",
       "x": 154.0,
       "y": 0.12,
-      "hp": 95,
+      "hp": 140,
       "gate_unlock_id": "W2_L15_Gate"
     },
     {
@@ -601,7 +604,7 @@
       "archetype": "khopesh_guardian",
       "x": 176.0,
       "y": 0.12,
-      "hp": 140,
+      "hp": 210,
       "gate_unlock_id": "W2_L15_Gate"
     },
     {
@@ -609,7 +612,7 @@
       "archetype": "ironwing_rifle",
       "x": 186.0,
       "y": 2.2,
-      "hp": 85,
+      "hp": 130,
       "gate_unlock_id": "W2_L15_Gate",
       "z": -3.6
     },
@@ -618,7 +621,7 @@
       "archetype": "tomb_crawler",
       "x": 253.7,
       "y": 0.47,
-      "hp": 95,
+      "hp": 140,
       "gate_unlock_id": "W3_L15_ExitGate"
     },
     {
@@ -626,7 +629,7 @@
       "archetype": "khopesh_guardian",
       "x": 263.2,
       "y": 0.47,
-      "hp": 140,
+      "hp": 210,
       "gate_unlock_id": "W3_L15_ExitGate"
     },
     {
@@ -634,7 +637,7 @@
       "archetype": "ironwing_rifle",
       "x": 276.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 130,
       "gate_unlock_id": "W3_L15_ExitGate",
       "z": -3.6
     },
@@ -643,7 +646,7 @@
       "archetype": "linen_husk",
       "x": 290.2,
       "y": 0.12,
-      "hp": 105,
+      "hp": 160,
       "gate_unlock_id": "W3_L15_ExitGate"
     },
     {
@@ -651,7 +654,7 @@
       "archetype": "tomb_crawler",
       "x": 302.2,
       "y": 0.12,
-      "hp": 95,
+      "hp": 140,
       "gate_unlock_id": "W3_L15_ExitGate"
     }
   ],

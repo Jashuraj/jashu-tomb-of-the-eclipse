@@ -355,28 +355,28 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 ALPHABET GATE"
+      "hud_label": "CHECKPOINT — ALPHABET GATE"
     },
     {
       "id": "s1r_l14_cp_2",
       "x": 66.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SEALED WARD"
+      "hud_label": "CHECKPOINT — SEALED WARD"
     },
     {
       "id": "s1r_l14_w2_cp",
       "x": 130.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 DEEP VEIN"
+      "hud_label": "CHECKPOINT — DEEP VEIN"
     },
     {
       "id": "s1r_l14_w3_cp",
       "x": 233.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 ROYAL CRYPT"
+      "hud_label": "CHECKPOINT — ROYAL CRYPT"
     }
   ],
   "pickups": {
@@ -534,21 +534,21 @@
       "archetype": "linen_husk",
       "x": 86.0,
       "y": 0.12,
-      "hp": 110
+      "hp": 150
     },
     {
       "id": "l14_husk_2",
       "archetype": "linen_husk",
       "x": 108.0,
       "y": 0.12,
-      "hp": 100
+      "hp": 150
     },
     {
       "id": "w2_l14_e1",
       "archetype": "linen_husk",
       "x": 144.0,
       "y": 0.12,
-      "hp": 105,
+      "hp": 150,
       "gate_unlock_id": "W2_L14_Gate"
     },
     {
@@ -556,7 +556,7 @@
       "archetype": "linen_husk",
       "x": 158.0,
       "y": 0.52,
-      "hp": 105,
+      "hp": 150,
       "gate_unlock_id": "W2_L14_Gate"
     },
     {
@@ -564,7 +564,7 @@
       "archetype": "scarab_swarm",
       "x": 176.0,
       "y": 0.52,
-      "hp": 70,
+      "hp": 100,
       "gate_unlock_id": "W2_L14_Gate"
     },
     {
@@ -572,7 +572,7 @@
       "archetype": "linen_husk",
       "x": 186.0,
       "y": 0.52,
-      "hp": 115,
+      "hp": 150,
       "gate_unlock_id": "W2_L14_Gate"
     },
     {
@@ -580,7 +580,7 @@
       "archetype": "linen_husk",
       "x": 257.7,
       "y": 0.62,
-      "hp": 105,
+      "hp": 150,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
     {
@@ -588,7 +588,7 @@
       "archetype": "scarab_swarm",
       "x": 263.2,
       "y": 0.62,
-      "hp": 70,
+      "hp": 100,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
     {
@@ -596,7 +596,7 @@
       "archetype": "linen_husk",
       "x": 276.2,
       "y": 0.62,
-      "hp": 120,
+      "hp": 150,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
     {
@@ -604,7 +604,7 @@
       "archetype": "linen_husk",
       "x": 290.2,
       "y": 0.62,
-      "hp": 105,
+      "hp": 150,
       "gate_unlock_id": "W3_L14_ExitGate"
     },
     {
@@ -612,7 +612,7 @@
       "archetype": "scarab_swarm",
       "x": 302.2,
       "y": 0.12,
-      "hp": 70,
+      "hp": 100,
       "gate_unlock_id": "W3_L14_ExitGate"
     }
   ],
@@ -628,7 +628,7 @@
       "id": "l14_husk",
       "x_trigger": 76.0,
       "speaker": "Jashu",
-      "line": "The ward just snapped \u2014 something wrapped in linen just stood up!",
+      "line": "The ward just snapped — something wrapped in linen just stood up!",
       "vo_path": "res://assets/audio/voice/s1/unified/l14_husk_aed3c386.ogg"
     }
   ],

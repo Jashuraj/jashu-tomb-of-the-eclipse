@@ -219,3 +219,26 @@ Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` (
 | Live GPU capture (`gl_compatibility`) | 64 frames L01–L16 (`t043_act1..act4.png`) + 12 UI tiles (`t043_ui_responsive.png`) | 0 | **CAPTURED** |
 | `T-014` PC/Android device playthrough | Not yet executed on physical Android / manual full run | — | **OPEN** |
 | `T-016` listening audition | Structural map in `SCORE_DECISION_TABLE.md`; listening pending | — | **OPEN** |
+
+
+## T-045 Batch Fixes Verification (2026-12-27)
+
+Engine: Godot `4.7.2.stable.official.ed1daf0bf` | Renderer: `gl_compatibility` | Save difficulty: `medium` (restored after `test_batch2_difficulty`)
+
+| Suite | Checks / Notes | Exit | Status |
+|---|---|---|---|
+| `tests/test_batch_fixes.tscn` | 15 checks (grounded lever/statue, L03 Nour, L04 1 boat + Kareem flee, L05 fall sweep, 0 HUD overlaps, VO hold) | 0 | **PASS** |
+| `tests/test_l01_pilot.tscn` | 91 checks | 0 | **PASS** |
+| `tests/test_l02_reboot.tscn` | 68 checks | 0 | **PASS** |
+| `tests/test_shared_gates_qa.tscn` | 507 checks (`39` gates, `0` fails) | 0 | **PASS** |
+| `tests/test_shared_v2_systems.tscn` | 43 checks | 0 | **PASS** |
+| `tests/test_ledge_grip.tscn` | 37 checks | 0 | **PASS** |
+| `tests/test_s1_reboot_campaign.tscn` | 371 checks across L02–L16 | 0 | **PASS** |
+| `tests/test_s1_production_assets.tscn` | 1107 checks | 0 | **PASS** |
+| `tests/test_batch1_stability.tscn` | 49 checks | 0 | **PASS** |
+| `tests/test_batch2_difficulty.tscn` | 49 checks | 0 | **PASS** |
+| `tests/test_aaa_pass1.tscn` | PASS (`run_hip_spread=0.68 px`) | 0 | **PASS** |
+| `tests/test_aaa_pass2.tscn` | PASS (on `medium` difficulty) | 0 | **PASS** |
+| `tests/test_m2_step4.tscn` | PASS (on `medium` difficulty) | 0 | **PASS** |
+| `tests/test_m3_step1.tscn` | Legacy pre-difficulty assertion (`max_hp >= 500`, Medium `BossSandWarden` = `396`) | 1 | **FAIL (LEGACY)** |
+| Live GPU proof (`1280x720`) | `AI_BRIDGE/VISUAL_REVIEW/props_ground_hud_proof.png` (8 tiles, `L04_BOAT_COUNT=1`) | 0 | **CAPTURED** |

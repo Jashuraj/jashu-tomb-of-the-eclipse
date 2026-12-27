@@ -332,28 +332,28 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 TURRET CONTROL"
+      "hud_label": "CHECKPOINT — TURRET CONTROL"
     },
     {
       "id": "s1r_l09_cp_2",
       "x": 64.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 OBELISK RAMP"
+      "hud_label": "CHECKPOINT — OBELISK RAMP"
     },
     {
       "id": "s1r_l09_w2_cp",
       "x": 128.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 EAST BENCH"
+      "hud_label": "CHECKPOINT — EAST BENCH"
     },
     {
       "id": "s1r_l09_w3_cp",
       "x": 231.7,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 CRANE BRIDGE"
+      "hud_label": "CHECKPOINT — CRANE BRIDGE"
     }
   ],
   "pickups": {
@@ -511,35 +511,38 @@
       "id": "l09_breach_1",
       "archetype": "breacher_shotgun",
       "x": 68.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 135
     },
     {
       "id": "l09_shield_1",
       "archetype": "ironwing_shield",
       "x": 92.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 150
     },
     {
       "id": "l09_sniper_1",
       "archetype": "ironwing_rifle",
       "x": 98.0,
       "y": 2.2,
-      "z": -4.0
+      "z": -4.0,
+      "hp": 100
     },
     {
       "id": "w2_l09_e1",
       "archetype": "ironwing_shield",
       "x": 142.0,
       "y": 0.12,
-      "hp": 125,
+      "hp": 150,
       "gate_unlock_id": "W2_L09_Gate"
     },
     {
       "id": "w2_l09_e2",
       "archetype": "ironwing_rifle",
-      "x": 156.0,
+      "x": 153.0,
       "y": 2.2,
-      "hp": 85,
+      "hp": 100,
       "gate_unlock_id": "W2_L09_Gate",
       "z": -3.6
     },
@@ -548,7 +551,7 @@
       "archetype": "breacher_shotgun",
       "x": 174.0,
       "y": 0.72,
-      "hp": 115,
+      "hp": 135,
       "gate_unlock_id": "W2_L09_Gate"
     },
     {
@@ -556,7 +559,7 @@
       "archetype": "saboteur_grenadier",
       "x": 184.0,
       "y": 0.72,
-      "hp": 95,
+      "hp": 110,
       "gate_unlock_id": "W2_L09_Gate"
     },
     {
@@ -564,7 +567,7 @@
       "archetype": "ironwing_rifle",
       "x": 252.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 100,
       "gate_unlock_id": "W3_L09_ExitGate",
       "z": -3.6
     },
@@ -573,7 +576,7 @@
       "archetype": "breacher_shotgun",
       "x": 261.2,
       "y": 0.12,
-      "hp": 115,
+      "hp": 135,
       "gate_unlock_id": "W3_L09_ExitGate"
     },
     {
@@ -581,7 +584,7 @@
       "archetype": "saboteur_grenadier",
       "x": 274.2,
       "y": 0.12,
-      "hp": 95,
+      "hp": 110,
       "gate_unlock_id": "W3_L09_ExitGate"
     },
     {
@@ -589,7 +592,7 @@
       "archetype": "ironwing_shield",
       "x": 288.2,
       "y": 0.42,
-      "hp": 125,
+      "hp": 150,
       "gate_unlock_id": "W3_L09_ExitGate"
     },
     {
@@ -597,7 +600,7 @@
       "archetype": "ironwing_rifle",
       "x": 300.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 100,
       "gate_unlock_id": "W3_L09_ExitGate",
       "z": -3.6
     }
@@ -681,7 +684,7 @@
       "id": "L09_BoulderDecor",
       "asset": "res://assets/sprites/props/prop_boulder.png",
       "position": [
-        48.0,
+        42.5,
         0.726,
         -1.85
       ],

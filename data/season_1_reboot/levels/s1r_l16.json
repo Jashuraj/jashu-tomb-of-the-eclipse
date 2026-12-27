@@ -154,14 +154,14 @@
       "x": 8.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SUMMIT RIDGE"
+      "hud_label": "CHECKPOINT — SUMMIT RIDGE"
     },
     {
       "id": "s1r_l16_cp_2",
       "x": 39.5,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 OATH ARENA"
+      "hud_label": "CHECKPOINT — OATH ARENA"
     }
   ],
   "oath_stone": {
@@ -169,31 +169,31 @@
     "y": 0.0,
     "betrayal_beats": [
       {
-        "evidence_title": "OATH TRUTH 1 \u2014 DRUGGED DRINK",
+        "evidence_title": "OATH TRUTH 1 — DRUGGED DRINK",
         "speaker": "Oath Stone",
         "line": "Tariq slipped poison into your cup before you reached the summit.",
         "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_01_8d87e27e.ogg"
       },
       {
-        "evidence_title": "OATH TRUTH 2 \u2014 ALTERED MEMORIES",
+        "evidence_title": "OATH TRUTH 2 — ALTERED MEMORIES",
         "speaker": "Oath Stone",
         "line": "He tampered with your earlier Stone Recall echoes to steer you straight here.",
         "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_02_f3f62871.ogg"
       },
       {
-        "evidence_title": "OATH TRUTH 3 \u2014 DEATH ORDER",
+        "evidence_title": "OATH TRUTH 3 — DEATH ORDER",
         "speaker": "Oath Stone",
-        "line": "He signed the order Rashid carried \u2014 Jashu was never meant to leave alive.",
+        "line": "He signed the order Rashid carried — Jashu was never meant to leave alive.",
         "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_03_ea1a5352.ogg"
       },
       {
-        "evidence_title": "OATH TRUTH 4 \u2014 KAREEM FRAMED",
+        "evidence_title": "OATH TRUTH 4 — KAREEM FRAMED",
         "speaker": "Oath Stone",
         "line": "Tariq framed Kareem from the start to hide who paid for the gunship.",
         "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_04_b2201843.ogg"
       },
       {
-        "evidence_title": "OATH TRUTH 5 \u2014 EXPLOSIVES RIGGED",
+        "evidence_title": "OATH TRUTH 5 — EXPLOSIVES RIGGED",
         "speaker": "Dr. Tariq",
         "line": "Charges are set along the mouth! Stay down with your forgotten king!",
         "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_05_dc9d0c3e.ogg"
@@ -302,19 +302,22 @@
       "id": "l16_husk_1",
       "archetype": "linen_husk",
       "x": 98.5,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 165
     },
     {
       "id": "l16_crawler_1",
       "archetype": "tomb_crawler",
       "x": 104.5,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 150
     },
     {
       "id": "l16_khopesh_1",
       "archetype": "khopesh_guardian",
       "x": 110.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 220
     }
   ],
   "story_beats": [
@@ -368,7 +371,7 @@
       "id": "L16_BrazierA",
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
-        22.0,
+        19.0,
         0.676,
         -1.65
       ],

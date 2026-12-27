@@ -264,3 +264,42 @@
   - Live proof: `AI_BRIDGE/VISUAL_REVIEW/egyptian_hud_v2_sheet.png`.
 - **AAA Brief for ChatGPT:** Created `AI_BRIDGE/AAA_GAME_DESIGN_BRIEF_FOR_CHATGPT.md` documenting all 75 props, 26 backgrounds, 29 music tracks (including 10 tiny `<0.3 MB` synth tracks needing full orchestral replacement), and full L01–L16 layout inventory.
 - **Protections Verified:** `D08` untouched, `jashu_sheet.png` unchanged, `T-034` absent, `user_approved: false`.
+
+
+---
+
+## T-045 Batch Fixes, New Props, Grounding Sweep & ChatGPT Code Review Request (2026-12-27)
+
+- **Branch:** `ai/season1-production` (built on `481c241ee0c2568615b022970da9a1c235d39f6a`)
+- **Engine / Renderer:** Godot `4.7.2.stable.official.ed1daf0bf`, `gl_compatibility`
+- **Protections Verified:** `D08` untouched (unstaged), `jashu_sheet.png` SHA256 intact, `T-034` absent, `user_approved: false`.
+
+### Changes Delivered
+1. **New Creator Props Integrated & Grounded:**
+   - `assets/sprites/props/prop_lever.png` (`360x295`), `prop_lever_pulled.png` (`360x295`), `prop_keeper_flame_statue.png` (`478x600`) extracted cleanly from `raw_art/STORY NOVELS/` (chroma-keyed, watermark removed, pixel-locked).
+   - `scenes/interactables/lever_mechanism.gd`: replaced hardcoded `0.72` Y offset with texture height * `0.0038 * 0.5` (`0.56 m`) flush floor grounding.
+   - `scenes/interactables/keeper_flame_statue.gd`: updated `ANCIENT_STATUE`/`MUSEUM_STATUE` to `ps=0.0052`, `sprite_y=1.56`, twin flames `(-0.99, 2.727, 0.14)` / `(1.008, 2.724, 0.14)`, chest seal `(-0.028, 2.055, 0.18)`.
+2. **Enemy Ledge-Fall & Softlock Fix (L03–L16):**
+   - `systems/combat_director.gd`: widened `clamp_vx_to_edges()` lookahead (`maxf(look_dist, absf(vx) * delta + 0.65)`).
+   - Applied `CombatDirector.clamp_vx_to_edges()` right before `move_and_slide()` across all 10 ground/boss enemy scripts (`smuggler_melee`, `knife_flanker`, `ironwing_shield`, `breacher_shotgun`, `cultist_brute`, `saboteur_grenadier`, `mummy_enemy`, `scarab_swarm`, `boss_duelist`, `boss_sand_warden`).
+   - `scenes/levels/s1_reboot/s1r_level_base.gd`: added `_sweep_fallen_enemies()` in `_physics_process()` and `kill_y` filtering inside `get_alive_enemy_count()` / `_has_active_nearby_enemy()` so no fallen enemy ever softlocks exits with `1 hostile left`.
+3. **Full Prop Grounding Audit & Fixes (`L03–L16`):**
+   - Extended script audit verified 0 ungrounded/gap-floating props remaining after fixing 12 items: `L03 Trench_WoodBraceA`, `L04 Rig_Bollard`, `L07 L07_CampTent`, `L08 W3_L08_Prop2`, `L09 L09_BoulderDecor`, `L10 W2_L10_Prop2`, `L11 L11_WoodBrace` + `W2_L11_Prop4`, `L12 W2_L12_Prop4`, `L13 W2_L13_Prop2` + `L13_VisionGoldenCup`, `L16 L16_BrazierA`. Nudged `L09 w2_l09_e2` over `CutStone_Trench`.
+4. **Storytelling VO Cutoff Fix (`ui/comic_player/comic_sequence_player.gd`):**
+   - Tracked `_vo_was_busy` + `_vo_tail_elapsed` so auto-advance and slide fade hold until VO actually finishes plus `0.45 s` tail (with `maxf(dur + 18.0, 40.0)` safety cap).
+5. **Story/NPC Parity Fixes:**
+   - `data/season_1_reboot/levels/s1r_l04.json`: removed duplicate `Vault_ExitBoat` prop (verified `L04_BOAT_COUNT=1`); added `flee_on_beat="l04_flee"`, `flee_target_x=314.0`, `flee_speed=7.4` on Kareem.
+   - `scenes/levels/s1_reboot/s1r_level_base.gd`: added `_fleeing_npcs` / `_update_fleeing_npcs()` triggered by story beats (animates walk sprint rightward and hides at exit).
+   - `data/season_1_reboot/levels/s1r_l03.json`: added Nour (`x=41.5, y=0.0`) standing visibly beside `Roof_MetroBg` train (note: L02 is Cairo Museum and already has 3 Nour sprites; trains are in L03 Night Viaduct).
+6. **Gradual Difficulty Ramp (`s1r_l03..l16.json`):**
+   - Scaled non-boss enemy HP monotonically from `0.86x` (L03) to `1.56x` (L16) rounded to nearest `5`, keeping bosses and `DifficultyConfig` intact.
+7. **Android Touch HUD Layout (`ui/hud_main.tscn`, `ui/hud_main.gd`):**
+   - Widened `ActionArc` (`360x286`) and enlarged `DirectionPadAnchor` (`88x88` arrows).
+   - Arranged right thumb arc cleanly (`RELOAD`, `CRAFT`, `CYCLE`, `PARRY`, `JUMP`, `POWER`, `SHOOT`, `DODGE`, `SLASH`).
+   - Moved `< TGT` and `TGT >` cleanly above `ActionArc` (`offset_top=-340, offset_bottom=-298`, zero overlap verified by test).
+
+### Visual Proof & Tests
+- Proof sheet: `AI_BRIDGE/VISUAL_REVIEW/props_ground_hud_proof.png` (8 live `gl_compatibility` tiles).
+- New regression suite: `tests/test_batch_fixes.tscn` (`15/15 PASS`, `EXIT=0`).
+- **13/14 suites PASS (`EXIT=0`)**. Known legacy mismatch: `tests/test_m3_step1.tscn` (`EXIT=1`, expects `BossSandWarden.max_hp >= 500`, Medium returns `396`).
+- **Request to ChatGPT:** Please review this commit's GDScript/JSON diff (combat edge clamp, `_sweep_fallen_enemies`, VO hold, NPC flee, difficulty ramp, HUD layout) and log any bugs or follow-ups in `AI_BRIDGE/CHATGPT_REVIEW.md`.

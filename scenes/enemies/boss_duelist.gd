@@ -714,6 +714,7 @@ func _physics_process(delta: float) -> void:
 				_combo_remaining = maxi(0, _enrage_combo_chain - 1)
 			force_attack(_attack_count % 2 == 0)
 
+	velocity.x = CombatDirector.clamp_vx_to_edges(self, velocity.x, 0.88)
 	move_and_slide()
 	global_position.z = 0.0
 	global_position.x = clampf(global_position.x, arena_min_x, arena_max_x)

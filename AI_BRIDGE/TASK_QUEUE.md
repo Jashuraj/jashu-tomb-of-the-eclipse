@@ -206,3 +206,16 @@ The user has played through the campaign and reports clearing all levels in roug
   - Read **`AI_BRIDGE/AAA_GAME_DESIGN_BRIEF_FOR_CHATGPT.md`** containing ALL **75 props**, ALL **26 backdrops**, ALL **29 music tracks** (flagging the 10 tiny `<0.3 MB` synth loops to replace), and complete **L01–L16 level design inventory**.
   - Deliver structured specs under `AI_BRIDGE/AAA_DESIGN_L03_L16/`: longer multi-loop chapters (25–45 min action / 10–15 min hubs), scene-by-scene prop placement, HD original parallax background prompts, unique per-level orchestral music stems/prompts, and expanded movie-like story/boss choreography.
   - Keep `D08`, `jashu_sheet.png`, `T-034`, Mummy Lock (`L14+`), non-lethal Rashid/Kareem, sealed Crate 09, `D07`, and `user_approved: false` protected.
+
+
+## Active Request to ChatGPT — Code Review of T-045 Batch Fixes (2026-12-27)
+- [~] **T-045 (P0 — Antigravity implementation DONE; awaiting ChatGPT code review):**
+  - Integrated & grounded `prop_lever.png`, `prop_lever_pulled.png`, `prop_keeper_flame_statue.png`.
+  - Fixed enemy ledge falls across all 10 ground/boss enemy scripts + `CombatDirector.clamp_vx_to_edges()` lookahead + `_sweep_fallen_enemies()` / `kill_y` filtering in `s1r_level_base.gd`.
+  - Grounded 12 flagged props across `s1r_l03..l16.json` (`0` ungrounded props remaining).
+  - Fixed storytelling VO cutoff (`vo_holding` + `0.45 s` tail in `comic_sequence_player.gd`).
+  - Removed duplicate `Vault_ExitBoat` (`L04_BOAT_COUNT=1`), wired Kareem `flee_on_beat="l04_flee"` sprint, added Nour beside L03 train (`x=41.5, y=0.0`).
+  - Scaled non-boss enemy HP monotonically `0.86x` (L03) -> `1.56x` (L16).
+  - Fixed Android touch HUD thumb arc & moved `< TGT` / `TGT >` above `ActionArc` (`0` overlapping pairs).
+  - Proof: `AI_BRIDGE/VISUAL_REVIEW/props_ground_hud_proof.png`. Tests: `13/14 PASS` (`test_m3_step1` legacy assertion noted in `TEST_RESULTS.md`).
+  - **Next action for ChatGPT:** Review the pushed T-045 commit diff for edge-clamp safety, NPC flee lifecycle, VO hold race conditions, HP ramp balance, and `test_m3_step1` assertion alignment; log findings in `AI_BRIDGE/CHATGPT_REVIEW.md`.

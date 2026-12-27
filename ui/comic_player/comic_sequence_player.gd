@@ -25,6 +25,8 @@ var _replay_mode: bool = false
 var _slide_index: int = 0
 var _slide_elapsed: float = 0.0
 var _slide_display_dur: float = 6.0
+var _vo_was_busy: bool = false
+var _vo_tail_elapsed: float = 0.0
 var _knock_played: bool = false
 var _paused: bool = false
 var _finished: bool = false
@@ -215,14 +217,23 @@ func _process(delta: float) -> void:
 			_knock_played = true
 			AudioManager.play_sfx(&"crate_knock_three", 0.0, 2.5)
 
+	var vo_busy: bool = AudioManager._can_submit_playback() and ((AudioManager._vo_player != null and AudioManager._vo_player.playing) or _panel_vo_active)
+	if vo_busy:
+		_vo_was_busy = true
+		_vo_tail_elapsed = 0.0
+	elif _vo_was_busy:
+		_vo_tail_elapsed += delta
+	var vo_holding: bool = _vo_was_busy and (vo_busy or _vo_tail_elapsed < 0.45)
+	var safety_cap: float = maxf(dur + 18.0, 40.0)
+
 	var fade_alpha: float = 0.0
 	if _slide_elapsed < 0.35:
 		fade_alpha = 1.0 - (_slide_elapsed / 0.35)
-	elif _auto_play and dur - _slide_elapsed < 0.35:
+	elif _auto_play and not vo_holding and dur - _slide_elapsed < 0.35:
 		fade_alpha = 1.0 - ((dur - _slide_elapsed) / 0.35)
 	fade_rect.color.a = clampf(fade_alpha, 0.0, 1.0)
 
-	if _auto_play and _slide_elapsed >= dur:
+	if _auto_play and ((_slide_elapsed >= dur and not vo_holding) or _slide_elapsed >= safety_cap):
 		_show_slide(_slide_index + 1)
 
 
@@ -341,6 +352,8 @@ func _show_slide(idx: int) -> void:
 		return
 	_slide_index = idx
 	_slide_elapsed = 0.0
+	_vo_was_busy = false
+	_vo_tail_elapsed = 0.0
 	_knock_played = false
 	slide_progress.value = 0.0
 	var entry: Dictionary = _scenes[idx]

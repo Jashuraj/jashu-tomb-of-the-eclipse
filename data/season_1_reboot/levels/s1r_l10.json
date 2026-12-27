@@ -4,7 +4,7 @@
     "season_num": 1,
     "slug": "iron_wing_down",
     "title": "IRON WING DOWN",
-    "location": "Aswan Quarry \u2014 Gunship Pit",
+    "location": "Aswan Quarry — Gunship Pit",
     "objective_start": "DISABLE PYLON & DOWN THE GUNSHIP RIG",
     "ending_question": "Who sent this machine to guard the quarry?",
     "ending_summary": "Aswan Quarry Gunship Rig arena with overhead chain, flanking ledge, cover walls, power-routing lever, and post-boss collapsing crane escape (subtle D09 Cairo funding tag).",
@@ -375,33 +375,33 @@
       "x": 17.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT \u2014 PIT ENTRY"
+      "hud_label": "CHECKPOINT — PIT ENTRY"
     },
     {
       "id": "s1r_l10_cp_2",
       "x": 81.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 CRANE BRIDGE"
+      "hud_label": "CHECKPOINT — CRANE BRIDGE"
     },
     {
       "id": "s1r_l10_w2_cp",
       "x": 126.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 GANTRY RUN"
+      "hud_label": "CHECKPOINT — GANTRY RUN"
     },
     {
       "id": "s1r_l10_w3_cp",
       "x": 229.7,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 EVAC RAMP"
+      "hud_label": "CHECKPOINT — EVAC RAMP"
     }
   ],
   "collapsing_escape": {
     "trigger": "boss_defeated",
-    "toast": "CRANE COLLAPSING \u2014 SPRINT TO THE SHAFT!",
+    "toast": "CRANE COLLAPSING — SPRINT TO THE SHAFT!",
     "speaker": "Jashu",
     "line": "The wreck snapped the crane cables! Cross the gantry before it drops!",
     "camera_trauma": 0.48,
@@ -572,7 +572,7 @@
       "archetype": "ironwing_shield",
       "x": 140.0,
       "y": 0.12,
-      "hp": 125,
+      "hp": 155,
       "gate_unlock_id": "W2_L10_Gate"
     },
     {
@@ -580,7 +580,7 @@
       "archetype": "ironwing_rifle",
       "x": 154.0,
       "y": 2.2,
-      "hp": 85,
+      "hp": 105,
       "gate_unlock_id": "W2_L10_Gate",
       "z": -3.6
     },
@@ -589,7 +589,7 @@
       "archetype": "breacher_shotgun",
       "x": 172.0,
       "y": 0.62,
-      "hp": 115,
+      "hp": 145,
       "gate_unlock_id": "W2_L10_Gate"
     },
     {
@@ -597,7 +597,7 @@
       "archetype": "cultist_brute",
       "x": 185.0,
       "y": 0.12,
-      "hp": 165,
+      "hp": 205,
       "gate_unlock_id": "W2_L10_Gate"
     },
     {
@@ -605,7 +605,7 @@
       "archetype": "ironwing_rifle",
       "x": 254.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 105,
       "gate_unlock_id": "W3_L10_ExitGate",
       "z": -3.6
     },
@@ -614,7 +614,7 @@
       "archetype": "breacher_shotgun",
       "x": 259.2,
       "y": 0.42,
-      "hp": 115,
+      "hp": 145,
       "gate_unlock_id": "W3_L10_ExitGate"
     },
     {
@@ -622,7 +622,7 @@
       "archetype": "cultist_brute",
       "x": 272.2,
       "y": 0.42,
-      "hp": 165,
+      "hp": 205,
       "gate_unlock_id": "W3_L10_ExitGate"
     },
     {
@@ -630,7 +630,7 @@
       "archetype": "ironwing_shield",
       "x": 286.2,
       "y": 0.12,
-      "hp": 125,
+      "hp": 155,
       "gate_unlock_id": "W3_L10_ExitGate"
     },
     {
@@ -638,7 +638,7 @@
       "archetype": "ironwing_rifle",
       "x": 298.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 105,
       "gate_unlock_id": "W3_L10_ExitGate",
       "z": -3.6
     }
@@ -663,7 +663,7 @@
       "id": "l10_cairo_tag",
       "x_trigger": 107.0,
       "speaker": "Nour",
-      "line": "That radio tag isn't local \u2014 its funding seal came straight out of Cairo.",
+      "line": "That radio tag isn't local — its funding seal came straight out of Cairo.",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_cairo_tag_9cb2fa9a.ogg"
     }
   ],
@@ -766,7 +766,7 @@
       "id": "W2_L10_Prop2",
       "asset": "res://assets/sprites/props/prop_mine_cart.png",
       "position": [
-        149.0,
+        146.2,
         0.626,
         -1.8
       ],

@@ -367,28 +367,28 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 43\u00b0 HALL"
+      "hud_label": "CHECKPOINT — 43° HALL"
     },
     {
       "id": "s1r_l08_cp_2",
       "x": 88.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 MURAL CHAMBER"
+      "hud_label": "CHECKPOINT — MURAL CHAMBER"
     },
     {
       "id": "s1r_l08_w2_cp",
       "x": 130.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 OBLIQUE HALL"
+      "hud_label": "CHECKPOINT — OBLIQUE HALL"
     },
     {
       "id": "s1r_l08_w3_cp",
       "x": 233.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SEALED STAIR"
+      "hud_label": "CHECKPOINT — SEALED STAIR"
     }
   ],
   "pickups": {
@@ -545,27 +545,30 @@
       "id": "l08_brute_1",
       "archetype": "cultist_brute",
       "x": 45.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 190
     },
     {
       "id": "l08_gren_1",
       "archetype": "saboteur_grenadier",
       "x": 85.0,
-      "y": 0.12
+      "y": 0.12,
+      "hp": 110
     },
     {
       "id": "l08_sniper_1",
       "archetype": "ironwing_rifle",
       "x": 96.0,
       "y": 2.2,
-      "z": -4.0
+      "z": -4.0,
+      "hp": 95
     },
     {
       "id": "w2_l08_e1",
       "archetype": "scarab_swarm",
       "x": 144.0,
       "y": 0.12,
-      "hp": 70,
+      "hp": 80,
       "gate_unlock_id": "W2_L08_Gate"
     },
     {
@@ -573,7 +576,7 @@
       "archetype": "ironwing_shield",
       "x": 158.0,
       "y": 0.12,
-      "hp": 125,
+      "hp": 140,
       "gate_unlock_id": "W2_L08_Gate"
     },
     {
@@ -581,7 +584,7 @@
       "archetype": "saboteur_grenadier",
       "x": 176.0,
       "y": 0.12,
-      "hp": 95,
+      "hp": 110,
       "gate_unlock_id": "W2_L08_Gate"
     },
     {
@@ -589,7 +592,7 @@
       "archetype": "cultist_brute",
       "x": 187.0,
       "y": 0.62,
-      "hp": 165,
+      "hp": 190,
       "gate_unlock_id": "W2_L08_Gate"
     },
     {
@@ -597,7 +600,7 @@
       "archetype": "ironwing_shield",
       "x": 258.7,
       "y": 0.57,
-      "hp": 125,
+      "hp": 140,
       "gate_unlock_id": "W3_L08_ExitGate"
     },
     {
@@ -605,7 +608,7 @@
       "archetype": "saboteur_grenadier",
       "x": 263.2,
       "y": 0.57,
-      "hp": 95,
+      "hp": 110,
       "gate_unlock_id": "W3_L08_ExitGate"
     },
     {
@@ -613,7 +616,7 @@
       "archetype": "cultist_brute",
       "x": 276.2,
       "y": 0.57,
-      "hp": 165,
+      "hp": 190,
       "gate_unlock_id": "W3_L08_ExitGate"
     },
     {
@@ -621,7 +624,7 @@
       "archetype": "scarab_swarm",
       "x": 290.2,
       "y": 0.57,
-      "hp": 70,
+      "hp": 80,
       "gate_unlock_id": "W3_L08_ExitGate"
     },
     {
@@ -629,7 +632,7 @@
       "archetype": "ironwing_shield",
       "x": 302.2,
       "y": 0.12,
-      "hp": 125,
+      "hp": 140,
       "gate_unlock_id": "W3_L08_ExitGate"
     }
   ],
@@ -645,7 +648,7 @@
       "id": "l08_mural",
       "x_trigger": 93.0,
       "speaker": "Nour",
-      "line": "Look at Spell 30B on the back of Shard 2 \u2014 it's carved backwards!",
+      "line": "Look at Spell 30B on the back of Shard 2 — it's carved backwards!",
       "vo_path": "res://assets/audio/voice/s1/unified/l08_mural_1c8f19c2.ogg"
     }
   ],
@@ -874,8 +877,8 @@
       "id": "W3_L08_Prop2",
       "asset": "res://assets/sprites/props/prop_stela.png",
       "position": [
-        255.2,
-        1.375,
+        258.5,
+        1.825,
         -2.35
       ],
       "scale": 0.00358,

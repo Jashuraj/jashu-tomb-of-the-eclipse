@@ -4,7 +4,7 @@
     "season_num": 1,
     "slug": "the_sand_warden",
     "title": "THE SAND WARDEN",
-    "location": "Bent Pyramid \u2014 Boss Arena",
+    "location": "Bent Pyramid — Boss Arena",
     "objective_start": "DEFEAT THE SAND WARDEN",
     "ending_question": "What is hiding deeper inside the tomb?",
     "ending_summary": "Provisional Boss 1 arena. Deep claw marks carved inside sealed stone (hint #1, zero mummies).",
@@ -329,28 +329,28 @@
       "x": 22.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 WARDEN GATE"
+      "hud_label": "CHECKPOINT — WARDEN GATE"
     },
     {
       "id": "s1r_l06_cp_2",
       "x": 82.5,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 CLAW ARCH"
+      "hud_label": "CHECKPOINT — CLAW ARCH"
     },
     {
       "id": "s1r_l06_w2_cp",
       "x": 112.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 SCARAB VAULT"
+      "hud_label": "CHECKPOINT — SCARAB VAULT"
     },
     {
       "id": "s1r_l06_w3_cp",
       "x": 215.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 ESCAPE RAMP"
+      "hud_label": "CHECKPOINT — ESCAPE RAMP"
     }
   ],
   "pickups": {
@@ -506,7 +506,7 @@
       "archetype": "scarab_swarm",
       "x": 126.0,
       "y": 0.12,
-      "hp": 70,
+      "hp": 75,
       "gate_unlock_id": "W2_L06_Gate"
     },
     {
@@ -514,7 +514,7 @@
       "archetype": "scarab_swarm",
       "x": 140.0,
       "y": 0.57,
-      "hp": 70,
+      "hp": 75,
       "gate_unlock_id": "W2_L06_Gate"
     },
     {
@@ -522,7 +522,7 @@
       "archetype": "cultist_brute",
       "x": 158.0,
       "y": 0.57,
-      "hp": 165,
+      "hp": 170,
       "gate_unlock_id": "W2_L06_Gate"
     },
     {
@@ -530,7 +530,7 @@
       "archetype": "ironwing_rifle",
       "x": 168.0,
       "y": 2.2,
-      "hp": 85,
+      "hp": 90,
       "gate_unlock_id": "W2_L06_Gate",
       "z": -3.6
     },
@@ -539,7 +539,7 @@
       "archetype": "scarab_swarm",
       "x": 236.7,
       "y": 0.47,
-      "hp": 70,
+      "hp": 75,
       "gate_unlock_id": "W3_L06_ExitGate"
     },
     {
@@ -547,7 +547,7 @@
       "archetype": "cultist_brute",
       "x": 245.2,
       "y": 0.47,
-      "hp": 165,
+      "hp": 170,
       "gate_unlock_id": "W3_L06_ExitGate"
     },
     {
@@ -555,7 +555,7 @@
       "archetype": "ironwing_rifle",
       "x": 258.2,
       "y": 2.2,
-      "hp": 85,
+      "hp": 90,
       "gate_unlock_id": "W3_L06_ExitGate",
       "z": -3.6
     },
@@ -564,7 +564,7 @@
       "archetype": "scarab_swarm",
       "x": 272.2,
       "y": 0.12,
-      "hp": 70,
+      "hp": 75,
       "gate_unlock_id": "W3_L06_ExitGate"
     },
     {
@@ -572,7 +572,7 @@
       "archetype": "scarab_swarm",
       "x": 284.2,
       "y": 0.12,
-      "hp": 70,
+      "hp": 75,
       "gate_unlock_id": "W3_L06_ExitGate"
     }
   ],
@@ -581,7 +581,7 @@
       "id": "l06_engage",
       "x_trigger": 28.0,
       "speaker": "Jashu",
-      "line": "Watch its shield slam \u2014 wait for the amber spark to deflect!",
+      "line": "Watch its shield slam — wait for the amber spark to deflect!",
       "triggers_boss": true,
       "vo_path": "res://assets/audio/voice/s1/unified/l06_engage_e1141510.ogg"
     },
