@@ -1,14 +1,44 @@
 extends Node
-## Global scene transition & dynamic eclipse loading overlay.
-## Uses threaded scene loading so the counter-rotating eclipse ring, corona pulse,
-## orbiting embers, and progress bar animate smoothly instead of freezing on heavy loads.
+## Global scene transition & cinematic realistic loading screen.
+## Uses threaded scene loading over a full-bleed photorealistic eclipse temple backdrop,
+## destination-aware chapter title, spoiler-free expedition tip, slim bronze/gold progress bar,
+## and a compact spinning eclipse emblem. Zero cost during gameplay (hidden when idle).
 
 signal transition_started(target_path: String)
 signal transition_finished(target_path: String)
 
 const DEFAULT_FADE_DURATION: float = 0.36
-const GOLD_RING_COLOR: Color = Color(0.86, 0.68, 0.34, 1.0)
-const OBSIDIAN_BLACK: Color = Color(0.02, 0.024, 0.035, 1.0)
+const OBSIDIAN_BLACK: Color = Color(0.025, 0.020, 0.015, 1.0)
+const BG_TEX_PATH: String = "res://assets/sprites/ui/transition_loading_bg.jpg"
+
+const SCENE_LABELS: Dictionary = {
+	"title_screen": ["SANCTUARY", "MAIN MENU"],
+	"intro_sequence": ["PROLOGUE", "BEFORE PIER NINE"],
+	"s1r_l01_pier_nine": ["LEVEL 01", "PIER NINE"],
+	"s1r_l02_hall_of_erased_faces": ["LEVEL 02", "HALL OF ERASED FACES"],
+	"s1r_l03": ["LEVEL 03", "THE VIADUCT CHASE"],
+	"s1r_l04": ["LEVEL 04", "THE AUCTION SHIP"],
+	"s1r_l05": ["LEVEL 05", "THE BENT PASSAGE"],
+	"s1r_l06": ["LEVEL 06", "TWO DOORS"],
+	"s1r_l07": ["LEVEL 07", "THE ANGLE BREAKS"],
+	"s1r_l08": ["LEVEL 08", "RED DUST WORKBENCH"],
+	"s1r_l09": ["LEVEL 09", "RED PYRAMID"],
+	"s1r_l10": ["LEVEL 10", "ASWAN QUARRY"],
+	"s1r_l11": ["LEVEL 11", "PINK STONE ECHO"],
+	"s1r_l12": ["LEVEL 12", "BARGE ON THE NILE"],
+	"s1r_l13": ["LEVEL 13", "QUARRY KILN"],
+	"s1r_l14": ["LEVEL 14", "GRANITE CAGE"],
+	"s1r_l15": ["LEVEL 15", "CLIMB TO MEFKAT"],
+	"s1r_l16": ["LEVEL 16", "THE OATH STONE"],
+}
+
+const TIPS: Array[String] = [
+	"Watch weathered ledges and stone grooves for safe climbing and wall-run lines.",
+	"Reload behind cover before stepping into open courtyards or elevated sightlines.",
+	"Use Stone Recall near carved reliefs to uncover erased clues and seals.",
+	"Adjust graphics quality, difficulty, or Touch HUD layout anytime in Settings.",
+	"Keeper Flames mark safe checkpoints along longer chapters.",
+]
 
 var is_transitioning: bool = false
 var _token: int = 0
@@ -18,19 +48,26 @@ var _threaded_token: int = -1
 var _load_progress: Array = [0.0]
 var _display_progress: float = 0.0
 var _load_elapsed: float = 0.0
+var _tip_index: int = 0
 
 var _canvas: CanvasLayer = null
 var _fade_rect: ColorRect = null
-var _center_holder: VBoxContainer = null
-var _ring_node: _EclipseLoaderGraphic = null
+var _screen_root: Control = null
+var _bg_tex: TextureRect = null
+var _chapter_eyebrow: Label = null
+var _chapter_title: Label = null
+var _tip_lbl: Label = null
+var _progress_bar: ProgressBar = null
+var _ring_node: _EclipseEmblem = null
 var _status_lbl: Label = null
+var _pct_lbl: Label = null
 var _tween: Tween = null
 
 
-class _EclipseLoaderGraphic extends Control:
+class _EclipseEmblem extends Control:
 	var ring_alpha: float = 0.0:
 		set(v):
-			ring_alpha = v
+			ring_alpha = clampf(v, 0.0, 1.0)
 			queue_redraw()
 	var time_sec: float = 0.0:
 		set(v):
@@ -45,50 +82,14 @@ class _EclipseLoaderGraphic extends Control:
 		if ring_alpha <= 0.01:
 			return
 		var center: Vector2 = size * 0.5
-		var base_r: float = minf(size.x, size.y) * 0.36
-		var pulse: float = 0.5 + 0.5 * sin(time_sec * 3.6)
-		var outer_r: float = base_r * (1.0 + 0.045 * pulse)
-
-		# Soft layered solar corona bloom (pure lightweight circles, gl_compatibility safe).
-		for layer_i: int in 4:
-			var frac: float = float(layer_i + 1) / 4.0
-			var bloom_r: float = outer_r * (1.0 + frac * 0.42)
-			var bloom_a: float = ring_alpha * (0.11 - frac * 0.022) * (0.75 + 0.25 * pulse)
-			draw_circle(center, bloom_r, Color(0.95, 0.72, 0.30, maxf(bloom_a, 0.0)))
-
-		# Counter-rotating outer astrolabe dial ring with 12 carved gold ticks.
-		var tick_rot: float = -time_sec * 0.95
-		draw_arc(center, outer_r * 1.18, 0.0, TAU, 56, Color(0.78, 0.62, 0.32, ring_alpha * 0.26), 1.4, true)
-		for ti: int in 12:
-			var ang: float = tick_rot + float(ti) * (TAU / 12.0)
-			var major: bool = (ti % 3 == 0)
-			var r0: float = outer_r * (1.08 if major else 1.13)
-			var r1: float = outer_r * (1.27 if major else 1.22)
-			var dir := Vector2(cos(ang), sin(ang))
-			draw_line(center + dir * r0, center + dir * r1, Color(0.92, 0.76, 0.42, ring_alpha * (0.78 if major else 0.42)), 2.2 if major else 1.3, true)
-
-		# Background dim track + dual sweeping molten-gold eclipse arcs.
-		draw_arc(center, outer_r, 0.0, TAU, 56, Color(0.78, 0.64, 0.36, ring_alpha * 0.22), 2.0, true)
-		var spin_fast: float = time_sec * 3.4
-		draw_arc(center, outer_r, spin_fast, spin_fast + PI * 1.05, 36, Color(0.98, 0.80, 0.42, ring_alpha * 0.96), 3.4, true)
-		draw_arc(center, outer_r * 0.88, -spin_fast * 1.35, -spin_fast * 1.35 + PI * 0.72, 24, Color(1.0, 0.95, 0.78, ring_alpha * 0.70), 2.0, true)
-
-		# Progress crescent overlay around the rim when threaded loading advances.
+		var r: float = minf(size.x, size.y) * 0.40
+		draw_circle(center, r * 1.12, Color(0.95, 0.74, 0.34, ring_alpha * 0.14))
+		draw_arc(center, r, 0.0, TAU, 32, Color(0.82, 0.66, 0.36, ring_alpha * 0.28), 1.6, true)
+		var spin: float = time_sec * 3.6
+		draw_arc(center, r, spin, spin + PI * 1.05, 24, Color(0.98, 0.84, 0.48, ring_alpha * 0.96), 2.2, true)
+		draw_circle(center, r * 0.66, Color(0.03, 0.025, 0.02, ring_alpha))
 		if progress > 0.01:
-			draw_arc(center, outer_r * 1.34, -PI * 0.5, -PI * 0.5 + TAU * progress, 48, Color(0.96, 0.78, 0.38, ring_alpha * 0.90), 2.4, true)
-
-		# Dark eclipse inner disc shifted in smooth orbit for living shadow shimmer.
-		var wobble := Vector2(cos(time_sec * 2.2) * 2.8, sin(time_sec * 1.9) * 2.2)
-		draw_circle(center + wobble, base_r * 0.69, Color(0.015, 0.018, 0.028, ring_alpha))
-		draw_arc(center + wobble, base_r * 0.70, spin_fast + PI * 0.2, spin_fast + PI * 1.1, 24, Color(1.0, 0.90, 0.60, ring_alpha * 0.55), 1.4, true)
-
-		# 5 orbiting antique-gold eclipse embers.
-		for ei: int in 5:
-			var ea: float = time_sec * (1.8 + float(ei) * 0.32) + float(ei) * 1.25
-			var er: float = outer_r * (1.02 + 0.16 * sin(time_sec * 2.5 + float(ei) * 1.7))
-			var epos: Vector2 = center + Vector2(cos(ea), sin(ea)) * er
-			var ea_alpha: float = ring_alpha * (0.45 + 0.50 * (0.5 + 0.5 * sin(time_sec * 4.2 + float(ei))))
-			draw_circle(epos, 2.2 + float(ei % 2) * 0.9, Color(1.0, 0.88, 0.52, ea_alpha))
+			draw_arc(center, r * 1.24, -PI * 0.5, -PI * 0.5 + TAU * progress, 28, Color(1.0, 0.90, 0.58, ring_alpha * 0.78), 1.4, true)
 
 
 func _ready() -> void:
@@ -106,61 +107,231 @@ func _ready() -> void:
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(_fade_rect)
 
-	_center_holder = VBoxContainer.new()
-	_center_holder.name = "LoaderCenter"
-	_center_holder.set_anchors_preset(Control.PRESET_CENTER)
-	_center_holder.offset_left = -96.0
-	_center_holder.offset_top = -84.0
-	_center_holder.offset_right = 96.0
-	_center_holder.offset_bottom = 84.0
-	_center_holder.alignment = BoxContainer.ALIGNMENT_CENTER
-	_center_holder.add_theme_constant_override("separation", 10)
-	_center_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_canvas.add_child(_center_holder)
+	_screen_root = Control.new()
+	_screen_root.name = "RealisticLoadingScreen"
+	_screen_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_screen_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen_root.modulate.a = 0.0
+	_screen_root.visible = false
+	_canvas.add_child(_screen_root)
 
-	_ring_node = _EclipseLoaderGraphic.new()
+	# Full-bleed photorealistic Egyptian temple courtyard under a total solar eclipse.
+	_bg_tex = TextureRect.new()
+	_bg_tex.name = "Backdrop"
+	_bg_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bg_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(BG_TEX_PATH):
+		_bg_tex.texture = load(BG_TEX_PATH) as Texture2D
+	_screen_root.add_child(_bg_tex)
+
+	# Cinematic vertical vignette (pure GradientTexture2D, zero fragment shader cost).
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.24, 0.56, 0.84, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0.025, 0.020, 0.015, 0.62),
+		Color(0.025, 0.020, 0.015, 0.08),
+		Color(0.025, 0.020, 0.015, 0.14),
+		Color(0.020, 0.016, 0.012, 0.82),
+		Color(0.016, 0.012, 0.010, 0.96),
+	])
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.fill = GradientTexture2D.FILL_LINEAR
+	gtex.fill_from = Vector2(0.5, 0.0)
+	gtex.fill_to = Vector2(0.5, 1.0)
+	gtex.width = 8
+	gtex.height = 128
+
+	var scrim := TextureRect.new()
+	scrim.name = "CinemaScrim"
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scrim.stretch_mode = TextureRect.STRETCH_SCALE
+	scrim.texture = gtex
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen_root.add_child(scrim)
+
+	var header_font: Font = EclipseAAATheme.get_header_font()
+	var body_font: Font = EclipseAAATheme.get_body_font()
+
+	# Top-left destination title block.
+	var top_margin := MarginContainer.new()
+	top_margin.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top_margin.add_theme_constant_override("margin_left", 42)
+	top_margin.add_theme_constant_override("margin_top", 28)
+	top_margin.add_theme_constant_override("margin_right", 42)
+	top_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen_root.add_child(top_margin)
+
+	var title_col := VBoxContainer.new()
+	title_col.add_theme_constant_override("separation", 2)
+	title_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_margin.add_child(title_col)
+
+	_chapter_eyebrow = Label.new()
+	_chapter_eyebrow.name = "ChapterEyebrow"
+	_chapter_eyebrow.text = "SEASON I"
+	if header_font != null:
+		_chapter_eyebrow.add_theme_font_override("font", header_font)
+	_chapter_eyebrow.add_theme_font_size_override("font_size", 13)
+	_chapter_eyebrow.add_theme_color_override("font_color", Color(0.89, 0.75, 0.45, 0.92))
+	_chapter_eyebrow.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
+	_chapter_eyebrow.add_theme_constant_override("shadow_offset_y", 2)
+	title_col.add_child(_chapter_eyebrow)
+
+	_chapter_title = Label.new()
+	_chapter_title.name = "ChapterTitle"
+	_chapter_title.text = "THE SECOND CROWN"
+	if header_font != null:
+		_chapter_title.add_theme_font_override("font", header_font)
+	_chapter_title.add_theme_font_size_override("font_size", 28)
+	_chapter_title.add_theme_color_override("font_color", Color(0.97, 0.92, 0.79, 1.0))
+	_chapter_title.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.96))
+	_chapter_title.add_theme_constant_override("shadow_offset_y", 3)
+	title_col.add_child(_chapter_title)
+
+	# Bottom expedition tip, bronze/gold progress bar, compact eclipse emblem & percentage.
+	var bot_margin := MarginContainer.new()
+	bot_margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bot_margin.offset_top = -132.0
+	bot_margin.add_theme_constant_override("margin_left", 42)
+	bot_margin.add_theme_constant_override("margin_right", 42)
+	bot_margin.add_theme_constant_override("margin_bottom", 30)
+	bot_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen_root.add_child(bot_margin)
+
+	var bot_col := VBoxContainer.new()
+	bot_col.alignment = BoxContainer.ALIGNMENT_END
+	bot_col.add_theme_constant_override("separation", 8)
+	bot_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bot_margin.add_child(bot_col)
+
+	_tip_lbl = Label.new()
+	_tip_lbl.name = "TipLabel"
+	_tip_lbl.text = TIPS[0]
+	_tip_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if body_font != null:
+		_tip_lbl.add_theme_font_override("font", body_font)
+	_tip_lbl.add_theme_font_size_override("font_size", 14)
+	_tip_lbl.add_theme_color_override("font_color", Color(0.86, 0.81, 0.70, 0.92))
+	_tip_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+	_tip_lbl.add_theme_constant_override("shadow_offset_y", 1)
+	bot_col.add_child(_tip_lbl)
+
+	_progress_bar = ProgressBar.new()
+	_progress_bar.name = "LoadingProgressBar"
+	_progress_bar.custom_minimum_size = Vector2(0.0, 7.0)
+	_progress_bar.show_percentage = false
+	_progress_bar.min_value = 0.0
+	_progress_bar.max_value = 100.0
+	_progress_bar.value = 0.0
+	var track_sb := StyleBoxFlat.new()
+	track_sb.bg_color = Color(0.95, 0.86, 0.65, 0.14)
+	track_sb.border_color = Color(0.82, 0.66, 0.34, 0.45)
+	track_sb.set_border_width_all(1)
+	var fill_sb := StyleBoxFlat.new()
+	fill_sb.bg_color = Color(0.94, 0.76, 0.38, 1.0)
+	fill_sb.shadow_color = Color(0.96, 0.78, 0.36, 0.42)
+	fill_sb.shadow_size = 6
+	_progress_bar.add_theme_stylebox_override("background", track_sb)
+	_progress_bar.add_theme_stylebox_override("fill", fill_sb)
+	bot_col.add_child(_progress_bar)
+
+	var meta_row := HBoxContainer.new()
+	meta_row.add_theme_constant_override("separation", 10)
+	meta_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bot_col.add_child(meta_row)
+
+	_ring_node = _EclipseEmblem.new()
 	_ring_node.name = "EclipseRing"
-	_ring_node.custom_minimum_size = Vector2(124.0, 124.0)
-	_ring_node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ring_node.custom_minimum_size = Vector2(24.0, 24.0)
+	_ring_node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_ring_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_center_holder.add_child(_ring_node)
+	meta_row.add_child(_ring_node)
 
 	_status_lbl = Label.new()
 	_status_lbl.name = "LoadingLabel"
-	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status_lbl.add_theme_font_override("font", EclipseAAATheme.get_header_font())
-	_status_lbl.add_theme_font_size_override("font_size", 13)
-	_status_lbl.add_theme_color_override("font_color", Color(0.94, 0.82, 0.50, 1.0))
-	_status_lbl.modulate.a = 0.0
-	_status_lbl.visible = false
-	_status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_lbl.text = "LOADING"
-	_center_holder.add_child(_status_lbl)
+	_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if header_font != null:
+		_status_lbl.add_theme_font_override("font", header_font)
+	_status_lbl.add_theme_font_size_override("font_size", 12)
+	_status_lbl.add_theme_color_override("font_color", Color(0.94, 0.80, 0.46, 0.96))
+	_status_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+	_status_lbl.add_theme_constant_override("shadow_offset_y", 1)
+	_status_lbl.text = "UNSEALING CHAMBER"
+	meta_row.add_child(_status_lbl)
+
+	_pct_lbl = Label.new()
+	_pct_lbl.name = "PercentLabel"
+	if header_font != null:
+		_pct_lbl.add_theme_font_override("font", header_font)
+	_pct_lbl.add_theme_font_size_override("font_size", 13)
+	_pct_lbl.add_theme_color_override("font_color", Color(0.99, 0.93, 0.74, 1.0))
+	_pct_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+	_pct_lbl.text = "0%"
+	meta_row.add_child(_pct_lbl)
+
+
+func _configure_for_target(path: String) -> void:
+	var eyebrow: String = "SEASON I"
+	var title: String = "THE SECOND CROWN"
+	for key: Variant in SCENE_LABELS.keys():
+		if path.contains(str(key)):
+			var pair: Array = SCENE_LABELS[key] as Array
+			eyebrow = str(pair[0])
+			title = str(pair[1])
+			break
+	if _chapter_eyebrow != null:
+		_chapter_eyebrow.text = eyebrow
+	if _chapter_title != null:
+		_chapter_title.text = title
+	if _tip_lbl != null:
+		_tip_lbl.text = TIPS[_tip_index % TIPS.size()]
+		_tip_index += 1
 
 
 func _process(delta: float) -> void:
-	if _ring_node == null:
+	if _ring_node == null or _screen_root == null:
 		return
 	var active: bool = _ring_node.ring_alpha > 0.01 or not _threaded_path.is_empty()
 	if not active:
-		if _status_lbl != null and _status_lbl.visible:
-			_status_lbl.visible = false
-			_status_lbl.modulate.a = 0.0
+		if _screen_root.visible:
+			_screen_root.visible = false
+			_screen_root.modulate.a = 0.0
 		return
+	_screen_root.visible = true
+	_screen_root.modulate.a = _ring_node.ring_alpha
 	_ring_node.time_sec += delta
 	_load_elapsed += delta
-	var dots: int = int(floor(_load_elapsed * 3.2)) % 4
+
+	# Subtle slow cinematic camera drift on backdrop during load.
+	if _bg_tex != null:
+		_bg_tex.pivot_offset = _bg_tex.size * 0.5
+		var s: float = 1.0 + minf(_load_elapsed * 0.008, 0.045)
+		_bg_tex.scale = Vector2(s, s)
+
+	var dots: int = int(floor(_load_elapsed * 2.8)) % 4
 	if _status_lbl != null:
-		_status_lbl.visible = true
-		_status_lbl.modulate.a = _ring_node.ring_alpha
-		_status_lbl.text = "LOADING" + ".".repeat(dots)
+		var stage: String = "UNSEALING CHAMBER"
+		if _display_progress >= 0.85:
+			stage = "IGNITING KEEPER FLAMES"
+		elif _display_progress >= 0.45:
+			stage = "RESTORING ARCHIVES"
+		_status_lbl.text = stage + ".".repeat(dots)
+	if _progress_bar != null:
+		_progress_bar.value = clampf(_display_progress * 100.0, 2.0, 100.0)
+	if _pct_lbl != null:
+		_pct_lbl.text = "%d%%" % int(round(clampf(_display_progress, 0.0, 1.0) * 100.0))
 
 	if not _threaded_path.is_empty() and _threaded_token == _token:
 		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(_threaded_path, _load_progress)
 		var raw_p: float = float(_load_progress[0]) if _load_progress.size() > 0 else 0.0
-		_display_progress = move_toward(_display_progress, raw_p, delta * 2.2)
+		_display_progress = move_toward(_display_progress, raw_p, delta * 2.4)
 		_ring_node.progress = _display_progress
 		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			_display_progress = 1.0
 			_ring_node.progress = 1.0
 			var packed: PackedScene = ResourceLoader.load_threaded_get(_threaded_path) as PackedScene
 			var path_done: String = _threaded_path
@@ -223,9 +394,12 @@ func transition_to_scene(path: String, fade_duration: float = DEFAULT_FADE_DURAT
 	_token += 1
 	var my_token: int = _token
 	_load_elapsed = 0.0
-	_display_progress = 0.0
+	_display_progress = 0.04
+	_configure_for_target(path)
 	if _ring_node != null:
-		_ring_node.progress = 0.0
+		_ring_node.progress = 0.04
+	if _bg_tex != null:
+		_bg_tex.scale = Vector2.ONE
 	transition_started.emit(path)
 	if _fade_rect != null:
 		_fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -233,13 +407,12 @@ func transition_to_scene(path: String, fade_duration: float = DEFAULT_FADE_DURAT
 		_tween.kill()
 
 	var dur: float = maxf(fade_duration, 0.08)
-	# Begin background threaded scene loading immediately so the eclipse loader animates smoothly.
 	var req_err: Error = ResourceLoader.load_threaded_request(path, "PackedScene", false)
 	_tween = create_tween()
 	_tween.set_ignore_time_scale(true)
 	_tween.set_parallel(true)
 	_tween.tween_property(_fade_rect, "color:a", 1.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_ring_node, "ring_alpha", 1.0, dur * 0.72)
+	_tween.tween_property(_ring_node, "ring_alpha", 1.0, dur * 0.80)
 	_tween.chain().tween_callback(func() -> void:
 		if my_token != _token:
 			return
@@ -268,12 +441,14 @@ func _fade_in_after_swap(my_token: int, path: String, dur: float) -> void:
 	_tween.set_ignore_time_scale(true)
 	_tween.set_parallel(true)
 	_tween.tween_property(_fade_rect, "color:a", 0.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_property(_ring_node, "ring_alpha", 0.0, dur * 0.75)
+	_tween.tween_property(_ring_node, "ring_alpha", 0.0, dur * 0.72)
 	_tween.chain().tween_callback(func() -> void:
 		if my_token != _token:
 			return
 		is_transitioning = false
 		_threaded_path = ""
+		if _screen_root != null:
+			_screen_root.visible = false
 		if _fade_rect != null:
 			_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		transition_finished.emit(path)
@@ -300,6 +475,8 @@ func pulse_fade_in(fade_duration: float = DEFAULT_FADE_DURATION) -> void:
 		if my_token != _token:
 			return
 		is_transitioning = false
+		if _screen_root != null:
+			_screen_root.visible = false
 		if _fade_rect != null:
 			_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	)
