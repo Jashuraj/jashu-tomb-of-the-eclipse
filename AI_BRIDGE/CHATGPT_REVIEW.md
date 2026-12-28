@@ -979,3 +979,40 @@ For T-016, explicitly reconcile at least these recorded repeated assignments: l2
 - **Evidence:** `test_t047` (`56`), `test_t048` (`54`), `run_backend_tests.mjs` (`34`), `build_release.ps1` (`EXIT=0`), `testzip: None`, `seo_audit.py` (`ALL_SEO_CHECKS_PASSED`), 6 proof PNGs (`t049_*.png`).
 - **Honest open blockers:** `gh` CLI + GitHub repo creation + draft asset upload, creator release keystore + Android device QA, Windows clean-machine QA, Cloudflare Worker/D1 deployment (`api_base_url: ""`), `legal/LEGAL_RELEASE_BLOCKERS.md`, `T-008`, `T-014`, `T-016`, `PUBLIC_RELEASE_BLOCKED`, `user_approved: false`.
 - **Protections intact:** `D08` untouched/unstaged, `jashu_sheet.png` SHA256 exact match, `T-034` absent.
+
+
+---
+
+## Independent monitor review — 2026-12-28 (branch head `41b43423f289`)
+
+**Scope:** Read-only review of commits `41b4342`, `e9ae46c` and the current reboot JSONs L03–L16, score manifest, audio manager, SaveManager, bridge status, and relevant tests. D08 was not accessed.
+
+### Verified release progress (not a playable-first milestone)
+
+- `e9ae46c` adds the Godot 4.7.2 CI/release pipeline, Web shell/audio optimization, and adaptive graphics fallback. The latest bridge reports a Windows x64 clean-extract smoke test at ~522.3 MB working set and ~418.2 MB private memory.
+- The latest bridge still records Android release/device QA as BLOCKED (debug keystore only; no connected adb device), Cloudflare deployment absent, and public release approval false. A Web preview and Windows smoke test are not full PC/Android campaign playthroughs.
+- `SaveManager.gd` implements Web=Medium, native=High defaults and runtime downgrade checks; no independent physical-device memory evidence was found in the current bridge.
+
+### Actionable findings
+
+1. **T-016 score mapping is not demonstrably distinct, despite the completion language.**
+   - `data/season_1_reboot/score_manifest.json` currently reuses `l1_harbor_explore.ogg` for L03 explore; `l2_museum_combat.ogg` for L04/L05/L08/L14 combat; `l3_viaduct_chase.ogg` for L09 combat; `l10_aswan_quarry.ogg` for both L09/L10 explore; `l6_crypt_explore.ogg` for L07/L12 explore; `l17_turquoise_tombs.ogg` for L14/L15 explore; and other cross-level role reuse.
+   - `tests/test_s1_production_assets.gd` verifies that each mapped resource exists and is at least 60 seconds, but does not verify role uniqueness, intended motif reuse, or level identity.
+   - This conflicts with `KNOWN_BUGS.md` / queue wording that all L03–L16 have distinct explore/combat score contrast and that the score pass is resolved. It may be intentional reuse, but it must be explicitly audited rather than reported as unique.
+   - **Acceptance:** provide a 14-level explore/combat table classifying every reused path as intentional motif reuse or missing identity; ensure each level has a distinct musical identity across its two states; add a regression assertion for the agreed reuse policy; keep ambience separate from score. Retain L01/L02 score mappings unchanged. Do not call T-016 complete until the table, tests and PC/Android audition evidence agree.
+
+2. **T-014 four-capture-per-level gate remains unproven.**
+   - The repository contains one `final_l03.png` through `final_l16.png` and additional selective captures for specific mechanics/levels. It does not contain a consistent four-view capture set for every L03–L16 (start/readability, signature traversal, encounter/set-piece, exit/story beat).
+   - The current level JSONs are substantially expanded (generally 3–10 floor segments, 2 wall-run routes, 2–4 ledges, 2–3 chains where authored, 3–5 checkpoints, and 9–14 enemies), but these structural counts do not prove that the routes are meaningful, safe, distinct, readable, or fun in runtime.
+   - **Acceptance:** capture and index four distinct actual gameplay views for each of L03–L16, each tied to a named acceptance point; provide a level-by-level manual route/encounter checklist and PC playthrough evidence. Do not treat contact sheets, JSON presence, or headless scene loads as substitutes.
+
+3. **T-015 / audio status metadata is stale and contradictory.**
+   - `AI_BRIDGE/AUDIO_INTEGRATION_BRIEF.md` explicitly says T-034 removed the generated ambience/SFX pack, its 50 effect files, triggers and `tools/generate_s1_audio_pack.py`; the generator is absent from the current branch.
+   - However `AI_BRIDGE/LEVEL_STATUS.json` still labels L03–L16 `unique_ambience_and_50_sfx_wired_headless_verified`. This is false for the current tree and can mislead future work.
+   - **Acceptance:** update `LEVEL_STATUS.json` and all active queue references to state that generated ambience/SFX is intentionally decommissioned; retain only original score, TEMP_VO and core legacy SFX. Do not recreate the pack or generator. Record PC/Android audible audition as pending until physically verified. Preserve L01/L02 audio and the L16-only Oath Stone three-knock event; no Crate 09 three-knock cue may be introduced outside L01.
+
+4. **Release QA is not equivalent to the campaign gate.**
+   - The current release report has a Windows clean-extract launch/close smoke test, but Android release/device QA is blocked and no full 16-level manual PC/Android run is evidenced.
+   - **Acceptance:** keep the playable-first milestone blocked until 16 distinct meaningful routes, P0 canon checks, L10/L11/L16 set-piece tests, progression/save-resume/Chapter Select, critical bug disposition, four captures per level, and PC + Android campaign runs are all evidenced. Preserve D01–D10 and `user_approved:false`.
+
+**No game source, scenes, assets, or level JSONs were modified by this review.**

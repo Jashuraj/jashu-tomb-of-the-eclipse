@@ -259,3 +259,11 @@ The user has played through the campaign and reports clearing all levels in roug
   - **Public Downloads Repo (`Jashuraj/jashu-tomb-of-the-eclipse-downloads`):** Not created yet (`gh` CLI absent); metadata-only repo staged locally with honest `PUBLIC_RELEASE_BLOCKED` state.
   - **Verification:** `test_t047` (`56`), `test_t048` (`54`), `run_backend_tests.mjs` (`34`), `seo_audit.py` PASS, 6 proof PNGs (`t049_*.png`).
   - **Still OPEN:** Install `gh` CLI + create `jashu-tomb-of-the-eclipse-downloads` + upload draft ZIPs, creator Android release keystore + device QA, Windows clean-machine QA, browser matrix QA, Cloudflare deploy + D1 region choice, `legal/LEGAL_RELEASE_BLOCKERS.md`, `T-008`, `T-014`, `T-016`, `user_approved: false`.
+
+
+## Independent monitor follow-up — 2026-12-28
+
+- [ ] **T-014 evidence gate:** Four distinct runtime captures per L03–L16 are still not indexed (the repo has one `final_lNN.png` per level plus selective mechanic captures). Add the four-view matrix and actual PC route/playthrough evidence; do not count structural JSON or headless loads as visual approval.
+- [ ] **T-015 status reconciliation:** Generated ambience/SFX and `tools/generate_s1_audio_pack.py` were removed under T-034 and must stay removed. Correct stale `LEVEL_STATUS.json` values that still claim 14 ambience beds + 50 SFX are wired. Preserve original score/TEMP_VO/core SFX; PC/Android audible audition remains pending.
+- [ ] **T-016 score identity audit:** Current `score_manifest.json` reuses explore/combat paths across multiple L03–L16 levels, while `test_s1_production_assets.gd` only checks existence and >=60s duration. Produce a 14-level reuse rationale, agree intended motif reuse vs missing level-specific identity, add a test for that policy, and audition on PC/Android. Keep L01/L02 score unchanged.
+- **Release status:** Windows clean-extract smoke test is evidence of launchability only. Android release/device QA remains blocked; no full PC/Android L01–L16 campaign run is evidenced. Do not declare playable-first or user approval.
