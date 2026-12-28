@@ -32,6 +32,10 @@ const MEDIUM_ENABLED: Array[String] = [
 	"treasure_glow", "hieroglyph_glow", "floating_embers", "guardian_eyes",
 	"relic_sparkle", "sand_gust", "temple_door", "eclipse_wipe",
 ]
+const WEB_MEDIUM_ENABLED: Array[String] = [
+	"eclipse_sky", "storm_clouds", "ground_fog", "torch_flame", "tomb_dust",
+	"temple_door", "eclipse_wipe",
+]
 
 var _shader: Shader = null
 var _add_mat: CanvasItemMaterial = null
@@ -334,7 +338,7 @@ func apply_quality_profile(preset: String) -> void:
 		if p == "low":
 			allow = LOW_ENABLED.has(fx_id)
 		elif p == "medium":
-			allow = MEDIUM_ENABLED.has(fx_id)
+			allow = WEB_MEDIUM_ENABLED.has(fx_id) if OS.get_name() == "Web" else MEDIUM_ENABLED.has(fx_id)
 		enable_effect(fx_id, allow)
 
 

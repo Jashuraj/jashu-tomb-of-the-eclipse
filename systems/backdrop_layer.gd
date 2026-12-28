@@ -267,7 +267,7 @@ func _make_strip_mat(tex_path: String, alpha: float, tiles_x: float, tint: Color
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
 	m.albedo_texture = load(tex_path) as Texture2D
 	m.albedo_color = Color(tint.r, tint.g, tint.b, alpha)
-	var is_high: bool = str(SaveManager.get_settings().get("graphics_preset", "medium")) == "high"
+	var is_high: bool = SaveManager.get_effective_graphics_preset() == "high"
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if is_high else BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.uv1_scale = Vector3(tiles_x, 0.992, 1.0)

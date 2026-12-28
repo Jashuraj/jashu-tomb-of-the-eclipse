@@ -497,8 +497,11 @@ func evaluate_runtime_budget(override_tracked_bytes: int = -1, override_fps: flo
 
 func apply_graphics_profile(vp: Viewport = null, world_env: WorldEnvironment = null) -> void:
 	var preset: String = get_effective_graphics_preset()
+	var is_web: bool = OS.get_name() == "Web"
 	if vp != null:
 		var target_scale: float = 0.85 if preset == "low" else 1.0
+		if is_web:
+			target_scale = 0.72 if preset == "low" else (0.85 if preset == "medium" else 1.0)
 		vp.scaling_3d_scale = minf(target_scale, _runtime_render_scale_cap)
 	if world_env != null and world_env.environment != null:
 		var env: Environment = world_env.environment
@@ -506,11 +509,11 @@ func apply_graphics_profile(vp: Viewport = null, world_env: WorldEnvironment = n
 			env.tonemap_mode = Environment.TONE_MAPPER_ACES
 			env.tonemap_exposure = 1.0
 			env.tonemap_white = 6.0
-			env.glow_enabled = true
+			env.glow_enabled = not is_web
 			env.glow_intensity = 0.14
 			env.glow_strength = 0.50
 			env.glow_bloom = 0.01
-			env.adjustment_enabled = true
+			env.adjustment_enabled = not is_web
 			env.adjustment_brightness = 1.0
 			env.adjustment_contrast = 1.02
 			env.adjustment_saturation = 0.96
@@ -520,9 +523,9 @@ func apply_graphics_profile(vp: Viewport = null, world_env: WorldEnvironment = n
 			env.glow_enabled = false
 			env.adjustment_enabled = false
 		else:
-			env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+			env.tonemap_mode = Environment.TONE_MAPPER_LINEAR if is_web else Environment.TONE_MAPPER_FILMIC
 			env.tonemap_exposure = 1.0
-			env.glow_enabled = true
+			env.glow_enabled = not is_web
 			env.glow_intensity = 0.24
 			env.glow_bloom = 0.04
 			env.adjustment_enabled = false
