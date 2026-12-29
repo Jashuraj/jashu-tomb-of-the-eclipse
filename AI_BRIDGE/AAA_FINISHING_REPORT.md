@@ -1,0 +1,88 @@
+# JASHU: Tomb of the Eclipse — Season 1 AAA-Style Finishing Report
+
+**Status:** **`IMPROVED — CREATOR REVIEW REQUIRED`**
+*(Do not treat this report as `AAA COMPLETE` or release approval.)*
+
+## 1. Git Baseline & Final Commit
+- **Initial local checkout:** `91becb2039f4ab82379651b1b4dc8125beaf9f84` (`ai/season1-production`)
+- **Synced remote base:** `2e04a473aed6eb441f8caa7919b0ef57cb1a32a0` (safe fast-forward preserving `TransitionManager.gd` `SCENE_BACKGROUNDS`, local modified PNGs, and untouched `data/levels/s1_l02.json`)
+- **Code/asset milestone commits:**
+  1. `db87b8f` — Iteration 1: D08 editor/export guards, `TransitionManager.gd` chapter alignment + loading images, L14 crawler canon fix, L03/L05 hazard-puzzle clearance, L08 floating prop fix, L10 arena chain/debris/tag alignment
+  2. `33e48c2` — Iteration 2: Ledge/chain Z-lane sync, carry-item ledge catch guard, interpolated corner transfers + `ledge_corner_transfer` fallback, horizontal chain transfer, touch ledge-drop via `btn_dodge`, 56x56 dp minimum touch/HUD button floor, camera X bounds clamping, checkpoint gate Y-snap, exit Y-check, real completion persistence, `project.godot` `layer_7` label, `SKILL.md` direct-action touch correction, new `test_traversal_and_touch_regressions.tscn`
+  3. `fd5212e` — Iteration 3: Restored bespoke `bg_l06_sand_warden_arena.png`, `bg_l08_red_pyramid_exterior.png`, and `bg_l10_gunship_rig_arena.png`; enforced 4-light cap across L01 `_alarm_light` and `keeper_flame_statue.gd`; normalized 55 background prop Z coordinates to `-2.4`; dressed L16 `CaveSealBlock` with boulder sprites; added `cast_shadow = ON` on 4 interactables; aligned `score_manifest.json` (`l4_auction_combat.ogg` -> L04; `l3_viaduct_chase.ogg` -> L07/L13 combat)
+  4. `d2b45e0` — Iteration 4: Sand Warden Phase 3 waves + stagger suppression + pooled wave meshes/materials; Duelist Z-lane check + counter-parry glint/prompt + independent phase checks; Gunship smooth drop + burst Z/Y check + ratio fix; Jashu `_is_dead` / `_in_mind_room` / ledge / carry guards + edge-safe slash lunge + cursor headshot support + red-telegraph target priority; enemy LOS/windup/point-blank/self-blast fixes + `ironwing_rifle.execute_finisher()`; ally facing update + turret warn SFX/both-sides check; new `test_combat_and_boss_regressions.tscn` and `_capture_aaa_matrix.tscn`
+  5. `ca53cad` — Iteration 5: Removed 7 clashing comic-ink `px_*_fg.png` foreground strips discovered in real GPU captures; replaced flat cyan `BoxMesh` Stone Recall debug quad with radial `TorusMesh` + `SphereMesh` motes; angled edge-on exit gates (`-36/-30 deg`) with shadows; added Egyptian dialogue frame top/bottom padding; cleared `ExitSign` from banner wings and `boss_bar_panel` from banner crest; softened `ClimbableLedge` neon strip; fixed L03–L16 touch `TAP —` prompt; re-captured all 67 PNGs
+
+## 2. Iterations Completed
+**5 complete audited iterations** (exceeding minimum 3-iteration requirement), including a `run_workflow` 4-act parallel pixel inspection of real OpenGL 3.3 screenshots between Iterations 4 and 5.
+
+## 3. Exact Files Changed
+- **Autoloads & Config:** `autoloads/TransitionManager.gd`, `autoloads/LiveLevelEditor.gd`, `export_presets.cfg` (gitignored locally, updated), `export_presets.template.cfg`, `project.godot`, `.agents/skills/godot-jashu-rules/SKILL.md`
+- **Player, Enemies & Interactables:** `scenes/player/Jashu.gd`, `scenes/enemies/boss_sand_warden.gd`, `scenes/enemies/boss_duelist.gd`, `scenes/enemies/boss_gunship_rig.gd`, `scenes/enemies/ironwing_rifle.gd`, `scenes/enemies/breacher_shotgun.gd`, `scenes/enemies/cultist_brute.gd`, `scenes/enemies/ironwing_shield.gd`, `scenes/enemies/saboteur_grenadier.gd`, `scenes/interactables/climbable_ledge.gd`, `scenes/interactables/chain_traversal.gd`, `scenes/interactables/crusher_gate.gd`, `scenes/interactables/falling_stone_trap.gd`, `scenes/interactables/keeper_flame_statue.gd`, `scenes/interactables/lever_mechanism.gd`
+- **Levels, Systems & UI:** `scenes/levels/s1_reboot/s1r_l01_pier_nine.gd`, `scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.gd`, `scenes/levels/s1_reboot/s1r_level_base.gd`, `systems/backdrop_layer.gd`, `systems/stone_recall_zone.gd`, `ui/hud_main.gd`, `ui/dialogue_overlay.gd`, `ui/components/safe_area_helper.gd`, `ui/components/touch_hud_editor.gd`
+- **Data:** `data/season_1_reboot/score_manifest.json`, `data/season_1_reboot/levels/s1r_l03.json`, `s1r_l04.json`, `s1r_l05.json`, `s1r_l06.json`, `s1r_l07.json`, `s1r_l08.json`, `s1r_l10.json`, `s1r_l11.json`, `s1r_l12.json`, `s1r_l13.json`, `s1r_l14.json`, `s1r_l15.json`, `s1r_l16.json`
+- **Tests & Capture Tooling:** `tests/test_traversal_and_touch_regressions.gd`/`.tscn`, `tests/test_combat_and_boss_regressions.gd`/`.tscn`, `tests/_capture_aaa_matrix.gd`/`.tscn`
+- **Bridge Docs & Visual Evidence:** `AI_BRIDGE/AAA_FINISHING_REPORT.md`, `AI_BRIDGE/AAA_LEVEL_SCORECARD.md`, `AI_BRIDGE/VISUAL_REVIEW/AAA_CAPTURE_INDEX.md`, `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/*.png` (67 files), `capture_metrics.json`, `LEVEL_STATUS.json`, `TEST_RESULTS.md`, `KNOWN_BUGS.md`, `TASK_QUEUE.md`, `CHATGPT_REVIEW.md`, `PROJECT_STATE.md`
+
+## 4. Bugs Fixed & Remaining Open
+- **Fixed P0/P1:** Git divergence (`91becb2` -> `2e04a47`), `LiveLevelEditor` release exposure & D08 write hazard, `export_presets` `data/levels/*.json` wildcard D08 exposure, L14 premature `tomb_crawler`, L10 missing arena chain & post-boss debris offset & premature `l10_cairo_tag`, touch inability to drop from ledges, touch 56 dp minimum bypass, L03/L05 hazard-on-console overlaps, 4-light cap breach on L01 `_alarm_light` & unculled statue lights, Sand Warden Phase 3 wave halt + stagger spawn, Jashu dead/state action guards, clashing comic `px_*_fg.png` strips, flat cyan debug Stone Recall quad, razor-thin edge-on exit gates, dialogue speaker border clipping, boss-bar banner overlap.
+- **Fixed P2:** L01 `is_touch_controls_visible()` typo, camera X bounds clamping, checkpoint gate Y-snap, exit Y check, completion metric persistence, `W2_L08_Prop2` floating relief, 55 background prop Z clamps, `score_manifest` L04/L07/L13 mismatches, Duelist Z-lane & counter-parry feedback, Gunship smooth drop & Z/Y & ratio, enemy LOS/windup/point-blank/self-blast fixes, `ironwing_rifle.execute_finisher()`, `boss_sand_warden` mesh pooling, `hud_main` mask texture caching & `egyptian` fallback & `gun_parry_fired` disconnect, `project.godot` `layer_7` label, `SKILL.md` touch doc.
+- **Open Conflicts / P1–P3:**
+  - **D06 vs T-012 Conflict (P1, Creator Decision Required):** `LOCKED_CANON.md` D06 restricts quarry turrets to L09 only, while `tests/test_s1_reboot_campaign.gd:244-248` explicitly asserts L10 `ArenaTurret_1` + `l10_power_lever`. Left intact per non-negotiable assertion/conflict rule.
+  - **Legacy D08-Coupled Tests (P1):** `tests/test_props_vfx_and_jump.tscn` and `tests/test_passability_l1_l20.tscn` both load legacy `s1_l02_cairo_museum.tscn`, which invokes `LevelJsonApplier` reading protected `res://data/levels/s1_l02.json`. Both remain `SKIPPED_D08_RISK`.
+  - **Remaining Visual/Art/Audio Gaps (P2/P3):** Ancient ledge-cap support silhouette, horizon/tile seams on wide pans (L07/L13/L14), unwired staged strips (`knife_flanker_windup_strip.png`, `saboteur_grenadier_windup_strip.png`, `khaled_tea_strip.png`), reused orchestral tracks (no paid/T-034 audio restored), 3 missing VO manifest entries flagged by `DialogueManager` (`Kareem` ally line, `Jashu` Weight Shift beat, `Jashu` L03 relay box beat), `boss_kareem_sheet.png` lacking dedicated `walk` row, D13 comic panel count deltas (10 openings & 12 endings at 2 panels; L16 ending at 6), `release_out/` manifest drift (`release-manifest.json` vs `SHA256SUMS.txt` APKs).
+
+## 5. Verification Tests & Exact Exit Codes
+- **Godot:** `D:\tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe` (`4.7.2.stable.official.ed1daf0bf`)
+- **Sweep A & Sweep B (two consecutive headless runs after `ca53cad`):**
+  - `res://tests/test_transition_chapter_labels.tscn`: **128 checks**, Exit `0` (A & B)
+  - `res://tests/test_ledge_grip.tscn`: **37 checks**, Exit `0` (A & B)
+  - `res://tests/test_traversal_and_touch_regressions.tscn`: **20 checks**, Exit `0` (A & B)
+  - `res://tests/test_combat_and_boss_regressions.tscn`: **13 checks**, Exit `0` (A & B)
+  - `res://tests/test_l01_pilot.tscn`: **91 checks**, Exit `0` (A & B)
+  - `res://tests/test_l02_reboot.tscn`: **68 checks**, Exit `0` (A & B)
+  - `res://tests/test_l01_to_l02_progression.tscn`: **75 checks**, Exit `0` (A & B)
+  - `res://tests/test_s1_reboot_campaign.tscn`: **386 checks**, Exit `0` (A & B; 2 VO warnings logged)
+  - **Total per sweep:** **818 checks, 8/8 suites PASS, 0 failures**
+- **Skipped (D08 Risk):** `tests/test_props_vfx_and_jump.tscn`, `tests/test_passability_l1_l20.tscn`
+
+## 6. Per-Level Scorecard
+See [`AI_BRIDGE/AAA_LEVEL_SCORECARD.md`](AAA_LEVEL_SCORECARD.md) for all 12 metrics across L01–L16 with exact screenshot links and defect/fix plans.
+
+## 7. Runtime Screenshot Count
+**67 real OpenGL 3.3 GPU screenshots** under `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/` (4 per level × 16 = 64 + 3 touch HUD frames on L01, L10, L16). Indexed completely in [`AI_BRIDGE/VISUAL_REVIEW/AAA_CAPTURE_INDEX.md`](VISUAL_REVIEW/AAA_CAPTURE_INDEX.md).
+
+## 8. Jump / Traversal Metrics
+Baseline athletic jump (`jump_buffer=0.12`, `coyote_time=0.11`, `apex_gravity_scale=0.65`, `release_gravity_scale=3.2`, Z-lanes `0.0` / `-4.0`) preserved unchanged. Fixed ledge carry-item guard, `active_lane` sync on chain/ledge transfer, sprite Y offset preservation (`_ledge_visual_y_offset`), 0.14 s interpolated corner transfer + `ledge_corner_transfer` fallback, horizontal chain transfer support, and touch ledge-drop via `btn_dodge`.
+
+## 9. Performance Measurements (`Intel(R) UHD Graphics 620`, OpenGL 3.3 `gl_compatibility`)
+- **Active dynamic lights:** `<= 4` on every level L01–L16
+- **Draw calls (establish):** `72–147`
+- **Load time:** `1370–3935 ms` (`~1.4–1.8 s` warm, `~3.5–3.9 s` cold batch starts)
+- **Static memory / Peak static memory:** `89.4–115.6 MB` / `98.4–124.6 MB` (**~16× below 2 GB ceiling**)
+- **Steady-state 60 FPS soak:** `NOT RUN` (automated capture FPS values `1–30` reflect PNG save stalls)
+
+## 10. Platform QA Status
+- **Desktop Windows PC (Godot `gl_compatibility` runtime captures + headless suites):** Automated + 67 real screenshots DONE; uninterrupted human playthrough `NOT RUN`.
+- **Web (Edge local WebGL2):** Microsoft Edge present locally; fresh export after `ca53cad` and live browser smoke test `NOT RUN` (prior build exists in `exports/web/`). Chrome absent locally.
+- **Android (device/emulator/release APK):** **`BLOCKED`** — zero connected devices (`adb.exe` exists off PATH at `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`), no release keystore.
+
+## 11. Protection Verification
+- **D08 `data/levels/s1_l02.json`:** Untouched, never opened/read/parsed/diffed/staged/committed; pre-existing local `M` status preserved.
+- **Immutable `assets/sprites/player/jashu_sheet.png` SHA-256:** `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3` (exact match before and after all 5 iterations).
+- **T-034 decommission:** `assets/audio/generated_s1/` and `tools/generate_s1_audio_pack.py` remain absent; zero restored triggers.
+- **Story canon:** Crate 09 sealed, knock counts intact (3 / 1 / 0 / 3), L14 `linen_husk` only, L15 `tomb_crawler` debut, non-lethal Rashid/Kareem intact, exact D07 ending question intact.
+- **Approval / Legal:** `user_approved: false` preserved; `data/legal/release_config.json` remains `PUBLIC_RELEASE_BLOCKED`.
+
+## 12. Remaining External Blockers
+- Physical Android device/emulator + release keystore
+- Legal counsel / `api_base_url` / `policy_base_url` / D1 region / `gh` / `wrangler` / Cloudflare credentials
+- Human VO cast recordings (`T-008` / `D10`) + PC/Android audible speaker audition
+- Creator visual/playtest sign-off + bespoke art briefs for remaining seams/props
+
+## 13. Next Creator Actions
+1. Review `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/` captures and `AAA_LEVEL_SCORECARD.md`.
+2. Decide **D06 conflict**: keep L10's `ArenaTurret_1` (update `LOCKED_CANON.md`) OR remove it (update `test_s1_reboot_campaign.gd:244-248`).
+3. Decide whether to migrate `test_props_vfx_and_jump.tscn` and `test_passability_l1_l20.tscn` onto reboot `s1r_l02` so they run safely without legacy `s1_l02.json`.
+4. Playtest L01–L16 on PC and physical Android (once connected) and audition score/SFX/`TEMP_VO`.
+5. Supply release keystore, legal URLs, D1 region, and push/tag approval when ready.

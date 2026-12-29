@@ -44,7 +44,7 @@ The user has explicitly asked that L03–L16 be brought up to L01/L02 design/pre
 - [~] **T-016 (P1, score audit — audited):** Exact 11 missing score stems logged in `KNOWN_BUGS.md` and `CHATGPT_REVIEW.md` (L05/L08/L09/L13 still temporarily reuse `l1_harbor_combat.ogg`). Do not mislabel ambience beds as finished score.
 - [x] **T-017 (user asset audit):** Audited Jashu/worker/Rashid/Kareem/Nour/Khaled metadata and all 20 backdrops; created `raw_art/user_generated_s1/` and pushed prompt-ready `AI_BRIDGE/USER_ASSET_REQUESTS.md` (`UA-01`..`UA-05`).
 
-**Asset generator:** `tools/generate_s1_audio_pack.py`  
+- [x] **T-015 (historical; superseded by T-034):** Decommissioned generated ambience/50-SFX pack removed permanently; `tools/generate_s1_audio_pack.py` is deleted and must not be restored.
 **Audio integration spec:** `AI_BRIDGE/AUDIO_INTEGRATION_BRIEF.md`  
 **Visual/gameplay parity spec:** `AI_BRIDGE/LEVELS_03_16_PARITY_BRIEF.md`
 
@@ -277,4 +277,5 @@ The user has played through the campaign and reports clearing all levels in roug
 - [x] **CGR-LOADER-01 source fix:** Corrected `TransitionManager.SCENE_LABELS` to the active reboot chapter titles and added the 16-level regression scene `tests/test_transition_chapter_labels.tscn`. **Runtime execution remains pending** until Antigravity runs it with the local Godot 4.7.2 installation.
 - [x] **T-015 status metadata correction:** `AI_BRIDGE/LEVEL_STATUS.json` no longer claims the T-034 generated ambience/50-SFX pack is wired. That pack and generator remain intentionally absent. PC/Android listening audition is still open.
 - [ ] **T-014 visual/gameplay acceptance:** Four real runtime views per level (L01–L16), route walkthroughs, platform smoke tests and creator visual sign-off remain required.
-- [ ] **T-016 audio identity acceptance:** Audit every L03–L16 explore/combat path reuse, establish deliberate motif reuse vs missing identity, test the policy, then audition on real PC/Android hardware.
+- [x] **T-016 audio identity acceptance (partial, reconciled 2026-12-29):** Fixed L04 `l4_auction_combat.ogg` assignment and eliminated explore-as-combat swaps on L07/L13 using `l3_viaduct_chase.ogg`. Remaining multi-level motif reuse documented honestly in `KNOWN_BUGS.md` and `AAA_LEVEL_SCORECARD.md`. PC/Android audible audition remains pending.
+- [x] **AAA-STYLE PASS (`ca53cad`, 2026-12-29):** Completed 5 audited iterations (`db87b8f`, `33e48c2`, `fd5212e`, `d2b45e0`, `ca53cad`), added 2 new regression suites (`test_traversal_and_touch_regressions.tscn`, `test_combat_and_boss_regressions.tscn`), captured 67 real OpenGL 3.3 PNGs (`AAA_CAPTURE_INDEX.md`), passed two consecutive 8/8 sweeps (818 checks each), and published `AAA_FINISHING_REPORT.md` + `AAA_LEVEL_SCORECARD.md`. Status: **`IMPROVED — CREATOR REVIEW REQUIRED`**.

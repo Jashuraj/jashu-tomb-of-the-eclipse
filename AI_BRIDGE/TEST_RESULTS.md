@@ -1,5 +1,27 @@
 # Automated Test Results
 
+## Latest Verification — 2026-12-29 (Iterations 1–5, Head `ca53cad`)
+- **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `gl_compatibility`
+- **Status:** Two consecutive headless sweeps (Sweep A & Sweep B) = **8/8 suites PASS, 818 checks per sweep, 0 failures**.
+- **GPU Captures:** **67 real OpenGL 3.3 PNGs** (`Intel(R) UHD Graphics 620`) indexed in [`AI_BRIDGE/VISUAL_REVIEW/AAA_CAPTURE_INDEX.md`](VISUAL_REVIEW/AAA_CAPTURE_INDEX.md); peak static RAM `98.4–124.6 MB` (`< 2 GB`), active OmniLight3D `<= 4` on every level L01–L16.
+- **Note:** `adb.exe` exists off PATH at `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`; **zero devices connected** (physical Android QA `BLOCKED`).
+- **Skipped (D08 Risk):** `tests/test_props_vfx_and_jump.tscn` and `tests/test_passability_l1_l20.tscn` (both load legacy `s1_l02_cairo_museum.tscn` -> opens protected `data/levels/s1_l02.json`).
+
+| Suite | Checks | Exit | Result |
+| --- | ---: | ---: | --- |
+| `tests/test_transition_chapter_labels.tscn` | 128 | 0 | PASS (Sweep A & B) |
+| `tests/test_ledge_grip.tscn` | 37 | 0 | PASS (Sweep A & B) |
+| `tests/test_traversal_and_touch_regressions.tscn` | 20 | 0 | PASS (Sweep A & B, new) |
+| `tests/test_combat_and_boss_regressions.tscn` | 13 | 0 | PASS (Sweep A & B, new) |
+| `tests/test_l01_pilot.tscn` | 91 | 0 | PASS (Sweep A & B) |
+| `tests/test_l02_reboot.tscn` | 68 | 0 | PASS (Sweep A & B) |
+| `tests/test_l01_to_l02_progression.tscn` | 75 | 0 | PASS (Sweep A & B) |
+| `tests/test_s1_reboot_campaign.tscn` | 386 | 0 | PASS (Sweep A & B; 2 missing VO manifest warnings) |
+
+---
+
+## Historical Test Logs (Pre-2026-12-29; T-034 rows below superseded)
+
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `--rendering-method gl_compatibility` (headless unless noted)
 **Recorded:** 2026-12-25 (T-033 Comic-to-Game Visual Parity run)
 

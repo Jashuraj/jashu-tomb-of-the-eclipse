@@ -1,13 +1,15 @@
 # JASHU: Tomb of the Eclipse — AI Bridge Project State
 
-**Updated:** 2026-12-27
+**Updated:** 2026-12-29 (Iterations 1–5 AAA-style pass, commit `ca53cad`; `user_approved: false`)
 **Project Root:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY`
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf`
 **Renderer:** `gl_compatibility` (desktop + mobile)
 **Base Commit (`master`):** `3fd30c5146797bb2b783ec87fa1a6fb879725f58`
-**Active Work Branch:** `ai/season1-production`
+**Active Work Branch:** `ai/season1-production` (synced from `2e04a47`, code head `ca53cad`)
 **GitHub Remote:** `https://github.com/Jashuraj/jashu-tomb-of-the-eclipse.git` (connected as `origin`)
-**Public Release Site:** `https://jashuraj.github.io/` -> redirects to `/tomb-of-the-eclipse/` (pushed `v0.0.1-preview` from `e9ae46c` as site commit `1343e8a`; `PUBLIC_RELEASE_BLOCKED`, `user_approved: false`)
+**Public Release Site:** `https://jashuraj.github.io/` -> redirects to `/tomb-of-the-eclipse/` (older preview build; `PUBLIC_RELEASE_BLOCKED`, `user_approved: false`)
+**Android APK Artifact Note:** Prior `exports/android/jashu-tomb-of-the-eclipse.apk` (`45.85 MB`) is stale; `release_out/` holds newer unsigned/debug-preview APKs (`120.85 MB` / `121.88 MB`). Physical Android QA & release keystore remain `BLOCKED`.
+**ADB Note:** `adb.exe` exists off PATH at `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`; `adb devices` lists zero connected devices.
 
 ## Three-Party Workflow
 - **User:** Creative Director and final game tester.

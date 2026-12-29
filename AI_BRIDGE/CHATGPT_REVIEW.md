@@ -1065,3 +1065,18 @@ L03–L05, L11 and L16 appear aligned. Because the transition overlay is destina
 - The broader T-014/T-016 visual, score-identity and hardware gates remain open.
 - D08 and the immutable player sprite remain outside the changed-file set.
 
+
+## Autonomous AAA-Style Quality Pass — 2026-12-29 (Iterations 1–5, Head `ca53cad`)
+
+- **Synced baseline:** Fast-forwarded local `91becb2` -> remote `2e04a47` cleanly while preserving `TransitionManager.gd` `SCENE_BACKGROUNDS`, local PNG edits, and untouched `data/levels/s1_l02.json`.
+- **Milestones committed locally:**
+  - `db87b8f`: D08 guards in `LiveLevelEditor.gd` and `export_presets*.cfg`; L14 `tomb_crawler` removed; L10 arena chain/debris/`l10_cairo_tag` aligned; L03/L05 hazard-puzzle overlaps cleared; L08 floating prop moved.
+  - `33e48c2`: Ledge/chain `active_lane` sync, carry-item ledge catch guard, interpolated corner transfers + `ledge_corner_transfer` fallback, horizontal chain transfer, touch ledge-drop via `btn_dodge`, 56x56 dp minimum button/HUD floor, camera X bounds clamp, gate respawn Y-snap, exit Y check, completion metric persistence, `project.godot` `layer_7`, `SKILL.md` touch rule alignment, `tests/test_traversal_and_touch_regressions.tscn`.
+  - `fd5212e`: Restored bespoke `bg_l06_sand_warden_arena.png`, `bg_l08_red_pyramid_exterior.png`, and `bg_l10_gunship_rig_arena.png`; enforced 4-light cap across L01 `_alarm_light` and `keeper_flame_statue.gd`; normalized 55 background prop Z values; dressed L16 `CaveSealBlock`; `cast_shadow = ON` on 4 interactables; aligned `score_manifest.json` (L04 `l4_auction_combat.ogg`, L07/L13 `l3_viaduct_chase.ogg`).
+  - `d2b45e0`: Sand Warden Phase 3 waves + stagger suppression + wave mesh pooling; Duelist Z-lane check + counter-parry glint + independent phase checks; Gunship smooth drop + burst Z/Y + ratio fix; Jashu dead/mind-room/ledge/carry guards + edge-safe slash + cursor headshot support + red-telegraph priority; enemy LOS/windup/point-blank/self-blast fixes + `ironwing_rifle.execute_finisher()`; ally facing & turret warn/both-sides; `tests/test_combat_and_boss_regressions.tscn` + `_capture_aaa_matrix.tscn`.
+  - `ca53cad`: Removed 7 clashing heavy-ink `px_*_fg.png` strips flagged by `run_workflow` 4-act pixel review; replaced flat cyan `BoxMesh` Stone Recall debug quad with radial `TorusMesh` + `SphereMesh` motes; angled edge-on exit gates (`-36/-30 deg`); padded Egyptian dialogue top/bottom margins; cleared `ExitSign` and `boss_bar_panel` from top banner; softened `ClimbableLedge` neon strip; fixed L03–L16 touch `TAP —` prompt; re-captured all 67 PNGs.
+- **Verification:** Sweep A (`ca53cad`): **8/8 suites PASS, 818 checks, 0 failures** (`test_transition_chapter_labels` 128, `test_ledge_grip` 37, `test_traversal_and_touch_regressions` 20, `test_combat_and_boss_regressions` 13, `test_l01_pilot` 91, `test_l02_reboot` 68, `test_l01_to_l02_progression` 75, `test_s1_reboot_campaign` 386). Sweep B running.
+- **Deliverables:** `AI_BRIDGE/AAA_FINISHING_REPORT.md`, `AI_BRIDGE/AAA_LEVEL_SCORECARD.md`, `AI_BRIDGE/VISUAL_REVIEW/AAA_CAPTURE_INDEX.md` (67 real OpenGL 3.3 PNGs on `Intel(R) UHD Graphics 620`).
+- **Status:** **`IMPROVED — CREATOR REVIEW REQUIRED`** (`user_approved: false`; D08 untouched; `jashu_sheet.png` SHA-256 unchanged; T-034 absent; D06 vs T-012 L10 turret conflict & legacy D08 test suites flagged for creator decision; physical Android QA & release keystore `BLOCKED`).
+
+
