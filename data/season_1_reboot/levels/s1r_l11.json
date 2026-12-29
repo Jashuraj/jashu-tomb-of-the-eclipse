@@ -277,7 +277,7 @@
       "title": "EVIDENCE LOCKER",
       "label": "EVIDENCE LOCKER",
       "hint_text": "Stamped manifest clue: SEAL -> BIRD -> SCALE",
-      "sprite": "switch",
+      "sprite": "evidence_lock",
       "reward_coins": 35
     }
   ],

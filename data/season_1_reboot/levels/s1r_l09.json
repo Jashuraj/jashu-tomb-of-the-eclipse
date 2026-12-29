@@ -277,7 +277,7 @@
       "title": "OBELISK WINCH LOCK",
       "label": "OBELISK WINCH LOCK",
       "hint_text": "Quarry marker reads: IRON -> WEIGHT -> SUN",
-      "sprite": "switch",
+      "sprite": "obelisk_drum",
       "reward_coins": 35,
       "requires_power": "weight_shift"
     }

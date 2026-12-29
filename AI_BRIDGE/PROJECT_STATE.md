@@ -1,6 +1,6 @@
 # JASHU: Tomb of the Eclipse — AI Bridge Project State
 
-**Updated:** 2026-12-30 (Repository Finishing Pass complete post-`0f927a3`: D06 L10 pylon resolved, 6 D08-coupled tests migrated, 3 VO gaps fixed as `TEMP_VO`, 36/36 Sweeps 1 & 2 PASS, Web+Win PCKs `entries=2087` `D08=[]`, Android debug APK `D08=[]`, `user_approved: false`, `PUBLIC_RELEASE_BLOCKED`)
+**Updated:** 2026-12-30 (Reference-led visual/traversal pass complete post-`323e0c9`: L10 relay beam removed, 52 floating rear props grounded with contact shadows, L01-L04 wall-runs gated to L05 + collapsing panels, 10 generic switches replaced, Jashu scale normalized, 37/37 D08-safe suites PASS, `PROP_SPATIAL_AUDIT` clean, art prompts delivered, `user_approved: false`, `PUBLIC_RELEASE_BLOCKED`)
 **Project Root:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY`
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf`
 **Renderer:** `gl_compatibility` (desktop + mobile)

@@ -79,7 +79,9 @@ func _run_all() -> void:
 	_assert(absf(cx1 - cx0) > 0.05, "CraneLoad1 did not move (%.3f -> %.3f)" % [cx0, cx1])
 
 	_assert(lvl.find_child("PierGate", true, false) == null and lvl.find_child("PierGatePadlock", true, false) == null, "First PierGate/Padlock should be removed")
-	_assert(lvl.find_child("WallRunPierZone", true, false) is WallRunZone, "WallRunPierZone missing")
+	_assert(lvl.find_child("PierBridgeLedge", true, false) is ClimbableLedge, "PierBridgeLedge missing")
+	_assert(lvl.find_child("WallRunPierZone", true, false) == null, "L01 must not contain WallRunPierZone before L05")
+	_assert(lvl.find_children("*", "WallRunZone", true, false).is_empty(), "L01 must have zero WallRunZone nodes")
 
 	# Dock timer fail resets cleanly to X=3.0 and restores 150.0 s.
 	lvl.dock_time_remaining = 0.02

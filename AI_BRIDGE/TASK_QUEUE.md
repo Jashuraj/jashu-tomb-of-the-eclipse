@@ -1,5 +1,13 @@
 # Task Queue
 
+## 2026-12-30 Reference-Led Level Design, Visual & Wall-Run Gate Pass (post-`323e0c9`)
+- [x] **Creator image comments:** Removed L10 `ArenaPylon_1_RelayBeam`; fixed 52 floor-standing rear-clamped floating props (`z >= -1.72` + radial contact shadows); fixed 2 sunk L10 boulders; delivered copy-ready L16 + L15/L12/L11/L07 floor/wall tile prompts.
+- [x] **Wall-run canon gate & collapse system:** Zero `WallRunZone` nodes in L01-L04; strict mid-band attach band (`0.25..0.72`) + priority lock; 3-panel collapsing `W3_L05_WallRun` (`sfx_trap_slab_crack`, safety margin `0.45m`, respawn reset); `test_wallrun_gate_and_collapse` (`198/198`).
+- [x] **Generic switch removal, scale normalization & honest power prompts:** Replaced all 10 `"sprite": "switch"` consoles with biome-matched plinths + medallions; normalized Jashu `ANIM_VISUAL_SCALE_NORM` (immutable `jashu_sheet.png` SHA-256 unchanged); updated Weight Shift / Stone Recall wording.
+- [x] **Batch 1-4 audit & art/QA docs:** Verified zero missing files in `raw_art/batch_1..4` & `raw_art/GPT`; added `tools/audit_prop_spatial.py` (`total_props=190 missing=0 grounding_gt12cm=0 enemy_overlaps=0 snipers=25 snipers_blocked=0 switch_puzzles=0 premature_wr=0`), 5 `AI_BRIDGE/ART_REQUESTS/` docs, and 4 audit docs.
+- [x] **Full Verification:** **37/37 D08-safe suites PASS (`0 FAIL`, all `EXIT=0`)**, pacing `WARNINGS: 0`, VO audit `missing_beats=0 missing_literals=0`, fresh OpenGL 3.3 PNG captures (`l10_pylon_powered`, `l10_pylon_offline`, `l01-l05`, `l10`, `l16`).
+- [ ] **Art Wave (Creator Upload):** Floor/wall tile PNGs for L16/L15/L12/L11/L07, Jashu add-on strips, dedicated puzzle sprites, and collapsing panel textures (`AI_BRIDGE/ART_REQUESTS/`).
+
 ## 2026-12-30 Repository Finishing Pass (post-`9fd8982`)
 - [x] **D06 / T-012 L10 Resolution (`f34e965`):** Removed `ArenaTurret_1` from `s1r_l10.json`, added grounded `ArenaPylon_1` (`prop_signal_relay.png`), wired `l10_power_lever` to `BossGunshipRig.set_pylon_support_active()`, kept L09 turrets intact (`tests/test_l10_pylon_d06.tscn` `36/36`).
 - [x] **Six Legacy D08-Coupled Test Migrations (`cbdb931`):** Added `tests/_d08_guard.gd` and migrated all 6 suites (`test_props_vfx_and_jump`, `test_passability_l1_l20`, `test_level_geometry_audit`, `test_aaa_pass2`, `test_m2_step2`, `test_m2_step4`) to reboot L02. All 6 pass `EXIT=0`.

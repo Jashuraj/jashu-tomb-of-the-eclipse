@@ -292,7 +292,7 @@
       "unlocks_gate_id": "ShrineVaultGate",
       "label": "OVERRIDE SHRINE LOCK",
       "hint_text": "Insert Tariq's keycard, then enter: KEYCARD -> SCARAB -> SEAL",
-      "sprite": "switch",
+      "sprite": "shrine_socket",
       "reward_coins": 50
     }
   ],

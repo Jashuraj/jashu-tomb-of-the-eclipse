@@ -38,23 +38,23 @@ const BASE_SPRITE_Y: float = 0.96
 const BOOT_BASELINE_OFFSET_Y: float = 0.064
 const ANIM_VISUAL_SCALE_NORM: Dictionary = {
 	&"idle": 1.00,
-	&"walk": 0.93,
-	&"run": 0.93,
-	&"jump": 0.80,
-	&"fall": 0.78,
-	&"lane_hop": 0.79,
-	&"wall_run": 0.83,
-	&"dodge": 0.78,
-	&"slash_1": 0.92,
-	&"slash_2": 0.92,
-	&"slash_3": 0.92,
-	&"slash_combo": 0.92,
-	&"shoot_aim": 0.91,
-	&"parry": 0.91,
-	&"hurt": 0.95,
-	&"stone_recall_kneel": 0.92,
-	&"mind_cast": 0.93,
-	&"death": 0.90,
+	&"walk": 1.00,
+	&"run": 1.00,
+	&"jump": 0.98,
+	&"fall": 0.92,
+	&"lane_hop": 0.95,
+	&"wall_run": 1.00,
+	&"dodge": 0.93,
+	&"slash_1": 1.00,
+	&"slash_2": 1.00,
+	&"slash_3": 1.00,
+	&"slash_combo": 1.00,
+	&"shoot_aim": 1.00,
+	&"parry": 1.00,
+	&"hurt": 1.00,
+	&"stone_recall_kneel": 0.95,
+	&"mind_cast": 0.96,
+	&"death": 0.92,
 	&"ledge_grab": 1.00,
 	&"ledge_hang": 1.00,
 	&"ledge_shimmy_left": 1.00,
@@ -1472,10 +1472,10 @@ func set_weight_shift_active(enable: bool) -> void:
 		_power_anim_timer = 0.30
 		_set_state(_power_anim_name)
 		AudioManager.play_sfx(&"stone_recall_chime", 0.08, -7.0)
-		_set_context_prompt("WEIGHT SHIFT ACTIVE")
+		_set_context_prompt("WEIGHT SHIFT ACTIVE — EXTENDED WALL GRIP (STAMINA)")
 	else:
 		_weight_shift_active = false
-		if _context_prompt == "WEIGHT SHIFT ACTIVE":
+		if _context_prompt.begins_with("WEIGHT SHIFT ACTIVE"):
 			_set_context_prompt("")
 	if _weight_aura_mesh != null:
 		_weight_aura_mesh.visible = _weight_shift_active
@@ -1511,7 +1511,7 @@ func _trigger_stone_recall() -> void:
 		_set_state(_power_anim_name)
 		_spawn_recall_ripple()
 		AudioManager.play_sfx(&"stone_recall_chime", 0.04, -8.0)
-		_set_context_prompt("NO ECHO STONE NEARBY (STAND IN CYAN DUST)")
+		_set_context_prompt("STAND AT ECHO STONE TO REVIEW MEMORY (-LUCIDITY)")
 		return
 	var zone: Node = _overlapping_recall_zones[0]
 	var cost: int = tuning.stone_recall_lucidity_cost
@@ -1897,7 +1897,7 @@ func _tick_timers(delta: float) -> void:
 			_weight_shift_active = false
 			if _weight_aura_mesh != null:
 				_weight_aura_mesh.visible = false
-			if _context_prompt == "WEIGHT SHIFT ACTIVE":
+			if _context_prompt.begins_with("WEIGHT SHIFT ACTIVE"):
 				_set_context_prompt("")
 		weight_shift_changed.emit(_weight_shift_active, weight_stamina, tuning.weight_stamina_max)
 	elif weight_stamina < tuning.weight_stamina_max:
@@ -1936,14 +1936,38 @@ func _process_lane_hop(delta: float) -> void:
 
 
 func _detect_wall_run_panel() -> bool:
+	# Explicit state priority: active ledge, mantle, chain, carry, mind-room, or grounded block wall-run.
+	if _is_ledge_hanging or _mantle_active or _active_chain != null or _carry_item != null or _in_mind_room:
+		return false
+	for z_raw: Variant in _overlapping_wall_zones:
+		var z: Node = z_raw as Node
+		if z == null or not is_instance_valid(z):
+			continue
+		if z.has_method(&"contains_mid_band"):
+			if bool(z.call(&"contains_mid_band", global_position)):
+				return true
+		else:
+			return true
+	# Only fall back to ray detection if no overlapping WallRunZone defines strict mid-band bounds.
 	if not _overlapping_wall_zones.is_empty():
-		return true
+		return false
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var origin := Vector3(global_position.x, global_position.y + 1.0, global_position.z + 0.2)
 	var target := Vector3(global_position.x, global_position.y + 1.0, global_position.z - 1.5)
 	var query := PhysicsRayQueryParameters3D.create(origin, target, MASK_WALL_RUN)
 	query.exclude = [get_rid()]
-	return not space.intersect_ray(query).is_empty()
+	var hit: Dictionary = space.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	var col: Object = hit.get("collider", null)
+	if col is Node:
+		var cn: Node = col as Node
+		if cn.has_meta(&"run_band_min_y") and cn.has_meta(&"run_band_max_y"):
+			var bmin: float = float(cn.get_meta(&"run_band_min_y"))
+			var bmax: float = float(cn.get_meta(&"run_band_max_y"))
+			var ty: float = global_position.y + 0.85
+			return ty >= bmin and ty <= bmax
+	return true
 
 
 func _process_horizontal_and_wall_run(delta: float, input_axis: float) -> void:

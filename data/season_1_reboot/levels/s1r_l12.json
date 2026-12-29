@@ -263,7 +263,7 @@
       "title": "YARD GATE DECREE",
       "label": "YARD GATE DECREE",
       "hint_text": "Notice etched beside the bars: SEAL -> IRON -> BIND",
-      "sprite": "switch",
+      "sprite": "prison_latch",
       "reward_coins": 35,
       "unlocks_gate_id": "YardExitGate"
     }
@@ -326,28 +326,28 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 CELL BLOCK"
+      "hud_label": "CHECKPOINT — CELL BLOCK"
     },
     {
       "id": "s1r_l12_cp_2",
       "x": 38.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 PRISON YARD"
+      "hud_label": "CHECKPOINT — PRISON YARD"
     },
     {
       "id": "s1r_l12_w2_cp",
       "x": 120.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 CELL BLOCK B"
+      "hud_label": "CHECKPOINT — CELL BLOCK B"
     },
     {
       "id": "s1r_l12_w3_cp",
       "x": 223.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT \u2014 QUARRY GATE"
+      "hud_label": "CHECKPOINT — QUARRY GATE"
     }
   ],
   "pickups": {
@@ -884,7 +884,7 @@
       "y": 0.0,
       "title": "Barracks Echo",
       "sign_text": "STONE RECALL [E]",
-      "label": "STONE RECALL \u2014 INSPECT ECHO",
+      "label": "STONE RECALL — INSPECT ECHO",
       "reward_coins": 25,
       "reveal_speaker": "Jashu",
       "reveal_line": "The seal is pressed deeply with a Cairo office signet.",

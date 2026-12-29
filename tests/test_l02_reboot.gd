@@ -139,12 +139,14 @@ func _run_all() -> void:
 	var ut1: CrumblingSlab = lvl.find_child("UnstableTile_1", true, false) as CrumblingSlab
 	_assert(ut1 != null and not ut1.auto_reform, "Unstable floor tile missing or auto-reforming unexpectedly")
 
-	# 15 & 16 & 17. Ledge grip, shimmy, mantle + ChainTraversal + WallRun exist and link properly.
+	# 15 & 16 & 17. Ledge grip, shimmy, mantle + ChainTraversal; zero wall-runs before L05.
 	var esc_ledge: ClimbableLedge = lvl.find_child("L02EscapeLedge", true, false) as ClimbableLedge
 	var esc_chain: ChainTraversal = lvl.find_child("L02EscapeChain", true, false) as ChainTraversal
-	var wr_zone: WallRunZone = lvl.find_child("GalleryWallRunZone", true, false) as WallRunZone
+	var bridge_ledge: ClimbableLedge = lvl.find_child("GalleryBridgeLedge", true, false) as ClimbableLedge
+	var bridge_chain: ChainTraversal = lvl.find_child("GalleryBridgeChain", true, false) as ChainTraversal
 	_assert(esc_ledge != null and esc_chain != null and esc_ledge.connected_chain == esc_chain, "Escape ledge & chain not linked")
-	_assert(wr_zone != null, "Preserved WallRunZone missing in L02")
+	_assert(bridge_ledge != null and bridge_chain != null and bridge_ledge.connected_chain == bridge_chain, "Gallery bridge ledge & chain not linked")
+	_assert(lvl.find_children("*", "WallRunZone", true, false).is_empty(), "L02 must have zero WallRunZone nodes before L05")
 	lvl.player.attach_to_ledge(esc_ledge, esc_ledge.get_left_x() + 0.5)
 	await _wait_phys(tree, 6)
 	var sx: float = lvl.player.global_position.x

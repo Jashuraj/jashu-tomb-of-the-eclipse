@@ -1,6 +1,14 @@
 # Automated Test Results
 
-## Latest Verification — 2026-12-30 (Repository Finishing Pass, post-`0f927a3`)
+## Latest Verification — 2026-12-30 (Reference-Led Visual, Wall-Run Gate & Creator Feedback Pass, post-`323e0c9`)
+- **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `gl_compatibility`
+- **Status:** **37/37 D08-safe suites PASS (`0 FAIL`, all `EXIT=0`)**. Includes new **`test_wallrun_gate_and_collapse`** (`198 checks, 0 failures`), updated **`test_l10_pylon_d06`** (`37 passed, 0 failed`), updated **`test_l01_pilot`** (`93 checks`), updated **`test_l02_reboot`** (`69 checks`), and **`test_s1_reboot_campaign`** (`389 checks`).
+- **Static Audits:** `audit_prop_spatial.py` `total_props=190 missing=0 grounding_gt12cm=0 rear_z_clamped=52 enemy_overlaps=0 snipers=25 snipers_blocked=0 switch_puzzles=0 premature_wr=0` (`EXIT=0`); `audit_s1r_pacing.py` `WARNINGS: 0` (`EXIT=0`); `audit_vo_manifest.py` `manifest_entries=164 temp_vo=3 bad_files=0 beats_checked=33 missing_beats=0 literals_checked=14 missing_literals=0` (`EXIT=0`).
+- **Protections:** `jashu_sheet.png` SHA-256 = `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`; `T034_EXISTS=False`; `data/levels/s1_l02.json` untouched; `user_approved: false`; `PUBLIC_RELEASE_BLOCKED`.
+- **Fresh OpenGL 3.3 GPU Captures (`Intel(R) UHD Graphics 620`, `1280x720`, `lights<=4`):** `l10_pylon_powered.png`, `l10_pylon_offline.png`, `L01-L05` (20 PNGs, `peak<=132.0MB`), `L10` (4 PNGs, `peak=102.0MB`), `L16` (4 PNGs, `peak=100.5MB`).
+- **Note:** Prior Web/Windows/Android export smoke & UHD 620 soak metrics below remain from post-`0f927a3` (re-export recommended after creator uploads new floor/wall tile PNGs).
+
+## Previous Verification — 2026-12-30 (Repository Finishing Pass, post-`0f927a3`)
 - **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `gl_compatibility`
 - **Status:** **Two consecutive full 36-suite D08-safe sweeps = `36/36 PASS`, `0 FAIL` (72 total runs, all `EXIT=0`)**. Includes **all 6 migrated legacy-coupled suites** (`cbdb931`) + new **`test_l10_pylon_d06`** (`36/36`, `f34e965`) + new **`test_vo_manifest_exact`** (`190/190`, `0f927a3`). Zero missing-VO warnings in `test_s1_reboot_campaign` (`389` checks).
 - **Static Audits:** `audit_s1r_pacing.py` `WARNINGS: 0`; `audit_vo_manifest.py` `manifest_entries=164 temp_vo=3 bad_files=0 beats_checked=33 missing_beats=0 literals_checked=14 missing_literals=0`; `MISSING_PROPS=0`; `UNGROUNDED_OR_SUNK_PROPS=0`; `COMICS_MISSING_PATHS=0`; `jashu_sheet.png` SHA-256 exact match; T-034 absent.

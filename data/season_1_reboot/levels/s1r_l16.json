@@ -215,7 +215,7 @@
       "hint_text": "Inscription beside the pillar: SUN -> SCARAB -> CROWN",
       "unlocks_gate_id": "OathSealPuzzleGate",
       "requires_power": "weight_shift",
-      "sprite": "switch",
+      "sprite": "oath_seal",
       "reward_coins": 55
     }
   ],

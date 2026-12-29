@@ -336,7 +336,7 @@
       "title": "HANGAR GATE OVERRIDE",
       "label": "HANGAR GATE OVERRIDE",
       "hint_text": "Painted beside the winch console: KEYCARD -> WELD -> IRON",
-      "sprite": "switch",
+      "sprite": "pylon_override",
       "reward_coins": 35,
       "unlocks_gate_id": "GunshipExitGate",
       "requires_power": "weight_shift"
@@ -784,7 +784,7 @@
       "asset": "res://assets/sprites/props/prop_boulder.png",
       "position": [
         111.0,
-        0.72,
+        0.922,
         -2.05
       ],
       "scale": 0.0024,
@@ -874,7 +874,7 @@
       "asset": "res://assets/sprites/props/prop_boulder.png",
       "position": [
         303.2,
-        0.72,
+        0.922,
         -2.05
       ],
       "scale": 0.0024,

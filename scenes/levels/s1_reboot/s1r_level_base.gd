@@ -107,6 +107,8 @@ var _puzzle_nodes: Array[Dictionary] = []
 var _shards: Array[Dictionary] = []
 var _turrets: Array[Dictionary] = []
 var _pylons: Dictionary = {} # pylon_id -> Dictionary
+var _collapsing_wall_panels: Array[Dictionary] = []
+var _prop_shadow_tex: Texture2D = null
 var _fume_vents: Array[Dictionary] = []
 var _story_beats: Array[Dictionary] = []
 var _triggered_beats: Dictionary = {}
@@ -318,6 +320,7 @@ func _physics_process(delta: float) -> void:
 	_hazard_time += delta
 	_hazard_cd = maxf(0.0, _hazard_cd - delta)
 	_update_turrets_and_fumes(delta)
+	_update_collapsing_wall_panels(delta)
 	_sweep_fallen_enemies()
 	_update_allies(delta)
 	_update_fleeing_npcs(delta)
@@ -596,7 +599,35 @@ func _build_traversals() -> void:
 		var w: float = xe - xs
 		# Add recessed biome-matched pit backing beneath every wall-run span (zero black void).
 		_add_box(wr_id + "_PitBack", Vector3(cx, -5.2, -2.05), Vector3(w + 1.6, 10.5, 0.4), _mat_pit_back, 0)
-		var wall := _add_box(wr_id, Vector3(cx, base_y + h * 0.5, -0.95), Vector3(w, h, 0.42), _mat_wall, 32)
+		var band_min_y: float = base_y + h * 0.25
+		var band_max_y: float = base_y + h * 0.72
+		var band_h: float = maxf(0.9, band_max_y - band_min_y)
+		var is_collapsing_wr: bool = bool(wr.get("collapsing", false))
+		if is_collapsing_wr:
+			var seg_count: int = maxi(3, int(roundf(w / 2.4)))
+			var seg_w: float = w / float(seg_count)
+			for si: int in seg_count:
+				var sx0: float = xs + float(si) * seg_w
+				var scx: float = sx0 + seg_w * 0.5
+				var pbody := _add_box("%s_Panel_%d" % [wr_id, si], Vector3(scx, base_y + h * 0.5, -0.95), Vector3(seg_w - 0.08, h, 0.42), _mat_wall, 32)
+				pbody.set_meta(&"run_band_min_y", band_min_y)
+				pbody.set_meta(&"run_band_max_y", band_max_y)
+				_collapsing_wall_panels.append({
+					"node": pbody,
+					"base_y": base_y + h * 0.5,
+					"x_end": sx0 + seg_w,
+					"state": &"intact",
+					"timer": 0.0,
+					"delay": 0.34,
+					"safety_margin": 0.45,
+				})
+		else:
+			var wall := _add_box(wr_id, Vector3(cx, base_y + h * 0.5, -0.95), Vector3(w, h, 0.42), _mat_wall, 32)
+			wall.set_meta(&"run_band_min_y", band_min_y)
+			wall.set_meta(&"run_band_max_y", band_max_y)
+		# Mid-band grip trim so the runnable strip reads visually against the stone wall.
+		_add_box(wr_id + "_BandTrimTop", Vector3(cx, band_max_y, -0.71), Vector3(w, 0.08, 0.08), accent_mat, 0)
+		_add_box(wr_id + "_BandTrimBot", Vector3(cx, band_min_y, -0.71), Vector3(w, 0.08, 0.08), accent_mat, 0)
 		# Grounded retaining piers framing takeoff & landing edges into the pit shaft.
 		_add_box(wr_id + "_SupportL", Vector3(xs + 0.15, base_y * 0.5 - 1.2, -0.98), Vector3(0.95, base_y + 2.8, 0.58), frame_mat, 0)
 		_add_box(wr_id + "_SupportR", Vector3(xe - 0.15, base_y * 0.5 - 1.2, -0.98), Vector3(0.95, base_y + 2.8, 0.58), frame_mat, 0)
@@ -604,15 +635,19 @@ func _build_traversals() -> void:
 			_add_box(wr_id + "_SupportC", Vector3(cx, base_y * 0.5, -0.95), Vector3(0.36, base_y, 0.34), accent_mat, 0)
 		var zone := WallRunZone.new()
 		zone.name = wr_id + "_Zone"
-		zone.position = Vector3(cx, base_y + h * 0.5, -0.45)
+		zone.run_band_min_y = band_min_y
+		zone.run_band_max_y = band_max_y
+		zone.x_min = xs
+		zone.x_max = xe
+		zone.position = Vector3(cx, (band_min_y + band_max_y) * 0.5, -0.45)
 		var cs := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
-		sh.size = Vector3(w, h, 1.5)
+		sh.size = Vector3(w, band_h, 1.5)
 		cs.shape = sh
 		zone.add_child(cs)
 		world_root.add_child(zone)
-		if bool(wr.get("weight_shift_required", false)):
-			_add_sign(zone.name + "_Sign", "WEIGHT SHIFT [Q]", Vector3(cx, base_y + h + 0.5, -0.8), Color(0.55, 0.88, 1.0))
+		if bool(wr.get("weight_shift_required", false)) and level_num >= 5:
+			_add_sign(zone.name + "_Sign", "WEIGHT SHIFT [Q] — EXTEND GRIP (STAMINA)", Vector3(cx, base_y + h + 0.5, -0.8), Color(0.55, 0.88, 1.0))
 		spawned_wall_run_count += 1
 
 	var ledge_map: Dictionary = {}
@@ -894,13 +929,23 @@ func _build_gates_levers_puzzles() -> void:
 		var py: float = float(pz.get("y", 0.0))
 		var pz_skin: String = str(pz.get("sprite", "pressure"))
 		var pz_tex_p: String = "res://assets/sprites/props/prop_pressure_plate.png"
+		var is_arch_plinth: bool = false
+		var is_industrial_mech: bool = pz_skin in ["relay_plate", "ballast_valve", "obelisk_drum", "pylon_override", "evidence_lock", "prison_latch"]
+		var is_ancient_mech: bool = pz_skin in ["sun_medallion", "sanctum_seal", "shrine_socket", "oath_seal"]
 		if pz_skin == "mirror":
 			pz_tex_p = "res://assets/sprites/props/prop_mirror_plate.png"
-		elif pz_skin == "switch":
-			pz_tex_p = "res://assets/sprites/props/prop_cell_switch.png"
-		var ped_y_off: float = 0.12 if pz_skin == "pressure" else 0.65
-		var ped: Node3D = _add_box(pid + "_Console", Vector3(px, py + ped_y_off, -0.7), Vector3(1.2, 0.24 if pz_skin == "pressure" else 1.3, 0.7), _mat_chalk, 0)
-		if ResourceLoader.exists(pz_tex_p):
+		elif is_industrial_mech or is_ancient_mech or pz_skin == "switch":
+			# Never use generic prop_cell_switch.png in reboot puzzles; build biome-matched plinth + medallions.
+			is_arch_plinth = true
+			pz_tex_p = ""
+		var ped_y_off: float = 0.12 if pz_skin == "pressure" else 0.72
+		var ped_mat: StandardMaterial3D = _mat_iron_frame if is_industrial_mech else _mat_wall
+		var ped: Node3D = _add_box(pid + "_Console", Vector3(px, py + ped_y_off, -0.78), Vector3(1.65 if is_arch_plinth else 1.2, 0.24 if pz_skin == "pressure" else 1.44, 0.52 if is_arch_plinth else 0.7), ped_mat, 0)
+		if is_arch_plinth:
+			var trim_m: StandardMaterial3D = _mat_brass if is_ancient_mech else _mat_steel
+			_add_box(pid + "_BasePlinth", Vector3(px, py + 0.08, -0.78), Vector3(1.92, 0.16, 0.74), trim_m, 0)
+			_add_box(pid + "_CapTrim", Vector3(px, py + 1.48, -0.78), Vector3(1.80, 0.12, 0.62), trim_m, 0)
+		if not pz_tex_p.is_empty() and ResourceLoader.exists(pz_tex_p):
 			var psp := Sprite3D.new()
 			psp.texture = load(pz_tex_p) as Texture2D
 			psp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -922,7 +967,7 @@ func _build_gates_levers_puzzles() -> void:
 				dsp.texture = load(d_path) as Texture2D
 				dsp.pixel_size = 0.0026
 				dsp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-				dsp.position = Vector3(dx, py + 1.15, -0.78)
+				dsp.position = Vector3(dx, py + (1.02 if is_arch_plinth else 1.15), -0.49 if is_arch_plinth else -0.78)
 				world_root.add_child(dsp)
 		_add_sign(pid + "_Hint", str(pz.get("hint_text", "PUZZLE")), Vector3(px, py + 2.05, -0.6), Color(0.95, 0.84, 0.44))
 		var choices: Array[String] = []
@@ -1327,8 +1372,19 @@ func _build_decorative_props() -> void:
 		var px: float = float(pos_arr[0]) if pos_arr.size() > 0 else 0.0
 		var py: float = float(pos_arr[1]) if pos_arr.size() > 1 else 0.0
 		var pz: float = float(pos_arr[2]) if pos_arr.size() > 2 else -1.6
-		if depth_layer == "background" and pz > -2.4:
-			pz = -2.4
+		var low_name: String = asset_p.to_lower()
+		var is_wall_or_vista: bool = (
+			low_name.contains("metro_train")
+			or low_name.contains("wall_relief")
+			or low_name.contains("claw_marks")
+			or low_name.contains("wrapped_figure")
+			or low_name.contains("wall_sconce")
+			or low_name.contains("dock_lamp")
+			or low_name.contains("hanging_lantern")
+		)
+		# Keep every floor-standing prop strictly inside the floor deck (z_min=-2.0) so none levitate off the rear edge.
+		if not is_wall_or_vista and pz < -1.78:
+			pz = -1.72
 		sp.position = Vector3(px, py, pz)
 		var rot_arr: Array = p.get("rotation_degrees", [0.0, 0.0, 0.0])
 		if rot_arr.size() >= 3:
@@ -1337,7 +1393,81 @@ func _build_decorative_props() -> void:
 		if not tint_hex.is_empty():
 			sp.modulate = Color.from_string(tint_hex, Color.WHITE)
 		_props_root.add_child(sp)
+		if not is_wall_or_vista:
+			_add_prop_contact_shadow(pid, px, _floor_top_y_under_x(px), pz, maxf(0.55, float(tex.get_width()) * sp.pixel_size * 0.92))
 		props_loaded_count += 1
+
+
+func _add_prop_contact_shadow(pid: String, px: float, floor_y: float, pz: float, width_m: float) -> void:
+	if _prop_shadow_tex == null:
+		var sg := Gradient.new()
+		sg.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+		sg.colors = PackedColorArray([Color(0.0, 0.0, 0.0, 0.52), Color(0.0, 0.0, 0.0, 0.22), Color(0.0, 0.0, 0.0, 0.0)])
+		var gt := GradientTexture2D.new()
+		gt.gradient = sg
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(0.5, 0.0)
+		gt.width = 64
+		gt.height = 64
+		_prop_shadow_tex = gt
+	var sh := MeshInstance3D.new()
+	sh.name = pid + "_ContactShadow"
+	var qm := QuadMesh.new()
+	qm.size = Vector2(width_m, 0.58)
+	sh.mesh = qm
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	sm.albedo_texture = _prop_shadow_tex
+	sh.material_override = sm
+	sh.position = Vector3(px, floor_y + 0.012, pz + 0.05)
+	sh.rotation_degrees.x = -90.0
+	sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_props_root.add_child(sh)
+
+
+func _update_collapsing_wall_panels(delta: float) -> void:
+	if _collapsing_wall_panels.is_empty() or player == null:
+		return
+	var px: float = player.global_position.x
+	for rec: Dictionary in _collapsing_wall_panels:
+		var st: StringName = rec["state"] as StringName
+		var node: StaticBody3D = rec["node"] as StaticBody3D
+		if node == null or not is_instance_valid(node):
+			continue
+		if st == &"intact":
+			# Only start telegraph AFTER Jashu's trailing edge clears panel end + safety margin.
+			if px > float(rec["x_end"]) + float(rec["safety_margin"]):
+				rec["state"] = &"telegraph"
+				rec["timer"] = float(rec["delay"])
+				AudioManager.play_sfx(&"sfx_trap_slab_crack", 0.06, -6.0)
+		elif st == &"telegraph":
+			rec["timer"] = float(rec["timer"]) - delta
+			node.position.y = float(rec["base_y"]) + sin(float(Time.get_ticks_msec()) * 0.045) * 0.05
+			if float(rec["timer"]) <= 0.0:
+				rec["state"] = &"falling"
+				rec["timer"] = 0.75
+				node.collision_layer = 0
+		elif st == &"falling":
+			rec["timer"] = float(rec["timer"]) - delta
+			node.position.y -= 10.5 * delta
+			if float(rec["timer"]) <= 0.0:
+				rec["state"] = &"collapsed"
+				node.visible = false
+
+
+func _reset_collapsing_wall_panels() -> void:
+	for rec: Dictionary in _collapsing_wall_panels:
+		var node: StaticBody3D = rec["node"] as StaticBody3D
+		if node == null or not is_instance_valid(node):
+			continue
+		rec["state"] = &"intact"
+		rec["timer"] = 0.0
+		node.position.y = float(rec["base_y"])
+		node.collision_layer = 32
+		node.visible = true
 
 
 func _restore_talking_npcs_to_idle() -> void:
@@ -1655,22 +1785,6 @@ func _build_pylons() -> void:
 			root.add_child(orb)
 			halos.append(orb)
 
-		var beam_mat := StandardMaterial3D.new()
-		beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		beam_mat.albedo_color = Color(0.24, 0.90, 1.0, 0.22)
-		beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		var beam := MeshInstance3D.new()
-		beam.name = pid + "_RelayBeam"
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.18, 4.4, 0.08)
-		beam.mesh = bm
-		beam.material_override = beam_mat
-		beam.position = Vector3(1.15, 4.35, -0.04)
-		beam.rotation_degrees.z = -28.0
-		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(beam)
-
 		var tag := Label3D.new()
 		tag.name = pid + "_StatusTag"
 		tag.text = "PYLON ACTIVE"
@@ -1689,7 +1803,6 @@ func _build_pylons() -> void:
 			"root": root,
 			"sprite": sp,
 			"halos": halos,
-			"beam": beam,
 			"tag": tag,
 			"disabled": is_off,
 		}
@@ -1704,9 +1817,6 @@ func _apply_pylon_node_visuals(rec: Dictionary) -> void:
 	for h: Variant in (rec.get("halos", []) as Array):
 		if h is MeshInstance3D:
 			(h as MeshInstance3D).visible = not disabled
-	var beam: MeshInstance3D = rec.get("beam", null) as MeshInstance3D
-	if beam != null:
-		beam.visible = not disabled
 	var tag: Label3D = rec.get("tag", null) as Label3D
 	if tag != null:
 		tag.text = "PYLON OFFLINE" if disabled else "PYLON ACTIVE"
@@ -2763,6 +2873,7 @@ func _on_player_died(killer_tip: String) -> void:
 func respawn_at_active_checkpoint() -> void:
 	if _trap_controller != null:
 		_trap_controller.reset_all()
+	_reset_collapsing_wall_panels()
 	CheckpointManager.respawn_player(player, level_num, default_spawn, 1.0)
 	# Preserve every gate already opened during this level run.
 	for gid: String in GameManager.opened_gate_ids:

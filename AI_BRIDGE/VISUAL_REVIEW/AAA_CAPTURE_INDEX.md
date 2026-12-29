@@ -1,7 +1,7 @@
 # Season 1 AAA Capture Index (`L01–L16`)
 
 - **Date:** 2026-12-30
-- **Source Commits:** `d2b45e0` (initial capture), `ca53cad` (Iter 5), `cd4602b` (Iter 6), `4e32cf2` (Iter 7), `41b83c6` (Iter 10), `9fd8982` (Iter 11), `f34e965` / `0f927a3` (fresh L08–L12, L15, L10 pylon powered/offline, and L10 simulated mobile captures)
+- **Source Commits:** `d2b45e0` (initial capture), `ca53cad` (Iter 5), `cd4602b` (Iter 6), `4e32cf2` (Iter 7), `41b83c6` (Iter 10), `9fd8982` (Iter 11), `f34e965` / `0f927a3` (L08–L12, L15, L10 pylon/mobile), post-`323e0c9` pass (fresh `l10_pylon_powered.png`, `l10_pylon_offline.png`, L01–L05, L10, and L16 matrix PNGs: `lights<=4`, `peak<=132.0 MB`)
 - **Engine:** Godot `4.7.2-stable (official)` (`4.7.2.stable.official.ed1daf0bf`)
 - **Renderer:** `gl_compatibility` (OpenGL API 3.3.0, `Intel(R) UHD Graphics 620`)
 - **Output Directory:** `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/`

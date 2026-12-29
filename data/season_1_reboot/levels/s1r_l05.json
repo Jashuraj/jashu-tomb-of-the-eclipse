@@ -187,7 +187,9 @@
       "x_end": 253.7,
       "base_y": 0.4,
       "height": 3.5,
-      "weight_shift_required": true
+      "weight_shift_required": true,
+      "collapsing": true,
+      "panel_count": 3
     }
   ],
   "ledges": [
@@ -383,7 +385,7 @@
       "title": "SUN GALLERY LOCK",
       "label": "SUN GALLERY LOCK",
       "hint_text": "Carved inscription on the doorway: SUN -> SCALE -> SEAL",
-      "sprite": "switch",
+      "sprite": "sun_medallion",
       "reward_coins": 35
     }
   ],

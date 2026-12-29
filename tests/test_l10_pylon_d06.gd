@@ -80,8 +80,7 @@ func _run() -> void:
 		_assert(absf(py_root.position.y - 0.0) <= 0.05, "ArenaPylon_1 must be grounded on deck y=0 (got %.3f)" % py_root.position.y)
 		var mast: Sprite3D = py_rec.get("sprite", null) as Sprite3D
 		_assert(mast != null and mast.texture != null, "ArenaPylon_1 must use authored relay texture, not placeholder cube")
-		_assert(py_root.find_child("ArenaPylon_1_RelayBeam", true, false) != null, "ArenaPylon_1 must expose relay beam node")
-		_assert((py_rec.get("beam", null) as MeshInstance3D).visible, "ArenaPylon_1 relay beam must start visible")
+		_assert(py_root.find_child("ArenaPylon_1_RelayBeam", true, false) == null, "ArenaPylon_1 must NOT render diagonal RelayBeam")
 		_assert(py_root.find_child("ArenaPylon_1_OfflineDot", true, false) == null, "ArenaPylon_1 must not show hard offline dot sphere")
 		_assert(l10.find_child("IgnitionCue", true, false) == null, "Checkpoints must not show floating IgnitionCue circle")
 		var start_halos: Array = py_rec.get("halos", []) as Array
@@ -115,7 +114,6 @@ func _run() -> void:
 
 	# Post-disable checks.
 	_assert(bool((l10._pylons["ArenaPylon_1"] as Dictionary)["disabled"]), "Pulling l10_power_lever must disable ArenaPylon_1")
-	_assert(not (py_rec.get("beam", null) as MeshInstance3D).visible, "Disabled pylon relay beam must turn off")
 	var off_halos: Array = py_rec.get("halos", []) as Array
 	_assert(off_halos.size() == 2 and not (off_halos[0] as MeshInstance3D).visible, "Disabled pylon lantern halos must turn off")
 	_assert((py_rec.get("sprite", null) as Sprite3D).modulate.r < 0.6, "Disabled pylon sprite must dim visibly")

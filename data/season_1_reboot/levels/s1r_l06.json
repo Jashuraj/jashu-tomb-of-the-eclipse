@@ -289,7 +289,7 @@
       "title": "WARDEN GATE SEAL",
       "label": "WARDEN GATE SEAL",
       "hint_text": "Stela clue by the gate: SCARAB -> SUN -> CROWN",
-      "sprite": "switch",
+      "sprite": "sanctum_seal",
       "reward_coins": 35,
       "unlocks_gate_id": "WardenExitGate",
       "requires_power": "weight_shift"

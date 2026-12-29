@@ -5,8 +5,8 @@
   "levels": {
     "L01": {
       "draw_calls_establish": 147.0,
-      "fps_sample": 2.0,
-      "load_ms": 3545.0,
+      "fps_sample": 28.0,
+      "load_ms": 3425.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "l01_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l01_pier_nine.tscn",
@@ -16,14 +16,14 @@
         "l01_03_encounter.png",
         "l01_04_exit.png"
       ],
-      "static_mem_mb": 89.4,
-      "static_peak_mb": 98.4,
+      "static_mem_mb": 89.5,
+      "static_peak_mb": 98.5,
       "traversal_shot_kind": "ledge_hang"
     },
     "L02": {
       "draw_calls_establish": 130.0,
-      "fps_sample": 30.0,
-      "load_ms": 3380.0,
+      "fps_sample": 5.0,
+      "load_ms": 1971.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn",
@@ -33,14 +33,14 @@
         "l02_03_encounter.png",
         "l02_04_exit.png"
       ],
-      "static_mem_mb": 89.4,
-      "static_peak_mb": 98.5,
+      "static_mem_mb": 100.0,
+      "static_peak_mb": 109.1,
       "traversal_shot_kind": "ledge_hang"
     },
     "L03": {
-      "draw_calls_establish": 123.0,
-      "fps_sample": 7.0,
-      "load_ms": 2179.0,
+      "draw_calls_establish": 125.0,
+      "fps_sample": 4.0,
+      "load_ms": 2347.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l03_the_night_viaduct.tscn",
@@ -50,14 +50,14 @@
         "l03_03_encounter.png",
         "l03_04_exit.png"
       ],
-      "static_mem_mb": 108.4,
-      "static_peak_mb": 122.0,
+      "static_mem_mb": 108.8,
+      "static_peak_mb": 123.8,
       "traversal_shot_kind": "ledge_hang"
     },
     "L04": {
-      "draw_calls_establish": 95.0,
-      "fps_sample": 13.0,
-      "load_ms": 4029.0,
+      "draw_calls_establish": 97.0,
+      "fps_sample": 1.0,
+      "load_ms": 1638.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
@@ -67,14 +67,14 @@
         "l04_03_encounter.png",
         "l04_04_exit.png"
       ],
-      "static_mem_mb": 91.4,
-      "static_peak_mb": 100.4,
+      "static_mem_mb": 116.0,
+      "static_peak_mb": 125.0,
       "traversal_shot_kind": "ledge_hang"
     },
     "L05": {
-      "draw_calls_establish": 84.0,
-      "fps_sample": 20.0,
-      "load_ms": 4376.0,
+      "draw_calls_establish": 86.0,
+      "fps_sample": 26.0,
+      "load_ms": 1783.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn",
@@ -84,8 +84,8 @@
         "l05_03_encounter.png",
         "l05_04_exit.png"
       ],
-      "static_mem_mb": 95.8,
-      "static_peak_mb": 104.8,
+      "static_mem_mb": 122.9,
+      "static_peak_mb": 132.0,
       "traversal_shot_kind": "ledge_hang"
     },
     "L06": {
@@ -157,9 +157,9 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L10": {
-      "draw_calls_establish": 98.0,
-      "fps_sample": 25.0,
-      "load_ms": 1595.0,
+      "draw_calls_establish": 100.0,
+      "fps_sample": 6.0,
+      "load_ms": 4000.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "l10_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l10_iron_wing_down.tscn",
@@ -169,8 +169,8 @@
         "l10_03_encounter.png",
         "l10_04_exit.png"
       ],
-      "static_mem_mb": 107.7,
-      "static_peak_mb": 116.8,
+      "static_mem_mb": 93.0,
+      "static_peak_mb": 102.0,
       "traversal_shot_kind": "ledge_hang"
     },
     "L11": {
@@ -259,9 +259,9 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L16": {
-      "draw_calls_establish": 93,
-      "fps_sample": 12.0,
-      "load_ms": 3615,
+      "draw_calls_establish": 95,
+      "fps_sample": 2.0,
+      "load_ms": 3629,
       "max_active_omni_lights": 4,
       "mobile_shot": "l16_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
@@ -271,8 +271,8 @@
         "l16_03_encounter.png",
         "l16_04_exit.png"
       ],
-      "static_mem_mb": 91.2,
-      "static_peak_mb": 100.2,
+      "static_mem_mb": 91.5,
+      "static_peak_mb": 100.5,
       "traversal_shot_kind": "ledge_hang"
     }
   },

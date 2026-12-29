@@ -708,19 +708,26 @@ func _build_geometry_and_hazards() -> void:
 		_add_box("MidPierAPiling", Vector3(px2, -2.4, 0.0), Vector3(1.1, 3.2, 2.8), _mat_concrete, 0)
 	_add_crane_load("CraneLoad1", 47.0, 2.24, 2.8, 1.55, 0.0)
 
-	# Gap 2: 54.0..65.0 (11.0 m wall-run along chalked brick pier wall!).
-	var wr_wall := _add_box("WallRunPier_Wall", Vector3(59.5, 2.4, -0.95), Vector3(12.2, 3.8, 0.42), _mat_brick, 32)
-	var wr_zone := WallRunZone.new()
-	wr_zone.name = "WallRunPierZone"
-	wr_zone.position = Vector3(59.5, 2.3, -0.45)
-	var wr_cs := CollisionShape3D.new()
-	var wr_sh := BoxShape3D.new()
-	wr_sh.size = Vector3(12.2, 3.2, 1.4)
-	wr_cs.shape = wr_sh
-	wr_zone.add_child(wr_cs)
-	world_root.add_child(wr_zone)
+	# Gap 2: 54.0..65.0 — replaced pre-L05 wall-run with grounded steel bridge ledge (canon gate: no wall-run before L05).
+	_add_box("WallRunPier_Wall", Vector3(59.5, 2.4, -0.95), Vector3(12.2, 3.8, 0.42), _mat_brick, 0)
 	for wx: float in [-4.5, 0.0, 4.5]:
 		_add_box("WallPierLeg", Vector3(59.5 + wx, -1.35, -1.0), Vector3(1.2, 4.5, 0.65), _mat_concrete, 0)
+	var pier_bridge_plat := _add_box("PierBridgePlatform", Vector3(59.5, 0.98, 0.0), Vector3(6.6, 0.34, 2.6), _mat_dark_steel, 1)
+	_add_box("PierBridgeFascia", Vector3(59.5, 0.92, 1.28), Vector3(6.68, 0.14, 0.10), _mat_steel_beam, 0)
+	_add_box("PierBridgeLegL", Vector3(56.8, -0.65, -0.82), Vector3(0.28, 3.1, 0.28), _mat_steel_beam, 0)
+	_add_box("PierBridgeLegR", Vector3(62.2, -0.65, -0.82), Vector3(0.28, 3.1, 0.28), _mat_steel_beam, 0)
+	_add_steel_brace("PierBridgeBraceA", Vector3(56.8, -1.9, -0.82), Vector3(62.2, 0.82, -0.82), 0.09)
+	_add_steel_brace("PierBridgeBraceB", Vector3(62.2, -1.9, -0.82), Vector3(56.8, 0.82, -0.82), 0.09)
+	var pier_bridge_ledge := ClimbableLedge.new()
+	pier_bridge_ledge.name = "PierBridgeLedge"
+	pier_bridge_ledge.ledge_id = "l01_pier_bridge_ledge"
+	pier_bridge_ledge.position = Vector3(59.5, 1.15, 0.0)
+	pier_bridge_ledge.width_m = 6.6
+	pier_bridge_ledge.marker_z_offset = 0.28
+	pier_bridge_ledge.hang_visual_z_offset = 0.44
+	pier_bridge_ledge.approach_side = ClimbableLedge.ApproachSide.BOTH
+	pier_bridge_ledge.platform_body = pier_bridge_plat
+	interactables_root.add_child(pier_bridge_ledge)
 
 	# MidPierB: 65.0..84.0 + Crane Load #2 -> Gangplank to barge!
 	_add_box("MidPierB", Vector3(74.5, -0.5, 0.0), Vector3(19.0, 1.0, 3.8), _mat_concrete)

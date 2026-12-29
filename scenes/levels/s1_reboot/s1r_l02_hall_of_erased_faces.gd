@@ -629,22 +629,37 @@ func _build_zone2_hall_of_erased_faces() -> void:
 		_add_mesh("EmptyNamePlate_%d" % (si + 1), Vector3(sx, 0.16, -1.04), Vector3(0.92, 0.24, 0.10), _mat_pillar)
 	_add_sign("HallTitle", "HALL OF ERASED FACES", Vector3(47.0, 3.65, -1.2), Color(0.95, 0.84, 0.44), 0.0054)
 
-	# Preserved authored WallRun surface (X = 55..65 m) spanning REAL pit gap with grounded stone piers & recessed shaft!
+	# Gallery gap (X = 55.5..64.5) crossed via grounded bridge ledge & overhead chain (canon gate: no wall-run before L05).
 	var wr_pit_mat := _make_mat(TEX_WALL, Color(0.18, 0.14, 0.11), 3.6, 0.92)
 	wr_pit_mat.albedo_color = Color(0.24, 0.20, 0.16, 1.0)
 	_add_box("WallRunPitBack", Vector3(60.0, -5.2, -2.05), Vector3(11.0, 10.6, 0.4), wr_pit_mat, 0)
-	var wr_wall := _add_box("GalleryWallRun", Vector3(60.0, 2.05, -1.0), Vector3(10.0, 4.2, 0.42), _mat_pillar, 32)
+	_add_box("GalleryWallRun", Vector3(60.0, 2.05, -1.0), Vector3(10.0, 4.2, 0.42), _mat_pillar, 0)
 	_add_box("WallRunPierL", Vector3(55.1, -1.5, -1.0), Vector3(1.1, 4.4, 0.62), _mat_wall, 0)
 	_add_box("WallRunPierR", Vector3(64.9, -1.5, -1.0), Vector3(1.1, 4.4, 0.62), _mat_wall, 0)
-	var wr_zone := WallRunZone.new()
-	wr_zone.name = "GalleryWallRunZone"
-	wr_zone.position = Vector3(60.0, 2.3, -0.45)
-	var wr_cs := CollisionShape3D.new()
-	var wr_sh := BoxShape3D.new()
-	wr_sh.size = Vector3(10.0, 3.2, 1.4)
-	wr_cs.shape = wr_sh
-	wr_zone.add_child(wr_cs)
-	world_root.add_child(wr_zone)
+	var gal_bridge_plat := _add_box("GalleryBridgePlatform", Vector3(60.0, 0.93, 0.0), Vector3(5.8, 0.34, 2.6), _mat_marble, 1)
+	_add_box("GalleryBridgeTrim", Vector3(60.0, 0.88, 1.28), Vector3(5.88, 0.12, 0.08), _mat_brass, 0)
+	_add_box("GalleryBridgeLegL", Vector3(57.8, -0.72, -0.82), Vector3(0.38, 3.2, 0.38), _mat_wall, 0)
+	_add_box("GalleryBridgeLegR", Vector3(62.2, -0.72, -0.82), Vector3(0.38, 3.2, 0.38), _mat_wall, 0)
+	_add_chain_gantry("GalleryBridgeGantry", 60.0, 5.6, 0.0, -0.82, -1.25)
+	var gal_bridge_ledge := ClimbableLedge.new()
+	gal_bridge_ledge.name = "GalleryBridgeLedge"
+	gal_bridge_ledge.ledge_id = "l02_gallery_bridge_ledge"
+	gal_bridge_ledge.position = Vector3(60.0, 1.1, 0.0)
+	gal_bridge_ledge.width_m = 5.8
+	gal_bridge_ledge.marker_z_offset = 0.28
+	gal_bridge_ledge.hang_visual_z_offset = 0.44
+	gal_bridge_ledge.approach_side = ClimbableLedge.ApproachSide.BOTH
+	gal_bridge_ledge.platform_body = gal_bridge_plat
+	var gal_bridge_chain := ChainTraversal.new()
+	gal_bridge_chain.name = "GalleryBridgeChain"
+	gal_bridge_chain.position = Vector3(60.0, 5.6, 0.0)
+	gal_bridge_chain.variant = ChainTraversal.ChainVariant.HANGING_SWING
+	gal_bridge_chain.length_m = 3.4
+	gal_bridge_chain.sway_angle_deg = 12.0
+	interactables_root.add_child(gal_bridge_ledge)
+	interactables_root.add_child(gal_bridge_chain)
+	gal_bridge_ledge.connected_chain = gal_bridge_chain
+	gal_bridge_chain.connected_ledge = gal_bridge_ledge
 
 	# Optional elevated ClimbableLedge + ChainTraversal route with carved stone balcony.
 	var opt_plat := _add_box("GalleryHighShelf", Vector3(75.5, 2.48, -0.38), Vector3(7.4, 0.34, 1.25), _mat_steel, 1)

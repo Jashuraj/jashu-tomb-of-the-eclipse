@@ -115,23 +115,7 @@
       "layer": 1
     }
   ],
-  "wall_runs": [
-    {
-      "id": "Platform9_BridgeWall",
-      "x_start": 33.5,
-      "x_end": 39.0,
-      "base_y": 0.3,
-      "height": 3.6
-    },
-    {
-      "id": "ExpressRoof_GapRun",
-      "x_start": 175.0,
-      "x_end": 181.0,
-      "base_y": 0.6,
-      "height": 3.6,
-      "weight_shift_required": true
-    }
-  ],
+  "wall_runs": [],
   "ledges": [
     {
       "id": "Platform9_UpperLedge",
@@ -156,6 +140,12 @@
       "x": 258.0,
       "y": 2.65,
       "width_m": 6.4
+    },
+    {
+      "id": "ExpressRoof_BeamLedge",
+      "x": 178.0,
+      "y": 1.2,
+      "width_m": 3.6
     }
   ],
   "chains": [
@@ -179,6 +169,13 @@
       "top_y": 5.6,
       "length_m": 4.8,
       "variant": "vertical"
+    },
+    {
+      "id": "Platform9_BridgeChain",
+      "x": 36.0,
+      "top_y": 6.2,
+      "length_m": 3.6,
+      "variant": "swing"
     }
   ],
   "unstable_floors": [
@@ -273,7 +270,7 @@
       "title": "SIGNAL BOX CIPHER",
       "label": "SIGNAL BOX CIPHER",
       "hint_text": "Chalk note on the rail box: IRON -> SEAL -> BIRD",
-      "sprite": "switch",
+      "sprite": "relay_plate",
       "reward_coins": 35
     }
   ],

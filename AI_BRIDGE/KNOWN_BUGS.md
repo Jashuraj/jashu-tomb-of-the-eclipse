@@ -1,5 +1,15 @@
 # Known Bugs & Deferred Polish Items
 
+## 2026-12-30 Reference-Led Visual, Wall-Run Gate & Creator Feedback Pass (post-`323e0c9`)
+- **RESOLVED (P1 Visual) — L10 diagonal cyan relay beam:** Removed `ArenaPylon_1_RelayBeam` completely from `_build_pylons()` & `_apply_pylon_node_visuals()`. Verified in `test_l10_pylon_d06` (`37/37`) and `l10_pylon_powered.png`.
+- **RESOLVED (P1 Visual) — Floating rear props (`l16_01_establish.png` & 52 floor-standing entries):** Clamped floor-standing props inside the `z_min=-2.0` deck (`z >= -1.72`) and added flat radial contact shadows (`floor_y + 0.012`). Visually verified flush on `l16_01_establish.png`.
+- **RESOLVED (P2 Visual) — Two sunk L10 boulders (`-0.202m`):** Raised `L10_LampExit` and `W3_L10_Prop5` to `y=0.922` (`diff=0.000m`).
+- **RESOLVED (P1 Canon/Traversal) — Pre-L05 wall-runs & premature `weight_shift` gate:** Removed wall-runs from L01 (`PierBridgeLedge`), L02 (`GalleryBridgeLedge` + `GalleryBridgeChain`), L03 (`Platform9_BridgeChain` + `ExpressRoof_BeamLedge`), and L04 (`Rigging_SideChain` + `Ballast_CraneLedge`; cleared `requires_power` on `l04_ballast_valve`). Added strict mid-band attach + 3-panel collapsing `W3_L05_WallRun` (`sfx_trap_slab_crack`, safety margin `0.45m`, reset on respawn). Verified in `test_wallrun_gate_and_collapse` (`198/198`).
+- **RESOLVED (P2 Visual) — Generic `prop_cell_switch.png` in 10 reboot puzzles:** Replaced all 10 with sculpted stone/iron plinths + front-mounted carved medallions (`z=-0.49`).
+- **RESOLVED (P2 Visual/Scale) — Thin airborne Jashu proportions:** Normalized `ANIM_VISUAL_SCALE_NORM` against read-only alpha pixel heights on immutable `jashu_sheet.png` (`SHA-256` intact).
+- **OPEN (Art Wave / Prompts Ready):** Biome-matched floor/wall tiles (L16, L15, L12, L11, L07), Jashu add-on animation strips, dedicated puzzle console sprites, and collapsing panel debris textures. Prompts live in `AI_BRIDGE/ART_REQUESTS/`.
+- **OPEN (Minor Polish):** `l05_02_traversal.png` shows `BentStepLedge` overlapping `BentSteepWall` mid-band center, `WEIGHT SHIFT` sign near banner edge, and `LEDGE` prompt touching active Nour dialogue box; `l02_02_traversal.png` casts a dark ledge shadow over the pit gap.
+
 ## Minor Technical Bugs
 No open code/asset P0 blockers. Live PC & Android audio audition and playtime telemetry remain pending under `T-028` / `T-029`.
 
