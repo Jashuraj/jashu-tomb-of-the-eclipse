@@ -124,8 +124,8 @@
     },
     "L08": {
       "draw_calls_establish": 72.0,
-      "fps_sample": 20.0,
-      "load_ms": 1433.0,
+      "fps_sample": 1.0,
+      "load_ms": 4377.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l08_forty_three_degrees.tscn",
@@ -135,8 +135,8 @@
         "l08_03_encounter.png",
         "l08_04_exit.png"
       ],
-      "static_mem_mb": 121.6,
-      "static_peak_mb": 130.6,
+      "static_mem_mb": 94.8,
+      "static_peak_mb": 103.8,
       "traversal_shot_kind": "ledge_hang"
     },
     "L09": {
@@ -157,10 +157,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L10": {
-      "draw_calls_establish": 94.0,
-      "fps_sample": 29.0,
-      "load_ms": 1539.0,
-      "max_active_omni_lights": 4.0,
+      "draw_calls_establish": 94,
+      "fps_sample": 19.0,
+      "load_ms": 3915,
+      "max_active_omni_lights": 4,
       "mobile_shot": "l10_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l10_iron_wing_down.tscn",
       "shots": [
@@ -169,8 +169,8 @@
         "l10_03_encounter.png",
         "l10_04_exit.png"
       ],
-      "static_mem_mb": 96.3,
-      "static_peak_mb": 105.4,
+      "static_mem_mb": 92.4,
+      "static_peak_mb": 101.5,
       "traversal_shot_kind": "ledge_hang"
     },
     "L11": {
@@ -191,10 +191,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L12": {
-      "draw_calls_establish": 81,
+      "draw_calls_establish": 81.0,
       "fps_sample": 18.0,
-      "load_ms": 4471,
-      "max_active_omni_lights": 4,
+      "load_ms": 4471.0,
+      "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
       "shots": [

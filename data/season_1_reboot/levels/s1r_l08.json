@@ -368,28 +368,28 @@
       "x": 20.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — 43° HALL"
+      "hud_label": "CHECKPOINT \u2014 43\u00b0 HALL"
     },
     {
       "id": "s1r_l08_cp_2",
       "x": 88.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — MURAL CHAMBER"
+      "hud_label": "CHECKPOINT \u2014 MURAL CHAMBER"
     },
     {
       "id": "s1r_l08_w2_cp",
       "x": 130.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — OBLIQUE HALL"
+      "hud_label": "CHECKPOINT \u2014 OBLIQUE HALL"
     },
     {
       "id": "s1r_l08_w3_cp",
       "x": 233.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — SEALED STAIR"
+      "hud_label": "CHECKPOINT \u2014 SEALED STAIR"
     }
   ],
   "pickups": {
@@ -649,7 +649,7 @@
       "id": "l08_mural",
       "x_trigger": 93.0,
       "speaker": "Nour",
-      "line": "Look at Spell 30B on the back of Shard 2 — it's carved backwards!",
+      "line": "Look at Spell 30B on the back of Shard 2 \u2014 it's carved backwards!",
       "vo_path": "res://assets/audio/voice/s1/unified/l08_mural_1c8f19c2.ogg"
     }
   ],
@@ -660,13 +660,13 @@
   "props": [
     {
       "id": "L08_PillarA",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
         9.0,
-        1.725,
-        -2.4
+        0.72,
+        -2.1
       ],
-      "scale": 0.00454,
+      "scale": 0.0018,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -972,7 +972,7 @@
       "y": 0.0,
       "title": "Forty-Three Degree Echo",
       "sign_text": "STONE RECALL [E]",
-      "label": "STONE RECALL — INSPECT ECHO",
+      "label": "STONE RECALL \u2014 INSPECT ECHO",
       "reward_coins": 25,
       "reveal_speaker": "Jashu",
       "reveal_line": "A faded tally counts forty-three degrees beside the reversed cipher.",

@@ -1,6 +1,6 @@
 # JASHU: Tomb of the Eclipse — AI Bridge Project State
 
-**Updated:** 2026-12-29 (Iteration 10 complete; L11 steel deck, L12 concrete prison + stray pillars removed, L15 shrine opening, Sweeps I/J PASS, Web+Win PCKs `entries=2081` `D08=[]`; `user_approved: false`)
+**Updated:** 2026-12-29 (Iteration 11 complete; L08 doorway brazier + L10 quarry boulders, `UNGROUNDED_OR_SUNK_PROPS=0`, Sweeps K/L PASS, Web+Win PCKs `entries=2081` `D08=[]`; `user_approved: false`)
 **Project Root:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY`
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf`
 **Renderer:** `gl_compatibility` (desktop + mobile)
