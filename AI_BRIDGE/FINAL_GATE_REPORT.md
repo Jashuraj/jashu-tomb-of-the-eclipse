@@ -10,7 +10,9 @@
   - `f34e965` — `fix(l10): enforce D06 by replacing quarry turret with grounded power pylon`
   - `cbdb931` — `test(d08): migrate six legacy-coupled test suites to reboot L02 with D08Guard`
   - `0f927a3` — `fix(audio): resolve VO manifest gaps with local SAPI TEMP_VO and align L15 Kareem line`
-  - *(Final doc/capture commit follows immediately on top of `0f927a3`.)*
+  - `1ecc00a` — `docs(bridge): publish final gate report, 36-suite sweeps, and fresh L08-L12/L15/pylon captures`
+  - `27265c8` — `chore(captures): commit refreshed L08-L12 and L15 OpenGL 3.3 matrix PNGs`
+  - *(Final D06 parity-brief note commit follows immediately.)*
 
 ## 2. Handover Issue Status
 | Handover Item | Status | Evidence |
