@@ -906,6 +906,9 @@ func _build_zone5_intruder_chamber() -> void:
 	# Record Storage Chamber (X = 188..224 m) — 3 unnamed human intruders, ZERO named faction or supernatural enemy.
 	_add_box("ChamberFloor", Vector3(206.0, -0.5, 0.0), Vector3(36.0, 1.0, 4.2), _mat_marble)
 	_add_box("ChamberFoundation", Vector3(206.0, -2.5, -0.3), Vector3(36.0, 3.0, 3.8), _mat_wall, 0)
+	# Brass threshold sill sealing the sandstone-to-marble joint cleanly at X = 188.0 m.
+	_add_mesh("ChamberThresholdSill", Vector3(188.0, 0.008, 0.0), Vector3(0.46, 0.04, 4.28), _mat_brass)
+	_add_mesh("ChamberThresholdRiser", Vector3(188.0, -0.50, 0.0), Vector3(0.30, 1.02, 4.24), _mat_brass)
 	_add_prop("ChamberToolbench", PROP_WORKBENCH, Vector3(191.5, 0.65, -1.25), 0.0028)
 	_add_prop("ChamberCrateL", PROP_CRATE_WOOD, Vector3(194.0, 0.55, -1.35), 0.0020)
 

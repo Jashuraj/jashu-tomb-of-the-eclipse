@@ -423,6 +423,11 @@ const engine = new Engine(GODOT_CONFIG);
 		initializing = false;
 	}
 
+	const buildStampEl = document.getElementById('build-stamp');
+	if (buildStampEl && buildStampEl.textContent.trim() === '__BUILD_' + 'STAMP__') {
+		buildStampEl.textContent = 'dev-local';
+	}
+
 	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (missing.length !== 0) {
 		const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';

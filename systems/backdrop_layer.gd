@@ -5,6 +5,8 @@ extends Node3D
 
 const SKY_SHADER: Shader = preload("res://shaders/sky_gradient.gdshader")
 const HARBOR_WATER_SHADER: Shader = preload("res://shaders/harbor_water.gdshader")
+const PARALLAX_STRIP_SHADER: Shader = preload("res://shaders/parallax_strip.gdshader")
+const PARALLAX_SKY_SHADER: Shader = preload("res://shaders/parallax_sky.gdshader")
 const PANORAMA_Z: float = -28.0
 const PARALLAX_MID_Z: float = -18.0
 const PARALLAX_FG_Z: float = 2.35
@@ -142,6 +144,7 @@ const PARALLAX_KITS: Dictionary = {
 		"fg": "",
 		"mid_y": 1.9,
 		"mid_alpha": 1.0,
+		"mid_tint": Color(0.76, 0.72, 0.82, 1.0),
 	},
 	"res://assets/textures/backgrounds/bg_l17_first_alphabet.png": {
 		"sky": PX_DIR + "px_sky_sinai_night.png",
@@ -182,9 +185,12 @@ var _target: Node3D = null
 var _sky_quad: MeshInstance3D = null
 var _mid_quad: MeshInstance3D = null
 var _fg_quad: MeshInstance3D = null
-var _mid_mat: StandardMaterial3D = null
+var _mid_mat: ShaderMaterial = null
 var _fg_mat: StandardMaterial3D = null
-var _sky_mat_scrolling: StandardMaterial3D = null
+var _sky_mat_scrolling: ShaderMaterial = null
+var _cached_cam: Camera3D = null
+var _last_sky_off: float = -1.0
+var _last_mid_off: float = -1.0
 var _active_kit: Dictionary = {}
 var _active_panorama_path: String = ""
 var _mid_y_bias: float = 3.6
@@ -214,6 +220,8 @@ func configure_visual_parity(y_offset: float = 0.0, scale_mult: float = 1.0, tin
 		if _sky_quad.material_override is StandardMaterial3D:
 			var st: Color = _active_kit.get("sky_tint", Color.WHITE) if _sky_mat_scrolling == null else Color.WHITE
 			(_sky_quad.material_override as StandardMaterial3D).albedo_color = _panorama_tint * st
+		elif _sky_quad.material_override is ShaderMaterial:
+			(_sky_quad.material_override as ShaderMaterial).set_shader_parameter(&"tint_color", _panorama_tint)
 	_sync_parallax()
 
 
@@ -253,6 +261,19 @@ func _ensure_parallax_planes() -> void:
 		add_child(_fg_quad)
 
 
+func _make_seamless_strip_mat(tex_path: String, alpha: float, tiles_x: float, tint: Color, is_sky: bool) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = PARALLAX_SKY_SHADER if is_sky else PARALLAX_STRIP_SHADER
+	sm.set_shader_parameter(&"strip_tex", load(tex_path) as Texture2D)
+	sm.set_shader_parameter(&"tiles_x", tiles_x)
+	sm.set_shader_parameter(&"uv_x_offset", 0.0)
+	sm.set_shader_parameter(&"uv_y_scale", 0.992)
+	sm.set_shader_parameter(&"uv_y_offset", 0.004)
+	sm.set_shader_parameter(&"blend_width", 0.14)
+	sm.set_shader_parameter(&"tint_color", Color(tint.r, tint.g, tint.b, alpha))
+	return sm
+
+
 func _make_strip_mat(tex_path: String, alpha: float, tiles_x: float, tint: Color = Color.WHITE) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -285,7 +306,8 @@ func _apply_parallax_kit(panorama_path: String) -> void:
 			(_sky_quad.mesh as QuadMesh).size = Vector2(120.0 * eff_scale, 68.0 * eff_scale)
 		if use_sky_strip:
 			var st_s: Color = _active_kit.get("sky_tint", Color.WHITE)
-			_sky_mat_scrolling = _make_strip_mat(chosen_plane0, 1.0, 1.4, _panorama_tint * st_s)
+			_sky_mat_scrolling = _make_seamless_strip_mat(chosen_plane0, 1.0, 1.4, _panorama_tint * st_s, true)
+			_last_sky_off = -1.0
 			_sky_quad.material_override = _sky_mat_scrolling
 		else:
 			_sky_mat_scrolling = null
@@ -303,7 +325,8 @@ func _apply_parallax_kit(panorama_path: String) -> void:
 			_mid_y_bias = float(_active_kit.get("mid_y", 3.6))
 			var ma: float = float(_active_kit.get("mid_alpha", 0.96))
 			var mt: Color = _active_kit.get("mid_tint", Color.WHITE)
-			_mid_mat = _make_strip_mat(mid_path, ma, 3.0, mt)
+			_mid_mat = _make_seamless_strip_mat(mid_path, ma, 3.0, mt, false)
+			_last_mid_off = -1.0
 			_mid_quad.material_override = _mid_mat
 			_mid_quad.visible = true
 		else:
@@ -407,7 +430,9 @@ func _process(delta: float) -> void:
 func _sync_parallax() -> void:
 	if _target == null or not is_instance_valid(_target):
 		return
-	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if _cached_cam == null or not is_instance_valid(_cached_cam) or not _cached_cam.current:
+		_cached_cam = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var cam: Camera3D = _cached_cam
 	var cx: float = cam.global_position.x if cam != null else _target.global_position.x
 	var cy: float = cam.global_position.y if cam != null else (_target.global_position.y + 2.2)
 	var px: float = _target.global_position.x
@@ -415,8 +440,11 @@ func _sync_parallax() -> void:
 		if _sky_mat_scrolling != null:
 			_sky_quad.position.x = cx
 			_sky_quad.position.y = maxf(cy + 3.0, 4.4) + float(_active_kit.get("sky_y_bias", 0.0))
-			# Sky drifts slowly at 0.04x across repeating 120/1.4=85.7 m tile for true depth separation.
-			_sky_mat_scrolling.uv1_offset.x = fposmod((cx * PARALLAX_SKY_RATE) / (120.0 / 1.4), 1.0)
+			# Sky drifts slowly at 0.04x across seamless crossfaded repeating 85.7 m tile.
+			var sky_off: float = fposmod((cx * PARALLAX_SKY_RATE) / (120.0 / 1.4), 1.0)
+			if absf(sky_off - _last_sky_off) > 0.0001:
+				_last_sky_off = sky_off
+				_sky_mat_scrolling.set_shader_parameter(&"uv_x_offset", sky_off)
 		else:
 			# Enormous 120x68 camera-tracking vista guarantees 100% viewport fill (zero black voids top/bottom/behind).
 			var drift_x: float = clampf((cx - LEVEL_MID_X) * PARALLAX_RATE, -PARALLAX_MAX_SHIFT, PARALLAX_MAX_SHIFT)
@@ -433,7 +461,10 @@ func _sync_parallax() -> void:
 	if _mid_quad != null and _mid_quad.visible and _mid_mat != null:
 		_mid_quad.position.x = cx
 		_mid_quad.position.y = _mid_y_bias
-		_mid_mat.uv1_offset.x = fposmod((cx * PARALLAX_MID_RATE) / MID_TILE_W, 1.0)
+		var mid_off: float = fposmod((cx * PARALLAX_MID_RATE) / MID_TILE_W, 1.0)
+		if absf(mid_off - _last_mid_off) > 0.0001:
+			_last_mid_off = mid_off
+			_mid_mat.set_shader_parameter(&"uv_x_offset", mid_off)
 	if _fg_quad != null and _fg_quad.visible and _fg_mat != null:
 		_fg_quad.position.x = cx
 		var bot_off: float = float(_active_kit.get("fg_bottom_off", 3.58))

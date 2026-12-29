@@ -96,6 +96,11 @@ func _run() -> void:
 		var avg_fps: float = 1000.0 / maxf(avg_ms, 0.01)
 		var static_mb: float = float(OS.get_static_memory_usage()) / 1048576.0
 		var peak_mb: float = float(OS.get_static_memory_peak_usage()) / 1048576.0
+		var cpu_proc_ms: float = float(Performance.get_monitor(Performance.TIME_PROCESS)) * 1000.0
+		var cpu_phys_ms: float = float(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0
+		var video_mb: float = float(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / 1048576.0
+		var we_n: WorldEnvironment = lvl.get_node_or_null("WorldEnvironment") as WorldEnvironment
+		var sun_n: DirectionalLight3D = lvl.get_node_or_null("SunLight") as DirectionalLight3D
 		var key: String = "L%02d" % num
 		(report["levels"] as Dictionary)[key] = {
 			"load_ms": load_ms,
@@ -104,13 +109,24 @@ func _run() -> void:
 			"p50_frame_ms": snappedf(p50_ms, 0.02),
 			"p95_frame_ms": snappedf(p95_ms, 0.02),
 			"max_frame_ms": snappedf(max_ms, 0.02),
+			"cpu_process_ms": snappedf(cpu_proc_ms, 0.02),
+			"cpu_physics_ms": snappedf(cpu_phys_ms, 0.02),
+			"video_mem_mb": snappedf(video_mb, 0.1),
+			"preset": SaveManager.get_effective_graphics_preset(),
+			"glow_enabled": (we_n != null and we_n.environment != null and we_n.environment.glow_enabled),
+			"shadow_enabled": (sun_n != null and sun_n.shadow_enabled),
+			"vsync_mode": int(DisplayServer.window_get_vsync_mode()),
+			"scaling_3d": snappedf(get_viewport().scaling_3d_scale, 0.01),
 			"max_active_omni_lights": max_lights,
 			"max_draw_calls": max_draws,
 			"static_mem_mb": snappedf(static_mb, 0.1),
 			"static_peak_mb": snappedf(peak_mb, 0.1),
 		}
-		print("SOAK %s avg_fps=%.1f avg=%.2fms p95=%.2fms max=%.2fms lights<=%d draws<=%d mem=%.1fMB peak=%.1fMB" % [
-			key, avg_fps, avg_ms, p95_ms, max_ms, max_lights, max_draws, static_mb, peak_mb
+		print("SOAK %s avg_fps=%.1f avg=%.2fms p95=%.2fms proc=%.2fms phys=%.2fms vram=%.1fMB glow=%s shd=%s lights<=%d draws<=%d mem=%.1fMB peak=%.1fMB" % [
+			key, avg_fps, avg_ms, p95_ms, cpu_proc_ms, cpu_phys_ms, video_mb,
+			str((we_n != null and we_n.environment != null and we_n.environment.glow_enabled)),
+			str((sun_n != null and sun_n.shadow_enabled)),
+			max_lights, max_draws, static_mb, peak_mb
 		])
 		lvl.queue_free()
 		await _wait_frames(8)

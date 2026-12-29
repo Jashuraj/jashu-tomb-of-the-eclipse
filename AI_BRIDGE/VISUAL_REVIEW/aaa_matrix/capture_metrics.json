@@ -22,8 +22,8 @@
     },
     "L02": {
       "draw_calls_establish": 130.0,
-      "fps_sample": 20.0,
-      "load_ms": 3257.0,
+      "fps_sample": 30.0,
+      "load_ms": 3380.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn",
@@ -34,7 +34,7 @@
         "l02_04_exit.png"
       ],
       "static_mem_mb": 89.4,
-      "static_peak_mb": 98.4,
+      "static_peak_mb": 98.5,
       "traversal_shot_kind": "ledge_hang"
     },
     "L03": {
@@ -107,8 +107,8 @@
     },
     "L07": {
       "draw_calls_establish": 83.0,
-      "fps_sample": 30.0,
-      "load_ms": 3465.0,
+      "fps_sample": 24.0,
+      "load_ms": 3510.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
@@ -141,8 +141,8 @@
     },
     "L09": {
       "draw_calls_establish": 77.0,
-      "fps_sample": 24.0,
-      "load_ms": 3665.0,
+      "fps_sample": 15.0,
+      "load_ms": 3741.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l09_the_unfinished_obelisk.tscn",
@@ -175,8 +175,8 @@
     },
     "L11": {
       "draw_calls_establish": 108.0,
-      "fps_sample": 21.0,
-      "load_ms": 3840.0,
+      "fps_sample": 30.0,
+      "load_ms": 3829.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
@@ -208,10 +208,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L13": {
-      "draw_calls_establish": 89.0,
-      "fps_sample": 30.0,
-      "load_ms": 3577.0,
-      "max_active_omni_lights": 4.0,
+      "draw_calls_establish": 89,
+      "fps_sample": 12.0,
+      "load_ms": 3584,
+      "max_active_omni_lights": 4,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l13_the_bitter_cup.tscn",
       "shots": [
@@ -225,10 +225,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L14": {
-      "draw_calls_establish": 80.0,
-      "fps_sample": 2.0,
-      "load_ms": 1562.0,
-      "max_active_omni_lights": 4.0,
+      "draw_calls_establish": 80,
+      "fps_sample": 16.0,
+      "load_ms": 1573,
+      "max_active_omni_lights": 4,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l14_the_first_alphabet.tscn",
       "shots": [
@@ -237,7 +237,7 @@
         "l14_03_encounter.png",
         "l14_04_exit.png"
       ],
-      "static_mem_mb": 101.8,
+      "static_mem_mb": 101.9,
       "static_peak_mb": 110.9,
       "traversal_shot_kind": "ledge_hang"
     },

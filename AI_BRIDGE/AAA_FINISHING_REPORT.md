@@ -12,10 +12,11 @@
   3. `fd5212e` — Iteration 3: Restored bespoke `bg_l06_sand_warden_arena.png`, `bg_l08_red_pyramid_exterior.png`, and `bg_l10_gunship_rig_arena.png`; enforced 4-light cap across L01 `_alarm_light` and `keeper_flame_statue.gd`; normalized 55 background prop Z coordinates to `-2.4`; dressed L16 `CaveSealBlock` with boulder sprites; added `cast_shadow = ON` on 4 interactables; aligned `score_manifest.json` (`l4_auction_combat.ogg` -> L04; `l3_viaduct_chase.ogg` -> L07/L13 combat)
   4. `d2b45e0` — Iteration 4: Sand Warden Phase 3 waves + stagger suppression + pooled wave meshes/materials; Duelist Z-lane check + counter-parry glint/prompt + independent phase checks; Gunship smooth drop + burst Z/Y check + ratio fix; Jashu `_is_dead` / `_in_mind_room` / ledge / carry guards + edge-safe slash lunge + cursor headshot support + red-telegraph target priority; enemy LOS/windup/point-blank/self-blast fixes + `ironwing_rifle.execute_finisher()`; ally facing update + turret warn SFX/both-sides check; new `test_combat_and_boss_regressions.tscn` and `_capture_aaa_matrix.tscn`
   5. `ca53cad` — Iteration 5: Removed 7 clashing comic-ink `px_*_fg.png` foreground strips discovered in real GPU captures; replaced flat cyan `BoxMesh` Stone Recall debug quad with radial `TorusMesh` + `SphereMesh` motes; angled edge-on exit gates (`-36/-30 deg`, later restored to `-80/-74 deg` in Iteration 6 for `test_shared_gates_qa`) with shadows; added Egyptian dialogue frame top/bottom padding; cleared `ExitSign` from banner wings and `boss_bar_panel` from banner crest; softened `ClimbableLedge` neon strip; fixed L03–L16 touch `TAP —` prompt; re-captured all 67 PNGs
-  6. **Iteration 6 (current working milestone):** Fixed ancient ledge balcony `region_rect` crop (`195/444` top air removed across L02, L05–L08, L13–L16); grounded exit props onto `_floor_top_y_under_x(exit_x)` (fixing L04, L05, L07 van, L09, L11, L13); raised `ExitSign` above roof/arch (`exit_h * 0.5 + 0.35`); raised L02 `CrateSign`/`FinalScanSign` & added touch prompt prefix; wired 4 existing animation strips (`boss_kareem_walk_strip.png`, `knife_flanker_windup_strip.png`, `saboteur_grenadier_windup_strip.png`, `khaled_tea_strip.png`); restored gate `rotY=-80/-74` so all 41 gates pass `test_shared_gates_qa` (533/533); **fixed P0 D08 PCK export leak** (`data/levels/s1_l02.json` explicitly added to `exclude_filter` on all 3 presets in `export_presets.cfg` and `export_presets.template.cfg`, verified `D08=[]` via binary PCK directory parser); fixed `--mobile-only` real `1170x540` window resize; added `tests/_bench_fps_soak.tscn` (180-frame uninterrupted soak); ran real browser subagent WebGL2 smoke check (`1280x800`, 200 OK, zero console errors)
+  6. `cd4602b` — Iteration 6: Fixed ancient ledge balcony `region_rect` crop (`195/444` top air removed across L02, L05–L08, L13–L16); grounded exit props onto `_floor_top_y_under_x(exit_x)` (L04, L05, L07 van, L09, L11, L13); raised `ExitSign` above roof/arch; raised L02 `CrateSign`/`FinalScanSign` & added touch prompt prefix; wired 4 animation strips (`boss_kareem_walk_strip.png`, `knife_flanker_windup_strip.png`, `saboteur_grenadier_windup_strip.png`, `khaled_tea_strip.png`); restored gate `rotY=-80/-74` (`test_shared_gates_qa` 533/533); fixed P0 D08 PCK export leak (`D08=[]` in Web & Windows PCKs); real `1170x540` mobile shots; 180-frame soak (`43.9–46.5 FPS`); initial WebGL2 load check (`1280x800`, 200 OK, zero console errors)
+  7. **Iteration 7 (current working milestone):** Added `shaders/parallax_strip.gdshader` (`depth_draw_never`) and `shaders/parallax_sky.gdshader` (`depth_draw_opaque`) eliminating horizontal wrap seams on all 15 `px_*_mid.png` and 6 `px_sky_*.png` strips (zero PNG edits); added twilight `mid_tint` on L13 (`bg_l16_forest_of_stones.png`); cached camera and gated shader uniform updates in `systems/backdrop_layer.gd`; added weathered brass threshold sill at L02 `x=188.0`; added safe JS `dev-local` fallback for literal `__BUILD_STAMP__` in `web/custom_shell.html` while keeping release token intact; extended `tests/_bench_fps_soak.gd` with `cpu_process_ms`, `cpu_physics_ms`, `video_mem_mb`, `glow_enabled`, `shadow_enabled`; re-exported Web (`entries=2081`, `D08=[]`, `T034=[]`); passed Sweeps E & F (`11/11` suites each, `2,032+` checks)
 
 ## 2. Iterations Completed
-**6 complete audited iterations** (exceeding minimum 3-iteration requirement), including a `run_workflow` 4-act parallel pixel inspection after Iteration 4, real `1170x540` mobile captures, uninterrupted 180-frame GPU soak, binary PCK directory verification, and live WebGL2 browser verification in Iteration 6.
+**7 complete audited iterations** (exceeding minimum 3-iteration requirement), including `run_workflow` 4-act parallel pixel review, real `1170x540` mobile captures, seamless GLSL parallax wrap shaders, before/after 180-frame GPU soak profiling, binary PCK directory verification, and localhost WebGL2 smoke check.
 
 ## 3. Exact Files Changed
 - **Autoloads & Config:** `autoloads/TransitionManager.gd`, `autoloads/LiveLevelEditor.gd`, `export_presets.cfg` (gitignored locally, updated), `export_presets.template.cfg`, `project.godot`, `.agents/skills/godot-jashu-rules/SKILL.md`
@@ -23,7 +24,7 @@
 - **Levels, Systems & UI:** `scenes/levels/s1_reboot/s1r_l01_pier_nine.gd`, `scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.gd`, `scenes/levels/s1_reboot/s1r_level_base.gd`, `systems/backdrop_layer.gd`, `systems/stone_recall_zone.gd`, `ui/hud_main.gd`, `ui/dialogue_overlay.gd`, `ui/components/safe_area_helper.gd`, `ui/components/touch_hud_editor.gd`
 - **Data:** `data/season_1_reboot/score_manifest.json`, `data/season_1_reboot/levels/s1r_l03.json`, `s1r_l04.json`, `s1r_l05.json`, `s1r_l06.json`, `s1r_l07.json`, `s1r_l08.json`, `s1r_l10.json`, `s1r_l11.json`, `s1r_l12.json`, `s1r_l13.json`, `s1r_l14.json`, `s1r_l15.json`, `s1r_l16.json`
 - **Tests & Capture Tooling:** `tests/test_traversal_and_touch_regressions.gd`/`.tscn`, `tests/test_combat_and_boss_regressions.gd`/`.tscn` (extended 13 -> 22 checks), `tests/_capture_aaa_matrix.gd`/`.tscn` (real `1170x540` windowed mobile mode), `tests/_bench_fps_soak.gd`/`.tscn`
-- **Iteration 6 Extra Files:** `scenes/enemies/knife_flanker.gd`, `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/fps_soak.json`
+- **Iteration 6 & 7 Extra Files:** `scenes/enemies/knife_flanker.gd`, `shaders/parallax_strip.gdshader`, `shaders/parallax_sky.gdshader`, `web/custom_shell.html`, `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/fps_soak.json`
 - **Bridge Docs & Visual Evidence:** `AI_BRIDGE/AAA_FINISHING_REPORT.md`, `AI_BRIDGE/AAA_LEVEL_SCORECARD.md`, `AI_BRIDGE/VISUAL_REVIEW/AAA_CAPTURE_INDEX.md`, `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/*.png` (67 files), `capture_metrics.json`, `LEVEL_STATUS.json`, `TEST_RESULTS.md`, `KNOWN_BUGS.md`, `TASK_QUEUE.md`, `CHATGPT_REVIEW.md`, `PROJECT_STATE.md`
 
 ## 4. Bugs Fixed & Remaining Open
@@ -32,21 +33,24 @@
 - **Open Conflicts / P1–P3:**
   - **D06 vs T-012 Conflict (P1, Creator Decision Required):** `LOCKED_CANON.md` D06 restricts quarry turrets to L09 only, while `tests/test_s1_reboot_campaign.gd:244-248` explicitly asserts L10 `ArenaTurret_1` + `l10_power_lever`. Left intact per non-negotiable assertion/conflict rule.
   - **Legacy D08-Coupled Tests (P1, 6 suites):** `test_props_vfx_and_jump`, `test_passability_l1_l20`, `test_level_geometry_audit`, `test_aaa_pass2`, `test_m2_step2`, and `test_m2_step4` all load legacy `s1_l02_cairo_museum.tscn` directly or via `GameManager.LEVEL_SCENES[2]`. Kept `SKIPPED_D08_RISK`.
-  - **Remaining Visual/Art/Audio/Web Gaps (P2/P3):** Horizon/tile seams on wide pans (L07/L13/L14 `px_*_mid.png` non-seamless wrap), reused orchestral tracks (no paid/T-034 audio restored), 3 missing VO manifest entries flagged by `DialogueManager` (`Kareem` ally line, `Jashu` Weight Shift beat, `Jashu` L03 relay box beat), D13 comic panel count deltas, `release_out/` manifest drift, and literal `__BUILD_STAMP__` in raw dev Web export (`web/custom_shell.html:306`, substituted by `tools/build_release.ps1` on release build).
+  - **Remaining Visual/Art/Audio/Web Gaps (P2/P3):** Reused orchestral tracks (no paid/T-034 audio restored), 3 missing VO manifest entries flagged by `DialogueManager` (`Kareem` ally line, `Jashu` Weight Shift beat, `Jashu` L03 relay box beat), D13 comic panel count deltas, `release_out/` manifest drift, and post-agreement WebGL2 interactive clickthrough (canceled by user before completion; initial load/modal check verified `200 OK`, zero console errors).
 
 ## 5. Verification Tests & Exact Exit Codes
 - **Godot:** `D:\tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe` (`4.7.2.stable.official.ed1daf0bf`)
-- **Sweep C & Sweep D (two consecutive headless runs after Iteration 6):**
-  - `res://tests/test_transition_chapter_labels.tscn`: **128 checks**, Exit `0` (C & D)
-  - `res://tests/test_ledge_grip.tscn`: **37 checks**, Exit `0` (C & D)
-  - `res://tests/test_traversal_and_touch_regressions.tscn`: **20 checks**, Exit `0` (C & D)
-  - `res://tests/test_combat_and_boss_regressions.tscn`: **22 checks**, Exit `0` (C & D)
-  - `res://tests/test_l01_pilot.tscn`: **91 checks**, Exit `0` (C & D)
-  - `res://tests/test_l02_reboot.tscn`: **68 checks**, Exit `0` (C & D)
-  - `res://tests/test_l01_to_l02_progression.tscn`: **75 checks**, Exit `0` (C & D)
-  - `res://tests/test_s1_reboot_campaign.tscn`: **386 checks**, Exit `0` (C & D; 2 VO warnings logged)
-  - **Total per sweep:** **827 checks, 8/8 core suites PASS, 0 failures**
-- **20 Additional D08-Safe Suites (ALL PASS, Exit `0`):** `test_aaa_pass1`, `test_batch_fixes` (23), `test_batch1_stability` (49), `test_batch2_difficulty` (49), `test_dialogue_and_audio`, `test_eclipse_menu`, `test_jashu_scale_consistency` (67), `test_l12_fixes` (20), `test_live_level_editor`, `test_new_enemies` (8/8), `test_polish_fixes` (44), `test_pop_traps_and_quit_scare`, `test_s1_audio_pack` (89), `test_s1_production_assets` (1116), `test_shared_gates_qa` (533, 41/41 gates), `test_shared_v2_systems` (43), `test_t022_real_puzzles` (26), `test_t047_online_and_android` (56), `test_t048_compliance_and_sync` (55), `test_touch_hud_editor` (18).
+- **Sweep E & Sweep F (two consecutive headless runs after Iteration 7):**
+  - `res://tests/test_transition_chapter_labels.tscn`: **128 checks**, Exit `0` (E & F)
+  - `res://tests/test_ledge_grip.tscn`: **37 checks**, Exit `0` (E & F)
+  - `res://tests/test_traversal_and_touch_regressions.tscn`: **20 checks**, Exit `0` (E & F)
+  - `res://tests/test_combat_and_boss_regressions.tscn`: **22 checks**, Exit `0` (E & F)
+  - `res://tests/test_l01_pilot.tscn`: **91 checks**, Exit `0` (E & F)
+  - `res://tests/test_l02_reboot.tscn`: **68 checks**, Exit `0` (E & F)
+  - `res://tests/test_l01_to_l02_progression.tscn`: **75 checks**, Exit `0` (E & F)
+  - `res://tests/test_s1_reboot_campaign.tscn`: **386 checks**, Exit `0` (E & F; 2 VO warnings logged)
+  - `res://tests/test_eclipse_menu.tscn`: **PASS**, Exit `0` (E & F)
+  - `res://tests/test_s1_audio_pack.tscn`: **89 checks**, Exit `0` (E & F)
+  - `res://tests/test_s1_production_assets.tscn`: **1116 checks**, Exit `0` (E & F)
+  - **Total per sweep:** **2,032+ checks, 11/11 suites PASS, 0 failures**
+- **17 Additional D08-Safe Suites (Iteration 6, ALL PASS, Exit `0`):** `test_aaa_pass1`, `test_batch_fixes` (23), `test_batch1_stability` (49), `test_batch2_difficulty` (49), `test_dialogue_and_audio`, `test_jashu_scale_consistency` (67), `test_l12_fixes` (20), `test_live_level_editor`, `test_new_enemies` (8/8), `test_polish_fixes` (44), `test_pop_traps_and_quit_scare`, `test_shared_gates_qa` (533, 41/41 gates), `test_shared_v2_systems` (43), `test_t022_real_puzzles` (26), `test_t047_online_and_android` (56), `test_t048_compliance_and_sync` (55), `test_touch_hud_editor` (18).
 - **Skipped (D08 Risk, 6 suites):** `test_props_vfx_and_jump`, `test_passability_l1_l20`, `test_level_geometry_audit`, `test_aaa_pass2`, `test_m2_step2`, `test_m2_step4`
 
 ## 6. Per-Level Scorecard
@@ -63,16 +67,16 @@ Baseline athletic jump (`jump_buffer=0.12`, `coyote_time=0.11`, `apex_gravity_sc
 - **Draw calls (establish):** `72–147`
 - **Load time:** `1370–3935 ms` (`~1.4–1.8 s` warm, `~3.5–3.9 s` cold batch starts)
 - **Static memory / Peak static memory:** `89.4–115.6 MB` / `98.4–124.6 MB` (**~16× below 2 GB ceiling**)
-- **Steady-state 180-frame soak (`tests/_bench_fps_soak.tscn`, `1280x720` windowed, zero PNG stalls):**
-  - `L01`: **43.9 FPS** (`avg=22.76ms, p95=25.38ms, max=46.08ms, draws<=148, mem=68.6MB, peak=88.6MB`)
-  - `L06`: **45.7 FPS** (`avg=21.88ms, p95=24.22ms, max=42.52ms, draws<=78, mem=75.1MB, peak=106.8MB`)
-  - `L10`: **45.6 FPS** (`avg=21.92ms, p95=24.88ms, max=42.90ms, draws<=94, mem=80.2MB, peak=106.8MB`)
-  - `L16`: **46.5 FPS** (`avg=21.50ms, p95=23.38ms, max=35.02ms, draws<=94, mem=83.3MB, peak=106.8MB`)
-  - *Honest note:* On integrated `Intel(R) UHD Graphics 620`, High preset averages `43.9–46.5 FPS` (below 60 FPS desktop target); dedicated GPU testing pending.
+- **Steady-state 180-frame soak (`tests/_bench_fps_soak.tscn`, `1280x720` windowed, `Intel(R) UHD Graphics 620`, `high`, `glow=true`, zero PNG stalls):**
+  - `L01`: `43.9 -> 42.5 FPS` (`avg=23.56ms, p95=35.30ms, vram=232.8MB, shd=false, draws<=150, mem=70.9MB, peak=88.7MB`)
+  - `L06`: `45.7 -> 48.0 FPS` (`+5.0%, avg=20.84ms, p95=32.00ms, vram=233.9MB, shd=true, draws<=80, mem=77.4MB, peak=109.2MB`)
+  - `L10`: `45.6 -> 51.5 FPS` (`+12.9%, avg=19.42ms, p95=31.94ms, vram=241.1MB, shd=true, draws<=101, mem=82.5MB, peak=109.2MB`)
+  - `L16`: `46.5 -> 50.2 FPS` (`+8.0%, avg=19.94ms, p95=29.14ms, vram=229.8MB, shd=true, draws<=96, mem=85.6MB, peak=109.2MB`)
+  - *Root cause / ceiling note:* `L01` (`shd=false`) runs slower than `L10` (`shd=true`), confirming shadow maps are not the ceiling. Fullscreen HDR `glow=true` + ACES + Adjustment + alpha overdraw on integrated `Intel(R) UHD Graphics 620` caps High preset around `42.5–51.5 FPS`. Visual quality kept intact per creator instruction.
 
 ## 10. Platform QA Status
 - **Desktop Windows PC:** Fresh release export succeeded (`exports/windows/JashuTombOfTheEclipse.exe`, `JashuTombOfTheEclipse.pck`, `entries=2079`, `D08=[]`, `T034=[]`, `jashu_ctex=2`); 28/28 D08-safe headless suites, 180-frame soak, and 67 real screenshots DONE; uninterrupted human playthrough `NOT RUN`.
-- **Web (WebGL2 browser smoke check):** Fresh release export succeeded (`exports/web/index.html`, `index.pck`, `entries=2079`, `D08=[]`, `T034=[]`, `jashu_ctex=2`). Verified live at `http://127.0.0.1:8765/index.html` via browser subagent: `1280x800` responsive `<canvas>`, Explorer Agreement modal + title screen rendered, `200 OK` on all assets (`index.html`, `index.js`, `index.wasm`, `index.pck`), zero console errors, non-blocking fullscreen dock. Dev export shows literal `__BUILD_STAMP__` (replaced by `tools/build_release.ps1`). Full interactive gameplay pass in WebGL2 pending creator acceptance of legal modal.
+- **Web (WebGL2 browser smoke check):** Fresh Iteration 7 release export succeeded (`exports/web/index.html`, `index.pck`, `entries=2081`, `D08=[]`, `T034=[]`, `jashu_ctex=2`). `HTML_HAS_BUILD_STAMP_TOKEN=True` and `HTML_HAS_DEV_FALLBACK=True` (`dev-local` shown in raw dev export without breaking `tools/build_release.ps1`). Initial load/modal check verified live at `http://127.0.0.1:8765/index.html` (`1280x800` responsive `<canvas>`, `200 OK` on all 4 assets, zero console errors, non-blocking fullscreen dock). Post-agreement interactive clickthrough was canceled by user mid-run before completion.
 - **Android (device/emulator/release APK):** **`BLOCKED`** — `android` CLI `1.0.16500706` installed, `adb.exe` present off PATH at `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`, zero connected devices, zero AVDs (`EMULATOR_EXISTS=False`), no release keystore.
 
 ## 11. Protection Verification

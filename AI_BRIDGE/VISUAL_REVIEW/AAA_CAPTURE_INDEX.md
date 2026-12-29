@@ -1,14 +1,14 @@
 # Season 1 AAA Capture Index (`L01–L16`)
 
 - **Date:** 2026-12-29
-- **Source Commit:** `d2b45e0` (initial capture), re-captured after Iteration 5 visual fixes at `ca53cad`
+- **Source Commit:** `d2b45e0` (initial capture), `ca53cad` (Iteration 5), `cd4602b` (Iteration 6: ledge caps, exit grounding, 4 strips, real `1170x540` mobile), Iteration 7 (seamless parallax shaders on L07/L09/L11/L13/L14 + L02 brass threshold sill)
 - **Engine:** Godot `4.7.2-stable (official)` (`4.7.2.stable.official.ed1daf0bf`)
 - **Renderer:** `gl_compatibility` (OpenGL API 3.3.0, `Intel(R) UHD Graphics 620`)
 - **Output Directory:** `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/`
 - **Total Real PNG Captures:** **67** (64 matrix frames = 4 per level L01–L16 + 3 touch HUD overlay frames on L01, L10, L16)
 - **Metrics Source:** `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/capture_metrics.json`
-- **Honest Resolution Caveat:** `project.godot` forces `window/size/mode=3` (fullscreen), so desktop and `--mobile-only` frames captured at `1920x1080` swapchain dimensions. True `19.5:9` phone hardware safe-area framing remains `BLOCKED` pending physical Android device or windowed preset test.
-- **Honest FPS Caveat:** `fps_sample` in `capture_metrics.json` (`1.0–30.0`) reflects synchronous PNG capture and scene instantiation stalls, not uninterrupted steady-state gameplay FPS.
+- **Mobile Resolution Verification:** Iteration 6 added explicit windowed `1170x540` resize inside `tests/_capture_aaa_matrix.gd` (`--mobile-only`). `l01_mobile_19_5_9.png`, `l10_mobile_19_5_9.png`, and `l16_mobile_19_5_9.png` are real **`1170x540`** (19.5:9) captures. Physical Android hardware notch/safe-area testing remains `BLOCKED` (zero connected devices/AVDs/emulator).
+- **FPS Soak Note:** `fps_sample` in `capture_metrics.json` reflects PNG save stalls. Steady-state uninterrupted 180-frame metrics live in `AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/fps_soak.json` (`L01 42.5 / L06 48.0 / L10 51.5 / L16 50.2 FPS`, `peak static 109.2 MB` on `Intel(R) UHD Graphics 620`).
 
 | Level | Establishing | Traversal | Encounter / Set-Piece | Exit / Story | Touch Overlay | Load (ms) | Max Omni Lights | Draw Calls | Static Mem (MB) | Peak Mem (MB) |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -40,11 +40,18 @@
   7. Softened `ClimbableLedge` neon-yellow grip strip to weathered bronze iron (`scenes/interactables/climbable_ledge.gd`).
   8. Fixed `s1r_level_base.gd:2314` interact prompt to render `TAP —` in touch mode.
   9. Eliminated drop-landing dust puff in capture script by spawning grounded before waiting 22 frames.
-- **Remaining Visual Defects Requiring Future Bespoke Art / Layout Passes:**
-  - `prop_ledge_platform_ancient.png` lintel sits slightly below `ClimbableLedge` grab rail; needs bespoke ledge-cap support art.
-  - Background horizon/tile seams remain visible on certain wide pans (e.g., L07 camp exterior, L13/L14 canyon/mine seams).
-  - Unwired art strips remain (`knife_flanker_windup_strip.png`, `saboteur_grenadier_windup_strip.png`, `khaled_tea_strip.png`).
-  - L07, L09, L13, L15 share reused orchestral explore/combat stems across chapters (`score_manifest.json`).
+- **Fixed in Iterations 6 & 7 and visually confirmed (`l02_02`, `l02_03`, `l07_01`, `l07_03`, `l07_04`, `l09_01`, `l11_01`, `l13_01`, `l14_01`, `l16_mobile_19_5_9`):**
+  1. Cropped 43.9% transparent top padding on `prop_ledge_platform_ancient.png` via `region_rect` (`L02, L05–L08, L13–L16`).
+  2. Grounded exit props onto `_floor_top_y_under_x(exit_x)` (`L04, L05, L07 van, L09, L11, L13`) and raised `ExitSign` above roofs/arches.
+  3. Raised L02 `CrateSign`/`FinalScanSign` and added `TAP —` touch prefix.
+  4. Wired 4 existing animation strips (`boss_kareem_walk_strip.png`, `knife_flanker_windup_strip.png`, `saboteur_grenadier_windup_strip.png`, `khaled_tea_strip.png`).
+  5. Restored gate `rotY=-80/-74` so all 41 gates pass `test_shared_gates_qa` (`533/533`).
+  6. Added `shaders/parallax_strip.gdshader` (`depth_draw_never`) and `shaders/parallax_sky.gdshader` (`depth_draw_opaque`) eliminating horizontal wrap seams on all 15 `px_*_mid.png` and 6 `px_sky_*.png` strips + twilight `mid_tint` on L13 (`bg_l16_forest_of_stones.png`).
+  7. Added weathered brass threshold sill at L02 `x=188.0` sandstone-to-marble joint.
+  8. Captured real `1170x540` (19.5:9) mobile touch HUD frames on L01, L10, L16.
+- **Remaining External / Art / Hardware Gaps:**
+  - L07/L09/L13/L15 share reused orchestral explore/combat stems across chapters (`score_manifest.json`).
+  - 3 missing VO manifest entries flagged at runtime (`T-008` / `D10`).
   - Physical Android `19.5:9` and tablet safe-area framing remain unverified on real hardware.
 
 ## Protection Note

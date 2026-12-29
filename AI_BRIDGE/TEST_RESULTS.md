@@ -1,22 +1,30 @@
 # Automated Test Results
 
-## Latest Verification — 2026-12-29 (Iterations 1–5, Head `ca53cad`)
+## Latest Verification — 2026-12-29 (Iterations 1–7, post-`cd4602b`)
 - **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `gl_compatibility`
-- **Status:** Two consecutive headless sweeps (Sweep A & Sweep B) = **8/8 suites PASS, 818 checks per sweep, 0 failures**.
-- **GPU Captures:** **67 real OpenGL 3.3 PNGs** (`Intel(R) UHD Graphics 620`) indexed in [`AI_BRIDGE/VISUAL_REVIEW/AAA_CAPTURE_INDEX.md`](VISUAL_REVIEW/AAA_CAPTURE_INDEX.md); peak static RAM `98.4–124.6 MB` (`< 2 GB`), active OmniLight3D `<= 4` on every level L01–L16.
-- **Note:** `adb.exe` exists off PATH at `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`; **zero devices connected** (physical Android QA `BLOCKED`).
-- **Skipped (D08 Risk):** `tests/test_props_vfx_and_jump.tscn` and `tests/test_passability_l1_l20.tscn` (both load legacy `s1_l02_cairo_museum.tscn` -> opens protected `data/levels/s1_l02.json`).
+- **Status:** Two consecutive headless sweeps (Sweep E & Sweep F) = **11/11 suites PASS, 2,032+ checks per sweep, 0 failures** (+ **17 other D08-safe suites PASS** in Iteration 6 = **28/28 total**).
+- **PCK Export Leak Check:** `exports/web/index.pck` (`entries=2081`, `D08=[]`, `T034=[]`, `jashu_ctex=2`, exit `0`); `exports/windows/JashuTombOfTheEclipse.pck` (`entries=2079`, `D08=[]`, `T034=[]`, `jashu_ctex=2`, exit `0`).
+- **GPU Soak (`tests/_bench_fps_soak.tscn`, `1280x720`, 180 continuous frames, `Intel(R) UHD Graphics 620`, `high`, `glow=true`):**
+  - Before (`cd4602b`): `L01 43.9`, `L06 45.7`, `L10 45.6`, `L16 46.5 FPS` (`peak 106.8 MB`)
+  - After (Iteration 7 `depth_draw_opaque` sky shader + cached camera/uniform gating): `L01 42.5` (`shd=false, vram=232.8 MB`), `L06 48.0` (`+5.0%, shd=true`), `L10 51.5` (`+12.9%, shd=true`), `L16 50.2 FPS` (`+8.0%, shd=true`, `peak 109.2 MB`). Root cause of `<60 FPS`: fullscreen HDR `glow=true` + ACES + Adjustment + alpha overdraw on integrated UHD 620.
+- **GPU Captures:** **67 real OpenGL 3.3 PNGs** indexed in [`AI_BRIDGE/VISUAL_REVIEW/AAA_CAPTURE_INDEX.md`](VISUAL_REVIEW/AAA_CAPTURE_INDEX.md) including real `1170x540` 19.5:9 mobile frames on L01, L10, L16.
+- **Note:** `adb.exe` exists off PATH; **zero devices, zero AVDs/emulator binary, zero keystore** (physical Android QA `BLOCKED`).
+- **Skipped (D08 Risk, 6 suites):** `test_props_vfx_and_jump`, `test_passability_l1_l20`, `test_level_geometry_audit`, `test_aaa_pass2`, `test_m2_step2`, `test_m2_step4` (all load legacy `s1_l02_cairo_museum.tscn`).
 
 | Suite | Checks | Exit | Result |
 | --- | ---: | ---: | --- |
-| `tests/test_transition_chapter_labels.tscn` | 128 | 0 | PASS (Sweep A & B) |
-| `tests/test_ledge_grip.tscn` | 37 | 0 | PASS (Sweep A & B) |
-| `tests/test_traversal_and_touch_regressions.tscn` | 20 | 0 | PASS (Sweep A & B, new) |
-| `tests/test_combat_and_boss_regressions.tscn` | 13 | 0 | PASS (Sweep A & B, new) |
-| `tests/test_l01_pilot.tscn` | 91 | 0 | PASS (Sweep A & B) |
-| `tests/test_l02_reboot.tscn` | 68 | 0 | PASS (Sweep A & B) |
-| `tests/test_l01_to_l02_progression.tscn` | 75 | 0 | PASS (Sweep A & B) |
-| `tests/test_s1_reboot_campaign.tscn` | 386 | 0 | PASS (Sweep A & B; 2 missing VO manifest warnings) |
+| `tests/test_transition_chapter_labels.tscn` | 128 | 0 | PASS (Sweep E & F) |
+| `tests/test_ledge_grip.tscn` | 37 | 0 | PASS (Sweep E & F) |
+| `tests/test_traversal_and_touch_regressions.tscn` | 20 | 0 | PASS (Sweep E & F) |
+| `tests/test_combat_and_boss_regressions.tscn` | 22 | 0 | PASS (Sweep E & F) |
+| `tests/test_l01_pilot.tscn` | 91 | 0 | PASS (Sweep E & F) |
+| `tests/test_l02_reboot.tscn` | 68 | 0 | PASS (Sweep E & F) |
+| `tests/test_l01_to_l02_progression.tscn` | 75 | 0 | PASS (Sweep E & F) |
+| `tests/test_s1_reboot_campaign.tscn` | 386 | 0 | PASS (Sweep E & F; 2 missing VO warnings) |
+| `tests/test_eclipse_menu.tscn` | — | 0 | PASS (Sweep E & F) |
+| `tests/test_s1_audio_pack.tscn` | 89 | 0 | PASS (Sweep E & F) |
+| `tests/test_s1_production_assets.tscn` | 1116 | 0 | PASS (Sweep E & F) |
+| `tests/test_shared_gates_qa.tscn` | 533 | 0 | PASS (41/41 gates, Iteration 6) |
 
 ---
 

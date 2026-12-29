@@ -27,7 +27,7 @@
       "story_status": "approved_draft_opening_edited",
       "art_status": "painted_v2_props_and_4_comic_panels",
       "vo_status": "17_of_17_temp_ogg",
-      "auto_tests": "passed (test_l01_pilot 91, test_traversal_and_touch_regressions 20, test_l01_to_l02_progression 75, Sweep A/B)",
+      "auto_tests": "passed (test_l01_pilot 91, test_traversal_and_touch_regressions 20, test_l01_to_l02_progression 75, Sweep E/F)",
       "user_approved": false
     },
     {
@@ -39,7 +39,7 @@
       "story_status": "approved_novel_design_screenplay",
       "art_status": "reused_backdrop_pending_comic_panels",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_l02_reboot 68, test_s1_reboot_campaign 386, Sweep A/B)",
+      "auto_tests": "passed (test_l02_reboot 68, test_s1_reboot_campaign 386, test_s1_production_assets 1116, Sweep E/F)",
       "user_approved": false
     },
     {
@@ -51,7 +51,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
@@ -64,7 +64,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "shard": 1,
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
@@ -78,7 +78,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
@@ -91,7 +91,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "boss": "boss_sand_warden",
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
@@ -105,7 +105,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
@@ -118,7 +118,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "shard": 2,
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
@@ -132,7 +132,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
@@ -145,7 +145,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "boss": "boss_gunship_rig",
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
@@ -159,7 +159,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop_kareem_sprite",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
@@ -172,7 +172,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop_hold_worker_npcs",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_combat_and_boss_regressions 13, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_combat_and_boss_regressions 13, Sweep E/F)",
       "user_approved": false,
       "boss": "boss_rashid",
       "non_lethal_boss": true,
@@ -187,7 +187,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop_khaled_sprite",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
@@ -200,7 +200,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "shard": 3,
       "mummies_allowed": true,
@@ -215,7 +215,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop_kareem_ally_sprite",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "shard": 4,
       "mummies_allowed": true,
@@ -230,7 +230,7 @@
       "story_status": "provisional",
       "art_status": "provisional_reused_backdrop_nour_sprite",
       "vo_status": "temp_vo_manifest_v2_162_entries_pending_audition",
-      "auto_tests": "passed (test_s1_reboot_campaign 386, test_transition_chapter_labels 128, Sweep A/B)",
+      "auto_tests": "passed (test_s1_reboot_campaign 386, test_s1_production_assets 1116, test_transition_chapter_labels 128, Sweep E/F)",
       "user_approved": false,
       "boss": "boss_kareem",
       "non_lethal_boss": true,

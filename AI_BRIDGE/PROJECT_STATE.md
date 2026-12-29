@@ -1,11 +1,11 @@
 # JASHU: Tomb of the Eclipse — AI Bridge Project State
 
-**Updated:** 2026-12-29 (Iterations 1–5 AAA-style pass, commit `ca53cad`; `user_approved: false`)
+**Updated:** 2026-12-29 (Iteration 7 complete; post-`cd4602b` seamless parallax, GPU profiling, L02 sill, dev Web `__BUILD_STAMP__` fallback; `user_approved: false`)
 **Project Root:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY`
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf`
 **Renderer:** `gl_compatibility` (desktop + mobile)
 **Base Commit (`master`):** `3fd30c5146797bb2b783ec87fa1a6fb879725f58`
-**Active Work Branch:** `ai/season1-production` (synced from `2e04a47`, code head `ca53cad`)
+**Active Work Branch:** `ai/season1-production` (synced from `2e04a47`, prior milestones `cd4602b` / `6877eb8` / `ca53cad`)
 **GitHub Remote:** `https://github.com/Jashuraj/jashu-tomb-of-the-eclipse.git` (connected as `origin`)
 **Public Release Site:** `https://jashuraj.github.io/` -> redirects to `/tomb-of-the-eclipse/` (older preview build; `PUBLIC_RELEASE_BLOCKED`, `user_approved: false`)
 **Android APK Artifact Note:** Prior `exports/android/jashu-tomb-of-the-eclipse.apk` (`45.85 MB`) is stale; `release_out/` holds newer unsigned/debug-preview APKs (`120.85 MB` / `121.88 MB`). Physical Android QA & release keystore remain `BLOCKED`.
@@ -36,5 +36,5 @@
 - **Shared UI (`EgyptianTempleUI`):** Difficulty Select, Level Complete (L01–L16), 2x2 Upgrade Bench, **Pause Menu, Settings Menu, Chapter Select, Death/Game Over (crimson temple variant), Glyph Puzzle Overlay (carved medallions), Dialogue card/CTA, HUD LivesBadge, and in-level StatusPill/InteractBtn**.
 - **Score Mapping (`T-016`):** Reconciled in `AI_BRIDGE/SCORE_DECISION_TABLE.md` (`T-034` decommissioned pack remains absent). Live PC/Android listening audition remains open.
 - **Legacy 20-level campaign:** Preserved intact under `scenes/levels/s1_l01..s1_l20*.tscn` and `data/levels/`.
-- **Test Status:** **16/16 Godot suites PASS (`EXIT=0`, 2,147+ checks)** + `audit_s1r_pacing.py` (`WARNINGS: 0`) + **64 live `gl_compatibility` campaign frames** (`t043_act1..act4.png`) + **12 responsive UI tiles** (`t043_ui_responsive.png`).
-- **Next Pending Gates:** Creator visual review of `t043_*.png`, `T-014` PC/Android real-device smoke playthroughs, `T-016` listening audition (`user_approved: false`). Public `jashuraj.github.io` release stays paused until gates pass.
+- **Test Status:** **Sweeps E & F: `11/11` suites PASS (`EXIT=0`, 2,032+ checks each)** + **28/28 total D08-safe suites PASS** (`6` legacy D08-coupled suites `SKIPPED_D08_RISK`) + **67 live `gl_compatibility` frames** (`AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/`) including real `1170x540` 19.5:9 mobile HUD captures + **180-frame GPU soak** (`L01 42.5 / L06 48.0 / L10 51.5 / L16 50.2 FPS`, `peak static 109.2 MB`).
+- **Next Pending Gates:** Creator visual review, `D06` vs `T-012` L10 turret ruling, migration decision for 6 legacy D08-coupled tests, physical Android device/AVD + keystore, `T-008` final VO cast + 3 missing VO entries, PC/Android speaker audition, legal/Cloudflare release fields (`user_approved: false`, `PUBLIC_RELEASE_BLOCKED`).
