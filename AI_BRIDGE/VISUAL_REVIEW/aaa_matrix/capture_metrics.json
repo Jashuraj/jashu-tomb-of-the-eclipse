@@ -22,8 +22,8 @@
     },
     "L02": {
       "draw_calls_establish": 130.0,
-      "fps_sample": 1.0,
-      "load_ms": 1831.0,
+      "fps_sample": 20.0,
+      "load_ms": 3257.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn",
@@ -33,8 +33,8 @@
         "l02_03_encounter.png",
         "l02_04_exit.png"
       ],
-      "static_mem_mb": 99.8,
-      "static_peak_mb": 108.9,
+      "static_mem_mb": 89.4,
+      "static_peak_mb": 98.4,
       "traversal_shot_kind": "ledge_hang"
     },
     "L03": {
@@ -56,8 +56,8 @@
     },
     "L04": {
       "draw_calls_establish": 95.0,
-      "fps_sample": 7.0,
-      "load_ms": 1545.0,
+      "fps_sample": 13.0,
+      "load_ms": 4029.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
@@ -67,14 +67,14 @@
         "l04_03_encounter.png",
         "l04_04_exit.png"
       ],
-      "static_mem_mb": 115.6,
-      "static_peak_mb": 124.6,
+      "static_mem_mb": 91.4,
+      "static_peak_mb": 100.4,
       "traversal_shot_kind": "ledge_hang"
     },
     "L05": {
       "draw_calls_establish": 84.0,
-      "fps_sample": 4.0,
-      "load_ms": 3935.0,
+      "fps_sample": 20.0,
+      "load_ms": 4376.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn",
@@ -90,8 +90,8 @@
     },
     "L06": {
       "draw_calls_establish": 75.0,
-      "fps_sample": 29.0,
-      "load_ms": 1442.0,
+      "fps_sample": 22.0,
+      "load_ms": 1529.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l06_the_sand_warden.tscn",
@@ -101,14 +101,14 @@
         "l06_03_encounter.png",
         "l06_04_exit.png"
       ],
-      "static_mem_mb": 101.9,
-      "static_peak_mb": 111.0,
+      "static_mem_mb": 110.2,
+      "static_peak_mb": 119.3,
       "traversal_shot_kind": "ledge_hang"
     },
     "L07": {
       "draw_calls_establish": 83.0,
-      "fps_sample": 5.0,
-      "load_ms": 1370.0,
+      "fps_sample": 30.0,
+      "load_ms": 3465.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
@@ -118,14 +118,14 @@
         "l07_03_encounter.png",
         "l07_04_exit.png"
       ],
-      "static_mem_mb": 105.6,
-      "static_peak_mb": 114.7,
+      "static_mem_mb": 85.9,
+      "static_peak_mb": 95.0,
       "traversal_shot_kind": "ledge_hang"
     },
     "L08": {
       "draw_calls_establish": 72.0,
-      "fps_sample": 25.0,
-      "load_ms": 1569.0,
+      "fps_sample": 20.0,
+      "load_ms": 1433.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l08_forty_three_degrees.tscn",
@@ -135,14 +135,14 @@
         "l08_03_encounter.png",
         "l08_04_exit.png"
       ],
-      "static_mem_mb": 114.7,
-      "static_peak_mb": 123.7,
+      "static_mem_mb": 121.6,
+      "static_peak_mb": 130.6,
       "traversal_shot_kind": "ledge_hang"
     },
     "L09": {
       "draw_calls_establish": 77.0,
-      "fps_sample": 3.0,
-      "load_ms": 3674.0,
+      "fps_sample": 24.0,
+      "load_ms": 3665.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l09_the_unfinished_obelisk.tscn",
@@ -152,7 +152,7 @@
         "l09_03_encounter.png",
         "l09_04_exit.png"
       ],
-      "static_mem_mb": 91.5,
+      "static_mem_mb": 91.6,
       "static_peak_mb": 100.6,
       "traversal_shot_kind": "ledge_hang"
     },
@@ -175,8 +175,8 @@
     },
     "L11": {
       "draw_calls_establish": 108.0,
-      "fps_sample": 30.0,
-      "load_ms": 1688.0,
+      "fps_sample": 21.0,
+      "load_ms": 3840.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
@@ -186,8 +186,8 @@
         "l11_03_encounter.png",
         "l11_04_exit.png"
       ],
-      "static_mem_mb": 104.5,
-      "static_peak_mb": 113.6,
+      "static_mem_mb": 91.9,
+      "static_peak_mb": 100.9,
       "traversal_shot_kind": "ledge_hang"
     },
     "L12": {
@@ -208,9 +208,9 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L13": {
-      "draw_calls_establish": 88.0,
+      "draw_calls_establish": 89.0,
       "fps_sample": 30.0,
-      "load_ms": 3582.0,
+      "load_ms": 3577.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l13_the_bitter_cup.tscn",
@@ -220,14 +220,14 @@
         "l13_03_encounter.png",
         "l13_04_exit.png"
       ],
-      "static_mem_mb": 90.4,
+      "static_mem_mb": 90.5,
       "static_peak_mb": 99.5,
       "traversal_shot_kind": "ledge_hang"
     },
     "L14": {
       "draw_calls_establish": 80.0,
-      "fps_sample": 7.0,
-      "load_ms": 1602.0,
+      "fps_sample": 2.0,
+      "load_ms": 1562.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l14_the_first_alphabet.tscn",
@@ -243,8 +243,8 @@
     },
     "L15": {
       "draw_calls_establish": 93.0,
-      "fps_sample": 21.0,
-      "load_ms": 1483.0,
+      "fps_sample": 27.0,
+      "load_ms": 1480.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l15_the_broken_seal.tscn",
@@ -260,8 +260,8 @@
     },
     "L16": {
       "draw_calls_establish": 94.0,
-      "fps_sample": 29.0,
-      "load_ms": 1459.0,
+      "fps_sample": 2.0,
+      "load_ms": 1503.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "l16_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
@@ -271,7 +271,7 @@
         "l16_03_encounter.png",
         "l16_04_exit.png"
       ],
-      "static_mem_mb": 114.3,
+      "static_mem_mb": 114.4,
       "static_peak_mb": 123.4,
       "traversal_shot_kind": "ledge_hang"
     }

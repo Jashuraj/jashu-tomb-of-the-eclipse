@@ -9,6 +9,8 @@ signal posture_broken(enemy: SaboteurGrenadier)
 
 const SHEET_PATH: String = "res://assets/sprites/enemies/saboteur_grenadier_sheet.png"
 const META_PATH: String = "res://assets/sprites/enemies/saboteur_grenadier_sheet_meta.json"
+const WINDUP_SHEET_PATH: String = "res://assets/sprites/enemies/saboteur_grenadier_windup_strip.png"
+const WINDUP_META_PATH: String = "res://assets/sprites/enemies/saboteur_grenadier_windup_strip_meta.json"
 const FRAME_SIZE: int = 256
 const GRAVITY: float = 24.0
 const MIN_RANGE_M: float = 6.0
@@ -144,6 +146,28 @@ func _build_frames(sheet: Texture2D) -> SpriteFrames:
 		add_cells.call(&"stagger", anims["stagger"]["frames"], 6.0, false)
 	if anims.has("death"):
 		add_cells.call(&"death", anims["death"]["frames"], 6.0, false)
+	if ResourceLoader.exists(WINDUP_SHEET_PATH) and FileAccess.file_exists(WINDUP_META_PATH):
+		var wtex: Texture2D = load(WINDUP_SHEET_PATH) as Texture2D
+		var wf: FileAccess = FileAccess.open(WINDUP_META_PATH, FileAccess.READ)
+		if wtex != null and wf != null:
+			var wp_parsed: Variant = JSON.parse_string(wf.get_as_text())
+			wf.close()
+			if typeof(wp_parsed) == TYPE_DICTIONARY:
+				var wd: Dictionary = wp_parsed as Dictionary
+				var wcell: int = int(wd.get("cell_size", FRAME_SIZE))
+				var wentry: Dictionary = wd.get("animations", {}).get("windup", {})
+				var wframes: Array = wentry.get("frames", [])
+				if not wframes.is_empty():
+					if sf.has_animation(&"throw_windup"):
+						sf.remove_animation(&"throw_windup")
+					sf.add_animation(&"throw_windup")
+					sf.set_animation_speed(&"throw_windup", float(wentry.get("fps", 9.0)))
+					sf.set_animation_loop(&"throw_windup", bool(wentry.get("loop", false)))
+					for wpair: Variant in wframes:
+						var wat := AtlasTexture.new()
+						wat.atlas = wtex
+						wat.region = Rect2(int(wpair[0]) * wcell, int(wpair[1]) * wcell, wcell, wcell)
+						sf.add_frame(&"throw_windup", wat)
 	return sf
 
 

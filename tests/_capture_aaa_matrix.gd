@@ -106,6 +106,13 @@ func _run() -> void:
 	var opts: Dictionary = _parse_args()
 	var rng := Vector2i(int(opts["lo"]), int(opts["hi"]))
 	var mobile_only: bool = bool(opts["mobile_only"])
+	if mobile_only:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		await _wait_frames(4)
+		DisplayServer.window_set_size(Vector2i(1170, 540))
+		DisplayServer.window_set_position(Vector2i(40, 40))
+		await _wait_frames(6)
+		print("MOBILE_WINDOW_SIZE=%dx%d viewport=%s" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y, str(get_viewport().get_visible_rect().size)])
 
 	var save_backup: Dictionary = SaveManager.current_data.duplicate(true)
 	SaveManager.current_data = SaveManager.create_default_save_data()
@@ -176,7 +183,8 @@ func _run() -> void:
 				_settle_camera(p)
 				var mfile: String = "l%02d_mobile_19_5_9.png" % num
 				await _save_shot(mfile)
-				print("CAPTURED MOBILE %s %dx%d" % [mfile, get_viewport().get_texture().get_image().get_width(), get_viewport().get_texture().get_image().get_height()])
+				var saved_img: Image = get_viewport().get_texture().get_image()
+				print("CAPTURED MOBILE %s %dx%d" % [mfile, saved_img.get_width(), saved_img.get_height()])
 				if GameManager.touch_hud_forced != prev_forced:
 					GameManager.toggle_touch_hud_override()
 				hud._refresh_touch_visibility()

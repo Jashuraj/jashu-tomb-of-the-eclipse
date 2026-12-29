@@ -1,6 +1,6 @@
 # Season 1 Level-by-Level Scorecard (`L01–L16`)
 
-- **Date:** 2026-12-29 | **Commit Baseline:** `ca53cad` | **Engine:** Godot `4.7.2` `gl_compatibility`
+- **Date:** 2026-12-29 | **Milestone:** Iteration 6 (post-`ca53cad`) | **Engine:** Godot `4.7.2` `gl_compatibility`
 - **Scale:** `0–5` strictly backed by inspected code, passing automated tests, and real OpenGL 3.3 screenshots (`AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/`).
 - **Hardware Rule:** Physical Android, speaker audio audition, and human playtesting are **UNKNOWN** (never scored as passed).
 
@@ -26,10 +26,10 @@ Columns: `1.Identity` `2.Story/Comp` `3.Grounding` `4.Route` `5.Traversal` `6.Co
 | L16 | 4 | 4 | 3 | 4 | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | `s1r_l16.json`, Oath Stone 3 knocks + exact D07, `l16_01..04.png` |
 
 ## Cross-Cutting Untested Dimensions
-- **PC steady-state 60 FPS soak & real human playthrough timing:** `UNKNOWN` (automated capture samples stall on PNG write; human playthrough pending).
-- **Physical Android device / emulator / 19.5:9 hardware safe-area:** `UNKNOWN` (`adb devices` empty; no keystore).
+- **PC steady-state soak (`Intel(R) UHD Graphics 620`, `1280x720`, 180 frames):** Measured `43.9–46.5 FPS` (`avg 21.5–22.8 ms`, `p95 23.4–25.4 ms`, `peak 106.8 MB`); below 60 FPS target on integrated iGPU. Human playthrough `UNKNOWN`.
+- **Physical Android device / emulator:** `UNKNOWN` / `BLOCKED` (`adb devices` empty, no AVD/emulator binary, no keystore). Real `1170x540` (19.5:9) desktop-simulated touch HUD captures verified on L01, L10, L16.
 - **Audible PC & Android speaker audition (music/SFX/TEMP_VO):** `UNKNOWN` (headless runs do not audition audio).
-- **WebGL2 Edge live runtime smoke test after `ca53cad`:** `UNKNOWN` (existing Web PCK predates `ca53cad`).
+- **WebGL2 local browser smoke check (fresh D08-clean export):** `PASS` for load, canvas render (`1280x800`), `200 OK`, zero console errors; interactive gameplay after Explorer Agreement modal `UNKNOWN`.
 
 ## Specific Defects & Planned Fixes for Every Score Below 4
 - **L01 (2=3, 3=3):** `l01_04_exit` van frame shows raw pier hatch and steel gantry leg near pier edge. Plan: dress pier exit framing and add textured crane pylon cap.

@@ -118,6 +118,58 @@ func _run_all() -> void:
 	l12.queue_free()
 	await tree.process_frame
 
+	# 4. Iteration 6: wired animation strips, ledge cap region crop, exit prop grounding, L02 sign/touch checks.
+	var kf: KnifeFlanker = (load("res://scenes/enemies/knife_flanker.tscn") as PackedScene).instantiate() as KnifeFlanker
+	tree.root.add_child(kf)
+	await tree.process_frame
+	_assert(kf.sprite.sprite_frames.has_animation(&"windup") and kf.sprite.sprite_frames.get_frame_count(&"windup") == 4, "KnifeFlanker windup must use 4-frame windup strip")
+	kf.queue_free()
+
+	var sg: SaboteurGrenadier = (load("res://scenes/enemies/saboteur_grenadier.tscn") as PackedScene).instantiate() as SaboteurGrenadier
+	tree.root.add_child(sg)
+	await tree.process_frame
+	_assert(sg.sprite.sprite_frames.has_animation(&"throw_windup") and sg.sprite.sprite_frames.get_frame_count(&"throw_windup") == 4, "SaboteurGrenadier throw_windup must use 4-frame windup strip")
+	sg.queue_free()
+
+	var l16: Node = (load("res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn") as PackedScene).instantiate()
+	tree.root.add_child(l16)
+	for _i: int in 4:
+		await tree.process_frame
+	if l16.has_method(&"skip_active_comic"):
+		l16.call(&"skip_active_comic")
+	var kareem_boss: BossDuelist = l16.get("_boss_node") as BossDuelist
+	if kareem_boss != null:
+		_assert(kareem_boss.sprite.sprite_frames.has_animation(&"walk") and kareem_boss.sprite.sprite_frames.get_frame_count(&"walk") == 4, "Boss Kareem walk must use 4-frame walk strip")
+	var l16_balc: Sprite3D = l16.find_child("*_BalconySprite", true, false) as Sprite3D
+	_assert(l16_balc != null and l16_balc.region_enabled and l16_balc.region_rect.position.y > 100.0, "Ancient ledge balcony sprite must crop transparent top padding")
+	l16.queue_free()
+	await tree.process_frame
+
+	var l07: Node = (load("res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn") as PackedScene).instantiate()
+	tree.root.add_child(l07)
+	for _i: int in 4:
+		await tree.process_frame
+	var exit_arch: Node3D = l07.find_child("LevelExitArch", true, false) as Node3D
+	_assert(exit_arch != null and absf(exit_arch.global_position.y - 1.45) < 0.05, "L07 escape van must rest on 0.35m deck (got %.2f)" % (exit_arch.global_position.y if exit_arch != null else -1.0))
+	var khaled_n: Node = l07.find_child("NPC_Khaled_*", true, false)
+	var khaled_sp: AnimatedSprite3D = khaled_n.find_children("*", "AnimatedSprite3D", true, false)[0] as AnimatedSprite3D if khaled_n != null else null
+	_assert(khaled_sp != null and khaled_sp.sprite_frames.get_frame_count(&"idle") == 4, "L07 Khaled idle must use 4-frame tea strip")
+	l07.queue_free()
+	await tree.process_frame
+
+	var l02: Node = (load("res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn") as PackedScene).instantiate()
+	tree.root.add_child(l02)
+	for _i: int in 4:
+		await tree.process_frame
+	var l02_balc: Sprite3D = l02.find_child("GalleryHighShelfBalcony", true, false) as Sprite3D
+	_assert(l02_balc != null and l02_balc.region_enabled and l02_balc.region_rect.position.y > 100.0, "L02 GalleryHighShelfBalcony must crop transparent top padding")
+	var crate_sign: Node3D = l02.find_child("CrateSign", true, false) as Node3D
+	var final_sign: Node3D = l02.find_child("FinalScanSign", true, false) as Node3D
+	_assert(crate_sign != null and crate_sign.global_position.y >= 2.10, "L02 CrateSign must sit above Jashu's head")
+	_assert(final_sign != null and final_sign.global_position.y >= 2.20, "L02 FinalScanSign must sit above Jashu's head")
+	l02.queue_free()
+	await tree.process_frame
+
 	if _failures.is_empty():
 		print("TEST_COMBAT_AND_BOSS_REGRESSIONS PASS (%d checks)" % _passed)
 		tree.quit(0)

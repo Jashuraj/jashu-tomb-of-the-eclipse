@@ -641,7 +641,11 @@ func _build_traversals() -> void:
 			l_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var bw_px: float = maxf(1.0, float(b_tex.get_width()))
 			var bh_px: float = maxf(1.0, float(b_tex.get_height()))
-			l_sp.scale = Vector3((lw + 0.32) / (bw_px * 0.005), span_h / (bh_px * 0.005), 1.0)
+			var crop_y: float = clampf(bh_px * (195.0 / 444.0), 0.0, bh_px - 1.0)
+			var crop_h: float = maxf(1.0, bh_px - crop_y)
+			l_sp.region_enabled = true
+			l_sp.region_rect = Rect2(0.0, crop_y, bw_px, crop_h)
+			l_sp.scale = Vector3((lw + 0.32) / (bw_px * 0.005), span_h / (crop_h * 0.005), 1.0)
 			l_sp.position = Vector3(lx, base_fl + span_h * 0.5, -0.32)
 			world_root.add_child(l_sp)
 		else:
@@ -765,7 +769,7 @@ func _build_gates_levers_puzzles() -> void:
 			sp.pixel_size = 0.0066
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 			sp.position = Vector3(0.0, 0.05 if not is_tomb else -0.01, 0.0)
-			sp.rotation_degrees.y = -36.0 if is_tomb else -30.0
+			sp.rotation_degrees.y = -80.0 if is_tomb else -74.0
 			sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			body.add_child(sp)
 			for c: Node in body.get_children():
@@ -1185,6 +1189,11 @@ func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
 			meta_p = "res://assets/sprites/npcs/tariq_khaled_sheet_meta.json"
 			idle_key = "khaled_idle"
 			talk_key = "khaled_talk"
+			var tea_sheet_p: String = "res://assets/sprites/npcs/khaled_tea_strip.png"
+			var tea_meta_p: String = "res://assets/sprites/npcs/khaled_tea_strip_meta.json"
+			if ResourceLoader.exists(tea_sheet_p) and FileAccess.file_exists(tea_meta_p):
+				walk_sheet_p = tea_sheet_p
+				walk_meta_p = tea_meta_p
 		"tariq":
 			sheet_p = "res://assets/sprites/npcs/tariq_khaled_sheet.png"
 			meta_p = "res://assets/sprites/npcs/tariq_khaled_sheet_meta.json"
@@ -1240,19 +1249,22 @@ func _create_npc_sprite(sheet_kind: String) -> AnimatedSprite3D:
 			if typeof(wp_parsed) == TYPE_DICTIONARY:
 				var wd: Dictionary = wp_parsed as Dictionary
 				var wcell: int = int(wd.get("cell_size", cell))
-				var wentry: Dictionary = wd.get("animations", {}).get("walk", {})
+				var w_anims: Dictionary = wd.get("animations", {})
+				var src_strip_key: String = "walk" if w_anims.has("walk") else ("tea" if w_anims.has("tea") else "")
+				var dst_anim: StringName = &"idle" if src_strip_key == "tea" else &"walk"
+				var wentry: Dictionary = w_anims.get(src_strip_key, {}) if not src_strip_key.is_empty() else {}
 				var wframes: Array = wentry.get("frames", [])
 				if not wframes.is_empty():
-					if sf.has_animation(&"walk"):
-						sf.remove_animation(&"walk")
-					sf.add_animation(&"walk")
-					sf.set_animation_speed(&"walk", float(wentry.get("fps", 7.5)))
-					sf.set_animation_loop(&"walk", bool(wentry.get("loop", true)))
+					if sf.has_animation(dst_anim):
+						sf.remove_animation(dst_anim)
+					sf.add_animation(dst_anim)
+					sf.set_animation_speed(dst_anim, float(wentry.get("fps", 7.5)))
+					sf.set_animation_loop(dst_anim, bool(wentry.get("loop", true)))
 					for pair: Variant in wframes:
 						var wat := AtlasTexture.new()
 						wat.atlas = wtex
 						wat.region = Rect2(int(pair[0]) * wcell, int(pair[1]) * wcell, wcell, wcell)
-						sf.add_frame(&"walk", wat)
+						sf.add_frame(dst_anim, wat)
 	if not sf.has_animation(&"idle"):
 		return null
 	var sp := AnimatedSprite3D.new()
@@ -2062,7 +2074,8 @@ func _build_exit_marker() -> void:
 	if not ResourceLoader.exists(exit_prop):
 		exit_prop = "res://assets/sprites/props/prop_lane_portal_arch.png"
 	var exit_h: float = float(vp.get("exit_height_m", 4.3))
-	var exit_y: float = float(vp.get("exit_y_offset", exit_h * 0.5))
+	var exit_floor_y: float = _floor_top_y_under_x(exit_x)
+	var exit_y: float = exit_floor_y + float(vp.get("exit_y_offset", exit_h * 0.5))
 	var arch := _add_box("LevelExitArch", Vector3(exit_x, exit_y, -0.55), Vector3(1.6, exit_h, 0.6), _mat_chalk, 0)
 	if ResourceLoader.exists(exit_prop):
 		var sp := Sprite3D.new()
@@ -2075,7 +2088,7 @@ func _build_exit_marker() -> void:
 		for c: Node in arch.get_children():
 			if c is MeshInstance3D:
 				(c as MeshInstance3D).visible = false
-	_add_sign("ExitSign", "FINISH ->" if is_finale else "EXIT ->", Vector3(exit_x, exit_y + exit_h * 0.30, -0.25), Color(0.98, 0.88, 0.44))
+	_add_sign("ExitSign", "FINISH ->" if is_finale else "EXIT ->", Vector3(exit_x, exit_y + exit_h * 0.5 + 0.35, -0.25), Color(1.0, 0.92, 0.54))
 
 
 func _build_zone_lights() -> void:

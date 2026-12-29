@@ -543,7 +543,7 @@ func _build_zone1_storage_and_maintenance() -> void:
 		_add_mesh("StanchionBase", Vector3(sx, 0.03, 0.12), Vector3(0.24, 0.06, 0.24), _mat_brass)
 		_add_mesh("StanchionPost", Vector3(sx, 0.44, 0.12), Vector3(0.06, 0.80, 0.06), _mat_brass)
 		_add_mesh("StanchionFinial", Vector3(sx, 0.88, 0.12), Vector3(0.11, 0.11, 0.11), _mat_brass)
-	_add_sign("CrateSign", "CRATE 09 — SEALED", Vector3(5.6, 1.55, -0.4), Color(0.95, 0.84, 0.44), 0.0046)
+	_add_sign("CrateSign", "CRATE 09 — SEALED", Vector3(5.6, 2.15, -0.4), Color(0.95, 0.84, 0.44), 0.0046)
 	_nour_storage = _build_nour_sprite("NourStorage", Vector3(8.6, 0.96, -0.35))
 
 	# Painted Cairo Museum freight archive lift shaft + interactive status lamp & deck.
@@ -661,7 +661,13 @@ func _build_zone2_hall_of_erased_faces() -> void:
 		l_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		l_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		l_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		l_sp.scale = Vector3(7.72 / (maxf(1.0, float(b_tex.get_width())) * 0.005), 2.65 / (maxf(1.0, float(b_tex.get_height())) * 0.005), 1.0)
+		var bw_px: float = maxf(1.0, float(b_tex.get_width()))
+		var bh_px: float = maxf(1.0, float(b_tex.get_height()))
+		var crop_y: float = clampf(bh_px * (195.0 / 444.0), 0.0, bh_px - 1.0)
+		var crop_h: float = maxf(1.0, bh_px - crop_y)
+		l_sp.region_enabled = true
+		l_sp.region_rect = Rect2(0.0, crop_y, bw_px, crop_h)
+		l_sp.scale = Vector3(7.72 / (bw_px * 0.005), 2.65 / (crop_h * 0.005), 1.0)
 		l_sp.position = Vector3(75.5, 1.325, -0.34)
 		world_root.add_child(l_sp)
 	else:
@@ -980,7 +986,7 @@ func _build_zone6_return_and_final_scan() -> void:
 	_nour_final = _build_nour_sprite("NourFinal", Vector3(244.1, 0.96, -0.35))
 	_scan_beam = _add_mesh("ExteriorScanBeam", Vector3(246.5, 0.54, 0.05), Vector3(0.08, 1.45, 0.25), _mat_relief_glow)
 	_scan_beam.visible = false
-	_add_sign("FinalScanSign", "CRATE 09 — EXTERIOR SCAN ONLY", Vector3(246.5, 1.65, -0.4), Color(0.45, 0.90, 0.98), 0.0046)
+	_add_sign("FinalScanSign", "CRATE 09 — EXTERIOR SCAN ONLY", Vector3(246.5, 2.25, -0.4), Color(0.45, 0.90, 0.98), 0.0046)
 
 
 func _build_zone_lights() -> void:
@@ -1150,35 +1156,36 @@ func _refresh_contextual_prompt() -> void:
 	var px: float = player.global_position.x
 	var next_id: StringName = &""
 	var next_txt: String = ""
+	var pfx: String = "TAP — " if (hud != null and hud.is_touch_hud_active()) else "[E] "
 
 	if not frame_moved and absf(px - 26.6) <= 2.3 and player.global_position.y < 1.8:
 		next_id = &"move_frame"
-		next_txt = "[E] MOVE OBSTRUCTING FRAME"
+		next_txt = pfx + "MOVE OBSTRUCTING FRAME"
 	elif not inspected_statue and absf(px - 44.0) <= 2.4 and player.global_position.y < 1.8:
 		next_id = &"inspect_statue"
-		next_txt = "[E] INSPECT DAMAGED STATUE"
+		next_txt = pfx + "INSPECT DAMAGED STATUE"
 	elif not inspected_nameplate and absf(px - 50.0) <= 2.4 and player.global_position.y < 1.8:
 		next_id = &"inspect_nameplate"
-		next_txt = "[E] INSPECT EMPTY NAME PLATE"
+		next_txt = pfx + "INSPECT EMPTY NAME PLATE"
 	elif not stone_recall_unlocked and absf(px - 90.5) <= 2.5 and player.global_position.y < 1.8:
 		next_id = &"stone_recall"
-		next_txt = "[E] EXAMINE ROYAL RELIEF"
+		next_txt = pfx + "EXAMINE ROYAL RELIEF"
 	elif _puzzle_kit != null and not _puzzle_kit.is_solved and player.global_position.y < 1.8:
 		if absf(px - 95.8) <= 1.25:
 			next_id = &"sym_reset"
-			next_txt = "[E] RESET SYMBOLS"
+			next_txt = pfx + "RESET SYMBOLS"
 		elif absf(px - 98.2) <= 1.25:
 			next_id = &"sym_crown"
-			next_txt = "[E] TURN: CROWN"
+			next_txt = pfx + "TURN: CROWN"
 		elif absf(px - 100.8) <= 1.25:
 			next_id = &"sym_chisel"
-			next_txt = "[E] TURN: CHISEL"
+			next_txt = pfx + "TURN: CHISEL"
 		elif absf(px - 103.4) <= 1.25:
 			next_id = &"sym_empty_face"
-			next_txt = "[E] TURN: EMPTY FACE"
+			next_txt = pfx + "TURN: EMPTY FACE"
 	elif not final_scan_started and absf(px - 246.0) <= 3.6 and player.global_position.y < 1.8:
 		next_id = &"final_scan"
-		next_txt = "[E] EXTERIOR SCAN — CRATE 09"
+		next_txt = pfx + "EXTERIOR SCAN — CRATE 09"
 
 	_active_prompt_id = next_id
 	if next_id != &"":

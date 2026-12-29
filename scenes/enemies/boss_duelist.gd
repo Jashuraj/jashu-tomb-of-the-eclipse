@@ -26,6 +26,8 @@ const BOSS_ATLAS: Dictionary = {
 	&"kareem": {
 		"sheet": "res://assets/sprites/enemies/boss_kareem_sheet.png",
 		"meta": "res://assets/sprites/enemies/boss_kareem_sheet_meta.json",
+		"walk_sheet": "res://assets/sprites/enemies/boss_kareem_walk_strip.png",
+		"walk_meta": "res://assets/sprites/enemies/boss_kareem_walk_strip_meta.json",
 		"surrender_sheet": "res://assets/sprites/enemies/boss_kareem_surrender_strip.png",
 		"surrender_meta": "res://assets/sprites/enemies/boss_kareem_surrender_meta.json",
 		"idle": "ally_idle",
@@ -181,6 +183,30 @@ func _configure_sprite() -> void:
 				at.atlas = sheet
 				at.region = Rect2(int(c[0]) * 320, int(c[1]) * 320, 320, 320)
 				sf.add_frame(aname, at)
+		var walk_p: String = str(cfg.get("walk_sheet", ""))
+		var walk_m: String = str(cfg.get("walk_meta", ""))
+		if not walk_p.is_empty() and ResourceLoader.exists(walk_p) and FileAccess.file_exists(walk_m):
+			var w_tex: Texture2D = load(walk_p) as Texture2D
+			var wmf: FileAccess = FileAccess.open(walk_m, FileAccess.READ)
+			if w_tex != null and wmf != null:
+				var wp_parsed: Variant = JSON.parse_string(wmf.get_as_text())
+				wmf.close()
+				if typeof(wp_parsed) == TYPE_DICTIONARY:
+					var wd: Dictionary = wp_parsed as Dictionary
+					var w_cell: int = int(wd.get("cell_size", 320))
+					var w_entry: Dictionary = wd.get("animations", {}).get("walk", {})
+					var w_frames: Array = w_entry.get("frames", [])
+					if not w_frames.is_empty():
+						if sf.has_animation(&"walk"):
+							sf.remove_animation(&"walk")
+						sf.add_animation(&"walk")
+						sf.set_animation_speed(&"walk", float(w_entry.get("fps", 7.5)))
+						sf.set_animation_loop(&"walk", bool(w_entry.get("loop", true)))
+						for wc: Variant in w_frames:
+							var wat := AtlasTexture.new()
+							wat.atlas = w_tex
+							wat.region = Rect2(int(wc[0]) * w_cell, int(wc[1]) * w_cell, w_cell, w_cell)
+							sf.add_frame(&"walk", wat)
 		var sur_p: String = str(cfg.get("surrender_sheet", ""))
 		var sur_m: String = str(cfg.get("surrender_meta", ""))
 		if not sur_p.is_empty() and ResourceLoader.exists(sur_p) and FileAccess.file_exists(sur_m):
