@@ -1,6 +1,12 @@
 # Automated Test Results
 
-## Latest Verification — 2026-12-30 (Reference-Led Visual, Wall-Run Gate & Creator Feedback Pass, post-`323e0c9`)
+## Latest Verification — 2026-12-30 (`new.zip` Floors, `batch 1..4.zip` Story Novels & Steel Catwalk Prop, post-`32cd810`)
+- **Affected Suites:** **10/10 PASS (`0 FAIL`, all `EXIT=0`)**: `test_l01_pilot` (`93`), `test_l02_reboot` (`69`), `test_s1_reboot_campaign` (`389`), `test_wallrun_gate_and_collapse` (`198`), `test_s1_production_assets` (`1118`), `test_shared_gates_qa`, `test_props_vfx_and_jump`, `test_m3_step2`, `test_l12_fixes` (`20`), `test_l10_pylon_d06` (`37`).
+- **Audits:** `audit_prop_spatial.py` `total_props=190 missing=0 grounding_gt12cm=0 rear_z_clamped=52 enemy_overlaps=0 snipers=25 snipers_blocked=0 switch_puzzles=0 premature_wr=0`; `audit_s1r_pacing.py` `WARNINGS: 0`; comic ref check `86/86` (`16.55 MB`).
+- **Fresh OpenGL 3.3 Captures (`Intel(R) UHD Graphics 620`, `1280x720`, `lights<=4`):** L01 (`126` draws, `98.1 MB`), L03 (`109`), L04 (`92`), L07 (`86`), L11 (`97`), L12 (`82`), L15 (`94`), L16 (`94`, `110.4 MB`). Visually verified zero Gemini watermarks on all 6 floor/wall tiles and crisp riveted steel catwalk props across L01/L03/L04.
+- **Protections:** `jashu_sheet.png` SHA-256 exact match; `T034_EXISTS=False`; `data/levels/s1_l02.json` untouched; `user_approved: false`; `PUBLIC_RELEASE_BLOCKED`.
+
+## Previous Verification — 2026-12-30 (Reference-Led Visual, Wall-Run Gate & Creator Feedback Pass, post-`323e0c9`)
 - **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `gl_compatibility`
 - **Status:** **37/37 D08-safe suites PASS (`0 FAIL`, all `EXIT=0`)**. Includes new **`test_wallrun_gate_and_collapse`** (`198 checks, 0 failures`), updated **`test_l10_pylon_d06`** (`37 passed, 0 failed`), updated **`test_l01_pilot`** (`93 checks`), updated **`test_l02_reboot`** (`69 checks`), and **`test_s1_reboot_campaign`** (`389 checks`).
 - **Static Audits:** `audit_prop_spatial.py` `total_props=190 missing=0 grounding_gt12cm=0 rear_z_clamped=52 enemy_overlaps=0 snipers=25 snipers_blocked=0 switch_puzzles=0 premature_wr=0` (`EXIT=0`); `audit_s1r_pacing.py` `WARNINGS: 0` (`EXIT=0`); `audit_vo_manifest.py` `manifest_entries=164 temp_vo=3 bad_files=0 beats_checked=33 missing_beats=0 literals_checked=14 missing_literals=0` (`EXIT=0`).

@@ -30,6 +30,7 @@ const ENEMY_SCENES: Dictionary = {
 }
 const MUMMY_ARCHETYPES: Array[String] = ["linen_husk", "tomb_crawler", "khopesh_guardian"]
 const PROP_LEDGE_ANCIENT: String = "res://assets/sprites/props/prop_ledge_platform_ancient.png"
+const PROP_LEDGE_INDUSTRIAL: String = "res://assets/sprites/props/prop_ledge_platform_industrial.png"
 const LEVEL_AMBIENCE_PATHS: Dictionary = {}
 const LEVEL_FLOOR_SURFACES: Dictionary = {
 	3: &"metal",
@@ -685,6 +686,24 @@ func _build_traversals() -> void:
 			l_sp.scale = Vector3((lw + 0.32) / (bw_px * 0.005), span_h / (crop_h * 0.005), 1.0)
 			l_sp.position = Vector3(lx, base_fl + span_h * 0.5, -0.32)
 			world_root.add_child(l_sp)
+		elif is_industrial_biome and ResourceLoader.exists(PROP_LEDGE_INDUSTRIAL):
+			for pch2: Node in plat.get_children():
+				if pch2 is MeshInstance3D:
+					(pch2 as MeshInstance3D).visible = false
+			var i_tex: Texture2D = load(PROP_LEDGE_INDUSTRIAL) as Texture2D
+			var i_span_h: float = maxf(1.2, ly - base_fl)
+			var i_sp := Sprite3D.new()
+			i_sp.name = lid + "_CatwalkSprite"
+			i_sp.texture = i_tex
+			i_sp.pixel_size = 0.005
+			i_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			i_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			i_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var iw_px: float = maxf(1.0, float(i_tex.get_width()))
+			var ih_px: float = maxf(1.0, float(i_tex.get_height()))
+			i_sp.scale = Vector3((lw + 0.30) / (iw_px * 0.005), i_span_h / (ih_px * 0.005), 1.0)
+			i_sp.position = Vector3(lx, base_fl + i_span_h * 0.5, -0.32)
+			world_root.add_child(i_sp)
 		else:
 			_add_box(lid + "_Fascia", Vector3(lx, ly - 0.22, 0.29), Vector3(lw + 0.08, 0.12, 0.08), accent_mat, 0)
 			_add_box(lid + "_LegL", Vector3(leg_lx, leg_cy, -0.85), Vector3(0.24, leg_h, 0.24), frame_mat, 0)

@@ -1,5 +1,12 @@
 # Task Queue
 
+## 2026-12-30 Story Novels Batch 1-4, `new.zip` Floors & Industrial Catwalk Prop (post-`32cd810`)
+- [x] **Extracted `raw_art/STORY NOVELS/new.zip` (7/7):** Exact inverse-alpha Gemini star unblend (`a_core=0.298`) and wired L07 red camp ground, L11 cedar barge deck, L12 granite prison blocks, L15 turquoise shrine flagstones, L16 summit floor, L16 cliff wall, and L16 eclipse horizon panorama (`bg_l16_oath_eclipse.png`).
+- [x] **Extracted `raw_art/STORY NOVELS/batch 1..4.zip`:** Replaced **55 illustrated story-novel WebP panels** across Prologue (`panel_01..08`) and L01–L10 opening (`86/86` comic JSON refs valid, `16.55 MB`). Kept existing L10 ending & L11–L16 WebPs until Batch 5+.
+- [x] **Generated & wired `prop_ledge_platform_industrial.png` (`1024x437`):** Replaced primitive blue-grey box bars/X-braces on L01 `LedgeDemoPlatform` & `PierBridgePlatform` plus `s1r_level_base.gd` industrial ledges (L03, L04, L09–L12).
+- [x] **Verification:** `10/10` affected suites PASS (`EXIT=0`), spatial/pacing audits clean (`WARNINGS: 0`), fresh OpenGL 3.3 captures verified visually (L01, L03, L04, L07, L11, L12, L15, L16).
+- [ ] **Remaining Art Wave:** Batch 5+ comic panels (L10 endings, L11–L16), Jashu add-on locomotion strips, dedicated puzzle sprites, collapsing panel textures.
+
 ## 2026-12-30 Reference-Led Level Design, Visual & Wall-Run Gate Pass (post-`323e0c9`)
 - [x] **Creator image comments:** Removed L10 `ArenaPylon_1_RelayBeam`; fixed 52 floor-standing rear-clamped floating props (`z >= -1.72` + radial contact shadows); fixed 2 sunk L10 boulders; delivered copy-ready L16 + L15/L12/L11/L07 floor/wall tile prompts.
 - [x] **Wall-run canon gate & collapse system:** Zero `WallRunZone` nodes in L01-L04; strict mid-band attach band (`0.25..0.72`) + priority lock; 3-panel collapsing `W3_L05_WallRun` (`sfx_trap_slab_crack`, safety margin `0.45m`, respawn reset); `test_wallrun_gate_and_collapse` (`198/198`).

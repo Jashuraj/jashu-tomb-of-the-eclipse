@@ -4,9 +4,9 @@
   "gpu_vendor": "Intel",
   "levels": {
     "L01": {
-      "draw_calls_establish": 147.0,
-      "fps_sample": 28.0,
-      "load_ms": 3425.0,
+      "draw_calls_establish": 126.0,
+      "fps_sample": 3.0,
+      "load_ms": 12580.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "l01_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l01_pier_nine.tscn",
@@ -16,8 +16,8 @@
         "l01_03_encounter.png",
         "l01_04_exit.png"
       ],
-      "static_mem_mb": 89.5,
-      "static_peak_mb": 98.5,
+      "static_mem_mb": 89.0,
+      "static_peak_mb": 98.1,
       "traversal_shot_kind": "ledge_hang"
     },
     "L02": {
@@ -38,9 +38,9 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L03": {
-      "draw_calls_establish": 125.0,
-      "fps_sample": 4.0,
-      "load_ms": 2347.0,
+      "draw_calls_establish": 109.0,
+      "fps_sample": 8.0,
+      "load_ms": 12839.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l03_the_night_viaduct.tscn",
@@ -50,14 +50,14 @@
         "l03_03_encounter.png",
         "l03_04_exit.png"
       ],
-      "static_mem_mb": 108.8,
-      "static_peak_mb": 123.8,
+      "static_mem_mb": 91.2,
+      "static_peak_mb": 100.2,
       "traversal_shot_kind": "ledge_hang"
     },
     "L04": {
-      "draw_calls_establish": 97.0,
-      "fps_sample": 1.0,
-      "load_ms": 1638.0,
+      "draw_calls_establish": 92.0,
+      "fps_sample": 9.0,
+      "load_ms": 6308.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
@@ -67,8 +67,8 @@
         "l04_03_encounter.png",
         "l04_04_exit.png"
       ],
-      "static_mem_mb": 116.0,
-      "static_peak_mb": 125.0,
+      "static_mem_mb": 98.4,
+      "static_peak_mb": 107.5,
       "traversal_shot_kind": "ledge_hang"
     },
     "L05": {
@@ -106,9 +106,9 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L07": {
-      "draw_calls_establish": 83.0,
-      "fps_sample": 24.0,
-      "load_ms": 3510.0,
+      "draw_calls_establish": 86.0,
+      "fps_sample": 13.0,
+      "load_ms": 3322.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
@@ -118,8 +118,8 @@
         "l07_03_encounter.png",
         "l07_04_exit.png"
       ],
-      "static_mem_mb": 85.9,
-      "static_peak_mb": 95.0,
+      "static_mem_mb": 86.2,
+      "static_peak_mb": 95.2,
       "traversal_shot_kind": "ledge_hang"
     },
     "L08": {
@@ -174,9 +174,9 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L11": {
-      "draw_calls_establish": 108.0,
-      "fps_sample": 30.0,
-      "load_ms": 1715.0,
+      "draw_calls_establish": 97.0,
+      "fps_sample": 22.0,
+      "load_ms": 3804.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
@@ -186,14 +186,14 @@
         "l11_03_encounter.png",
         "l11_04_exit.png"
       ],
-      "static_mem_mb": 115.8,
-      "static_peak_mb": 124.9,
+      "static_mem_mb": 92.0,
+      "static_peak_mb": 101.1,
       "traversal_shot_kind": "ledge_hang"
     },
     "L12": {
-      "draw_calls_establish": 81.0,
-      "fps_sample": 27.0,
-      "load_ms": 1670.0,
+      "draw_calls_establish": 82.0,
+      "fps_sample": 9.0,
+      "load_ms": 1861.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
@@ -203,8 +203,8 @@
         "l12_03_encounter.png",
         "l12_04_exit.png"
       ],
-      "static_mem_mb": 122.4,
-      "static_peak_mb": 131.5,
+      "static_mem_mb": 99.2,
+      "static_peak_mb": 108.2,
       "traversal_shot_kind": "ledge_hang"
     },
     "L13": {
@@ -242,10 +242,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L15": {
-      "draw_calls_establish": 93.0,
-      "fps_sample": 15.0,
-      "load_ms": 4483.0,
-      "max_active_omni_lights": 4.0,
+      "draw_calls_establish": 94,
+      "fps_sample": 11.0,
+      "load_ms": 3560,
+      "max_active_omni_lights": 4,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l15_the_broken_seal.tscn",
       "shots": [
@@ -254,14 +254,14 @@
         "l15_03_encounter.png",
         "l15_04_exit.png"
       ],
-      "static_mem_mb": 93.7,
-      "static_peak_mb": 102.7,
+      "static_mem_mb": 94.0,
+      "static_peak_mb": 103.1,
       "traversal_shot_kind": "ledge_hang"
     },
     "L16": {
-      "draw_calls_establish": 95,
-      "fps_sample": 2.0,
-      "load_ms": 3629,
+      "draw_calls_establish": 94,
+      "fps_sample": 21.0,
+      "load_ms": 1584,
       "max_active_omni_lights": 4,
       "mobile_shot": "l16_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
@@ -271,8 +271,8 @@
         "l16_03_encounter.png",
         "l16_04_exit.png"
       ],
-      "static_mem_mb": 91.5,
-      "static_peak_mb": 100.5,
+      "static_mem_mb": 101.4,
+      "static_peak_mb": 110.4,
       "traversal_shot_kind": "ledge_hang"
     }
   },

@@ -660,15 +660,34 @@ func _build_geometry_and_hazards() -> void:
 	_add_prop("StartBollard", PROP_BOLLARD, Vector3(18.0, 0.41, -1.45), 0.00113)
 	_add_world_sign("PierSign", "PIER NINE ->", Vector3(10.5, 3.2, -1.2), Color(0.95, 0.80, 0.45))
 
-	# Ledge Grip & Chain Transfer demonstration catwalk (textured steel + X-braces + swing gantry).
+	# Ledge Grip & Chain Transfer demonstration catwalk (authored industrial steel gantry prop + swing gantry).
 	var demo_plat := _add_box("LedgeDemoPlatform", Vector3(16.0, 2.48, -0.38), Vector3(6.4, 0.34, 1.25), _mat_dark_steel, 1)
-	_add_box("LedgeDemoFascia", Vector3(16.0, 2.42, 0.24), Vector3(6.48, 0.14, 0.08), _mat_steel_beam, 0)
-	_add_box("LedgeDemoLegL", Vector3(13.3, 1.16, -0.88), Vector3(0.26, 2.34, 0.26), _mat_steel_beam, 0)
-	_add_box("LedgeDemoLegR", Vector3(18.7, 1.16, -0.88), Vector3(0.26, 2.34, 0.26), _mat_steel_beam, 0)
-	_add_box("LedgeDemoFootL", Vector3(13.3, 0.05, -0.88), Vector3(0.62, 0.10, 0.56), _mat_steel_beam, 0)
-	_add_box("LedgeDemoFootR", Vector3(18.7, 0.05, -0.88), Vector3(0.62, 0.10, 0.56), _mat_steel_beam, 0)
-	_add_steel_brace("LedgeDemoBraceA", Vector3(13.3, 0.20, -0.88), Vector3(18.7, 2.28, -0.88), 0.08)
-	_add_steel_brace("LedgeDemoBraceB", Vector3(18.7, 0.20, -0.88), Vector3(13.3, 2.28, -0.88), 0.08)
+	var ind_ledge_path: String = "res://assets/sprites/props/prop_ledge_platform_industrial.png"
+	if ResourceLoader.exists(ind_ledge_path):
+		for pch: Node in demo_plat.get_children():
+			if pch is MeshInstance3D:
+				(pch as MeshInstance3D).visible = false
+		var ind_tex: Texture2D = load(ind_ledge_path) as Texture2D
+		var d_sp := Sprite3D.new()
+		d_sp.name = "LedgeDemoCatwalkSprite"
+		d_sp.texture = ind_tex
+		d_sp.pixel_size = 0.005
+		d_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		d_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		d_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var iw_px: float = maxf(1.0, float(ind_tex.get_width()))
+		var ih_px: float = maxf(1.0, float(ind_tex.get_height()))
+		d_sp.scale = Vector3(6.65 / (iw_px * 0.005), 2.65 / (ih_px * 0.005), 1.0)
+		d_sp.position = Vector3(16.0, 1.325, -0.30)
+		world_root.add_child(d_sp)
+	else:
+		_add_box("LedgeDemoFascia", Vector3(16.0, 2.42, 0.24), Vector3(6.48, 0.14, 0.08), _mat_steel_beam, 0)
+		_add_box("LedgeDemoLegL", Vector3(13.3, 1.16, -0.88), Vector3(0.26, 2.34, 0.26), _mat_steel_beam, 0)
+		_add_box("LedgeDemoLegR", Vector3(18.7, 1.16, -0.88), Vector3(0.26, 2.34, 0.26), _mat_steel_beam, 0)
+		_add_box("LedgeDemoFootL", Vector3(13.3, 0.05, -0.88), Vector3(0.62, 0.10, 0.56), _mat_steel_beam, 0)
+		_add_box("LedgeDemoFootR", Vector3(18.7, 0.05, -0.88), Vector3(0.62, 0.10, 0.56), _mat_steel_beam, 0)
+		_add_steel_brace("LedgeDemoBraceA", Vector3(13.3, 0.20, -0.88), Vector3(18.7, 2.28, -0.88), 0.08)
+		_add_steel_brace("LedgeDemoBraceB", Vector3(18.7, 0.20, -0.88), Vector3(13.3, 2.28, -0.88), 0.08)
 	# Steel gantry arm with diagonal gusset brace supporting swinging LedgeDemoChain.
 	_add_box("LedgeChainPost", Vector3(20.95, 3.15, -0.92), Vector3(0.26, 6.3, 0.26), _mat_steel_beam, 0)
 	_add_box("LedgeChainFoot", Vector3(20.95, 0.05, -0.92), Vector3(0.64, 0.10, 0.64), _mat_steel_beam, 0)
@@ -713,11 +732,30 @@ func _build_geometry_and_hazards() -> void:
 	for wx: float in [-4.5, 0.0, 4.5]:
 		_add_box("WallPierLeg", Vector3(59.5 + wx, -1.35, -1.0), Vector3(1.2, 4.5, 0.65), _mat_concrete, 0)
 	var pier_bridge_plat := _add_box("PierBridgePlatform", Vector3(59.5, 0.98, 0.0), Vector3(6.6, 0.34, 2.6), _mat_dark_steel, 1)
-	_add_box("PierBridgeFascia", Vector3(59.5, 0.92, 1.28), Vector3(6.68, 0.14, 0.10), _mat_steel_beam, 0)
-	_add_box("PierBridgeLegL", Vector3(56.8, -0.65, -0.82), Vector3(0.28, 3.1, 0.28), _mat_steel_beam, 0)
-	_add_box("PierBridgeLegR", Vector3(62.2, -0.65, -0.82), Vector3(0.28, 3.1, 0.28), _mat_steel_beam, 0)
-	_add_steel_brace("PierBridgeBraceA", Vector3(56.8, -1.9, -0.82), Vector3(62.2, 0.82, -0.82), 0.09)
-	_add_steel_brace("PierBridgeBraceB", Vector3(62.2, -1.9, -0.82), Vector3(56.8, 0.82, -0.82), 0.09)
+	var pier_ind_path: String = "res://assets/sprites/props/prop_ledge_platform_industrial.png"
+	if ResourceLoader.exists(pier_ind_path):
+		for pch2: Node in pier_bridge_plat.get_children():
+			if pch2 is MeshInstance3D:
+				(pch2 as MeshInstance3D).visible = false
+		var p_tex: Texture2D = load(pier_ind_path) as Texture2D
+		var p_sp := Sprite3D.new()
+		p_sp.name = "PierBridgeCatwalkSprite"
+		p_sp.texture = p_tex
+		p_sp.pixel_size = 0.005
+		p_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		p_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		p_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var pw_px: float = maxf(1.0, float(p_tex.get_width()))
+		var ph_px: float = maxf(1.0, float(p_tex.get_height()))
+		p_sp.scale = Vector3(6.85 / (pw_px * 0.005), 3.15 / (ph_px * 0.005), 1.0)
+		p_sp.position = Vector3(59.5, -0.425, 0.05)
+		world_root.add_child(p_sp)
+	else:
+		_add_box("PierBridgeFascia", Vector3(59.5, 0.92, 1.28), Vector3(6.68, 0.14, 0.10), _mat_steel_beam, 0)
+		_add_box("PierBridgeLegL", Vector3(56.8, -0.65, -0.82), Vector3(0.28, 3.1, 0.28), _mat_steel_beam, 0)
+		_add_box("PierBridgeLegR", Vector3(62.2, -0.65, -0.82), Vector3(0.28, 3.1, 0.28), _mat_steel_beam, 0)
+		_add_steel_brace("PierBridgeBraceA", Vector3(56.8, -1.9, -0.82), Vector3(62.2, 0.82, -0.82), 0.09)
+		_add_steel_brace("PierBridgeBraceB", Vector3(62.2, -1.9, -0.82), Vector3(56.8, 0.82, -0.82), 0.09)
 	var pier_bridge_ledge := ClimbableLedge.new()
 	pier_bridge_ledge.name = "PierBridgeLedge"
 	pier_bridge_ledge.ledge_id = "l01_pier_bridge_ledge"
