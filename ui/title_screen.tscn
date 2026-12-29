@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://ui/title_screen.gd" id="1_title"]
 [ext_resource type="Shader" path="res://shaders/title_eclipse_character.gdshader" id="2_char"]
@@ -32,6 +32,18 @@ shader_parameter/scare_flare = 0.0
 shader_parameter/eye_track_offset = Vector2(0, 0)
 shader_parameter/bottom_mist_fade = 0.14
 shader_parameter/shadow_edge_dark = 0.08
+
+[sub_resource type="ShaderMaterial" id="Mat_fg_fade"]
+shader = ExtResource("2_char")
+shader_parameter/tint_mul = Color(1, 1, 1, 1)
+shader_parameter/rim_color = Color(1, 0.66, 0.22, 1)
+shader_parameter/rim_strength = 0.0
+shader_parameter/exposure_boost = 0.0
+shader_parameter/eye_glow_pulse = 0.0
+shader_parameter/scare_flare = 0.0
+shader_parameter/eye_track_offset = Vector2(0, 0)
+shader_parameter/bottom_mist_fade = 0.22
+shader_parameter/shadow_edge_dark = 0.0
 
 [sub_resource type="ShaderMaterial" id="Mat_jashu"]
 shader = ExtResource("2_char")
@@ -195,6 +207,7 @@ expand_mode = 1
 stretch_mode = 0
 
 [node name="LeftRuins" type="TextureRect" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
+material = SubResource("Mat_fg_fade")
 layout_mode = 1
 anchors_preset = 15
 anchor_left = -0.055
@@ -207,6 +220,7 @@ stretch_mode = 5
 
 [node name="RightRuins" type="TextureRect" parent="CanvasLayer/BgClip/Layer3LeftMonolith"]
 modulate = Color(1.06, 0.90, 0.78, 1)
+material = SubResource("Mat_fg_fade")
 layout_mode = 1
 anchors_preset = 15
 anchor_left = 0.455
