@@ -237,15 +237,18 @@ func _run_all() -> void:
 					has_anim_sp = true
 			_assert(has_anim_sp, "L%02d NPC '%s' must use AnimatedSprite3D, not capsule" % [num, npc_node.name])
 
-		# T-012 checks: L10 quarry traversal, power lever disabling turret, and post-boss collapsing escape.
+		# D06 / T-012 checks: L10 has zero quarry turrets, active power pylon disabled via lever, Gunship intact, and post-boss collapsing escape.
 		if num == 10:
 			_assert(lvl.spawned_chain_count >= 1 and lvl.spawned_ledge_count >= 1 and lvl.spawned_wall_run_count >= 1, "L10 must include quarry chain, ledge, and wall-run")
 			_assert(lvl.spawned_unstable_count >= 5, "L10 must include collapsing gantry bridge slabs")
-			_assert(lvl._turrets.size() >= 1 and not bool(lvl._turrets[0]["disabled"]), "L10 turret must start armed")
+			_assert(lvl._turrets.is_empty(), "L10 must NOT contain quarry turrets (D06)")
+			_assert(lvl._pylons.has("ArenaPylon_1") and not bool((lvl._pylons["ArenaPylon_1"] as Dictionary)["disabled"]), "L10 ArenaPylon_1 must start powered")
+			_assert(lvl._boss_node != null and not bool(lvl._boss_node.get("is_dead")) and bool(lvl._boss_node.get("pylon_support_active")), "L10 Gunship must start alive with pylon support active")
 			lvl.player.global_position = Vector3(20.5, 0.2, 0.0)
 			lvl._refresh_contextual_prompt()
 			lvl.trigger_active_interaction()
-			_assert(bool(lvl._turrets[0]["disabled"]), "L10 l10_power_lever must disable quarry support turret")
+			_assert(bool((lvl._pylons["ArenaPylon_1"] as Dictionary)["disabled"]), "L10 l10_power_lever must disable ArenaPylon_1")
+			_assert(lvl._boss_node != null and not bool(lvl._boss_node.get("is_dead")) and not bool(lvl._boss_node.get("pylon_support_active")), "Disabling pylon must keep Gunship alive and disable its pylon boost")
 			_assert(not lvl.escape_sequence_active, "L10 collapsing escape must wait until gunship falls")
 			if lvl._boss_node != null and lvl._boss_node.has_method(&"take_bullet_hit"):
 				lvl._on_boss_defeated()

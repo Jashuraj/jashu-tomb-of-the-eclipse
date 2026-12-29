@@ -59,6 +59,7 @@ var _salvo_left: int = 0
 var _p2_adds: Array[Node3D] = []
 var _p2_adds_activated: bool = false
 var _tuning_applied: bool = false
+var pylon_support_active: bool = true
 
 @onready var sprite: AnimatedSprite3D = $AnimatedSprite3D
 
@@ -175,6 +176,24 @@ func _build_searchlight() -> void:
 	_searchlight.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_searchlight.visible = false
 	add_child(_searchlight)
+	_apply_pylon_visuals()
+
+
+## D06: Toggle whether L10's quarry power pylon is boosting the Gunship Rig's
+## searchlight, strafe tempo, and firing cadence. Never deals damage, skips
+## phases, or disables the red-missile Gun-Parry counterplay.
+func set_pylon_support_active(active: bool) -> void:
+	pylon_support_active = active
+	_apply_pylon_visuals()
+
+
+func _apply_pylon_visuals() -> void:
+	if _searchlight_mat == null:
+		return
+	if pylon_support_active:
+		_searchlight_mat.albedo_color = Color(1.0, 0.18, 0.14, 0.30)
+	else:
+		_searchlight_mat.albedo_color = Color(1.0, 0.56, 0.24, 0.14)
 
 
 func engage() -> void:
@@ -304,7 +323,7 @@ func force_red_missile_telegraph() -> void:
 	if not is_engaged:
 		engage()
 	_state = &"red_missile"
-	_state_timer = 1.25
+	_state_timer = 1.25 if pylon_support_active else 1.65
 	_missile_red_open = true
 	if _missile_glint != null:
 		_missile_glint.visible = true
@@ -449,7 +468,8 @@ func _physics_process(delta: float) -> void:
 	# Hover strafe patrol across quarry airspace
 	global_position.y = move_toward(global_position.y, HOVER_Y + sin(float(Time.get_ticks_msec()) * 0.004) * 0.35, 6.0 * delta)
 	global_position.z = move_toward(global_position.z, HOVER_Z, 7.5 * delta)
-	var spd: float = (3.8 if phase == 1 else (5.4 if phase == 2 else 6.4)) * _searchlight_sweep_mult
+	var pylon_tempo: float = 1.0 if pylon_support_active else 0.85
+	var spd: float = (3.8 if phase == 1 else (5.4 if phase == 2 else 6.4)) * _searchlight_sweep_mult * pylon_tempo
 	global_position.x += _strafe_dir * spd * delta
 	if global_position.x >= arena_max_x:
 		global_position.x = arena_max_x
@@ -468,7 +488,8 @@ func _physics_process(delta: float) -> void:
 			if _missile_glint != null:
 				_missile_glint.visible = false
 			_state = &"hover"
-			_attack_cooldown = DifficultyConfig.scale_recovery(self, (0.85 if _salvo_left > 0 else 1.9) / _attack_speed_mult)
+			var eff_spd_m: float = _attack_speed_mult * (1.0 if pylon_support_active else 0.78)
+			_attack_cooldown = DifficultyConfig.scale_recovery(self, (0.85 if _salvo_left > 0 else 1.9) / eff_spd_m)
 			if _salvo_left > 0:
 				_salvo_left -= 1
 			sprite.play(&"hover")
@@ -483,7 +504,8 @@ func _physics_process(delta: float) -> void:
 					_salvo_left = maxi(0, (_missile_salvo_count if phase >= 3 else 2) - 1)
 				force_red_missile_telegraph()
 			else:
-				_attack_cooldown = DifficultyConfig.scale_recovery(self, 2.6 / _attack_speed_mult)
+				var eff_spd_p1: float = _attack_speed_mult * (1.0 if pylon_support_active else 0.78)
+				_attack_cooldown = DifficultyConfig.scale_recovery(self, 2.6 / eff_spd_p1)
 				if _audio != null:
 					_audio.play_event(&"attack")
 				if _player != null and absf(_player.global_position.x - global_position.x) <= 2.6 and absf(_player.global_position.z) < 1.2 and absf(_player.global_position.y - global_position.y) <= 6.5:

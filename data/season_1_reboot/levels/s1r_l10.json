@@ -307,8 +307,8 @@
       "id": "l10_power_lever",
       "x": 20.5,
       "y": 0.0,
-      "disables_turrets": true,
-      "label": "REROUTE QUARRY POWER"
+      "disables_pylon_id": "ArenaPylon_1",
+      "label": "CUT PYLON POWER"
     },
     {
       "id": "w2_l10_lever",
@@ -342,15 +342,16 @@
       "requires_power": "weight_shift"
     }
   ],
-  "traps": [
+  "pylons": [
     {
-      "id": "ArenaTurret_1",
-      "type": "turret",
-      "x": 47.0,
+      "id": "ArenaPylon_1",
+      "x": 22.8,
       "y": 0.0,
-      "range_m": 10.0,
-      "phase_offset": 0.4
-    },
+      "z": -1.15,
+      "label": "GUNSHIP SUPPORT PYLON"
+    }
+  ],
+  "traps": [
     {
       "id": "CraneStone_1",
       "type": "falling_stone",
@@ -682,8 +683,7 @@
       "id": "l10_power",
       "x_trigger": 18.0,
       "speaker": "Jashu",
-      "line": "Kill that support turret from the power switch before jumping into the pit.",
-      "vo_path": "res://assets/audio/voice/s1/unified/l10_power_77eaeb82.ogg"
+      "line": "Cut that support pylon from the power switch before jumping into the pit."
     },
     {
       "id": "l10_engage",

@@ -106,6 +106,7 @@ var _puzzles: Dictionary = {} # puzzle_id -> PuzzleComponentKit
 var _puzzle_nodes: Array[Dictionary] = []
 var _shards: Array[Dictionary] = []
 var _turrets: Array[Dictionary] = []
+var _pylons: Dictionary = {} # pylon_id -> Dictionary
 var _fume_vents: Array[Dictionary] = []
 var _story_beats: Array[Dictionary] = []
 var _triggered_beats: Dictionary = {}
@@ -228,6 +229,7 @@ func _ready() -> void:
 	_build_backdrop(meta)
 	_build_geometry()
 	_build_traversals()
+	_build_pylons()
 	_build_gates_levers_puzzles()
 	_build_mind_rooms()
 	_build_traps_and_hazards()
@@ -795,7 +797,9 @@ func _build_gates_levers_puzzles() -> void:
 		lever.position = Vector3(float(lv.get("x", 0.0)), float(lv.get("y", 0.0)), -0.35)
 		var target_gid: String = str(lv.get("unlocks_gate_id", ""))
 		var disable_turrets: bool = bool(lv.get("disables_turrets", false))
+		var disable_pylon_id: String = str(lv.get("disables_pylon_id", ""))
 		var frees_workers: bool = bool(lv.get("frees_workers", false))
+		var pylon_already_off: bool = (not disable_pylon_id.is_empty()) and bool((_pylons.get(disable_pylon_id, {}) as Dictionary).get("disabled", false))
 		lever.lever_changed.connect(func(_id: String, state_idx: int) -> void:
 			if state_idx > 0:
 				if not target_gid.is_empty():
@@ -807,6 +811,8 @@ func _build_gates_levers_puzzles() -> void:
 						t["disabled"] = true
 						(t["beam"] as MeshInstance3D).visible = false
 					_show_toast("TURRETS DISABLED", 2.4)
+				if not disable_pylon_id.is_empty():
+					disable_pylon(disable_pylon_id)
 		)
 		interactables_root.add_child(lever)
 		_interact_targets.append({
@@ -815,7 +821,7 @@ func _build_gates_levers_puzzles() -> void:
 			"node": lever,
 			"x": lever.position.x,
 			"label": str(lv.get("label", "PULL LEVER")),
-			"used": false,
+			"used": pylon_already_off,
 		})
 
 	for pz_raw: Variant in level_data.get("puzzles", []):
@@ -1572,6 +1578,172 @@ func _build_enemies() -> void:
 			_boss_title = str(e.get("boss_title", arch.to_upper()))
 			if inst.has_signal(&"defeated"):
 				inst.connect(&"defeated", func(_g: Variant = 0) -> void: _on_boss_defeated())
+			_sync_boss_pylon_state()
+
+
+## D06: Builds grounded Gunship support power pylons (replaces legacy quarry turret on L10).
+## Uses zero dynamic OmniLight3D nodes so the 4-light compatibility budget stays intact.
+func _build_pylons() -> void:
+	for py_raw: Variant in level_data.get("pylons", []):
+		if typeof(py_raw) != TYPE_DICTIONARY:
+			continue
+		var py: Dictionary = py_raw as Dictionary
+		var pid: String = str(py.get("id", "ArenaPylon"))
+		var px: float = float(py.get("x", 0.0))
+		var pz: float = float(py.get("z", -1.15))
+		var floor_y: float = _floor_top_y_under_x(px)
+		var base_y: float = float(py.get("y", floor_y))
+		var root := Node3D.new()
+		root.name = pid
+		root.position = Vector3(px, maxf(base_y, floor_y), pz)
+
+		# Grounded concrete/iron footing plinth bolted flush onto deck.
+		var plinth := MeshInstance3D.new()
+		plinth.name = pid + "_Plinth"
+		var pm := BoxMesh.new()
+		pm.size = Vector3(1.18, 0.12, 0.92)
+		plinth.mesh = pm
+		plinth.material_override = _mat_iron_frame
+		plinth.position = Vector3(0.0, 0.06, 0.0)
+		root.add_child(plinth)
+
+		var tex_path: String = "res://assets/sprites/props/prop_signal_relay.png"
+		var sp := Sprite3D.new()
+		sp.name = pid + "_Mast"
+		sp.pixel_size = 0.0056
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.shaded = true
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if ResourceLoader.exists(tex_path):
+			sp.texture = load(tex_path) as Texture2D
+			var h_m: float = float(sp.texture.get_height()) * sp.pixel_size
+			sp.position = Vector3(0.0, 0.10 + h_m * 0.5, 0.0)
+		root.add_child(sp)
+
+		var glow_mat := StandardMaterial3D.new()
+		glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glow_mat.albedo_color = Color(0.24, 0.92, 1.0, 0.78)
+		glow_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+		var halos: Array[MeshInstance3D] = []
+		for off: Vector3 in [Vector3(-0.548, 2.504, 0.06), Vector3(0.548, 2.516, 0.06)]:
+			var orb := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.19
+			sm.height = 0.38
+			orb.mesh = sm
+			orb.material_override = glow_mat
+			orb.position = off
+			orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(orb)
+			halos.append(orb)
+
+		var offline_mat := StandardMaterial3D.new()
+		offline_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		offline_mat.albedo_color = Color(0.88, 0.22, 0.16, 0.92)
+		var offline_dot := MeshInstance3D.new()
+		offline_dot.name = pid + "_OfflineDot"
+		var dm := SphereMesh.new()
+		dm.radius = 0.09
+		dm.height = 0.18
+		offline_dot.mesh = dm
+		offline_dot.material_override = offline_mat
+		offline_dot.position = Vector3(0.0, 2.23, 0.08)
+		offline_dot.visible = false
+		root.add_child(offline_dot)
+
+		var beam_mat := StandardMaterial3D.new()
+		beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		beam_mat.albedo_color = Color(0.24, 0.90, 1.0, 0.22)
+		beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var beam := MeshInstance3D.new()
+		beam.name = pid + "_RelayBeam"
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.18, 4.4, 0.08)
+		beam.mesh = bm
+		beam.material_override = beam_mat
+		beam.position = Vector3(1.15, 4.35, -0.04)
+		beam.rotation_degrees.z = -28.0
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(beam)
+
+		var tag := Label3D.new()
+		tag.name = pid + "_StatusTag"
+		tag.text = "PYLON ACTIVE"
+		tag.font_size = 24
+		tag.pixel_size = 0.011
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.modulate = Color(0.32, 0.95, 1.0)
+		tag.outline_size = 6
+		tag.position = Vector3(0.0, 3.45, 0.1)
+		root.add_child(tag)
+
+		world_root.add_child(root)
+		var is_off: bool = bool(CheckpointManager.get_puzzle_state(level_num, "pylon_" + pid, false))
+		_pylons[pid] = {
+			"id": pid,
+			"root": root,
+			"sprite": sp,
+			"halos": halos,
+			"offline_dot": offline_dot,
+			"beam": beam,
+			"tag": tag,
+			"disabled": is_off,
+		}
+		_apply_pylon_node_visuals(_pylons[pid] as Dictionary)
+
+
+func _apply_pylon_node_visuals(rec: Dictionary) -> void:
+	var disabled: bool = bool(rec.get("disabled", false))
+	var sp: Sprite3D = rec.get("sprite", null) as Sprite3D
+	if sp != null:
+		sp.modulate = Color(0.50, 0.48, 0.46, 1.0) if disabled else Color(1.0, 1.0, 1.0, 1.0)
+	for h: Variant in (rec.get("halos", []) as Array):
+		if h is MeshInstance3D:
+			(h as MeshInstance3D).visible = not disabled
+	var dot: MeshInstance3D = rec.get("offline_dot", null) as MeshInstance3D
+	if dot != null:
+		dot.visible = disabled
+	var beam: MeshInstance3D = rec.get("beam", null) as MeshInstance3D
+	if beam != null:
+		beam.visible = not disabled
+	var tag: Label3D = rec.get("tag", null) as Label3D
+	if tag != null:
+		tag.text = "PYLON OFFLINE" if disabled else "PYLON ACTIVE"
+		tag.modulate = Color(0.95, 0.52, 0.30) if disabled else Color(0.32, 0.95, 1.0)
+
+
+func disable_pylon(pid: String) -> bool:
+	if not _pylons.has(pid):
+		return false
+	var rec: Dictionary = _pylons[pid] as Dictionary
+	if bool(rec.get("disabled", false)):
+		return true
+	rec["disabled"] = true
+	CheckpointManager.set_puzzle_state(level_num, "pylon_" + pid, true)
+	_apply_pylon_node_visuals(rec)
+	_sync_boss_pylon_state()
+	AudioManager.play_sfx(&"mind_lie_shatter", 0.14, -7.0)
+	_show_toast("GUNSHIP SUPPORT PYLON DISABLED", 2.6)
+	return true
+
+
+func _sync_boss_pylon_state() -> void:
+	if _boss_node == null or not is_instance_valid(_boss_node):
+		return
+	if not _boss_node.has_method(&"set_pylon_support_active"):
+		return
+	var any_active: bool = false
+	for pid_raw: Variant in _pylons.keys():
+		var rec: Dictionary = _pylons[str(pid_raw)] as Dictionary
+		if not bool(rec.get("disabled", false)):
+			any_active = true
+			break
+	if _pylons.is_empty():
+		any_active = true
+	_boss_node.call(&"set_pylon_support_active", any_active)
 
 
 func get_gate_remaining_enemy_count(gid: String) -> int:
