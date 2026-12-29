@@ -4,7 +4,7 @@
     "season_num": 1,
     "slug": "iron_wing_down",
     "title": "IRON WING DOWN",
-    "location": "Aswan Quarry \u2014 Gunship Pit",
+    "location": "Aswan Quarry — Gunship Pit",
     "objective_start": "DISABLE PYLON & DOWN THE GUNSHIP RIG",
     "ending_question": "Who sent this machine to guard the quarry?",
     "ending_summary": "Aswan Quarry Gunship Rig arena with overhead chain, flanking ledge, cover walls, power-routing lever, and post-boss collapsing crane escape (subtle D09 Cairo funding tag).",
@@ -407,33 +407,33 @@
       "x": 17.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
-      "hud_label": "CHECKPOINT \u2014 PIT ENTRY"
+      "hud_label": "CHECKPOINT — PIT ENTRY"
     },
     {
       "id": "s1r_l10_cp_2",
       "x": 81.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 CRANE BRIDGE"
+      "hud_label": "CHECKPOINT — CRANE BRIDGE"
     },
     {
       "id": "s1r_l10_w2_cp",
       "x": 126.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 GANTRY RUN"
+      "hud_label": "CHECKPOINT — GANTRY RUN"
     },
     {
       "id": "s1r_l10_w3_cp",
       "x": 229.7,
       "y": 0.0,
       "skin": "WINCH_STATION",
-      "hud_label": "CHECKPOINT \u2014 EVAC RAMP"
+      "hud_label": "CHECKPOINT — EVAC RAMP"
     }
   ],
   "collapsing_escape": {
     "trigger": "boss_defeated",
-    "toast": "CRANE COLLAPSING \u2014 SPRINT TO THE SHAFT!",
+    "toast": "CRANE COLLAPSING — SPRINT TO THE SHAFT!",
     "speaker": "Jashu",
     "line": "The wreck snapped the crane cables! Cross the gantry before it drops!",
     "camera_trauma": 0.48,
@@ -683,7 +683,8 @@
       "id": "l10_power",
       "x_trigger": 18.0,
       "speaker": "Jashu",
-      "line": "Cut that support pylon from the power switch before jumping into the pit."
+      "line": "Cut that support pylon from the power switch before jumping into the pit.",
+      "vo_path": "res://assets/audio/voice/s1/unified/l10_power_2306a81d.ogg"
     },
     {
       "id": "l10_engage",
@@ -697,7 +698,7 @@
       "id": "l10_cairo_tag",
       "x_trigger": 309.5,
       "speaker": "Nour",
-      "line": "That radio tag isn't local \u2014 its funding seal came straight out of Cairo.",
+      "line": "That radio tag isn't local — its funding seal came straight out of Cairo.",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_cairo_tag_9cb2fa9a.ogg"
     }
   ],
@@ -894,7 +895,7 @@
       "y": 0.0,
       "title": "Wreckage Tag Echo",
       "sign_text": "STONE RECALL [E]",
-      "label": "STONE RECALL \u2014 INSPECT ECHO",
+      "label": "STONE RECALL — INSPECT ECHO",
       "reward_coins": 25,
       "reveal_speaker": "Jashu",
       "reveal_line": "The shipping tag bears a museum archive code, scratched out halfway.",

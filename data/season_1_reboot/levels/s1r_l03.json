@@ -598,7 +598,8 @@
       "id": "l03_clue_hint",
       "x_trigger": 236.0,
       "speaker": "Jashu",
-      "line": "Chalk marks on the relay box: iron, seal, then bird."
+      "line": "Chalk marks on the relay box: iron, seal, then bird.",
+      "vo_path": "res://assets/audio/voice/s1/unified/l03_clue_hint_e66ac11d.ogg"
     }
   ],
   "comics": {

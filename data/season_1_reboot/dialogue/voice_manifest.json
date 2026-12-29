@@ -1129,11 +1129,11 @@
       "id": "l10_power",
       "level": 10,
       "speaker": "Jashu",
-      "subtitle": "Kill that support turret from the power switch before jumping into the pit.",
-      "vo_path": "res://assets/audio/voice/s1/unified/l10_power_77eaeb82.ogg",
-      "duration_sec": 4.3,
-      "voice_profile": "en-US-BrianMultilingualNeural",
-      "status": "NEURAL_STUDIO_LOCKED_VO",
+      "subtitle": "Cut that support pylon from the power switch before jumping into the pit.",
+      "vo_path": "res://assets/audio/voice/s1/unified/l10_power_2306a81d.ogg",
+      "duration_sec": 3.7,
+      "voice_profile": "sapi:Microsoft David Desktop",
+      "status": "TEMP_VO",
       "emotion_style": "determined_alert"
     },
     {
@@ -1784,6 +1784,28 @@
       "voice_profile": "en-US-BrianMultilingualNeural",
       "status": "NEURAL_STUDIO_LOCKED_VO",
       "emotion_style": "uneasy_stunned"
+    },
+    {
+      "id": "l03_clue_hint",
+      "level": 3,
+      "speaker": "Jashu",
+      "subtitle": "Chalk marks on the relay box: iron, seal, then bird.",
+      "vo_path": "res://assets/audio/voice/s1/unified/l03_clue_hint_e66ac11d.ogg",
+      "duration_sec": 4.31,
+      "voice_profile": "sapi:Microsoft David Desktop",
+      "status": "TEMP_VO",
+      "emotion_style": "determined_alert"
+    },
+    {
+      "id": "l16_clue_seal",
+      "level": 16,
+      "speaker": "Jashu",
+      "subtitle": "Inscription by the seal: sun, scarab, then crown. Weight Shift first.",
+      "vo_path": "res://assets/audio/voice/s1/unified/l16_clue_seal_76c5a0de.ogg",
+      "duration_sec": 6.12,
+      "voice_profile": "sapi:Microsoft David Desktop",
+      "status": "TEMP_VO",
+      "emotion_style": "determined_alert"
     }
   ],
   "tts_model": "edge-tts (Azure Neural Studio Voices)",

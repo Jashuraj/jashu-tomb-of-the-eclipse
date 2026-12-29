@@ -1980,7 +1980,7 @@ func _update_allies(delta: float) -> void:
 			continue
 		if not bool(a["greeted"]) and absf(px - node.position.x) <= 9.0:
 			a["greeted"] = true
-			DialogueManager.show_line(str(a["name"]), "Stay sharp. I'll cover you if they swarm.", "", "pill")
+			DialogueManager.show_line(str(a["name"]), "Stay sharp! I'll fight beside you through this shrine.", "", "pill")
 		a["cooldown"] = maxf(0.0, float(a["cooldown"]) - delta)
 		a["shoot_timer"] = maxf(0.0, float(a["shoot_timer"]) - delta)
 		if float(a["atk_timer"]) > 0.0:

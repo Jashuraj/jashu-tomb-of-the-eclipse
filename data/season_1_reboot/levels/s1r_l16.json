@@ -479,7 +479,8 @@
       "id": "l16_clue_seal",
       "x_trigger": 130.0,
       "speaker": "Jashu",
-      "line": "Inscription by the seal: sun, scarab, then crown. Weight Shift first."
+      "line": "Inscription by the seal: sun, scarab, then crown. Weight Shift first.",
+      "vo_path": "res://assets/audio/voice/s1/unified/l16_clue_seal_76c5a0de.ogg"
     },
     {
       "id": "l16_engage",
