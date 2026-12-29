@@ -1,6 +1,6 @@
 # Season 1 Level-by-Level Scorecard (`L01–L16`)
 
-- **Date:** 2026-12-29 | **Milestone:** Iteration 7 (post-`cd4602b`) | **Engine:** Godot `4.7.2` `gl_compatibility`
+- **Date:** 2026-12-29 | **Milestone:** Iteration 10 (post-`a9a4743`) | **Engine:** Godot `4.7.2` `gl_compatibility`
 - **Scale:** `0–5` strictly backed by inspected code, passing automated tests, and real OpenGL 3.3 screenshots (`AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/`).
 - **Hardware Rule:** Physical Android, speaker audio audition, and human playtesting are **UNKNOWN** (never scored as passed).
 
@@ -18,11 +18,11 @@ Columns: `1.Identity` `2.Story/Comp` `3.Grounding` `4.Route` `5.Traversal` `6.Co
 | L08 | 4 | 3 | 3 | 3 | 4 | 3 | 4 | 4 | 4 | 3 | 4 | 4 | `s1r_l08.json`, `bg_l08_red_pyramid_exterior.png`, `l08_01..04.png` |
 | L09 | 3 | 3 | 3 | 3 | 4 | 3 | 4 | 4 | 4 | 3 | 4 | 4 | `s1r_l09.json`, D06 quarry turrets, `l09_01..04.png` |
 | L10 | 4 | 3 | 3 | 3 | 4 | 4 | 3 | 4 | 4 | 3 | 4 | 4 | `s1r_l10.json`, `bg_l10_gunship_rig_arena.png`, `test_combat_and_boss_regressions`, `l10_01..04.png` |
-| L11 | 3 | 3 | 3 | 3 | 4 | 3 | 4 | 4 | 4 | 3 | 4 | 4 | `s1r_l11.json`, Mind Room 3-step, `l11_01..04.png` |
-| L12 | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | `s1r_l12.json`, Rashid NL surrender + workers, `test_combat_and_boss_regressions`, `l12_01..04.png` |
+| L11 | 4 | 4 | 3 | 3 | 4 | 3 | 4 | 4 | 4 | 3 | 4 | 4 | `s1r_l11.json` (steel barge deck), Mind Room 3-step, `l11_01..04.png` |
+| L12 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | `s1r_l12.json` (concrete yard, stray pillars removed), Rashid NL surrender, `l12_01..04.png` |
 | L13 | 3 | 2 | 3 | 3 | 3 | 3 | 3 | 4 | 4 | 3 | 4 | 4 | `s1r_l13.json`, golden cup vision, `l13_01..04.png` |
 | L14 | 4 | 3 | 3 | 3 | 4 | 3 | 4 | 4 | 4 | 4 | 4 | 4 | `s1r_l14.json`, crawler removed (husk only), `l14_01..04.png` |
-| L15 | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | `s1r_l15.json`, Kareem ally, Shard 4, `l15_01..04.png` |
+| L15 | 4 | 4 | 3 | 3 | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | `s1r_l15.json` (`bg_l19_broken_seal` shrine from frame 1), Kareem ally, Shard 4, `l15_01..04.png` |
 | L16 | 4 | 4 | 3 | 4 | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | `s1r_l16.json`, Oath Stone 3 knocks + exact D07, `l16_01..04.png` |
 
 ## Cross-Cutting Untested Dimensions

@@ -175,8 +175,8 @@
     },
     "L11": {
       "draw_calls_establish": 108.0,
-      "fps_sample": 30.0,
-      "load_ms": 3829.0,
+      "fps_sample": 29.0,
+      "load_ms": 5688.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
@@ -191,10 +191,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L12": {
-      "draw_calls_establish": 81.0,
-      "fps_sample": 8.0,
-      "load_ms": 1595.0,
-      "max_active_omni_lights": 4.0,
+      "draw_calls_establish": 81,
+      "fps_sample": 18.0,
+      "load_ms": 4471,
+      "max_active_omni_lights": 4,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
       "shots": [
@@ -203,15 +203,15 @@
         "l12_03_encounter.png",
         "l12_04_exit.png"
       ],
-      "static_mem_mb": 111.1,
-      "static_peak_mb": 120.2,
+      "static_mem_mb": 91.2,
+      "static_peak_mb": 100.3,
       "traversal_shot_kind": "ledge_hang"
     },
     "L13": {
-      "draw_calls_establish": 89,
+      "draw_calls_establish": 89.0,
       "fps_sample": 12.0,
-      "load_ms": 3584,
-      "max_active_omni_lights": 4,
+      "load_ms": 3584.0,
+      "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l13_the_bitter_cup.tscn",
       "shots": [
@@ -225,10 +225,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L14": {
-      "draw_calls_establish": 80,
+      "draw_calls_establish": 80.0,
       "fps_sample": 16.0,
-      "load_ms": 1573,
-      "max_active_omni_lights": 4,
+      "load_ms": 1573.0,
+      "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l14_the_first_alphabet.tscn",
       "shots": [
@@ -243,8 +243,8 @@
     },
     "L15": {
       "draw_calls_establish": 93.0,
-      "fps_sample": 27.0,
-      "load_ms": 1480.0,
+      "fps_sample": 15.0,
+      "load_ms": 4483.0,
       "max_active_omni_lights": 4.0,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l15_the_broken_seal.tscn",
@@ -254,8 +254,8 @@
         "l15_03_encounter.png",
         "l15_04_exit.png"
       ],
-      "static_mem_mb": 107.1,
-      "static_peak_mb": 116.1,
+      "static_mem_mb": 93.7,
+      "static_peak_mb": 102.7,
       "traversal_shot_kind": "ledge_hang"
     },
     "L16": {

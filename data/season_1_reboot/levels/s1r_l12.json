@@ -10,7 +10,7 @@
     "ending_summary": "Provisional Boss 3 duel. Rashid SURVIVES, disarmed & captured by workers (D04). Confirms Tariq funded gunship (D09).",
     "biome_mode": "tomb",
     "backdrop_path": "res://assets/textures/backgrounds/bg_l14_granite_cage.png",
-    "floor_texture": "res://assets/textures/aswan_quarry/tex_aswan_granite.png",
+    "floor_texture": "res://assets/textures/pier_nine/tex_dock_concrete.png",
     "wall_texture": "res://assets/textures/two_doors/tex_crypt_floor.png",
     "music_explore": "res://assets/audio/music/l6_crypt_explore.ogg",
     "music_combat": "res://assets/audio/music/boss_duel_finale.ogg",
@@ -44,7 +44,7 @@
       "sun_energy": 0.76,
       "omni_color": "#F0C990",
       "omni_energy": 1.8,
-      "floor_tint": "#948C82",
+      "floor_tint": "#EFF3F8",
       "wall_tint": "#7D7A74",
       "backdrop_y_offset": 1.2,
       "backdrop_scale": 0.92,
@@ -326,28 +326,28 @@
       "x": 18.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — CELL BLOCK"
+      "hud_label": "CHECKPOINT \u2014 CELL BLOCK"
     },
     {
       "id": "s1r_l12_cp_2",
       "x": 38.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — PRISON YARD"
+      "hud_label": "CHECKPOINT \u2014 PRISON YARD"
     },
     {
       "id": "s1r_l12_w2_cp",
       "x": 120.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — CELL BLOCK B"
+      "hud_label": "CHECKPOINT \u2014 CELL BLOCK B"
     },
     {
       "id": "s1r_l12_w3_cp",
       "x": 223.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
-      "hud_label": "CHECKPOINT — QUARRY GATE"
+      "hud_label": "CHECKPOINT \u2014 QUARRY GATE"
     }
   ],
   "pickups": {
@@ -662,13 +662,13 @@
     },
     {
       "id": "L12_PillarYard",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
       "position": [
         47.0,
-        1.725,
+        0.58,
         -2.4
       ],
-      "scale": 0.00454,
+      "scale": 0.0022,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -698,13 +698,13 @@
     },
     {
       "id": "L12_PillarYardR",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
       "position": [
         77.0,
-        1.725,
+        2.68,
         -2.4
       ],
-      "scale": 0.00454,
+      "scale": 0.0018,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -770,13 +770,13 @@
     },
     {
       "id": "W2_L12_Prop4",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
         178.5,
-        1.725,
+        0.599,
         -2.4
       ],
-      "scale": 0.00454,
+      "scale": 0.00192,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -806,13 +806,13 @@
     },
     {
       "id": "W3_L12_Prop2",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
       "position": [
         245.2,
-        2.184,
+        1.03,
         -2.4
       ],
-      "scale": 0.00454,
+      "scale": 0.0022,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -842,13 +842,13 @@
     },
     {
       "id": "W3_L12_Prop4",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
       "position": [
         282.2,
-        1.725,
+        2.68,
         -2.4
       ],
-      "scale": 0.00454,
+      "scale": 0.0018,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -884,7 +884,7 @@
       "y": 0.0,
       "title": "Barracks Echo",
       "sign_text": "STONE RECALL [E]",
-      "label": "STONE RECALL — INSPECT ECHO",
+      "label": "STONE RECALL \u2014 INSPECT ECHO",
       "reward_coins": 25,
       "reveal_speaker": "Jashu",
       "reveal_line": "The seal is pressed deeply with a Cairo office signet.",
