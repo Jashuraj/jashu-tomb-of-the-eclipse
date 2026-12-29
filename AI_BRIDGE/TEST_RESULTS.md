@@ -3,7 +3,9 @@
 ## Latest Verification — 2026-12-29 (Iterations 1–7, post-`cd4602b`)
 - **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `gl_compatibility`
 - **Status:** Two consecutive headless sweeps (Sweep E & Sweep F) = **11/11 suites PASS, 2,032+ checks per sweep, 0 failures** (+ **17 other D08-safe suites PASS** in Iteration 6 = **28/28 total**).
-- **PCK Export Leak Check:** `exports/web/index.pck` (`entries=2081`, `D08=[]`, `T034=[]`, `jashu_ctex=2`, exit `0`); `exports/windows/JashuTombOfTheEclipse.pck` (`entries=2079`, `D08=[]`, `T034=[]`, `jashu_ctex=2`, exit `0`).
+- **PCK Export Leak Check (Iteration 8):** `exports/web/index.pck` (`entries=2081`, `D08=[]`, `T034=[]`, exit `0`); `exports/windows/JashuTombOfTheEclipse.pck` (`entries=2081`, `D08=[]`, `T034=[]`, exit `0`); `JashuTombOfTheEclipse.exe` alive 4s boot-smoke PASS; `audit_s1r_pacing.py` `WARNINGS: 0`; `SUNK_ENEMY_ISSUES=0`.
+- **Sweeps G & H (post-`s1r_l12.json` fix):** `test_l12_fixes` (`20` checks, exit `0`) + `test_s1_reboot_campaign` (`386` checks, exit `0`) twice consecutively.
+- **WebGL2 Live Browser Check (`http://127.0.0.1:8766/index.html`):** `#build-stamp` showed `dev-local`, offline Explorer Agreement accepted (optional leaderboard unchecked), unlocked Title Screen rendered cleanly (`1015x938`, `0` console errors, `0` failed requests).
 - **GPU Soak (`tests/_bench_fps_soak.tscn`, `1280x720`, 180 continuous frames, `Intel(R) UHD Graphics 620`, `high`, `glow=true`):**
   - Before (`cd4602b`): `L01 43.9`, `L06 45.7`, `L10 45.6`, `L16 46.5 FPS` (`peak 106.8 MB`)
   - After (Iteration 7 `depth_draw_opaque` sky shader + cached camera/uniform gating): `L01 42.5` (`shd=false, vram=232.8 MB`), `L06 48.0` (`+5.0%, shd=true`), `L10 51.5` (`+12.9%, shd=true`), `L16 50.2 FPS` (`+8.0%, shd=true`, `peak 109.2 MB`). Root cause of `<60 FPS`: fullscreen HDR `glow=true` + ACES + Adjustment + alpha overdraw on integrated UHD 620.

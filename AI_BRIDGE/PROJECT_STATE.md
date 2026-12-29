@@ -1,6 +1,6 @@
 # JASHU: Tomb of the Eclipse — AI Bridge Project State
 
-**Updated:** 2026-12-29 (Iteration 7 complete; post-`cd4602b` seamless parallax, GPU profiling, L02 sill, dev Web `__BUILD_STAMP__` fallback; `user_approved: false`)
+**Updated:** 2026-12-29 (Iteration 8 complete; `s1r_l12` sunk enemies fixed, Web+Win PCKs `entries=2081` `D08=[]`, Windows EXE boot-smoked, unlocked WebGL2 Title Screen verified; `user_approved: false`)
 **Project Root:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY`
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf`
 **Renderer:** `gl_compatibility` (desktop + mobile)

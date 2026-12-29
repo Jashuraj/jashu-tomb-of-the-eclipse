@@ -589,7 +589,7 @@
       "id": "w3_l12_e4",
       "archetype": "ironwing_shield",
       "x": 262.0,
-      "y": 0.12,
+      "y": 0.57,
       "hp": 170,
       "gate_unlock_id": "W3_L12_ExitGate"
     },
@@ -597,7 +597,7 @@
       "id": "w3_l12_e5",
       "archetype": "knife_flanker",
       "x": 269.0,
-      "y": 0.12,
+      "y": 0.57,
       "hp": 105,
       "gate_unlock_id": "W3_L12_ExitGate"
     }
