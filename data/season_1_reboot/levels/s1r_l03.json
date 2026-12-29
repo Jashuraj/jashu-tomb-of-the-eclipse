@@ -313,7 +313,7 @@
     {
       "id": "Manifest_Pendulum",
       "type": "pendulum",
-      "x": 244.0,
+      "x": 237.5,
       "y": 0.0,
       "damage": 20,
       "phase_offset": 0.4

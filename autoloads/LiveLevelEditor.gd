@@ -81,12 +81,14 @@ var _vp_connected: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if not OS.is_debug_build():
+		return
 	_refresh_prop_catalog()
 	_maybe_mount_web_dev_button()
 
 
 func _maybe_mount_web_dev_button() -> void:
-	if not OS.has_feature("web"):
+	if not OS.is_debug_build() or not OS.has_feature("web"):
 		return
 	var qs: Variant = JavaScriptBridge.eval("window.location.search || ''")
 	var qstr: String = str(qs) if qs != null else ""
@@ -114,7 +116,13 @@ func _maybe_mount_web_dev_button() -> void:
 
 
 func export_schema_json() -> bool:
+	if not OS.is_debug_build():
+		return false
 	if _bound_level == null or not is_instance_valid(_bound_level):
+		return false
+	if _bound_level_num == 2:
+		_set_status("EXPORT BLOCKED: D08 PROTECTED")
+		push_warning("LiveLevelEditor: export blocked for protected level 2")
 		return false
 	var base: Dictionary = LevelJsonApplier.load_level_json(_bound_level_num)
 	if base.is_empty():
@@ -165,7 +173,15 @@ func export_schema_json() -> bool:
 	if OS.has_feature("web"):
 		var ls_key: String = "jashu_level_override_l%02d" % _bound_level_num
 		var fname: String = "s1_l%02d.json" % _bound_level_num
-		var safe_json: String = json_str.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
+		var safe_json: String = (
+			json_str
+			.replace("\\", "\\\\")
+			.replace("'", "\\'")
+			.replace("\r", "\\r")
+			.replace("\n", "\\n")
+			.replace("\u2028", "\\u2028")
+			.replace("\u2029", "\\u2029")
+		)
 		JavaScriptBridge.eval("window.localStorage.setItem('%s','%s');(function(){var b=new Blob(['%s'],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='%s';a.click();URL.revokeObjectURL(a.href);})();" % [ls_key, safe_json, safe_json, fname])
 		_set_status("EXPORTED " + fname + " (WEB)")
 		return true
@@ -211,6 +227,8 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
 	if event is InputEventKey:
 		var ke: InputEventKey = event as InputEventKey
 		if ke.pressed and not ke.echo and ke.keycode == KEY_F9:
@@ -256,6 +274,8 @@ func toggle_editor() -> void:
 
 
 func open_editor() -> void:
+	if not OS.is_debug_build():
+		return
 	var cur: Node = get_tree().current_scene
 	if cur == null or _is_ignored_scene(cur) or is_open:
 		return

@@ -624,11 +624,11 @@
       "hp": 150
     },
     {
-      "id": "l14_extra_crawler_1",
-      "archetype": "tomb_crawler",
+      "id": "l14_extra_husk_2",
+      "archetype": "linen_husk",
       "x": 86.0,
       "y": 0.12,
-      "hp": 135
+      "hp": 150
     }
   ],
   "story_beats": [

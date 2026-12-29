@@ -806,9 +806,9 @@
       "id": "W2_L08_Prop2",
       "asset": "res://assets/sprites/props/prop_wall_relief.png",
       "position": [
-        153.0,
+        147.5,
         1.299,
-        -2.3
+        -2.6
       ],
       "scale": 0.00352,
       "rotation_degrees": [

@@ -190,6 +190,13 @@
       "top_y": 6.2,
       "length_m": 4.0,
       "linked_ledge_id": "W2_L10_LedgeA"
+    },
+    {
+      "id": "GunshipArenaChain",
+      "x": 295.0,
+      "top_y": 7.0,
+      "length_m": 3.8,
+      "variant": "swing"
     }
   ],
   "unstable_floors": [
@@ -432,7 +439,10 @@
     "falling_x": [
       89.0,
       96.5,
-      103.5
+      103.5,
+      294.0,
+      301.5,
+      308.5
     ],
     "vo_path": "res://assets/audio/voice/s1/unified/l10_esc_e55a7bbc.ogg"
   },
@@ -685,7 +695,7 @@
     },
     {
       "id": "l10_cairo_tag",
-      "x_trigger": 107.0,
+      "x_trigger": 309.5,
       "speaker": "Nour",
       "line": "That radio tag isn't local — its funding seal came straight out of Cairo.",
       "vo_path": "res://assets/audio/voice/s1/unified/l10_cairo_tag_9cb2fa9a.ogg"

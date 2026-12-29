@@ -360,10 +360,10 @@
         "slab_x": 72.8,
         "slab_start_y": 3.2,
         "slab_end_y": 1.05,
-        "bridge_x": 76.2,
+        "bridge_x": 81.2,
         "bridge_start_y": -1.45,
         "bridge_end_y": -0.15,
-        "bridge_w": 2.8
+        "bridge_w": 4.8
       }
     },
     {
@@ -417,7 +417,7 @@
     {
       "id": "W2_L05_PendulumA",
       "type": "pendulum",
-      "x": 161.0,
+      "x": 168.5,
       "y": 0.55,
       "damage": 22,
       "phase_offset": 0.5

@@ -9,7 +9,8 @@ signal transition_finished(target_path: String)
 
 const DEFAULT_FADE_DURATION: float = 0.36
 const OBSIDIAN_BLACK: Color = Color(0.025, 0.020, 0.015, 1.0)
-const BG_TEX_PATH: String = "res://assets/sprites/ui/transition_loading_bg.jpg"
+const BG_TEX_PATH: String = "res://assets/sprites/ui/loading/loading_sanctuary.jpg"
+const LOADING_BG_DIR: String = "res://assets/sprites/ui/loading/"
 
 const SCENE_LABELS: Dictionary = {
 	"title_screen": ["SANCTUARY", "MAIN MENU"],
@@ -30,6 +31,27 @@ const SCENE_LABELS: Dictionary = {
 	"s1r_l14": ["LEVEL 14", "THE FIRST ALPHABET"],
 	"s1r_l15": ["LEVEL 15", "THE BROKEN SEAL"],
 	"s1r_l16": ["LEVEL 16", "THE OATH STONE"],
+}
+
+const SCENE_BACKGROUNDS: Dictionary = {
+	"title_screen": LOADING_BG_DIR + "loading_sanctuary.jpg",
+	"intro_sequence": LOADING_BG_DIR + "loading_prologue.jpg",
+	"s1r_l01_pier_nine": LOADING_BG_DIR + "loading_l01.jpg",
+	"s1r_l02_hall_of_erased_faces": LOADING_BG_DIR + "loading_l02.jpg",
+	"s1r_l03": LOADING_BG_DIR + "loading_l03.jpg",
+	"s1r_l04": LOADING_BG_DIR + "loading_l04.jpg",
+	"s1r_l05": LOADING_BG_DIR + "loading_l05.jpg",
+	"s1r_l06": LOADING_BG_DIR + "loading_l06.jpg",
+	"s1r_l07": LOADING_BG_DIR + "loading_l07.jpg",
+	"s1r_l08": LOADING_BG_DIR + "loading_l08.jpg",
+	"s1r_l09": LOADING_BG_DIR + "loading_l09.jpg",
+	"s1r_l10": LOADING_BG_DIR + "loading_l10.jpg",
+	"s1r_l11": LOADING_BG_DIR + "loading_l11.jpg",
+	"s1r_l12": LOADING_BG_DIR + "loading_l12.jpg",
+	"s1r_l13": LOADING_BG_DIR + "loading_l13.jpg",
+	"s1r_l14": LOADING_BG_DIR + "loading_l14.jpg",
+	"s1r_l15": LOADING_BG_DIR + "loading_l15.jpg",
+	"s1r_l16": LOADING_BG_DIR + "loading_l16.jpg",
 }
 
 const TIPS: Array[String] = [
@@ -277,12 +299,19 @@ func _ready() -> void:
 func _configure_for_target(path: String) -> void:
 	var eyebrow: String = "SEASON I"
 	var title: String = "THE SECOND CROWN"
+	var bg_path: String = BG_TEX_PATH
 	for key: Variant in SCENE_LABELS.keys():
 		if path.contains(str(key)):
 			var pair: Array = SCENE_LABELS[key] as Array
 			eyebrow = str(pair[0])
 			title = str(pair[1])
+			if SCENE_BACKGROUNDS.has(key):
+				bg_path = str(SCENE_BACKGROUNDS[key])
 			break
+	if _bg_tex != null and ResourceLoader.exists(bg_path):
+		var next_tex: Texture2D = load(bg_path) as Texture2D
+		if next_tex != null:
+			_bg_tex.texture = next_tex
 	if _chapter_eyebrow != null:
 		_chapter_eyebrow.text = eyebrow
 	if _chapter_title != null:
