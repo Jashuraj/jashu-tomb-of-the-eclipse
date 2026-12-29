@@ -1049,3 +1049,19 @@ L03–L05, L11 and L16 appear aligned. Because the transition overlay is destina
 5. Do not touch legacy level data or D08.
 
 **Review status:** Actionable source-level defect; not a playable-first milestone blocker.
+
+
+## Follow-up source audit — 2026-12-29 (current branch head 75aabc25)
+
+### Changes committed by independent review
+- Corrected the reboot destination loading labels in `autoloads/TransitionManager.gd` to match the current chapter titles, including the 2026-12-29 mismatch set.
+- Added `tests/test_transition_chapter_labels.gd` and `tests/test_transition_chapter_labels.tscn`. The test checks all 16 reboot destination paths, static/runtime label equality, L03–L16 `meta.title` equality, and the title-screen/prologue labels.
+- Corrected stale `AI_BRIDGE/LEVEL_STATUS.json` audio claims. T-034 generated ambience/SFX remains decommissioned; PC/Android listening audition remains pending.
+
+### Verification status
+- Source/metadata patch: committed on `ai/season1-production`.
+- Godot regression execution: **NOT RUN by this review**. Antigravity must run the new suite and relevant campaign/transition tests from the current local checkout and record exact exit codes.
+- No physical PC/Android campaign playthrough is newly claimed.
+- The broader T-014/T-016 visual, score-identity and hardware gates remain open.
+- D08 and the immutable player sprite remain outside the changed-file set.
+
