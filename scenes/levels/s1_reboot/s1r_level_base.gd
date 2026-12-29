@@ -2099,6 +2099,10 @@ func _cull_lights_to_cap(cap: int) -> void:
 	for l: OmniLight3D in _zone_lights:
 		if l != null and is_instance_valid(l):
 			list.append({"l": l, "d": absf(l.global_position.x - px)})
+	for n: Node in get_tree().get_nodes_in_group(&"dynamic_scene_lights"):
+		var dl: OmniLight3D = n as OmniLight3D
+		if dl != null and is_instance_valid(dl) and not _zone_lights.has(dl) and dl.light_energy > 0.01:
+			list.append({"l": dl, "d": absf(dl.global_position.x - px)})
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
 	for i: int in list.size():
 		(list[i]["l"] as OmniLight3D).visible = (i < cap)
@@ -2434,6 +2438,21 @@ func trigger_oath_stone_echo() -> void:
 		cave_sealed = true
 		var sx: float = float((seal_cfg as Dictionary).get("seal_x", 96.0))
 		var seal := _add_box("CaveSealBlock", Vector3(sx, 2.2, 0.0), Vector3(2.2, 4.4, 3.8), _mat_wall, 1)
+		const BOULDER_TEX := "res://assets/sprites/props/prop_boulder.png"
+		if ResourceLoader.exists(BOULDER_TEX):
+			for ch_s: Node in seal.get_children():
+				if ch_s is MeshInstance3D:
+					(ch_s as MeshInstance3D).visible = false
+			var b_tex: Texture2D = load(BOULDER_TEX) as Texture2D
+			for oy: float in [-1.25, 0.15, 1.35]:
+				var rsp_seal := Sprite3D.new()
+				rsp_seal.texture = b_tex
+				rsp_seal.pixel_size = 0.0085
+				rsp_seal.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+				rsp_seal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				rsp_seal.shaded = true
+				rsp_seal.position = Vector3(0.0, oy, 0.12 if oy < 0.5 else -0.08)
+				seal.add_child(rsp_seal)
 		CombatTelegraphFX.spawn_death_dust_puff(self, Vector3(sx, 0.6, 0.0))
 		_add_sign("CaveSealedSign", "CAVE SEALED", Vector3(sx, 4.8, 0.0), Color(1.0, 0.36, 0.24))
 		player.add_trauma(0.55)

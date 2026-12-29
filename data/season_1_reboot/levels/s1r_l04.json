@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/auction_ship/tex_ship_steel_deck.png",
     "wall_texture": "res://assets/textures/auction_ship/tex_ship_hull_panel.png",
     "music_explore": "res://assets/audio/music/l4_auction_explore.ogg",
-    "music_combat": "res://assets/audio/music/l2_museum_combat.ogg",
+    "music_combat": "res://assets/audio/music/l4_auction_combat.ogg",
     "spawn_point": [
       3.0,
       0.5,

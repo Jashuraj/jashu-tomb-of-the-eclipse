@@ -28,6 +28,7 @@ func _ready() -> void:
 		sp.texture = load(TEX_BOULDER) as Texture2D
 	sp.pixel_size = 0.0024
 	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_rock.add_child(sp)
 	_area = Area3D.new()
 	_area.collision_layer = 0

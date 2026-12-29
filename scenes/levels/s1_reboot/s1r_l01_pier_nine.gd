@@ -246,17 +246,17 @@ func _physics_process(delta: float) -> void:
 			# Hold worker sheet naturally faces LEFT toward the player.
 			_hold_worker_sprite.flip_h = dx > 0.0
 
-	_light_timer += delta
-	if _light_timer >= 0.1:
-		_light_timer = 0.0
-		_cull_lights_to_cap(4)
-
-	if _alarm_light != null and (chase_started and not chase_cleared or extraction_started):
-		_alarm_light.visible = true
+	var alarm_on: bool = _alarm_light != null and (chase_started and not chase_cleared or extraction_started)
+	if alarm_on:
 		_alarm_light.global_position = Vector3(player.global_position.x + 1.5, 4.2, 2.0)
 		_alarm_light.light_energy = 2.8 if fmod(_hazard_time * 3.2, 1.0) > 0.45 else 0.35
 	elif _alarm_light != null:
 		_alarm_light.visible = false
+
+	_light_timer += delta
+	if _light_timer >= 0.1:
+		_light_timer = 0.0
+		_cull_lights_to_cap(4)
 
 	if player.global_position.y < -8.0:
 		_on_player_died("Watch the wet pier edge — time your jump, ledge grab, or chain swing.")
@@ -415,13 +415,24 @@ func _set_combat_music(active: bool) -> void:
 
 func _cull_lights_to_cap(cap: int) -> void:
 	var px: float = player.global_position.x
+	var remaining_cap: int = cap
+	if _alarm_light != null and is_instance_valid(_alarm_light):
+		var alarm_active: bool = (chase_started and not chase_cleared) or extraction_started
+		_alarm_light.visible = alarm_active
+		if alarm_active:
+			remaining_cap = maxi(0, cap - 1)
 	var list: Array[Dictionary] = []
 	for l: OmniLight3D in _zone_lights:
 		if l != null and is_instance_valid(l):
 			list.append({"l": l, "d": absf(l.global_position.x - px)})
+	for n: Node in get_tree().get_nodes_in_group(&"dynamic_scene_lights"):
+		var dl: OmniLight3D = n as OmniLight3D
+		if dl != null and is_instance_valid(dl) and dl != _alarm_light and not _zone_lights.has(dl):
+			if dl.light_energy > 0.01:
+				list.append({"l": dl, "d": absf(dl.global_position.x - px)})
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
 	for i: int in list.size():
-		(list[i]["l"] as OmniLight3D).visible = (i < cap)
+		(list[i]["l"] as OmniLight3D).visible = (i < remaining_cap)
 
 
 func _init_materials() -> void:

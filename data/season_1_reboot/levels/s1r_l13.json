@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
     "wall_texture": "res://assets/textures/sinai_cliff/tex_sinai_cliff.png",
     "music_explore": "res://assets/audio/music/l15_sinai_cliff.ogg",
-    "music_combat": "res://assets/audio/music/l7_bent_interior.ogg",
+    "music_combat": "res://assets/audio/music/l3_viaduct_chase.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -602,7 +602,7 @@
       "position": [
         22.0,
         1.501,
-        -2.3
+        -2.4
       ],
       "scale": 0.00391,
       "rotation_degrees": [
@@ -638,7 +638,7 @@
       "position": [
         46.0,
         1.551,
-        -2.35
+        -2.4
       ],
       "scale": 0.00404,
       "rotation_degrees": [
@@ -656,7 +656,7 @@
       "position": [
         74.0,
         1.501,
-        -2.3
+        -2.4
       ],
       "scale": 0.00391,
       "rotation_degrees": [
@@ -710,7 +710,7 @@
       "position": [
         139.5,
         1.501,
-        -2.3
+        -2.4
       ],
       "scale": 0.00391,
       "rotation_degrees": [
@@ -746,7 +746,7 @@
       "position": [
         182.0,
         1.751,
-        -2.35
+        -2.4
       ],
       "scale": 0.00404,
       "rotation_degrees": [
@@ -782,7 +782,7 @@
       "position": [
         245.2,
         1.551,
-        -2.35
+        -2.4
       ],
       "scale": 0.00404,
       "rotation_degrees": [
@@ -800,7 +800,7 @@
       "position": [
         264.2,
         1.501,
-        -2.3
+        -2.4
       ],
       "scale": 0.00391,
       "rotation_degrees": [

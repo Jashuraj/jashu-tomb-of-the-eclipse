@@ -66,6 +66,7 @@ func _build_visuals() -> void:
 		var sp := Sprite3D.new()
 		sp.texture = chain_tex
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		sp.pixel_size = px_sz
 		sp.region_enabled = false

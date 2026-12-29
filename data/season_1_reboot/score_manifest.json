@@ -8,7 +8,7 @@
     },
     "4": {
       "explore": "res://assets/audio/music/l4_auction_explore.ogg",
-      "combat": "res://assets/audio/music/l2_museum_combat.ogg"
+      "combat": "res://assets/audio/music/l4_auction_combat.ogg"
     },
     "5": {
       "explore": "res://assets/audio/music/l5_pyramid_explore.ogg",
@@ -20,7 +20,7 @@
     },
     "7": {
       "explore": "res://assets/audio/music/l7_bent_interior.ogg",
-      "combat": "res://assets/audio/music/l6_crypt_explore.ogg"
+      "combat": "res://assets/audio/music/l3_viaduct_chase.ogg"
     },
     "8": {
       "explore": "res://assets/audio/music/l9_red_kiln.ogg",
@@ -44,7 +44,7 @@
     },
     "13": {
       "explore": "res://assets/audio/music/l15_sinai_cliff.ogg",
-      "combat": "res://assets/audio/music/l7_bent_interior.ogg"
+      "combat": "res://assets/audio/music/l3_viaduct_chase.ogg"
     },
     "14": {
       "explore": "res://assets/audio/music/l17_turquoise_tombs.ogg",

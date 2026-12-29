@@ -67,6 +67,7 @@ func _build_visuals() -> void:
 		_tex_pulled = load(TEX_LEVER_PULLED) as Texture2D
 	_base_sprite.pixel_size = 0.0038
 	_base_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_base_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	var lh: float = float(_tex_idle.get_height()) if _tex_idle != null else 295.0
 	_base_sprite.position = Vector3(0.0, lh * 0.0038 * 0.5, -0.18)
 	add_child(_base_sprite)

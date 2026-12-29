@@ -13,7 +13,7 @@
     "floor_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
     "wall_texture": "res://assets/textures/bent_pyramid/tex_pyramid_limestone.png",
     "music_explore": "res://assets/audio/music/l7_bent_interior.ogg",
-    "music_combat": "res://assets/audio/music/l6_crypt_explore.ogg",
+    "music_combat": "res://assets/audio/music/l3_viaduct_chase.ogg",
     "spawn_point": [
       3.0,
       0.5,
@@ -394,7 +394,7 @@
       "position": [
         74.0,
         1.325,
-        -1.78
+        -2.4
       ],
       "scale": 0.00345,
       "rotation_degrees": [
@@ -484,7 +484,7 @@
       "position": [
         16.5,
         1.434,
-        -1.72
+        -2.4
       ],
       "scale": 0.0056,
       "rotation_degrees": [

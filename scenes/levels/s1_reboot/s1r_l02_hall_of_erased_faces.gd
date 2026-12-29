@@ -460,8 +460,9 @@ func _build_nour_sprite(node_name: String, pos: Vector3) -> AnimatedSprite3D:
 	var sp := AnimatedSprite3D.new()
 	sp.name = node_name
 	sp.position = pos
-	sp.pixel_size = 0.0076
+	sp.pixel_size = 0.008
 	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var sf := SpriteFrames.new()
 	if ResourceLoader.exists(NOUR_SHEET) and FileAccess.file_exists(NOUR_META):
@@ -1012,6 +1013,10 @@ func _cull_lights_to_cap(cap: int) -> void:
 	for l: OmniLight3D in _zone_lights:
 		if l != null and is_instance_valid(l):
 			list.append({"l": l, "d": absf(l.global_position.x - px)})
+	for n: Node in get_tree().get_nodes_in_group(&"dynamic_scene_lights"):
+		var dl: OmniLight3D = n as OmniLight3D
+		if dl != null and is_instance_valid(dl) and not _zone_lights.has(dl) and dl.light_energy > 0.01:
+			list.append({"l": dl, "d": absf(dl.global_position.x - px)})
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["d"]) < float(b["d"]))
 	for i: int in list.size():
 		(list[i]["l"] as OmniLight3D).visible = (i < cap)

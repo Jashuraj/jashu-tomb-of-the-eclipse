@@ -196,6 +196,7 @@ func _build_visuals() -> void:
 	_light.light_energy = 0.0
 	_light.position = Vector3(0.0, 2.65 if _is_modern_relay else 2.2, 0.9)
 	_light.visible = false
+	_light.add_to_group(&"dynamic_scene_lights")
 	add_child(_light)
 
 	_prompt_label = Label3D.new()
