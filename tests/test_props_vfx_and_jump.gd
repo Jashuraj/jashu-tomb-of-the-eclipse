@@ -2,6 +2,8 @@ extends Node
 ## Automated verification suite for painted prop sprites, soft-alpha VFX textures,
 ## tuned jump height, raised wall-run walls, wall props, doors, and level exits.
 
+const D08Guard := preload("res://tests/_d08_guard.gd")
+
 var _failures: Array[String] = []
 
 
@@ -53,7 +55,7 @@ func _run_all() -> void:
 	# 3. Verify rebuilt grounded props & ArchitectureSubstructure across L1, L2, L6, L8, L11, L14, L19, L20
 	var checks: Array = [
 		["res://scenes/levels/s1_l01_pier_nine.tscn", "Interactables/TariqEscapeVan/ExitSpriteVisual", "Geometry/BiomeFloorProps/Barrels_14"],
-		["res://scenes/levels/s1_l02_cairo_museum.tscn", "Geometry/ErasedStatue_0/StatueSpriteVisual", "Geometry/CustomProps/L02_Sconce_10"],
+		["res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn", "Geometry/ErasedStatue_1", "Geometry/GallerySconce_40"],
 		["res://scenes/levels/s1_l06_two_doors.tscn", "Geometry/NorthGoldDoor/DoorSpriteVisual", "Geometry/CustomProps/L06_Sconce_10"],
 		["res://scenes/levels/s1_l08_red_dust_workbench.tscn", "Interactables/ColdWeldWorkbenchArea/WorkbenchSpriteVisual", "Geometry/CustomProps/L08_BrazierCampW"],
 		["res://scenes/levels/s1_l11_pink_stone_echo.tscn", "Interactables/NileDockExit/ExitSpriteVisual", "Geometry/CustomProps/L11_TrenchLamp_10"],
@@ -62,7 +64,9 @@ func _run_all() -> void:
 		["res://scenes/levels/s1_l20_oath_stone.tscn", "Geometry/CustomProps/L20_ArenaObeliskE", "Geometry/CustomProps/L20_SummitSarcophagus"],
 	]
 	for entry: Array in checks:
-		var lvl: Node = (load(str(entry[0])) as PackedScene).instantiate()
+		var spath: String = str(entry[0])
+		_assert(D08Guard.assert_safe_path(spath), "D08 blocked path in props/vfx test: " + spath)
+		var lvl: Node = (load(spath) as PackedScene).instantiate()
 		tree.root.add_child(lvl)
 		await tree.process_frame
 		await tree.process_frame

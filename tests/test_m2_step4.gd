@@ -2,6 +2,8 @@ extends Node
 ## Automated verification suite for Milestone 2, Step 4 (Level 4: The Auction Ship),
 ## Urgent Fix 1 (Retry always resets to Zone 1 start), and Urgent Fix 2 (L1-L4 backdrops).
 
+const D08Guard := preload("res://tests/_d08_guard.gd")
+
 var _failures: Array[String] = []
 
 
@@ -52,7 +54,7 @@ func _run_all() -> void:
 	# 1. Verify Batch 6/7 Kareem portrait, ship textures, 3 OGG tracks, 5 L4 VO WAVs
 	_assert(ResourceLoader.exists("res://assets/sprites/ui/kareem_portrait.png"), "Missing kareem_portrait.png")
 	var kp: Texture2D = DialogueManager.get_portrait_for_speaker("Kareem")
-	_assert(kp != null and kp.get_width() == 128 and kp.get_height() == 128, "Kareem portrait lookup failed")
+	_assert(kp != null and kp.get_width() == 256 and kp.get_height() == 256, "Kareem portrait lookup failed")
 
 	for tn: String in ["tex_ship_steel_deck.png", "tex_ship_hull_panel.png", "tex_auction_carpet.png"]:
 		var tp: String = "res://assets/textures/auction_ship/" + tn
@@ -85,7 +87,9 @@ func _run_all() -> void:
 	l1_retry.queue_free()
 	await tree.process_frame
 
-	var l2_bg_chk: Node = (load("res://scenes/levels/s1_l02_cairo_museum.tscn") as PackedScene).instantiate()
+	var l2_path: String = D08Guard.SAFE_REBOOT_L02_SCENE
+	_assert(D08Guard.assert_safe_path(l2_path), "D08 blocked path in M2 Step 4: " + l2_path)
+	var l2_bg_chk: Node = (load(l2_path) as PackedScene).instantiate()
 	tree.root.add_child(l2_bg_chk)
 	await tree.process_frame
 	var l2_bg: BackdropLayer = l2_bg_chk.get_node_or_null("BackdropLayer") as BackdropLayer

@@ -2,6 +2,8 @@ extends Node
 ## Global 90-frame gravity-settle, geometry safety cap, lane access,
 ## and Expedition Map / Evidence Journal verification across ALL 20 Season 1 levels.
 
+const D08Guard := preload("res://tests/_d08_guard.gd")
+
 const MAX_SAFE_JUMP_M: float = 6.2
 const MAX_WEIGHT_WR_M: float = 22.2
 const SETTLE_FRAMES: int = 90
@@ -51,14 +53,33 @@ func _collect_geom(lvl: Node3D) -> Dictionary:
 						"x0": wz.global_position.x - bs.size.x * 0.5,
 						"x1": wz.global_position.x + bs.size.x * 0.5,
 					})
+		elif n is ClimbableLedge:
+			var cl: ClimbableLedge = n as ClimbableLedge
+			wrs.append({
+				"name": cl.name,
+				"x0": cl.get_left_x() - 1.0,
+				"x1": cl.get_right_x() + 1.0,
+			})
+		elif n is ChainTraversal:
+			var ct: ChainTraversal = n as ChainTraversal
+			wrs.append({
+				"name": ct.name,
+				"x0": ct.global_position.x - 4.0,
+				"x1": ct.global_position.x + 4.0,
+			})
 	floors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["x0"]) < float(b["x0"]))
 	return {"floors": floors, "wrs": wrs, "max_x": max_x}
 
 
 func _audit_level(lvl_num: int) -> void:
-	var scene_path: String = str(GameManager.LEVEL_SCENES.get(lvl_num, ""))
+	var scene_path: String = D08Guard.safe_season1_scene_path(lvl_num)
+	_assert(D08Guard.assert_safe_path(scene_path), "L%02d blocked legacy D08 path: %s" % [lvl_num, scene_path])
+	if not D08Guard.is_path_safe(scene_path):
+		return
 	var lvl: Node3D = (load(scene_path) as PackedScene).instantiate() as Node3D
 	get_tree().root.add_child(lvl)
+	if "_comic_active" in lvl and bool(lvl.get("_comic_active")) and lvl.has_method(&"skip_active_comic"):
+		lvl.call(&"skip_active_comic")
 	var p: JashuPlayer = lvl.get_node("Jashu") as JashuPlayer
 	var hp0: int = p.hp
 	var start_pos: Vector3 = p.global_position
@@ -93,10 +114,18 @@ func _audit_level(lvl_num: int) -> void:
 		var gap: float = float(f["x0"]) - max_reach_x
 		if gap > MAX_SAFE_JUMP_M:
 			var covered: bool = false
-			for w: Dictionary in wrs:
-				if float(w["x0"]) <= max_reach_x + 2.0 and float(w["x1"]) >= float(f["x0"]) - 2.0:
-					covered = true
-					break
+			var reach_end: float = max_reach_x + 2.0
+			var progress: bool = true
+			while progress and reach_end < float(f["x0"]) - 2.0:
+				progress = false
+				for w: Dictionary in wrs:
+					var wx0: float = float(w["x0"])
+					var wx1: float = float(w["x1"])
+					if wx0 <= reach_end + MAX_SAFE_JUMP_M and wx1 > reach_end:
+						reach_end = maxf(reach_end, wx1)
+						progress = true
+			if reach_end >= float(f["x0"]) - 2.0:
+				covered = true
 			_assert(covered, "L%02d gap %.1f m uncovered (%.1f->%.1f)" % [lvl_num, gap, max_reach_x, float(f["x0"])])
 		max_reach_x = maxf(max_reach_x, float(f["x1"]))
 

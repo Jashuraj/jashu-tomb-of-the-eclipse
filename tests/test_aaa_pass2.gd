@@ -3,6 +3,8 @@ extends Node
 ## Smart CombatDirector slots/separation/tokens, amber & crimson 4-point glints,
 ## two-stage sniper laser, hit-stop/hit-flash/finishers, and ForegroundParallaxLayer.
 
+const D08Guard := preload("res://tests/_d08_guard.gd")
+
 var _failures: Array[String] = []
 
 
@@ -115,7 +117,9 @@ func _run_all() -> void:
 	await tree.process_frame
 
 	# 6. Verify Boss 1 & Boss 2 have zero red boxes + proper glints, and L2/L3/L5 mount ForegroundParallaxLayer
-	var l2: Node = (load("res://scenes/levels/s1_l02_cairo_museum.tscn") as PackedScene).instantiate()
+	var l2_path: String = D08Guard.SAFE_REBOOT_L02_SCENE
+	_assert(D08Guard.assert_safe_path(l2_path), "D08 blocked path in AAA pass 2: " + l2_path)
+	var l2: Node = (load(l2_path) as PackedScene).instantiate()
 	tree.root.add_child(l2)
 	await tree.physics_frame
 	_assert(l2.has_node("BackdropLayer/ForegroundParallaxLayer/BiomeAmbientParticles"), "L2 missing museum ForegroundParallax dust motes")

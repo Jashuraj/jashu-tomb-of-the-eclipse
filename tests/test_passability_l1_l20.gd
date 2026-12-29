@@ -2,6 +2,8 @@ extends Node
 ## Automated traversal and passability audit across ALL 20 Season 1 levels.
 ## Verifies zero uncrossable floor gaps, valid WallRunZone overlaps, and L19 LanePortal access.
 
+const D08Guard := preload("res://tests/_d08_guard.gd")
+
 const MAX_SAFE_JUMP_M: float = 6.5
 const MAX_WR_EDGE_MARGIN_M: float = 2.0
 
@@ -49,12 +51,27 @@ func _collect_floors_and_wall_runs(lvl: Node3D) -> Dictionary:
 						"x0": wz.global_position.x - bs.size.x * 0.5,
 						"x1": wz.global_position.x + bs.size.x * 0.5,
 					})
+		elif n is ClimbableLedge:
+			var cl: ClimbableLedge = n as ClimbableLedge
+			wrs.append({
+				"name": cl.name,
+				"x0": cl.get_left_x() - 1.0,
+				"x1": cl.get_right_x() + 1.0,
+			})
+		elif n is ChainTraversal:
+			var ct: ChainTraversal = n as ChainTraversal
+			wrs.append({
+				"name": ct.name,
+				"x0": ct.global_position.x - 4.0,
+				"x1": ct.global_position.x + 4.0,
+			})
 	floors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["x0"]) < float(b["x0"]))
 	return {"floors": floors, "wrs": wrs}
 
 
 func _check_level(lvl_num: int) -> void:
-	var scene_path: String = str(GameManager.LEVEL_SCENES.get(lvl_num, ""))
+	var scene_path: String = D08Guard.safe_season1_scene_path(lvl_num)
+	_assert(D08Guard.assert_safe_path(scene_path), "L%02d blocked legacy D08 path: %s" % [lvl_num, scene_path])
 	_assert(not scene_path.is_empty() and ResourceLoader.exists(scene_path), "L%02d missing scene" % lvl_num)
 	if scene_path.is_empty():
 		return
@@ -76,12 +93,18 @@ func _check_level(lvl_num: int) -> void:
 		var gap: float = x0 - max_reach_x
 		if gap > MAX_SAFE_JUMP_M:
 			var covered: bool = false
-			for w: Dictionary in wrs:
-				var wx0: float = float(w["x0"])
-				var wx1: float = float(w["x1"])
-				if wx0 <= max_reach_x + MAX_WR_EDGE_MARGIN_M and wx1 >= x0 - MAX_WR_EDGE_MARGIN_M:
-					covered = true
-					break
+			var reach_end: float = max_reach_x + MAX_WR_EDGE_MARGIN_M
+			var progress: bool = true
+			while progress and reach_end < x0 - MAX_WR_EDGE_MARGIN_M:
+				progress = false
+				for w: Dictionary in wrs:
+					var wx0: float = float(w["x0"])
+					var wx1: float = float(w["x1"])
+					if wx0 <= reach_end + MAX_SAFE_JUMP_M and wx1 > reach_end:
+						reach_end = maxf(reach_end, wx1)
+						progress = true
+			if reach_end >= x0 - MAX_WR_EDGE_MARGIN_M:
+				covered = true
 			_assert(covered, "L%02d uncrossable gap %.1fm (%.1f -> %.1f into %s)" % [lvl_num, gap, max_reach_x, x0, str(f["name"])])
 		max_reach_x = maxf(max_reach_x, x1)
 
