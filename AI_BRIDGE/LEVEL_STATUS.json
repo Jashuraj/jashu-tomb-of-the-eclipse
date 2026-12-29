@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-29",
   "engine": "Godot 4.7.2 gl_compatibility",
   "branch": "ai/season1-production",
   "protected_files": [
@@ -53,7 +53,7 @@
       "vo_status": "not_started",
       "auto_tests": "passed (test_s1_reboot_campaign)",
       "user_approved": false,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L04",
@@ -67,7 +67,7 @@
       "auto_tests": "passed (test_s1_reboot_campaign)",
       "user_approved": false,
       "shard": 1,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L05",
@@ -80,7 +80,7 @@
       "vo_status": "not_started",
       "auto_tests": "passed (test_s1_reboot_campaign)",
       "user_approved": false,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L06",
@@ -94,7 +94,7 @@
       "auto_tests": "passed (test_s1_reboot_campaign)",
       "user_approved": false,
       "boss": "boss_sand_warden",
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L07",
@@ -107,7 +107,7 @@
       "vo_status": "not_started",
       "auto_tests": "passed (test_s1_reboot_campaign)",
       "user_approved": false,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L08",
@@ -121,7 +121,7 @@
       "auto_tests": "passed (test_s1_reboot_campaign)",
       "user_approved": false,
       "shard": 2,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L09",
@@ -134,7 +134,7 @@
       "vo_status": "not_started",
       "auto_tests": "passed (test_s1_reboot_campaign)",
       "user_approved": false,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L10",
@@ -148,7 +148,7 @@
       "auto_tests": "passed (test_s1_reboot_campaign 331, power lever + collapsing escape)",
       "user_approved": false,
       "boss": "boss_gunship_rig",
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L11",
@@ -161,7 +161,7 @@
       "vo_status": "not_started",
       "auto_tests": "passed (test_s1_reboot_campaign 331, 3-step Mind Room Lie Breaker + EchoSealGate)",
       "user_approved": false,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L12",
@@ -176,7 +176,7 @@
       "user_approved": false,
       "boss": "boss_rashid",
       "non_lethal_boss": true,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L13",
@@ -189,7 +189,7 @@
       "vo_status": "not_started",
       "auto_tests": "passed (test_s1_reboot_campaign 331)",
       "user_approved": false,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L14",
@@ -204,7 +204,7 @@
       "user_approved": false,
       "shard": 3,
       "mummies_allowed": true,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L15",
@@ -219,7 +219,7 @@
       "user_approved": false,
       "shard": 4,
       "mummies_allowed": true,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     },
     {
       "id": "L16",
@@ -236,7 +236,7 @@
       "non_lethal_boss": true,
       "mummies_allowed": true,
       "finale": true,
-      "audio_status": "unique_ambience_and_50_sfx_wired_headless_verified"
+      "audio_status": "generated_ambience_sfx_decommissioned_T034; original_score_TEMP_VO_and_core_SFX_only; PC_Android_audition_pending"
     }
   ]
 }
