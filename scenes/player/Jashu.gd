@@ -1653,8 +1653,16 @@ func _execute_slash() -> void:
 	_slash_timer = 0.19
 	_slash_buffer_timer = 0.0
 	_pulse_squash(Vector2(1.08, 0.95))
-	# Subtle forward micro-step lunge (collision-safe against walls/gates).
-	move_and_collide(Vector3(float(facing) * 0.30, 0.0, 0.0))
+	# Subtle forward micro-step lunge (collision-safe against walls/gates and ledges).
+	var space_sl: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var edge_ok: bool = true
+	if space_sl != null and is_on_floor():
+		var probe_orig: Vector3 = global_position + Vector3(float(facing) * 0.42, 0.35, 0.0)
+		var eq := PhysicsRayQueryParameters3D.create(probe_orig, probe_orig + Vector3(0.0, -1.2, 0.0), MASK_WORLD)
+		eq.exclude = [get_rid()]
+		edge_ok = not space_sl.intersect_ray(eq).is_empty()
+	if edge_ok:
+		move_and_collide(Vector3(float(facing) * 0.30, 0.0, 0.0))
 	global_position.z = get_active_lane_z()
 	_spawn_slash_arc(_combo_step)
 	AudioManager.play_sfx(&"dagger_slash", 0.10)
@@ -1680,7 +1688,7 @@ func _spawn_slash_arc(step: int) -> void:
 
 
 func request_parry() -> void:
-	if _is_ledge_hanging or _mantle_active or _is_lane_hopping or _parry_cooldown > 0.0:
+	if _is_dead or _is_ledge_hanging or _mantle_active or _ledge_transfer_active or _is_lane_hopping or _parry_cooldown > 0.0:
 		return
 	if is_carrying_item():
 		_set_context_prompt("PRESS [%s] — PUT DOWN CRATE 09 TO PARRY" % _get_interact_key_hint())
@@ -1692,6 +1700,8 @@ func request_parry() -> void:
 
 
 func request_shoot() -> void:
+	if _is_dead or _in_mind_room or _is_ledge_hanging or _mantle_active or _ledge_transfer_active or _is_lane_hopping:
+		return
 	if is_carrying_item():
 		_set_context_prompt("PRESS [%s] — PUT DOWN CRATE 09 TO SHOOT" % _get_interact_key_hint())
 		return
@@ -1713,7 +1723,7 @@ func request_shoot() -> void:
 
 
 func request_reload() -> void:
-	if is_carrying_item() or _is_reloading or ammo_mag >= tuning.pistol_mag_size or ammo_reserve <= 0:
+	if _is_dead or is_carrying_item() or _is_reloading or ammo_mag >= tuning.pistol_mag_size or ammo_reserve <= 0:
 		return
 	_is_reloading = true
 	_reload_timer = tuning.pistol_reload_duration
@@ -1796,7 +1806,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Fire buffered slash seamlessly once previous swing finishes.
-	if _slash_buffer_timer > 0.0 and _slash_timer <= 0.04 and _dodge_timer <= 0.0:
+	if not _is_dead and not is_carrying_item() and _slash_buffer_timer > 0.0 and _slash_timer <= 0.04 and _dodge_timer <= 0.0:
 		_execute_slash()
 
 	if is_on_floor():
@@ -1894,7 +1904,7 @@ func _tick_timers(delta: float) -> void:
 		weight_stamina = minf(tuning.weight_stamina_max, weight_stamina + tuning.weight_stamina_regen_per_sec * delta)
 		weight_shift_changed.emit(false, weight_stamina, tuning.weight_stamina_max)
 
-	if _is_reloading:
+	if _is_reloading and not _is_dead:
 		_reload_timer -= delta
 		if _reload_timer <= 0.0:
 			var needed: int = tuning.pistol_mag_size - ammo_mag
@@ -2112,12 +2122,17 @@ func _update_aim_direction() -> void:
 func _pick_best_initial_target(candidates: Array[Node3D]) -> Node3D:
 	if candidates.is_empty():
 		return null
+	var best_red: Node3D = null
+	var best_red_d2: float = INF
 	var best_fwd: Node3D = null
 	var best_fwd_d2: float = INF
 	var best_any: Node3D = null
 	var best_any_d2: float = INF
 	for en: Node3D in candidates:
 		var d2: float = global_position.distance_squared_to(en.global_position)
+		if en.has_method(&"is_red_unblockable_active") and bool(en.call(&"is_red_unblockable_active")) and d2 < best_red_d2:
+			best_red_d2 = d2
+			best_red = en
 		if d2 < best_any_d2:
 			best_any_d2 = d2
 			best_any = en
@@ -2125,6 +2140,8 @@ func _pick_best_initial_target(candidates: Array[Node3D]) -> Node3D:
 		if dx * float(facing) >= -0.8 and d2 < best_fwd_d2:
 			best_fwd_d2 = d2
 			best_fwd = en
+	if best_red != null:
+		return best_red
 	return best_fwd if best_fwd != null else best_any
 
 
@@ -2440,8 +2457,21 @@ func _fire_pistol_ray() -> void:
 		_aim_snap_target = null
 	if locked_target != null:
 		if _has_line_of_sight_to_enemy(locked_target):
-			var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, 1.25, 0.0)
-			_apply_pistol_hit_on_collider(locked_target, target_pos, start, false)
+			var allow_hs: bool = false
+			var aim_y_off: float = 1.25
+			if not _is_touch_mode() and camera != null:
+				var mpos_hs: Vector2 = get_viewport().get_mouse_position()
+				var ro_hs: Vector3 = camera.project_ray_origin(mpos_hs)
+				var rd_hs: Vector3 = camera.project_ray_normal(mpos_hs)
+				if absf(rd_hs.z) > 0.0001:
+					var t_hs: float = (locked_target.global_position.z - ro_hs.z) / rd_hs.z
+					if t_hs > 0.0:
+						var mw_hs: Vector3 = ro_hs + rd_hs * t_hs
+						if absf(mw_hs.x - locked_target.global_position.x) <= 0.85 and mw_hs.y >= locked_target.global_position.y + 1.50 and mw_hs.y <= locked_target.global_position.y + 2.45:
+							allow_hs = true
+							aim_y_off = 1.70
+			var target_pos: Vector3 = locked_target.global_position + Vector3(0.0, aim_y_off, 0.0)
+			_apply_pistol_hit_on_collider(locked_target, target_pos, start, allow_hs)
 			_spawn_tracer(start, target_pos)
 			add_trauma(0.14)
 			return

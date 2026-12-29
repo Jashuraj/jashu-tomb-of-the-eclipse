@@ -536,7 +536,7 @@ func _check_phase_or_death() -> void:
 		return
 	if phase == 1 and hp <= int(max_hp * _phase2_hp_ratio):
 		_trigger_phase_2()
-	elif phase == 2 and hp <= int(max_hp * _phase3_hp_ratio):
+	if phase == 2 and hp <= int(max_hp * _phase3_hp_ratio):
 		_trigger_phase_3()
 	_emit_stats()
 
@@ -597,38 +597,45 @@ func _die() -> void:
 	defeated.emit(gold_drop)
 
 
+var _sand_warn_mesh: PlaneMesh = null
+var _sand_warn_mat: StandardMaterial3D = null
+var _sand_col_mesh: QuadMesh = null
+var _sand_col_mat: StandardMaterial3D = null
+
+
 func spawn_sand_wave_now(x_positions: Array) -> void:
+	if _sand_warn_mesh == null:
+		_sand_warn_mesh = PlaneMesh.new()
+		_sand_warn_mesh.size = Vector2(4.4, 4.4)
+		_sand_warn_mat = StandardMaterial3D.new()
+		_sand_warn_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_sand_warn_mat.albedo_color = Color(1.0, 0.42, 0.14, 0.86)
+		_sand_warn_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_sand_warn_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if ResourceLoader.exists(CombatTelegraphFX.TEX_BLAST_RING):
+			_sand_warn_mat.albedo_texture = load(CombatTelegraphFX.TEX_BLAST_RING) as Texture2D
+		_sand_col_mesh = QuadMesh.new()
+		_sand_col_mesh.size = Vector2(4.8, 11.0)
+		_sand_col_mat = StandardMaterial3D.new()
+		_sand_col_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_sand_col_mat.albedo_color = Color(1.0, 0.88, 0.62, 0.90)
+		_sand_col_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_sand_col_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		const SAND_WAVE_TEX := "res://assets/sprites/vfx/vfx_sand_wave.png"
+		if ResourceLoader.exists(SAND_WAVE_TEX):
+			_sand_col_mat.albedo_texture = load(SAND_WAVE_TEX) as Texture2D
 	for x_val: Variant in x_positions:
 		var wx: float = float(x_val)
 		var warn := MeshInstance3D.new()
-		var wm := PlaneMesh.new()
-		wm.size = Vector2(4.4, 4.4)
-		warn.mesh = wm
-		var wmat := StandardMaterial3D.new()
-		wmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		wmat.albedo_color = Color(1.0, 0.42, 0.14, 0.86)
-		wmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		wmat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		if ResourceLoader.exists(CombatTelegraphFX.TEX_BLAST_RING):
-			wmat.albedo_texture = load(CombatTelegraphFX.TEX_BLAST_RING) as Texture2D
-		warn.material_override = wmat
+		warn.mesh = _sand_warn_mesh
+		warn.material_override = _sand_warn_mat
 		warn.position = Vector3(wx, 0.06, 0.0)
 		warn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_hazard_root.add_child(warn)
 
 		var col := MeshInstance3D.new()
-		var cm := QuadMesh.new()
-		cm.size = Vector2(4.8, 11.0)
-		col.mesh = cm
-		var cmat := StandardMaterial3D.new()
-		cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cmat.albedo_color = Color(1.0, 0.88, 0.62, 0.90)
-		cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		cmat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		const SAND_WAVE_TEX := "res://assets/sprites/vfx/vfx_sand_wave.png"
-		if ResourceLoader.exists(SAND_WAVE_TEX):
-			cmat.albedo_texture = load(SAND_WAVE_TEX) as Texture2D
-		col.material_override = cmat
+		col.mesh = _sand_col_mesh
+		col.material_override = _sand_col_mat
 		col.position = Vector3(wx, 5.4, 0.15)
 		col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		col.visible = false
@@ -768,7 +775,7 @@ func _physics_process(delta: float) -> void:
 	if _maul_flare_root != null:
 		_maul_flare_root.position.x = float(_facing) * 0.95
 
-	if phase == 2 and _state != &"roar":
+	if phase >= 2 and _state != &"roar" and _state != &"stagger":
 		_sand_wave_cooldown -= delta
 		if _sand_wave_cooldown <= 0.0:
 			_sand_wave_cooldown = 4.2

@@ -448,7 +448,7 @@ func _physics_process(delta: float) -> void:
 	elif _state == &"windup":
 		if _player != null and is_instance_valid(_player):
 			var dx_w: float = _player.global_position.x - global_position.x
-			if absf(dx_w) > 0.20:
+			if _state_timer > 0.30 and absf(dx_w) > 0.45:
 				_facing = 1 if dx_w > 0.0 else -1
 		if _amber_glint != null:
 			_amber_glint.position.x = float(_facing) * 0.76

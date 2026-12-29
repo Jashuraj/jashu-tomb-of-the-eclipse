@@ -414,8 +414,15 @@ func take_melee_hit(dmg: int, posture_dmg: int = 14) -> void:
 		var stride: int = maxi(4, int(roundf(1.0 / _counter_parry_chance)))
 		if _light_hit_counter % stride == 0:
 			AudioManager.play_sfx(&"sword_parry_clang", 0.08, -3.0)
+			if _amber_glint != null:
+				_amber_glint.visible = true
+				get_tree().create_timer(0.16, true, false, true).timeout.connect(func() -> void:
+					if is_instance_valid(_amber_glint) and not _deflect_window_open:
+						_amber_glint.visible = false
+				)
 			if _player != null and is_instance_valid(_player):
 				_knockback_vx = -signf(_player.global_position.x - global_position.x) * 1.1
+				_player.set_external_prompt("COUNTER-PARRIED — USE HEAVY OR PARRY!")
 			_attack_cooldown = minf(_attack_cooldown, 0.28)
 			return
 	var mult: float = 1.6 if _state == &"stagger" else 1.0
@@ -469,7 +476,7 @@ func _check_phase_or_death() -> void:
 			_audio.play_event(&"phase2")
 		_activate_p2_adds()
 		phase_changed.emit(2)
-	elif phase == 2 and hp <= int(max_hp * _phase3_hp_ratio):
+	if phase == 2 and hp <= int(max_hp * _phase3_hp_ratio):
 		phase = 3
 		AudioManager.play_sfx(&"gun_parry_boom", 0.12, -1.0)
 		if _audio != null:
@@ -683,7 +690,8 @@ func _physics_process(delta: float) -> void:
 			if _audio != null:
 				_audio.play_event(&"attack")
 			var in_front: bool = (dx * float(_facing) >= -0.60) and absf(dx) <= 3.0
-			if not _has_dealt_hit and in_front and absf(_player.global_position.y - global_position.y) <= 2.2:
+			var same_lane: bool = absf(_player.global_position.z - global_position.z) <= 1.2
+			if not _has_dealt_hit and in_front and same_lane and absf(_player.global_position.y - global_position.y) <= 2.2:
 				_has_dealt_hit = true
 				_player.apply_damage(attack_damage + (6 if _current_attack_is_red else 0), "Tip: Parry amber slashes [Right Click] or Gun-Parry [F] crimson shots!")
 			_red_window_open = false

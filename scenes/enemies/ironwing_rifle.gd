@@ -221,11 +221,18 @@ func take_melee_hit(dmg: int, posture_dmg: int) -> void:
 	if hp <= 0:
 		_die()
 		return
-	_stagger_timer = 0.25
+	_stagger_timer = 1.6 if posture >= max_posture else 0.25
 	sprite.play(&"hurt")
 	if _audio != null:
 		_audio.play_event(&"hurt")
 	_sync_bars()
+
+
+func execute_finisher() -> void:
+	if is_dead:
+		return
+	hp = 0
+	_die()
 
 
 func take_bullet_hit(dmg: int, _is_headshot: bool) -> void:
@@ -378,4 +385,8 @@ func _fire_shot() -> void:
 			_tracer_timer = 0.09
 		var dist_sq: float = global_position.distance_squared_to(_player.global_position)
 		if dist_sq <= (aggro_range + 2.0) * (aggro_range + 2.0):
-			_player.apply_damage(shot_damage, "Tip: Dodge-roll or aim into the background lane against red lasers.")
+			var sp_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+			var los_q := PhysicsRayQueryParameters3D.create(start, end_pos, 1)
+			los_q.exclude = [get_rid()]
+			if sp_state == null or sp_state.intersect_ray(los_q).is_empty():
+				_player.apply_damage(shot_damage, "Tip: Dodge-roll or aim into the background lane against red lasers.")

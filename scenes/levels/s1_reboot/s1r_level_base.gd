@@ -1830,7 +1830,10 @@ func _update_allies(delta: float) -> void:
 		var p_span: Vector2 = _floor_span_under_x(px)
 		var ally_moving: bool = false
 		if p_span != span and absf(px - node.position.x) > 4.0 and best_enemy == null:
-			node.position.x = lerpf(node.position.x, clampf(px - 2.2, p_span.x, p_span.y), minf(1.0, delta * 2.5))
+			var next_ax: float = lerpf(node.position.x, clampf(px - 2.2, p_span.x, p_span.y), minf(1.0, delta * 2.5))
+			if absf(next_ax - node.position.x) > 0.01:
+				a["facing"] = 1 if next_ax > node.position.x else -1
+			node.position.x = next_ax
 			ally_moving = true
 		else:
 			var clamped_tx: float = clampf(target_x, span.x, span.y)
@@ -2144,9 +2147,10 @@ func _update_turrets_and_fumes(_delta: float) -> void:
 		beam.visible = warn or fire
 		if warn and not bool(t.get("warn_played", false)):
 			t["warn_played"] = true
+			AudioManager.play_sfx(&"ui_click", 0.30, -8.0)
 		elif not warn and not fire:
 			t["warn_played"] = false
-		if fire and _hazard_cd <= 0.0 and px >= tx - rng and px <= tx and absf(py - float(t["y"])) <= 2.1:
+		if fire and _hazard_cd <= 0.0 and absf(px - tx) <= rng and absf(py - float(t["y"])) <= 2.1:
 			_hazard_cd = 0.85
 			player.apply_damage(14, "Tip: Disable quarry turrets with the nearby lever.")
 			player.add_trauma(0.22)

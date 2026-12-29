@@ -370,7 +370,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _knockback_vx * 0.5
 		if _player != null and is_instance_valid(_player):
 			var dx_t: float = _player.global_position.x - global_position.x
-			if absf(dx_t) > 0.25:
+			if _state_timer > 0.30 and absf(dx_t) > 0.45:
 				_facing = 1 if dx_t > 0.0 else -1
 		_cone_mesh.position.x = float(_facing) * 4.1
 		if not CombatDirector.is_visible_in_camera(self, 13.5):
@@ -422,7 +422,7 @@ func _fire_buckshot() -> void:
 	shot_fired.emit(self)
 	if _player != null and is_instance_valid(_player) and _player.active_lane == 0:
 		var dx: float = _player.global_position.x - global_position.x
-		var in_cone: bool = (dx * float(_facing) >= 0.2) and absf(dx) <= 7.8
+		var in_cone: bool = (dx * float(_facing) >= -0.2) and absf(dx) <= 7.8
 		if in_cone and absf(_player.global_position.y - global_position.y) <= 1.25:
 			_player.apply_damage(shot_damage, "Tip: Dodge-roll through the Breacher's sight cone and rush him on reload.")
 

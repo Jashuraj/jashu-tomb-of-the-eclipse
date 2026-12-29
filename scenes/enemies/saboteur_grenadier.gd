@@ -388,7 +388,7 @@ func _detonate_canister(c: Dictionary) -> void:
 	if _player != null and is_instance_valid(_player) and _player.active_lane == 0:
 		if absf(_player.global_position.x - tx) <= BLAST_RADIUS_M and absf(_player.global_position.y - fy) <= 2.2:
 			_player.apply_damage(blast_damage, "Tip: Shoot the Saboteur mid-throw to drop the canister at his feet.")
-	if (not is_dead) and absf(global_position.x - tx) <= BLAST_RADIUS_M:
+	if (not is_dead) and absf(global_position.x - tx) <= BLAST_RADIUS_M and absf(global_position.y - fy) <= 2.2:
 		take_bullet_hit(45, false)
 
 

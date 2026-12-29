@@ -323,9 +323,7 @@ func apply_gun_parry(stun_duration: float) -> void:
 	_state = &"stunned"
 	_state_timer = maxf(stun_duration, _stagger_duration_s)
 	posture = max_posture
-	# Drop into Layer 1 (Z = 0.0) so Jashu can rush in for melee combos and finishers.
-	global_position.y = STUNNED_Y
-	global_position.z = STUNNED_Z
+	# Smoothly descend into Layer 1 (Z = 0.0) in _physics_process so Jashu sees the drop before comboing.
 	sprite.play(&"stunned")
 	if _audio != null:
 		_audio.play_event(&"stagger")
@@ -488,6 +486,6 @@ func _physics_process(delta: float) -> void:
 				_attack_cooldown = DifficultyConfig.scale_recovery(self, 2.6 / _attack_speed_mult)
 				if _audio != null:
 					_audio.play_event(&"attack")
-				if _player != null and absf(_player.global_position.x - global_position.x) <= 2.6:
-					var burst_dmg: int = maxi(_attack_damage, int(roundf(float(_attack_damage) * (float(_burst_round_count) / 6.0))))
+				if _player != null and absf(_player.global_position.x - global_position.x) <= 2.6 and absf(_player.global_position.z) < 1.2 and absf(_player.global_position.y - global_position.y) <= 6.5:
+					var burst_dmg: int = maxi(_attack_damage, int(roundf(float(_attack_damage) * (float(_burst_round_count) / 4.0))))
 					_player.apply_damage(burst_dmg, "Tip: Keep moving between cover and shoot the pulsing rotor weak point.")
