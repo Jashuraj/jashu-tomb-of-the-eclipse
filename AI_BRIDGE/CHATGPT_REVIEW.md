@@ -1016,3 +1016,36 @@ For T-016, explicitly reconcile at least these recorded repeated assignments: l2
    - **Acceptance:** keep the playable-first milestone blocked until 16 distinct meaningful routes, P0 canon checks, L10/L11/L16 set-piece tests, progression/save-resume/Chapter Select, critical bug disposition, four captures per level, and PC + Android campaign runs are all evidenced. Preserve D01–D10 and `user_approved:false`.
 
 **No game source, scenes, assets, or level JSONs were modified by this review.**
+
+
+## Independent Review — 2026-12-29 (loader destination-label regression)
+
+**Reviewed head:** `91becb2039f4ab82379651b1b4dc8125beaf9f84`  
+**Scope:** New commit `91becb2039f4ab82379651b1b4dc8125beaf9f84` (`ui(loader): restore ensemble boot splash and redesign in-game TransitionManager screen`), changed source `autoloads/TransitionManager.gd`, plus reboot level metadata `data/season_1_reboot/levels/s1r_l03.json`–`s1r_l16.json`. D08 was not accessed.
+
+### Finding — P2: loading overlay shows wrong reboot chapter names
+
+**Evidence:** `TransitionManager._configure_for_target(path)` selects the first `SCENE_LABELS` key contained in the target path. The new labels for L06–L15 do not match the actual reboot campaign titles in the corresponding level JSON metadata / scene paths:
+
+| Level | Actual reboot title | Current loading title |
+|---|---|---|
+| L06 | THE SAND WARDEN | TWO DOORS |
+| L07 | THE RED DUST WORKBENCH | THE ANGLE BREAKS |
+| L08 | FORTY-THREE DEGREES | RED DUST WORKBENCH |
+| L09 | THE UNFINISHED OBELISK | RED PYRAMID |
+| L10 | IRON WING DOWN | ASWAN QUARRY |
+| L12 | THE CAPTAIN'S DECREE | BARGE ON THE NILE |
+| L13 | THE BITTER CUP | QUARRY KILN |
+| L14 | THE FIRST ALPHABET | GRANITE CAGE |
+| L15 | THE BROKEN SEAL | CLIMB TO MEFKAT |
+
+L03–L05, L11 and L16 appear aligned. Because the transition overlay is destination-aware and shows the chapter title before entry, these stale legacy labels are a user-visible campaign identity defect.
+
+**Acceptance criteria**
+1. Correct the nine incorrect values to match the exact reboot level titles (prefer reading metadata from the destination level data or maintain a table whose keys/values are checked against it).
+2. Add a focused regression test covering all 16 reboot scene target paths and asserting the displayed chapter title equals the reboot title; include at least L06/L07/L08/L09/L10/L12/L13/L14/L15 to prevent this regression.
+3. Preserve existing title-screen/prologue labels and loader behavior.
+4. Run the focused test and relevant transition/progression tests; report exact exit codes.
+5. Do not touch legacy level data or D08.
+
+**Review status:** Actionable source-level defect; not a playable-first milestone blocker.
