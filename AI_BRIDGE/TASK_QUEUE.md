@@ -270,3 +270,11 @@ The user has played through the campaign and reports clearing all levels in roug
 
 
 - [ ] **CGR-LOADER-01 (P2, 2026-12-29):** Fix destination-aware loading-screen title mismatches in `autoloads/TransitionManager.gd`. Current `SCENE_LABELS` uses stale legacy chapter names for reboot L06–L10 and L12–L15. See evidence and acceptance criteria in `AI_BRIDGE/CHATGPT_REVIEW.md` under “Independent Review — 2026-12-29”. Add a regression test for all 16 reboot scene paths; preserve prologue/title labels and D08.
+
+
+## Independent audit follow-up — 2026-12-29
+
+- [x] **CGR-LOADER-01 source fix:** Corrected `TransitionManager.SCENE_LABELS` to the active reboot chapter titles and added the 16-level regression scene `tests/test_transition_chapter_labels.tscn`. **Runtime execution remains pending** until Antigravity runs it with the local Godot 4.7.2 installation.
+- [x] **T-015 status metadata correction:** `AI_BRIDGE/LEVEL_STATUS.json` no longer claims the T-034 generated ambience/50-SFX pack is wired. That pack and generator remain intentionally absent. PC/Android listening audition is still open.
+- [ ] **T-014 visual/gameplay acceptance:** Four real runtime views per level (L01–L16), route walkthroughs, platform smoke tests and creator visual sign-off remain required.
+- [ ] **T-016 audio identity acceptance:** Audit every L03–L16 explore/combat path reuse, establish deliberate motif reuse vs missing identity, test the policy, then audition on real PC/Android hardware.
