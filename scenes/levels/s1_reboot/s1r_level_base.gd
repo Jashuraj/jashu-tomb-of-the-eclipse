@@ -1620,38 +1620,40 @@ func _build_pylons() -> void:
 			sp.position = Vector3(0.0, 0.10 + h_m * 0.5, 0.0)
 		root.add_child(sp)
 
+		# Soft feathered additive glow inside twin lanterns (zero hard SphereMesh circles).
+		var pgrad := Gradient.new()
+		pgrad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		pgrad.colors = PackedColorArray([
+			Color(0.45, 0.96, 1.0, 0.85),
+			Color(0.18, 0.82, 1.0, 0.32),
+			Color(0.08, 0.55, 0.85, 0.0),
+		])
+		var ptex := GradientTexture2D.new()
+		ptex.gradient = pgrad
+		ptex.fill = GradientTexture2D.FILL_RADIAL
+		ptex.fill_from = Vector2(0.5, 0.5)
+		ptex.fill_to = Vector2(0.5, 0.0)
+		ptex.width = 64
+		ptex.height = 64
 		var glow_mat := StandardMaterial3D.new()
 		glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		glow_mat.albedo_color = Color(0.24, 0.92, 1.0, 0.78)
-		glow_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		glow_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		glow_mat.albedo_texture = ptex
+		glow_mat.albedo_color = Color.WHITE
 
 		var halos: Array[MeshInstance3D] = []
-		for off: Vector3 in [Vector3(-0.548, 2.504, 0.06), Vector3(0.548, 2.516, 0.06)]:
+		for off: Vector3 in [Vector3(-0.548, 2.504, 0.05), Vector3(0.548, 2.516, 0.05)]:
 			var orb := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 0.19
-			sm.height = 0.38
-			orb.mesh = sm
+			var qm_h := QuadMesh.new()
+			qm_h.size = Vector2(0.58, 0.58)
+			orb.mesh = qm_h
 			orb.material_override = glow_mat
 			orb.position = off
 			orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(orb)
 			halos.append(orb)
-
-		var offline_mat := StandardMaterial3D.new()
-		offline_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		offline_mat.albedo_color = Color(0.88, 0.22, 0.16, 0.92)
-		var offline_dot := MeshInstance3D.new()
-		offline_dot.name = pid + "_OfflineDot"
-		var dm := SphereMesh.new()
-		dm.radius = 0.09
-		dm.height = 0.18
-		offline_dot.mesh = dm
-		offline_dot.material_override = offline_mat
-		offline_dot.position = Vector3(0.0, 2.23, 0.08)
-		offline_dot.visible = false
-		root.add_child(offline_dot)
 
 		var beam_mat := StandardMaterial3D.new()
 		beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1687,7 +1689,6 @@ func _build_pylons() -> void:
 			"root": root,
 			"sprite": sp,
 			"halos": halos,
-			"offline_dot": offline_dot,
 			"beam": beam,
 			"tag": tag,
 			"disabled": is_off,
@@ -1703,9 +1704,6 @@ func _apply_pylon_node_visuals(rec: Dictionary) -> void:
 	for h: Variant in (rec.get("halos", []) as Array):
 		if h is MeshInstance3D:
 			(h as MeshInstance3D).visible = not disabled
-	var dot: MeshInstance3D = rec.get("offline_dot", null) as MeshInstance3D
-	if dot != null:
-		dot.visible = disabled
 	var beam: MeshInstance3D = rec.get("beam", null) as MeshInstance3D
 	if beam != null:
 		beam.visible = not disabled

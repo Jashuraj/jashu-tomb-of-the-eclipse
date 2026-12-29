@@ -259,10 +259,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L16": {
-      "draw_calls_establish": 94.0,
-      "fps_sample": 2.0,
-      "load_ms": 1503.0,
-      "max_active_omni_lights": 4.0,
+      "draw_calls_establish": 93,
+      "fps_sample": 12.0,
+      "load_ms": 3615,
+      "max_active_omni_lights": 4,
       "mobile_shot": "l16_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
       "shots": [
@@ -271,8 +271,8 @@
         "l16_03_encounter.png",
         "l16_04_exit.png"
       ],
-      "static_mem_mb": 114.4,
-      "static_peak_mb": 123.4,
+      "static_mem_mb": 91.2,
+      "static_peak_mb": 100.2,
       "traversal_shot_kind": "ledge_hang"
     }
   },

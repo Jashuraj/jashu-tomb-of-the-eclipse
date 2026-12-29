@@ -33,8 +33,6 @@ var _sprite: Sprite3D = null
 var _flames: Array[CPUParticles3D] = []
 var _beacon_mats: Array[StandardMaterial3D] = []
 var _light: OmniLight3D = null
-var _chest_glow: MeshInstance3D = null
-var _chest_mat: StandardMaterial3D = null
 var _prompt_label: Label3D = null
 
 
@@ -54,7 +52,6 @@ func _build_visuals() -> void:
 	var ps: float = 0.0052
 	var sprite_y: float = 1.56
 	var flame_offsets: Array[Vector3] = [Vector3(-0.99, 2.727, 0.14), Vector3(1.008, 2.724, 0.14)]
-	var chest_pos := Vector3(-0.028, 2.055, 0.18)
 
 	_is_modern_relay = skin in [CheckpointSkin.PORT_RELAY, CheckpointSkin.METRO_RELAY, CheckpointSkin.WINCH_STATION]
 	match skin:
@@ -63,19 +60,16 @@ func _build_visuals() -> void:
 			ps = 0.0052
 			sprite_y = 1.40
 			flame_offsets = [Vector3(-0.65, 2.49, 0.14), Vector3(0.67, 2.50, 0.14)]
-			chest_pos = Vector3(0.0, 1.43, 0.16)
 		CheckpointSkin.CAMP_BRAZIER:
 			tex_path = TEX_BRAZIER
 			ps = 0.0038
 			sprite_y = 0.92
 			flame_offsets = [Vector3(-0.22, 1.62, 0.12), Vector3(0.22, 1.62, 0.12)]
-			chest_pos = Vector3(0.0, 1.25, 0.16)
 		_:
 			tex_path = TEX_STATUE
 			ps = 0.0052
 			sprite_y = 1.56
 			flame_offsets = [Vector3(-0.99, 2.727, 0.14), Vector3(1.008, 2.724, 0.14)]
-			chest_pos = Vector3(-0.028, 2.055, 0.18)
 
 	_sprite = Sprite3D.new()
 	_sprite.name = "CheckpointVisual"
@@ -87,22 +81,6 @@ func _build_visuals() -> void:
 	_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_sprite.position = Vector3(0.0, sprite_y, -0.35)
 	add_child(_sprite)
-
-	# Subtle halo cue over the painted chest scarab / relay button.
-	_chest_glow = MeshInstance3D.new()
-	_chest_glow.name = "IgnitionCue"
-	var sm := SphereMesh.new()
-	sm.radius = 0.09
-	sm.height = 0.18
-	_chest_glow.mesh = sm
-	_chest_mat = StandardMaterial3D.new()
-	_chest_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_chest_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_chest_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_chest_mat.albedo_color = Color(0.95, 0.68, 0.22, 0.34) if _is_modern_relay else Color(1.0, 0.78, 0.28, 0.38)
-	_chest_glow.material_override = _chest_mat
-	_chest_glow.position = chest_pos + Vector3(0.0, 0.0, -0.30)
-	add_child(_chest_glow)
 
 	if _is_modern_relay:
 		# Soft additive status halos placed flush over the two painted relay lamp lenses (no floating 3D housings).
@@ -284,8 +262,6 @@ func _apply_lit_visuals(play_fx: bool) -> void:
 			tw.tween_property(_light, "light_energy", target_e, 0.35).set_trans(Tween.TRANS_BACK)
 		else:
 			_light.light_energy = target_e * 0.86
-	if _chest_mat != null:
-		_chest_mat.albedo_color = Color(0.28, 1.0, 0.76, 0.72) if _is_modern_relay else Color(1.0, 0.90, 0.48, 0.65)
 	if _prompt_label != null:
 		_prompt_label.text = "CHECKPOINT SAVED" if _is_modern_relay else "SAVED"
 		_prompt_label.modulate = Color(0.46, 1.0, 0.82, 0.92) if _is_modern_relay else Color(1.0, 0.88, 0.48, 0.85)

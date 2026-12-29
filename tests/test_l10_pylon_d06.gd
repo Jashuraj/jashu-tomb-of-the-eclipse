@@ -82,7 +82,10 @@ func _run() -> void:
 		_assert(mast != null and mast.texture != null, "ArenaPylon_1 must use authored relay texture, not placeholder cube")
 		_assert(py_root.find_child("ArenaPylon_1_RelayBeam", true, false) != null, "ArenaPylon_1 must expose relay beam node")
 		_assert((py_rec.get("beam", null) as MeshInstance3D).visible, "ArenaPylon_1 relay beam must start visible")
-		_assert(not (py_rec.get("offline_dot", null) as MeshInstance3D).visible, "ArenaPylon_1 offline dot must start hidden")
+		_assert(py_root.find_child("ArenaPylon_1_OfflineDot", true, false) == null, "ArenaPylon_1 must not show hard offline dot sphere")
+		_assert(l10.find_child("IgnitionCue", true, false) == null, "Checkpoints must not show floating IgnitionCue circle")
+		var start_halos: Array = py_rec.get("halos", []) as Array
+		_assert(start_halos.size() == 2 and (start_halos[0] as MeshInstance3D).visible, "ArenaPylon_1 soft lantern halos must start visible")
 	_assert(not bool(py_rec.get("disabled", true)), "ArenaPylon_1 must start powered")
 
 	# Confirm Gunship Rig boss starts alive with full HP, 3-phase ratios, and pylon support active.
@@ -113,7 +116,9 @@ func _run() -> void:
 	# Post-disable checks.
 	_assert(bool((l10._pylons["ArenaPylon_1"] as Dictionary)["disabled"]), "Pulling l10_power_lever must disable ArenaPylon_1")
 	_assert(not (py_rec.get("beam", null) as MeshInstance3D).visible, "Disabled pylon relay beam must turn off")
-	_assert((py_rec.get("offline_dot", null) as MeshInstance3D).visible, "Disabled pylon offline dot must illuminate")
+	var off_halos: Array = py_rec.get("halos", []) as Array
+	_assert(off_halos.size() == 2 and not (off_halos[0] as MeshInstance3D).visible, "Disabled pylon lantern halos must turn off")
+	_assert((py_rec.get("sprite", null) as Sprite3D).modulate.r < 0.6, "Disabled pylon sprite must dim visibly")
 	var tag: Label3D = py_rec.get("tag", null) as Label3D
 	_assert(tag != null and tag.text == "PYLON OFFLINE", "Disabled pylon label must read PYLON OFFLINE")
 	_assert(not boss.is_dead and boss.hp == init_hp, "Disabling pylon must NOT damage or kill Gunship Rig")
