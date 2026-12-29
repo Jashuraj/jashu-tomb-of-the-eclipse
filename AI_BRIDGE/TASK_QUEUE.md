@@ -1,5 +1,11 @@
 # Task Queue
 
+## 2026-12-30 Repository Finishing Pass (post-`9fd8982`)
+- [x] **D06 / T-012 L10 Resolution (`f34e965`):** Removed `ArenaTurret_1` from `s1r_l10.json`, added grounded `ArenaPylon_1` (`prop_signal_relay.png`), wired `l10_power_lever` to `BossGunshipRig.set_pylon_support_active()`, kept L09 turrets intact (`tests/test_l10_pylon_d06.tscn` `36/36`).
+- [x] **Six Legacy D08-Coupled Test Migrations (`cbdb931`):** Added `tests/_d08_guard.gd` and migrated all 6 suites (`test_props_vfx_and_jump`, `test_passability_l1_l20`, `test_level_geometry_audit`, `test_aaa_pass2`, `test_m2_step2`, `test_m2_step4`) to reboot L02. All 6 pass `EXIT=0`.
+- [x] **Three VO Gaps + L10 Pylon Line (`0f927a3`):** Local free Windows SAPI `TEMP_VO` OGGs for `l03_clue_hint`, `l10_power`, `l16_clue_seal` + aligned L15 Kareem greeting to `inline_l15_kareem_ally`. Added `tools/audit_vo_manifest.py` and `tests/test_vo_manifest_exact.tscn` (`190/190`). D10 final cast remains open.
+- [x] **Two Consecutive 36-Suite Sweeps + Exports + Smoke + Soak:** Sweep 1 & Sweep 2 `36/36` (`EXIT=0`). Fresh Web + Windows PCKs (`entries=2087`, `D08=[]`, `T034=[]`, `TEMP_VO_COUNT=6`), Android debug APK (`zip_entries=2187`, `D08=[]`, `T034=[]`), EXE alive 4s, WebGL2 Title Screen host-verified (`0` errors), UHD 620 soak `45.1–46.7 FPS` (`p95 23.17–24.23 ms`, `peak 107.8 MB`), **70** real PNG captures. See `AI_BRIDGE/FINAL_GATE_REPORT.md`.
+
 ## Active / Blocking
 - [x] **T-001:** Connected `origin` (`https://github.com/Jashuraj/jashu-tomb-of-the-eclipse.git`) and pushed `ai/season1-production`.
 

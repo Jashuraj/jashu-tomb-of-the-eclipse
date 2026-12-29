@@ -1080,3 +1080,15 @@ L03–L05, L11 and L16 appear aligned. Because the transition overlay is destina
 - **Status:** **`IMPROVED — CREATOR REVIEW REQUIRED`** (`user_approved: false`; D08 untouched; `jashu_sheet.png` SHA-256 unchanged; T-034 absent; D06 vs T-012 L10 turret conflict & 6 legacy D08 test suites flagged for creator decision; physical Android QA & release keystore `BLOCKED`).
 
 
+
+
+---
+
+## 2026-12-30 — Repository Finishing Pass Handover (`9fd8982 -> 0f927a3`)
+
+- **D06 / T-012 L10 conflict RESOLVED (`f34e965`):** D06 wins. Removed `ArenaTurret_1` from `s1r_l10.json`, added grounded `ArenaPylon_1` (`prop_signal_relay.png` + plinth, 0 added `OmniLight3D` nodes), wired `l10_power_lever` (`CUT PYLON POWER`) to `BossGunshipRig.set_pylon_support_active()` (dims searchlight, slows cadence `0.78x` / strafe `0.85x`, widens red-missile parry window `1.25s -> 1.65s` without skipping phases or disarming parry). L09 quarry turrets remain intact (`tests/test_l10_pylon_d06.tscn` `36/36`).
+- **Six legacy D08-coupled tests migrated (`cbdb931`):** Added `tests/_d08_guard.gd` and routed all L02 loads to `s1r_l02_hall_of_erased_faces.tscn`. All 6 pass `EXIT=0` with zero legacy L02 loads.
+- **Three VO warnings resolved (`0f927a3`):** Generated 3 local free Windows SAPI `TEMP_VO` OGG clips (`l03_clue_hint_e66ac11d.ogg`, `l10_power_2306a81d.ogg`, `l16_clue_seal_76c5a0de.ogg`; zero paid credits) and aligned L15 Kareem greeting to existing `inline_l15_kareem_ally`. `tools/audit_vo_manifest.py` `EXIT=0` (`164` entries, `3 TEMP_VO`, `0` missing beats/literals), `test_vo_manifest_exact` `190/190`, `0` VO warnings in `test_s1_reboot_campaign` (`389`).
+- **Verification:** Two consecutive 36-suite D08-safe sweeps passed (`36/36` each, `EXIT=0`). Fresh Web (`entries=2087`), Windows (`entries=2087`, alive 4s), and Android debug APK (`zip_entries=2187`) all pass `D08=[]`, `T034=[]`, `TEMP_VO_COUNT=6`. Live WebGL2 smoke (`http://127.0.0.1:8767/index.html`) verified clean (`0` errors, `dev-local`). Intel UHD 620 soak: `45.1–46.7 FPS`, `p95 23.17–24.23 ms`, `peak 107.8 MB`. **70** real PNG captures indexed.
+- **Protections:** `data/levels/s1_l02.json` untouched (`M`), `jashu_sheet.png` SHA-256 exact match, T-034 absent, `user_approved: false`, `PUBLIC_RELEASE_BLOCKED` active.
+- **Status:** `REPOSITORY FINISHING PASS — CREATOR REVIEW REQUIRED — PUBLIC RELEASE BLOCKED.` (See `AI_BRIDGE/FINAL_GATE_REPORT.md`.)

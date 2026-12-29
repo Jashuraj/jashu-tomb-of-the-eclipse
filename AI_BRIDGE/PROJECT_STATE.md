@@ -1,6 +1,6 @@
 # JASHU: Tomb of the Eclipse — AI Bridge Project State
 
-**Updated:** 2026-12-29 (Iteration 11 complete; L08 doorway brazier + L10 quarry boulders, `UNGROUNDED_OR_SUNK_PROPS=0`, Sweeps K/L PASS, Web+Win PCKs `entries=2081` `D08=[]`; `user_approved: false`)
+**Updated:** 2026-12-30 (Repository Finishing Pass complete post-`0f927a3`: D06 L10 pylon resolved, 6 D08-coupled tests migrated, 3 VO gaps fixed as `TEMP_VO`, 36/36 Sweeps 1 & 2 PASS, Web+Win PCKs `entries=2087` `D08=[]`, Android debug APK `D08=[]`, `user_approved: false`, `PUBLIC_RELEASE_BLOCKED`)
 **Project Root:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY`
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf`
 **Renderer:** `gl_compatibility` (desktop + mobile)
@@ -36,5 +36,5 @@
 - **Shared UI (`EgyptianTempleUI`):** Difficulty Select, Level Complete (L01–L16), 2x2 Upgrade Bench, **Pause Menu, Settings Menu, Chapter Select, Death/Game Over (crimson temple variant), Glyph Puzzle Overlay (carved medallions), Dialogue card/CTA, HUD LivesBadge, and in-level StatusPill/InteractBtn**.
 - **Score Mapping (`T-016`):** Reconciled in `AI_BRIDGE/SCORE_DECISION_TABLE.md` (`T-034` decommissioned pack remains absent). Live PC/Android listening audition remains open.
 - **Legacy 20-level campaign:** Preserved intact under `scenes/levels/s1_l01..s1_l20*.tscn` and `data/levels/`.
-- **Test Status:** **Sweeps E & F: `11/11` suites PASS (`EXIT=0`, 2,032+ checks each)** + **28/28 total D08-safe suites PASS** (`6` legacy D08-coupled suites `SKIPPED_D08_RISK`) + **67 live `gl_compatibility` frames** (`AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/`) including real `1170x540` 19.5:9 mobile HUD captures + **180-frame GPU soak** (`L01 42.5 / L06 48.0 / L10 51.5 / L16 50.2 FPS`, `peak static 109.2 MB`).
-- **Next Pending Gates:** Creator visual review, `D06` vs `T-012` L10 turret ruling, migration decision for 6 legacy D08-coupled tests, physical Android device/AVD + keystore, `T-008` final VO cast + 3 missing VO entries, PC/Android speaker audition, legal/Cloudflare release fields (`user_approved: false`, `PUBLIC_RELEASE_BLOCKED`).
+- **Test Status:** **Two consecutive 36-suite D08-safe sweeps PASS (`36/36` each, `EXIT=0`)** incl. all 6 migrated legacy suites (`cbdb931`), `test_l10_pylon_d06` (`36/36`, `f34e965`), `test_vo_manifest_exact` (`190/190`, `0f927a3`), **70 real `gl_compatibility` frames** (`AI_BRIDGE/VISUAL_REVIEW/aaa_matrix/`) incl. `l10_pylon_powered/offline` & desktop-simulated `1170x540` touch frames, and **180-frame GPU soak** (`L01 45.1 / L06 46.6 / L10 46.6 / L16 46.7 FPS`, `p95 23.17–24.23 ms`, `peak static 107.8 MB`).
+- **Next Pending Gates:** Creator human playtest & visual sign-off, physical Android device/AVD + release keystore, dedicated-GPU test, `T-008` / `D10` phone-mic test + final voice cast, PC/Android speaker audition, final comic art, legal URLs, Cloudflare D1 deployment, `release_out/` manifest refresh (`user_approved: false`, `PUBLIC_RELEASE_BLOCKED`). See `AI_BRIDGE/FINAL_GATE_REPORT.md`.

@@ -1,6 +1,57 @@
 # Automated Test Results
 
-## Latest Verification — 2026-12-29 (Iterations 1–7, post-`cd4602b`)
+## Latest Verification — 2026-12-30 (Repository Finishing Pass, post-`0f927a3`)
+- **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `gl_compatibility`
+- **Status:** **Two consecutive full 36-suite D08-safe sweeps = `36/36 PASS`, `0 FAIL` (72 total runs, all `EXIT=0`)**. Includes **all 6 migrated legacy-coupled suites** (`cbdb931`) + new **`test_l10_pylon_d06`** (`36/36`, `f34e965`) + new **`test_vo_manifest_exact`** (`190/190`, `0f927a3`). Zero missing-VO warnings in `test_s1_reboot_campaign` (`389` checks).
+- **Static Audits:** `audit_s1r_pacing.py` `WARNINGS: 0`; `audit_vo_manifest.py` `manifest_entries=164 temp_vo=3 bad_files=0 beats_checked=33 missing_beats=0 literals_checked=14 missing_literals=0`; `MISSING_PROPS=0`; `UNGROUNDED_OR_SUNK_PROPS=0`; `COMICS_MISSING_PATHS=0`; `jashu_sheet.png` SHA-256 exact match; T-034 absent.
+- **Exports & Leak Audits:** Web (`exports/web/index.pck`) and Windows (`exports/windows/JashuTombOfTheEclipse.pck`) both `fmt=v4`, `158,898,288 B`, `entries=2087`, `D08=[]`, `T034=[]`, `TEMP_VO_COUNT=6`. Android debug APK (`exports/android/jashu-tomb-of-the-eclipse-debug.apk`): `183,722,092 B`, `zip_entries=2187`, `D08=[]`, `T034=[]`, `TEMP_VO_COUNT=6`. EXE alive 4s (`WIN_EXE_ALIVE_4S=True`).
+- **WebGL2 Live Browser Smoke (`http://127.0.0.1:8767/index.html`):** Host-verified 4/4 HTTP `200`, `#build-stamp`=`dev-local`, zero JS/WebGL2 console errors, offline Explorer Agreement, Title Screen rendered cleanly (`656x938`).
+- **GPU Soak (`tests/_bench_fps_soak.tscn`, `1280x720`, 180 frames, `Intel(R) UHD Graphics 620`, `glow=true`):** `L01 45.1 FPS (p95 24.23ms, peak 88.7MB)`, `L06 46.6 FPS (p95 23.76ms, peak 107.8MB)`, `L10 46.6 FPS (p95 23.37ms, peak 107.8MB)`, `L16 46.7 FPS (p95 23.17ms, peak 107.8MB)`.
+- **Captures:** **70 real OpenGL 3.3 PNGs** indexed in [`AI_BRIDGE/VISUAL_REVIEW/AAA_CAPTURE_INDEX.md`](VISUAL_REVIEW/AAA_CAPTURE_INDEX.md).
+- **Android Hardware:** `BLOCKED` (`adb devices` empty, `EMULATOR_EXISTS=False`, no release keystore).
+
+| Suite (Sweep 1 & Sweep 2) | Checks / Result | Exit (SW1 / SW2) |
+| --- | --- | --- |
+| `test_aaa_pass1` | PASS (`run_hip_spread=0.68 px`) | 0 / 0 |
+| `test_aaa_pass2` *(migrated)* | PASS | 0 / 0 |
+| `test_batch_fixes` | `23 passed, 0 failed` | 0 / 0 |
+| `test_batch1_stability` | `49 checks` | 0 / 0 |
+| `test_batch2_difficulty` | `49 checks` | 0 / 0 |
+| `test_combat_and_boss_regressions` | `22 checks` | 0 / 0 |
+| `test_dialogue_and_audio` | `98 VO / 32 SFX / 12 UNITS / 20 LEVELS` | 0 / 0 |
+| `test_eclipse_menu` | PASS | 0 / 0 |
+| `test_jashu_scale_consistency` | `67 checks` | 0 / 0 |
+| `test_l01_pilot` | `91 checks` | 0 / 0 |
+| `test_l01_to_l02_progression` | `75 checks` | 0 / 0 |
+| `test_l02_reboot` | `68 checks` | 0 / 0 |
+| `test_l10_pylon_d06` *(new)* | `36 passed, 0 failed` | 0 / 0 |
+| `test_l12_fixes` | `20 checks` | 0 / 0 |
+| `test_ledge_grip` | `37 checks` | 0 / 0 |
+| `test_level_geometry_audit` *(migrated)* | PASS | 0 / 0 |
+| `test_live_level_editor` | PASS (`CATALOG=66`) | 0 / 0 |
+| `test_m2_step2` *(migrated)* | PASS | 0 / 0 |
+| `test_m2_step4` *(migrated)* | PASS *(legacy L04 clay warning)* | 0 / 0 |
+| `test_new_enemies` | `8/8` | 0 / 0 |
+| `test_passability_l1_l20` *(migrated)* | PASS | 0 / 0 |
+| `test_polish_fixes` | `44 checks` | 0 / 0 |
+| `test_pop_traps_and_quit_scare` | PASS | 0 / 0 |
+| `test_props_vfx_and_jump` *(migrated)* | PASS | 0 / 0 |
+| `test_s1_audio_pack` | `89 checks` | 0 / 0 |
+| `test_s1_production_assets` | `1118 checks` | 0 / 0 |
+| `test_s1_reboot_campaign` | `389 checks` *(0 VO warnings)* | 0 / 0 |
+| `test_shared_gates_qa` | `533 checks` | 0 / 0 |
+| `test_shared_v2_systems` | `43 checks` | 0 / 0 |
+| `test_t022_real_puzzles` | `26 checks` | 0 / 0 |
+| `test_t047_online_and_android` | `56 checks` | 0 / 0 |
+| `test_t048_compliance_and_sync` | `55 checks` | 0 / 0 |
+| `test_touch_hud_editor` | `18 checks` | 0 / 0 |
+| `test_transition_chapter_labels` | `128 checks` | 0 / 0 |
+| `test_traversal_and_touch_regressions` | `20 checks` | 0 / 0 |
+| `test_vo_manifest_exact` *(new)* | `190 passed, 0 failed` | 0 / 0 |
+
+---
+
+## Previous Verification — 2026-12-29 (Iterations 1–7, post-`cd4602b`)
 - **Engine:** Godot `4.7.2.stable.official.ed1daf0bf` | **Renderer:** `gl_compatibility`
 - **Status:** Two consecutive headless sweeps (Sweep E & Sweep F) = **11/11 suites PASS, 2,032+ checks per sweep, 0 failures** (+ **17 other D08-safe suites PASS** in Iteration 6 = **28/28 total**).
 - **PCK Export Leak Check (Iteration 8):** `exports/web/index.pck` (`entries=2081`, `D08=[]`, `T034=[]`, exit `0`); `exports/windows/JashuTombOfTheEclipse.pck` (`entries=2081`, `D08=[]`, `T034=[]`, exit `0`); `JashuTombOfTheEclipse.exe` alive 4s boot-smoke PASS; `audit_s1r_pacing.py` `WARNINGS: 0`; `SUNK_ENEMY_ISSUES=0`.
