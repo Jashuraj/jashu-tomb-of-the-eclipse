@@ -1298,7 +1298,7 @@ func _position_boss_bar_top_center(vp_w: float) -> void:
 	var center_x: float = vp_w * 0.5
 	if banner_panel != null and banner_panel.size.x > 40.0:
 		center_x = banner_panel.get_global_rect().get_center().x
-		top_y = maxf(top_y, banner_panel.get_global_rect().end.y + 4.0)
+		top_y = maxf(top_y, banner_panel.get_global_rect().end.y + 18.0)
 	var ins: Vector4 = SafeAreaHelper.get_insets(get_viewport(), 16.0, 12.0, 16.0, 12.0)
 	top_y = maxf(top_y, ins.y)
 	center_x = clampf(center_x, boss_w * 0.5 + ins.x, vp_w - boss_w * 0.5 - ins.z)

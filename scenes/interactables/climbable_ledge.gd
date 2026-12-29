@@ -24,7 +24,7 @@ const PLAYER_STAND_BOX := Vector3(0.68, 1.78, 0.72)
 @export var safe_stand_z: float = 0.0
 @export var landing_inset_x: float = 0.45
 @export var hang_drop_y: float = 1.92
-@export var marker_z_offset: float = 0.14
+@export var marker_z_offset: float = 0.08
 @export var hang_visual_z_offset: float = 0.42
 @export var edge_reach_x: float = 0.90
 @export var grab_below_top_y: float = 0.70
@@ -61,16 +61,16 @@ func _build_trigger_and_marker() -> void:
 		return
 
 	_chalk_mat = StandardMaterial3D.new()
-	_chalk_mat.albedo_color = Color(0.86, 0.72, 0.36, 0.88)
+	_chalk_mat.albedo_color = Color(0.62, 0.52, 0.34, 0.90)
 	_chalk_mat.emission_enabled = true
-	_chalk_mat.emission = Color(0.82, 0.62, 0.20)
-	_chalk_mat.emission_energy_multiplier = 0.22
-	_chalk_mat.roughness = 0.72
+	_chalk_mat.emission = Color(0.58, 0.44, 0.18)
+	_chalk_mat.emission_energy_multiplier = 0.08
+	_chalk_mat.roughness = 0.80
 
 	var iron_mat := StandardMaterial3D.new()
-	iron_mat.albedo_color = Color(0.36, 0.40, 0.46, 1.0)
-	iron_mat.metallic = 0.42
-	iron_mat.roughness = 0.48
+	iron_mat.albedo_color = Color(0.24, 0.22, 0.19, 1.0)
+	iron_mat.metallic = 0.35
+	iron_mat.roughness = 0.62
 
 	var rail := MeshInstance3D.new()
 	rail.name = "SteelGripRail"
@@ -108,7 +108,7 @@ func _build_trigger_and_marker() -> void:
 func set_active_highlight(active: bool) -> void:
 	if _chalk_mat == null:
 		return
-	_chalk_mat.emission_energy_multiplier = 0.85 if active else 0.22
+	_chalk_mat.emission_energy_multiplier = 0.55 if active else 0.08
 
 
 func get_left_x() -> float:

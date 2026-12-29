@@ -66,20 +66,24 @@ func _ensure_collision_shape() -> void:
 func _build_dust_motes() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.instance_count = 10
-	var speck := BoxMesh.new()
-	speck.size = Vector3(0.075, 0.075, 0.075)
+	mm.instance_count = 12
+	var speck := SphereMesh.new()
+	speck.radius = 0.032
+	speck.height = 0.064
+	speck.radial_segments = 8
+	speck.rings = 4
 	mm.mesh = speck
-	for i: int in 10:
-		var ang: float = float(i) * (TAU / 10.0)
-		var r: float = 0.55 + float(i % 3) * 0.32
-		var pos := Vector3(cos(ang) * r, 0.25 + float(i % 4) * 0.36, sin(ang) * 0.45)
+	for i: int in 12:
+		var ang: float = float(i) * (TAU / 12.0)
+		var r: float = 0.50 + float(i % 3) * 0.28
+		var pos := Vector3(cos(ang) * r, 0.30 + float(i % 4) * 0.34, sin(ang) * 0.42)
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, pos))
 
 	_mote_mat = StandardMaterial3D.new()
 	_mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mote_mat.albedo_color = Color(0.23, 0.91, 1.0, 0.78)
+	_mote_mat.albedo_color = Color(0.28, 0.88, 0.96, 0.42)
 	_mote_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mote_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 
 	_motes = MultiMeshInstance3D.new()
 	_motes.name = "CyanDustMotes"
@@ -88,13 +92,17 @@ func _build_dust_motes() -> void:
 	_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_motes)
 
-	# Subtle ground marker rune ring.
+	# Subtle ground marker rune ring (soft radial torus instead of flat cyan box).
 	var ring_mi := MeshInstance3D.new()
 	ring_mi.name = "StoneRuneRing"
-	var ring_mesh := BoxMesh.new()
-	ring_mesh.size = Vector3(2.2, 0.04, 1.2)
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.86
+	ring_mesh.outer_radius = 0.96
+	ring_mesh.rings = 24
+	ring_mesh.ring_segments = 8
 	ring_mi.mesh = ring_mesh
-	ring_mi.position = Vector3(0.0, 0.04, 0.0)
+	ring_mi.position = Vector3(0.0, 0.03, 0.0)
+	ring_mi.scale = Vector3(1.0, 0.35, 0.55)
 	ring_mi.material_override = _mote_mat
 	ring_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring_mi)
@@ -106,7 +114,7 @@ func _process(delta: float) -> void:
 		_motes.position.y = sin(_pulse_time * 2.1) * 0.14
 	if _mote_mat != null:
 		var wave: float = 0.5 + 0.5 * sin(_pulse_time * 3.4)
-		_mote_mat.albedo_color.a = 0.42 + wave * 0.46
+		_mote_mat.albedo_color.a = 0.24 + wave * 0.22
 
 
 func _on_body_entered(body: Node3D) -> void:

@@ -25,7 +25,7 @@ const PARALLAX_KITS: Dictionary = {
 	"res://assets/textures/backgrounds/bg_l1_pier_nine.png": {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l01_harbor_mid.png",
-		"fg": PX_DIR + "px_l01_harbor_fg.png",
+		"fg": "",
 		"mid_y": 2.1,
 		"mid_alpha": 1.0,
 	},
@@ -37,7 +37,7 @@ const PARALLAX_KITS: Dictionary = {
 	"res://assets/textures/backgrounds/bg_l2_cairo_museum.png": {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l02_museum_mid.png",
-		"fg": PX_DIR + "px_l02_museum_fg.png",
+		"fg": "",
 		"mid_y": 3.4,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.62, 0.66, 0.76, 1.0),
@@ -45,14 +45,14 @@ const PARALLAX_KITS: Dictionary = {
 	"res://assets/textures/backgrounds/bg_l3_viaduct_chase.png": {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l03_viaduct_mid.png",
-		"fg": PX_DIR + "px_l03_viaduct_fg.png",
+		"fg": "",
 		"mid_y": 1.4,
 		"mid_alpha": 1.0,
 	},
 	"res://assets/textures/backgrounds/bg_l4_auction_ship.png": {
 		"sky": PX_DIR + "px_sky_cairo_night.png",
 		"mid": PX_DIR + "px_l04_ship_mid.png",
-		"fg": PX_DIR + "px_l04_ship_fg.png",
+		"fg": "",
 		"mid_y": 2.0,
 		"mid_alpha": 1.0,
 	},
@@ -64,7 +64,7 @@ const PARALLAX_KITS: Dictionary = {
 	"res://assets/textures/backgrounds/bg_l5_bent_pyramid.png": {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l05_bent_exterior_mid.png",
-		"fg": PX_DIR + "px_l05_pyramid_fg.png",
+		"fg": "",
 		"mid_y": 2.2,
 		"mid_alpha": 1.0,
 	},
@@ -112,7 +112,7 @@ const PARALLAX_KITS: Dictionary = {
 	"res://assets/textures/backgrounds/bg_l10_aswan_quarry.png": {
 		"sky": PX_DIR + "px_sky_dahshur_dusk.png",
 		"mid": PX_DIR + "px_l09_quarry_mid.png",
-		"fg": PX_DIR + "px_l09_quarry_fg.png",
+		"fg": "",
 		"mid_y": 2.0,
 		"mid_alpha": 1.0,
 	},
@@ -162,7 +162,7 @@ const PARALLAX_KITS: Dictionary = {
 	"res://assets/textures/backgrounds/bg_l19_broken_seal.png": {
 		"sky": PX_DIR + "px_sky_sinai_night.png",
 		"mid": PX_DIR + "px_l15_shrine_mid.png",
-		"fg": PX_DIR + "px_l15_shrine_fg.png",
+		"fg": "",
 		"mid_y": 3.2,
 		"mid_alpha": 1.0,
 		"sky_tint": Color(0.26, 0.34, 0.38, 1.0),

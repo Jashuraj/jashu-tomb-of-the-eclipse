@@ -765,7 +765,8 @@ func _build_gates_levers_puzzles() -> void:
 			sp.pixel_size = 0.0066
 			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 			sp.position = Vector3(0.0, 0.05 if not is_tomb else -0.01, 0.0)
-			sp.rotation_degrees.y = -80.0 if is_tomb else -74.0
+			sp.rotation_degrees.y = -36.0 if is_tomb else -30.0
+			sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			body.add_child(sp)
 			for c: Node in body.get_children():
 				if c is MeshInstance3D:
@@ -2074,7 +2075,7 @@ func _build_exit_marker() -> void:
 		for c: Node in arch.get_children():
 			if c is MeshInstance3D:
 				(c as MeshInstance3D).visible = false
-	_add_sign("ExitSign", "FINISH ->" if is_finale else "EXIT ->", Vector3(exit_x, exit_y + exit_h * 0.5 + 0.55, -0.3), Color(0.98, 0.88, 0.44))
+	_add_sign("ExitSign", "FINISH ->" if is_finale else "EXIT ->", Vector3(exit_x, exit_y + exit_h * 0.30, -0.25), Color(0.98, 0.88, 0.44))
 
 
 func _build_zone_lights() -> void:
@@ -2311,7 +2312,8 @@ func _refresh_contextual_prompt() -> void:
 		interact_btn.visible = false
 	else:
 		interact_btn.visible = true
-		interact_btn.text = "[E] " + str(chosen.get("label", "INTERACT"))
+		var touch_on: bool = hud != null and hud.is_touch_hud_active()
+		interact_btn.text = ("TAP — " if touch_on else "[E] ") + str(chosen.get("label", "INTERACT"))
 
 
 func trigger_active_interaction() -> void:

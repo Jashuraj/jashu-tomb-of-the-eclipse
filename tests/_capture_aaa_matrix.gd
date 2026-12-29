@@ -29,15 +29,18 @@ func _ready() -> void:
 	call_deferred("_run")
 
 
-func _parse_range() -> Vector2i:
+func _parse_args() -> Dictionary:
 	var lo: int = 1
 	var hi: int = 16
+	var mobile_only: bool = false
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--from="):
 			lo = clampi(int(a.substr(7)), 1, 16)
 		elif a.begins_with("--to="):
 			hi = clampi(int(a.substr(5)), 1, 16)
-	return Vector2i(lo, hi)
+		elif a == "--mobile-only":
+			mobile_only = true
+	return {"lo": lo, "hi": hi, "mobile_only": mobile_only}
 
 
 func _wait_frames(n: int) -> void:
@@ -100,7 +103,9 @@ func _pick_encounter_x(lvl: Node, fallback_x: float) -> float:
 func _run() -> void:
 	var abs_dir: String = ProjectSettings.globalize_path(OUT_DIR)
 	DirAccess.make_dir_recursive_absolute(abs_dir)
-	var rng: Vector2i = _parse_range()
+	var opts: Dictionary = _parse_args()
+	var rng := Vector2i(int(opts["lo"]), int(opts["hi"]))
+	var mobile_only: bool = bool(opts["mobile_only"])
 
 	var save_backup: Dictionary = SaveManager.current_data.duplicate(true)
 	SaveManager.current_data = SaveManager.create_default_save_data()
@@ -150,9 +155,39 @@ func _run() -> void:
 			await _wait_frames(3)
 			continue
 
-		# 1. Establishing shot
-		p.global_position = Vector3(p.global_position.x + 2.5, maxf(p.global_position.y, 0.35), 0.0)
+		# 1. Establishing shot (settle grounded to avoid drop-landing dust puff).
+		if mobile_only:
+			if hud != null:
+				var exit_xm: float = float(lvl.get("exit_x")) if "exit_x" in lvl else 220.0
+				if num == 1:
+					exit_xm = 282.0
+				elif num == 2:
+					exit_xm = 246.5
+				p.global_position = Vector3(maxf(10.0, exit_xm - 6.5), 0.08, 0.0)
+				p.velocity = Vector3.ZERO
+				p.facing = 1
+				var prev_forced: bool = GameManager.touch_hud_forced
+				if not GameManager.touch_hud_forced:
+					GameManager.toggle_touch_hud_override()
+				hud._refresh_touch_visibility()
+				hud._apply_safe_area_margins()
+				hud.hide_boss_bar()
+				await _wait_frames(18)
+				_settle_camera(p)
+				var mfile: String = "l%02d_mobile_19_5_9.png" % num
+				await _save_shot(mfile)
+				print("CAPTURED MOBILE %s %dx%d" % [mfile, get_viewport().get_texture().get_image().get_width(), get_viewport().get_texture().get_image().get_height()])
+				if GameManager.touch_hud_forced != prev_forced:
+					GameManager.toggle_touch_hud_override()
+				hud._refresh_touch_visibility()
+			lvl.queue_free()
+			await _wait_frames(4)
+			continue
+
+		p.global_position = Vector3(p.global_position.x + 2.5, 0.06, 0.0)
+		p.velocity = Vector3.ZERO
 		p.facing = 1
+		await _wait_frames(22)
 		_settle_camera(p)
 		var f1: String = "l%02d_01_establish.png" % num
 		await _save_shot(f1)
@@ -184,45 +219,34 @@ func _run() -> void:
 		if num == 1:
 			exit_x_val = 282.0
 		elif num == 2:
-			exit_x_val = 253.0
+			exit_x_val = 246.5
 		var enc_x: float = _pick_encounter_x(lvl, exit_x_val * 0.55)
 		p.active_lane = 0
-		p.global_position = Vector3(clampf(enc_x, 8.0, exit_x_val - 4.0), 0.35, 0.0)
+		p.global_position = Vector3(clampf(enc_x, 8.0, exit_x_val - 4.0), 0.06, 0.0)
 		p.velocity = Vector3.ZERO
 		p.facing = 1
+		await _wait_frames(22)
 		_settle_camera(p)
 		var f3: String = "l%02d_03_encounter.png" % num
 		await _save_shot(f3)
 		var lights_3: int = _count_visible_omni_lights(lvl)
 
 		# 4. Exit / story / landmark shot
-		var ex_pos_x: float = maxf(10.0, exit_x_val - 6.5)
-		p.global_position = Vector3(ex_pos_x, 0.45, 0.0)
+		var ex_pos_x: float = maxf(10.0, exit_x_val - 5.5)
+		if num == 2:
+			ex_pos_x = 244.5
+		p.global_position = Vector3(ex_pos_x, 0.06, 0.0)
 		p.velocity = Vector3.ZERO
 		p.facing = 1
+		if hud != null:
+			hud.hide_boss_bar()
+		await _wait_frames(22)
 		_settle_camera(p)
 		var f4: String = "l%02d_04_exit.png" % num
 		await _save_shot(f4)
 		var lights_4: int = _count_visible_omni_lights(lvl)
 
-		# Mobile 19.5:9 safe-area + F4 touch HUD shots on L01 and L10.
-		var mobile_file: String = ""
-		if (num == 1 or num == 10 or num == 16) and hud != null:
-			var orig_sz: Vector2i = DisplayServer.window_get_size()
-			var prev_forced: bool = GameManager.touch_hud_forced
-			DisplayServer.window_set_size(Vector2i(1170, 540))
-			if not GameManager.touch_hud_forced:
-				GameManager.toggle_touch_hud_override()
-			hud._refresh_touch_visibility()
-			hud._apply_safe_area_margins()
-			_settle_camera(p)
-			mobile_file = "l%02d_mobile_19_5_9.png" % num
-			await _save_shot(mobile_file)
-			if GameManager.touch_hud_forced != prev_forced:
-				GameManager.toggle_touch_hud_override()
-			hud._refresh_touch_visibility()
-			DisplayServer.window_set_size(orig_sz)
-			await _wait_frames(3)
+		var mobile_file: String = ("l%02d_mobile_19_5_9.png" % num) if (num == 1 or num == 10 or num == 16) else ""
 
 		var lvl_key: String = "L%02d" % num
 		(all_metrics["levels"] as Dictionary)[lvl_key] = {

@@ -75,8 +75,8 @@ func _ready() -> void:
 		d_sb.texture_margin_bottom = 24.0
 		d_sb.content_margin_left = 34.0
 		d_sb.content_margin_right = 32.0
-		d_sb.content_margin_top = 14.0
-		d_sb.content_margin_bottom = 14.0
+		d_sb.content_margin_top = 26.0
+		d_sb.content_margin_bottom = 20.0
 		_card_egypt_style = d_sb
 		var p_sb := StyleBoxTexture.new()
 		p_sb.texture = d_tex
@@ -86,8 +86,8 @@ func _ready() -> void:
 		p_sb.texture_margin_bottom = 20.0
 		p_sb.content_margin_left = 36.0
 		p_sb.content_margin_right = 36.0
-		p_sb.content_margin_top = 18.0
-		p_sb.content_margin_bottom = 18.0
+		p_sb.content_margin_top = 28.0
+		p_sb.content_margin_bottom = 24.0
 		_pill_style = p_sb as StyleBox
 	else:
 		_card_egypt_style = _card_minimal_style
