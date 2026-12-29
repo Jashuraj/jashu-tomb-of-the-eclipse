@@ -135,6 +135,17 @@ var _ledge_grabbed_frame: int = -1
 var _ledge_regrab_cooldown: float = 0.0
 var _ledge_bob_time: float = 0.0
 var _ledge_blocked_prompt_timer: float = 0.0
+var _ledge_visual_y_offset: float = 0.0
+var _ledge_transfer_active: bool = false
+var _ledge_transfer_timer: float = 0.0
+var _ledge_transfer_start: Vector3 = Vector3.ZERO
+var _ledge_transfer_target: Vector3 = Vector3.ZERO
+var _ledge_transfer_target_ledge: ClimbableLedge = null
+var _ledge_transfer_arrival_x: float = 0.0
+var camera_min_x: float = -INF
+var camera_max_x: float = INF
+var camera_min_y: float = -INF
+var camera_max_y: float = INF
 var _mantle_active: bool = false
 var _mantle_timer: float = 0.0
 var _mantle_start: Vector3 = Vector3.ZERO
@@ -442,6 +453,10 @@ func _load_ledge_animations(sf: SpriteFrames, base_anims: Dictionary, add_base_c
 		var f_drop: Array = base_anims["fall"]["frames"] if base_anims.has("fall") else []
 		if not f_drop.is_empty():
 			add_base_cells.call(&"ledge_drop", f_drop, 10.0, false)
+	if not sf.has_animation(&"ledge_corner_transfer"):
+		var f_ct: Array = [base_anims["wall_run"]["frames"][0]] if base_anims.has("wall_run") else (base_anims["fall"]["frames"] if base_anims.has("fall") else [])
+		if not f_ct.is_empty():
+			add_base_cells.call(&"ledge_corner_transfer", f_ct, 10.0, false)
 
 
 func _build_placeholder_frames(sheet: Texture2D) -> SpriteFrames:
@@ -833,9 +848,10 @@ func _update_visual_juice(delta: float) -> void:
 	# Anchor normalized scale + lean strictly at Jashu's boot baseline without moving physics collider.
 	sprite.scale = Vector3(eff_sx, eff_sy, 1.0)
 	sprite.rotation = Vector3(0.0, 0.0, _visual_lean_rad)
+	var extra_y: float = _ledge_visual_y_offset if (_is_ledge_hanging or _mantle_active or _ledge_transfer_active) else 0.0
 	sprite.position = Vector3(
 		-BASE_SPRITE_Y * eff_sy * sin(_visual_lean_rad),
-		BOOT_BASELINE_OFFSET_Y + BASE_SPRITE_Y * eff_sy * cos(_visual_lean_rad) + bob_y,
+		BOOT_BASELINE_OFFSET_Y + BASE_SPRITE_Y * eff_sy * cos(_visual_lean_rad) + bob_y + extra_y,
 		visual_z
 	)
 	if _carry_socket != null:
@@ -1040,6 +1056,10 @@ func attach_to_ledge(ledge: ClimbableLedge, hang_x: float = NAN) -> bool:
 	_ledge_grabbed_frame = Engine.get_physics_frames()
 	_ledge_bob_time = 0.0
 	_ledge_blocked_prompt_timer = 0.0
+	_ledge_visual_y_offset = 0.0
+	_ledge_transfer_active = false
+	_ledge_transfer_target_ledge = null
+	active_lane = 1 if absf(ledge.safe_stand_z - tuning.lane_back_z) < absf(ledge.safe_stand_z - tuning.lane_front_z) else 0
 	_ledge_hang_x = ledge.clamp_hang_x(global_position.x if is_nan(hang_x) else hang_x)
 	global_position = ledge.get_hang_pos(_ledge_hang_x)
 	velocity = Vector3.ZERO
@@ -1057,7 +1077,7 @@ func attach_to_ledge(ledge: ClimbableLedge, hang_x: float = NAN) -> bool:
 
 
 func _try_catch_ledge() -> bool:
-	if _is_ledge_hanging or _mantle_active or _active_chain != null or _ledge_regrab_cooldown > 0.0:
+	if _is_ledge_hanging or _mantle_active or _ledge_transfer_active or _active_chain != null or _ledge_regrab_cooldown > 0.0 or is_carrying_item():
 		return false
 	if is_on_floor() or _dodge_timer > 0.0 or _overlapping_ledges.is_empty():
 		return false
@@ -1083,9 +1103,31 @@ func _try_catch_ledge() -> bool:
 
 
 func _process_ledge_hang(delta: float) -> void:
+	if _ledge_transfer_active:
+		_ledge_transfer_timer += delta
+		var tr_t: float = clampf(_ledge_transfer_timer / 0.14, 0.0, 1.0)
+		var tr_eased: float = 1.0 - pow(1.0 - tr_t, 3.0)
+		global_position = _ledge_transfer_start.lerp(_ledge_transfer_target, tr_eased)
+		velocity = Vector3.ZERO
+		_ledge_visual_y_offset = 0.0
+		_set_state(&"ledge_corner_transfer")
+		if tr_t >= 1.0:
+			var next_lg: ClimbableLedge = _ledge_transfer_target_ledge
+			var arr_x: float = _ledge_transfer_arrival_x
+			_ledge_transfer_active = false
+			_ledge_transfer_target_ledge = null
+			if next_lg != null and is_instance_valid(next_lg):
+				attach_to_ledge(next_lg, arr_x)
+			else:
+				_is_ledge_hanging = false
+				_active_ledge = null
+				_ledge_state = &""
+		return
+
 	if _active_ledge == null or not is_instance_valid(_active_ledge):
 		_is_ledge_hanging = false
 		_mantle_active = false
+		_ledge_visual_y_offset = 0.0
 		_ledge_state = &""
 		ledge_state_changed.emit(&"", false)
 		return
@@ -1102,14 +1144,14 @@ func _process_ledge_hang(delta: float) -> void:
 		)
 		velocity = Vector3.ZERO
 		# Keep gripping hands visually anchored near the chalk bar while shoulders pull up and over.
-		var hand_anchor_bias: float = -0.50 * sin(t * PI)
-		sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y + hand_anchor_bias
+		_ledge_visual_y_offset = -0.50 * sin(t * PI)
 		var z_blend: float = smoothstep(0.75, 1.0, t)
 		sprite.position.z = lerpf(_active_ledge.hang_visual_z_offset, 0.0, z_blend)
 		_set_state(&"ledge_pull_up")
 		if t >= 1.0:
 			var finished_ledge: ClimbableLedge = _active_ledge
 			global_position = _mantle_target
+			_ledge_visual_y_offset = 0.0
 			sprite.position.z = 0.0
 			_mantle_active = false
 			_is_ledge_hanging = false
@@ -1170,8 +1212,7 @@ func _process_ledge_hang(delta: float) -> void:
 		_set_state(&"ledge_hang")
 
 	global_position = _active_ledge.get_hang_pos(_ledge_hang_x)
-	var bob: float = sin(_ledge_bob_time * 3.2) * 0.025 if _ledge_state == &"ledge_hang" else sin(_ledge_bob_time * 12.0) * 0.03
-	sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y + bob
+	_ledge_visual_y_offset = sin(_ledge_bob_time * 3.2) * 0.025 if _ledge_state == &"ledge_hang" else sin(_ledge_bob_time * 12.0) * 0.03
 	sprite.position.z = _active_ledge.hang_visual_z_offset
 	_refresh_context_prompt()
 
@@ -1202,9 +1243,9 @@ func _drop_from_ledge() -> void:
 	_mantle_active = false
 	_active_ledge = null
 	_ledge_state = &"ledge_drop"
+	_ledge_visual_y_offset = 0.0
 	_ledge_regrab_cooldown = LEDGE_REGRAB_COOLDOWN
 	velocity = Vector3(0.0, -2.2, 0.0)
-	sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y
 	sprite.position.z = 0.0
 	if is_instance_valid(prev):
 		prev.notify_dropped()
@@ -1219,7 +1260,16 @@ func _transfer_to_connected_ledge(target: ClimbableLedge, arrival_x: float) -> v
 	var prev: ClimbableLedge = _active_ledge
 	if prev != null and is_instance_valid(prev):
 		prev.set_active_highlight(false)
-	attach_to_ledge(target, arrival_x)
+	var clamped_x: float = target.clamp_hang_x(arrival_x)
+	_ledge_transfer_active = true
+	_ledge_transfer_timer = 0.0
+	_ledge_transfer_start = global_position
+	_ledge_transfer_target = target.get_hang_pos(clamped_x)
+	_ledge_transfer_target_ledge = target
+	_ledge_transfer_arrival_x = clamped_x
+	_ledge_state = &"ledge_corner_transfer"
+	_set_state(&"ledge_corner_transfer")
+	ledge_state_changed.emit(&"ledge_corner_transfer", true)
 
 
 func _transfer_to_connected_chain() -> bool:
@@ -1229,19 +1279,26 @@ func _transfer_to_connected_chain() -> bool:
 		return false
 	var ch: ChainTraversal = _active_ledge.connected_chain
 	var hand_y: float = global_position.y + ClimbableLedge.HAND_OFFSET_Y
-	var chain_top_y: float = ch.global_position.y
-	var chain_bottom_y: float = chain_top_y - ch.length_m
-	if absf(global_position.x - ch.global_position.x) > 3.2:
-		return false
-	if hand_y < chain_bottom_y - 1.2 or hand_y > chain_top_y + 0.6:
-		return false
+	if ch.variant == ChainTraversal.ChainVariant.HORIZONTAL:
+		var min_cx: float = ch.global_position.x - 1.2
+		var max_cx: float = ch.global_position.x + ch.length_m + 1.2
+		if global_position.x < min_cx or global_position.x > max_cx or absf(hand_y - ch.global_position.y) > 2.2:
+			return false
+	else:
+		var chain_top_y: float = ch.global_position.y
+		var chain_bottom_y: float = chain_top_y - ch.length_m
+		if absf(global_position.x - ch.global_position.x) > 3.2:
+			return false
+		if hand_y < chain_bottom_y - 1.2 or hand_y > chain_top_y + 0.6:
+			return false
 	var prev: ClimbableLedge = _active_ledge
 	_is_ledge_hanging = false
 	_mantle_active = false
+	_ledge_transfer_active = false
+	_ledge_visual_y_offset = 0.0
 	_active_ledge = null
 	_ledge_state = &""
 	_ledge_regrab_cooldown = LEDGE_REGRAB_COOLDOWN
-	sprite.position.y = BASE_SPRITE_Y + BOOT_BASELINE_OFFSET_Y
 	sprite.position.z = 0.0
 	if is_instance_valid(prev):
 		prev.set_active_highlight(false)
@@ -1539,7 +1596,13 @@ func release_jump() -> void:
 
 
 func request_dodge() -> void:
-	if _is_ledge_hanging or _mantle_active:
+	if _is_dead:
+		return
+	if _is_ledge_hanging and not _mantle_active and not _ledge_transfer_active:
+		if Engine.get_physics_frames() != _ledge_grabbed_frame and _active_ledge != null and is_instance_valid(_active_ledge) and _active_ledge.allow_drop:
+			_drop_from_ledge()
+		return
+	if _mantle_active or _ledge_transfer_active:
 		return
 	if _is_lane_hopping or _dodge_timer > 0.0 or _dodge_cooldown > 0.0:
 		return
@@ -2520,6 +2583,10 @@ func _update_camera(delta: float) -> void:
 		global_position.y + tuning.camera_y_offset,
 		target_z
 	)
+	if is_finite(camera_min_x) and is_finite(camera_max_x) and camera_max_x >= camera_min_x:
+		target_pos.x = clampf(target_pos.x, camera_min_x, camera_max_x)
+	if is_finite(camera_min_y) and is_finite(camera_max_y) and camera_max_y >= camera_min_y:
+		target_pos.y = clampf(target_pos.y, camera_min_y, camera_max_y)
 	var wx: float = 1.0 - exp(-tuning.camera_damp_weight * delta)
 	var wy: float = 1.0 - exp(-4.5 * delta)
 	var wz: float = 1.0 - exp(-5.5 * delta)

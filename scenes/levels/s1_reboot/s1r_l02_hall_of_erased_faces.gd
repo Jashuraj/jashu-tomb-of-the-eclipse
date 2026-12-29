@@ -144,6 +144,8 @@ func _ready() -> void:
 	hud.set_coins_label_mode(true)
 	player.gold = SaveManager.get_coins()
 	player.gold_changed.emit(player.gold)
+	player.camera_min_x = 5.5
+	player.camera_max_x = 249.5
 	player.died.connect(_on_player_died)
 	EclipseAAATheme.style_primary_button(interact_btn)
 	EclipseAAATheme.style_header(status_label, 14, EclipseAAATheme.GOLD_BRIGHT)
@@ -1437,6 +1439,7 @@ func respawn_at_active_checkpoint() -> void:
 	CheckpointManager.respawn_player(player, 2, DEFAULT_SPAWN, 1.0)
 	if encounter_cleared and _intruder_return_door != null:
 		_intruder_return_door.collision_layer = 0
+		_intruder_return_door.position.y = 6.2
 	_death_shown = false
 	GameManager.unlock_death_lock()
 	var ols_r: Node = get_node_or_null("/root/OnlineLeaderboardService")
@@ -1451,7 +1454,9 @@ func complete_level() -> void:
 	level_completed = true
 	CheckpointManager.clear_level_checkpoints(2, false)
 	AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
-	SaveManager.record_level_complete(1, 2, 0, 0, [], "S")
+	var rank_l02: String = "S" if (player != null and player.hp >= int(round(player.max_hp * 0.75))) else "A"
+	var earned_l02: int = maxi(0, player.gold - SaveManager.get_coins()) if player != null else 0
+	SaveManager.record_level_complete(1, 2, earned_l02, int(SaveManager.current_data.get("scarab_shards", 0)), GameManager.current_mind_lie_ids, rank_l02)
 	var ols_c: Node = get_node_or_null("/root/OnlineLeaderboardService")
 	if ols_c != null:
 		ols_c.call(&"notify_level_completed", 2, false)

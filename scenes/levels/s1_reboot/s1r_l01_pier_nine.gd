@@ -162,6 +162,8 @@ func _ready() -> void:
 	player.gold_changed.emit(player.gold)
 	_checkpoint_pos = DEFAULT_SPAWN
 	player.global_position = _checkpoint_pos
+	player.camera_min_x = 5.5
+	player.camera_max_x = 278.5
 	player.died.connect(_on_player_died)
 	EclipseAAATheme.style_primary_button(interact_btn)
 	interact_btn.focus_mode = Control.FOCUS_NONE
@@ -1316,7 +1318,7 @@ func is_opening_comic_active() -> bool:
 
 
 func _get_interact_label() -> String:
-	if hud != null and hud.has_method(&"is_touch_controls_visible") and bool(hud.call(&"is_touch_controls_visible")):
+	if hud != null and hud.has_method(&"is_touch_hud_active") and bool(hud.call(&"is_touch_hud_active")):
 		return "TAP"
 	if InputMap.has_action(&"interact"):
 		for ev: InputEvent in InputMap.action_get_events(&"interact"):
@@ -1563,10 +1565,13 @@ func respawn_at_active_checkpoint() -> void:
 		_crate_09_root.global_position = spawn_pos + Vector3(0.75, -0.24, -0.15)
 	if (combat1_cleared or GameManager.is_gate_opened("deck_combat_gate")) and _deck_combat_gate != null:
 		_deck_combat_gate.collision_layer = 0
+		_deck_combat_gate.position.y = 6.2
 	if (seal_inspected or GameManager.is_gate_opened("hold_exit_gate")) and _hold_exit_gate != null:
 		_hold_exit_gate.collision_layer = 0
+		_hold_exit_gate.position.y = 6.2
 	if (extraction_started or GameManager.is_gate_opened("extract_gate")) and _extract_gate != null:
 		_extract_gate.collision_layer = 0
+		_extract_gate.position.y = 6.2
 	_death_shown = false
 	GameManager.unlock_death_lock()
 	var ols_r: Node = get_node_or_null("/root/OnlineLeaderboardService")
@@ -1586,7 +1591,7 @@ func complete_level() -> void:
 	CheckpointManager.clear_level_checkpoints(1, false)
 	AudioManager.set_harbor_alarm(false)
 	AudioManager.play_sfx(&"ui_click", 0.02, -4.0)
-	SaveManager.record_level_complete(1, 1, 0, 0, [], "S" if timer_failures == 0 else "A")
+	SaveManager.record_level_complete(1, 1, maxi(0, player.gold - SaveManager.get_coins()) if player != null else 0, int(SaveManager.current_data.get("scarab_shards", 0)), GameManager.current_mind_lie_ids, "S" if timer_failures == 0 else "A")
 	var ols_c: Node = get_node_or_null("/root/OnlineLeaderboardService")
 	if ols_c != null:
 		ols_c.call(&"notify_level_completed", 1, false)

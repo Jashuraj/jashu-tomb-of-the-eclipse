@@ -182,6 +182,9 @@ var _banner_minimal_sb: StyleBox = null
 var _last_mag: int = 12
 var _last_reserve: int = 36
 var _last_reloading: bool = false
+var _tex_hp_mask_cache: Texture2D = null
+var _tex_luc_mask_cache: Texture2D = null
+var _gun_parry_bound_player: JashuPlayer = null
 var _crest_emblem: TextureRect = null
 var _boss_crest_emblem: TextureRect = null
 var _top_align_spacer: Control = null
@@ -574,7 +577,9 @@ func _sync_noir_bar_fx() -> void:
 			_hp_liquid_mat.set_shader_parameter("bevel_px", 0.0)
 			_hp_liquid_mat.set_shader_parameter("use_mask", 1.0 if use_eg_hp_mask else 0.0)
 			if use_eg_hp_mask:
-				_hp_liquid_mat.set_shader_parameter("mask_tex", load(TEX_HUD_HP_MASK) as Texture2D)
+				if _tex_hp_mask_cache == null:
+					_tex_hp_mask_cache = load(TEX_HUD_HP_MASK) as Texture2D
+				_hp_liquid_mat.set_shader_parameter("mask_tex", _tex_hp_mask_cache)
 	if _luc_fog_rect != null:
 		_luc_fog_rect.visible = active and (luc_ratio > 0.002)
 		var use_eg_luc_mask: bool = (_hud_style == "egyptian") and ResourceLoader.exists(TEX_HUD_LUC_MASK)
@@ -602,7 +607,9 @@ func _sync_noir_bar_fx() -> void:
 			_luc_fog_mat.set_shader_parameter("bevel_px", 0.0)
 			_luc_fog_mat.set_shader_parameter("use_mask", 1.0 if use_eg_luc_mask else 0.0)
 			if use_eg_luc_mask:
-				_luc_fog_mat.set_shader_parameter("mask_tex", load(TEX_HUD_LUC_MASK) as Texture2D)
+				if _tex_luc_mask_cache == null:
+					_tex_luc_mask_cache = load(TEX_HUD_LUC_MASK) as Texture2D
+				_luc_fog_mat.set_shader_parameter("mask_tex", _tex_luc_mask_cache)
 	if _hp_trail_overlay != null:
 		_hp_trail_overlay.visible = not (_hud_style == "egyptian" and ResourceLoader.exists(TEX_HUD_HP_MASK))
 	if _boss_liquid_rect != null:
@@ -924,7 +931,7 @@ func _apply_hud_style(style_id: String) -> void:
 	var icon_hover: StyleBoxFlat = EclipseAAATheme.make_button_style(Color(0.88, 0.72, 0.32, 0.18), EclipseAAATheme.GOLD_BRIGHT, 1, 2.0, 2.0) if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.140, 0.118, 0.078, 0.96), EclipseAAATheme.GOLD_BRIGHT, 1, pad_val, pad_val)
 	var icon_press: StyleBoxFlat = EclipseAAATheme.make_button_style(Color(0.95, 0.78, 0.36, 0.30), EclipseAAATheme.GOLD_BRIGHT, 1, 2.0, 2.0) if use_gold_btns else EclipseAAATheme.make_button_style(Color(0.200, 0.160, 0.090, 0.98), EclipseAAATheme.GOLD_BRIGHT, 1, pad_val, pad_val)
 	for b: Button in [settings_btn, pause_btn, map_btn]:
-		b.custom_minimum_size = Vector2(44.0, 44.0) if use_gold_btns else (Vector2(32.0, 32.0) if use_noir else Vector2(36.0, 36.0))
+		b.custom_minimum_size = Vector2(56.0, 56.0)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 		b.add_theme_stylebox_override("normal", icon_idle)
@@ -1109,8 +1116,16 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
+func _on_gun_parry_fired(_target_name: String) -> void:
+	pulse_parry_flash()
+
+
 func bind_player(player: JashuPlayer) -> void:
+	if _gun_parry_bound_player != null and is_instance_valid(_gun_parry_bound_player):
+		if _gun_parry_bound_player.has_signal(&"gun_parry_fired") and _gun_parry_bound_player.is_connected(&"gun_parry_fired", _on_gun_parry_fired):
+			_gun_parry_bound_player.disconnect(&"gun_parry_fired", _on_gun_parry_fired)
 	_player = player
+	_gun_parry_bound_player = player
 	_player.health_changed.connect(_on_health_changed)
 	_player.lucidity_changed.connect(_on_lucidity_changed)
 	_player.gold_changed.connect(_on_gold_changed)
@@ -1119,8 +1134,8 @@ func bind_player(player: JashuPlayer) -> void:
 	_player.context_prompt_changed.connect(_on_context_prompt_changed)
 	_player.reticle_updated.connect(_on_reticle_updated)
 	_player.weight_shift_changed.connect(_on_weight_shift_changed)
-	if _player.has_signal(&"gun_parry_fired"):
-		_player.connect(&"gun_parry_fired", func(_target_name: String) -> void: pulse_parry_flash())
+	if _player.has_signal(&"gun_parry_fired") and not _player.is_connected(&"gun_parry_fired", _on_gun_parry_fired):
+		_player.connect(&"gun_parry_fired", _on_gun_parry_fired)
 	_player.emit_all_hud_signals()
 	_on_lives_changed(GameManager.lives, GameManager.MAX_LIVES)
 
@@ -1284,7 +1299,9 @@ func _position_boss_bar_top_center(vp_w: float) -> void:
 	if banner_panel != null and banner_panel.size.x > 40.0:
 		center_x = banner_panel.get_global_rect().get_center().x
 		top_y = maxf(top_y, banner_panel.get_global_rect().end.y + 4.0)
-	center_x = clampf(center_x, boss_w * 0.5 + 16.0, vp_w - boss_w * 0.5 - 16.0)
+	var ins: Vector4 = SafeAreaHelper.get_insets(get_viewport(), 16.0, 12.0, 16.0, 12.0)
+	top_y = maxf(top_y, ins.y)
+	center_x = clampf(center_x, boss_w * 0.5 + ins.x, vp_w - boss_w * 0.5 - ins.z)
 	var bar_h: float = 92.0 if _hud_style == "egyptian" else 84.0
 	boss_bar_panel.anchor_left = 0.0
 	boss_bar_panel.anchor_right = 0.0
@@ -1417,7 +1434,7 @@ func _capture_touch_defaults() -> void:
 
 func _apply_touch_layout(settings: Dictionary) -> void:
 	var op: float = clampf(float(settings.get("touch_opacity", 0.78)), 0.30, 1.0)
-	var sc: float = clampf(float(settings.get("touch_scale", 1.0)), 0.75, 1.35)
+	var sc: float = clampf(float(settings.get("touch_scale", 1.0)), 1.0, 1.35)
 	var raw_layout: Variant = settings.get("touch_layout", {})
 	var layout: Dictionary = raw_layout if typeof(raw_layout) == TYPE_DICTIONARY else {}
 	var has_custom: bool = not layout.is_empty()
@@ -1464,11 +1481,12 @@ func _apply_touch_layout(settings: Dictionary) -> void:
 			continue
 		if layout.has(cid) and typeof(layout[cid]) == TYPE_DICTIONARY:
 			var entry: Dictionary = layout[cid]
-			var c_sc: float = clampf(float(entry.get("scale", sc)), 0.60, 1.60)
-			var c_op: float = clampf(float(entry.get("opacity", op)), 0.25, 1.0)
 			var base_sz: Vector2 = (_touch_defaults[cid]["size"] as Vector2) if _touch_defaults.has(cid) else c.size
 			if base_sz.x <= 1.0 or base_sz.y <= 1.0:
 				base_sz = c.custom_minimum_size
+			var min_dp_scale: float = maxf(1.0, 56.0 / maxf(1.0, minf(base_sz.x, base_sz.y)))
+			var c_sc: float = clampf(float(entry.get("scale", sc)), min_dp_scale, 1.60)
+			var c_op: float = clampf(float(entry.get("opacity", op)), 0.25, 1.0)
 			var target_center := Vector2(
 				clampf(float(entry.get("nx", 0.5)), 0.05, 0.95) * vp_sz.x,
 				clampf(float(entry.get("ny", 0.5)), 0.08, 0.95) * vp_sz.y
@@ -1534,7 +1552,7 @@ func _detect_touch_platform() -> bool:
 
 func _apply_hud_settings(settings: Dictionary) -> void:
 	_apply_touch_layout(settings)
-	var desired_style: String = str(settings.get("hud_style", "noir"))
+	var desired_style: String = str(settings.get("hud_style", "egyptian"))
 	if desired_style != _hud_style:
 		_apply_hud_style(desired_style)
 	_refresh_touch_visibility()

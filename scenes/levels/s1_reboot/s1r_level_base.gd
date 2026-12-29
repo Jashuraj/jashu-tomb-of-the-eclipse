@@ -207,6 +207,8 @@ func _ready() -> void:
 	hud.set_coins_label_mode(true)
 	player.gold = SaveManager.get_coins()
 	player.gold_changed.emit(player.gold)
+	player.camera_min_x = 5.5
+	player.camera_max_x = maxf(5.5, exit_x - 3.5)
 	player.died.connect(_on_player_died)
 	player.stone_recall_requested.connect(_open_mind_room)
 	DialogueManager.dialogue_started.connect(_on_dialogue_started)
@@ -332,7 +334,7 @@ func _physics_process(delta: float) -> void:
 		_on_pit_fall()
 		return
 
-	if player.global_position.x >= exit_x:
+	if player.global_position.x >= exit_x and absf(player.global_position.y - _floor_top_y_under_x(exit_x)) <= 4.2:
 		_try_complete_at_exit()
 
 
@@ -656,9 +658,26 @@ func _build_traversals() -> void:
 		ledge.position = Vector3(lx, ly, 0.0)
 		ledge.width_m = lw
 		ledge.platform_body = plat
+		if lg.has("approach_side"):
+			ledge.approach_side = int(lg["approach_side"])
+		if lg.has("safe_stand_z"):
+			ledge.safe_stand_z = float(lg["safe_stand_z"])
 		interactables_root.add_child(ledge)
 		ledge_map[lid] = ledge
 		spawned_ledge_count += 1
+
+	for lg_link_raw: Variant in level_data.get("ledges", []):
+		var lg_l: Dictionary = lg_link_raw as Dictionary
+		var src_id: String = str(lg_l.get("id", ""))
+		if not ledge_map.has(src_id):
+			continue
+		var src_lg: ClimbableLedge = ledge_map[src_id] as ClimbableLedge
+		var left_id: String = str(lg_l.get("connected_ledge_left", ""))
+		var right_id: String = str(lg_l.get("connected_ledge_right", ""))
+		if not left_id.is_empty() and ledge_map.has(left_id):
+			src_lg.connected_ledge_left = ledge_map[left_id] as ClimbableLedge
+		if not right_id.is_empty() and ledge_map.has(right_id):
+			src_lg.connected_ledge_right = ledge_map[right_id] as ClimbableLedge
 
 	for ch_raw: Variant in level_data.get("chains", []):
 		var ch: Dictionary = ch_raw as Dictionary
@@ -694,7 +713,12 @@ func _build_traversals() -> void:
 		chain.name = cid
 		chain.position = Vector3(cx, top_y, 0.0)
 		var v_str: String = str(ch.get("variant", "vertical"))
-		chain.variant = ChainTraversal.ChainVariant.HANGING_SWING if v_str == "swing" else ChainTraversal.ChainVariant.VERTICAL
+		if v_str == "swing":
+			chain.variant = ChainTraversal.ChainVariant.HANGING_SWING
+		elif v_str == "horizontal":
+			chain.variant = ChainTraversal.ChainVariant.HORIZONTAL
+		else:
+			chain.variant = ChainTraversal.ChainVariant.VERTICAL
 		chain.length_m = length_m
 		var linked_lid: String = str(ch.get("linked_ledge_id", ""))
 		if not linked_lid.is_empty() and ledge_map.has(linked_lid):
@@ -2539,6 +2563,7 @@ func respawn_at_active_checkpoint() -> void:
 			var g_open: StaticBody3D = _gates[gid] as StaticBody3D
 			if g_open != null:
 				g_open.collision_layer = 0
+				g_open.position.y = float(_gate_base_y.get(gid, g_open.position.y)) + float(_gate_open_offsets.get(gid, 4.6))
 	_death_shown = false
 	GameManager.unlock_death_lock()
 	var ols_r: Node = get_node_or_null("/root/OnlineLeaderboardService")
@@ -2553,7 +2578,9 @@ func complete_level() -> void:
 	level_completed = true
 	# T-034: finale/complete generated stingers were removed; proceed directly to completion persistence.
 	CheckpointManager.clear_level_checkpoints(level_num, false)
-	SaveManager.record_level_complete(1, level_num, 0, int(SaveManager.current_data.get("scarab_shards", 0)), [], "S")
+	var earned_coins: int = maxi(0, player.gold - SaveManager.get_coins()) if player != null else 0
+	var run_rank: String = "S" if (player != null and player.hp >= int(round(player.max_hp * 0.75))) else "A"
+	SaveManager.record_level_complete(1, level_num, earned_coins, int(SaveManager.current_data.get("scarab_shards", 0)), GameManager.current_mind_lie_ids, run_rank)
 	var ols_c: Node = get_node_or_null("/root/OnlineLeaderboardService")
 	if ols_c != null:
 		ols_c.call(&"notify_level_completed", level_num, _shard_collected)

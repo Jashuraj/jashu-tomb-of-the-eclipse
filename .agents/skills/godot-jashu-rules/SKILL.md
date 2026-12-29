@@ -11,7 +11,7 @@ description: Hard rules for Jashu: Tomb of the Eclipse in Godot 4.7.2 (Compatibi
 - Characters: All gameplay `Sprite3D` / `AnimatedSprite3D` nodes must set `alpha_cut = ALPHA_CUT_DISCARD`, `cast_shadow = SHADOW_CASTING_SETTING_ON`, and `pixel_size = 0.008`.
 - 2.5D lanes: Lock player to `Z = 0.0` (Layer 1) or `Z = -4.0` (Layer 2).
 - HUD: Root `SafeAreaHUD` uses `DisplayServer.get_display_safe_area()`. Non-interactive containers/labels/bars/spacers must use `MOUSE_FILTER_IGNORE`. Update HUD via signals only, never polling player state in `_process()`.
-- Touch: Buttons >= 56x56 dp with multi-touch pointer-index handling alongside `VirtualJoystick`. `F4` toggles touch HUD on PC for inspection.
+- Touch: Direct-action `TouchDirectionPad` + multi-touch `TouchActionButton` controls >= 56x56 dp (zero virtual joystick). `F4` toggles touch HUD on PC for inspection.
 - Hit-stop: Always use `ignore_time_scale = true` on `SceneTree.create_timer(...)` and restore `Engine.time_scale = 1.0` on exit.
 - Public titles (spoiler-free): Game = `JASHU: TOMB OF THE ECLIPSE`, S1 = `The Second Crown`, S2 = `Forty-Seven Days` (never expose private dev arc name in UI), S3 = `Twelve Hours of Silence`.
 - Hygiene: Never edit `.godot/` or `*.uid` files manually. Commit `*.uid` files to Git.

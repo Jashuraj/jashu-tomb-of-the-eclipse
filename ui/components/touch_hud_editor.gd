@@ -115,7 +115,7 @@ func _init_working_layout() -> void:
 				var rd: Dictionary = raw
 				entry["nx"] = clampf(float(rd.get("nx", entry["nx"])), 0.05, 0.95)
 				entry["ny"] = clampf(float(rd.get("ny", entry["ny"])), 0.08, 0.95)
-				entry["scale"] = clampf(float(rd.get("scale", entry["scale"])), 0.60, 1.60)
+				entry["scale"] = clampf(float(rd.get("scale", entry["scale"])), 1.0, 1.60)
 				entry["opacity"] = clampf(float(rd.get("opacity", entry["opacity"])), 0.25, 1.0)
 		_working_layout[cid] = entry
 
@@ -194,7 +194,7 @@ func _build_ui() -> void:
 	sliders.add_child(sz_lbl)
 
 	_size_slider = HSlider.new()
-	_size_slider.min_value = 0.60
+	_size_slider.min_value = 1.0
 	_size_slider.max_value = 1.60
 	_size_slider.step = 0.05
 	_size_slider.value = 1.0
@@ -301,7 +301,7 @@ func _get_ctrl_rect(d: Dictionary) -> Rect2:
 	var vp_sz: Vector2 = _get_vp_size()
 	var cid: String = str(d["id"])
 	var entry: Dictionary = _working_layout.get(cid, {})
-	var sc: float = clampf(float(entry.get("scale", 1.0)), 0.60, 1.60)
+	var sc: float = clampf(float(entry.get("scale", 1.0)), 1.0, 1.60)
 	var draw_sz: Vector2 = (d["base_size"] as Vector2) * sc
 	var center := Vector2(float(entry.get("nx", d["nx"])) * vp_sz.x, float(entry.get("ny", d["ny"])) * vp_sz.y)
 	return Rect2(center - draw_sz * 0.5, draw_sz)
@@ -326,7 +326,7 @@ func _sync_toolbar_to_selected() -> void:
 	if _selected_lbl != null:
 		_selected_lbl.text = "SELECTED: %s" % label_txt
 	if _size_slider != null:
-		var sc: float = clampf(float(entry.get("scale", 1.0)), 0.60, 1.60)
+		var sc: float = clampf(float(entry.get("scale", 1.0)), 1.0, 1.60)
 		_size_slider.set_value_no_signal(sc)
 		_size_val.text = "%.2fx" % sc
 	if _op_slider != null:
@@ -347,7 +347,7 @@ func _move_control_to(cid: String, target_center: Vector2) -> void:
 	if d_ref.is_empty():
 		return
 	var entry: Dictionary = _working_layout.get(cid, {})
-	var sc: float = clampf(float(entry.get("scale", 1.0)), 0.60, 1.60)
+	var sc: float = clampf(float(entry.get("scale", 1.0)), 1.0, 1.60)
 	var half: Vector2 = (d_ref["base_size"] as Vector2) * sc * 0.5
 	var cx: float = clampf(target_center.x, maxf(14.0 + half.x, vp_sz.x * 0.03), minf(vp_sz.x - 14.0 - half.x, vp_sz.x * 0.97))
 	var cy: float = clampf(target_center.y, maxf(14.0 + half.y, vp_sz.y * 0.06), minf(vp_sz.y - 12.0 - half.y, vp_sz.y * 0.97))
@@ -412,7 +412,7 @@ func _handle_canvas_input(event: InputEvent) -> void:
 
 func _on_size_changed(val: float) -> void:
 	var entry: Dictionary = _working_layout.get(_selected_id, {})
-	entry["scale"] = snappedf(clampf(val, 0.60, 1.60), 0.05)
+	entry["scale"] = snappedf(clampf(val, 1.0, 1.60), 0.05)
 	_working_layout[_selected_id] = entry
 	_size_val.text = "%.2fx" % float(entry["scale"])
 	var c_ref: Vector2 = Vector2(float(entry.get("nx", 0.5)), float(entry.get("ny", 0.5))) * _get_vp_size()
@@ -466,7 +466,7 @@ func set_control_entry_for_test(cid: String, nx: float, ny: float, sc: float, op
 	_working_layout[cid] = {
 		"nx": clampf(nx, 0.05, 0.95),
 		"ny": clampf(ny, 0.08, 0.95),
-		"scale": clampf(sc, 0.60, 1.60),
+		"scale": clampf(sc, 1.0, 1.60),
 		"opacity": clampf(op, 0.25, 1.0),
 	}
 	_sync_toolbar_to_selected()

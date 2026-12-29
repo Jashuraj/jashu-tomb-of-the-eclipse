@@ -213,6 +213,7 @@ toggle_touch_hud={
 3d_physics/layer_4="enemy_l2"
 3d_physics/layer_5="interactables"
 3d_physics/layer_6="wall_run"
+3d_physics/layer_7="climbable_ledge"
 
 [rendering]
 
