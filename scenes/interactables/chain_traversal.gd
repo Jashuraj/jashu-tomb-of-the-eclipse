@@ -23,6 +23,7 @@ const TEX_CHAIN: String = "res://assets/sprites/props/prop_climb_chain.png"
 @export var connected_ledge: ClimbableLedge = null
 
 var _pivot: Node3D = null
+var _collision_shape: CollisionShape3D = null
 var _time: float = 0.0
 var _holder: JashuPlayer = null
 var _grab_progress: float = 0.5 # 0 = anchor/top/left, 1 = end/bottom/right
@@ -55,6 +56,7 @@ func _build_visuals() -> void:
 		sh.size = Vector3(1.55 * grab_mult, length_m, 2.0)
 		cs.position = Vector3(0.0, -length_m * 0.5, 0.0)
 	cs.shape = sh
+	_collision_shape = cs
 	add_child(cs)
 
 	var chain_tex: Texture2D = load(TEX_CHAIN) as Texture2D if ResourceLoader.exists(TEX_CHAIN) else null
@@ -135,6 +137,9 @@ func _physics_process(delta: float) -> void:
 			_swing_ang_vel *= exp(-3.4 * delta)
 			_swing_angle_rad = clampf(_swing_angle_rad + _swing_ang_vel * delta, -max_ang, max_ang)
 		_pivot.rotation.z = _swing_angle_rad
+		if _collision_shape != null:
+			_collision_shape.position = Vector3(sin(_swing_angle_rad) * length_m * 0.5, -cos(_swing_angle_rad) * length_m * 0.5, 0.0)
+			_collision_shape.rotation.z = _swing_angle_rad
 
 	if holding:
 		var spd: float = climb_speed * CraftingDB.get_grip_climb_multiplier()
@@ -176,9 +181,11 @@ func is_player_in_reach(p: JashuPlayer) -> bool:
 	var bot_pt: Vector3 = global_position + (_pivot.transform.basis * Vector3(0.0, -length_m, 0.0))
 	var min_x: float = minf(global_position.x, bot_pt.x) - 1.35 * grab_mult
 	var max_x: float = maxf(global_position.x, bot_pt.x) + 1.35 * grab_mult
-	var min_y: float = minf(global_position.y, bot_pt.y) - 0.9
+	var bot_y: float = minf(global_position.y, bot_pt.y)
+	var min_y: float = bot_y - 0.9
 	var max_y: float = maxf(global_position.y, bot_pt.y) + 0.6
-	return pp.x >= min_x and pp.x <= max_x and pp.y >= min_y and pp.y <= max_y
+	var vert_ok: bool = pp.y <= max_y and (pp.y >= min_y or (pp.y + 1.0) >= (bot_y - 0.35))
+	return pp.x >= min_x and pp.x <= max_x and vert_ok
 
 
 func get_world_grip_position() -> Vector3:
@@ -240,13 +247,21 @@ func is_holding_player() -> bool:
 	return _holder != null
 
 
+func request_drop_from_player(p: JashuPlayer) -> void:
+	if p == null or _holder != p:
+		return
+	if Engine.get_physics_frames() == _grabbed_physics_frame:
+		return
+	release_player(Vector3(_swing_ang_vel * length_m * 0.45, 0.0, 0.0))
+
+
 func _on_body_entered(body: Node3D) -> void:
 	if body is JashuPlayer:
 		var p: JashuPlayer = body as JashuPlayer
-		if p != _holder and not p.is_carrying_item() and not p._is_dead:
-			p.set_external_prompt("[E] GRAB CHAIN")
 		if p.has_method(&"register_chain"):
 			p.call(&"register_chain", self)
+		if p.has_method(&"_refresh_context_prompt"):
+			p.call(&"_refresh_context_prompt")
 
 
 func _on_body_exited(body: Node3D) -> void:

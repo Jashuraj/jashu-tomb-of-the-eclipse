@@ -34,6 +34,10 @@ func _ready() -> void:
 	hud.bind_player(player)
 	player.global_position = SPAWN_POS
 	player.died.connect(_on_player_died)
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 
 	var bg := BackdropLayer.new()
 	bg.name = "BackdropLayer"
@@ -55,6 +59,13 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	AudioManager.stop_vo()
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
+
+
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
 
 
 func _physics_process(delta: float) -> void:
@@ -64,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	_light_timer += delta
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
-		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 	if not _tea_vision_fired and player.global_position.x >= 142.0:
 		trigger_tea_cup_vision()
 	if player.global_position.y < -12.0 and not _death_shown:
@@ -117,18 +128,24 @@ func _build_geometry() -> void:
 func _build_lights() -> void:
 	for sp: Array in [
 		[Vector3(18.0, 4.0, 2.2), Color(0.98, 0.76, 0.44, 1.0), 2.4, 20.0],
+		[Vector3(38.0, 4.1, 2.2), Color(0.96, 0.74, 0.42, 1.0), 2.4, 20.0],
+		[Vector3(58.0, 4.1, 2.2), Color(0.94, 0.72, 0.41, 1.0), 2.4, 20.0],
 		[Vector3(78.0, 4.2, 2.2), Color(0.92, 0.70, 0.40, 1.0), 2.4, 20.0],
+		[Vector3(100.0, 4.1, 2.2), Color(0.95, 0.67, 0.36, 1.0), 2.5, 20.0],
+		[Vector3(122.0, 3.9, 2.2), Color(0.98, 0.64, 0.32, 1.0), 2.5, 20.0],
 		[Vector3(144.0, 3.8, 2.2), Color(1.0, 0.62, 0.28, 1.0), 2.6, 20.0],
-		[Vector3(182.0, 3.6, 2.0), Color(0.24, 0.90, 0.86, 1.0), 2.5, 18.0],
+		[Vector3(163.0, 3.7, 2.1), Color(0.62, 0.76, 0.58, 1.0), 2.5, 20.0],
+		[Vector3(182.0, 3.6, 2.0), Color(0.24, 0.90, 0.86, 1.0), 2.5, 20.0],
 	]:
 		var l := OmniLight3D.new()
 		l.position = sp[0]
 		l.light_color = sp[1]
 		l.light_energy = float(sp[2])
 		l.omni_range = float(sp[3])
+		l.shadow_enabled = false
 		add_child(l)
 		_zone_lights.append(l)
-	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 
 
 func _spawn_enemies() -> void:

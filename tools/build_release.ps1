@@ -4,7 +4,7 @@
 # SHA256SUMS.txt, and release-manifest.json.
 param(
     [string]$GodotExe = "",
-    [string]$Version = "0.0.1",
+    [string]$Version = "0.0.2",
     [string]$OutDir = "release_out",
     [switch]$ExportWeb = $true,
     [switch]$WebOptimizeAudio,
@@ -57,6 +57,53 @@ function Resolve-FfmpegExe {
     $wg = Get-ChildItem (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages") -Filter "ffmpeg.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($wg) { return $wg.FullName }
     return ""
+}
+
+function Restore-FileWithRetry([string]$SrcBak, [string]$Dst) {
+    $maxTries = 15
+    for ($i = 1; $i -le $maxTries; $i++) {
+        try {
+            [System.IO.File]::WriteAllBytes($Dst, [System.IO.File]::ReadAllBytes($SrcBak))
+            return
+        } catch {
+            if ($i -eq $maxTries) { throw }
+            Start-Sleep -Milliseconds 250
+        }
+    }
+}
+
+function Assert-PckExcludesS1L02([string]$PckPath) {
+    $resolved = (Resolve-Path $PckPath).Path
+    $fs = [System.IO.File]::OpenRead($resolved)
+    $br = New-Object System.IO.BinaryReader($fs)
+    try {
+        $magic = [System.Text.Encoding]::ASCII.GetString($br.ReadBytes(4))
+        if ($magic -ne "GDPC") { throw "Invalid PCK magic '$magic' in $PckPath" }
+        $fmt = $br.ReadUInt32()
+        $null = $br.ReadUInt32(); $null = $br.ReadUInt32(); $null = $br.ReadUInt32()
+        $flags = $br.ReadUInt32()
+        $null = $br.ReadUInt64() # fileBase
+        if ($fmt -ge 3 -and (($flags -band 2) -ne 0)) {
+            $dirBase = $br.ReadUInt64()
+            $fs.Position = [int64]$dirBase
+        } else {
+            $null = $br.ReadBytes(64)
+        }
+        $fileCount = $br.ReadUInt32()
+        for ($i = 0; $i -lt $fileCount; $i++) {
+            $slen = $br.ReadUInt32()
+            $entryPath = [System.Text.Encoding]::UTF8.GetString($br.ReadBytes($slen)).TrimEnd([char]0)
+            $null = $br.ReadUInt64(); $null = $br.ReadUInt64()
+            $null = $br.ReadBytes(20)
+            if ($entryPath -match 's1_l02\.json') {
+                throw "D08 violation: '$entryPath' packed inside $PckPath!"
+            }
+        }
+        Write-Output "D08 PCK directory check PASSED ($fileCount entries in $PckPath, 0 matching s1_l02.json)"
+    } finally {
+        $br.Close()
+        $fs.Close()
+    }
 }
 
 function Test-NoSecretLeaks([string[]]$ScanFiles, [string[]]$Patterns) {
@@ -118,17 +165,19 @@ if ($ExportWeb) {
     $sha7 = (git rev-parse --short=7 HEAD).Trim()
     $musicBackupDir = ""
     $musicBackups = @()
+    $texBackups = @()
     try {
         if ($WebOptimizeAudio) {
             $ffmpegExe = Resolve-FfmpegExe
             if ([string]::IsNullOrWhiteSpace($ffmpegExe)) {
                 throw "ffmpeg not found; required for -WebOptimizeAudio."
             }
-            $musicBackupDir = Join-Path ([System.IO.Path]::GetTempPath()) ("jashu_web_music_" + [guid]::NewGuid().ToString("N"))
+            $musicBackupDir = Join-Path ([System.IO.Path]::GetTempPath()) ("jashu_web_opt_" + [guid]::NewGuid().ToString("N"))
             New-Item -ItemType Directory -Path (Join-Path $musicBackupDir "ogg") -Force | Out-Null
             New-Item -ItemType Directory -Path (Join-Path $musicBackupDir "imported") -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $musicBackupDir "tex_imp") -Force | Out-Null
             $targets = Get-ChildItem "assets/audio/music" -Filter "*.ogg" -File | Where-Object { $_.Length -gt 500000 }
-            Write-Output "Web audio optimization: transcoding $($targets.Count) music tracks with ffmpeg (40k stereo 32kHz Vorbis)..."
+            Write-Output "Web audio optimization: transcoding $($targets.Count) music tracks with ffmpeg (32k stereo 24kHz Vorbis)..."
             foreach ($t in $targets) {
                 $bakOgg = Join-Path $musicBackupDir ("ogg\" + $t.Name)
                 Copy-Item $t.FullName $bakOgg -Force
@@ -148,34 +197,101 @@ if ($ExportWeb) {
                 }
                 $musicBackups += @{ Src = $t.FullName; Bak = $bakOgg; Hash = $origHash; Imported = $impBaks }
                 $tmpOut = Join-Path $musicBackupDir ("enc_" + $t.Name)
-                & $ffmpegExe -y -loglevel error -i $bakOgg -vn -c:a libvorbis -b:a 40k -ac 2 -ar 32000 $tmpOut
+                & $ffmpegExe -y -loglevel error -i $bakOgg -vn -c:a libvorbis -b:a 32k -ac 2 -ar 24000 $tmpOut
                 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tmpOut)) {
                     throw "ffmpeg failed for $($t.Name) (exit $LASTEXITCODE)"
                 }
                 Copy-Item $tmpOut $t.FullName -Force
             }
-            & $GodotExe --headless --path . --import
-            if ($LASTEXITCODE -ne 0) { throw "Godot import failed after Web audio optimization ($LASTEXITCODE)" }
+
+            $texDirs = @(
+                "assets/sprites/ui/loading",
+                "assets/textures/backgrounds",
+                "assets/textures/oath_stone",
+                "assets/textures/red_camp",
+                "assets/textures/nile_barge_day",
+                "assets/textures/granite_prison",
+                "assets/textures/turquoise_shrine"
+            ) | Where-Object { Test-Path $_ }
+            $texImports = @(Get-ChildItem $texDirs -Filter "*.import" -File | Where-Object {
+                $_.Name -notmatch '^egyptian_loading_ring' -and (Get-Content $_.FullName -Raw) -match 'compress/mode=0'
+            })
+            if ($texImports.Count -gt 0) {
+                Write-Output "Web texture optimization: temporarily setting lossy WebP (0.72) on $($texImports.Count) opaque backdrop/loading/tile textures..."
+                $texImpDir = Join-Path $musicBackupDir "tex_imp"
+                New-Item -ItemType Directory -Path $texImpDir -Force | Out-Null
+                $texIdx = 0
+                foreach ($ti in $texImports) {
+                    $texIdx++
+                    $rawImp = [System.IO.File]::ReadAllText($ti.FullName, [System.Text.UTF8Encoding]::new($false))
+                    $impHash = (Get-FileHash -Algorithm SHA256 $ti.FullName).Hash
+                    $bakImpFile = Join-Path $texImpDir ("$texIdx`_" + $ti.Name)
+                    Copy-Item $ti.FullName $bakImpFile -Force
+                    $assetName = $ti.Name -replace '\.import$',''
+                    $ctexFiles = @(Get-ChildItem ".godot/imported" -Filter ($assetName + "-*") -File -ErrorAction SilentlyContinue)
+                    $ctexBaks = @()
+                    foreach ($cf in $ctexFiles) {
+                        $bakCf = Join-Path $musicBackupDir ("imported\" + $cf.Name)
+                        Copy-Item $cf.FullName $bakCf -Force
+                        $ctexBaks += @{ Src = $cf.FullName; Bak = $bakCf }
+                        Remove-Item $cf.FullName -Force
+                    }
+                    $texBackups += @{ Src = $ti.FullName; Bak = $bakImpFile; Hash = $impHash; Imported = $ctexBaks }
+                    $updatedImp = $rawImp -replace 'compress/mode=0','compress/mode=1' -replace 'compress/lossy_quality=[0-9.]+','compress/lossy_quality=0.72'
+                    [System.IO.File]::WriteAllText($ti.FullName, $updatedImp, [System.Text.UTF8Encoding]::new($false))
+                }
+            }
+
+            & $GodotExe --headless --path . --import --rendering-method gl_compatibility
+            if ($LASTEXITCODE -ne 0) { throw "Godot import failed after Web optimization ($LASTEXITCODE)" }
         }
 
         & $GodotExe --headless --path . --export-release "Web" "exports/web/index.html"
         if ($LASTEXITCODE -ne 0) { throw "Web export failed (exit $LASTEXITCODE)" }
     } finally {
+        if ($musicBackups.Count -gt 0 -or $texBackups.Count -gt 0) {
+            Start-Sleep -Milliseconds 300
+        }
+        $restoreErrors = @()
         if ($musicBackups.Count -gt 0) {
             Write-Output "Restoring original full-bitrate music tracks and import cache..."
             foreach ($b in $musicBackups) {
-                Copy-Item $b.Bak $b.Src -Force
-                $restoredHash = (Get-FileHash -Algorithm SHA256 $b.Src).Hash
-                if ($restoredHash -ne $b.Hash) {
-                    throw "CRITICAL: failed restoring original SHA256 for $($b.Src)"
+                try {
+                    Restore-FileWithRetry $b.Bak $b.Src
+                    $restoredHash = (Get-FileHash -Algorithm SHA256 $b.Src).Hash
+                    if ($restoredHash -ne $b.Hash) {
+                        $restoreErrors += "CRITICAL: failed restoring original SHA256 for $($b.Src)"
+                    }
+                    foreach ($ib in $b.Imported) {
+                        Restore-FileWithRetry $ib.Bak $ib.Src
+                    }
+                } catch {
+                    $restoreErrors += "Restore failed for $($b.Src): $_"
                 }
-                foreach ($ib in $b.Imported) {
-                    Copy-Item $ib.Bak $ib.Src -Force
+            }
+        }
+        if ($texBackups.Count -gt 0) {
+            Write-Output "Restoring original texture .import and import cache..."
+            foreach ($tb in $texBackups) {
+                try {
+                    Restore-FileWithRetry $tb.Bak $tb.Src
+                    $restoredImpHash = (Get-FileHash -Algorithm SHA256 $tb.Src).Hash
+                    if ($restoredImpHash -ne $tb.Hash) {
+                        $restoreErrors += "CRITICAL: failed restoring original SHA256 for $($tb.Src)"
+                    }
+                    foreach ($ib in $tb.Imported) {
+                        Restore-FileWithRetry $ib.Bak $ib.Src
+                    }
+                } catch {
+                    $restoreErrors += "Restore failed for $($tb.Src): $_"
                 }
             }
         }
         if (-not [string]::IsNullOrWhiteSpace($musicBackupDir) -and (Test-Path $musicBackupDir)) {
-            Remove-Item $musicBackupDir -Recurse -Force
+            Remove-Item $musicBackupDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        if ($restoreErrors.Count -gt 0) {
+            throw ($restoreErrors -join "`n")
         }
     }
 
@@ -205,6 +321,7 @@ if ($ExportWeb) {
             throw "Required entry '$req' missing from exports/web/index.pck!"
         }
     }
+    Assert-PckExcludesS1L02 "exports/web/index.pck"
     Test-NoSecretLeaks -ScanFiles @("exports/web/index.html","exports/web/index.js","exports/web/index.pck") -Patterns @($allowlist.forbidden_patterns)
 
     $webStage = Join-Path $OutDir "_stage_web"
@@ -249,6 +366,7 @@ if ($ExportWindows) {
             throw "Required entry '$req' missing from Windows PCK!"
         }
     }
+    Assert-PckExcludesS1L02 $pckPath
     Test-NoSecretLeaks -ScanFiles @($pckPath) -Patterns @($allowlist.forbidden_patterns)
     $sig = Get-AuthenticodeSignature $exePath
     $isSigned = ($sig.Status -eq "Valid")

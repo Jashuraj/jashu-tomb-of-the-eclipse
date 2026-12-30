@@ -10,7 +10,7 @@ background_mode = 1
 background_color = Color(0.08, 0.04, 0.06, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.72, 0.46, 0.34, 1)
-ambient_light_energy = 0.56
+ambient_light_energy = 0.62
 tonemap_mode = 0
 
 [node name="S1L08RedDustWorkbench" type="Node3D"]

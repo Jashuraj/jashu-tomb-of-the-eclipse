@@ -66,8 +66,10 @@ func _ready() -> void:
 	player.global_position = SPAWN_POS
 	player.add_gold(CAMP_SALVAGE_GOLD)
 	player.died.connect(_on_player_died)
-	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
-	SaveManager.settings_changed.connect(_on_settings_changed)
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 
 	_init_materials()
 	_build_backdrop()
@@ -93,8 +95,9 @@ func _exit_tree() -> void:
 		DialogueManager.dialogue_ended.disconnect(_on_dialogue_ended_npcs)
 
 
-func _on_settings_changed(s: Dictionary) -> void:
-	GameManager.apply_graphics_preset_to_lights(self, str(s.get("graphics_preset", "medium")))
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -116,13 +119,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_active_lights() -> void:
-	var px: float = player.global_position.x
-	var ranked: Array[Dictionary] = []
-	for l: OmniLight3D in _zone_lights:
-		ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
-	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
-	for i: int in ranked.size():
-		(ranked[i]["light"] as OmniLight3D).visible = (i < 3)
+	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 
 
 func _make_material(tex_path: String, fallback_path: String, tint: Color, tile_m: float, rough: float) -> StandardMaterial3D:
@@ -270,8 +267,11 @@ func _spawn_outer_raiders() -> void:
 
 func _build_zone_lights() -> void:
 	var specs: Array = [
-		[Vector3(11.0, 3.6, 2.2), Color(1.0, 0.66, 0.28, 1.0), 3.0, 18.0],
-		[Vector3(24.0, 3.8, 2.0), Color(0.28, 0.90, 1.0, 1.0), 2.5, 16.0],
+		[Vector3(11.0, 3.6, 2.2), Color(1.0, 0.66, 0.28, 1.0), 3.0, 20.0],
+		[Vector3(24.0, 3.8, 2.0), Color(0.28, 0.90, 1.0, 1.0), 2.5, 20.0],
+		[Vector3(42.0, 4.0, 2.0), Color(1.0, 0.64, 0.30, 1.0), 2.7, 20.0],
+		[Vector3(60.0, 4.2, 2.0), Color(1.0, 0.64, 0.32, 1.0), 2.7, 20.0],
+		[Vector3(78.0, 4.3, 2.0), Color(1.0, 0.62, 0.34, 1.0), 2.8, 20.0],
 		[Vector3(96.0, 4.4, 2.0), Color(1.0, 0.62, 0.34, 1.0), 2.8, 20.0],
 	]
 	for sp: Array in specs:

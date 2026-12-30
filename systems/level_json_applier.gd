@@ -58,6 +58,8 @@ static func apply_for_level(level_root: Node, level_num: int) -> bool:
 
 
 static func load_level_json(level_num: int) -> Dictionary:
+	if level_num == 2 and OS.get_environment("JASHU_DISABLE_L02_JSON") == "1":
+		return {}
 	if OS.has_feature("web"):
 		var raw_ls: Variant = JavaScriptBridge.eval("window.localStorage.getItem('jashu_level_override_l%02d') || ''" % level_num)
 		if raw_ls is String and not (raw_ls as String).is_empty():

@@ -220,6 +220,7 @@ func _ready() -> void:
 	EgyptianTempleUI.style_gold_cta(interact_btn, 13)
 	EgyptianTempleUI.style_banner_pill(status_pill, EgyptianTempleUI.GOLD_BORDER, 18.0, 8.0)
 	EclipseAAATheme.style_header(status_label, 14, EgyptianTempleUI.GOLD_BRIGHT)
+	interact_btn.focus_mode = Control.FOCUS_NONE
 	interact_btn.pressed.connect(trigger_active_interaction)
 	CheckpointManager.checkpoint_activated.connect(_on_checkpoint_activated)
 
@@ -280,6 +281,8 @@ func _load_level_data() -> void:
 
 
 func _exit_tree() -> void:
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	if player != null and is_instance_valid(player) and player.stone_recall_requested.is_connected(_open_mind_room):
 		player.stone_recall_requested.disconnect(_open_mind_room)
 	if _active_mind_room != null and is_instance_valid(_active_mind_room):
@@ -306,8 +309,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if level_completed or _comic_active:
 		return
 	if event.is_action_pressed(&"interact") and not _active_prompt.is_empty():
-		trigger_active_interaction()
-		get_viewport().set_input_as_handled()
+		var kind: StringName = _active_prompt.get("kind", &"") as StringName
+		if kind != &"chain_grab" and kind != &"chain_drop":
+			trigger_active_interaction()
+			get_viewport().set_input_as_handled()
 
 
 func _physics_process(delta: float) -> void:
@@ -385,25 +390,33 @@ func _make_mat(path: String, fallback: Color, tile_m: float, rough: float, tint:
 	return m
 
 
+func _on_settings_changed(_s: Dictionary) -> void:
+	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	SaveManager.apply_graphics_profile(get_viewport(), we)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+
+
 func _apply_level_lighting(meta: Dictionary) -> void:
 	var vp: Dictionary = meta.get("visual_parity", {})
-	if vp.is_empty():
-		return
 	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if we != null and we.environment != null:
+		we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		if vp.has("bg_color"):
 			we.environment.background_color = Color.from_string(str(vp["bg_color"]), we.environment.background_color)
 		if vp.has("ambient_color"):
 			we.environment.ambient_light_color = Color.from_string(str(vp["ambient_color"]), we.environment.ambient_light_color)
 		if vp.has("ambient_energy"):
 			we.environment.ambient_light_energy = float(vp["ambient_energy"])
-	SaveManager.apply_graphics_profile(get_viewport(), we)
 	var sun: DirectionalLight3D = get_node_or_null("SunLight") as DirectionalLight3D
 	if sun != null:
 		if vp.has("sun_color"):
 			sun.light_color = Color.from_string(str(vp["sun_color"]), sun.light_color)
 		if vp.has("sun_energy"):
 			sun.light_energy = float(vp["sun_energy"])
+	SaveManager.apply_graphics_profile(get_viewport(), we)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 
 
 func _build_backdrop(meta: Dictionary) -> void:
@@ -453,20 +466,32 @@ func _update_backdrop_zones(force: bool = false) -> void:
 	var sc: float = float(z.get("backdrop_scale", 0.92))
 	var bt: Color = Color.from_string(str(z.get("backdrop_tint", "#FFFFFF")), Color.WHITE)
 	_backdrop_layer.set_zone_backdrop(mode, pano, y_off, sc, bt)
+	var vp: Dictionary = level_data.get("meta", {}).get("visual_parity", {})
 	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if we != null and we.environment != null:
+		we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		if z.has("bg_color"):
 			we.environment.background_color = Color.from_string(str(z["bg_color"]), we.environment.background_color)
+		elif vp.has("bg_color"):
+			we.environment.background_color = Color.from_string(str(vp["bg_color"]), we.environment.background_color)
 		if z.has("ambient_color"):
 			we.environment.ambient_light_color = Color.from_string(str(z["ambient_color"]), we.environment.ambient_light_color)
+		elif vp.has("ambient_color"):
+			we.environment.ambient_light_color = Color.from_string(str(vp["ambient_color"]), we.environment.ambient_light_color)
 		if z.has("ambient_energy"):
 			we.environment.ambient_light_energy = float(z["ambient_energy"])
+		elif vp.has("ambient_energy"):
+			we.environment.ambient_light_energy = float(vp["ambient_energy"])
 	var sun: DirectionalLight3D = get_node_or_null("SunLight") as DirectionalLight3D
 	if sun != null:
 		if z.has("sun_color"):
 			sun.light_color = Color.from_string(str(z["sun_color"]), sun.light_color)
+		elif vp.has("sun_color"):
+			sun.light_color = Color.from_string(str(vp["sun_color"]), sun.light_color)
 		if z.has("sun_energy"):
 			sun.light_energy = float(z["sun_energy"])
+		elif vp.has("sun_energy"):
+			sun.light_energy = float(vp["sun_energy"])
 
 
 func _add_box(node_name: String, pos: Vector3, sz: Vector3, mat: StandardMaterial3D, layer: int = 1) -> StaticBody3D:
@@ -560,12 +585,12 @@ func _build_geometry() -> void:
 		)
 
 
-func _floor_top_y_under_x(x_val: float) -> float:
+func _floor_top_y_under_x(x_val: float, void_fallback_y: float = 0.0) -> float:
 	for f_raw: Variant in level_data.get("floors", []):
 		var f: Dictionary = f_raw as Dictionary
 		if x_val >= float(f.get("x_start", 0.0)) and x_val <= float(f.get("x_end", 0.0)):
 			return float(f.get("top_y", 0.0))
-	return 0.0
+	return void_fallback_y
 
 
 func _add_brace(node_name: String, p1: Vector3, p2: Vector3, thick: float, mat: StandardMaterial3D) -> void:
@@ -658,7 +683,7 @@ func _build_traversals() -> void:
 		var lx: float = float(lg.get("x", 0.0))
 		var ly: float = float(lg.get("y", 2.6))
 		var lw: float = float(lg.get("width_m", 4.5))
-		var base_fl: float = _floor_top_y_under_x(lx)
+		var base_fl: float = _floor_top_y_under_x(lx, -8.5 if is_industrial_biome else 0.0)
 		var leg_h: float = maxf(0.6, (ly - 0.34) - base_fl)
 		var leg_cy: float = base_fl + leg_h * 0.5
 		var leg_lx: float = lx - lw * 0.42
@@ -2395,11 +2420,11 @@ func _build_zone_lights() -> void:
 	var o_col: Color = Color.from_string(str(vp.get("omni_color", "#F5D69E")), Color(0.96, 0.84, 0.62))
 	var o_eng: float = float(vp.get("omni_energy", 2.0))
 	var span: float = maxf(40.0, exit_x)
-	var cnt: int = clampi(int(span / 24.0) + 1, 3, 10)
+	var cnt: int = clampi(int(span / 22.0) + 1, 4, 15)
 	for i: int in cnt:
 		var lx: float = 8.0 + (span - 12.0) * (float(i) / maxf(1.0, float(cnt - 1)))
 		var l := OmniLight3D.new()
-		l.position = Vector3(lx, 4.2, 2.0)
+		l.position = Vector3(lx, _floor_top_y_under_x(lx) + 3.8, 2.0)
 		l.light_color = o_col
 		l.light_energy = o_eng
 		l.omni_range = 22.0
@@ -2611,14 +2636,19 @@ func _update_boss_bar() -> void:
 
 
 func _refresh_contextual_prompt() -> void:
-	var px: float = player.global_position.x
 	var chosen: Dictionary = {}
-	for t: Dictionary in _interact_targets:
-		if bool(t.get("used", false)):
-			continue
-		if absf(px - float(t["x"])) <= 3.2:
-			chosen = t
-			break
+	if player != null and is_instance_valid(player) and player.is_on_chain():
+		chosen = {"kind": &"chain_drop", "label": "DROP CHAIN"}
+	else:
+		var px: float = player.global_position.x
+		for t: Dictionary in _interact_targets:
+			if bool(t.get("used", false)):
+				continue
+			if absf(px - float(t["x"])) <= 3.2:
+				chosen = t
+				break
+		if chosen.is_empty() and player != null and is_instance_valid(player) and player.can_grab_chain():
+			chosen = {"kind": &"chain_grab", "label": "GRAB CHAIN"}
 	_active_prompt = chosen
 	if chosen.is_empty():
 		interact_btn.visible = false
@@ -2687,6 +2717,14 @@ func trigger_active_interaction() -> void:
 			_active_prompt["used"] = true
 		&"mind_room":
 			_open_mind_room(_active_prompt["zone"] as StoneRecallZone)
+		&"chain_grab":
+			if player != null and is_instance_valid(player):
+				player.try_grab_overlapping_chain()
+				_refresh_contextual_prompt()
+		&"chain_drop":
+			if player != null and is_instance_valid(player):
+				player.request_chain_drop()
+				_refresh_contextual_prompt()
 
 
 func has_key_item(kid: String) -> bool:

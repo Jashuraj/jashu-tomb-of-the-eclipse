@@ -106,10 +106,10 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	player.wall_run_state_changed.connect(_on_player_wall_run_changed)
 	player.gun_parry_fired.connect(_on_player_gun_parry_fired)
-	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
-	SaveManager.settings_changed.connect(func(s: Dictionary) -> void:
-		GameManager.apply_graphics_preset_to_lights(self, str(s.get("graphics_preset", "medium")))
-	)
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 
 	_init_materials()
 	_build_backdrop()
@@ -129,6 +129,8 @@ func _exit_tree() -> void:
 	_tut_token += 1
 	Engine.time_scale = 1.0
 	AudioManager.stop_all_ambience()
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	if player != null and is_instance_valid(player):
 		if player.wall_run_state_changed.is_connected(_on_player_wall_run_changed):
 			player.wall_run_state_changed.disconnect(_on_player_wall_run_changed)
@@ -185,15 +187,19 @@ func _physics_process(delta: float) -> void:
 		player.apply_damage(999, "Tip: Sprint into dark teal dock walls to wall-run across gaps.")
 
 
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+
+
 func _update_active_lights() -> void:
 	var px: float = player.global_position.x
-	var ranked: Array[Dictionary] = []
-	for l: OmniLight3D in _zone_lights:
-		ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
-	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
-	var cap: int = 2 if _alarm_active else 3
-	for i: int in ranked.size():
-		(ranked[i]["light"] as OmniLight3D).visible = (i < cap)
+	var cap: int = 4
+	if _alarm_light != null and is_instance_valid(_alarm_light):
+		_alarm_light.visible = _alarm_active
+		if _alarm_active:
+			cap = 3
+	S1LevelKit.cull_lights(_zone_lights, px, cap, get_tree())
 
 
 func _update_combat_music(step_sec: float) -> void:
@@ -871,11 +877,17 @@ func _build_rain_multimesh() -> void:
 func _build_zone_lights() -> void:
 	var positions: Array[Vector3] = [
 		Vector3(8.0, 4.2, 2.0),
+		Vector3(24.0, 4.2, 2.0),
 		Vector3(38.0, 4.2, 2.0),
+		Vector3(54.0, 4.4, 2.0),
 		Vector3(68.0, 4.5, 2.0),
+		Vector3(88.0, 4.5, 2.0),
 		Vector3(108.0, 4.5, 2.0),
+		Vector3(132.0, 4.4, 2.0),
 		Vector3(156.0, 4.2, 2.0),
+		Vector3(178.0, 4.4, 2.0),
 		Vector3(198.0, 4.5, 2.0),
+		Vector3(212.0, 4.4, 2.0),
 		Vector3(226.0, 4.2, 2.0),
 	]
 	for i: int in positions.size():
@@ -884,7 +896,7 @@ func _build_zone_lights() -> void:
 		l.position = positions[i]
 		l.light_color = Color(1.0, 0.68, 0.32, 1.0)
 		l.light_energy = 2.0
-		l.omni_range = 18.0
+		l.omni_range = 20.0
 		l.shadow_enabled = false
 		add_child(l)
 		_zone_lights.append(l)

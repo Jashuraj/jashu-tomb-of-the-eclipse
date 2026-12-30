@@ -40,6 +40,10 @@ func _ready() -> void:
 	hud.hide_boss_bar()
 	player.global_position = SPAWN_POS
 	player.died.connect(_on_player_died)
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 
 	var bg := BackdropLayer.new()
 	bg.name = "BackdropLayer"
@@ -61,8 +65,15 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	AudioManager.stop_vo()
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	if hud != null and is_instance_valid(hud):
 		hud.hide_boss_bar()
+
+
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
 
 
 func _physics_process(delta: float) -> void:
@@ -72,7 +83,7 @@ func _physics_process(delta: float) -> void:
 	_light_timer += delta
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
-		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 	if _boss != null and not _boss.is_engaged and not _boss.is_dead and not _boss.is_surrendered and player.global_position.x >= 96.0:
 		_boss.engage()
 	if player.global_position.y < -12.0 and not _death_shown:
@@ -111,16 +122,24 @@ func _build_geometry() -> void:
 func _build_lights() -> void:
 	for sp: Array in [
 		[Vector3(16.0, 4.2, 2.2), Color(1.0, 0.76, 0.44, 1.0), 2.5, 20.0],
+		[Vector3(37.0, 4.3, 2.2), Color(1.0, 0.74, 0.42, 1.0), 2.5, 20.0],
+		[Vector3(58.0, 4.4, 2.2), Color(1.0, 0.72, 0.40, 1.0), 2.6, 20.0],
+		[Vector3(79.0, 4.5, 2.3), Color(1.0, 0.71, 0.39, 1.0), 2.6, 22.0],
+		[Vector3(100.0, 4.6, 2.3), Color(1.0, 0.70, 0.38, 1.0), 2.7, 22.0],
 		[Vector3(120.0, 4.8, 2.4), Color(1.0, 0.68, 0.36, 1.0), 2.8, 24.0],
-		[Vector3(178.0, 4.0, 2.2), Color(0.32, 0.86, 0.96, 1.0), 2.4, 18.0],
+		[Vector3(140.0, 4.5, 2.3), Color(0.80, 0.74, 0.56, 1.0), 2.7, 22.0],
+		[Vector3(159.0, 4.3, 2.2), Color(0.56, 0.80, 0.76, 1.0), 2.5, 20.0],
+		[Vector3(178.0, 4.0, 2.2), Color(0.32, 0.86, 0.96, 1.0), 2.4, 20.0],
 	]:
 		var l := OmniLight3D.new()
 		l.position = sp[0]
 		l.light_color = sp[1]
 		l.light_energy = float(sp[2])
 		l.omni_range = float(sp[3])
+		l.shadow_enabled = false
 		add_child(l)
 		_zone_lights.append(l)
+	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 
 
 func _build_boss() -> void:

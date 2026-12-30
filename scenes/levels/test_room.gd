@@ -34,12 +34,23 @@ func _ready() -> void:
 		player.add_gold(50)
 	)
 	player.stone_recall_requested.connect(_open_mind_room)
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 	_build_sandbox_echo()
 
 
 func _exit_tree() -> void:
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	if player != null and is_instance_valid(player) and player.stone_recall_requested.is_connected(_open_mind_room):
 		player.stone_recall_requested.disconnect(_open_mind_room)
+
+
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
 
 
 func _build_sandbox_echo() -> void:

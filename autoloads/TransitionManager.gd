@@ -11,6 +11,7 @@ const DEFAULT_FADE_DURATION: float = 0.36
 const OBSIDIAN_BLACK: Color = Color(0.025, 0.020, 0.015, 1.0)
 const BG_TEX_PATH: String = "res://assets/sprites/ui/loading/loading_sanctuary.jpg"
 const LOADING_BG_DIR: String = "res://assets/sprites/ui/loading/"
+const LOADING_RING_TEX_PATH: String = "res://assets/sprites/ui/loading/egyptian_loading_ring.png"
 
 const SCENE_LABELS: Dictionary = {
 	"title_screen": ["SANCTUARY", "MAIN MENU"],
@@ -72,46 +73,26 @@ var _display_progress: float = 0.0
 var _load_elapsed: float = 0.0
 var _tip_index: int = 0
 
+var _ring_alpha: float = 0.0:
+	set(v):
+		_ring_alpha = clampf(v, 0.0, 1.0)
+var _loader_time: float = 0.0
+
 var _canvas: CanvasLayer = null
 var _fade_rect: ColorRect = null
 var _screen_root: Control = null
 var _bg_tex: TextureRect = null
+var _top_margin: MarginContainer = null
+var _bot_margin: MarginContainer = null
+var _loader_circle_safe: MarginContainer = null
+var _egyptian_ring: TextureRect = null
 var _chapter_eyebrow: Label = null
 var _chapter_title: Label = null
 var _tip_lbl: Label = null
 var _progress_bar: ProgressBar = null
-var _ring_node: _EclipseEmblem = null
 var _status_lbl: Label = null
 var _pct_lbl: Label = null
 var _tween: Tween = null
-
-
-class _EclipseEmblem extends Control:
-	var ring_alpha: float = 0.0:
-		set(v):
-			ring_alpha = clampf(v, 0.0, 1.0)
-			queue_redraw()
-	var time_sec: float = 0.0:
-		set(v):
-			time_sec = v
-			queue_redraw()
-	var progress: float = 0.0:
-		set(v):
-			progress = clampf(v, 0.0, 1.0)
-			queue_redraw()
-
-	func _draw() -> void:
-		if ring_alpha <= 0.01:
-			return
-		var center: Vector2 = size * 0.5
-		var r: float = minf(size.x, size.y) * 0.40
-		draw_circle(center, r * 1.12, Color(0.95, 0.74, 0.34, ring_alpha * 0.14))
-		draw_arc(center, r, 0.0, TAU, 32, Color(0.82, 0.66, 0.36, ring_alpha * 0.28), 1.6, true)
-		var spin: float = time_sec * 3.6
-		draw_arc(center, r, spin, spin + PI * 1.05, 24, Color(0.98, 0.84, 0.48, ring_alpha * 0.96), 2.2, true)
-		draw_circle(center, r * 0.66, Color(0.03, 0.025, 0.02, ring_alpha))
-		if progress > 0.01:
-			draw_arc(center, r * 1.24, -PI * 0.5, -PI * 0.5 + TAU * progress, 28, Color(1.0, 0.90, 0.58, ring_alpha * 0.78), 1.4, true)
 
 
 func _ready() -> void:
@@ -179,18 +160,17 @@ func _ready() -> void:
 	var body_font: Font = EclipseAAATheme.get_body_font()
 
 	# Top-left destination title block.
-	var top_margin := MarginContainer.new()
-	top_margin.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_margin.add_theme_constant_override("margin_left", 42)
-	top_margin.add_theme_constant_override("margin_top", 28)
-	top_margin.add_theme_constant_override("margin_right", 42)
-	top_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_screen_root.add_child(top_margin)
+	_top_margin = MarginContainer.new()
+	_top_margin.name = "TopMargin"
+	_top_margin.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_top_margin.add_theme_constant_override("margin_left", 42)
+	_top_margin.add_theme_constant_override("margin_top", 28)
+	_top_margin.add_theme_constant_override("margin_right", 42)
+	_screen_root.add_child(_top_margin)
 
 	var title_col := VBoxContainer.new()
 	title_col.add_theme_constant_override("separation", 2)
-	title_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_margin.add_child(title_col)
+	_top_margin.add_child(title_col)
 
 	_chapter_eyebrow = Label.new()
 	_chapter_eyebrow.name = "ChapterEyebrow"
@@ -214,21 +194,52 @@ func _ready() -> void:
 	_chapter_title.add_theme_constant_override("shadow_offset_y", 3)
 	title_col.add_child(_chapter_title)
 
-	# Bottom expedition tip, bronze/gold progress bar, compact eclipse emblem & percentage.
-	var bot_margin := MarginContainer.new()
-	bot_margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bot_margin.offset_top = -132.0
-	bot_margin.add_theme_constant_override("margin_left", 42)
-	bot_margin.add_theme_constant_override("margin_right", 42)
-	bot_margin.add_theme_constant_override("margin_bottom", 30)
-	bot_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_screen_root.add_child(bot_margin)
+	# Bottom-left Egyptian solar-eclipse loading ring inside safe-area container.
+	_loader_circle_safe = MarginContainer.new()
+	_loader_circle_safe.name = "LoaderCircleSafe"
+	_loader_circle_safe.anchor_left = 0.0
+	_loader_circle_safe.anchor_right = 0.0
+	_loader_circle_safe.anchor_top = 1.0
+	_loader_circle_safe.anchor_bottom = 1.0
+	_loader_circle_safe.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_loader_circle_safe.offset_left = 0.0
+	_loader_circle_safe.offset_top = -120.0
+	_loader_circle_safe.offset_right = 140.0
+	_loader_circle_safe.offset_bottom = 0.0
+	_screen_root.add_child(_loader_circle_safe)
+
+	var ring_holder := Control.new()
+	ring_holder.name = "RingHolder"
+	ring_holder.custom_minimum_size = Vector2(56.0, 56.0)
+	ring_holder.size = Vector2(56.0, 56.0)
+	ring_holder.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	ring_holder.size_flags_vertical = Control.SIZE_SHRINK_END
+	_loader_circle_safe.add_child(ring_holder)
+
+	_egyptian_ring = TextureRect.new()
+	_egyptian_ring.name = "EgyptianLoadingRing"
+	_egyptian_ring.custom_minimum_size = Vector2(56.0, 56.0)
+	_egyptian_ring.size = Vector2(56.0, 56.0)
+	_egyptian_ring.pivot_offset = Vector2(28.0, 28.0)
+	_egyptian_ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_egyptian_ring.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if ResourceLoader.exists(LOADING_RING_TEX_PATH):
+		_egyptian_ring.texture = load(LOADING_RING_TEX_PATH) as Texture2D
+	ring_holder.add_child(_egyptian_ring)
+
+	# Bottom expedition tip, bronze/gold progress bar, stage label & percentage.
+	_bot_margin = MarginContainer.new()
+	_bot_margin.name = "BottomMargin"
+	_bot_margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_bot_margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_bot_margin.offset_top = -132.0
+	_bot_margin.offset_bottom = 0.0
+	_screen_root.add_child(_bot_margin)
 
 	var bot_col := VBoxContainer.new()
 	bot_col.alignment = BoxContainer.ALIGNMENT_END
 	bot_col.add_theme_constant_override("separation", 8)
-	bot_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bot_margin.add_child(bot_col)
+	_bot_margin.add_child(bot_col)
 
 	_tip_lbl = Label.new()
 	_tip_lbl.name = "TipLabel"
@@ -263,15 +274,7 @@ func _ready() -> void:
 
 	var meta_row := HBoxContainer.new()
 	meta_row.add_theme_constant_override("separation", 10)
-	meta_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bot_col.add_child(meta_row)
-
-	_ring_node = _EclipseEmblem.new()
-	_ring_node.name = "EclipseRing"
-	_ring_node.custom_minimum_size = Vector2(24.0, 24.0)
-	_ring_node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_ring_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	meta_row.add_child(_ring_node)
 
 	_status_lbl = Label.new()
 	_status_lbl.name = "LoadingLabel"
@@ -294,6 +297,26 @@ func _ready() -> void:
 	_pct_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
 	_pct_lbl.text = "0%"
 	meta_row.add_child(_pct_lbl)
+
+	SafeAreaHelper.set_tree_mouse_ignore(_screen_root)
+	_apply_safe_margins()
+	var vp: Viewport = get_viewport()
+	if vp != null and not vp.size_changed.is_connected(_apply_safe_margins):
+		vp.size_changed.connect(_apply_safe_margins)
+
+
+func _apply_safe_margins() -> void:
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return
+	var ins: Vector4 = SafeAreaHelper.get_insets(vp, 28.0, 0.0, 42.0, 26.0)
+	var left_ins: float = ins.x
+	if _top_margin != null:
+		SafeAreaHelper.apply_margins(_top_margin, vp, 42.0, 28.0, 42.0, 0.0)
+	if _loader_circle_safe != null:
+		SafeAreaHelper.apply_margins(_loader_circle_safe, vp, 28.0, 0.0, 0.0, 26.0)
+	if _bot_margin != null:
+		SafeAreaHelper.apply_margins(_bot_margin, vp, left_ins + 76.0, 0.0, 42.0, 30.0)
 
 
 func _configure_for_target(path: String) -> void:
@@ -322,18 +345,26 @@ func _configure_for_target(path: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if _ring_node == null or _screen_root == null:
+	if _screen_root == null:
 		return
-	var active: bool = _ring_node.ring_alpha > 0.01 or not _threaded_path.is_empty()
+	var active: bool = _ring_alpha > 0.01 or not _threaded_path.is_empty()
 	if not active:
 		if _screen_root.visible:
 			_screen_root.visible = false
 			_screen_root.modulate.a = 0.0
 		return
 	_screen_root.visible = true
-	_screen_root.modulate.a = _ring_node.ring_alpha
-	_ring_node.time_sec += delta
+	_screen_root.modulate.a = _ring_alpha
+	_loader_time += delta
 	_load_elapsed += delta
+	if _egyptian_ring != null:
+		var ring_size: Vector2 = _egyptian_ring.size
+		if ring_size.x > 0.0 and ring_size.y > 0.0:
+			_egyptian_ring.pivot_offset = ring_size * 0.5
+		else:
+			_egyptian_ring.pivot_offset = Vector2(28.0, 28.0)
+		_egyptian_ring.rotation = fmod(_loader_time * 3.6, TAU)
+		_egyptian_ring.modulate.a = _ring_alpha
 
 	# Subtle slow cinematic camera drift on backdrop during load.
 	if _bg_tex != null:
@@ -358,10 +389,8 @@ func _process(delta: float) -> void:
 		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(_threaded_path, _load_progress)
 		var raw_p: float = float(_load_progress[0]) if _load_progress.size() > 0 else 0.0
 		_display_progress = move_toward(_display_progress, raw_p, delta * 2.4)
-		_ring_node.progress = _display_progress
 		if status == ResourceLoader.THREAD_LOAD_LOADED:
 			_display_progress = 1.0
-			_ring_node.progress = 1.0
 			var packed: PackedScene = ResourceLoader.load_threaded_get(_threaded_path) as PackedScene
 			var path_done: String = _threaded_path
 			var tok: int = _threaded_token
@@ -389,6 +418,9 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	_token += 1
 	_threaded_path = ""
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_safe_margins):
+		vp.size_changed.disconnect(_apply_safe_margins)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 		_tween = null
@@ -402,11 +434,11 @@ func get_fade_alpha() -> float:
 
 
 func get_ring_alpha() -> float:
-	return _ring_node.ring_alpha if _ring_node != null else 0.0
+	return _ring_alpha
 
 
 func get_loader_angle() -> float:
-	return _ring_node.time_sec if _ring_node != null else 0.0
+	return _loader_time
 
 
 func transition_to_scene(path: String, fade_duration: float = DEFAULT_FADE_DURATION) -> Error:
@@ -425,8 +457,6 @@ func transition_to_scene(path: String, fade_duration: float = DEFAULT_FADE_DURAT
 	_load_elapsed = 0.0
 	_display_progress = 0.04
 	_configure_for_target(path)
-	if _ring_node != null:
-		_ring_node.progress = 0.04
 	if _bg_tex != null:
 		_bg_tex.scale = Vector2.ONE
 	transition_started.emit(path)
@@ -441,7 +471,7 @@ func transition_to_scene(path: String, fade_duration: float = DEFAULT_FADE_DURAT
 	_tween.set_ignore_time_scale(true)
 	_tween.set_parallel(true)
 	_tween.tween_property(_fade_rect, "color:a", 1.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_ring_node, "ring_alpha", 1.0, dur * 0.80)
+	_tween.tween_property(self, "_ring_alpha", 1.0, dur * 0.80)
 	_tween.chain().tween_callback(func() -> void:
 		if my_token != _token:
 			return
@@ -470,7 +500,7 @@ func _fade_in_after_swap(my_token: int, path: String, dur: float) -> void:
 	_tween.set_ignore_time_scale(true)
 	_tween.set_parallel(true)
 	_tween.tween_property(_fade_rect, "color:a", 0.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_property(_ring_node, "ring_alpha", 0.0, dur * 0.72)
+	_tween.tween_property(self, "_ring_alpha", 0.0, dur * 0.72)
 	_tween.chain().tween_callback(func() -> void:
 		if my_token != _token:
 			return
@@ -485,7 +515,7 @@ func _fade_in_after_swap(my_token: int, path: String, dur: float) -> void:
 
 
 func pulse_fade_in(fade_duration: float = DEFAULT_FADE_DURATION) -> void:
-	if _fade_rect == null or _ring_node == null:
+	if _fade_rect == null:
 		return
 	_token += 1
 	_threaded_path = ""
@@ -493,13 +523,13 @@ func pulse_fade_in(fade_duration: float = DEFAULT_FADE_DURATION) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_fade_rect.color.a = 1.0
-	_ring_node.ring_alpha = 0.92
+	_ring_alpha = 0.92
 	_load_elapsed = 0.0
 	_tween = create_tween()
 	_tween.set_ignore_time_scale(true)
 	_tween.set_parallel(true)
 	_tween.tween_property(_fade_rect, "color:a", 0.0, maxf(fade_duration, 0.05)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_ring_node, "ring_alpha", 0.0, maxf(fade_duration, 0.05) * 0.75)
+	_tween.tween_property(self, "_ring_alpha", 0.0, maxf(fade_duration, 0.05) * 0.75)
 	_tween.chain().tween_callback(func() -> void:
 		if my_token != _token:
 			return

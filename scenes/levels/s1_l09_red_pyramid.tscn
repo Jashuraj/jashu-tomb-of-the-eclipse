@@ -10,7 +10,7 @@ background_mode = 1
 background_color = Color(0.05, 0.02, 0.02, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.56, 0.34, 0.26, 1)
-ambient_light_energy = 0.48
+ambient_light_energy = 0.60
 tonemap_mode = 0
 
 [node name="S1L09RedPyramid" type="Node3D"]
@@ -26,7 +26,7 @@ environment = SubResource("Env_red_pyr")
 [node name="RedHallLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, -0.32, 0.383, 0, 0.766, 0.643, -0.5, -0.557, 0.663, 0, 12, 8)
 light_color = Color(1, 0.62, 0.42, 1)
-light_energy = 0.80
+light_energy = 0.82
 shadow_enabled = true
 
 [node name="Geometry" type="Node3D" parent="."]

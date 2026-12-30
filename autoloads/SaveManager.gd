@@ -491,6 +491,8 @@ func evaluate_runtime_budget(override_tracked_bytes: int = -1, override_fps: flo
 	if tree != null:
 		var we: WorldEnvironment = tree.current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment if tree.current_scene != null else null
 		apply_graphics_profile(tree.root, we)
+		if tree.current_scene != null:
+			GameManager.apply_graphics_preset_to_lights(tree.current_scene, next_preset)
 	runtime_perf_downgraded.emit(next_preset, reason)
 	return true
 

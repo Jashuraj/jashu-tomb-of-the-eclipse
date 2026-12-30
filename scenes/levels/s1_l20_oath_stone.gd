@@ -51,6 +51,10 @@ func _ready() -> void:
 	player.shards_changed.emit(player.shards, JashuPlayer.TOTAL_SHARDS)
 	player.died.connect(_on_player_died)
 	player.stone_recall_requested.connect(_on_stone_recall_requested)
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 
 	var bg := BackdropLayer.new()
 	bg.name = "BackdropLayer"
@@ -70,8 +74,15 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	AudioManager.stop_vo()
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	if hud != null and is_instance_valid(hud):
 		hud.hide_boss_bar()
+
+
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
 
 
 func _physics_process(delta: float) -> void:
@@ -81,7 +92,7 @@ func _physics_process(delta: float) -> void:
 	_light_timer += delta
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
-		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 	if _boss != null and not _boss.is_engaged and not _boss.is_dead and not _boss.is_surrendered and player.global_position.x >= 80.0:
 		_boss.engage()
 	if not _oath_turn_done and player.global_position.x >= 130.0 and player.global_position.x <= 152.0:
@@ -164,9 +175,14 @@ func _build_sandstorm_fx() -> void:
 
 func _build_lights() -> void:
 	for sp: Array in [
+		[Vector3(6.0, 4.2, 2.2), Color(1.0, 0.46, 0.24, 1.0), 2.5, 22.0],
 		[Vector3(24.0, 4.2, 2.2), Color(1.0, 0.44, 0.24, 1.0), 2.5, 22.0],
+		[Vector3(46.0, 4.3, 2.2), Color(1.0, 0.43, 0.23, 1.0), 2.6, 22.0],
+		[Vector3(69.0, 4.5, 2.3), Color(1.0, 0.42, 0.23, 1.0), 2.6, 22.0],
+		[Vector3(92.0, 4.7, 2.3), Color(1.0, 0.41, 0.22, 1.0), 2.7, 24.0],
 		[Vector3(114.0, 4.8, 2.4), Color(1.0, 0.40, 0.22, 1.0), 2.8, 26.0],
-		[Vector3(138.0, 3.8, 2.0), Color(0.26, 0.84, 0.96, 1.0), 2.6, 18.0],
+		[Vector3(138.0, 3.8, 2.0), Color(0.26, 0.84, 0.96, 1.0), 2.6, 20.0],
+		[Vector3(160.0, 3.9, 2.0), Color(0.64, 0.65, 0.60, 1.0), 2.5, 20.0],
 		[Vector3(182.0, 4.0, 2.0), Color(1.0, 0.46, 0.24, 1.0), 2.4, 20.0],
 	]:
 		var l := OmniLight3D.new()
@@ -174,9 +190,10 @@ func _build_lights() -> void:
 		l.light_color = sp[1]
 		l.light_energy = float(sp[2])
 		l.omni_range = float(sp[3])
+		l.shadow_enabled = false
 		add_child(l)
 		_zone_lights.append(l)
-	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 
 
 func _build_oath_stone_echo() -> void:

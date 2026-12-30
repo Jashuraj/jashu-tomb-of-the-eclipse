@@ -461,13 +461,31 @@ static func ping_gate_open(host: Node, gate_pos: Vector3, player: JashuPlayer = 
 	tw.tween_callback(flash.queue_free)
 
 
-static func cull_lights(lights: Array[OmniLight3D], px: float, cap: int = 3) -> void:
+static func cull_lights(lights: Array[OmniLight3D], px: float, cap: int = 4, host_tree: SceneTree = null) -> void:
+	var tree: SceneTree = host_tree
+	if tree == null:
+		for l_probe: OmniLight3D in lights:
+			if l_probe != null and is_instance_valid(l_probe) and l_probe.is_inside_tree():
+				tree = l_probe.get_tree()
+				break
+	if tree == null:
+		tree = Engine.get_main_loop() as SceneTree
 	var ranked: Array[Dictionary] = []
 	for l: OmniLight3D in lights:
-		ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
+		if l != null and is_instance_valid(l):
+			ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
+	if tree != null:
+		for n: Node in tree.get_nodes_in_group(&"dynamic_scene_lights"):
+			var dl: OmniLight3D = n as OmniLight3D
+			if dl != null and is_instance_valid(dl) and not lights.has(dl):
+				if dl.light_energy > 0.01:
+					ranked.append({"light": dl, "dist": absf(dl.global_position.x - px)})
+				else:
+					dl.visible = false
 	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
+	var effective_cap: int = clampi(cap, 0, 4)
 	for i: int in ranked.size():
-		(ranked[i]["light"] as OmniLight3D).visible = (i < cap)
+		(ranked[i]["light"] as OmniLight3D).visible = (i < effective_cap)
 
 
 static func add_floor_spikes(parent: Node3D, node_name: String, x: float, floor_top_y: float = 0.0, width_m: float = 2.6, phase_offset: float = 0.0) -> FloorSpikeTrap:

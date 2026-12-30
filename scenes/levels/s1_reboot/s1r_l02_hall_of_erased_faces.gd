@@ -159,6 +159,9 @@ func _ready() -> void:
 	_init_materials()
 	_build_backdrop()
 	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 	_build_zone1_storage_and_maintenance()
 	_build_zone2_hall_of_erased_faces()
 	_build_zone3_keeper_alcove()
@@ -179,10 +182,17 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
 	if CheckpointManager.checkpoint_activated.is_connected(_on_checkpoint_activated):
 		CheckpointManager.checkpoint_activated.disconnect(_on_checkpoint_activated)
 	AudioManager.stop_vo()
 	Engine.time_scale = 1.0
+
+
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1014,9 +1024,11 @@ func _build_zone_lights() -> void:
 		{"pos": Vector3(48.0, 4.0, 1.8), "col": Color(1.0, 0.82, 0.56), "e": 1.30},
 		{"pos": Vector3(76.0, 4.2, 2.0), "col": Color(1.0, 0.80, 0.52), "e": 1.25},
 		{"pos": Vector3(99.0, 4.0, 1.8), "col": Color(0.76, 0.90, 1.0), "e": 1.20},
+		{"pos": Vector3(118.0, 4.0, 1.8), "col": Color(1.0, 0.80, 0.52), "e": 1.30},
 		{"pos": Vector3(138.0, 4.0, 1.8), "col": Color(1.0, 0.72, 0.42), "e": 1.25},
 		{"pos": Vector3(168.0, 4.2, 1.8), "col": Color(1.0, 0.70, 0.40), "e": 1.20},
 		{"pos": Vector3(204.0, 4.2, 2.0), "col": Color(1.0, 0.80, 0.52), "e": 1.35},
+		{"pos": Vector3(224.0, 4.0, 1.8), "col": Color(0.92, 0.88, 0.76), "e": 1.30},
 		{"pos": Vector3(245.5, 3.8, 1.8), "col": Color(0.84, 0.94, 1.0), "e": 1.35},
 	]
 	for p: Dictionary in pts:
@@ -1024,7 +1036,7 @@ func _build_zone_lights() -> void:
 		l.position = p["pos"]
 		l.light_color = p["col"]
 		l.light_energy = float(p["e"])
-		l.omni_range = 19.0
+		l.omni_range = 20.0
 		l.shadow_enabled = false
 		add_child(l)
 		_zone_lights.append(l)

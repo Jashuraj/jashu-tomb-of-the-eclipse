@@ -1,0 +1,171 @@
+# JASHU: Tomb of the Eclipse — Novel-Locked & Face-Locked Photorealistic Prompt Pack
+
+**Style Lock:** Identical to the approved `backgrounds.zip` stills — photorealistic live-action Hollywood film frame (ARRI Alexa 65, 35mm anamorphic, realistic skin pores, natural lighting, subtle film grain, zero comic ink outlines, zero cartoon shading, zero text, zero logos, zero watermarks, zero sparkles).
+**Google Flow Limit:** Max `24` images per request.
+
+## Section 0 — Mandatory Face-Lock Workflow (Same Face Start to Finish)
+Every image generator drifts faces across turns unless you **attach the exact same Face-Lock Anchor image every single time** AND repeat the immutable facial spec verbatim.
+
+| Character | Permanent Face-Lock Anchor (ALWAYS ATTACH) | Locked Facial & Wardrobe Fingerprint |
+|---|---|---|
+| **Jashu** | `raw_art/JASHU CONCEPT/JASHU EXACT.png` | Young South Asian man, mid-20s. Thick wavy black hair faded on sides, swept slightly up. Warm brown eyes, neat mustache connected to short chin beard, tiny silver stud earring in left ear. Frayed dark charcoal bandana scarf, distressed brown leather jacket with rolled cuffs, dark charcoal Henley, brown leather ammo bandolier with brass shells, olive backpack with silver carabiner, coiled rope, leather revolver holster, tactical fingerless gloves, survival knife. |
+| **Nour** | `assets/sprites/ui/nour_portrait.png` | Young Middle Eastern woman, late-20s. Sharp oval face, defined dark eyebrows, expressive dark eyes, wavy dark brown hair tied in a loose low ponytail with wispy face-framing strands. Weathered teal-blue denim field jacket over cream collared shirt, brown leather crossbody satchel strap. |
+| **Kareem** | `assets/sprites/ui/kareem_portrait.png` | Rugged Egyptian man, late-30s to early-40s. Sharp angular jaw, prominent straight nose, intense dark brows, swept-back dark hair with subtle grey at the temples, short trimmed dark beard with faint grey chin flecks. Deep crimson-burgundy open-collar button shirt under charcoal-black blazer. |
+| **Khaled** | `assets/sprites/ui/khaled_portrait.png` | Elderly Egyptian desert guide, late-60s. Warm weathered bronze skin, deep laugh lines around kind dark brown eyes, short combed white-grey hair, full neatly trimmed white beard and mustache. Worn tan-brown utility field vest over faded slate-blue collared shirt and cream undershirt. |
+| **Dr. Tariq** | `assets/sprites/ui/tariq_portrait.png` | Refined Egyptian museum director, late-50s. Thoughtful sharp features, grey-streaked swept-back hair, neat salt-and-pepper trimmed beard, thin round wire-rim eyeglasses. Tailored olive-brown trench coat over dusty-rose burgundy collared button shirt, worn brown leather satchel strap. |
+| **Captain Rashid** | `assets/sprites/enemies/boss_rashid_sheet.png` | Hardened mercenary commander, early-40s. Square weathered jaw, intense narrowed eyes, short dark hair greying slightly at temples, short boxed beard. Long weathered olive-khaki duster trench coat over dark charcoal tactical vest and cargo trousers, curved silver sabre, black semi-auto pistol. |
+| **Hold Worker** | `assets/sprites/npcs/hold_worker_sheet.png` | Exhausted Egyptian laborer, mid-30s. Lean tired face, dark brows, short stubble, dark charcoal knit beanie cap. Brown plaid flannel shirt under worn olive-grey work vest, dark cargo trousers, heavy yellow industrial lantern flashlight. |
+| **Knife Flanker** | `assets/sprites/enemies/knife_flanker_sheet.png` | Hooded mercenary raider, lean athletic build. Intense dark eyes visible above a deep crimson-maroon cloth scarf masking nose and mouth. Dark charcoal hooded tactical jacket, combat harness, dark gloves, twin silver combat knives. |
+
+**Hard Project Rules:**
+- **`assets/sprites/player/jashu_sheet.png` is LOCKED** (`SHA-256: 484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`). Never overwrite or repack it.
+- **Single-prompt AI sprite-sheet grids** shift feet/proportions between frames and cause jitter. Generate **1-pose face-locked master cutouts** first, then rig/frame-lock animations safely.
+- **Chroma rule:** For transparent strips/cutouts, fill background with pure flat uniform `#00FF00` bright chroma green with crisp hard edges and zero green spill. For `px_sky_*`, edge-to-edge sky (no green).
+- **Watermark cleaning:** If outputs contain a bottom-right Gemini sparkle, I will remove every sparkle cleanly with exact reverse-alpha reconstruction before wiring.
+
+---
+
+## Batch 1 — 21 Novel-Locked Parallax Skies & Mid Layers (`21:9`, Export `1280x548`)
+**Destination:** `assets/textures/parallax/`
+
+### Part 1A — 6 Seamless Far Sky Strips (RGB, Edge-to-Edge)
+
+1. **`px_sky_cairo_night.png`** (`21:9`)
+> Photorealistic live-action Hollywood sky plate, 21:9 ultra-wide, ARRI Alexa 65, 35mm anamorphic. Horizontally seamless rainy Cairo night sky with deep slate-indigo storm clouds, faint glowing full moon peeking through drifting mist, subtle distant amber city light haze along the very bottom horizon edge. No buildings, no silhouettes, no horizon objects, no text, no sparkles, no watermarks.
+
+2. **`px_sky_dahshur_day.png`** (`21:9`)
+> Photorealistic live-action Hollywood sky plate, 21:9 ultra-wide, ARRI Alexa 65, 35mm anamorphic. Horizontally seamless bright dry Egyptian desert daylight sky over Dahshur, pale washed cerulean blue blending into warm dusty ochre haze along the lower edge, thin wispy cirrus clouds. No pyramids, no ground, no text, no sparkles, no watermarks.
+
+3. **`px_sky_dahshur_dusk.png`** (`21:9`)
+> Photorealistic live-action Hollywood sky plate, 21:9 ultra-wide, ARRI Alexa 65, 35mm anamorphic. Horizontally seamless Egyptian desert sunset dusk sky, muted copper-amber lower horizon fading smoothly into dusty rose and deep slate-blue zenith with scattered soft high clouds. No ground, no silhouettes, no text, no sparkles, no watermarks.
+
+4. **`px_sky_nile_day.png`** (`21:9`)
+> Photorealistic live-action Hollywood sky plate, 21:9 ultra-wide, ARRI Alexa 65, 35mm anamorphic. Horizontally seamless warm bright daytime Upper Egypt sky over Aswan Nile canyon, crisp pale azure zenith softening into sunlit dusty golden horizon haze with sparse soft clouds. No cliffs, no water, no text, no sparkles, no watermarks.
+
+5. **`px_sky_sinai_night.png`** (`21:9`)
+> Photorealistic live-action Hollywood sky plate, 21:9 ultra-wide, ARRI Alexa 65, 35mm anamorphic. Horizontally seamless crisp Sinai desert twilight-night sky, deep teal-indigo gradient with faint natural pinprick stars above subtle cool violet horizon mist. No mountains, no ground, no text, no sparkles, no watermarks.
+
+6. **`px_sky_eclipse_summit.png`** (`21:9`)
+> Photorealistic live-action Hollywood sky plate, 21:9 ultra-wide, ARRI Alexa 65, 35mm anamorphic. Horizontally seamless stormy twilight mountain summit sky with dramatic bruised purple-crimson storm clouds and diagonal rain haze illuminated from behind by a glowing ivory-gold total solar eclipse high near center. No mountains, no pillars, no ground, no text, no sparkles, no watermarks.
+
+### Part 1B — 15 Seamless Mid-Ground Strips (RGBA — Solid `#00FF00` Upper Sky)
+
+7. **`px_l01_harbor_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_01/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Rain-soaked industrial Mediterranean cargo harbor silhouette along the lower half: rusted stacked shipping containers, tall harbor gantry cranes, moored dark freighter hull superstructure, warm amber sodium pole lamps, wet dark concrete quay edge. Entire empty upper sky region above rooflines and cranes is pure flat solid uniform `#00FF00` bright chroma green with crisp hard edges and zero green spill. Zero text, zero logos, zero sparkles, zero people, zero UI.
+
+8. **`px_l02_museum_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_02/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Classical Cairo Museum limestone block arcade facade along the lower two-thirds: tall arched dark iron-barred windows, carved stone cornices, warm brass bulkhead wall lamps, open loading bay doorway shadows, wet stone plinth base. Entire empty upper sky above the stone roofline is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero signs, zero sparkles, zero people, zero UI.
+
+9. **`px_l03_viaduct_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_03/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Dense rainy night Cairo urban skyline behind an elevated concrete metro viaduct: weathered apartment buildings with scattered warm glowing windows, distant subtle mosque domes and minarets, utility poles, wet viaduct concrete pillars. Entire empty upper sky above buildings and minarets is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero signs, zero sparkles, zero people, zero UI.
+
+10. **`px_l04_ship_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_04/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Distant nighttime Nile riverbank and moored weathered steel riverboat smuggling barge silhouette: dark palm tree groves, faint white felucca sails, rusted cargo deck cranes, hanging warm golden deck oil lanterns, dark rippled water base. Entire empty upper sky above masts and palms is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero sparkles, zero people, zero UI.
+
+11. **`px_l05_bent_exterior_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_05/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Arid Dahshur desert horizon featuring the weathered pale-ochre limestone Bent Pyramid with its iconic broken slope angle off-center, distant low sand dunes, scattered limestone boulders, dusty ancient causeway edge. Entire empty upper sky above pyramid peak and dunes is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero sparkles, zero people, zero UI.
+
+12. **`px_l05_crypt_interior_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_06/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Ancient Egyptian subterranean sandstone hypostyle hall columns in perspective depth: massive carved hieroglyphic pillars with faded ochre and blue bands, cracked stone lintels, recessed dark wall niches, warm flickering bronze oil braziers, drifting golden dust floor. No monsters, no mummies, no claw marks. Solid dark limestone ceiling masonry across top OR pure `#00FF00` in any upper open collapse gaps. Zero text, zero sparkles, zero people, zero UI.
+
+13. **`px_l07_red_camp_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_07/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Bright dusty daylight Dahshur archaeological excavation camp horizon: distant sunlit reddish-ochre Red Pyramid left-of-center, weathered pale canvas expedition tents, wooden supply crates, small wisps of campfire smoke, layered sandstone cliffs right. Entire empty upper sky above pyramid, cliffs, and tents is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero sparkles, zero people, zero UI.
+
+14. **`px_l08_red_interior_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_08/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Deep interior walls of the Red Pyramid at Dahshur built from massive weathered reddish-terracotta corbelled limestone blocks, recessed arched alcoves, ancient iron torch sconces burning dimly amber, worn stone floor edge. No mummies, no glowing shards. Full enclosed stone texture left-to-right. Zero text, zero sparkles, zero people, zero UI.
+
+15. **`px_l09_quarry_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_09/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Stepped sunlit Aswan pink-granite quarry cliffs: jagged rose-ochre cut stone terraces, distant red steel lattice tower cranes, blue-grey steel catwalk gantries, conveyor trusses, floodlight masts, quarry spoil heaps. Entire empty upper sky above cliffs and crane booms is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero sparkles, zero people, zero UI.
+
+16. **`px_l11_nile_day_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_11/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Sunlit daytime Upper Egypt Nile gorge cliffs in warm pink granite and sandstone rising straight from calm emerald-slate rippling water, distant quarry barge silhouette with massive cut stone blocks and tiny lattice crane. Entire empty upper sky above cliff rims is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero sparkles, zero people, zero UI.
+
+17. **`px_l12_prison_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_12/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Bright daytime brutalist granite quarry prison courtyard wall: rough-hewn pale grey stone blocks, row of weathered rusted-iron barred cell doors, second-story perforated steel catwalk balcony and railings, harsh diagonal sunlight bar shadows. Entire narrow empty sky strip above top stone wall rim is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero signs, zero sparkles, zero people, zero UI.
+
+18. **`px_l13_sinai_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_13/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Cool twilight Sinai Forest of Stones canyon ridge: towering weathered vertical stacked sandstone hoodoo rock pillars rising dramatically above rocky boulders, tiny distant olive canvas expedition tents and warm orange campfire glow. Entire empty upper sky above hoodoo peaks is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero sparkles, zero people, zero UI.
+
+19. **`px_l14_turquoise_mine_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_14/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Deep ancient Sinai turquoise mine cavern wall: fractured dark slate bedrock threaded with raw natural glowing cyan-turquoise mineral veins, heavy weathered timber A-frame mine support beams, recessed mine alcove shadows, carved ancient abstract pictograph rock patch. No mummies, no text. Full solid rocky cavern texture left-to-right. Zero text, zero sparkles, zero people, zero UI.
+
+20. **`px_l15_shrine_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_15/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Subterranean ancient Egyptian turquoise shrine hall interior: towering carved hieroglyphic sandstone columns showing faded ochre and teal paint, fractured rock walls glowing with cool cyan mineral fissures, misty shadowed archways behind. No monsters, no humans. Full solid stone chamber texture left-to-right. Zero text, zero sparkles, zero people, zero UI.
+
+21. **`px_l16_summit_mid.png`** (`21:9`, **ref:** `assets/comics/season_1/level_16/opening_01.webp`)
+> Photorealistic live-action film midground matte strip, 21:9 ultra-wide, straight-on side-scrolling game perspective, horizontally seamless left-to-right. Storm-lashed Sinai mountain summit ruined temple colonnade silhouette: broken weathered sandstone pillars, jagged lintel beams, rugged rocky mountain ridge peaks receding into wet mist. Entire empty upper sky above broken lintels and mountain peaks is pure flat solid uniform `#00FF00` bright chroma green with crisp edges and zero green spill. Zero text, zero sparkles, zero people, zero UI.
+
+---
+
+## Batch 2 — 7 Face-Locked UI Dialogue Portraits + 2 Exact Novel Interior Backdrops (9 Images)
+
+### Part 2A — 7 Face-Locked Square Portraits (`1:1`, Export `512x512`, Destination `assets/sprites/ui/`)
+
+1. **`jashu_portrait_normal.png`** (`1:1`, **FACE-LOCK ATTACH:** `raw_art/JASHU CONCEPT/JASHU EXACT.png`)
+> Photorealistic live-action Hollywood character portrait, 1:1 square, ARRI Alexa 65, 85mm portrait lens, shallow depth of field. STRICT FACE LOCK to attached reference photo: exact same young South Asian male face, mid-20s, identical facial structure, nose, lips, dark brown eyes, thick wavy black hair faded on sides and swept slightly up, neat mustache connected to short trimmed chin beard, tiny silver stud earring in left ear. Calm confident subtle expression, eyes looking directly at camera. Wearing exact frayed dark charcoal bandana scarf, distressed brown leather explorer jacket collar, dark charcoal Henley shirt, olive backpack straps with silver carabiner, brown leather bandolier strap. Dramatic warm golden key light, subtle cool rim light, smooth dark smoky obsidian studio background. Centered head-and-shoulders framed inside safe circular margin. Zero text, zero logos, zero watermarks, zero sparkles, zero cartoon outlines.
+
+2. **`jashu_portrait_low.png`** (`1:1`, **FACE-LOCK ATTACH:** `raw_art/JASHU CONCEPT/JASHU EXACT.png`)
+> Photorealistic live-action Hollywood character portrait, 1:1 square, ARRI Alexa 65, 85mm portrait lens, shallow depth of field. STRICT FACE LOCK to attached reference photo: exact same young South Asian male face, mid-20s, identical eyes, nose, jawline, thick wavy black hair faded on sides, neat mustache and short chin beard, tiny silver stud earring in left ear. Injured low-health expression: NOT smiling, tense clenched jaw, furrowed brows, focused exhausted gaze, faint dust smudges and light sweat on brow, small fresh scrape on right cheekbone. Wearing exact frayed charcoal bandana scarf, distressed brown leather jacket, dark Henley, olive backpack straps with silver carabiner. Dramatic low amber-crimson rim lighting on dark smoky obsidian-red studio background. Centered head-and-shoulders framed inside safe circular margin. Zero text, zero gore, zero logos, zero watermarks, zero sparkles, zero cartoon outlines.
+
+3. **`nour_portrait.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/ui/nour_portrait.png` + `assets/comics/season_1/level_03/opening_01.webp`)
+> Photorealistic live-action Hollywood character portrait, 1:1 square, ARRI Alexa 65, 85mm portrait lens. STRICT FACE LOCK to attached reference: exact same young Middle Eastern woman, late-20s, sharp oval face, defined dark eyebrows, expressive intelligent dark brown eyes, natural olive skin with fine real skin texture, wavy dark brown hair pulled back into a loose low ponytail with wispy strands framing her cheeks. Slight three-quarter turn facing right, calm alert focused expression. Wearing exact weathered teal-blue denim field jacket over cream collared shirt, brown leather crossbody satchel strap. Warm tungsten side key light with subtle cool slate rim light, clean dark obsidian gradient background. Zero text, zero logos, zero watermarks, zero sparkles, zero cartoon outlines.
+
+4. **`kareem_portrait.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/ui/kareem_portrait.png` + `assets/comics/season_1/level_04/ending_01.webp`)
+> Photorealistic live-action Hollywood character portrait, 1:1 square, ARRI Alexa 65, 85mm portrait lens. STRICT FACE LOCK to attached reference: exact same rugged Egyptian man, late-30s to early-40s, sharp angular jawline, prominent straight nose, intense narrowed dark brows, swept-back thick dark hair with subtle silver-grey flecks at the temples, short trimmed dark beard and mustache with faint grey at the chin. Slight three-quarter turn facing right, guarded calculating expression. Wearing exact deep crimson-burgundy open-collar button shirt under a tailored charcoal-black blazer. Dramatic moody warm side key light with subtle crimson-slate rim, dark charcoal-obsidian background. Zero text, zero logos, zero watermarks, zero sparkles, zero cartoon outlines.
+
+5. **`khaled_portrait.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/ui/khaled_portrait.png` + `assets/comics/season_1/level_07/opening_01.webp`)
+> Photorealistic live-action Hollywood character portrait, 1:1 square, ARRI Alexa 65, 85mm portrait lens. STRICT FACE LOCK to attached reference: exact same elderly Egyptian desert guide, late-60s, warm weathered bronze skin with natural deep forehead creases and laugh lines around kind dark brown eyes, short neatly combed white-grey hair, full neatly trimmed white beard and mustache. Slight three-quarter turn facing right, gentle wise composed expression. Wearing exact worn tan-brown canvas utility field vest over faded slate-blue collared shirt and cream undershirt. Soft warm campfire key light, dark smoky obsidian gradient background. Zero text, zero logos, zero watermarks, zero sparkles, zero cartoon outlines.
+
+6. **`tariq_portrait.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/ui/tariq_portrait.png` + `assets/comics/season_1/level_01/opening_02.webp`)
+> Photorealistic live-action Hollywood character portrait, 1:1 square, ARRI Alexa 65, 85mm portrait lens. STRICT FACE LOCK to attached reference: exact same refined Egyptian museum director, late-50s, thoughtful sharp features, realistic skin lines, grey-streaked swept-back hair, neat salt-and-pepper trimmed beard and mustache, thin round wire-rim eyeglasses with subtle reflections. Slight three-quarter turn facing right, calm scholarly restrained expression. Wearing exact tailored olive-brown trench coat over dusty-rose burgundy collared button shirt, worn brown leather satchel strap across shoulder. Cool museum key light with faint warm fill, deep dark obsidian gradient background. Zero text, zero logos, zero watermarks, zero sparkles, zero cartoon outlines.
+
+7. **`knife_flanker_portrait.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/enemies/knife_flanker_sheet.png`)
+> Photorealistic live-action Hollywood character portrait, 1:1 square, ARRI Alexa 65, 85mm portrait lens. STRICT IDENTITY LOCK to attached reference: exact same hooded mercenary raider, dark charcoal hooded tactical jacket pulled over head, deep crimson-maroon cloth scarf wrapped tightly across nose and lower face, only sharp menacing dark eyes and weathered brow ridge visible beneath the hood shadow. Wearing dark tactical harness straps. Cold steel-blue rim light with moody dark smoke background. Zero text, zero logos, zero watermarks, zero sparkles, zero cartoon outlines.
+
+### Part 2B — 2 Exact Novel Interior Backdrops (`16:9`, Export `1920x1080`, Destination `assets/textures/backgrounds/`)
+
+8. **`bg_l01_cargo_hold_interior.png`** (`16:9`, **ref:** `assets/comics/season_1/level_01/opening_03.webp`)
+> Photorealistic live-action Hollywood film still, 16:9 widescreen, ARRI Alexa 65, 35mm anamorphic, straight-on interior background plate. Cramped dark damp wooden-ribbed antique ship cargo hold interior at night, heavy curved timber support ribs, water dripping cleanly from wet ceiling planks into dark reflective puddles across wet plank floorboards, hanging rusted brass caged oil lantern glowing warm amber overhead, coiled hemp ropes and stacked wooden crates receding into pitch shadow on left and right. Empty open floor space in center foreground (leave Crate 09 prop separate for gameplay). Dark shadowed floorboards across lower 24%. Zero text, zero labels, zero logos, zero watermarks, zero sparkles, zero cartoon outlines, zero UI.
+
+9. **`bg_l04_ship_vault_interior.png`** (`16:9`, **ref:** `assets/comics/season_1/level_04/ending_01.webp`)
+> Photorealistic live-action Hollywood film still, 16:9 widescreen, ARRI Alexa 65, 35mm anamorphic, straight-on interior background plate. Tight antique smuggling vessel lower-deck vault room at night: heavy riveted rusted-steel bulkhead walls, wooden support beams, hanging caged brass oil lanterns glowing warm tungsten gold, barred iron antiquity storage cages holding dusty ancient clay amphorae and wooden boxes along the left wall, heavy open watertight steel ship door with round glass porthole on the right revealing dark moonlit Nile water and distant palms, wooden crates and coiled ropes along wet plank floor. Empty center gameplay lane with no people. Zero text, zero logos, zero watermarks, zero sparkles, zero cartoon outlines, zero UI.
+
+---
+
+## Batch 3 — 10 Face-Locked Full-Body Character & Boss Master Cutouts (`1:1`, Solid `#00FF00` Chroma)
+**Purpose:** Permanent canonical photorealistic live-action lookbook / rig-source references (one clean full-body pose per character, identical face to Batch 2!). **Do NOT overwrite `jashu_sheet.png`.**
+
+1. **`ref_jashu_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `raw_art/JASHU CONCEPT/JASHU EXACT.png`)
+> Photorealistic live-action Hollywood full-body costume plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT FACE AND OUTFIT LOCK to attached photo: exact same young South Asian male ruin scout standing relaxed facing three-quarter right, feet planted level near bottom edge. Identical face, wavy black hair faded sides, mustache and short beard, tiny silver left-ear stud, frayed charcoal bandana, brown distressed leather jacket with rolled cuffs, dark Henley, ammo bandolier with brass shells, olive backpack with silver carabiner and coiled rope, brown leather revolver holster, tactical fingerless gloves, survival knife, dark olive cargo trousers, laced brown leather boots. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+2. **`ref_nour_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/ui/nour_portrait.png` + `assets/comics/season_1/level_11/opening_01.webp`)
+> Photorealistic live-action Hollywood full-body costume plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT FACE LOCK to attached portrait: exact same young Middle Eastern female archaeologist-engineer standing relaxed facing three-quarter right, feet planted level. Low wavy dark ponytail, weathered teal-blue denim field jacket with rolled cuffs over cream collared shirt, brown leather crossbody satchel, dark olive-grey cargo pants, brown laced hiking boots. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+3. **`ref_kareem_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/ui/kareem_portrait.png` + `assets/comics/season_1/level_04/ending_01.webp`)
+> Photorealistic live-action Hollywood full-body costume plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT FACE LOCK to attached portrait: exact same rugged Egyptian man, late-30s, grey-flecked swept-back dark hair, trimmed beard. Standing alert facing three-quarter right, feet planted level. Wearing charcoal-black blazer with sleeves slightly pushed up, deep crimson-burgundy open-collar shirt, dark tactical cargo trousers, brown leather belt hip holster with compact semi-auto pistol, black leather dress-field boots. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+4. **`ref_khaled_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/ui/khaled_portrait.png` + `assets/comics/season_1/level_07/opening_01.webp`)
+> Photorealistic live-action Hollywood full-body costume plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT FACE LOCK to attached portrait: exact same elderly Egyptian desert guide, late-60s, short combed white-grey hair, full white beard. Standing warmly facing three-quarter right leaning lightly on a worn wooden walking cane, feet planted level. Wearing worn tan-brown utility field vest over faded slate-blue shirt and cream undershirt, grey-taupe canvas trousers, worn brown leather boots. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+5. **`ref_tariq_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/ui/tariq_portrait.png` + `assets/comics/season_1/level_01/opening_02.webp`)
+> Photorealistic live-action Hollywood full-body costume plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT FACE LOCK to attached portrait: exact same refined Egyptian museum director, late-50s, salt-and-pepper swept hair and beard, thin round wire-rim eyeglasses. Standing composed facing three-quarter right holding a rugged black handheld field radio, feet planted level. Wearing tailored olive-brown trench coat over dusty-rose burgundy collared shirt, brown leather satchel crossbody, dark pleated slacks, polished brown leather shoes. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+6. **`ref_rashid_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/enemies/boss_rashid_sheet.png`)
+> Photorealistic live-action Hollywood full-body costume plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT IDENTITY LOCK to attached reference: rugged early-40s mercenary commander, short dark hair greying slightly at temples, short boxed beard, stern eyes. Standing wide battle-ready facing three-quarter right, holding curved silver sabre in left hand and black semi-auto pistol in right hand. Wearing long weathered olive-khaki duster trench coat over dark charcoal tactical vest, dark brown cargo trousers, combat boots. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+7. **`ref_hold_worker_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/npcs/hold_worker_sheet.png`)
+> Photorealistic live-action Hollywood full-body costume plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT IDENTITY LOCK to attached reference: lean tired Egyptian dock worker, mid-30s, dark charcoal knit beanie cap, short stubble, tired dark eyes. Standing facing three-quarter right holding a heavy-duty yellow industrial lantern flashlight at his side. Wearing brown plaid flannel shirt under worn olive-grey work vest, dusty dark cargo trousers, worn brown boots. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+8. **`ref_knife_flanker_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/enemies/knife_flanker_sheet.png`)
+> Photorealistic live-action Hollywood full-body costume plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT IDENTITY LOCK to attached reference: hooded mercenary raider crouched in balanced combat stance facing three-quarter right, dark charcoal hooded tactical jacket pulled up, deep crimson-maroon cloth scarf masking nose and mouth, twin silver tactical knives gripped in gloved hands, dark cargo trousers, heavy lace-up combat boots. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+9. **`ref_sand_warden_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/comics/season_1/level_06/opening_01.webp`)
+> Photorealistic live-action Hollywood full-body creature plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT DESIGN LOCK to attached comic reference: monumental ancient Egyptian jackal-headed sandstone-and-obsidian guardian colossus standing facing three-quarter right, cracked weathered stone musculature layered with ornate chipped gilded bronze and black obsidian pauldrons, glowing amber eyes, royal striped nemes headdress, tattered dark pleated waist cloth, gripping a massive carved hieroglyphic stone battle staff diagonally. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+10. **`ref_linen_husk_master.png`** (`1:1`, **FACE-LOCK ATTACH:** `assets/sprites/enemies/linen_husk_sheet.png`)
+> Photorealistic live-action Hollywood full-body creature plate, 1:1 square, ARRI Alexa 65, 50mm lens. STRICT DESIGN LOCK to attached reference: gaunt desiccated ancient Egyptian mummy warrior wrapped in aged torn ochre-grey linen bandages showing weathered dry dark skin underneath, hollow shadowed eye sockets with faint dim ember glint, stiff hunched menacing stance facing three-quarter right, frayed bandages trailing slightly. Zero gore, zero cartoonish green slime. Flat even studio lighting, pure flat solid `#00FF00` chroma green background, zero ground shadow, zero green spill, zero text, zero sparkles.
+
+---
+
+## Remaining Queue (Say "write prop prompts" when ready)
+- **Batches 4–6:** All **63 active props** in 3 clean Google Flow batches of 21 (`prop_crate_09`, `prop_oath_stone`, `prop_shard_1`, `prop_shard_2`, traps, gates, statues, vehicles, quarry/mine/shrine props).

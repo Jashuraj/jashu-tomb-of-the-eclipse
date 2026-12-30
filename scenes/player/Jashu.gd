@@ -886,10 +886,12 @@ func add_mind_lie_broken() -> void:
 func register_chain(chain: Node) -> void:
 	if not _overlapping_chains.has(chain):
 		_overlapping_chains.append(chain)
+	_refresh_context_prompt()
 
 
 func unregister_chain(chain: Node) -> void:
 	_overlapping_chains.erase(chain)
+	_refresh_context_prompt()
 
 
 func clear_active_chain(chain: Node, cooldown_sec: float = CHAIN_REGRAB_COOLDOWN) -> void:
@@ -897,6 +899,7 @@ func clear_active_chain(chain: Node, cooldown_sec: float = CHAIN_REGRAB_COOLDOWN
 		_active_chain = null
 		_chain_regrab_cooldown = maxf(_chain_regrab_cooldown, cooldown_sec)
 		_chain_released_frame = Engine.get_physics_frames()
+		_refresh_context_prompt()
 
 
 func _prune_overlapping_chains() -> void:
@@ -905,7 +908,20 @@ func _prune_overlapping_chains() -> void:
 		if ch == null or not is_instance_valid(ch):
 			_overlapping_chains.remove_at(i)
 		elif ch.has_method(&"is_player_in_reach") and not bool(ch.call(&"is_player_in_reach", self)):
-			_overlapping_chains.remove_at(i)
+			var still_overlapping: bool = ch is Area3D and is_inside_tree() and (ch as Area3D).is_inside_tree() and (ch as Area3D).overlaps_body(self)
+			if not still_overlapping:
+				_overlapping_chains.remove_at(i)
+
+
+func _find_reachable_overlapping_chain() -> Node:
+	_prune_overlapping_chains()
+	for i: int in range(_overlapping_chains.size() - 1, -1, -1):
+		var ch: Node = _overlapping_chains[i]
+		if ch == null or not is_instance_valid(ch):
+			continue
+		if not ch.has_method(&"is_player_in_reach") or bool(ch.call(&"is_player_in_reach", self)):
+			return ch
+	return null
 
 
 func _is_near_priority_interactable() -> bool:
@@ -919,6 +935,44 @@ func _is_near_priority_interactable() -> bool:
 
 func is_on_chain() -> bool:
 	return _active_chain != null
+
+
+func can_grab_chain() -> bool:
+	if _is_dead or _in_mind_room or _active_chain != null:
+		return false
+	if is_carrying_item() or _is_ledge_hanging or _mantle_active or _ledge_transfer_active or _is_lane_hopping:
+		return false
+	if _chain_regrab_cooldown > 0.0 or Engine.get_physics_frames() == _chain_released_frame:
+		return false
+	if _is_near_priority_interactable():
+		return false
+	return _find_reachable_overlapping_chain() != null
+
+
+func try_grab_overlapping_chain() -> bool:
+	if not can_grab_chain():
+		return false
+	var ch: Node = _find_reachable_overlapping_chain()
+	if ch == null or not is_instance_valid(ch) or not ch.has_method(&"grab_player"):
+		return false
+	_end_wall_run()
+	_dodge_timer = 0.0
+	_active_chain = ch
+	ch.call(&"grab_player", self)
+	_refresh_context_prompt()
+	return true
+
+
+func request_chain_drop() -> void:
+	if _active_chain == null or not is_instance_valid(_active_chain):
+		_active_chain = null
+		_refresh_context_prompt()
+		return
+	if _active_chain.has_method(&"request_drop_from_player"):
+		_active_chain.call(&"request_drop_from_player", self)
+	elif _active_chain.has_method(&"release_player"):
+		_active_chain.call(&"release_player", Vector3.ZERO)
+	_refresh_context_prompt()
 
 
 func register_ledge(ledge: Node) -> void:
@@ -1787,18 +1841,13 @@ func _physics_process(delta: float) -> void:
 	if _active_chain != null:
 		if not is_instance_valid(_active_chain):
 			_active_chain = null
+			_refresh_context_prompt()
 		else:
 			_update_camera(delta)
 			return
-	elif not _overlapping_chains.is_empty() and _chain_regrab_cooldown <= 0.0 and Engine.get_physics_frames() != _chain_released_frame and not is_carrying_item() and Input.is_action_just_pressed(&"interact") and not _is_near_priority_interactable():
-		_prune_overlapping_chains()
-		if not _overlapping_chains.is_empty():
-			var ch: Node = _overlapping_chains[_overlapping_chains.size() - 1]
-			if is_instance_valid(ch) and ch.has_method(&"grab_player"):
-				_active_chain = ch
-				ch.call(&"grab_player", self)
-				_update_camera(delta)
-				return
+	elif Input.is_action_just_pressed(&"interact") and try_grab_overlapping_chain():
+		_update_camera(delta)
+		return
 
 	if _is_ledge_hanging or _mantle_active:
 		_process_ledge_hang(delta)
@@ -2732,6 +2781,8 @@ func _refresh_context_prompt() -> void:
 	var next_prompt: String = ""
 	if is_carrying_item():
 		next_prompt = "CARRYING CRATE 09 • [E] SET DOWN TO FIGHT"
+	elif _active_chain != null and is_instance_valid(_active_chain):
+		next_prompt = "[A/D] SWING  •  [W/S] CLIMB  •  [SPACE] JUMP  •  [E] DROP"
 	elif _is_ledge_hanging or _mantle_active:
 		if _ledge_blocked_prompt_timer > 0.0:
 			next_prompt = "CEILING BLOCKED • SHIMMY CLEAR"
@@ -2752,6 +2803,8 @@ func _refresh_context_prompt() -> void:
 	elif not _overlapping_portals.is_empty():
 		var dest_label: String = "LAYER 2 (BACK)" if active_lane == 0 else "LAYER 1 (FRONT)"
 		next_prompt = "LANE PORTAL • [V / S+SPACE] TO %s" % dest_label
+	elif can_grab_chain():
+		next_prompt = "[E] GRAB CHAIN"
 	elif _wall_run_surface_available and not is_on_floor():
 		next_prompt = "MOVE INTO WALL TO WALL-RUN"
 	_set_context_prompt(next_prompt)

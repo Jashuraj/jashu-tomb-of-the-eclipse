@@ -66,8 +66,10 @@ func _ready() -> void:
 	hud.bind_player(player)
 	player.global_position = Vector3(2.0, 0.5, 0.0)
 	player.died.connect(_on_player_died)
-	GameManager.apply_graphics_preset_to_lights(self, str(SaveManager.get_settings().get("graphics_preset", "medium")))
-	SaveManager.settings_changed.connect(_on_settings_changed)
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 
 	_init_materials()
 	_build_backdrop()
@@ -99,8 +101,9 @@ func _exit_tree() -> void:
 		DialogueManager.dialogue_ended.disconnect(_on_dialogue_ended_npcs)
 
 
-func _on_settings_changed(s: Dictionary) -> void:
-	GameManager.apply_graphics_preset_to_lights(self, str(s.get("graphics_preset", "medium")))
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
 
 
 func _physics_process(delta: float) -> void:
@@ -132,13 +135,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_active_lights() -> void:
-	var px: float = player.global_position.x
-	var ranked: Array[Dictionary] = []
-	for l: OmniLight3D in _zone_lights:
-		ranked.append({"light": l, "dist": absf(l.global_position.x - px)})
-	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
-	for i: int in ranked.size():
-		(ranked[i]["light"] as OmniLight3D).visible = (i < 3)
+	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 
 
 func _make_material(tex_path: String, fallback_path: String, fallback_col: Color, tile_m: float, rough: float) -> StandardMaterial3D:
@@ -594,10 +591,15 @@ func _on_dialogue_ended_npcs() -> void:
 func _build_zone_lights() -> void:
 	var positions: Array[Vector3] = [
 		Vector3(10.0, 4.5, 2.2),
+		Vector3(30.0, 4.5, 2.2),
 		Vector3(48.0, 4.5, 2.2),
+		Vector3(68.0, 4.5, 2.2),
 		Vector3(88.0, 4.5, 2.2),
+		Vector3(106.0, 4.5, 2.2),
 		Vector3(122.0, 4.5, 2.2),
+		Vector3(140.0, 4.5, 2.2),
 		Vector3(156.0, 4.5, 2.2),
+		Vector3(170.0, 4.5, 2.2),
 		Vector3(182.0, 4.5, 2.2),
 	]
 	for i: int in positions.size():
@@ -606,7 +608,7 @@ func _build_zone_lights() -> void:
 		l.position = positions[i]
 		l.light_color = Color(1.0, 0.72, 0.34, 1.0)
 		l.light_energy = 2.0
-		l.omni_range = 18.0
+		l.omni_range = 20.0
 		l.shadow_enabled = false
 		add_child(l)
 		_zone_lights.append(l)

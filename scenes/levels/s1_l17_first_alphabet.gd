@@ -48,6 +48,10 @@ func _ready() -> void:
 	player.shards_changed.emit(player.shards, JashuPlayer.TOTAL_SHARDS)
 	player.died.connect(_on_player_died)
 	player.stone_recall_requested.connect(_on_stone_recall_requested)
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
+	if not SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.connect(_on_settings_changed)
 
 	var bg := BackdropLayer.new()
 	bg.name = "BackdropLayer"
@@ -70,6 +74,13 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	AudioManager.stop_vo()
+	if SaveManager.settings_changed.is_connected(_on_settings_changed):
+		SaveManager.settings_changed.disconnect(_on_settings_changed)
+
+
+func _on_settings_changed(_s: Dictionary) -> void:
+	SaveManager.apply_graphics_profile(get_viewport(), get_node_or_null("WorldEnvironment") as WorldEnvironment)
+	GameManager.apply_graphics_preset_to_lights(self, SaveManager.get_effective_graphics_preset())
 
 
 func _physics_process(delta: float) -> void:
@@ -79,7 +90,7 @@ func _physics_process(delta: float) -> void:
 	_light_timer += delta
 	if _light_timer >= 0.10:
 		_light_timer = 0.0
-		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+		S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 	if not _mine_seal_open and player.global_position.x >= 122.0 and player.global_position.x <= 150.0:
 		player.set_external_prompt("MINE SEAL LOCKED — PRESS [Q] ON CYAN STONE (X=132) & SHATTER MIND LIE #4")
 	if player.global_position.y < -12.0 and not _death_shown:
@@ -156,18 +167,25 @@ func _build_geometry() -> void:
 func _build_lights() -> void:
 	for sp: Array in [
 		[Vector3(18.0, 4.2, 2.2), Color(0.26, 0.92, 0.86, 1.0), 2.5, 20.0],
+		[Vector3(40.0, 4.2, 2.2), Color(0.26, 0.92, 0.85, 1.0), 2.6, 20.0],
+		[Vector3(62.0, 4.3, 2.2), Color(0.27, 0.93, 0.84, 1.0), 2.6, 20.0],
+		[Vector3(83.0, 4.4, 2.2), Color(0.27, 0.94, 0.83, 1.0), 2.7, 22.0],
 		[Vector3(104.0, 4.4, 2.2), Color(0.28, 0.94, 0.82, 1.0), 2.8, 22.0],
+		[Vector3(118.0, 4.3, 2.2), Color(0.64, 0.81, 0.55, 1.0), 2.7, 20.0],
 		[Vector3(132.0, 4.2, 2.2), Color(1.0, 0.68, 0.28, 1.0), 2.6, 20.0],
-		[Vector3(182.0, 4.0, 2.0), Color(0.24, 0.88, 0.82, 1.0), 2.4, 18.0],
+		[Vector3(149.0, 4.1, 2.1), Color(0.75, 0.74, 0.46, 1.0), 2.5, 20.0],
+		[Vector3(166.0, 4.1, 2.1), Color(0.50, 0.81, 0.64, 1.0), 2.5, 20.0],
+		[Vector3(182.0, 4.0, 2.0), Color(0.24, 0.88, 0.82, 1.0), 2.4, 20.0],
 	]:
 		var l := OmniLight3D.new()
 		l.position = sp[0]
 		l.light_color = sp[1]
 		l.light_energy = float(sp[2])
 		l.omni_range = float(sp[3])
+		l.shadow_enabled = false
 		add_child(l)
 		_zone_lights.append(l)
-	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 3)
+	S1LevelKit.cull_lights(_zone_lights, player.global_position.x, 4, get_tree())
 
 
 func _build_mind_room_echo() -> void:
