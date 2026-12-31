@@ -21,10 +21,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L02": {
-      "draw_calls_establish": 145.0,
-      "fps_sample": 23.0,
-      "load_ms": 2347.0,
-      "max_active_omni_lights": 4.0,
+      "draw_calls_establish": 145,
+      "fps_sample": 10.0,
+      "load_ms": 3252,
+      "max_active_omni_lights": 4,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn",
       "shots": [
@@ -33,8 +33,8 @@
         "l02_03_encounter.png",
         "l02_04_exit.png"
       ],
-      "static_mem_mb": 100.8,
-      "static_peak_mb": 109.8,
+      "static_mem_mb": 90.2,
+      "static_peak_mb": 99.3,
       "traversal_shot_kind": "ledge_hang"
     },
     "L03": {
@@ -259,10 +259,10 @@
       "traversal_shot_kind": "ledge_hang"
     },
     "L16": {
-      "draw_calls_establish": 106,
+      "draw_calls_establish": 106.0,
       "fps_sample": 28.0,
-      "load_ms": 4121,
-      "max_active_omni_lights": 4,
+      "load_ms": 4121.0,
+      "max_active_omni_lights": 4.0,
       "mobile_shot": "l16_mobile_19_5_9.png",
       "scene": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
       "shots": [

@@ -648,18 +648,36 @@ func _build_zone2_hall_of_erased_faces() -> void:
 		_add_mesh("EmptyNamePlate_%d" % (si + 1), Vector3(sx, 0.16, -1.04), Vector3(0.92, 0.24, 0.10), _mat_pillar)
 	_add_sign("HallTitle", "HALL OF ERASED FACES", Vector3(47.0, 3.65, -1.2), Color(0.95, 0.84, 0.44), 0.0054)
 
-	# Gallery gap (X = 55.5..64.5) crossed via grounded bridge ledge & overhead chain (canon gate: no wall-run before L05).
+	# Gallery gap (X = 55.5..64.5) crossed cleanly via carved stone balcony ledge (zero chain, gantry, or pre-L05 wall-run).
 	var wr_pit_mat := _make_mat(TEX_WALL, Color(0.18, 0.14, 0.11), 3.6, 0.92)
 	wr_pit_mat.albedo_color = Color(0.24, 0.20, 0.16, 1.0)
 	_add_box("WallRunPitBack", Vector3(60.0, -5.2, -2.05), Vector3(11.0, 10.6, 0.4), wr_pit_mat, 0)
 	_add_box("GalleryWallRun", Vector3(60.0, 2.05, -1.0), Vector3(10.0, 4.2, 0.42), _mat_pillar, 0)
 	_add_box("WallRunPierL", Vector3(55.1, -1.5, -1.0), Vector3(1.1, 4.4, 0.62), _mat_wall, 0)
 	_add_box("WallRunPierR", Vector3(64.9, -1.5, -1.0), Vector3(1.1, 4.4, 0.62), _mat_wall, 0)
-	var gal_bridge_plat := _add_box("GalleryBridgePlatform", Vector3(60.0, 0.93, 0.0), Vector3(5.8, 0.34, 2.6), _mat_marble, 1)
-	_add_box("GalleryBridgeTrim", Vector3(60.0, 0.88, 1.28), Vector3(5.88, 0.12, 0.08), _mat_brass, 0)
-	_add_box("GalleryBridgeLegL", Vector3(57.8, -0.72, -0.82), Vector3(0.38, 3.2, 0.38), _mat_wall, 0)
-	_add_box("GalleryBridgeLegR", Vector3(62.2, -0.72, -0.82), Vector3(0.38, 3.2, 0.38), _mat_wall, 0)
-	_add_chain_gantry("GalleryBridgeGantry", 60.0, 5.6, 0.0, -0.82, -1.25)
+	var gal_bridge_plat := _add_box("GalleryBridgePlatform", Vector3(60.0, 0.93, -0.38), Vector3(5.8, 0.34, 1.25), _mat_marble, 1)
+	var gb_path: String = "res://assets/sprites/props/prop_ledge_platform_ancient.png"
+	if ResourceLoader.exists(gb_path):
+		for pch0: Node in gal_bridge_plat.get_children():
+			if pch0 is MeshInstance3D:
+				(pch0 as MeshInstance3D).visible = false
+		var gb_tex: Texture2D = load(gb_path) as Texture2D
+		var gb_sp := Sprite3D.new()
+		gb_sp.name = "GalleryBridgeBalcony"
+		gb_sp.texture = gb_tex
+		gb_sp.pixel_size = 0.005
+		gb_sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		gb_sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		gb_sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var gbw_px: float = maxf(1.0, float(gb_tex.get_width()))
+		var gbh_px: float = maxf(1.0, float(gb_tex.get_height()))
+		var gb_crop_y: float = clampf(gbh_px * (195.0 / 444.0), 0.0, gbh_px - 1.0)
+		var gb_crop_h: float = maxf(1.0, gbh_px - gb_crop_y)
+		gb_sp.region_enabled = true
+		gb_sp.region_rect = Rect2(0.0, gb_crop_y, gbw_px, gb_crop_h)
+		gb_sp.scale = Vector3(6.1 / (gbw_px * 0.005), 3.1 / (gb_crop_h * 0.005), 1.0)
+		gb_sp.position = Vector3(60.0, -0.45, -0.34)
+		world_root.add_child(gb_sp)
 	var gal_bridge_ledge := ClimbableLedge.new()
 	gal_bridge_ledge.name = "GalleryBridgeLedge"
 	gal_bridge_ledge.ledge_id = "l02_gallery_bridge_ledge"
@@ -669,16 +687,7 @@ func _build_zone2_hall_of_erased_faces() -> void:
 	gal_bridge_ledge.hang_visual_z_offset = 0.44
 	gal_bridge_ledge.approach_side = ClimbableLedge.ApproachSide.BOTH
 	gal_bridge_ledge.platform_body = gal_bridge_plat
-	var gal_bridge_chain := ChainTraversal.new()
-	gal_bridge_chain.name = "GalleryBridgeChain"
-	gal_bridge_chain.position = Vector3(60.0, 5.6, 0.0)
-	gal_bridge_chain.variant = ChainTraversal.ChainVariant.HANGING_SWING
-	gal_bridge_chain.length_m = 3.4
-	gal_bridge_chain.sway_angle_deg = 12.0
 	interactables_root.add_child(gal_bridge_ledge)
-	interactables_root.add_child(gal_bridge_chain)
-	gal_bridge_ledge.connected_chain = gal_bridge_chain
-	gal_bridge_chain.connected_ledge = gal_bridge_ledge
 
 	# Optional elevated ClimbableLedge + ChainTraversal route with carved stone balcony.
 	var opt_plat := _add_box("GalleryHighShelf", Vector3(75.5, 2.48, -0.38), Vector3(7.4, 0.34, 1.25), _mat_steel, 1)
