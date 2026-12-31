@@ -601,7 +601,7 @@ func _physics_process(delta: float) -> void:
 				_attack_count += 1
 				force_start_attack(is_red)
 				pursued = true
-			elif dist <= aggro_range:
+			elif PopIntel.has_engaged(self, _player, _facing, aggro_range):  # PoP perception: cone/hearing/LOS/memory
 				if not _aggro_sfx_played and CombatDirector.is_visible_in_camera(self, 13.5):
 					_aggro_sfx_played = true
 					if _audio != null:

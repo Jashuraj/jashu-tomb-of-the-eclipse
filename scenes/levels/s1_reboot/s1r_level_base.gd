@@ -1683,6 +1683,7 @@ func _build_npcs_and_oath_stone() -> void:
 
 
 func _build_enemies() -> void:
+	CombatDirector.set_level_threat(level_num)
 	for e_raw: Variant in level_data.get("enemies", []):
 		var e: Dictionary = e_raw as Dictionary
 		var arch: String = str(e.get("archetype", "smuggler_melee"))
@@ -1759,6 +1760,8 @@ func _build_enemies() -> void:
 			inst.set("arena_max_x", float(e["arena_max_x"]))
 		if e.has("non_lethal_defeat") and "non_lethal_defeat" in inst:
 			inst.set("non_lethal_defeat", bool(e["non_lethal_defeat"]))
+		if not arch.begins_with("boss_") and not inst.has_meta(&"pop_intel"):
+			inst.set_meta(&"pop_intel", PopIntel.intel_for(arch, level_num))
 		spawned_enemy_count += 1
 
 		var unlock_gid: String = str(e.get("gate_unlock_id", ""))

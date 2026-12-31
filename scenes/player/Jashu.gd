@@ -2687,11 +2687,17 @@ func _update_camera(delta: float) -> void:
 	var target_z: float = get_active_lane_z() + (
 		tuning.camera_wall_run_z_offset if _is_wall_running else tuning.camera_z_offset
 	) + _camera_punch_z
+	# 2.5D framing: velocity look-ahead, vertical hop deadzone, and slight back-lane dolly-back.
+	var vel_look: float = clampf(velocity.x * 0.32, -2.4, 2.4) if not _is_wall_running else 0.0
 	var target_pos := Vector3(
-		global_position.x + float(facing) * tuning.camera_look_ahead_x,
+		global_position.x + float(facing) * tuning.camera_look_ahead_x + vel_look,
 		global_position.y + tuning.camera_y_offset,
 		target_z
 	)
+	if active_lane == 1 and not _is_wall_running:
+		target_pos.z += 1.15
+	if absf(target_pos.y - camera_rig.global_position.y) < 0.38:
+		target_pos.y = camera_rig.global_position.y
 	if is_finite(camera_min_x) and is_finite(camera_max_x) and camera_max_x >= camera_min_x:
 		target_pos.x = clampf(target_pos.x, camera_min_x, camera_max_x)
 	if is_finite(camera_min_y) and is_finite(camera_max_y) and camera_max_y >= camera_min_y:

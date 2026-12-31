@@ -203,7 +203,7 @@ func _physics_process(delta: float) -> void:
 		var dist: float = absf(dx)
 		if absf(dx) > 0.08:
 			_facing = 1 if dx > 0.0 else -1
-		if dist <= aggro_range:
+		if PopIntel.has_engaged(self, _player, _facing, aggro_range):  # PoP perception: cone/hearing/LOS/memory
 			if not _aggro_audio_played and CombatDirector.is_visible_in_camera(self, 13.5) and _audio != null:
 				_aggro_audio_played = true
 				_audio.play_event(&"aggro")

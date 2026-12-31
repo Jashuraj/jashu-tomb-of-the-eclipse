@@ -434,7 +434,7 @@ func _process_spacing_ai() -> void:
 		var dist: float = absf(dx)
 		if absf(dx) > 0.12:
 			_facing = 1 if dx > 0.0 else -1
-		if dist <= aggro_range:
+		if PopIntel.has_engaged(self, _player, _facing, aggro_range):  # PoP perception: cone/hearing/LOS/memory
 			var on_cam: bool = CombatDirector.is_visible_in_camera(self, 13.5)
 			if not _aggro_audio_played and on_cam and _audio != null:
 				_aggro_audio_played = true

@@ -450,7 +450,7 @@ func _process_patrol_or_chase() -> void:
 			_attack_count += 1
 			force_start_attack(is_red)
 			return
-		if dist <= aggro_range:
+		if PopIntel.has_engaged(self, _player, _facing, aggro_range):  # PoP perception: cone/hearing/LOS/memory
 			if not _aggro_audio_played and on_cam and _audio != null:
 				_aggro_audio_played = true
 				_audio.play_event(&"aggro")

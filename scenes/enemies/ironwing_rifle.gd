@@ -326,7 +326,7 @@ func _physics_process(delta: float) -> void:
 		_update_laser(in_crimson)
 		if _lock_timer >= LASER_LOCK_DURATION:
 			_fire_shot()
-	elif dist_sq <= aggro_range * aggro_range and _cooldown_timer <= 0.0:
+	elif PopIntel.has_engaged(self, _player, -1 if sprite.flip_h else 1, aggro_range) and _cooldown_timer <= 0.0:  # PoP perception gate
 		if not _aggro_audio_played and _audio != null:
 			_aggro_audio_played = true
 			_audio.play_event(&"aggro")

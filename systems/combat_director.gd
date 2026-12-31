@@ -15,6 +15,10 @@ const ATTACK_TOKEN_STAGGER_SEC: float = 0.45
 
 var _active_token_owners: Array[int] = []
 var _token_cooldown_timer: float = 0.0
+var _max_attackers: int = MAX_CONCURRENT_ATTACKERS
+var _stagger_sec: float = ATTACK_TOKEN_STAGGER_SEC
+var _level_num: int = 0
+var _prune_timer: float = 0.0
 var _registered_enemies: Array[Node3D] = []
 
 
@@ -23,6 +27,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_prune_timer += delta
+	if _prune_timer >= 1.0:
+		_prune_timer = 0.0
+		PopIntel.prune_stale()
 	if _token_cooldown_timer > 0.0:
 		_token_cooldown_timer = maxf(0.0, _token_cooldown_timer - delta)
 	# Auto-release stale tokens if owners died or exited tree.
@@ -79,7 +87,7 @@ func can_request_attack_token(enemy: Node3D) -> bool:
 	var id: int = enemy.get_instance_id()
 	if _active_token_owners.has(id):
 		return true
-	return _active_token_owners.size() < MAX_CONCURRENT_ATTACKERS and _token_cooldown_timer <= 0.0
+	return _active_token_owners.size() < _max_attackers and _token_cooldown_timer <= 0.0
 
 
 func request_attack_token(enemy: Node3D) -> bool:
@@ -88,10 +96,10 @@ func request_attack_token(enemy: Node3D) -> bool:
 	var id: int = enemy.get_instance_id()
 	if _active_token_owners.has(id):
 		return true
-	if _active_token_owners.size() >= MAX_CONCURRENT_ATTACKERS or _token_cooldown_timer > 0.0:
+	if _active_token_owners.size() >= _max_attackers or _token_cooldown_timer > 0.0:
 		return false
 	_active_token_owners.append(id)
-	_token_cooldown_timer = ATTACK_TOKEN_STAGGER_SEC
+	_token_cooldown_timer = _stagger_sec
 	return true
 
 
@@ -115,8 +123,56 @@ func is_visible_in_camera(enemy: Node3D, max_dx: float = 13.5) -> bool:
 	return cam.is_position_in_frustum(enemy.global_position) and absf(enemy.global_position.x - cam.global_position.x) <= max_dx
 
 
+func set_level_threat(level_num: int) -> void:
+	_level_num = clampi(level_num, 1, 20)
+	var curve: Dictionary = PopIntel.curve_for(_level_num)
+	_max_attackers = clampi(int(curve.get("max_attackers", MAX_CONCURRENT_ATTACKERS)), 1, 4)
+	_stagger_sec = clampf(float(curve.get("stagger_sec", ATTACK_TOKEN_STAGGER_SEC)), 0.15, 0.8)
+
+
+func propagate_alert(source: Node3D) -> void:
+	if source == null or not is_instance_valid(source):
+		return
+	_prune_enemies()
+	var now: float = float(Time.get_ticks_msec()) * 0.001
+	for en: Node3D in _registered_enemies:
+		if en == source:
+			continue
+		if absf(en.global_position.z - source.global_position.z) > 1.2:
+			continue
+		if absf(en.global_position.x - source.global_position.x) > 9.5:
+			continue
+		var mem: float = 2.0
+		if en.has_meta(&"pop_intel"):
+			mem = clampf(float((en.get_meta(&"pop_intel") as Dictionary).get("memory_sec", 2.0)), 0.5, 4.0)
+		en.set_meta(&"pop_alert_until", now + mem)
+
+
+func _player_facing_sign() -> float:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return 1.0
+	var p: Node = tree.get_first_node_in_group(&"player")
+	if p != null and "facing" in p:
+		return 1.0 if int(p.get("facing")) >= 0 else -1.0
+	return 1.0
+
+
 func get_assigned_slot_x(enemy: Node3D, player_x: float) -> float:
 	_prune_enemies()
+	if enemy.has_meta(&"pop_intel"):
+		var intel: Dictionary = enemy.get_meta(&"pop_intel") as Dictionary
+		var flank_mode: String = str(intel.get("flank", "nearest"))
+		var pref_range: float = float(intel.get("preferred_range", 0.0))
+		if pref_range >= 3.5:
+			var side: float = 1.0 if enemy.global_position.x >= player_x else -1.0
+			return player_x + side * pref_range
+		if flank_mode == "behind":
+			return player_x - _player_facing_sign() * SLOT_INNER_DIST
+		if flank_mode == "left":
+			return player_x - SLOT_INNER_DIST
+		if flank_mode == "right":
+			return player_x + SLOT_INNER_DIST
 	var same_lane: Array[Node3D] = []
 	for en: Node3D in _registered_enemies:
 		if absf(en.global_position.z - enemy.global_position.z) < 1.2:
