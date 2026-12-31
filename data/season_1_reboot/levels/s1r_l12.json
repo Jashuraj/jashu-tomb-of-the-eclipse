@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 307.2,
+    "exit_x": 369.2,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l13_the_bitter_cup.tscn",
@@ -52,7 +52,22 @@
       "exit_prop": "res://assets/sprites/props/prop_iron_gate_side.png",
       "exit_height_m": 3.8,
       "exit_y_offset": 1.9
-    }
+    },
+    "pop_inserts": [
+      [
+        63.5,
+        20.0
+      ],
+      [
+        132.5,
+        20.0
+      ],
+      [
+        227.0,
+        22.0
+      ]
+    ],
+    "pop_redesign": 1
   },
   "floors": [
     {
@@ -66,63 +81,123 @@
     {
       "id": "PrisonYard",
       "x_start": 36.0,
-      "x_end": 92.0,
+      "x_end": 63.5,
+      "top_y": 0.0,
+      "thickness": 1.4,
+      "style": "floor"
+    },
+    {
+      "id": "PoP12_0_spikes_Floor",
+      "x_start": 63.5,
+      "x_end": 83.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "spikes"
+    },
+    {
+      "id": "PrisonYard_Cont0",
+      "x_start": 83.5,
+      "x_end": 112.0,
       "top_y": 0.0,
       "thickness": 1.4,
       "style": "floor"
     },
     {
       "id": "PrisonExit",
-      "x_start": 92.0,
-      "x_end": 114.0,
+      "x_start": 112.0,
+      "x_end": 134.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "PrisonService_Entry",
-      "x_start": 114.0,
-      "x_end": 146.5,
+      "x_start": 134.0,
+      "x_end": 152.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP12_1_blades_Floor",
+      "x_start": 152.5,
+      "x_end": 172.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "blades"
+    },
+    {
+      "id": "PrisonService_Entry_Cont1",
+      "x_start": 172.5,
+      "x_end": 186.5,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "DrainageTrench_Deck",
-      "x_start": 149.5,
-      "x_end": 180.5,
+      "x_start": 189.5,
+      "x_end": 220.5,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "YardControl_Landing",
-      "x_start": 183.5,
-      "x_end": 206.0,
+      "x_start": 223.5,
+      "x_end": 246.0,
       "top_y": 0.4,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "DrainageShaft_Takeoff",
-      "x_start": 218.2,
-      "x_end": 236.2,
+      "x_start": 258.2,
+      "x_end": 267.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP12_2_duel_FloorA",
+      "x_start": 267.0,
+      "x_end": 281.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "duel"
+    },
+    {
+      "id": "PoP12_2_duel_FloorB",
+      "x_start": 284.5,
+      "x_end": 289.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "duel"
+    },
+    {
+      "id": "DrainageShaft_Takeoff_Cont2",
+      "x_start": 289.0,
+      "x_end": 298.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "DefenseCorridor_Deck",
-      "x_start": 244.7,
-      "x_end": 274.7,
+      "x_start": 306.7,
+      "x_end": 336.7,
       "top_y": 0.45,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "CaptureExit_Deck",
-      "x_start": 274.7,
-      "x_end": 312.2,
+      "x_start": 336.7,
+      "x_end": 374.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -132,8 +207,8 @@
   "wall_runs": [
     {
       "id": "W3_L12_WallRun",
-      "x_start": 235.7,
-      "x_end": 245.2,
+      "x_start": 297.7,
+      "x_end": 307.2,
       "base_y": 0.8,
       "height": 3.5,
       "weight_shift_required": true
@@ -142,13 +217,13 @@
   "ledges": [
     {
       "id": "W2_L12_LedgeA",
-      "x": 140.0,
+      "x": 180.0,
       "y": 2.65,
       "width_m": 5.4
     },
     {
       "id": "W3_L12_LedgeB",
-      "x": 272.2,
+      "x": 334.2,
       "y": 2.7,
       "width_m": 5.2
     }
@@ -156,7 +231,7 @@
   "chains": [
     {
       "id": "W2_L12_ChainA",
-      "x": 144.8,
+      "x": 184.8,
       "top_y": 6.2,
       "length_m": 4.0,
       "linked_ledge_id": "W2_L12_LedgeA"
@@ -165,31 +240,31 @@
   "unstable_floors": [
     {
       "id": "W3_L12_Slab_1",
-      "x": 208.0,
+      "x": 248.0,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.69,
       "auto_reform": true,
       "skin": "stone"
     },
     {
       "id": "W3_L12_Slab_2",
-      "x": 211.8,
+      "x": 251.8,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.69,
       "auto_reform": true,
       "skin": "stone"
     },
     {
       "id": "W3_L12_Slab_3",
-      "x": 215.6,
+      "x": 255.6,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.69,
       "auto_reform": true,
       "skin": "stone"
     }
@@ -205,7 +280,7 @@
     },
     {
       "id": "YardExitGate",
-      "x": 92.0,
+      "x": 112.0,
       "y": 1.85,
       "w": 0.5,
       "h": 3.7,
@@ -213,7 +288,7 @@
     },
     {
       "id": "W2_L12_Gate",
-      "x": 200.0,
+      "x": 240.0,
       "y": 2.25,
       "w": 0.55,
       "h": 3.7,
@@ -221,7 +296,7 @@
     },
     {
       "id": "W3_L12_ExitGate",
-      "x": 300.2,
+      "x": 362.2,
       "y": 1.85,
       "w": 0.55,
       "h": 3.7,
@@ -239,7 +314,7 @@
     },
     {
       "id": "w2_l12_lever",
-      "x": 194.0,
+      "x": 234.0,
       "y": 0.4,
       "unlocks_gate_id": "W2_L12_Gate",
       "label": "OVERRIDE BULKHEAD"
@@ -248,7 +323,7 @@
   "puzzles": [
     {
       "id": "l12_yard_decree_puzzle",
-      "x": 84.0,
+      "x": 104.0,
       "y": 0.0,
       "sequence": [
         "seal",
@@ -275,49 +350,116 @@
       "x": 14.5,
       "y": 0.0,
       "width_m": 2.2,
-      "damage": 16,
-      "phase_offset": 0.2
+      "damage": 19,
+      "phase_offset": 0.2,
+      "retracted_sec": 1.37
     },
     {
       "id": "W2_L12_SpikesA",
       "type": "spikes",
-      "x": 128.0,
+      "x": 148.0,
       "y": 0.0,
       "width_m": 2.6,
-      "damage": 18,
-      "phase_offset": 0.2
+      "damage": 22,
+      "phase_offset": 0.2,
+      "retracted_sec": 1.37
     },
     {
       "id": "W2_L12_PendulumA",
       "type": "pendulum",
-      "x": 153.0,
+      "x": 193.0,
       "y": 0.0,
-      "damage": 22,
-      "phase_offset": 0.5
+      "damage": 27,
+      "phase_offset": 0.5,
+      "swing_period_sec": 2.42
     },
     {
       "id": "W2_L12_FallA",
       "type": "falling_stone",
-      "x": 186.0,
+      "x": 226.0,
       "y": 0.4,
-      "damage": 20
+      "damage": 24
     },
     {
       "id": "W3_L12_SpikesB",
       "type": "spikes",
-      "x": 248.2,
+      "x": 310.2,
       "y": 0.45,
       "width_m": 2.8,
-      "damage": 20,
-      "phase_offset": 0.4
+      "damage": 24,
+      "phase_offset": 0.4,
+      "retracted_sec": 1.37
     },
     {
       "id": "W3_L12_Boulder",
       "type": "boulder",
-      "x": 284.2,
+      "x": 346.2,
       "y": 0.0,
       "run_distance_m": 20.0,
-      "damage": 24
+      "damage": 29
+    },
+    {
+      "id": "PoP12_0_spikes_Trap6",
+      "type": "spikes",
+      "x": 68.5,
+      "y": 0.0,
+      "width_m": 2.35,
+      "damage": 27,
+      "phase_offset": 0.0,
+      "retracted_sec": 1.35,
+      "warning_sec": 0.51,
+      "extended_sec": 1.14
+    },
+    {
+      "id": "PoP12_0_spikes_Trap7",
+      "type": "spikes",
+      "x": 73.5,
+      "y": 0.0,
+      "width_m": 2.35,
+      "damage": 27,
+      "phase_offset": 0.75,
+      "retracted_sec": 1.35,
+      "warning_sec": 0.51,
+      "extended_sec": 1.14
+    },
+    {
+      "id": "PoP12_0_spikes_Trap8",
+      "type": "spikes",
+      "x": 78.5,
+      "y": 0.0,
+      "width_m": 2.35,
+      "damage": 27,
+      "phase_offset": 1.5,
+      "retracted_sec": 1.35,
+      "warning_sec": 0.51,
+      "extended_sec": 1.14
+    },
+    {
+      "id": "PoP12_1_blades_Trap9",
+      "type": "pendulum",
+      "x": 157.5,
+      "y": 0.0,
+      "damage": 31,
+      "phase_offset": 0.0,
+      "swing_period_sec": 2.45
+    },
+    {
+      "id": "PoP12_1_blades_Trap10",
+      "type": "pendulum",
+      "x": 162.5,
+      "y": 0.0,
+      "damage": 31,
+      "phase_offset": 1.25,
+      "swing_period_sec": 2.45
+    },
+    {
+      "id": "PoP12_1_blades_Trap11",
+      "type": "pendulum",
+      "x": 167.5,
+      "y": 0.0,
+      "damage": 31,
+      "phase_offset": 2.5,
+      "swing_period_sec": 2.45
     }
   ],
   "checkpoints": [
@@ -337,17 +479,38 @@
     },
     {
       "id": "s1r_l12_w2_cp",
-      "x": 120.0,
+      "x": 140.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — CELL BLOCK B"
     },
     {
       "id": "s1r_l12_w3_cp",
-      "x": 223.7,
+      "x": 263.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — QUARRY GATE"
+    },
+    {
+      "id": "PoP12_cp0",
+      "x": 64.4,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 1"
+    },
+    {
+      "id": "PoP12_cp1",
+      "x": 153.4,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 2"
+    },
+    {
+      "id": "PoP12_cp2",
+      "x": 267.9,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 3"
     }
   ],
   "pickups": {
@@ -384,75 +547,93 @@
       },
       {
         "id": "s1r_l12_coin_06",
-        "x": 72.0,
+        "x": 92.0,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l12_coin_07",
-        "x": 96.0,
+        "x": 116.0,
         "y": 1.0,
         "value": 25
       },
       {
         "id": "s1r_l12_coin_08",
-        "x": 103.0,
+        "x": 123.0,
         "y": 1.0,
         "value": 25
       },
       {
         "id": "s1r_l12_w2_c1",
-        "x": 124.0,
+        "x": 144.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l12_w2_c2",
-        "x": 138.0,
+        "x": 178.0,
         "y": 2.3,
         "value": 20
       },
       {
         "id": "s1r_l12_w2_c3",
-        "x": 152.0,
+        "x": 192.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l12_w2_c4",
-        "x": 166.0,
+        "x": 206.0,
         "y": 2.3,
         "value": 20
       },
       {
         "id": "s1r_l12_w3_c1",
-        "x": 230.2,
+        "x": 292.2,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l12_w3_c2",
-        "x": 244.2,
+        "x": 306.2,
         "y": 2.6,
         "value": 20
       },
       {
         "id": "s1r_l12_w3_c3",
-        "x": 258.2,
+        "x": 320.2,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l12_w3_c4",
-        "x": 272.2,
+        "x": 334.2,
         "y": 2.6,
         "value": 20
       },
       {
         "id": "s1r_l12_w3_c5",
-        "x": 286.2,
+        "x": 348.2,
         "y": 1.0,
         "value": 20
+      },
+      {
+        "id": "PoP12_0_spikes_Coin17",
+        "x": 71.0,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "PoP12_1_blades_Coin18",
+        "x": 160.0,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "PoP12_2_duel_Coin19",
+        "x": 283.0,
+        "y": 1.8,
+        "value": 25
       }
     ],
     "chests": [
@@ -474,7 +655,7 @@
       },
       {
         "id": "s1r_l12_w2_cache",
-        "x": 140.0,
+        "x": 180.0,
         "y": 2.95,
         "coins": 35,
         "ammo": 14,
@@ -482,7 +663,7 @@
       },
       {
         "id": "s1r_l12_w3_cache",
-        "x": 272.2,
+        "x": 334.2,
         "y": 3.0,
         "coins": 40,
         "ammo": 16,
@@ -518,10 +699,10 @@
     {
       "id": "BossRashid",
       "archetype": "boss_rashid",
-      "x": 292.0,
+      "x": 354.0,
       "y": 0.12,
-      "arena_min_x": 276.0,
-      "arena_max_x": 305.0,
+      "arena_min_x": 338.0,
+      "arena_max_x": 367.0,
       "is_boss": true,
       "non_lethal_defeat": true,
       "boss_title": "CAPTAIN RASHID",
@@ -530,7 +711,7 @@
     {
       "id": "w2_l12_e1",
       "archetype": "ironwing_shield",
-      "x": 134.0,
+      "x": 174.0,
       "y": 0.12,
       "hp": 170,
       "gate_unlock_id": "W2_L12_Gate"
@@ -538,7 +719,7 @@
     {
       "id": "w2_l12_e2",
       "archetype": "knife_flanker",
-      "x": 145.0,
+      "x": 185.0,
       "y": 0.12,
       "hp": 105,
       "gate_unlock_id": "W2_L12_Gate"
@@ -546,7 +727,7 @@
     {
       "id": "w2_l12_e3",
       "archetype": "ironwing_rifle",
-      "x": 166.0,
+      "x": 206.0,
       "y": 2.2,
       "hp": 115,
       "gate_unlock_id": "W2_L12_Gate",
@@ -555,7 +736,7 @@
     {
       "id": "w2_l12_e4",
       "archetype": "cultist_brute",
-      "x": 176.0,
+      "x": 216.0,
       "y": 0.12,
       "hp": 220,
       "gate_unlock_id": "W2_L12_Gate"
@@ -563,7 +744,7 @@
     {
       "id": "w3_l12_e1",
       "archetype": "knife_flanker",
-      "x": 247.2,
+      "x": 309.2,
       "y": 0.57,
       "hp": 105,
       "gate_unlock_id": "W3_L12_ExitGate"
@@ -571,7 +752,7 @@
     {
       "id": "w3_l12_e2",
       "archetype": "ironwing_rifle",
-      "x": 253.2,
+      "x": 315.2,
       "y": 2.2,
       "hp": 115,
       "gate_unlock_id": "W3_L12_ExitGate",
@@ -580,7 +761,7 @@
     {
       "id": "w3_l12_e3",
       "archetype": "cultist_brute",
-      "x": 266.2,
+      "x": 328.2,
       "y": 0.57,
       "hp": 220,
       "gate_unlock_id": "W3_L12_ExitGate"
@@ -588,7 +769,7 @@
     {
       "id": "w3_l12_e4",
       "archetype": "ironwing_shield",
-      "x": 262.0,
+      "x": 324.0,
       "y": 0.57,
       "hp": 170,
       "gate_unlock_id": "W3_L12_ExitGate"
@@ -596,10 +777,24 @@
     {
       "id": "w3_l12_e5",
       "archetype": "knife_flanker",
-      "x": 269.0,
+      "x": 331.0,
       "y": 0.57,
       "hp": 105,
       "gate_unlock_id": "W3_L12_ExitGate"
+    },
+    {
+      "id": "PoP12_2_duel_Guard0",
+      "archetype": "knife_flanker",
+      "x": 276.0,
+      "y": 0.12,
+      "hp": 90
+    },
+    {
+      "id": "PoP12_2_duel_Guard1",
+      "archetype": "ironwing_shield",
+      "x": 279.2,
+      "y": 0.12,
+      "hp": 138
     }
   ],
   "story_beats": [
@@ -612,7 +807,7 @@
     },
     {
       "id": "l12_engage",
-      "x_trigger": 276.0,
+      "x_trigger": 338.0,
       "speaker": "Captain Rashid",
       "line": "You should have stopped asking questions, scout.",
       "triggers_boss": true,
@@ -625,100 +820,10 @@
   },
   "props": [
     {
-      "id": "L12_BarrelsEntry",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        16.0,
-        0.599,
-        -1.75
-      ],
-      "scale": 0.00192,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "L12_SconceA",
-      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
-      "position": [
-        26.5,
-        0.65,
-        -2.05
-      ],
-      "scale": 0.00173,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L12_PillarYard",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        47.0,
-        0.58,
-        -2.4
-      ],
-      "scale": 0.0022,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L12_BrazierYard",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "position": [
-        55.0,
-        0.676,
-        -1.65
-      ],
-      "scale": 0.00178,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L12_PillarYardR",
-      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
-      "position": [
-        77.0,
-        2.68,
-        -2.4
-      ],
-      "scale": 0.0018,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": true,
-      "collision": false
-    },
-    {
       "id": "L12_WorkbenchTools",
       "asset": "res://assets/sprites/props/prop_workbench.png",
       "position": [
-        86.0,
+        106.0,
         0.699,
         -1.75
       ],
@@ -730,143 +835,984 @@
       ],
       "depth_layer": "midground",
       "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W2_L12_Prop2",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        143.0,
-        0.599,
-        -1.75
-      ],
-      "scale": 0.00192,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W2_L12_Prop3",
-      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
-      "position": [
-        162.0,
-        0.65,
-        -2.05
-      ],
-      "scale": 0.00173,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W2_L12_Prop4",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        178.5,
-        0.599,
-        -2.4
-      ],
-      "scale": 0.00192,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L12_Prop1",
-      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
-      "position": [
-        228.2,
-        0.65,
-        -2.05
-      ],
-      "scale": 0.00173,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L12_Prop2",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        245.2,
-        1.03,
-        -2.4
-      ],
-      "scale": 0.0022,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W3_L12_Prop3",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "position": [
-        264.2,
-        1.13,
-        -1.65
-      ],
-      "scale": 0.00178,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L12_Prop4",
-      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
-      "position": [
-        282.2,
-        2.68,
-        -2.4
-      ],
-      "scale": 0.0018,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
       "collision": false
     },
     {
       "id": "W3_L12_Prop5",
       "asset": "res://assets/sprites/props/prop_workbench.png",
       "position": [
-        297.2,
+        359.2,
         0.699,
         -1.75
       ],
       "scale": 0.00268,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A0",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        7.0,
+        1.308,
+        -1.75
+      ],
+      "scale": 0.003484,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_C1",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        9.6,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A2",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        51.0,
+        1.44,
+        -1.75
+      ],
+      "scale": 0.003829,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W3",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        56.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C4",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        59.2,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_C5",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        60.5,
+        0.479,
+        -1.15
+      ],
+      "scale": 0.002136,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A6",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        84.0,
+        0.784,
+        -1.75
+      ],
+      "scale": 0.003016,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W7",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        89.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C8",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        86.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_C9",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        87.9,
+        0.492,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A10",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        95.0,
+        1.377,
+        -1.75
+      ],
+      "scale": 0.003664,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W11",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        100.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C12",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        97.6,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A13",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        117.0,
+        1.322,
+        -1.75
+      ],
+      "scale": 0.00352,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W14",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        122.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C15",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        119.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_C16",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        120.9,
+        0.492,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A17",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        128.0,
+        0.824,
+        -1.75
+      ],
+      "scale": 0.003162,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W18",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        133.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C19",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        131.0,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_W20",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        144.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_A21",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        172.0,
+        0.858,
+        -1.75
+      ],
+      "scale": 0.003288,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W22",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        177.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C23",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        174.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A24",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        183.0,
+        1.377,
+        -1.75
+      ],
+      "scale": 0.003664,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W25",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        199.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C26",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        202.2,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A27",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        205.0,
+        1.317,
+        -1.75
+      ],
+      "scale": 0.003508,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W28",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        210.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C29",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        208.0,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A30",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        216.0,
+        0.831,
+        -1.75
+      ],
+      "scale": 0.00319,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_C31",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        219.0,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_C32",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        230.0,
+        1.077,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_W33",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        243.5,
+        3.1,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_A34",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        260.0,
+        0.804,
+        -1.75
+      ],
+      "scale": 0.003091,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_A35",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        271.0,
+        1.292,
+        -1.75
+      ],
+      "scale": 0.003444,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W36",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        276.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C37",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        274.0,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_W38",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        287.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_A39",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        293.0,
+        1.315,
+        -1.75
+      ],
+      "scale": 0.003502,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_C40",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        296.0,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A41",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        315.0,
+        1.792,
+        -1.75
+      ],
+      "scale": 0.003574,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W42",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        320.5,
+        3.15,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C43",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        323.2,
+        1.127,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_C44",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        324.5,
+        0.929,
+        -1.15
+      ],
+      "scale": 0.002136,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_A45",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        326.0,
+        1.237,
+        -1.75
+      ],
+      "scale": 0.003024,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit12_W46",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        331.5,
+        3.15,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C47",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        329.0,
+        1.145,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_W48",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        342.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C49",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        340.0,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit12_W50",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        353.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit12_C51",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        367.2,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
       "rotation_degrees": [
         0.0,
         0.0,

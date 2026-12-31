@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 309.0,
+    "exit_x": 345.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l03_the_night_viaduct.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
@@ -51,7 +51,18 @@
       "exit_prop": "res://assets/sprites/props/prop_metro_train.png",
       "exit_height_m": 3.0,
       "exit_y_offset": 1.5
-    }
+    },
+    "pop_inserts": [
+      [
+        99.0,
+        16.0
+      ],
+      [
+        218.5,
+        20.0
+      ]
+    ],
+    "pop_redesign": 1
   },
   "floors": [
     {
@@ -73,31 +84,74 @@
     {
       "id": "SignalCabin_Deck",
       "x_start": 74.0,
-      "x_end": 116.0,
+      "x_end": 99.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP03_0_leap_FloorA",
+      "x_start": 99.0,
+      "x_end": 105.4,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "leap"
+    },
+    {
+      "id": "PoP03_0_leap_FloorB",
+      "x_start": 108.6,
+      "x_end": 115.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "leap"
+    },
+    {
+      "id": "SignalCabin_Deck_Cont0",
+      "x_start": 115.0,
+      "x_end": 132.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "Switchyard_Trench",
-      "x_start": 116.0,
-      "x_end": 176.0,
+      "x_start": 132.0,
+      "x_end": 192.0,
       "top_y": -1.2,
       "thickness": 1.2,
       "style": "steel"
     },
     {
       "id": "ExpressRoof_Chase",
-      "x_start": 180.0,
-      "x_end": 224.0,
+      "x_start": 196.0,
+      "x_end": 234.5,
+      "top_y": 0.8,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "PoP03_1_spikes_Floor",
+      "x_start": 234.5,
+      "x_end": 254.5,
+      "top_y": 0.8,
+      "thickness": 1.2,
+      "style": "steel",
+      "pop_chamber": "spikes"
+    },
+    {
+      "id": "ExpressRoof_Chase_Cont1",
+      "x_start": 254.5,
+      "x_end": 260.0,
       "top_y": 0.8,
       "thickness": 1.2,
       "style": "steel"
     },
     {
       "id": "Manifest_Platform",
-      "x_start": 224.0,
-      "x_end": 314.0,
+      "x_start": 260.0,
+      "x_end": 350.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -106,7 +160,7 @@
   "walls": [
     {
       "id": "Switchyard_StepBack",
-      "x": 174.4,
+      "x": 190.4,
       "y": -0.65,
       "z": 0.0,
       "w": 3.2,
@@ -131,19 +185,19 @@
     },
     {
       "id": "Switchyard_SideAlcove",
-      "x": 156.0,
+      "x": 172.0,
       "y": 1.4,
       "width_m": 5.4
     },
     {
       "id": "Manifest_ServiceGantry",
-      "x": 258.0,
+      "x": 294.0,
       "y": 2.65,
       "width_m": 6.4
     },
     {
       "id": "ExpressRoof_BeamLedge",
-      "x": 178.0,
+      "x": 194.0,
       "y": 1.2,
       "width_m": 3.6
     }
@@ -165,7 +219,7 @@
     },
     {
       "id": "ExpressRoof_ClimbChain",
-      "x": 177.8,
+      "x": 193.8,
       "top_y": 5.6,
       "length_m": 4.8,
       "variant": "vertical"
@@ -221,7 +275,7 @@
     },
     {
       "id": "Switchyard_Bulkhead",
-      "x": 170.0,
+      "x": 186.0,
       "y": 0.65,
       "w": 0.55,
       "h": 3.7,
@@ -229,7 +283,7 @@
     },
     {
       "id": "Manifest_ExitGate",
-      "x": 302.0,
+      "x": 338.0,
       "y": 1.85,
       "w": 0.55,
       "h": 3.7,
@@ -246,7 +300,7 @@
     },
     {
       "id": "switchyard_override_lever",
-      "x": 165.0,
+      "x": 181.0,
       "y": -1.2,
       "unlocks_gate_id": "Switchyard_Bulkhead",
       "label": "UNLOCK TRENCH BULKHEAD"
@@ -255,7 +309,7 @@
   "puzzles": [
     {
       "id": "l03_manifest_cipher",
-      "x": 244.0,
+      "x": 280.0,
       "y": 0.0,
       "sequence": [
         "iron",
@@ -281,39 +335,66 @@
       "x": 28.0,
       "y": 0.0,
       "width_m": 2.2,
-      "damage": 16,
-      "phase_offset": 0.0
+      "damage": 14,
+      "phase_offset": 0.0,
+      "retracted_sec": 1.85
     },
     {
       "id": "TrainRoof_Fall",
       "type": "falling_stone",
       "x": 66.0,
       "y": 0.0,
-      "damage": 18
+      "damage": 16
     },
     {
       "id": "Switchyard_Spikes",
       "type": "spikes",
-      "x": 146.0,
+      "x": 162.0,
       "y": -1.2,
       "width_m": 2.4,
-      "damage": 18,
-      "phase_offset": 0.5
+      "damage": 16,
+      "phase_offset": 0.5,
+      "retracted_sec": 1.85
     },
     {
       "id": "ExpressRoof_Fall",
       "type": "falling_stone",
-      "x": 202.0,
+      "x": 218.0,
       "y": 0.8,
-      "damage": 18
+      "damage": 16
     },
     {
       "id": "Manifest_Pendulum",
       "type": "pendulum",
-      "x": 237.5,
+      "x": 273.5,
       "y": 0.0,
-      "damage": 20,
-      "phase_offset": 0.4
+      "damage": 18,
+      "phase_offset": 0.4,
+      "swing_period_sec": 2.9
+    },
+    {
+      "id": "PoP03_1_spikes_Trap5",
+      "type": "spikes",
+      "x": 240.5,
+      "y": 0.8,
+      "width_m": 2.0,
+      "damage": 16,
+      "phase_offset": 0.0,
+      "retracted_sec": 1.9,
+      "warning_sec": 0.65,
+      "extended_sec": 0.9
+    },
+    {
+      "id": "PoP03_1_spikes_Trap6",
+      "type": "spikes",
+      "x": 247.5,
+      "y": 0.8,
+      "width_m": 2.0,
+      "damage": 16,
+      "phase_offset": 0.75,
+      "retracted_sec": 1.9,
+      "warning_sec": 0.65,
+      "extended_sec": 0.9
     }
   ],
   "checkpoints": [
@@ -333,17 +414,24 @@
     },
     {
       "id": "s1r_l03_cp_trench",
-      "x": 122.0,
+      "x": 138.0,
       "y": -1.2,
       "skin": "METRO_RELAY",
       "hud_label": "CHECKPOINT — SWITCHYARD TRENCH"
     },
     {
       "id": "s1r_l03_cp_manifest",
-      "x": 230.0,
+      "x": 266.0,
       "y": 0.0,
       "skin": "METRO_RELAY",
       "hud_label": "CHECKPOINT — MANIFEST PLATFORM"
+    },
+    {
+      "id": "PoP03_cp0",
+      "x": 99.9,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 1"
     }
   ],
   "pickups": {
@@ -380,44 +468,68 @@
       },
       {
         "id": "s1r_l03_c06",
-        "x": 128.0,
+        "x": 144.0,
         "y": -0.2,
         "value": 15
       },
       {
         "id": "s1r_l03_c07",
-        "x": 156.0,
+        "x": 172.0,
         "y": 2.4,
         "value": 25
       },
       {
         "id": "s1r_l03_c08",
-        "x": 178.0,
+        "x": 194.0,
         "y": 3.0,
         "value": 25
       },
       {
         "id": "s1r_l03_c09",
-        "x": 198.0,
+        "x": 214.0,
         "y": 1.8,
         "value": 20
       },
       {
         "id": "s1r_l03_c10",
-        "x": 216.0,
+        "x": 232.0,
         "y": 1.8,
         "value": 20
       },
       {
         "id": "s1r_l03_c11",
-        "x": 258.0,
+        "x": 294.0,
         "y": 3.6,
         "value": 25
       },
       {
         "id": "s1r_l03_c12",
-        "x": 286.0,
+        "x": 322.0,
         "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "PoP03_0_leap_Coin12",
+        "x": 105.933,
+        "y": 1.5,
+        "value": 10
+      },
+      {
+        "id": "PoP03_0_leap_Coin13",
+        "x": 107.0,
+        "y": 2.0,
+        "value": 10
+      },
+      {
+        "id": "PoP03_0_leap_Coin14",
+        "x": 108.067,
+        "y": 1.5,
+        "value": 10
+      },
+      {
+        "id": "PoP03_1_spikes_Coin15",
+        "x": 244.0,
+        "y": 1.8,
         "value": 20
       }
     ],
@@ -440,7 +552,7 @@
       },
       {
         "id": "s1r_l03_trench_cache",
-        "x": 156.0,
+        "x": 172.0,
         "y": 1.85,
         "coins": 40,
         "ammo": 14,
@@ -448,7 +560,7 @@
       },
       {
         "id": "s1r_l03_manifest_cache",
-        "x": 258.0,
+        "x": 294.0,
         "y": 3.1,
         "coins": 45,
         "ammo": 16,
@@ -460,7 +572,7 @@
   "npcs": [
     {
       "name": "Nour",
-      "x": 193.0,
+      "x": 209.0,
       "y": 0.8,
       "sprite_sheet": "nour"
     }
@@ -507,7 +619,7 @@
     {
       "id": "trench_shield_1",
       "archetype": "ironwing_shield",
-      "x": 140.0,
+      "x": 156.0,
       "y": -1.08,
       "hp": 110,
       "gate_unlock_id": "Switchyard_Bulkhead"
@@ -515,7 +627,7 @@
     {
       "id": "trench_flanker_1",
       "archetype": "knife_flanker",
-      "x": 152.0,
+      "x": 168.0,
       "y": -1.08,
       "hp": 70,
       "gate_unlock_id": "Switchyard_Bulkhead"
@@ -523,14 +635,14 @@
     {
       "id": "express_flanker_1",
       "archetype": "knife_flanker",
-      "x": 190.0,
+      "x": 206.0,
       "y": 0.92,
       "hp": 70
     },
     {
       "id": "express_sniper_1",
       "archetype": "ironwing_rifle",
-      "x": 208.0,
+      "x": 224.0,
       "y": 2.9,
       "z": -3.8,
       "hp": 75
@@ -538,7 +650,7 @@
     {
       "id": "manifest_smug_1",
       "archetype": "smuggler_melee",
-      "x": 250.0,
+      "x": 286.0,
       "y": 0.12,
       "hp": 75,
       "gate_unlock_id": "Manifest_ExitGate"
@@ -546,7 +658,7 @@
     {
       "id": "manifest_shield_1",
       "archetype": "ironwing_shield",
-      "x": 265.0,
+      "x": 301.0,
       "y": 0.12,
       "hp": 110,
       "gate_unlock_id": "Manifest_ExitGate"
@@ -554,7 +666,7 @@
     {
       "id": "manifest_sniper_1",
       "archetype": "ironwing_rifle",
-      "x": 276.0,
+      "x": 312.0,
       "y": 2.2,
       "z": -3.8,
       "gate_unlock_id": "Manifest_ExitGate",
@@ -563,7 +675,7 @@
     {
       "id": "manifest_flanker_1",
       "archetype": "knife_flanker",
-      "x": 288.0,
+      "x": 324.0,
       "y": 0.12,
       "hp": 70,
       "gate_unlock_id": "Manifest_ExitGate"
@@ -586,14 +698,14 @@
     },
     {
       "id": "l03_manifest",
-      "x_trigger": 274.0,
+      "x_trigger": 310.0,
       "speaker": "Jashu",
       "line": "Got the manifest! It names Kareem's auction barge on the Nile.",
       "vo_path": "res://assets/audio/voice/s1/unified/l03_manifest_aa3e9ec2.ogg"
     },
     {
       "id": "l03_clue_hint",
-      "x_trigger": 236.0,
+      "x_trigger": 272.0,
       "speaker": "Jashu",
       "line": "Chalk marks on the relay box: iron, seal, then bird.",
       "vo_path": "res://assets/audio/voice/s1/unified/l03_clue_hint_e66ac11d.ogg"
@@ -604,42 +716,6 @@
     "ending": "res://data/season_1_reboot/comics/s1_l03_ending.json"
   },
   "props": [
-    {
-      "id": "P9_Barrels",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        14.8,
-        0.569,
-        -1.65
-      ],
-      "scale": 0.00183,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "P9_LampA",
-      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
-      "position": [
-        26.5,
-        2.1,
-        -1.85
-      ],
-      "scale": 0.00117,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
     {
       "id": "Roof_MetroBg",
       "asset": "res://assets/sprites/props/prop_metro_train.png",
@@ -659,100 +735,10 @@
       "collision": false
     },
     {
-      "id": "Roof_BarrelsMid",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        56.5,
-        0.569,
-        -1.7
-      ],
-      "scale": 0.00183,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "Cabin_WoodBrace",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        92.5,
-        0.871,
-        -1.9
-      ],
-      "scale": 0.0028,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Cabin_Lamp",
-      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
-      "position": [
-        104.0,
-        2.1,
-        -1.85
-      ],
-      "scale": 0.00117,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "Trench_WoodBraceA",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        139.0,
-        -0.326,
-        -1.85
-      ],
-      "scale": 0.0028,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Trench_Crates",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        150.0,
-        -0.631,
-        -1.65
-      ],
-      "scale": 0.00183,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "Express_TrainRear",
       "asset": "res://assets/sprites/props/prop_metro_train.png",
       "position": [
-        198.0,
+        214.0,
         2.545,
         -3.2
       ],
@@ -767,32 +753,52 @@
       "collision": false
     },
     {
-      "id": "Express_Lamp",
+      "id": "Kit03_A0",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        7.0,
+        1.446,
+        -1.75
+      ],
+      "scale": 0.003845,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W1",
       "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
       "position": [
-        215.0,
+        12.5,
         2.7,
-        -1.85
+        -1.9
       ],
-      "scale": 0.00117,
+      "scale": 0.002214,
       "rotation_degrees": [
         0.0,
         0.0,
         0.0
       ],
-      "depth_layer": "midground",
+      "depth_layer": "background",
       "flip_h": false,
-      "collision": false
+      "collision": false,
+      "tint_hex": "#D8D2C8"
     },
     {
-      "id": "Manifest_WoodFrame",
+      "id": "Kit03_C2",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
-        238.5,
-        0.871,
-        -1.85
+        10.0,
+        0.695,
+        -1.45
       ],
-      "scale": 0.0028,
+      "scale": 0.00228,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -803,32 +809,14 @@
       "collision": false
     },
     {
-      "id": "Manifest_Barrels",
+      "id": "Kit03_C3",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
-        249.0,
-        0.569,
-        -1.65
+        31.6,
+        0.695,
+        -1.45
       ],
-      "scale": 0.00183,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Manifest_LampEnd",
-      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
-      "position": [
-        295.0,
-        2.1,
-        -1.85
-      ],
-      "scale": 0.00117,
+      "scale": 0.00228,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -837,6 +825,1102 @@
       "depth_layer": "midground",
       "flip_h": true,
       "collision": false
+    },
+    {
+      "id": "Kit03_A4",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        40.0,
+        0.789,
+        -1.75
+      ],
+      "scale": 0.003034,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_C5",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        42.6,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A6",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        51.0,
+        1.326,
+        -1.75
+      ],
+      "scale": 0.003532,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W7",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        56.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C8",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        53.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C9",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        54.9,
+        0.492,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_W10",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        78.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C11",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        92.2,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C12",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        93.5,
+        0.492,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_W13",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        111.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C14",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        114.2,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A15",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        117.0,
+        1.281,
+        -1.75
+      ],
+      "scale": 0.003414,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W16",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        122.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C17",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        120.0,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C18",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        121.3,
+        0.492,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A19",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        128.0,
+        0.766,
+        -1.75
+      ],
+      "scale": 0.002947,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W20",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        133.5,
+        1.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_W21",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        144.5,
+        1.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C22",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        141.6,
+        -0.505,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A23",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        150.0,
+        -0.349,
+        -1.75
+      ],
+      "scale": 0.003264,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W24",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        155.5,
+        1.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C25",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        153.0,
+        -0.523,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C26",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        154.3,
+        -0.721,
+        -1.15
+      ],
+      "scale": 0.002136,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_W27",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        166.5,
+        1.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_W28",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        177.5,
+        1.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_W29",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        188.5,
+        1.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_W30",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        199.5,
+        3.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C31",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        202.2,
+        1.495,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A32",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        205.0,
+        2.142,
+        -1.75
+      ],
+      "scale": 0.003573,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W33",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        221.5,
+        3.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C34",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        224.2,
+        1.477,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C35",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        225.5,
+        1.292,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A36",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        227.0,
+        2.242,
+        -1.75
+      ],
+      "scale": 0.003832,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W37",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        232.5,
+        3.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C38",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        230.0,
+        1.495,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A39",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        238.0,
+        1.608,
+        -1.75
+      ],
+      "scale": 0.003104,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W40",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        243.5,
+        3.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_W41",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        254.5,
+        3.5,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C42",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        252.0,
+        1.477,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C43",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        253.3,
+        1.279,
+        -1.15
+      ],
+      "scale": 0.002136,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C44",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        262.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A45",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        271.0,
+        1.291,
+        -1.75
+      ],
+      "scale": 0.00344,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W46",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        276.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_W47",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        287.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C48",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        284.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C49",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        285.9,
+        0.479,
+        -1.15
+      ],
+      "scale": 0.002136,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_W50",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        298.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C51",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        301.2,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A52",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        304.0,
+        0.84,
+        -1.75
+      ],
+      "scale": 0.003221,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W53",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        309.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C54",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        306.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A55",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        315.0,
+        1.28,
+        -1.75
+      ],
+      "scale": 0.003412,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W56",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        320.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C57",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        317.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_C58",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        318.9,
+        0.479,
+        -1.15
+      ],
+      "scale": 0.002136,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit03_A59",
+      "asset": "res://assets/sprites/props/prop_signal_relay.png",
+      "position": [
+        326.0,
+        0.771,
+        -1.75
+      ],
+      "scale": 0.002968,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit03_W60",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        331.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit03_C61",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        334.2,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit03_W62",
+      "asset": "res://assets/sprites/props/prop_dock_lamp_wall.png",
+      "position": [
+        342.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.002214,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
     }
   ],
   "mind_rooms": [

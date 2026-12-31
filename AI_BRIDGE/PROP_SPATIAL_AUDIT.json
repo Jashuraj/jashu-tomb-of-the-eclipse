@@ -1,6 +1,6 @@
 {
   "scope": "data/season_1_reboot/levels/s1r_l03..l16.json (D08 legacy L02 excluded)",
-  "total_props": 190,
+  "total_props": 661,
   "missing_assets": [],
   "grounding_issues_gt_12cm": [],
   "rear_deck_z_clamped_at_runtime": [
@@ -22,48 +22,8 @@
     },
     {
       "level": "L05",
-      "id": "L05_PillarA",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L05",
-      "id": "L05_PillarB",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L05",
       "id": "L05_DoorSeal",
       "asset": "res://assets/sprites/props/prop_tomb_door_side.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L05",
-      "id": "W2_L05_Prop1",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L05",
-      "id": "W2_L05_Prop4",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L05",
-      "id": "W3_L05_Prop2",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "authored_z": -2.4,
       "runtime_clamped_z": -1.72,
       "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
@@ -86,40 +46,8 @@
     },
     {
       "level": "L06",
-      "id": "L06_PillarA",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L06",
-      "id": "L06_PillarB",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L06",
       "id": "W2_L06_Prop1",
       "asset": "res://assets/sprites/props/prop_tomb_door_side.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L06",
-      "id": "W2_L06_Prop2",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L06",
-      "id": "W3_L06_Prop4",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "authored_z": -2.4,
       "runtime_clamped_z": -1.72,
       "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
@@ -149,54 +77,6 @@
       "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
     },
     {
-      "level": "L08",
-      "id": "L08_PillarA",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "authored_z": -2.1,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L08",
-      "id": "L08_StelaMid",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L08",
-      "id": "W2_L08_Prop1",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L08",
-      "id": "W2_L08_Prop4",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L08",
-      "id": "W3_L08_Prop2",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L08",
-      "id": "W3_L08_Prop4",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
       "level": "L09",
       "id": "L09_ObeliskEntry",
       "asset": "res://assets/sprites/props/prop_obelisk.png",
@@ -213,177 +93,9 @@
       "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
     },
     {
-      "level": "L10",
-      "id": "L10_WoodTower",
-      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
-      "authored_z": -2.05,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L10",
-      "id": "L10_LampExit",
-      "asset": "res://assets/sprites/props/prop_boulder.png",
-      "authored_z": -2.05,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L10",
-      "id": "W3_L10_Prop3",
-      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
-      "authored_z": -2.05,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L10",
-      "id": "W3_L10_Prop5",
-      "asset": "res://assets/sprites/props/prop_boulder.png",
-      "authored_z": -2.05,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L11",
-      "id": "L11_StelaEcho",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L12",
-      "id": "L12_PillarYard",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L12",
-      "id": "W2_L12_Prop4",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L12",
-      "id": "W3_L12_Prop2",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L13",
-      "id": "L13_StelaA",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L13",
-      "id": "L13_StelaB",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L13",
-      "id": "L13_StelaC",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L13",
-      "id": "W2_L13_Prop2",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L13",
-      "id": "W2_L13_Prop4",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L13",
-      "id": "W3_L13_Prop2",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L13",
-      "id": "W3_L13_Prop3",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L15",
-      "id": "L15_PillarA",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L15",
-      "id": "L15_PillarB",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L15",
-      "id": "W2_L15_Prop1",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L15",
-      "id": "W3_L15_Prop3",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L15",
-      "id": "W3_L15_Prop5",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
       "level": "L16",
       "id": "L16_StelaSummit",
       "asset": "res://assets/sprites/props/prop_stela.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L16",
-      "id": "L16_PillarCourtL",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
       "authored_z": -2.4,
       "runtime_clamped_z": -1.72,
       "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
@@ -398,22 +110,6 @@
     },
     {
       "level": "L16",
-      "id": "L16_PillarArenaL",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L16",
-      "id": "L16_PillarArenaR",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "authored_z": -2.4,
-      "runtime_clamped_z": -1.72,
-      "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
-    },
-    {
-      "level": "L16",
       "id": "L16_ObeliskSummit",
       "asset": "res://assets/sprites/props/prop_obelisk.png",
       "authored_z": -2.75,
@@ -421,7 +117,88 @@
       "note": "Clamped onto deck inside s1r_level_base.gd with contact shadow"
     }
   ],
-  "enemy_prop_overlaps": [],
+  "enemy_prop_overlaps": [
+    {
+      "level": "L03",
+      "enemy_id": "cabin_shield_1",
+      "type": "ironwing_shield",
+      "blockers": [
+        "Kit03_C12"
+      ]
+    },
+    {
+      "level": "L03",
+      "enemy_id": "trench_shield_1",
+      "type": "ironwing_shield",
+      "blockers": [
+        "Kit03_C26"
+      ]
+    },
+    {
+      "level": "L03",
+      "enemy_id": "manifest_smug_1",
+      "type": "smuggler_melee",
+      "blockers": [
+        "Kit03_C49"
+      ]
+    },
+    {
+      "level": "L05",
+      "enemy_id": "w3_l05_e5",
+      "type": "scarab_swarm",
+      "blockers": [
+        "Kit05_C38"
+      ]
+    },
+    {
+      "level": "L06",
+      "enemy_id": "w2_l06_e3",
+      "type": "cultist_brute",
+      "blockers": [
+        "Kit06_C24"
+      ]
+    },
+    {
+      "level": "L09",
+      "enemy_id": "w3_l09_e2",
+      "type": "breacher_shotgun",
+      "blockers": [
+        "Kit09_C19"
+      ]
+    },
+    {
+      "level": "L11",
+      "enemy_id": "l11_breach_1",
+      "type": "breacher_shotgun",
+      "blockers": [
+        "Kit11_C10"
+      ]
+    },
+    {
+      "level": "L11",
+      "enemy_id": "w3_l11_e5",
+      "type": "knife_flanker",
+      "blockers": [
+        "Kit11_C44"
+      ]
+    },
+    {
+      "level": "L12",
+      "enemy_id": "w3_l12_e4",
+      "type": "ironwing_shield",
+      "blockers": [
+        "Kit12_C44"
+      ]
+    },
+    {
+      "level": "L13",
+      "enemy_id": "w2_l13_e4",
+      "type": "cultist_brute",
+      "blockers": [
+        "Kit13_C38"
+      ]
+    }
+  ],
   "sniper_count": 25,
   "sniper_los_blocked": [],
   "sniper_los": [
@@ -437,7 +214,7 @@
     {
       "level": "L03",
       "enemy_id": "express_sniper_1",
-      "x": 208.0,
+      "x": 224.0,
       "y": 2.9,
       "z": -3.8,
       "floor_supported": true,
@@ -446,7 +223,7 @@
     {
       "level": "L03",
       "enemy_id": "manifest_sniper_1",
-      "x": 276.0,
+      "x": 312.0,
       "y": 2.2,
       "z": -3.8,
       "floor_supported": true,
@@ -455,7 +232,7 @@
     {
       "level": "L05",
       "enemy_id": "w2_l05_e3",
-      "x": 174.0,
+      "x": 216.0,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -464,7 +241,7 @@
     {
       "level": "L05",
       "enemy_id": "w3_l05_e2",
-      "x": 261.2,
+      "x": 323.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -473,7 +250,7 @@
     {
       "level": "L06",
       "enemy_id": "w2_l06_e4",
-      "x": 168.0,
+      "x": 204.0,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -482,7 +259,7 @@
     {
       "level": "L06",
       "enemy_id": "w3_l06_e3",
-      "x": 258.2,
+      "x": 316.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -491,7 +268,7 @@
     {
       "level": "L08",
       "enemy_id": "l08_sniper_1",
-      "x": 96.0,
+      "x": 116.0,
       "y": 2.2,
       "z": -4.0,
       "floor_supported": true,
@@ -500,7 +277,7 @@
     {
       "level": "L09",
       "enemy_id": "l09_sniper_1",
-      "x": 98.0,
+      "x": 118.0,
       "y": 2.2,
       "z": -4.0,
       "floor_supported": true,
@@ -509,7 +286,7 @@
     {
       "level": "L09",
       "enemy_id": "w2_l09_e2",
-      "x": 153.0,
+      "x": 195.0,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -518,7 +295,7 @@
     {
       "level": "L09",
       "enemy_id": "w3_l09_e1",
-      "x": 252.2,
+      "x": 310.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -527,7 +304,7 @@
     {
       "level": "L09",
       "enemy_id": "w3_l09_e5",
-      "x": 300.2,
+      "x": 380.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -536,7 +313,7 @@
     {
       "level": "L10",
       "enemy_id": "w2_l10_e2",
-      "x": 154.0,
+      "x": 190.0,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -545,7 +322,7 @@
     {
       "level": "L10",
       "enemy_id": "w3_l10_e1",
-      "x": 254.2,
+      "x": 310.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -554,7 +331,7 @@
     {
       "level": "L10",
       "enemy_id": "w3_l10_e5",
-      "x": 298.2,
+      "x": 354.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -572,7 +349,7 @@
     {
       "level": "L11",
       "enemy_id": "w2_l11_e4",
-      "x": 182.0,
+      "x": 226.0,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -581,7 +358,7 @@
     {
       "level": "L11",
       "enemy_id": "w3_l11_e3",
-      "x": 272.2,
+      "x": 358.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -590,7 +367,7 @@
     {
       "level": "L12",
       "enemy_id": "w2_l12_e3",
-      "x": 166.0,
+      "x": 206.0,
       "y": 2.2,
       "z": -4.0,
       "floor_supported": true,
@@ -599,7 +376,7 @@
     {
       "level": "L12",
       "enemy_id": "w3_l12_e2",
-      "x": 253.2,
+      "x": 315.2,
       "y": 2.2,
       "z": -4.0,
       "floor_supported": true,
@@ -617,7 +394,7 @@
     {
       "level": "L13",
       "enemy_id": "w2_l13_e3",
-      "x": 166.0,
+      "x": 206.0,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -626,7 +403,7 @@
     {
       "level": "L13",
       "enemy_id": "w3_l13_e2",
-      "x": 253.2,
+      "x": 313.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -635,7 +412,7 @@
     {
       "level": "L15",
       "enemy_id": "w2_l15_e4",
-      "x": 186.0,
+      "x": 244.0,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,
@@ -644,7 +421,7 @@
     {
       "level": "L15",
       "enemy_id": "w3_l15_e3",
-      "x": 276.2,
+      "x": 374.2,
       "y": 2.2,
       "z": -3.6,
       "floor_supported": true,

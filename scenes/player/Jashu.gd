@@ -2424,6 +2424,12 @@ func _perform_slash_hit() -> void:
 		hit_ids[collider.get_instance_id()] = true
 		if ("is_dead" in collider and bool(collider.get("is_dead"))) or ("is_surrendered" in collider and bool(collider.get("is_surrendered"))):
 			continue
+		if collider is Node:
+			var brain: PopEnemyBrain = (collider as Node).get_node_or_null(^"PopBrain") as PopEnemyBrain
+			if brain != null and brain.try_guard(global_position.x):
+				_spawn_hit_sparks((collider as Node3D).global_position + Vector3(-float(facing) * 0.4, 1.25, 0.1), Vector3(-float(facing), 0.6, 0.0))
+				velocity.x = -float(facing) * 3.0
+				continue
 		if collider.has_method(&"take_melee_hit"):
 			var was_flank: bool = false
 			if collider is Node3D and "_facing" in collider:
@@ -2698,6 +2704,8 @@ func _update_camera(delta: float) -> void:
 		lerpf(camera_rig.global_position.y, target_pos.y, wy),
 		lerpf(camera_rig.global_position.z, target_pos.z, wz)
 	)
+	# Slight turn toward the direction of travel exposes the side faces of ledges (2.5D depth).
+	camera_rig.rotation.y = lerpf(camera_rig.rotation.y, -float(facing) * deg_to_rad(3.0), 1.0 - exp(-2.2 * delta))
 	var shake: float = _trauma * _trauma * tuning.shake_max_offset
 	if shake > 0.001:
 		var t_ms: float = float(Time.get_ticks_msec()) * 0.045

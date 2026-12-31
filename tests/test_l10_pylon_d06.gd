@@ -49,7 +49,7 @@ func _run() -> void:
 		await tree.process_frame
 	_assert(l09._turrets.size() >= 2, "L09 must retain >= 2 quarry turrets per D06 (got %d)" % l09._turrets.size())
 	_assert(not bool(l09._turrets[0]["disabled"]), "L09 quarry turret 0 must start armed")
-	l09.player.global_position = Vector3(28.0, 0.5, 0.0)
+	l09.player.global_position = Vector3(48.0, 0.5, 0.0)
 	l09._refresh_contextual_prompt()
 	l09.trigger_active_interaction()
 	_assert(bool(l09._turrets[0]["disabled"]), "L09 l09_turret_ctrl lever must disable L09 quarry turrets")
@@ -95,7 +95,7 @@ func _run() -> void:
 	boss.force_red_missile_telegraph()
 	var powered_parry_s: float = boss._state_timer
 	_assert(is_equal_approx(powered_parry_s, 1.25), "Powered Gunship red-missile window should be 1.25s (got %.2f)" % powered_parry_s)
-	boss.reset_boss(Vector3(300.0, 4.2, -4.0))
+	boss.reset_boss(Vector3(356.0, 4.2, -4.0))
 
 	# Verify PC prompt label and direct touch prompt prefix.
 	l10.player.global_position = Vector3(20.5, 0.5, 0.0)
@@ -129,7 +129,7 @@ func _run() -> void:
 	_assert(l10.spawned_unstable_count >= 5, "L10 must keep >= 5 collapsing gantry slabs")
 
 	# Verify 3-phase progression remains intact (phase 2 <= 50%, phase 3 <= 25%).
-	boss.reset_boss(Vector3(300.0, 4.2, -4.0))
+	boss.reset_boss(Vector3(356.0, 4.2, -4.0))
 	boss.take_bullet_hit(int(ceilf(float(boss.max_hp) * 0.46)))
 	_assert(boss.phase == 2, "Gunship must enter Phase 2 around 50%% HP (hp=%d/%d, phase=%d)" % [boss.hp, boss.max_hp, boss.phase])
 	boss.take_bullet_hit(int(ceilf(float(boss.max_hp) * 0.25)))

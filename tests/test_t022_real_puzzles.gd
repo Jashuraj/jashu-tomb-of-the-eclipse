@@ -52,7 +52,7 @@ func _run() -> void:
 	var kit5: PuzzleComponentKit = l05._puzzles["l05_counterweight_puzzle"] as PuzzleComponentKit
 	_assert(cw_gate.collision_layer != 0 and not kit5.is_solved, "L05 CounterweightGate must start locked")
 
-	l05.player.global_position = Vector3(71.0, 0.2, 0.0)
+	l05.player.global_position = Vector3(91.0, 0.2, 0.0)
 	l05._refresh_contextual_prompt()
 	l05.trigger_active_interaction()
 	_assert(not l05.is_puzzle_overlay_open() and not kit5.is_solved, "L05 counterweight must refuse wrong active power (stone_recall)")
@@ -94,7 +94,7 @@ func _run() -> void:
 	var g8: StaticBody3D = l08._gates["MuralSealGate"] as StaticBody3D
 	var kit8: PuzzleComponentKit = l08._puzzles["l08_reversed_puzzle"] as PuzzleComponentKit
 	_assert(g8.collision_layer != 0, "L08 MuralSealGate must start locked")
-	l08.player.global_position = Vector3(96.0, 0.2, 0.0)
+	l08.player.global_position = Vector3(116.0, 0.2, 0.0)
 	l08._refresh_contextual_prompt()
 	l08.trigger_active_interaction()
 	_assert(l08.is_puzzle_overlay_open() and not kit8.is_solved, "L08 must open GlyphPuzzleOverlay without auto-solve")
@@ -113,15 +113,15 @@ func _run() -> void:
 	var g15: StaticBody3D = l15._gates["ShrineVaultGate"] as StaticBody3D
 	var kit15: PuzzleComponentKit = l15._puzzles["l15_shrine_lock"] as PuzzleComponentKit
 	_assert(g15.collision_layer != 0 and not l15.has_key_item("l15_tariq_keycard"), "L15 keycard & gate must start locked")
-	l15.player.global_position = Vector3(93.5, 0.2, 0.0)
+	l15.player.global_position = Vector3(109.5, 0.2, 0.0)
 	l15._refresh_contextual_prompt()
 	l15.trigger_active_interaction()
 	_assert(not l15.is_puzzle_overlay_open() and not kit15.is_solved, "L15 shrine lock must refuse access without Tariq's keycard")
-	l15.player.global_position = Vector3(80.0, 0.2, 0.0)
+	l15.player.global_position = Vector3(96.0, 0.2, 0.0)
 	l15._refresh_contextual_prompt()
 	l15.trigger_active_interaction()
 	_assert(l15.has_key_item("l15_tariq_keycard"), "L15 must allow collecting Tariq's keycard")
-	l15.player.global_position = Vector3(93.5, 0.2, 0.0)
+	l15.player.global_position = Vector3(109.5, 0.2, 0.0)
 	l15._refresh_contextual_prompt()
 	l15.trigger_active_interaction()
 	var ov15: GlyphPuzzleOverlay = l15.get_active_puzzle_overlay()

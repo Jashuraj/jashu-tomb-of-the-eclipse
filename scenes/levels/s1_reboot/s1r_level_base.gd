@@ -235,6 +235,7 @@ func _ready() -> void:
 	_build_traversals()
 	_build_pylons()
 	_build_gates_levers_puzzles()
+	_build_pressure_plates()
 	_build_mind_rooms()
 	_build_traps_and_hazards()
 	_build_checkpoints()
@@ -244,6 +245,7 @@ func _ready() -> void:
 	_build_enemies()
 	_build_exit_marker()
 	_build_zone_lights()
+	PopDepthDresser.dress(self, world_root, level_data)
 	_story_beats = []
 	for sb: Variant in level_data.get("story_beats", []):
 		if typeof(sb) == TYPE_DICTIONARY:
@@ -1039,6 +1041,22 @@ func _build_gates_levers_puzzles() -> void:
 		})
 
 
+func _build_pressure_plates() -> void:
+	# Prince of Persia timed doors: the plate holds its gate open only for a sprint window.
+	for pp_raw: Variant in level_data.get("pressure_plates", []):
+		var pp: Dictionary = pp_raw as Dictionary
+		var gate: StaticBody3D = _gates.get(str(pp.get("unlocks_gate_id", "")), null) as StaticBody3D
+		if gate == null:
+			push_warning("S1RebootLevelBase: pressure plate without gate '%s'" % str(pp.get("id", "")))
+			continue
+		var plate := TimedPressurePlate.new()
+		plate.name = str(pp.get("id", "PressurePlate"))
+		plate.position = Vector3(float(pp.get("x", 0.0)), float(pp.get("y", 0.0)), 0.0)
+		plate.open_duration_sec = float(pp.get("duration_s", 4.0))
+		plate.linked_gate = gate
+		interactables_root.add_child(plate)
+
+
 func _build_traps_and_hazards() -> void:
 	for tr_raw: Variant in level_data.get("traps", []):
 		var tr: Dictionary = tr_raw as Dictionary
@@ -1054,6 +1072,9 @@ func _build_traps_and_hazards() -> void:
 				sp.width_m = float(tr.get("width_m", 2.6))
 				sp.damage = int(tr.get("damage", 20))
 				sp.phase_offset_sec = float(tr.get("phase_offset", 0.0))
+				sp.retracted_sec = float(tr.get("retracted_sec", sp.retracted_sec))
+				sp.warning_sec = float(tr.get("warning_sec", sp.warning_sec))
+				sp.extended_sec = float(tr.get("extended_sec", sp.extended_sec))
 				interactables_root.add_child(sp)
 				_trap_controller.register_trap(sp)
 			"pendulum":
@@ -1063,6 +1084,7 @@ func _build_traps_and_hazards() -> void:
 				pb.position = Vector3(tx, ty + 4.05, 0.0)
 				pb.damage = int(tr.get("damage", 24))
 				pb.phase_offset = float(tr.get("phase_offset", 0.0))
+				pb.swing_period_sec = float(tr.get("swing_period_sec", pb.swing_period_sec))
 				interactables_root.add_child(pb)
 				_trap_controller.register_trap(pb)
 			"boulder":
@@ -1079,6 +1101,7 @@ func _build_traps_and_hazards() -> void:
 				fs.position = Vector3(tx, ty, 0.0)
 				fs.damage = int(tr.get("damage", 22))
 				fs.drop_height_m = float(tr.get("drop_height_m", 6.5))
+				fs.warn_sec = float(tr.get("warn_sec", fs.warn_sec))
 				interactables_root.add_child(fs)
 				_trap_controller.register_trap(fs)
 			"turret":

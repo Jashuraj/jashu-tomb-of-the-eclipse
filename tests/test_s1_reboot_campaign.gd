@@ -253,7 +253,7 @@ func _run_all() -> void:
 			if lvl._boss_node != null and lvl._boss_node.has_method(&"take_bullet_hit"):
 				lvl._on_boss_defeated()
 			_assert(lvl.escape_sequence_active, "L10 gunship defeat must trigger collapsing crane escape")
-			_assert(lvl.find_child("CollapseStone_89", true, false) != null, "L10 collapsing escape must spawn falling stone hazards")
+			_assert(lvl.find_child("CollapseStone_105", true, false) != null, "L10 collapsing escape must spawn falling stone hazards")
 
 		# T-010 checks: L11 full 3-step Mind Room Lie Breaker false-memory reveal (D05).
 		if num == 11:

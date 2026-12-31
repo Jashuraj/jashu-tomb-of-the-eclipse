@@ -179,6 +179,7 @@ func _ready() -> void:
 	AudioManager.play_music(AudioManager.MUSIC_L2_EXPLORE, 0.85)
 	AudioManager.stop_all_ambience()
 	_start_comic_sequence(OPENING_JSON, &"opening", "START MISSION")
+	PopDepthDresser.dress.call_deferred(self, get_node_or_null(^"Geometry") as Node3D)
 
 
 func _exit_tree() -> void:
@@ -623,6 +624,14 @@ func _build_zone2_hall_of_erased_faces() -> void:
 	_add_box("GalleryFoundationA", Vector3(45.75, -2.5, -0.3), Vector3(19.5, 3.0, 3.8), _mat_wall, 0)
 	_add_box("GalleryFloorB", Vector3(86.75, -0.5, 0.0), Vector3(44.5, 1.0, 4.2), _mat_marble)
 	_add_box("GalleryFoundationB", Vector3(86.75, -2.5, -0.3), Vector3(44.5, 3.0, 3.8), _mat_wall, 0)
+	# First blade of the campaign: slow, well telegraphed, between the high shelf and the relief.
+	var gallery_blade := PendulumBladeTrap.new()
+	gallery_blade.name = "GalleryPendulum"
+	gallery_blade.arm_length_m = 3.05
+	gallery_blade.position = Vector3(84.5, 4.05, 0.0)
+	gallery_blade.damage = 16
+	gallery_blade.swing_period_sec = 3.2
+	add_child(gallery_blade)
 	# Brass warning edge lips flanking the wall-run pit gap.
 	_add_box("GapEdgeL", Vector3(55.4, 0.03, 0.0), Vector3(0.28, 0.06, 4.2), _mat_brass, 0)
 	_add_box("GapEdgeR", Vector3(64.6, 0.03, 0.0), Vector3(0.28, 0.06, 4.2), _mat_brass, 0)

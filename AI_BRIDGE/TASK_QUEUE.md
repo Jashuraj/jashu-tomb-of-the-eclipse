@@ -1,5 +1,11 @@
 # Task Queue
 
+## 2026-12-31 Prince of Persia Redesign & Enemy AI Integration (`redesign-game-levels-and-ai.zip`)
+- [x] **Applied 36 verified files:** Retuned `s1r_l03..l16.json` (`TimedPressurePlate` timed doors, trap timing, 661 props, zero pre-L05 wall-runs, zero L10 turrets, zero `"switch"` puzzles, all `new.zip` textures preserved).
+- [x] **New systems:** `systems/pop_enemy_brain.gd` (guard, riposte, backstep, feint, pack alert shout wired in `combat_director.gd` & `Jashu.gd`) and `systems/pop_depth_dresser.gd` (non-colliding `MultiMeshInstance3D` ledge lips, end-caps, shadow course, tile seams, foreground silhouettes).
+- [x] **Level & camera upgrades:** L01 second swinging crane load, L02 `GalleryPendulum`, `s1r_level_base.gd` timed pressure plates, steeper camera (`camera_y_offset=2.55`, `camera_pitch_degrees=-9.5`, `3°` turn).
+- [x] **Verification:** `15/15` affected Godot suites PASS (`EXIT=0`), including new `test_pop_chambers` and `test_pop_enemy_brain`, plus `s1_production_assets` (`2531` checks) and `wallrun_gate_and_collapse` (`273` checks). `audit_prop_spatial.py` clean (`missing=0`, `grounding_gt12cm=0`, `snipers_blocked=0`); 10 `enemy_prop_overlaps` confirmed non-colliding `col=False` props at `z=-1.15`. Fresh OpenGL 3.3 captures verified (L01, L02, L04, L05, L14, L16).
+
 ## 2026-12-30 Story Novels Batch 1-4, `new.zip` Floors & Industrial Catwalk Prop (post-`32cd810`)
 - [x] **Extracted `raw_art/STORY NOVELS/new.zip` (7/7):** Exact inverse-alpha Gemini star unblend (`a_core=0.298`) and wired L07 red camp ground, L11 cedar barge deck, L12 granite prison blocks, L15 turquoise shrine flagstones, L16 summit floor, L16 cliff wall, and L16 eclipse horizon panorama (`bg_l16_oath_eclipse.png`).
 - [x] **Extracted `raw_art/STORY NOVELS/batch 1..4.zip`:** Replaced **55 illustrated story-novel WebP panels** across Prologue (`panel_01..08`) and L01–L10 opening (`86/86` comic JSON refs valid, `16.55 MB`). Kept existing L10 ending & L11–L16 WebPs until Batch 5+.

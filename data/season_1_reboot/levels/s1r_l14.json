@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 317.2,
+    "exit_x": 421.2,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l14_the_first_alphabet.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l15_the_broken_seal.tscn",
@@ -55,7 +55,7 @@
     "backdrop_zones": [
       {
         "x_min": -100.0,
-        "x_max": 124.0,
+        "x_max": 164.0,
         "biome_mode": "tomb",
         "backdrop_path": "res://assets/textures/backgrounds/bg_l17_first_alphabet.png",
         "backdrop_y_offset": 0.8,
@@ -68,8 +68,8 @@
         "sun_energy": 0.7
       },
       {
-        "x_min": 124.0,
-        "x_max": 9999.0,
+        "x_min": 164.0,
+        "x_max": 10103.0,
         "biome_mode": "tomb",
         "backdrop_path": "res://assets/textures/backgrounds/bg_l18_turquoise_cave.png",
         "backdrop_y_offset": 0.8,
@@ -81,77 +81,203 @@
         "sun_color": "#9CE0E2",
         "sun_energy": 0.72
       }
-    ]
+    ],
+    "pop_inserts": [
+      [
+        45.0,
+        20.0
+      ],
+      [
+        118.0,
+        20.0
+      ],
+      [
+        166.5,
+        20.0
+      ],
+      [
+        214.5,
+        22.0
+      ],
+      [
+        270.0,
+        22.0
+      ]
+    ],
+    "pop_redesign": 1
   },
   "floors": [
     {
       "id": "MineStart",
       "x_start": -3.0,
-      "x_end": 46.0,
+      "x_end": 45.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP14_0_spikes_Floor",
+      "x_start": 45.0,
+      "x_end": 65.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "spikes"
+    },
+    {
+      "id": "MineStart_Cont0",
+      "x_start": 65.0,
+      "x_end": 66.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "MineWard",
-      "x_start": 50.0,
-      "x_end": 94.0,
+      "x_start": 70.0,
+      "x_end": 114.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "MineEscape",
-      "x_start": 98.0,
-      "x_end": 124.0,
+      "x_start": 118.0,
+      "x_end": 138.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP14_1_blades_Floor",
+      "x_start": 138.0,
+      "x_end": 158.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "blades"
+    },
+    {
+      "id": "MineEscape_Cont1",
+      "x_start": 158.0,
+      "x_end": 164.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "MineGallery_West",
-      "x_start": 124.0,
-      "x_end": 153.5,
+      "x_start": 164.0,
+      "x_end": 193.5,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "WardSeal_Chamber",
-      "x_start": 157.0,
-      "x_end": 187.5,
+      "x_start": 197.0,
+      "x_end": 206.5,
+      "top_y": 0.4,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP14_2_crumble_FloorA",
+      "x_start": 206.5,
+      "x_end": 211.0,
+      "top_y": 0.4,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "crumble"
+    },
+    {
+      "id": "PoP14_2_crumble_FloorB",
+      "x_start": 222.0,
+      "x_end": 226.5,
+      "top_y": 0.4,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "crumble"
+    },
+    {
+      "id": "WardSeal_Chamber_Cont2",
+      "x_start": 226.5,
+      "x_end": 247.5,
       "top_y": 0.4,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "CrystalBridge_Deck",
-      "x_start": 190.8,
-      "x_end": 216.0,
+      "x_start": 250.8,
+      "x_end": 274.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP14_3_timed_Floor",
+      "x_start": 274.5,
+      "x_end": 296.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "timed"
+    },
+    {
+      "id": "CrystalBridge_Deck_Cont3",
+      "x_start": 296.5,
+      "x_end": 298.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "TurquoiseShaft_Takeoff",
-      "x_start": 228.2,
-      "x_end": 246.7,
+      "x_start": 310.2,
+      "x_end": 328.7,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "MineRail_Walk",
-      "x_start": 255.2,
-      "x_end": 291.2,
+      "x_start": 337.2,
+      "x_end": 352.0,
+      "top_y": 0.5,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP14_4_duel_FloorA",
+      "x_start": 352.0,
+      "x_end": 366.5,
+      "top_y": 0.5,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "duel"
+    },
+    {
+      "id": "PoP14_4_duel_FloorB",
+      "x_start": 369.5,
+      "x_end": 374.0,
+      "top_y": 0.5,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "duel"
+    },
+    {
+      "id": "MineRail_Walk_Cont4",
+      "x_start": 374.0,
+      "x_end": 395.2,
       "top_y": 0.5,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "HuskEscape_Deck",
-      "x_start": 291.2,
-      "x_end": 322.2,
+      "x_start": 395.2,
+      "x_end": 426.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
@@ -161,16 +287,16 @@
   "wall_runs": [
     {
       "id": "MineShaftRun",
-      "x_start": 48.0,
-      "x_end": 57.0,
+      "x_start": 68.0,
+      "x_end": 77.0,
       "base_y": 0.6,
       "height": 3.2,
       "weight_shift_required": false
     },
     {
       "id": "W3_L14_WallRun",
-      "x_start": 246.2,
-      "x_end": 255.7,
+      "x_start": 328.2,
+      "x_end": 337.7,
       "base_y": 0.85,
       "height": 3.5,
       "weight_shift_required": true
@@ -179,13 +305,13 @@
   "ledges": [
     {
       "id": "W2_L14_LedgeA",
-      "x": 150.0,
+      "x": 190.0,
       "y": 2.65,
       "width_m": 5.4
     },
     {
       "id": "W3_L14_LedgeB",
-      "x": 282.2,
+      "x": 386.2,
       "y": 2.7,
       "width_m": 5.2
     }
@@ -193,7 +319,7 @@
   "chains": [
     {
       "id": "W2_L14_ChainA",
-      "x": 154.8,
+      "x": 194.8,
       "top_y": 6.2,
       "length_m": 4.0,
       "linked_ledge_id": "W2_L14_LedgeA"
@@ -202,49 +328,79 @@
   "unstable_floors": [
     {
       "id": "MineBridge_1",
-      "x": 48.0,
+      "x": 68.0,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.65,
       "skin": "wood"
     },
     {
       "id": "MineBridge_2",
-      "x": 96.0,
+      "x": 116.0,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.65,
       "skin": "wood"
     },
     {
       "id": "W3_L14_Slab_1",
-      "x": 218.0,
+      "x": 300.0,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.65,
       "auto_reform": true,
       "skin": "stone"
     },
     {
       "id": "W3_L14_Slab_2",
-      "x": 221.8,
+      "x": 303.8,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.65,
       "auto_reform": true,
       "skin": "stone"
     },
     {
       "id": "W3_L14_Slab_3",
-      "x": 225.6,
+      "x": 307.6,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.72,
+      "delay_s": 0.65,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "PoP14_2_crumble_Slab0",
+      "x": 213.274,
+      "y": 0.07,
+      "w": 1.903,
+      "h": 0.65,
+      "delay_s": 0.56,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "PoP14_2_crumble_Slab1",
+      "x": 216.5,
+      "y": 0.07,
+      "w": 1.903,
+      "h": 0.65,
+      "delay_s": 0.56,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "PoP14_2_crumble_Slab2",
+      "x": 219.726,
+      "y": 0.07,
+      "w": 1.903,
+      "h": 0.65,
+      "delay_s": 0.56,
       "auto_reform": true,
       "skin": "stone"
     }
@@ -260,7 +416,7 @@
     },
     {
       "id": "W2_L14_Gate",
-      "x": 210.0,
+      "x": 270.0,
       "y": 1.85,
       "w": 0.55,
       "h": 3.7,
@@ -268,7 +424,15 @@
     },
     {
       "id": "W3_L14_ExitGate",
-      "x": 310.2,
+      "x": 414.2,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
+    },
+    {
+      "id": "PoP14_3_timed_Gate",
+      "x": 291.5,
       "y": 1.85,
       "w": 0.55,
       "h": 3.7,
@@ -278,7 +442,7 @@
   "levers": [
     {
       "id": "w2_l14_lever",
-      "x": 204.0,
+      "x": 264.0,
       "y": 0.0,
       "unlocks_gate_id": "W2_L14_Gate",
       "label": "OVERRIDE BULKHEAD"
@@ -303,51 +467,129 @@
     {
       "id": "MineBoulder_1",
       "type": "boulder",
-      "x": 96.0,
+      "x": 116.0,
       "y": 0.0,
       "run_distance_m": 20.0,
-      "damage": 24
+      "damage": 31
     },
     {
       "id": "W2_L14_SpikesA",
       "type": "spikes",
-      "x": 138.0,
+      "x": 178.0,
       "y": 0.0,
       "width_m": 2.6,
-      "damage": 18,
-      "phase_offset": 0.2
+      "damage": 23,
+      "phase_offset": 0.2,
+      "retracted_sec": 1.26
     },
     {
       "id": "W2_L14_PendulumA",
       "type": "pendulum",
-      "x": 163.0,
+      "x": 203.0,
       "y": 0.4,
-      "damage": 22,
-      "phase_offset": 0.5
+      "damage": 28,
+      "phase_offset": 0.5,
+      "swing_period_sec": 2.31
     },
     {
       "id": "W2_L14_FallA",
       "type": "falling_stone",
-      "x": 196.0,
+      "x": 256.0,
       "y": 0.0,
-      "damage": 20
+      "damage": 26
     },
     {
       "id": "W3_L14_SpikesB",
       "type": "spikes",
-      "x": 258.2,
+      "x": 340.2,
       "y": 0.5,
       "width_m": 2.8,
-      "damage": 20,
-      "phase_offset": 0.4
+      "damage": 26,
+      "phase_offset": 0.4,
+      "retracted_sec": 1.26
     },
     {
       "id": "W3_L14_Boulder",
       "type": "boulder",
-      "x": 294.2,
+      "x": 398.2,
       "y": 0.0,
       "run_distance_m": 20.0,
-      "damage": 24
+      "damage": 31
+    },
+    {
+      "id": "PoP14_0_spikes_Trap6",
+      "type": "spikes",
+      "x": 50.0,
+      "y": 0.0,
+      "width_m": 2.42,
+      "damage": 30,
+      "phase_offset": 0.0,
+      "retracted_sec": 1.22,
+      "warning_sec": 0.48,
+      "extended_sec": 1.2
+    },
+    {
+      "id": "PoP14_0_spikes_Trap7",
+      "type": "spikes",
+      "x": 55.0,
+      "y": 0.0,
+      "width_m": 2.42,
+      "damage": 30,
+      "phase_offset": 0.75,
+      "retracted_sec": 1.22,
+      "warning_sec": 0.48,
+      "extended_sec": 1.2
+    },
+    {
+      "id": "PoP14_0_spikes_Trap8",
+      "type": "spikes",
+      "x": 60.0,
+      "y": 0.0,
+      "width_m": 2.42,
+      "damage": 30,
+      "phase_offset": 1.5,
+      "retracted_sec": 1.22,
+      "warning_sec": 0.48,
+      "extended_sec": 1.2
+    },
+    {
+      "id": "PoP14_1_blades_Trap9",
+      "type": "pendulum",
+      "x": 143.0,
+      "y": 0.0,
+      "damage": 34,
+      "phase_offset": 0.0,
+      "swing_period_sec": 2.32
+    },
+    {
+      "id": "PoP14_1_blades_Trap10",
+      "type": "pendulum",
+      "x": 148.0,
+      "y": 0.0,
+      "damage": 34,
+      "phase_offset": 1.25,
+      "swing_period_sec": 2.32
+    },
+    {
+      "id": "PoP14_1_blades_Trap11",
+      "type": "pendulum",
+      "x": 153.0,
+      "y": 0.0,
+      "damage": 34,
+      "phase_offset": 2.5,
+      "swing_period_sec": 2.32
+    },
+    {
+      "id": "PoP14_3_timed_Trap12",
+      "type": "spikes",
+      "x": 284.5,
+      "y": 0.0,
+      "width_m": 2.2,
+      "damage": 30,
+      "phase_offset": 0.2,
+      "retracted_sec": 1.22,
+      "warning_sec": 0.48,
+      "extended_sec": 1.2
     }
   ],
   "checkpoints": [
@@ -360,24 +602,59 @@
     },
     {
       "id": "s1r_l14_cp_2",
-      "x": 66.0,
+      "x": 86.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — SEALED WARD"
     },
     {
       "id": "s1r_l14_w2_cp",
-      "x": 130.0,
+      "x": 170.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — DEEP VEIN"
     },
     {
       "id": "s1r_l14_w3_cp",
-      "x": 233.7,
+      "x": 315.7,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — ROYAL CRYPT"
+    },
+    {
+      "id": "PoP14_cp0",
+      "x": 45.9,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — TRIAL 1"
+    },
+    {
+      "id": "PoP14_cp1",
+      "x": 138.9,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — TRIAL 2"
+    },
+    {
+      "id": "PoP14_cp2",
+      "x": 207.4,
+      "y": 0.4,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — TRIAL 3"
+    },
+    {
+      "id": "PoP14_cp3",
+      "x": 275.4,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — TRIAL 4"
+    },
+    {
+      "id": "PoP14_cp4",
+      "x": 352.9,
+      "y": 0.5,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — TRIAL 5"
     }
   ],
   "pickups": {
@@ -402,87 +679,129 @@
       },
       {
         "id": "s1r_l14_coin_04",
-        "x": 52.5,
+        "x": 72.5,
         "y": 2.2,
         "value": 25
       },
       {
         "id": "s1r_l14_coin_05",
-        "x": 70.0,
+        "x": 90.0,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l14_coin_06",
-        "x": 84.0,
+        "x": 104.0,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l14_coin_07",
-        "x": 102.0,
+        "x": 122.0,
         "y": 1.0,
         "value": 25
       },
       {
         "id": "s1r_l14_coin_08",
-        "x": 111.0,
+        "x": 131.0,
         "y": 1.0,
         "value": 25
       },
       {
         "id": "s1r_l14_w2_c1",
-        "x": 134.0,
+        "x": 174.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l14_w2_c2",
-        "x": 148.0,
+        "x": 188.0,
         "y": 2.3,
         "value": 20
       },
       {
         "id": "s1r_l14_w2_c3",
-        "x": 162.0,
+        "x": 202.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l14_w2_c4",
-        "x": 176.0,
+        "x": 236.0,
         "y": 2.3,
         "value": 20
       },
       {
         "id": "s1r_l14_w3_c1",
-        "x": 240.2,
+        "x": 322.2,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l14_w3_c2",
-        "x": 254.2,
+        "x": 336.2,
         "y": 2.6,
         "value": 20
       },
       {
         "id": "s1r_l14_w3_c3",
-        "x": 268.2,
+        "x": 350.2,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l14_w3_c4",
-        "x": 282.2,
+        "x": 386.2,
         "y": 2.6,
         "value": 20
       },
       {
         "id": "s1r_l14_w3_c5",
-        "x": 296.2,
+        "x": 400.2,
         "y": 1.0,
         "value": 20
+      },
+      {
+        "id": "PoP14_0_spikes_Coin17",
+        "x": 52.5,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "PoP14_1_blades_Coin18",
+        "x": 145.5,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "PoP14_2_crumble_Coin19",
+        "x": 213.274,
+        "y": 1.7,
+        "value": 10
+      },
+      {
+        "id": "PoP14_2_crumble_Coin20",
+        "x": 216.5,
+        "y": 1.7,
+        "value": 10
+      },
+      {
+        "id": "PoP14_2_crumble_Coin21",
+        "x": 219.726,
+        "y": 1.7,
+        "value": 10
+      },
+      {
+        "id": "PoP14_3_timed_Coin22",
+        "x": 284.5,
+        "y": 2.0,
+        "value": 20
+      },
+      {
+        "id": "PoP14_4_duel_Coin23",
+        "x": 368.0,
+        "y": 2.3,
+        "value": 25
       }
     ],
     "chests": [
@@ -496,7 +815,7 @@
       },
       {
         "id": "s1r_l14_opt_cache",
-        "x": 58.0,
+        "x": 78.0,
         "y": 0.45,
         "coins": 40,
         "ammo": 18,
@@ -504,7 +823,7 @@
       },
       {
         "id": "s1r_l14_w2_cache",
-        "x": 150.0,
+        "x": 190.0,
         "y": 2.95,
         "coins": 35,
         "ammo": 14,
@@ -512,7 +831,7 @@
       },
       {
         "id": "s1r_l14_w3_cache",
-        "x": 282.2,
+        "x": 386.2,
         "y": 3.0,
         "coins": 40,
         "ammo": 16,
@@ -522,7 +841,7 @@
     "shards": [
       {
         "shard_num": 3,
-        "x": 74.0,
+        "x": 94.0,
         "y": 1.15,
         "label": "TAKE SHARD 3/4"
       }
@@ -533,21 +852,21 @@
     {
       "id": "l14_husk_first",
       "archetype": "linen_husk",
-      "x": 86.0,
+      "x": 106.0,
       "y": 0.12,
       "hp": 150
     },
     {
       "id": "l14_husk_2",
       "archetype": "linen_husk",
-      "x": 108.0,
+      "x": 128.0,
       "y": 0.12,
       "hp": 150
     },
     {
       "id": "w2_l14_e1",
       "archetype": "linen_husk",
-      "x": 144.0,
+      "x": 184.0,
       "y": 0.12,
       "hp": 150,
       "gate_unlock_id": "W2_L14_Gate"
@@ -555,7 +874,7 @@
     {
       "id": "w2_l14_e2",
       "archetype": "linen_husk",
-      "x": 158.0,
+      "x": 198.0,
       "y": 0.52,
       "hp": 150,
       "gate_unlock_id": "W2_L14_Gate"
@@ -563,7 +882,7 @@
     {
       "id": "w2_l14_e3",
       "archetype": "scarab_swarm",
-      "x": 176.0,
+      "x": 236.0,
       "y": 0.52,
       "hp": 100,
       "gate_unlock_id": "W2_L14_Gate"
@@ -571,7 +890,7 @@
     {
       "id": "w2_l14_e4",
       "archetype": "linen_husk",
-      "x": 186.0,
+      "x": 246.0,
       "y": 0.52,
       "hp": 150,
       "gate_unlock_id": "W2_L14_Gate"
@@ -579,7 +898,7 @@
     {
       "id": "w3_l14_e1",
       "archetype": "linen_husk",
-      "x": 257.7,
+      "x": 339.7,
       "y": 0.62,
       "hp": 150,
       "gate_unlock_id": "W3_L14_ExitGate"
@@ -587,7 +906,7 @@
     {
       "id": "w3_l14_e2",
       "archetype": "scarab_swarm",
-      "x": 263.2,
+      "x": 345.2,
       "y": 0.62,
       "hp": 100,
       "gate_unlock_id": "W3_L14_ExitGate"
@@ -595,7 +914,7 @@
     {
       "id": "w3_l14_e3",
       "archetype": "linen_husk",
-      "x": 276.2,
+      "x": 380.2,
       "y": 0.62,
       "hp": 150,
       "gate_unlock_id": "W3_L14_ExitGate"
@@ -603,7 +922,7 @@
     {
       "id": "w3_l14_e4",
       "archetype": "linen_husk",
-      "x": 290.2,
+      "x": 394.2,
       "y": 0.62,
       "hp": 150,
       "gate_unlock_id": "W3_L14_ExitGate"
@@ -611,7 +930,7 @@
     {
       "id": "w3_l14_e5",
       "archetype": "scarab_swarm",
-      "x": 302.2,
+      "x": 406.2,
       "y": 0.12,
       "hp": 100,
       "gate_unlock_id": "W3_L14_ExitGate"
@@ -619,16 +938,30 @@
     {
       "id": "l14_extra_husk_1",
       "archetype": "linen_husk",
-      "x": 91.0,
+      "x": 111.0,
       "y": 0.12,
       "hp": 150
     },
     {
       "id": "l14_extra_husk_2",
       "archetype": "linen_husk",
-      "x": 86.0,
+      "x": 106.0,
       "y": 0.12,
       "hp": 150
+    },
+    {
+      "id": "PoP14_4_duel_Guard0",
+      "archetype": "linen_husk",
+      "x": 361.0,
+      "y": 0.62,
+      "hp": 112
+    },
+    {
+      "id": "PoP14_4_duel_Guard1",
+      "archetype": "linen_husk",
+      "x": 364.2,
+      "y": 0.62,
+      "hp": 112
     }
   ],
   "story_beats": [
@@ -641,7 +974,7 @@
     },
     {
       "id": "l14_husk",
-      "x_trigger": 76.0,
+      "x_trigger": 96.0,
       "speaker": "Jashu",
       "line": "The ward just snapped — something wrapped in linen just stood up!",
       "vo_path": "res://assets/audio/voice/s1/unified/l14_husk_aed3c386.ogg"
@@ -653,64 +986,10 @@
   },
   "props": [
     {
-      "id": "L14_MineCartA",
-      "asset": "res://assets/sprites/props/prop_mine_cart.png",
-      "position": [
-        9.5,
-        0.626,
-        -1.7
-      ],
-      "scale": 0.00163,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L14_WoodBraceA",
-      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
-      "position": [
-        16.0,
-        1.92,
-        -1.95
-      ],
-      "scale": 0.005,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L14_ReliefAlpha",
-      "asset": "res://assets/sprites/props/prop_wall_relief.png",
-      "position": [
-        28.0,
-        1.251,
-        -2.4
-      ],
-      "scale": 0.00339,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "L14_SarcophagusHint",
       "asset": "res://assets/sprites/props/prop_sarcophagus.png",
       "position": [
-        56.0,
+        76.0,
         0.776,
         -1.9
       ],
@@ -721,114 +1000,6 @@
         0.0
       ],
       "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L14_BrazierReveal",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "position": [
-        72.0,
-        0.676,
-        -1.65
-      ],
-      "scale": 0.00178,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L14_WoodBraceB",
-      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
-      "position": [
-        88.0,
-        1.92,
-        -1.95
-      ],
-      "scale": 0.005,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "L14_MineCartB",
-      "asset": "res://assets/sprites/props/prop_mine_cart.png",
-      "position": [
-        104.0,
-        0.626,
-        -1.75
-      ],
-      "scale": 0.00163,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W2_L14_Prop1",
-      "asset": "res://assets/sprites/props/prop_mine_cart.png",
-      "position": [
-        135.0,
-        0.626,
-        -1.7
-      ],
-      "scale": 0.00163,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W2_L14_Prop2",
-      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
-      "position": [
-        153.0,
-        1.92,
-        -1.95
-      ],
-      "scale": 0.005,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W2_L14_Prop3",
-      "asset": "res://assets/sprites/props/prop_wall_relief.png",
-      "position": [
-        172.0,
-        1.651,
-        -2.4
-      ],
-      "scale": 0.00339,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
       "flip_h": false,
       "collision": false
     },
@@ -836,7 +1007,7 @@
       "id": "W2_L14_Prop4",
       "asset": "res://assets/sprites/props/prop_sarcophagus.png",
       "position": [
-        192.0,
+        252.0,
         0.776,
         -1.9
       ],
@@ -851,28 +1022,10 @@
       "collision": false
     },
     {
-      "id": "W3_L14_Prop1",
-      "asset": "res://assets/sprites/props/prop_wall_relief.png",
-      "position": [
-        238.2,
-        1.251,
-        -2.4
-      ],
-      "scale": 0.00339,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": true,
-      "collision": false
-    },
-    {
       "id": "W3_L14_Prop2",
       "asset": "res://assets/sprites/props/prop_sarcophagus.png",
       "position": [
-        255.2,
+        337.2,
         1.276,
         -1.9
       ],
@@ -887,32 +1040,109 @@
       "collision": false
     },
     {
-      "id": "W3_L14_Prop3",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "id": "Kit14_A0",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
-        274.2,
-        1.18,
-        -1.65
+        7.0,
+        1.789,
+        -1.75
       ],
-      "scale": 0.00178,
+      "scale": 0.004736,
       "rotation_degrees": [
         0.0,
         0.0,
         0.0
       ],
-      "depth_layer": "midground",
+      "depth_layer": "background",
       "flip_h": true,
-      "collision": false
+      "collision": false,
+      "tint_hex": "#B9B4AC"
     },
     {
-      "id": "W3_L14_Prop4",
+      "id": "Kit14_W1",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        12.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_W2",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        23.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_A3",
       "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
-        292.2,
-        1.92,
-        -1.95
+        29.0,
+        1.801,
+        -1.75
       ],
-      "scale": 0.005,
+      "scale": 0.004768,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_A4",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        73.0,
+        1.728,
+        -1.75
+      ],
+      "scale": 0.004579,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_C5",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        81.2,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -923,14 +1153,907 @@
       "collision": false
     },
     {
-      "id": "W3_L14_Prop5",
-      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "id": "Kit14_W6",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
       "position": [
-        307.2,
-        0.626,
+        89.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_W7",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        100.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C8",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        98.0,
+        2.32,
+        -1.45
+      ],
+      "scale": 0.011111,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A9",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        106.0,
+        1.635,
         -1.75
       ],
-      "scale": 0.00163,
+      "scale": 0.004336,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_W10",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        111.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C11",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        108.6,
+        2.32,
+        -1.45
+      ],
+      "scale": 0.011111,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_W12",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        122.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C13",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        120.0,
+        2.32,
+        -1.45
+      ],
+      "scale": 0.011111,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_C14",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        121.3,
+        0.492,
+        -1.15
+      ],
+      "scale": 0.001364,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A15",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        128.0,
+        1.758,
+        -1.75
+      ],
+      "scale": 0.004657,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_W16",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        133.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_A17",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        161.0,
+        1.837,
+        -1.75
+      ],
+      "scale": 0.004861,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_W18",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        166.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C19",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        164.0,
+        2.32,
+        -1.45
+      ],
+      "scale": 0.011111,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A20",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        183.0,
+        1.66,
+        -1.75
+      ],
+      "scale": 0.004401,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_C21",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        186.0,
+        2.32,
+        -1.45
+      ],
+      "scale": 0.011111,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_C22",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        187.3,
+        1.662,
+        -1.15
+      ],
+      "scale": 0.008,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_W23",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        199.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C24",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        224.2,
+        2.72,
+        -1.45
+      ],
+      "scale": 0.011111,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit14_C25",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        225.5,
+        0.874,
+        -1.15
+      ],
+      "scale": 0.001316,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A26",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        227.0,
+        2.067,
+        -1.75
+      ],
+      "scale": 0.00442,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_W27",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        232.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C28",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        235.2,
+        1.095,
+        -1.45
+      ],
+      "scale": 0.001894,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A29",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        238.0,
+        2.107,
+        -1.75
+      ],
+      "scale": 0.004523,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_W30",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        243.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C31",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        246.2,
+        1.095,
+        -1.45
+      ],
+      "scale": 0.001894,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A32",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        260.0,
+        1.647,
+        -1.75
+      ],
+      "scale": 0.004368,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_A33",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        282.0,
+        1.704,
+        -1.75
+      ],
+      "scale": 0.004515,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_W34",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        287.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_W35",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        320.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C36",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        323.2,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.001894,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit14_C37",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        324.5,
+        1.662,
+        -1.15
+      ],
+      "scale": 0.008,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A38",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        326.0,
+        1.709,
+        -1.75
+      ],
+      "scale": 0.004529,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_A39",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        348.0,
+        2.133,
+        -1.75
+      ],
+      "scale": 0.00433,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_C40",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        356.2,
+        2.82,
+        -1.45
+      ],
+      "scale": 0.011111,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_C41",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        357.5,
+        0.992,
+        -1.15
+      ],
+      "scale": 0.001364,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A42",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        359.0,
+        2.167,
+        -1.75
+      ],
+      "scale": 0.00442,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_W43",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        364.5,
+        2.8,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C44",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        361.6,
+        2.82,
+        -1.45
+      ],
+      "scale": 0.011111,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_W45",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        375.5,
+        2.8,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C46",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        373.0,
+        1.17,
+        -1.45
+      ],
+      "scale": 0.001828,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit14_A47",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        381.0,
+        2.274,
+        -1.75
+      ],
+      "scale": 0.004697,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_A48",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        392.0,
+        2.365,
+        -1.75
+      ],
+      "scale": 0.004934,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_A49",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        403.0,
+        1.63,
+        -1.75
+      ],
+      "scale": 0.004323,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit14_W50",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        408.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C51",
+      "asset": "res://assets/sprites/props/prop_mine_cart.png",
+      "position": [
+        411.2,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.001894,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_W52",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        419.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit14_C53",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        422.2,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit14_C54",
+      "asset": "res://assets/sprites/props/prop_wood_support.png",
+      "position": [
+        423.5,
+        1.662,
+        -1.15
+      ],
+      "scale": 0.008,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -994,6 +2117,22 @@
           ]
         }
       ]
+    }
+  ],
+  "pressure_plates": [
+    {
+      "id": "PoP14_3_timed_PlateA",
+      "x": 277.5,
+      "y": 0.0,
+      "unlocks_gate_id": "PoP14_3_timed_Gate",
+      "duration_s": 3.51
+    },
+    {
+      "id": "PoP14_3_timed_PlateB",
+      "x": 294.5,
+      "y": 0.0,
+      "unlocks_gate_id": "PoP14_3_timed_Gate",
+      "duration_s": 3.51
     }
   ]
 }

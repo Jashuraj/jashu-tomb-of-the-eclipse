@@ -148,7 +148,7 @@ func _test_r1_level4_chain_and_physics() -> void:
 		p._chain_regrab_cooldown = 0.0
 		p.velocity = Vector3.ZERO
 		p.facing = 1
-		p.global_position = Vector3(185.2, 0.65, 0.0)
+		p.global_position = Vector3(225.2, 0.65, 0.0)
 		await _wait_physics(4)
 		var reached_ballast_chain: bool = false
 		Input.action_press(&"move_right")
@@ -177,7 +177,7 @@ func _test_r1_level4_chain_and_physics() -> void:
 		var on_crane_or_winch: bool = false
 		for _f: int in 90:
 			await get_tree().physics_frame
-			if p.is_hanging_on_ledge() or (p.is_on_floor() and p.global_position.x >= 184.5 and p.global_position.y >= 1.0):
+			if p.is_hanging_on_ledge() or (p.is_on_floor() and p.global_position.x >= 224.5 and p.global_position.y >= 1.0):
 				on_crane_or_winch = true
 				break
 		# If hanging on Ballast_CraneLedge, wait past _ledge_grab_timer settle then mantle up
@@ -190,11 +190,11 @@ func _test_r1_level4_chain_and_physics() -> void:
 		# Now walk right onto Winch_Gallery (x >= 190.0, top_y = 1.2)
 		for _f: int in 90:
 			await get_tree().physics_frame
-			if p.global_position.x >= 190.5 and p.is_on_floor() and p.global_position.y >= 1.0:
+			if p.global_position.x >= 230.5 and p.is_on_floor() and p.global_position.y >= 1.0:
 				break
 		Input.action_release(&"move_right")
 		_assert(on_crane_or_winch, "R1: Failed to reach Ballast_CraneLedge/Winch_Gallery from Ballast_ExitChain")
-		_assert(p.global_position.x >= 190.0 and p.global_position.y >= 1.0, "R1: Headroom pinch or blockage between Ballast_CraneLedge and Winch_Gallery (pos=%s)" % str(p.global_position))
+		_assert(p.global_position.x >= 230.0 and p.global_position.y >= 1.0, "R1: Headroom pinch or blockage between Ballast_CraneLedge and Winch_Gallery (pos=%s)" % str(p.global_position))
 
 	_release_test_inputs()
 	lvl.queue_free()

@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 247.0,
+    "exit_x": 309.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l16_the_oath_stone.tscn",
     "next_level_scene": "",
@@ -52,7 +52,22 @@
       "exit_prop": "res://assets/sprites/props/prop_tomb_arch_exit.png",
       "exit_height_m": 4.2,
       "exit_y_offset": 2.1
-    }
+    },
+    "pop_inserts": [
+      [
+        42.0,
+        20.0
+      ],
+      [
+        87.5,
+        20.0
+      ],
+      [
+        133.0,
+        22.0
+      ]
+    ],
+    "pop_redesign": 1
   },
   "floors": [
     {
@@ -66,31 +81,91 @@
     {
       "id": "MummyCourt",
       "x_start": 37.5,
-      "x_end": 92.0,
+      "x_end": 42.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP16_0_crumble_FloorA",
+      "x_start": 42.0,
+      "x_end": 46.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "crumble"
+    },
+    {
+      "id": "PoP16_0_crumble_FloorB",
+      "x_start": 57.5,
+      "x_end": 62.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "crumble"
+    },
+    {
+      "id": "MummyCourt_Cont0",
+      "x_start": 62.0,
+      "x_end": 107.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP16_1_blades_Floor",
+      "x_start": 107.5,
+      "x_end": 127.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "blades"
+    },
+    {
+      "id": "MummyCourt_Cont0_Cont1",
+      "x_start": 127.5,
+      "x_end": 132.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "OathAntechamber",
-      "x_start": 92.0,
-      "x_end": 148.0,
+      "x_start": 132.0,
+      "x_end": 173.0,
+      "top_y": 0.0,
+      "thickness": 1.3,
+      "style": "floor"
+    },
+    {
+      "id": "PoP16_2_timed_Floor",
+      "x_start": 173.0,
+      "x_end": 195.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "timed"
+    },
+    {
+      "id": "OathAntechamber_Cont2",
+      "x_start": 195.0,
+      "x_end": 210.0,
       "top_y": 0.0,
       "thickness": 1.3,
       "style": "floor"
     },
     {
       "id": "SummitArena",
-      "x_start": 157.0,
-      "x_end": 218.0,
+      "x_start": 219.0,
+      "x_end": 280.0,
       "top_y": 0.0,
       "thickness": 1.4,
       "style": "floor"
     },
     {
       "id": "SummitOath",
-      "x_start": 218.0,
-      "x_end": 256.0,
+      "x_start": 280.0,
+      "x_end": 318.0,
       "top_y": 0.0,
       "thickness": 1.4,
       "style": "floor"
@@ -108,8 +183,8 @@
     },
     {
       "id": "OathAscentRun",
-      "x_start": 147.5,
-      "x_end": 157.5,
+      "x_start": 209.5,
+      "x_end": 219.5,
       "base_y": 0.8,
       "height": 3.6,
       "weight_shift_required": true
@@ -124,7 +199,7 @@
     },
     {
       "id": "AntechamberShelf",
-      "x": 122.0,
+      "x": 162.0,
       "y": 2.6,
       "width_m": 5.0
     }
@@ -137,7 +212,7 @@
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.68,
+      "delay_s": 0.6,
       "skin": "stone"
     },
     {
@@ -146,32 +221,62 @@
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.68,
+      "delay_s": 0.6,
       "skin": "stone"
     },
     {
       "id": "OathRun_1",
-      "x": 151.0,
+      "x": 213.0,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.68,
+      "delay_s": 0.6,
       "skin": "stone"
     },
     {
       "id": "OathRun_2",
-      "x": 154.5,
+      "x": 216.5,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
-      "delay_s": 0.68,
+      "delay_s": 0.6,
+      "skin": "stone"
+    },
+    {
+      "id": "PoP16_0_crumble_Slab0",
+      "x": 48.8,
+      "y": -0.33,
+      "w": 1.8,
+      "h": 0.65,
+      "delay_s": 0.5,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "PoP16_0_crumble_Slab1",
+      "x": 52.0,
+      "y": -0.33,
+      "w": 1.8,
+      "h": 0.65,
+      "delay_s": 0.5,
+      "auto_reform": true,
+      "skin": "stone"
+    },
+    {
+      "id": "PoP16_0_crumble_Slab2",
+      "x": 55.2,
+      "y": -0.33,
+      "w": 1.8,
+      "h": 0.65,
+      "delay_s": 0.5,
+      "auto_reform": true,
       "skin": "stone"
     }
   ],
   "gates": [
     {
       "id": "MummyCourtGate",
-      "x": 92.0,
+      "x": 132.0,
       "y": 1.85,
       "w": 0.55,
       "h": 3.7,
@@ -179,7 +284,7 @@
     },
     {
       "id": "OathSealPuzzleGate",
-      "x": 145.0,
+      "x": 207.0,
       "y": 1.85,
       "w": 0.55,
       "h": 3.7,
@@ -187,10 +292,18 @@
     },
     {
       "id": "OathGate",
-      "x": 218.0,
+      "x": 280.0,
       "y": 1.9,
       "w": 0.6,
       "h": 3.8,
+      "style": "tomb"
+    },
+    {
+      "id": "PoP16_2_timed_Gate",
+      "x": 190.0,
+      "y": 1.85,
+      "w": 0.55,
+      "h": 3.7,
       "style": "tomb"
     }
   ],
@@ -198,7 +311,7 @@
   "puzzles": [
     {
       "id": "l16_oath_seal_puzzle",
-      "x": 139.0,
+      "x": 201.0,
       "y": 0.0,
       "sequence": [
         "sun",
@@ -225,7 +338,46 @@
       "type": "falling_stone",
       "x": 14.5,
       "y": 0.0,
-      "damage": 20
+      "damage": 27
+    },
+    {
+      "id": "PoP16_1_blades_Trap1",
+      "type": "pendulum",
+      "x": 112.5,
+      "y": 0.0,
+      "damage": 36,
+      "phase_offset": 0.0,
+      "swing_period_sec": 2.2
+    },
+    {
+      "id": "PoP16_1_blades_Trap2",
+      "type": "pendulum",
+      "x": 117.5,
+      "y": 0.0,
+      "damage": 36,
+      "phase_offset": 1.25,
+      "swing_period_sec": 2.2
+    },
+    {
+      "id": "PoP16_1_blades_Trap3",
+      "type": "pendulum",
+      "x": 122.5,
+      "y": 0.0,
+      "damage": 36,
+      "phase_offset": 2.5,
+      "swing_period_sec": 2.2
+    },
+    {
+      "id": "PoP16_2_timed_Trap4",
+      "type": "spikes",
+      "x": 183.0,
+      "y": 0.0,
+      "width_m": 2.2,
+      "damage": 32,
+      "phase_offset": 0.2,
+      "retracted_sec": 1.1,
+      "warning_sec": 0.45,
+      "extended_sec": 1.25
     }
   ],
   "checkpoints": [
@@ -238,21 +390,42 @@
     },
     {
       "id": "s1r_l16_cp_2",
-      "x": 98.0,
+      "x": 138.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — OATH ANTECHAMBER"
     },
     {
       "id": "s1r_l16_cp_3",
-      "x": 162.0,
+      "x": 224.0,
       "y": 0.0,
       "skin": "ANCIENT_STATUE",
       "hud_label": "CHECKPOINT — OATH ARENA"
+    },
+    {
+      "id": "PoP16_cp0",
+      "x": 42.9,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — TRIAL 1"
+    },
+    {
+      "id": "PoP16_cp1",
+      "x": 108.4,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — TRIAL 2"
+    },
+    {
+      "id": "PoP16_cp2",
+      "x": 173.9,
+      "y": 0.0,
+      "skin": "ANCIENT_STATUE",
+      "hud_label": "CHECKPOINT — TRIAL 3"
     }
   ],
   "oath_stone": {
-    "x": 239.0,
+    "x": 301.0,
     "y": 0.0,
     "betrayal_beats": [
       {
@@ -287,7 +460,7 @@
       }
     ],
     "collapse_seal": {
-      "seal_x": 228.0,
+      "seal_x": 290.0,
       "toast": "TARIQ SEALED THE CAVE!"
     }
   },
@@ -313,33 +486,63 @@
       },
       {
         "id": "s1r_l16_coin_04",
-        "x": 62.0,
+        "x": 82.0,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l16_coin_05",
-        "x": 122.0,
+        "x": 162.0,
         "y": 3.5,
         "value": 25
       },
       {
         "id": "s1r_l16_coin_06",
-        "x": 152.5,
+        "x": 214.5,
         "y": 2.0,
         "value": 20
       },
       {
         "id": "s1r_l16_coin_07",
-        "x": 182.0,
+        "x": 244.0,
         "y": 1.0,
         "value": 25
       },
       {
         "id": "s1r_l16_coin_08",
-        "x": 226.0,
+        "x": 288.0,
         "y": 1.0,
         "value": 25
+      },
+      {
+        "id": "PoP16_0_crumble_Coin8",
+        "x": 48.8,
+        "y": 1.3,
+        "value": 10
+      },
+      {
+        "id": "PoP16_0_crumble_Coin9",
+        "x": 52.0,
+        "y": 1.3,
+        "value": 10
+      },
+      {
+        "id": "PoP16_0_crumble_Coin10",
+        "x": 55.2,
+        "y": 1.3,
+        "value": 10
+      },
+      {
+        "id": "PoP16_1_blades_Coin11",
+        "x": 115.0,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "PoP16_2_timed_Coin12",
+        "x": 183.0,
+        "y": 2.0,
+        "value": 20
       }
     ],
     "chests": [
@@ -361,7 +564,7 @@
       },
       {
         "id": "s1r_l16_cache_mid",
-        "x": 102.0,
+        "x": 142.0,
         "y": 0.45,
         "coins": 40,
         "ammo": 18,
@@ -369,7 +572,7 @@
       },
       {
         "id": "s1r_l16_cache_02",
-        "x": 221.0,
+        "x": 283.0,
         "y": 0.45,
         "coins": 30,
         "ammo": 12,
@@ -381,13 +584,13 @@
   "npcs": [
     {
       "name": "Nour",
-      "x": 243.0,
+      "x": 305.0,
       "y": 0.0,
       "sprite_sheet": "nour"
     },
     {
       "name": "Dr. Tariq",
-      "x": 232.0,
+      "x": 294.0,
       "y": 0.0,
       "sprite_sheet": "tariq",
       "reveal_on_oath_stone": true
@@ -397,7 +600,7 @@
     {
       "id": "l16_husk_1",
       "archetype": "linen_husk",
-      "x": 48.0,
+      "x": 68.0,
       "y": 0.12,
       "hp": 165,
       "gate_unlock_id": "MummyCourtGate"
@@ -405,7 +608,7 @@
     {
       "id": "l16_husk_2",
       "archetype": "linen_husk",
-      "x": 58.0,
+      "x": 78.0,
       "y": 0.12,
       "hp": 165,
       "gate_unlock_id": "MummyCourtGate"
@@ -413,7 +616,7 @@
     {
       "id": "l16_crawler_1",
       "archetype": "tomb_crawler",
-      "x": 68.0,
+      "x": 88.0,
       "y": 0.12,
       "hp": 150,
       "gate_unlock_id": "MummyCourtGate"
@@ -421,7 +624,7 @@
     {
       "id": "l16_khopesh_1",
       "archetype": "khopesh_guardian",
-      "x": 80.0,
+      "x": 100.0,
       "y": 0.12,
       "hp": 220,
       "gate_unlock_id": "MummyCourtGate"
@@ -429,38 +632,38 @@
     {
       "id": "l16_crawler_2",
       "archetype": "tomb_crawler",
-      "x": 106.0,
+      "x": 146.0,
       "y": 0.12,
       "hp": 150
     },
     {
       "id": "l16_husk_3",
       "archetype": "linen_husk",
-      "x": 118.0,
+      "x": 158.0,
       "y": 0.12,
       "hp": 165
     },
     {
       "id": "l16_crawler_3",
       "archetype": "tomb_crawler",
-      "x": 128.0,
+      "x": 168.0,
       "y": 0.12,
       "hp": 150
     },
     {
       "id": "l16_khopesh_2",
       "archetype": "khopesh_guardian",
-      "x": 135.0,
+      "x": 197.0,
       "y": 0.12,
       "hp": 220
     },
     {
       "id": "BossKareem",
       "archetype": "boss_kareem",
-      "x": 194.0,
+      "x": 256.0,
       "y": 0.12,
-      "arena_min_x": 162.0,
-      "arena_max_x": 212.0,
+      "arena_min_x": 224.0,
+      "arena_max_x": 274.0,
       "is_boss": true,
       "non_lethal_defeat": true,
       "boss_title": "KAREEM",
@@ -477,14 +680,14 @@
     },
     {
       "id": "l16_clue_seal",
-      "x_trigger": 130.0,
+      "x_trigger": 170.0,
       "speaker": "Jashu",
       "line": "Inscription by the seal: sun, scarab, then crown. Weight Shift first.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_clue_seal_76c5a0de.ogg"
     },
     {
       "id": "l16_engage",
-      "x_trigger": 166.0,
+      "x_trigger": 228.0,
       "speaker": "Kareem",
       "line": "Show me you're ready for what Tariq buried.",
       "triggers_boss": true,
@@ -492,7 +695,7 @@
     },
     {
       "id": "l16_oath_near",
-      "x_trigger": 231.0,
+      "x_trigger": 293.0,
       "speaker": "Jashu",
       "line": "The stone is pulsing... three slow knocks inside the rock.",
       "vo_path": "res://assets/audio/voice/s1/unified/l16_oath_near_582cf925.ogg"
@@ -522,64 +725,10 @@
       "collision": false
     },
     {
-      "id": "L16_BrazierA",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "position": [
-        24.0,
-        0.676,
-        -1.65
-      ],
-      "scale": 0.00178,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L16_PillarCourtL",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "position": [
-        44.0,
-        1.775,
-        -2.4
-      ],
-      "scale": 0.00467,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "background",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L16_BrazierCourt",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
-      "position": [
-        64.0,
-        0.699,
-        -1.7
-      ],
-      "scale": 0.00184,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
       "id": "L16_ObeliskAnte",
       "asset": "res://assets/sprites/props/prop_obelisk.png",
       "position": [
-        126.0,
+        166.0,
         2.051,
         -2.75
       ],
@@ -594,14 +743,14 @@
       "collision": false
     },
     {
-      "id": "L16_PillarArenaL",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "id": "L16_ObeliskSummit",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
       "position": [
-        168.0,
-        1.775,
-        -2.4
+        297.0,
+        2.051,
+        -2.75
       ],
-      "scale": 0.00467,
+      "scale": 0.00534,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -612,32 +761,14 @@
       "collision": false
     },
     {
-      "id": "L16_BrazierArena",
-      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "id": "Kit16_A0",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
       "position": [
-        190.0,
-        0.699,
-        -1.7
+        40.0,
+        2.037,
+        -1.75
       ],
-      "scale": 0.00184,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L16_PillarArenaR",
-      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
-      "position": [
-        210.0,
-        1.775,
-        -2.4
-      ],
-      "scale": 0.00467,
+      "scale": 0.005384,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -645,17 +776,54 @@
       ],
       "depth_layer": "background",
       "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_C1",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        59.2,
+        0.645,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
       "collision": false
     },
     {
-      "id": "L16_ObeliskSummit",
+      "id": "Kit16_C2",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        60.5,
+        0.784,
+        -1.15
+      ],
+      "scale": 0.002121,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A3",
       "asset": "res://assets/sprites/props/prop_obelisk.png",
       "position": [
-        235.0,
-        2.051,
-        -2.75
+        62.0,
+        2.259,
+        -1.75
       ],
-      "scale": 0.00534,
+      "scale": 0.005961,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -663,17 +831,725 @@
       ],
       "depth_layer": "background",
       "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W4",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        67.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C5",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        70.2,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
       "collision": false
     },
     {
-      "id": "L16_BrazierOath",
+      "id": "Kit16_A6",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        73.0,
+        2.141,
+        -1.75
+      ],
+      "scale": 0.005654,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W7",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        78.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C8",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        81.2,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A9",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        84.0,
+        1.996,
+        -1.75
+      ],
+      "scale": 0.005275,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W10",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        89.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C11",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        92.2,
+        1.101,
+        -1.45
+      ],
+      "scale": 0.002945,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_C12",
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
-        244.0,
-        0.699,
-        -1.65
+        93.5,
+        0.456,
+        -1.15
       ],
-      "scale": 0.00184,
+      "scale": 0.001266,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A13",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        95.0,
+        2.349,
+        -1.75
+      ],
+      "scale": 0.006194,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W14",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        100.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C15",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        97.6,
+        0.645,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A16",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        128.0,
+        2.249,
+        -1.75
+      ],
+      "scale": 0.005934,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W17",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        144.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C18",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        147.2,
+        0.645,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A19",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        150.0,
+        2.12,
+        -1.75
+      ],
+      "scale": 0.005599,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W20",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        155.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C21",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        152.6,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_C22",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        153.9,
+        0.474,
+        -1.15
+      ],
+      "scale": 0.001316,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A23",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        161.0,
+        2.11,
+        -1.75
+      ],
+      "scale": 0.005574,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_C24",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        196.6,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A25",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        227.0,
+        2.284,
+        -1.75
+      ],
+      "scale": 0.006027,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W26",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        232.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C27",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        230.0,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A28",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        238.0,
+        2.035,
+        -1.75
+      ],
+      "scale": 0.005377,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W29",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        243.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C30",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        240.6,
+        0.645,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A31",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        249.0,
+        2.167,
+        -1.75
+      ],
+      "scale": 0.005721,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W32",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        254.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C33",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        251.6,
+        1.101,
+        -1.45
+      ],
+      "scale": 0.002945,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit16_C34",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        252.9,
+        0.784,
+        -1.15
+      ],
+      "scale": 0.002121,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A35",
+      "asset": "res://assets/sprites/props/prop_obelisk.png",
+      "position": [
+        260.0,
+        2.137,
+        -1.75
+      ],
+      "scale": 0.005643,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W36",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        265.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C37",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        263.0,
+        1.101,
+        -1.45
+      ],
+      "scale": 0.002945,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_A38",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        271.0,
+        2.124,
+        -1.75
+      ],
+      "scale": 0.00561,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit16_W39",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        276.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C40",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        273.6,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit16_W41",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        287.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit16_C42",
+      "asset": "res://assets/sprites/props/prop_boulder.png",
+      "position": [
+        290.2,
+        0.67,
+        -1.45
+      ],
+      "scale": 0.001828,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -740,7 +1616,7 @@
     },
     {
       "id": "l16_recall_oath",
-      "x": 114.0,
+      "x": 154.0,
       "y": 0.0,
       "title": "Antechamber Echo",
       "sign_text": "STONE RECALL [E]",
@@ -761,7 +1637,7 @@
                 0
               ],
               "world_pos": [
-                112.8,
+                152.8,
                 1.024,
                 -0.8
               ],
@@ -780,7 +1656,7 @@
               "title": "Sealed Rhythm",
               "note": "Three slow knocks vibrate through the bedrock beneath the Oath Stone.",
               "world_pos": [
-                114.2,
+                154.2,
                 1.8,
                 -0.4
               ],
@@ -790,6 +1666,22 @@
           ]
         }
       ]
+    }
+  ],
+  "pressure_plates": [
+    {
+      "id": "PoP16_2_timed_PlateA",
+      "x": 176.0,
+      "y": 0.0,
+      "unlocks_gate_id": "PoP16_2_timed_Gate",
+      "duration_s": 3.2
+    },
+    {
+      "id": "PoP16_2_timed_PlateB",
+      "x": 193.0,
+      "y": 0.0,
+      "unlocks_gate_id": "PoP16_2_timed_Gate",
+      "duration_s": 3.2
     }
   ]
 }

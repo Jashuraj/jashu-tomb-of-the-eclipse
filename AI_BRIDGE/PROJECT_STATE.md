@@ -1,6 +1,6 @@
 # JASHU: Tomb of the Eclipse — AI Bridge Project State
 
-**Updated:** 2026-12-30 (Extracted `STORY NOVELS/new.zip` 7 biome floor/wall/backdrop assets, replaced 55 comic WebPs from `batch 1..4.zip`, generated & wired `prop_ledge_platform_industrial.png` into L01/L03/L04/L09–L12; 10/10 affected suites PASS, `user_approved: false`, `PUBLIC_RELEASE_BLOCKED`)
+**Updated:** 2026-12-31 (Integrated Desktop `redesign-game-levels-and-ai.zip`: 36 files with Prince-of-Persia trap chambers, `TimedPressurePlate` doors, `PopEnemyBrain`, `PopDepthDresser`, L01/L02 hazards, steeper camera; 15/15 affected suites PASS, `total_props=661 missing=0 grounding_gt12cm=0`, `user_approved: false`, `PUBLIC_RELEASE_BLOCKED`)
 **Project Root:** `D:\JAHU THE TRESURE HUNTING GAME PROJECT WITH ANTIGRAVITY`
 **Engine:** Godot `4.7.2.stable.official.ed1daf0bf`
 **Renderer:** `gl_compatibility` (desktop + mobile)

@@ -55,7 +55,7 @@ func _run() -> void:
 			nour_found = c as Node3D
 	_check(nour_found != null, "L03 missing Nour NPC near train")
 	if nour_found != null:
-		_check(absf(nour_found.position.x - 193.0) < 0.5 and absf(nour_found.position.y - 0.8) < 0.1, "L03 Nour misplaced: %s" % str(nour_found.position))
+		_check(absf(nour_found.position.x - 209.0) < 0.5 and absf(nour_found.position.y - 0.8) < 0.1, "L03 Nour misplaced: %s" % str(nour_found.position))
 	l03.queue_free()
 	await _wait_frames(2)
 
@@ -123,7 +123,7 @@ func _run() -> void:
 		var fn: Dictionary = f_list[0]
 		var kn: Node3D = fn["node"] as Node3D
 		var start_x: float = kn.position.x
-		(l04.get_node("Jashu") as Node3D).global_position = Vector3(282.0, 0.9, 0.0)
+		(l04.get_node("Jashu") as Node3D).global_position = Vector3(344.0, 0.9, 0.0)
 		l04.call("_update_story_beats")
 		_check(bool(fn["active"]), "L04 l04_flee beat did not activate Kareem fleeing")
 		l04.call("_update_fleeing_npcs", 0.5)

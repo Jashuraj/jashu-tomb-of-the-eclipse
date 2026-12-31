@@ -1,6 +1,12 @@
 # Automated Test Results
 
-## Latest Verification — 2026-12-30 (`new.zip` Floors, `batch 1..4.zip` Story Novels & Steel Catwalk Prop, post-`32cd810`)
+## Latest Verification — 2026-12-31 (`redesign-game-levels-and-ai.zip`, 36 Files)
+- **Affected Suites:** **15/15 PASS (`0 FAIL`, all `EXIT=0`)**: `test_pop_chambers`, `test_pop_enemy_brain`, `test_s1_reboot_campaign` (`389`), `test_r1_r2_r3_r5_acceptance`, `test_challenger_lighting_regressions`, `test_l01_pilot` (`93`), `test_l02_reboot` (`69`), `test_l10_pylon_d06` (`37`), `test_batch_fixes` (`23`), `test_t022_real_puzzles` (`26`), `test_wallrun_gate_and_collapse` (`273`), `test_ledge_grip` (`37`), `test_traversal_and_touch_regressions` (`20`), `test_combat_and_boss_regressions` (`22`), `test_s1_production_assets` (`2531`).
+- **Audits:** `audit_prop_spatial.py` `total_props=661 missing=0 grounding_gt12cm=0 rear_z_clamped=14 snipers=25 snipers_blocked=0 switch_puzzles=0 premature_wr=0` (10 proximity hits verified non-colliding `col=False` at `z=-1.15`); `audit_s1r_pacing.py` `WARNINGS: 0`.
+- **Fresh OpenGL 3.3 Captures (`Intel(R) UHD Graphics 620`, `1280x720`, `lights<=4`):** L01 (`137` draws, `99.1 MB`), L02 (`145`, `109.8 MB`), L04 (`97`, `103.5 MB`), L05 (`91`, `116.9 MB`), L14 (`85`, `108.1 MB`), L16 (`106`, `103.7 MB`).
+- **Protections:** `jashu_sheet.png` SHA-256 = `484FF2044F2FCE88DED1730FF223B2BDB1577FCC99AE50146B8FD25F6DACC7D3`; `T034_EXISTS=False`; `data/levels/s1_l02.json` untouched; `user_approved: false`; `PUBLIC_RELEASE_BLOCKED`.
+
+## Previous Verification — 2026-12-30 (`new.zip` Floors, `batch 1..4.zip` Story Novels & Steel Catwalk Prop, post-`32cd810`)
 - **Affected Suites:** **10/10 PASS (`0 FAIL`, all `EXIT=0`)**: `test_l01_pilot` (`93`), `test_l02_reboot` (`69`), `test_s1_reboot_campaign` (`389`), `test_wallrun_gate_and_collapse` (`198`), `test_s1_production_assets` (`1118`), `test_shared_gates_qa`, `test_props_vfx_and_jump`, `test_m3_step2`, `test_l12_fixes` (`20`), `test_l10_pylon_d06` (`37`).
 - **Audits:** `audit_prop_spatial.py` `total_props=190 missing=0 grounding_gt12cm=0 rear_z_clamped=52 enemy_overlaps=0 snipers=25 snipers_blocked=0 switch_puzzles=0 premature_wr=0`; `audit_s1r_pacing.py` `WARNINGS: 0`; comic ref check `86/86` (`16.55 MB`).
 - **Fresh OpenGL 3.3 Captures (`Intel(R) UHD Graphics 620`, `1280x720`, `lights<=4`):** L01 (`126` draws, `98.1 MB`), L03 (`109`), L04 (`92`), L07 (`86`), L11 (`97`), L12 (`82`), L15 (`94`), L16 (`94`, `110.4 MB`). Visually verified zero Gemini watermarks on all 6 floor/wall tiles and crisp riveted steel catwalk props across L01/L03/L04.

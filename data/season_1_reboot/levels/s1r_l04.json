@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 315.0,
+    "exit_x": 377.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l04_the_auction_ship.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l05_the_bent_passage.tscn",
@@ -55,7 +55,7 @@
     "backdrop_zones": [
       {
         "x_min": -100.0,
-        "x_max": 86.0,
+        "x_max": 106.0,
         "biome_mode": "ship",
         "backdrop_path": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
         "backdrop_y_offset": 2.8,
@@ -68,8 +68,8 @@
         "sun_energy": 0.78
       },
       {
-        "x_min": 86.0,
-        "x_max": 184.0,
+        "x_min": 106.0,
+        "x_max": 224.0,
         "biome_mode": "tomb",
         "backdrop_path": "res://assets/textures/backgrounds/bg_l04_ship_vault_interior.png",
         "backdrop_y_offset": 0.6,
@@ -82,8 +82,8 @@
         "sun_energy": 0.72
       },
       {
-        "x_min": 184.0,
-        "x_max": 232.0,
+        "x_min": 224.0,
+        "x_max": 272.0,
         "biome_mode": "ship",
         "backdrop_path": "res://assets/textures/backgrounds/bg_l4_auction_ship.png",
         "backdrop_y_offset": 2.8,
@@ -96,8 +96,8 @@
         "sun_energy": 0.78
       },
       {
-        "x_min": 232.0,
-        "x_max": 9999.0,
+        "x_min": 272.0,
+        "x_max": 10061.0,
         "biome_mode": "tomb",
         "backdrop_path": "res://assets/textures/backgrounds/bg_l04_ship_vault_interior.png",
         "backdrop_y_offset": 0.6,
@@ -109,7 +109,22 @@
         "sun_color": "#F2CE8E",
         "sun_energy": 0.76
       }
-    ]
+    ],
+    "pop_inserts": [
+      [
+        68.5,
+        20.0
+      ],
+      [
+        149.5,
+        20.0
+      ],
+      [
+        246.5,
+        22.0
+      ]
+    ],
+    "pop_redesign": 1
   },
   "floors": [
     {
@@ -131,39 +146,99 @@
     {
       "id": "CraneRigging_Lane",
       "x_start": 57.0,
-      "x_end": 82.0,
+      "x_end": 68.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "PoP04_0_crumble_FloorA",
+      "x_start": 68.5,
+      "x_end": 73.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel",
+      "pop_chamber": "crumble"
+    },
+    {
+      "id": "PoP04_0_crumble_FloorB",
+      "x_start": 84.0,
+      "x_end": 88.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel",
+      "pop_chamber": "crumble"
+    },
+    {
+      "id": "CraneRigging_Lane_Cont0",
+      "x_start": 88.5,
+      "x_end": 102.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
     {
       "id": "Auction_Hold",
-      "x_start": 86.0,
-      "x_end": 122.0,
+      "x_start": 106.0,
+      "x_end": 142.0,
       "top_y": 0.4,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "Ballast_Crawlspace",
-      "x_start": 122.0,
-      "x_end": 184.0,
+      "x_start": 142.0,
+      "x_end": 169.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "PoP04_1_blades_Floor",
+      "x_start": 169.5,
+      "x_end": 189.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel",
+      "pop_chamber": "blades"
+    },
+    {
+      "id": "Ballast_Crawlspace_Cont1",
+      "x_start": 189.5,
+      "x_end": 224.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
     {
       "id": "Winch_Gallery",
-      "x_start": 190.0,
-      "x_end": 226.0,
+      "x_start": 230.0,
+      "x_end": 266.0,
       "top_y": 1.2,
       "thickness": 1.2,
       "style": "steel"
     },
     {
       "id": "NesuNakht_Vault",
-      "x_start": 232.0,
-      "x_end": 320.0,
+      "x_start": 272.0,
+      "x_end": 286.5,
+      "top_y": 0.4,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP04_2_timed_Floor",
+      "x_start": 286.5,
+      "x_end": 308.5,
+      "top_y": 0.4,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "timed"
+    },
+    {
+      "id": "NesuNakht_Vault_Cont2",
+      "x_start": 308.5,
+      "x_end": 382.0,
       "top_y": 0.4,
       "thickness": 1.2,
       "style": "floor"
@@ -180,19 +255,19 @@
     },
     {
       "id": "Ballast_SideCatwalk",
-      "x": 160.0,
+      "x": 200.0,
       "y": 2.4,
       "width_m": 5.4
     },
     {
       "id": "Vault_UpperDeck",
-      "x": 264.0,
+      "x": 326.0,
       "y": 3.05,
       "width_m": 5.6
     },
     {
       "id": "Ballast_CraneLedge",
-      "x": 188.1,
+      "x": 228.1,
       "y": 3.2,
       "width_m": 3.0
     }
@@ -207,7 +282,7 @@
     },
     {
       "id": "Ballast_ExitChain",
-      "x": 186.0,
+      "x": 226.0,
       "top_y": 6.6,
       "length_m": 4.7,
       "variant": "vertical",
@@ -215,7 +290,7 @@
     },
     {
       "id": "Winch_SwingChain",
-      "x": 198.0,
+      "x": 238.0,
       "top_y": 6.4,
       "length_m": 3.6,
       "variant": "swing"
@@ -241,7 +316,7 @@
     },
     {
       "id": "WetPlank_2",
-      "x": 83.8,
+      "x": 103.8,
       "y": 0.15,
       "w": 3.0,
       "h": 0.65,
@@ -251,7 +326,7 @@
     },
     {
       "id": "WinchRise_Plank",
-      "x": 185.5,
+      "x": 225.5,
       "y": 0.25,
       "w": 2.6,
       "h": 0.65,
@@ -261,7 +336,7 @@
     },
     {
       "id": "SternPlank_1",
-      "x": 227.6,
+      "x": 267.6,
       "y": 0.55,
       "w": 2.6,
       "h": 0.65,
@@ -271,19 +346,59 @@
     },
     {
       "id": "SternPlank_2",
-      "x": 230.6,
+      "x": 270.6,
       "y": 0.25,
       "w": 2.6,
       "h": 0.65,
       "delay_s": 0.8,
       "auto_reform": true,
       "skin": "wood"
+    },
+    {
+      "id": "PoP04_0_crumble_Slab0",
+      "x": 74.469,
+      "y": -0.33,
+      "w": 2.438,
+      "h": 0.65,
+      "delay_s": 0.87,
+      "auto_reform": true,
+      "skin": "steel"
+    },
+    {
+      "id": "PoP04_0_crumble_Slab1",
+      "x": 77.156,
+      "y": -0.33,
+      "w": 2.438,
+      "h": 0.65,
+      "delay_s": 0.87,
+      "auto_reform": true,
+      "skin": "steel"
+    },
+    {
+      "id": "PoP04_0_crumble_Slab2",
+      "x": 79.844,
+      "y": -0.33,
+      "w": 2.438,
+      "h": 0.65,
+      "delay_s": 0.87,
+      "auto_reform": true,
+      "skin": "steel"
+    },
+    {
+      "id": "PoP04_0_crumble_Slab3",
+      "x": 82.531,
+      "y": -0.33,
+      "w": 2.438,
+      "h": 0.65,
+      "delay_s": 0.87,
+      "auto_reform": true,
+      "skin": "steel"
     }
   ],
   "gates": [
     {
       "id": "AuctionVaultGate",
-      "x": 92.0,
+      "x": 112.0,
       "y": 2.25,
       "w": 0.5,
       "h": 3.7,
@@ -291,7 +406,7 @@
     },
     {
       "id": "Winch_BulkheadGate",
-      "x": 220.0,
+      "x": 260.0,
       "y": 3.05,
       "w": 0.55,
       "h": 3.7,
@@ -299,17 +414,25 @@
     },
     {
       "id": "NesuVault_ExitGate",
-      "x": 308.0,
+      "x": 370.0,
       "y": 2.25,
       "w": 0.55,
       "h": 3.7,
       "style": "iron"
+    },
+    {
+      "id": "PoP04_2_timed_Gate",
+      "x": 303.5,
+      "y": 2.25,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "tomb"
     }
   ],
   "levers": [
     {
       "id": "winch_bulkhead_lever",
-      "x": 214.0,
+      "x": 254.0,
       "y": 1.2,
       "unlocks_gate_id": "Winch_BulkheadGate",
       "label": "OPEN WINCH BULKHEAD"
@@ -318,7 +441,7 @@
   "puzzles": [
     {
       "id": "l04_cargo_lock",
-      "x": 88.5,
+      "x": 108.5,
       "y": 0.4,
       "sequence": [
         "seal",
@@ -335,7 +458,7 @@
     },
     {
       "id": "l04_ballast_valve",
-      "x": 174.0,
+      "x": 214.0,
       "y": 0.0,
       "sequence": [
         "scale",
@@ -360,13 +483,14 @@
       "type": "pendulum",
       "x": 64.0,
       "y": 0.4,
-      "damage": 20,
-      "phase_offset": 0.5
+      "damage": 19,
+      "phase_offset": 0.5,
+      "swing_period_sec": 2.85
     },
     {
       "id": "Ballast_SteamVent",
       "type": "fumes",
-      "x": 146.0,
+      "x": 166.0,
       "y": 0.0,
       "phase_offset": 0.3,
       "style": "steam"
@@ -374,26 +498,58 @@
     {
       "id": "Ballast_Spikes",
       "type": "spikes",
-      "x": 154.0,
+      "x": 194.0,
       "y": 0.0,
       "width_m": 2.4,
-      "damage": 18,
-      "phase_offset": 0.0
+      "damage": 17,
+      "phase_offset": 0.0,
+      "retracted_sec": 1.8
     },
     {
       "id": "Winch_SwingBlade",
       "type": "pendulum",
-      "x": 204.5,
+      "x": 244.5,
       "y": 1.2,
-      "damage": 22,
-      "phase_offset": 0.4
+      "damage": 21,
+      "phase_offset": 0.4,
+      "swing_period_sec": 2.85
     },
     {
       "id": "Vault_FallDebris",
       "type": "falling_stone",
-      "x": 252.0,
+      "x": 314.0,
       "y": 0.4,
-      "damage": 18
+      "damage": 17
+    },
+    {
+      "id": "PoP04_1_blades_Trap5",
+      "type": "pendulum",
+      "x": 175.5,
+      "y": 0.0,
+      "damage": 21,
+      "phase_offset": 0.0,
+      "swing_period_sec": 2.94
+    },
+    {
+      "id": "PoP04_1_blades_Trap6",
+      "type": "pendulum",
+      "x": 183.0,
+      "y": 0.0,
+      "damage": 21,
+      "phase_offset": 1.25,
+      "swing_period_sec": 2.94
+    },
+    {
+      "id": "PoP04_2_timed_Trap7",
+      "type": "spikes",
+      "x": 296.5,
+      "y": 0.4,
+      "width_m": 2.2,
+      "damage": 17,
+      "phase_offset": 0.2,
+      "retracted_sec": 1.84,
+      "warning_sec": 0.63,
+      "extended_sec": 0.93
     }
   ],
   "checkpoints": [
@@ -406,24 +562,45 @@
     },
     {
       "id": "s1r_l04_cp_2",
-      "x": 79.0,
+      "x": 99.0,
       "y": 0.4,
       "skin": "WINCH_STATION",
       "hud_label": "CHECKPOINT — AUCTION HOLD"
     },
     {
       "id": "s1r_l04_cp_ballast",
-      "x": 127.0,
+      "x": 147.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
       "hud_label": "CHECKPOINT — BALLAST DECK"
     },
     {
       "id": "s1r_l04_cp_vault",
-      "x": 236.0,
+      "x": 276.0,
       "y": 0.4,
       "skin": "PORT_RELAY",
       "hud_label": "CHECKPOINT — NESU-NAKHT VAULT"
+    },
+    {
+      "id": "PoP04_cp0",
+      "x": 69.4,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 1"
+    },
+    {
+      "id": "PoP04_cp1",
+      "x": 170.4,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 2"
+    },
+    {
+      "id": "PoP04_cp2",
+      "x": 287.4,
+      "y": 0.4,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 3"
     }
   ],
   "pickups": {
@@ -448,50 +625,86 @@
       },
       {
         "id": "s1r_l04_c04",
-        "x": 71.0,
+        "x": 91.0,
         "y": 1.4,
         "value": 15
       },
       {
         "id": "s1r_l04_c05",
-        "x": 101.0,
+        "x": 121.0,
         "y": 1.4,
         "value": 20
       },
       {
         "id": "s1r_l04_c06",
-        "x": 135.0,
+        "x": 155.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l04_c07",
-        "x": 160.0,
+        "x": 200.0,
         "y": 3.4,
         "value": 25
       },
       {
         "id": "s1r_l04_c08",
-        "x": 195.0,
+        "x": 235.0,
         "y": 2.2,
         "value": 20
       },
       {
         "id": "s1r_l04_c09",
-        "x": 212.0,
+        "x": 252.0,
         "y": 2.2,
         "value": 20
       },
       {
         "id": "s1r_l04_c10",
-        "x": 264.0,
+        "x": 326.0,
         "y": 4.0,
         "value": 25
       },
       {
         "id": "s1r_l04_c11",
-        "x": 276.0,
+        "x": 338.0,
         "y": 1.4,
+        "value": 20
+      },
+      {
+        "id": "PoP04_0_crumble_Coin11",
+        "x": 74.469,
+        "y": 1.3,
+        "value": 10
+      },
+      {
+        "id": "PoP04_0_crumble_Coin12",
+        "x": 77.156,
+        "y": 1.3,
+        "value": 10
+      },
+      {
+        "id": "PoP04_0_crumble_Coin13",
+        "x": 79.844,
+        "y": 1.3,
+        "value": 10
+      },
+      {
+        "id": "PoP04_0_crumble_Coin14",
+        "x": 82.531,
+        "y": 1.3,
+        "value": 10
+      },
+      {
+        "id": "PoP04_1_blades_Coin15",
+        "x": 179.25,
+        "y": 1.0,
+        "value": 20
+      },
+      {
+        "id": "PoP04_2_timed_Coin16",
+        "x": 296.5,
+        "y": 2.4,
         "value": 20
       }
     ],
@@ -514,7 +727,7 @@
       },
       {
         "id": "s1r_l04_hold_cache",
-        "x": 109.0,
+        "x": 129.0,
         "y": 0.85,
         "coins": 30,
         "ammo": 12,
@@ -522,7 +735,7 @@
       },
       {
         "id": "s1r_l04_ballast_cache",
-        "x": 160.0,
+        "x": 200.0,
         "y": 2.85,
         "coins": 35,
         "ammo": 14,
@@ -530,7 +743,7 @@
       },
       {
         "id": "s1r_l04_vault_cache",
-        "x": 264.0,
+        "x": 326.0,
         "y": 3.45,
         "coins": 45,
         "ammo": 16,
@@ -540,7 +753,7 @@
     "shards": [
       {
         "shard_num": 1,
-        "x": 284.0,
+        "x": 346.0,
         "y": 1.55,
         "label": "TAKE SHARD 1/4"
       }
@@ -549,11 +762,11 @@
   "npcs": [
     {
       "name": "Kareem",
-      "x": 291.0,
+      "x": 353.0,
       "y": 0.4,
       "sprite_sheet": "kareem_ally",
       "flee_on_beat": "l04_flee",
-      "flee_target_x": 314.0,
+      "flee_target_x": 376.0,
       "flee_speed": 7.4
     }
   ],
@@ -575,35 +788,35 @@
     {
       "id": "rig_shield_1",
       "archetype": "ironwing_shield",
-      "x": 70.0,
+      "x": 90.0,
       "y": 0.52,
       "hp": 115
     },
     {
       "id": "hold_smug_1",
       "archetype": "smuggler_melee",
-      "x": 105.0,
+      "x": 125.0,
       "y": 0.52,
       "hp": 85
     },
     {
       "id": "ballast_flanker_1",
       "archetype": "knife_flanker",
-      "x": 141.0,
+      "x": 161.0,
       "y": 0.12,
       "hp": 75
     },
     {
       "id": "ballast_smug_1",
       "archetype": "smuggler_melee",
-      "x": 166.0,
+      "x": 206.0,
       "y": 0.12,
       "hp": 85
     },
     {
       "id": "winch_breacher_1",
       "archetype": "breacher_shotgun",
-      "x": 202.0,
+      "x": 242.0,
       "y": 1.32,
       "hp": 105,
       "gate_unlock_id": "Winch_BulkheadGate"
@@ -611,7 +824,7 @@
     {
       "id": "winch_shield_1",
       "archetype": "ironwing_shield",
-      "x": 212.0,
+      "x": 252.0,
       "y": 1.32,
       "hp": 115,
       "gate_unlock_id": "Winch_BulkheadGate"
@@ -619,7 +832,7 @@
     {
       "id": "vault_flanker_1",
       "archetype": "knife_flanker",
-      "x": 248.0,
+      "x": 310.0,
       "y": 0.52,
       "hp": 75,
       "gate_unlock_id": "NesuVault_ExitGate"
@@ -627,7 +840,7 @@
     {
       "id": "vault_breacher_1",
       "archetype": "breacher_shotgun",
-      "x": 262.0,
+      "x": 324.0,
       "y": 0.52,
       "hp": 105,
       "gate_unlock_id": "NesuVault_ExitGate"
@@ -635,7 +848,7 @@
     {
       "id": "vault_shield_1",
       "archetype": "ironwing_shield",
-      "x": 274.0,
+      "x": 336.0,
       "y": 0.52,
       "hp": 115,
       "gate_unlock_id": "NesuVault_ExitGate"
@@ -651,7 +864,7 @@
     },
     {
       "id": "l04_flee",
-      "x_trigger": 279.0,
+      "x_trigger": 341.0,
       "speaker": "Nour",
       "line": "That clay tag reads Nesu-Nakht! And Kareem just ran — he looked terrified of it.",
       "vo_path": "res://assets/audio/voice/s1/unified/l04_flee_c32cb3b8.ogg"
@@ -663,140 +876,90 @@
   },
   "props": [
     {
-      "id": "Board_Bollard",
-      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
-      "position": [
-        8.0,
-        0.921,
-        -1.65
-      ],
-      "scale": 0.00144,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Board_Barrels",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        15.0,
-        1.019,
-        -1.75
-      ],
-      "scale": 0.00199,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Board_Crate",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        23.5,
-        0.942,
-        -1.7
-      ],
-      "scale": 0.00234,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Board_Lantern",
-      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
-      "position": [
-        36.0,
-        2.6,
-        -1.9
-      ],
-      "scale": 0.00143,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Rig_Bollard",
-      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
-      "position": [
-        59.5,
-        0.523,
-        -1.65
-      ],
-      "scale": 0.00144,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "Rig_Crate",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        66.0,
-        0.572,
-        -1.75
-      ],
-      "scale": 0.00245,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "Ballast_Barrels",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        134.0,
-        0.594,
-        -1.7
-      ],
-      "scale": 0.00191,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "Ballast_WoodSupport",
+      "id": "Kit04_A0",
       "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
-        142.0,
-        1.92,
-        -1.85
+        7.0,
+        2.159,
+        -1.75
       ],
-      "scale": 0.005,
+      "scale": 0.00466,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W1",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        12.5,
+        3.7,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_W2",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        23.5,
+        3.7,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_W3",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        34.5,
+        3.7,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C4",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        37.2,
+        1.077,
+        -1.45
+      ],
+      "scale": 0.002966,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -807,14 +970,52 @@
       "collision": false
     },
     {
-      "id": "Ballast_Crate",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "id": "Kit04_A5",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
       "position": [
-        174.0,
-        0.542,
-        -1.7
+        40.0,
+        1.702,
+        -1.75
       ],
-      "scale": 0.00234,
+      "scale": 0.003469,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W6",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        89.5,
+        3.3,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C7",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        86.6,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -825,14 +1026,89 @@
       "collision": false
     },
     {
-      "id": "Winch_Lantern",
-      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "id": "Kit04_C8",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
-        196.0,
-        3.5,
+        87.9,
+        0.492,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit04_A9",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        95.0,
+        1.672,
+        -1.75
+      ],
+      "scale": 0.004433,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_A10",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        117.0,
+        2.637,
+        -1.75
+      ],
+      "scale": 0.005903,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W11",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        122.5,
+        1.95,
         -1.9
       ],
-      "scale": 0.0015,
+      "scale": 0.002804,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C12",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        120.0,
+        1.045,
+        -1.45
+      ],
+      "scale": 0.001758,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -843,14 +1119,630 @@
       "collision": false
     },
     {
-      "id": "Winch_Bollard",
+      "id": "Kit04_C13",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        121.3,
+        0.856,
+        -1.15
+      ],
+      "scale": 0.001266,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit04_W14",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        133.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_A15",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        139.0,
+        2.561,
+        -1.75
+      ],
+      "scale": 0.005706,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_A16",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        150.0,
+        2.265,
+        -1.75
+      ],
+      "scale": 0.005976,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W17",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        155.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C18",
+      "asset": "res://assets/sprites/props/prop_sarcophagus.png",
+      "position": [
+        152.6,
+        0.755,
+        -1.45
+      ],
+      "scale": 0.002044,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit04_C19",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        153.9,
+        0.456,
+        -1.15
+      ],
+      "scale": 0.001266,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit04_A20",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        161.0,
+        2.407,
+        -1.75
+      ],
+      "scale": 0.006347,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W21",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        188.5,
+        1.55,
+        -1.9
+      ],
+      "scale": 0.002804,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_A22",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        205.0,
+        2.145,
+        -1.75
+      ],
+      "scale": 0.005664,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W23",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        210.5,
+        1.55,
+        -1.9
+      ],
+      "scale": 0.002804,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_W24",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        221.5,
+        2.3,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C25",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        218.6,
+        1.101,
+        -1.45
+      ],
+      "scale": 0.002945,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit04_C26",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        219.9,
+        0.456,
+        -1.15
+      ],
+      "scale": 0.001266,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit04_W27",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        232.5,
+        4.5,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_A28",
+      "asset": "res://assets/sprites/props/prop_maintenance_frame.png",
+      "position": [
+        238.0,
+        2.606,
+        -1.75
+      ],
+      "scale": 0.003739,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_C29",
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
-        210.0,
-        1.721,
-        -1.65
+        240.6,
+        1.619,
+        -1.45
       ],
-      "scale": 0.00144,
+      "scale": 0.001218,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit04_A30",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        249.0,
+        2.981,
+        -1.75
+      ],
+      "scale": 0.004715,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_C31",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        263.0,
+        1.877,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit04_A32",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        282.0,
+        2.744,
+        -1.75
+      ],
+      "scale": 0.006183,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_A33",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        293.0,
+        2.541,
+        -1.75
+      ],
+      "scale": 0.005653,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W34",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        309.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_W35",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        320.5,
+        1.95,
+        -1.9
+      ],
+      "scale": 0.002804,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C36",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        323.2,
+        1.045,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit04_W37",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        331.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C38",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        329.0,
+        1.501,
+        -1.45
+      ],
+      "scale": 0.002945,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit04_A39",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        337.0,
+        2.78,
+        -1.75
+      ],
+      "scale": 0.006276,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W40",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        342.5,
+        1.95,
+        -1.9
+      ],
+      "scale": 0.002804,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C41",
+      "asset": "res://assets/sprites/props/prop_stela.png",
+      "position": [
+        339.6,
+        1.501,
+        -1.45
+      ],
+      "scale": 0.002945,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit04_A42",
+      "asset": "res://assets/sprites/props/prop_stone_pillar.png",
+      "position": [
+        359.0,
+        2.558,
+        -1.75
+      ],
+      "scale": 0.005697,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit04_W43",
+      "asset": "res://assets/sprites/props/prop_wall_relief.png",
+      "position": [
+        364.5,
+        1.95,
+        -1.9
+      ],
+      "scale": 0.002804,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C44",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        361.6,
+        1.045,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit04_W45",
+      "asset": "res://assets/sprites/props/prop_wall_sconce.png",
+      "position": [
+        375.5,
+        2.7,
+        -1.9
+      ],
+      "scale": 0.001482,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit04_C46",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        373.0,
+        1.045,
+        -1.45
+      ],
+      "scale": 0.001758,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -864,7 +1756,7 @@
   "mind_rooms": [
     {
       "id": "l04_tag_echo",
-      "x": 104.0,
+      "x": 124.0,
       "y": 0.4,
       "title": "Cargo Tag Echo",
       "sign_text": "STONE RECALL [E]",
@@ -885,7 +1777,7 @@
                 0
               ],
               "world_pos": [
-                102.8,
+                122.8,
                 1.424,
                 -0.8
               ],
@@ -904,7 +1796,7 @@
               "title": "Dry Wax",
               "note": "An incomplete glimpse shows someone sealing a clay tag in haste.",
               "world_pos": [
-                104.2,
+                124.2,
                 2.2,
                 -0.4
               ],
@@ -914,6 +1806,22 @@
           ]
         }
       ]
+    }
+  ],
+  "pressure_plates": [
+    {
+      "id": "PoP04_2_timed_PlateA",
+      "x": 289.5,
+      "y": 0.4,
+      "unlocks_gate_id": "PoP04_2_timed_Gate",
+      "duration_s": 5.05
+    },
+    {
+      "id": "PoP04_2_timed_PlateB",
+      "x": 306.5,
+      "y": 0.4,
+      "unlocks_gate_id": "PoP04_2_timed_Gate",
+      "duration_s": 5.05
     }
   ]
 }

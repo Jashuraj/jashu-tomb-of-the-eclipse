@@ -46,6 +46,7 @@ func reset() -> void:
 func register_enemy(enemy: Node3D) -> void:
 	if enemy != null and not _registered_enemies.has(enemy):
 		_registered_enemies.append(enemy)
+		PopEnemyBrain.attach(enemy)
 
 
 func unregister_enemy(enemy: Node3D) -> void:

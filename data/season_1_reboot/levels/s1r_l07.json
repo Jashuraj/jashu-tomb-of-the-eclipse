@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 155.0,
+    "exit_x": 171.0,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l07_the_red_dust_workbench.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l08_forty_three_degrees.tscn",
@@ -51,29 +51,62 @@
       "exit_prop": "res://assets/sprites/props/prop_escape_van.png",
       "exit_height_m": 2.2,
       "exit_y_offset": 1.1
-    }
+    },
+    "pop_inserts": [
+      [
+        79.0,
+        16.0
+      ]
+    ],
+    "pop_redesign": 1
   },
   "floors": [
     {
       "id": "CampFloor",
       "x_start": -3.0,
-      "x_end": 96.0,
+      "x_end": 79.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP07_0_leap_FloorA",
+      "x_start": 79.0,
+      "x_end": 85.23,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "leap"
+    },
+    {
+      "id": "PoP07_0_leap_FloorB",
+      "x_start": 88.77,
+      "x_end": 95.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "leap"
+    },
+    {
+      "id": "CampFloor_Cont0",
+      "x_start": 95.0,
+      "x_end": 112.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "TrainingSpur_Approach",
-      "x_start": 96.0,
-      "x_end": 124.0,
+      "x_start": 112.0,
+      "x_end": 140.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "MaintenanceSpur_Deck",
-      "x_start": 124.0,
-      "x_end": 160.0,
+      "x_start": 140.0,
+      "x_end": 176.0,
       "top_y": 0.35,
       "thickness": 1.2,
       "style": "floor"
@@ -84,7 +117,7 @@
   "ledges": [
     {
       "id": "W2_L07_LedgeA",
-      "x": 122.0,
+      "x": 138.0,
       "y": 2.65,
       "width_m": 5.4
     }
@@ -92,7 +125,7 @@
   "chains": [
     {
       "id": "W2_L07_ChainA",
-      "x": 126.8,
+      "x": 142.8,
       "top_y": 6.2,
       "length_m": 4.0,
       "linked_ledge_id": "W2_L07_LedgeA"
@@ -143,10 +176,17 @@
     },
     {
       "id": "s1r_l07_w2_cp",
-      "x": 102.0,
+      "x": 118.0,
       "y": 0.0,
       "skin": "CAMP_BRAZIER",
       "hud_label": "CHECKPOINT — OUTER RIDGE"
+    },
+    {
+      "id": "PoP07_cp0",
+      "x": 79.9,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 1"
     }
   ],
   "pickups": {
@@ -183,33 +223,51 @@
       },
       {
         "id": "s1r_l07_coin_06",
-        "x": 82.0,
+        "x": 98.0,
         "y": 1.0,
         "value": 25
       },
       {
         "id": "s1r_l07_w2_c1",
-        "x": 106.0,
+        "x": 122.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l07_w2_c2",
-        "x": 120.0,
+        "x": 136.0,
         "y": 2.3,
         "value": 20
       },
       {
         "id": "s1r_l07_w2_c3",
-        "x": 134.0,
+        "x": 150.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l07_w2_c4",
-        "x": 148.0,
+        "x": 164.0,
         "y": 2.3,
         "value": 20
+      },
+      {
+        "id": "PoP07_0_leap_Coin10",
+        "x": 85.82,
+        "y": 1.5,
+        "value": 10
+      },
+      {
+        "id": "PoP07_0_leap_Coin11",
+        "x": 87.0,
+        "y": 2.0,
+        "value": 10
+      },
+      {
+        "id": "PoP07_0_leap_Coin12",
+        "x": 88.18,
+        "y": 1.5,
+        "value": 10
       }
     ],
     "chests": [
@@ -231,7 +289,7 @@
       },
       {
         "id": "s1r_l07_w2_cache",
-        "x": 122.0,
+        "x": 138.0,
         "y": 2.95,
         "coins": 35,
         "ammo": 14,
@@ -265,14 +323,14 @@
     {
       "id": "l07_flank_1",
       "archetype": "knife_flanker",
-      "x": 84.0,
+      "x": 100.0,
       "y": 0.12,
       "hp": 85
     },
     {
       "id": "w2_l07_e1",
       "archetype": "smuggler_melee",
-      "x": 134.0,
+      "x": 150.0,
       "y": 0.47,
       "hp": 95
     }
@@ -410,7 +468,7 @@
       "id": "L07_BrazierExit",
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
-        88.0,
+        104.0,
         0.623,
         -1.65
       ],
@@ -428,7 +486,7 @@
       "id": "W2_L07_Prop1",
       "asset": "res://assets/sprites/props/prop_brazier.png",
       "position": [
-        107.0,
+        123.0,
         0.623,
         -1.65
       ],
@@ -446,7 +504,7 @@
       "id": "W2_L07_Prop2",
       "asset": "res://assets/sprites/props/prop_ancient_crate.png",
       "position": [
-        125.0,
+        141.0,
         0.878,
         -1.75
       ],
@@ -464,7 +522,7 @@
       "id": "W2_L07_Prop3",
       "asset": "res://assets/sprites/props/prop_workbench.png",
       "position": [
-        144.0,
+        160.0,
         1.081,
         -1.75
       ],
@@ -494,6 +552,264 @@
       ],
       "depth_layer": "background",
       "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit07_A0",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        7.0,
+        1.788,
+        -1.75
+      ],
+      "scale": 0.004734,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit07_A1",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        29.0,
+        1.733,
+        -1.75
+      ],
+      "scale": 0.004592,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit07_C2",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        32.0,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit07_C3",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        70.2,
+        0.645,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit07_A4",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        84.0,
+        1.838,
+        -1.75
+      ],
+      "scale": 0.004864,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit07_A5",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        95.0,
+        1.768,
+        -1.75
+      ],
+      "scale": 0.004681,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit07_C6",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        97.6,
+        0.645,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit07_C7",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        108.6,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit07_A8",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        128.0,
+        1.875,
+        -1.75
+      ],
+      "scale": 0.004962,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit07_C9",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        147.2,
+        0.995,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit07_A10",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        150.0,
+        2.082,
+        -1.75
+      ],
+      "scale": 0.004587,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit07_C11",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        153.0,
+        0.995,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit07_C12",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        154.3,
+        0.842,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit07_C13",
+      "asset": "res://assets/sprites/props/prop_brazier.png",
+      "position": [
+        169.2,
+        0.995,
+        -1.45
+      ],
+      "scale": 0.001758,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
       "collision": false
     }
   ]

@@ -193,6 +193,7 @@ func _ready() -> void:
 	AudioManager.set_rain_ambience(false)
 	AudioManager.set_harbor_alarm(false)
 	_start_opening_comic()
+	PopDepthDresser.dress.call_deferred(self, get_node_or_null(^"Geometry") as Node3D)
 
 
 func _exit_tree() -> void:
@@ -827,6 +828,8 @@ func _build_geometry_and_hazards() -> void:
 	# Gap 161.5..166.5 (5.0 m)
 	_add_box("ChaseDeckC", Vector3(173.5, -0.45, 0.0), Vector3(14.0, 1.1, 4.0), _mat_wood)
 	_add_steam_vent("SteamVent2", 172.0, 1.7)
+	# Second swinging load: the pursuit now asks for a timed run, not only a sprint.
+	_add_crane_load("ChaseBeam2", 175.6, 2.24, 1.6, 2.2, 1.4)
 	_add_box("ChaseHull", Vector3(156.0, -2.1, -1.8), Vector3(50.0, 2.4, 0.6), _mat_rust, 0)
 	_add_world_sign("HoldSign", "CARGO HOLD ->", Vector3(176.5, 3.2, -1.2), Color(0.95, 0.80, 0.45))
 	# 3/4 side-perspective cargo hold blast shutter drops behind Jashu to halt pursuers.

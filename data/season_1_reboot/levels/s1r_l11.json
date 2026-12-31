@@ -19,7 +19,7 @@
       0.5,
       0.0
     ],
-    "exit_x": 313.2,
+    "exit_x": 399.2,
     "kill_y": -7.0,
     "scene_path": "res://scenes/levels/s1_reboot/s1r_l11_pink_stone_echo.tscn",
     "next_level_scene": "res://scenes/levels/s1_reboot/s1r_l12_the_captains_decree.tscn",
@@ -51,7 +51,26 @@
       "exit_prop": "res://assets/sprites/props/prop_exit_zodiac_boat.png",
       "exit_height_m": 1.9,
       "exit_y_offset": 0.95
-    }
+    },
+    "pop_inserts": [
+      [
+        59.5,
+        22.0
+      ],
+      [
+        123.0,
+        22.0
+      ],
+      [
+        185.0,
+        20.0
+      ],
+      [
+        261.0,
+        22.0
+      ]
+    ],
+    "pop_redesign": 1
   },
   "floors": [
     {
@@ -73,55 +92,168 @@
     {
       "id": "PinkDeckB",
       "x_start": 58.0,
-      "x_end": 120.0,
+      "x_end": 59.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP11_0_terrace_FloorA",
+      "x_start": 59.5,
+      "x_end": 65.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "terrace"
+    },
+    {
+      "id": "PoP11_0_terrace_FloorUp",
+      "x_start": 65.5,
+      "x_end": 70.0,
+      "top_y": 1.2,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "terrace"
+    },
+    {
+      "id": "PoP11_0_terrace_FloorTrench",
+      "x_start": 70.0,
+      "x_end": 73.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "terrace"
+    },
+    {
+      "id": "PoP11_0_terrace_FloorUp2",
+      "x_start": 73.0,
+      "x_end": 77.5,
+      "top_y": 1.2,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "terrace"
+    },
+    {
+      "id": "PoP11_0_terrace_FloorB",
+      "x_start": 77.5,
+      "x_end": 81.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "terrace"
+    },
+    {
+      "id": "PinkDeckB_Cont0",
+      "x_start": 81.5,
+      "x_end": 142.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "BargeHull_Midship",
-      "x_start": 120.0,
-      "x_end": 150.0,
+      "x_start": 142.0,
+      "x_end": 145.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "PoP11_1_timed_Floor",
+      "x_start": 145.0,
+      "x_end": 167.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "steel",
+      "pop_chamber": "timed"
+    },
+    {
+      "id": "BargeHull_Midship_Cont1",
+      "x_start": 167.0,
+      "x_end": 194.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
     {
       "id": "EchoThreshold_Deck",
-      "x_start": 153.8,
-      "x_end": 186.0,
+      "x_start": 197.8,
+      "x_end": 229.0,
+      "top_y": 0.35,
+      "thickness": 1.2,
+      "style": "steel"
+    },
+    {
+      "id": "PoP11_2_blades_Floor",
+      "x_start": 229.0,
+      "x_end": 249.0,
+      "top_y": 0.35,
+      "thickness": 1.2,
+      "style": "steel",
+      "pop_chamber": "blades"
+    },
+    {
+      "id": "EchoThreshold_Deck_Cont2",
+      "x_start": 249.0,
+      "x_end": 250.0,
       "top_y": 0.35,
       "thickness": 1.2,
       "style": "steel"
     },
     {
       "id": "EvidenceGallery_Landing",
-      "x_start": 189.0,
-      "x_end": 212.0,
+      "x_start": 253.0,
+      "x_end": 276.0,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "steel"
     },
     {
       "id": "SternHull_Takeoff",
-      "x_start": 224.2,
-      "x_end": 238.7,
+      "x_start": 288.2,
+      "x_end": 302.7,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "RiverDrop_Walk",
-      "x_start": 247.2,
-      "x_end": 283.2,
+      "x_start": 311.2,
+      "x_end": 325.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor"
+    },
+    {
+      "id": "PoP11_3_duel_FloorA",
+      "x_start": 325.0,
+      "x_end": 339.5,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "duel"
+    },
+    {
+      "id": "PoP11_3_duel_FloorB",
+      "x_start": 342.5,
+      "x_end": 347.0,
+      "top_y": 0.0,
+      "thickness": 1.2,
+      "style": "floor",
+      "pop_chamber": "duel"
+    },
+    {
+      "id": "RiverDrop_Walk_Cont3",
+      "x_start": 347.0,
+      "x_end": 369.2,
       "top_y": 0.0,
       "thickness": 1.2,
       "style": "floor"
     },
     {
       "id": "RockfallEscape_Deck",
-      "x_start": 283.2,
-      "x_end": 318.2,
+      "x_start": 369.2,
+      "x_end": 404.2,
       "top_y": 0.5,
       "thickness": 1.2,
       "style": "floor"
@@ -139,8 +271,8 @@
     },
     {
       "id": "W3_L11_WallRun",
-      "x_start": 238.2,
-      "x_end": 247.7,
+      "x_start": 302.2,
+      "x_end": 311.7,
       "base_y": 0.4,
       "height": 3.5,
       "weight_shift_required": true
@@ -155,13 +287,13 @@
     },
     {
       "id": "W2_L11_LedgeA",
-      "x": 146.0,
+      "x": 190.0,
       "y": 2.65,
       "width_m": 5.4
     },
     {
       "id": "W3_L11_LedgeB",
-      "x": 278.2,
+      "x": 364.2,
       "y": 2.7,
       "width_m": 5.2
     }
@@ -177,7 +309,7 @@
     },
     {
       "id": "W2_L11_ChainA",
-      "x": 150.8,
+      "x": 194.8,
       "top_y": 6.2,
       "length_m": 4.0,
       "linked_ledge_id": "W2_L11_LedgeA"
@@ -195,7 +327,7 @@
     },
     {
       "id": "W3_L11_Slab_1",
-      "x": 214.0,
+      "x": 278.0,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
@@ -205,7 +337,7 @@
     },
     {
       "id": "W3_L11_Slab_2",
-      "x": 217.8,
+      "x": 281.8,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
@@ -215,7 +347,7 @@
     },
     {
       "id": "W3_L11_Slab_3",
-      "x": 221.6,
+      "x": 285.6,
       "y": -0.25,
       "w": 3.0,
       "h": 0.65,
@@ -227,7 +359,7 @@
   "gates": [
     {
       "id": "EchoSealGate",
-      "x": 92.0,
+      "x": 114.0,
       "y": 1.85,
       "w": 0.5,
       "h": 3.7,
@@ -235,7 +367,7 @@
     },
     {
       "id": "W2_L11_Gate",
-      "x": 206.0,
+      "x": 270.0,
       "y": 1.85,
       "w": 0.55,
       "h": 3.7,
@@ -243,8 +375,16 @@
     },
     {
       "id": "W3_L11_ExitGate",
-      "x": 306.2,
+      "x": 392.2,
       "y": 2.35,
+      "w": 0.55,
+      "h": 3.7,
+      "style": "iron"
+    },
+    {
+      "id": "PoP11_1_timed_Gate",
+      "x": 162.0,
+      "y": 1.85,
       "w": 0.55,
       "h": 3.7,
       "style": "iron"
@@ -253,7 +393,7 @@
   "levers": [
     {
       "id": "w2_l11_lever",
-      "x": 200.0,
+      "x": 264.0,
       "y": 0.0,
       "unlocks_gate_id": "W2_L11_Gate",
       "label": "OVERRIDE BULKHEAD"
@@ -262,7 +402,7 @@
   "puzzles": [
     {
       "id": "l11_barge_manifest_lock",
-      "x": 198.0,
+      "x": 262.0,
       "y": 0.0,
       "sequence": [
         "seal",
@@ -284,7 +424,7 @@
   "mind_rooms": [
     {
       "id": "l11_false_memory",
-      "x": 84.0,
+      "x": 106.0,
       "y": 0.0,
       "title": "Pink Granite Echo",
       "sign_text": "STONE RECALL [E]",
@@ -306,7 +446,7 @@
                 0
               ],
               "world_pos": [
-                82.0,
+                104.0,
                 1.024,
                 -0.8
               ],
@@ -326,7 +466,7 @@
                 0
               ],
               "world_pos": [
-                84.4,
+                106.4,
                 1.024,
                 -0.9
               ],
@@ -345,7 +485,7 @@
               "title": "Cairo Freight Seal",
               "note": "The rigging order came stamped from Cairo, not from Kareem's river crew.",
               "world_pos": [
-                82.2,
+                104.2,
                 1.8,
                 -0.4
               ],
@@ -366,7 +506,7 @@
                 2
               ],
               "world_pos": [
-                84.0,
+                106.0,
                 1.024,
                 -0.75
               ],
@@ -387,7 +527,7 @@
                 0
               ],
               "world_pos": [
-                85.8,
+                107.8,
                 1.024,
                 -0.85
               ],
@@ -406,7 +546,7 @@
               "title": "Altered Rockfall Memory",
               "note": "Your echo shows Kareem throwing you under the block, yet the dry pink stone remembers fresh knife marks on the winch and his hand pulling you clear.",
               "world_pos": [
-                84.2,
+                106.2,
                 1.92,
                 -0.4
               ],
@@ -427,7 +567,7 @@
                 0
               ],
               "world_pos": [
-                85.5,
+                107.5,
                 1.024,
                 -0.8
               ],
@@ -446,7 +586,7 @@
               "title": "Kareem's Scratched Arrow",
               "note": "Chalk marks point toward the granite prison: 'Ask Rashid who signed the kill order.'",
               "world_pos": [
-                85.5,
+                107.5,
                 1.55,
                 -0.4
               ],
@@ -518,55 +658,109 @@
       "type": "falling_stone",
       "x": 38.0,
       "y": 0.0,
-      "damage": 22
+      "damage": 26
     },
     {
       "id": "FallingBlock_2",
       "type": "falling_stone",
-      "x": 70.0,
+      "x": 92.0,
       "y": 0.0,
-      "damage": 22
+      "damage": 26
     },
     {
       "id": "W2_L11_SpikesA",
       "type": "spikes",
-      "x": 134.0,
+      "x": 178.0,
       "y": 0.0,
       "width_m": 2.6,
-      "damage": 18,
-      "phase_offset": 0.2
+      "damage": 21,
+      "phase_offset": 0.2,
+      "retracted_sec": 1.42
     },
     {
       "id": "W2_L11_PendulumA",
       "type": "pendulum",
-      "x": 159.0,
+      "x": 203.0,
       "y": 0.35,
-      "damage": 22,
-      "phase_offset": 0.5
+      "damage": 26,
+      "phase_offset": 0.5,
+      "swing_period_sec": 2.47
     },
     {
       "id": "W2_L11_FallA",
       "type": "falling_stone",
-      "x": 192.0,
+      "x": 256.0,
       "y": 0.0,
-      "damage": 20
+      "damage": 24
     },
     {
       "id": "W3_L11_SpikesB",
       "type": "spikes",
-      "x": 254.2,
+      "x": 318.2,
       "y": 0.0,
       "width_m": 2.8,
-      "damage": 20,
-      "phase_offset": 0.4
+      "damage": 24,
+      "phase_offset": 0.4,
+      "retracted_sec": 1.42
     },
     {
       "id": "W3_L11_Boulder",
       "type": "boulder",
-      "x": 290.2,
+      "x": 376.2,
       "y": 0.5,
       "run_distance_m": 20.0,
-      "damage": 24
+      "damage": 28
+    },
+    {
+      "id": "PoP11_0_terrace_TrenchSpikes",
+      "type": "spikes",
+      "x": 71.5,
+      "y": 0.0,
+      "width_m": 2.0,
+      "damage": 26,
+      "phase_offset": 0.3,
+      "retracted_sec": 1.41,
+      "warning_sec": 0.53,
+      "extended_sec": 1.12
+    },
+    {
+      "id": "PoP11_1_timed_Trap8",
+      "type": "spikes",
+      "x": 155.0,
+      "y": 0.0,
+      "width_m": 2.2,
+      "damage": 26,
+      "phase_offset": 0.2,
+      "retracted_sec": 1.41,
+      "warning_sec": 0.53,
+      "extended_sec": 1.12
+    },
+    {
+      "id": "PoP11_2_blades_Trap9",
+      "type": "pendulum",
+      "x": 234.0,
+      "y": 0.35,
+      "damage": 30,
+      "phase_offset": 0.0,
+      "swing_period_sec": 2.51
+    },
+    {
+      "id": "PoP11_2_blades_Trap10",
+      "type": "pendulum",
+      "x": 239.0,
+      "y": 0.35,
+      "damage": 30,
+      "phase_offset": 1.25,
+      "swing_period_sec": 2.51
+    },
+    {
+      "id": "PoP11_2_blades_Trap11",
+      "type": "pendulum",
+      "x": 244.0,
+      "y": 0.35,
+      "damage": 30,
+      "phase_offset": 2.5,
+      "swing_period_sec": 2.51
     }
   ],
   "checkpoints": [
@@ -579,24 +773,52 @@
     },
     {
       "id": "s1r_l11_cp_2",
-      "x": 77.0,
+      "x": 99.0,
       "y": 0.0,
       "skin": "WINCH_STATION",
       "hud_label": "CHECKPOINT — ECHO BLOCK"
     },
     {
       "id": "s1r_l11_w2_cp",
-      "x": 126.0,
+      "x": 170.0,
       "y": 0.0,
       "skin": "PORT_RELAY",
       "hud_label": "CHECKPOINT — CARGO BAYS"
     },
     {
       "id": "s1r_l11_w3_cp",
-      "x": 229.7,
+      "x": 293.7,
       "y": 0.0,
       "skin": "PORT_RELAY",
       "hud_label": "CHECKPOINT — AFT LOCK"
+    },
+    {
+      "id": "PoP11_cp0",
+      "x": 60.4,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 1"
+    },
+    {
+      "id": "PoP11_cp1",
+      "x": 145.9,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 2"
+    },
+    {
+      "id": "PoP11_cp2",
+      "x": 229.9,
+      "y": 0.35,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 3"
+    },
+    {
+      "id": "PoP11_cp3",
+      "x": 325.9,
+      "y": 0.0,
+      "skin": "CAMP_BRAZIER",
+      "hud_label": "CHECKPOINT — TRIAL 4"
     }
   ],
   "pickups": {
@@ -633,75 +855,105 @@
       },
       {
         "id": "s1r_l11_coin_06",
-        "x": 63.0,
+        "x": 85.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l11_coin_07",
-        "x": 98.0,
+        "x": 120.0,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l11_coin_08",
-        "x": 106.0,
+        "x": 128.0,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l11_w2_c1",
-        "x": 130.0,
+        "x": 174.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l11_w2_c2",
-        "x": 144.0,
+        "x": 188.0,
         "y": 2.3,
         "value": 20
       },
       {
         "id": "s1r_l11_w2_c3",
-        "x": 158.0,
+        "x": 202.0,
         "y": 1.0,
         "value": 15
       },
       {
         "id": "s1r_l11_w2_c4",
-        "x": 172.0,
+        "x": 216.0,
         "y": 2.3,
         "value": 20
       },
       {
         "id": "s1r_l11_w3_c1",
-        "x": 236.2,
+        "x": 300.2,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l11_w3_c2",
-        "x": 250.2,
+        "x": 314.2,
         "y": 2.6,
         "value": 20
       },
       {
         "id": "s1r_l11_w3_c3",
-        "x": 264.2,
+        "x": 350.2,
         "y": 1.0,
         "value": 20
       },
       {
         "id": "s1r_l11_w3_c4",
-        "x": 278.2,
+        "x": 364.2,
         "y": 2.6,
         "value": 20
       },
       {
         "id": "s1r_l11_w3_c5",
-        "x": 292.2,
+        "x": 378.2,
         "y": 1.0,
         "value": 20
+      },
+      {
+        "id": "PoP11_0_terrace_Coin17",
+        "x": 71.5,
+        "y": 2.6,
+        "value": 30
+      },
+      {
+        "id": "PoP11_0_terrace_Coin18",
+        "x": 75.0,
+        "y": 2.3,
+        "value": 15
+      },
+      {
+        "id": "PoP11_1_timed_Coin19",
+        "x": 155.0,
+        "y": 2.0,
+        "value": 20
+      },
+      {
+        "id": "PoP11_2_blades_Coin20",
+        "x": 236.5,
+        "y": 1.35,
+        "value": 20
+      },
+      {
+        "id": "PoP11_3_duel_Coin21",
+        "x": 341.0,
+        "y": 1.8,
+        "value": 25
       }
     ],
     "chests": [
@@ -715,7 +967,7 @@
       },
       {
         "id": "s1r_l11_cache_02",
-        "x": 96.0,
+        "x": 118.0,
         "y": 0.45,
         "coins": 35,
         "ammo": 10,
@@ -731,7 +983,7 @@
       },
       {
         "id": "s1r_l11_w2_cache",
-        "x": 146.0,
+        "x": 190.0,
         "y": 2.95,
         "coins": 35,
         "ammo": 14,
@@ -739,7 +991,7 @@
       },
       {
         "id": "s1r_l11_w3_cache",
-        "x": 278.2,
+        "x": 364.2,
         "y": 3.0,
         "coins": 40,
         "ammo": 16,
@@ -751,7 +1003,7 @@
   "npcs": [
     {
       "name": "Kareem",
-      "x": 74.0,
+      "x": 96.0,
       "y": 0.0,
       "sprite_sheet": "kareem_ally"
     }
@@ -774,21 +1026,21 @@
     {
       "id": "l11_breach_1",
       "archetype": "breacher_shotgun",
-      "x": 66.0,
+      "x": 88.0,
       "y": 0.12,
       "hp": 145
     },
     {
       "id": "l11_smug_1",
       "archetype": "smuggler_melee",
-      "x": 102.0,
+      "x": 124.0,
       "y": 0.12,
       "hp": 115
     },
     {
       "id": "w2_l11_e1",
       "archetype": "smuggler_melee",
-      "x": 140.0,
+      "x": 184.0,
       "y": 0.12,
       "hp": 115,
       "gate_unlock_id": "W2_L11_Gate"
@@ -796,7 +1048,7 @@
     {
       "id": "w2_l11_e2",
       "archetype": "knife_flanker",
-      "x": 148.5,
+      "x": 192.5,
       "y": 0.12,
       "hp": 100,
       "gate_unlock_id": "W2_L11_Gate"
@@ -804,7 +1056,7 @@
     {
       "id": "w2_l11_e3",
       "archetype": "breacher_shotgun",
-      "x": 172.0,
+      "x": 216.0,
       "y": 0.47,
       "hp": 145,
       "gate_unlock_id": "W2_L11_Gate"
@@ -812,7 +1064,7 @@
     {
       "id": "w2_l11_e4",
       "archetype": "ironwing_rifle",
-      "x": 182.0,
+      "x": 226.0,
       "y": 2.2,
       "hp": 110,
       "gate_unlock_id": "W2_L11_Gate",
@@ -821,7 +1073,7 @@
     {
       "id": "w3_l11_e1",
       "archetype": "knife_flanker",
-      "x": 249.7,
+      "x": 313.7,
       "y": 0.12,
       "hp": 100,
       "gate_unlock_id": "W3_L11_ExitGate"
@@ -829,7 +1081,7 @@
     {
       "id": "w3_l11_e2",
       "archetype": "breacher_shotgun",
-      "x": 259.2,
+      "x": 323.2,
       "y": 0.12,
       "hp": 145,
       "gate_unlock_id": "W3_L11_ExitGate"
@@ -837,7 +1089,7 @@
     {
       "id": "w3_l11_e3",
       "archetype": "ironwing_rifle",
-      "x": 272.2,
+      "x": 358.2,
       "y": 2.2,
       "hp": 110,
       "gate_unlock_id": "W3_L11_ExitGate",
@@ -846,7 +1098,7 @@
     {
       "id": "w3_l11_e4",
       "archetype": "smuggler_melee",
-      "x": 286.2,
+      "x": 372.2,
       "y": 0.62,
       "hp": 115,
       "gate_unlock_id": "W3_L11_ExitGate"
@@ -854,10 +1106,24 @@
     {
       "id": "w3_l11_e5",
       "archetype": "knife_flanker",
-      "x": 298.2,
+      "x": 384.2,
       "y": 0.62,
       "hp": 100,
       "gate_unlock_id": "W3_L11_ExitGate"
+    },
+    {
+      "id": "PoP11_3_duel_Guard0",
+      "archetype": "knife_flanker",
+      "x": 334.0,
+      "y": 0.12,
+      "hp": 88
+    },
+    {
+      "id": "PoP11_3_duel_Guard1",
+      "archetype": "smuggler_melee",
+      "x": 337.2,
+      "y": 0.12,
+      "hp": 106
     }
   ],
   "story_beats": [
@@ -870,7 +1136,7 @@
     },
     {
       "id": "l11_save",
-      "x_trigger": 72.0,
+      "x_trigger": 94.0,
       "speaker": "Kareem",
       "line": "Get down! That rock's loose! Touch the dry stone — the memory they fed you is fake!",
       "vo_path": "res://assets/audio/voice/s1/unified/l11_save_f3172dbb.ogg"
@@ -882,86 +1148,14 @@
   },
   "props": [
     {
-      "id": "L11_BollardA",
-      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
-      "position": [
-        7.5,
-        0.526,
-        -1.65
-      ],
-      "scale": 0.00145,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L11_BarrelsA",
-      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
-      "position": [
-        12.5,
-        0.599,
-        -1.7
-      ],
-      "scale": 0.00192,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L11_WoodBrace",
+      "id": "Kit11_A0",
       "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
-        39.5,
-        1.92,
-        -1.95
+        7.0,
+        1.805,
+        -1.75
       ],
-      "scale": 0.005,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L11_CrateStone",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        60.0,
-        0.574,
-        -1.7
-      ],
-      "scale": 0.00247,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "L11_StelaEcho",
-      "asset": "res://assets/sprites/props/prop_stela.png",
-      "position": [
-        86.0,
-        1.375,
-        -2.4
-      ],
-      "scale": 0.00358,
+      "scale": 0.004779,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -969,35 +1163,37 @@
       ],
       "depth_layer": "background",
       "flip_h": false,
-      "collision": false
+      "collision": false,
+      "tint_hex": "#B9B4AC"
     },
     {
-      "id": "L11_BollardB",
-      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "id": "Kit11_W1",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
       "position": [
-        108.0,
-        0.526,
-        -1.65
+        12.5,
+        3.3,
+        -1.9
       ],
-      "scale": 0.00145,
+      "scale": 0.001953,
       "rotation_degrees": [
         0.0,
         0.0,
         0.0
       ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
     },
     {
-      "id": "W2_L11_Prop1",
+      "id": "Kit11_C2",
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
-        131.0,
-        0.526,
-        -1.65
+        10.0,
+        0.419,
+        -1.45
       ],
-      "scale": 0.00145,
+      "scale": 0.001218,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -1008,14 +1204,127 @@
       "collision": false
     },
     {
-      "id": "W2_L11_Prop2",
+      "id": "Kit11_A3",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        29.0,
+        1.657,
+        -1.75
+      ],
+      "scale": 0.004394,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W4",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        34.5,
+        3.3,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_A5",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        51.0,
+        1.818,
+        -1.75
+      ],
+      "scale": 0.004813,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W6",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        67.5,
+        4.5,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_C7",
+      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "position": [
+        81.2,
+        0.419,
+        -1.45
+      ],
+      "scale": 0.001218,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit11_A8",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        84.0,
+        1.689,
+        -1.75
+      ],
+      "scale": 0.004478,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_C9",
       "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
       "position": [
-        149.0,
-        0.599,
-        -1.7
+        86.6,
+        0.695,
+        -1.45
       ],
-      "scale": 0.00192,
+      "scale": 0.00228,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -1026,86 +1335,14 @@
       "collision": false
     },
     {
-      "id": "W2_L11_Prop3",
-      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
-      "position": [
-        168.0,
-        2.27,
-        -1.95
-      ],
-      "scale": 0.005,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W2_L11_Prop4",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        191.2,
-        0.574,
-        -1.7
-      ],
-      "scale": 0.00247,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L11_Prop1",
-      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
-      "position": [
-        234.2,
-        1.92,
-        -1.95
-      ],
-      "scale": 0.005,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": true,
-      "collision": false
-    },
-    {
-      "id": "W3_L11_Prop2",
-      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
-      "position": [
-        251.2,
-        0.574,
-        -1.7
-      ],
-      "scale": 0.00247,
-      "rotation_degrees": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "depth_layer": "midground",
-      "flip_h": false,
-      "collision": false
-    },
-    {
-      "id": "W3_L11_Prop4",
+      "id": "Kit11_C10",
       "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
       "position": [
-        288.2,
-        1.026,
-        -1.65
+        87.9,
+        0.293,
+        -1.15
       ],
-      "scale": 0.00145,
+      "scale": 0.000877,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -1116,14 +1353,109 @@
       "collision": false
     },
     {
-      "id": "W3_L11_Prop5",
-      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "id": "Kit11_A11",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
       "position": [
-        303.2,
-        1.026,
-        -1.65
+        106.0,
+        1.788,
+        -1.75
       ],
-      "scale": 0.00145,
+      "scale": 0.004734,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W12",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        111.5,
+        3.3,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_W13",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        122.5,
+        3.3,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_A14",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        128.0,
+        1.731,
+        -1.75
+      ],
+      "scale": 0.004585,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W15",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        133.5,
+        3.3,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_C16",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        131.0,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
       "rotation_degrees": [
         0.0,
         0.0,
@@ -1132,6 +1464,581 @@
       "depth_layer": "midground",
       "flip_h": true,
       "collision": false
+    },
+    {
+      "id": "Kit11_A17",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        139.0,
+        1.859,
+        -1.75
+      ],
+      "scale": 0.004919,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_C18",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        142.0,
+        0.695,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit11_A19",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        183.0,
+        1.805,
+        -1.75
+      ],
+      "scale": 0.004778,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W20",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        199.5,
+        3.65,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_W21",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        210.5,
+        3.65,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_C22",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        213.2,
+        1.045,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit11_A23",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        216.0,
+        2.183,
+        -1.75
+      ],
+      "scale": 0.004852,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W24",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        221.5,
+        3.65,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_C25",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        218.6,
+        1.045,
+        -1.45
+      ],
+      "scale": 0.00228,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit11_C26",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        219.9,
+        0.829,
+        -1.15
+      ],
+      "scale": 0.002136,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit11_A27",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        227.0,
+        2.085,
+        -1.75
+      ],
+      "scale": 0.004596,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_A28",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        249.0,
+        2.067,
+        -1.75
+      ],
+      "scale": 0.004551,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_C29",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        273.6,
+        0.677,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit11_W30",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        298.5,
+        3.3,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_A31",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        315.0,
+        1.855,
+        -1.75
+      ],
+      "scale": 0.004909,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W32",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        331.5,
+        3.3,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_A33",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        337.0,
+        1.812,
+        -1.75
+      ],
+      "scale": 0.004798,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_A34",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        348.0,
+        1.855,
+        -1.75
+      ],
+      "scale": 0.004909,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W35",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        353.5,
+        3.3,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_C36",
+      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "position": [
+        356.2,
+        0.419,
+        -1.45
+      ],
+      "scale": 0.001218,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit11_C37",
+      "asset": "res://assets/sprites/props/prop_shipping_barrels.png",
+      "position": [
+        357.5,
+        0.492,
+        -1.15
+      ],
+      "scale": 0.001642,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit11_A38",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        359.0,
+        1.875,
+        -1.75
+      ],
+      "scale": 0.004962,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_A39",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        370.0,
+        2.193,
+        -1.75
+      ],
+      "scale": 0.004486,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_C40",
+      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "position": [
+        372.6,
+        0.919,
+        -1.45
+      ],
+      "scale": 0.001218,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit11_A41",
+      "asset": "res://assets/sprites/props/prop_mine_timber_post.png",
+      "position": [
+        381.0,
+        2.148,
+        -1.75
+      ],
+      "scale": 0.00437,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": true,
+      "collision": false,
+      "tint_hex": "#B9B4AC"
+    },
+    {
+      "id": "Kit11_W42",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        386.5,
+        3.8,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_C43",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        384.0,
+        1.177,
+        -1.45
+      ],
+      "scale": 0.002966,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": false,
+      "collision": false
+    },
+    {
+      "id": "Kit11_C44",
+      "asset": "res://assets/sprites/props/prop_ancient_crate.png",
+      "position": [
+        385.3,
+        0.979,
+        -1.15
+      ],
+      "scale": 0.002136,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    },
+    {
+      "id": "Kit11_W45",
+      "asset": "res://assets/sprites/props/prop_hanging_lantern.png",
+      "position": [
+        397.5,
+        3.8,
+        -1.9
+      ],
+      "scale": 0.001953,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "background",
+      "flip_h": false,
+      "collision": false,
+      "tint_hex": "#D8D2C8"
+    },
+    {
+      "id": "Kit11_C46",
+      "asset": "res://assets/sprites/props/prop_mooring_bollard.png",
+      "position": [
+        395.0,
+        0.919,
+        -1.45
+      ],
+      "scale": 0.001218,
+      "rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_layer": "midground",
+      "flip_h": true,
+      "collision": false
+    }
+  ],
+  "pressure_plates": [
+    {
+      "id": "PoP11_1_timed_PlateA",
+      "x": 148.0,
+      "y": 0.0,
+      "unlocks_gate_id": "PoP11_1_timed_Gate",
+      "duration_s": 3.97
+    },
+    {
+      "id": "PoP11_1_timed_PlateB",
+      "x": 165.0,
+      "y": 0.0,
+      "unlocks_gate_id": "PoP11_1_timed_Gate",
+      "duration_s": 3.97
     }
   ]
 }
