@@ -655,7 +655,7 @@ func _build_zone2_hall_of_erased_faces() -> void:
 	_add_box("GalleryWallRun", Vector3(60.0, 2.05, -1.0), Vector3(10.0, 4.2, 0.42), _mat_pillar, 0)
 	_add_box("WallRunPierL", Vector3(55.1, -1.5, -1.0), Vector3(1.1, 4.4, 0.62), _mat_wall, 0)
 	_add_box("WallRunPierR", Vector3(64.9, -1.5, -1.0), Vector3(1.1, 4.4, 0.62), _mat_wall, 0)
-	var gal_bridge_plat := _add_box("GalleryBridgePlatform", Vector3(60.0, 0.93, -0.38), Vector3(5.8, 0.34, 1.25), _mat_marble, 1)
+	var gal_bridge_plat := _add_box("GalleryBridgePlatform", Vector3(60.0, 0.93, -0.38), Vector3(9.2, 0.34, 1.25), _mat_marble, 1)
 	var gb_path: String = "res://assets/sprites/props/prop_ledge_platform_ancient.png"
 	if ResourceLoader.exists(gb_path):
 		for pch0: Node in gal_bridge_plat.get_children():
@@ -675,14 +675,14 @@ func _build_zone2_hall_of_erased_faces() -> void:
 		var gb_crop_h: float = maxf(1.0, gbh_px - gb_crop_y)
 		gb_sp.region_enabled = true
 		gb_sp.region_rect = Rect2(0.0, gb_crop_y, gbw_px, gb_crop_h)
-		gb_sp.scale = Vector3(6.1 / (gbw_px * 0.005), 3.1 / (gb_crop_h * 0.005), 1.0)
+		gb_sp.scale = Vector3(9.5 / (gbw_px * 0.005), 3.1 / (gb_crop_h * 0.005), 1.0)
 		gb_sp.position = Vector3(60.0, -0.45, -0.34)
 		world_root.add_child(gb_sp)
 	var gal_bridge_ledge := ClimbableLedge.new()
 	gal_bridge_ledge.name = "GalleryBridgeLedge"
 	gal_bridge_ledge.ledge_id = "l02_gallery_bridge_ledge"
 	gal_bridge_ledge.position = Vector3(60.0, 1.1, 0.0)
-	gal_bridge_ledge.width_m = 5.8
+	gal_bridge_ledge.width_m = 9.2
 	gal_bridge_ledge.marker_z_offset = 0.28
 	gal_bridge_ledge.hang_visual_z_offset = 0.44
 	gal_bridge_ledge.approach_side = ClimbableLedge.ApproachSide.BOTH

@@ -22,8 +22,8 @@
     },
     "L02": {
       "draw_calls_establish": 145,
-      "fps_sample": 10.0,
-      "load_ms": 3252,
+      "fps_sample": 4.0,
+      "load_ms": 3250,
       "max_active_omni_lights": 4,
       "mobile_shot": "",
       "scene": "res://scenes/levels/s1_reboot/s1r_l02_hall_of_erased_faces.tscn",
