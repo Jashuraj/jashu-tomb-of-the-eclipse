@@ -1092,3 +1092,36 @@ L03–L05, L11 and L16 appear aligned. Because the transition overlay is destina
 - **Verification:** Two consecutive 36-suite D08-safe sweeps passed (`36/36` each, `EXIT=0`). Fresh Web (`entries=2087`), Windows (`entries=2087`, alive 4s), and Android debug APK (`zip_entries=2187`) all pass `D08=[]`, `T034=[]`, `TEMP_VO_COUNT=6`. Live WebGL2 smoke (`http://127.0.0.1:8767/index.html`) verified clean (`0` errors, `dev-local`). Intel UHD 620 soak: `45.1–46.7 FPS`, `p95 23.17–24.23 ms`, `peak 107.8 MB`. **70** real PNG captures indexed.
 - **Protections:** `data/levels/s1_l02.json` untouched (`M`), `jashu_sheet.png` SHA-256 exact match, T-034 absent, `user_approved: false`, `PUBLIC_RELEASE_BLOCKED` active.
 - **Status:** `REPOSITORY FINISHING PASS — CREATOR REVIEW REQUIRED — PUBLIC RELEASE BLOCKED.` (See `AI_BRIDGE/FINAL_GATE_REPORT.md`.)
+
+
+## Independent review — 2026-12-31 (head `d358fbe9e49f`)
+
+### T-014 — parity claims still exceed the reboot level-data evidence
+
+I independently parsed the current `data/season_1_reboot/levels/s1r_l03.json` through `s1r_l16.json` (only these reboot files; D08 was not accessed).
+
+- All 14 still set `meta.provisional_story: true`, despite T-010/T-011 and the queue describing authored story beats as complete. Reconcile the flag with the actual story staging/implementation, or explicitly document why it must remain provisional. Do not clear it merely to make the status look complete.
+- All 14 have an empty top-level `walls` array (0/14). The parity brief calls for at least two authored walls per level, while the queue currently says the wall requirement is complete. Verify actual scene/runtime geometry and identify whether the walls are generated elsewhere; if so, document the source and add a runtime assertion/capture. If not, the parity claim is premature and the missing walls must be authored.
+- Four-checkpoint and multi-wing geometry is present in the JSONs, but JSON counts alone do not prove the distinct playable routes, hazard readability, encounter pacing or story presentation. T-014 must remain open until those are evidenced in live runs.
+
+**Acceptance:** per-level evidence links to four distinct runtime captures (establish, signature traversal, encounter/set-piece, exit/story beat), route/geometry inspection, and tests asserting the intended wall/geometry source. Resolve or explain every `provisional_story` flag. Do not mark user-approved.
+
+### T-016 — score identity remains incomplete (not an ambience issue)
+
+The current 14 reboot JSONs still reuse explore/combat score references across unrelated levels. Examples from the live JSON:
+- L03 explore -> `l1_harbor_explore.ogg`
+- L05 combat -> `l2_museum_combat.ogg`
+- L07 combat -> `l3_viaduct_chase.ogg`
+- L08 combat -> `l2_museum_combat.ogg`
+- L09 combat -> `l3_viaduct_chase.ogg`
+- L10 combat -> `boss_sand_warden.ogg` (not the Gunship Rig identity)
+- L11 combat -> `l4_auction_combat.ogg`
+- L12 explore -> `l6_crypt_explore.ogg`
+- L13 explore -> `l15_sinai_cliff.ogg`, combat -> `l3_viaduct_chase.ogg`
+- L14/L15 explore -> `l17_turquoise_tombs.ogg`; L14 combat -> `l2_museum_combat.ogg`; L15 combat -> `boss_sand_warden.ogg`
+
+The queue/KNOWN_BUGS describe this as intentional/provisional reuse, but the T-016 design requirement is to distinguish score identity by level and encounter. This is not resolved by having full-length tracks or by ambience beds (the generated ambience/SFX pack is correctly decommissioned under T-034).
+
+**Acceptance:** provide an explicit score decision table for every L03–L16 explore/combat state, mark any deliberately shared leitmotif as a deliberate reuse with narrative rationale, and replace unrelated temporary reuse with suitable original stems or approved arrangements. Verify actual playback transitions and PC/Android audibility. Preserve L01/L02 audio and the exact L16-only Oath Stone three-knock event.
+
+**Scope/protection:** Review only; no game source, scene, asset or level-data edits. D08 remains untouched.
