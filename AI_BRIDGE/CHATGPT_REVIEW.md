@@ -1125,3 +1125,23 @@ The queue/KNOWN_BUGS describe this as intentional/provisional reuse, but the T-0
 **Acceptance:** provide an explicit score decision table for every L03–L16 explore/combat state, mark any deliberately shared leitmotif as a deliberate reuse with narrative rationale, and replace unrelated temporary reuse with suitable original stems or approved arrangements. Verify actual playback transitions and PC/Android audibility. Preserve L01/L02 audio and the exact L16-only Oath Stone three-knock event.
 
 **Scope/protection:** Review only; no game source, scene, asset or level-data edits. D08 remains untouched.
+
+## Independent review — 2027-01-01 (branch head f7ad5d7d72a8)
+
+### New PopIntel / PopEnemyBrain perception conflict (actionable source defect)
+
+**Changed implementation reviewed:** `systems/pop_intel.gd`, `systems/pop_enemy_brain.gd`, `systems/combat_director.gd`, enemy AI call sites, and `scenes/levels/s1_reboot/s1r_level_base.gd` after the 2026-12-31 PopIntel cherry-pick.
+
+- `PopIntel.has_engaged()` now implements facing/peripheral senses, noise, line-of-sight occlusion, reaction delay and short search memory. The level builder assigns per-archetype `pop_intel` metadata to non-boss enemies.
+- However, `PopEnemyBrain._physics_process()` independently computes `sees` as only `player.active_lane == 0 && abs(dx) <= aggro_range && abs(dy) <= 3.0`. It does not consult `PopIntel.has_engaged()`, facing, hearing, or the LOS ray. Once this simplified condition is true, it starts its own alert timer, shouts to nearby brains and expands `aggro_range` by up to 45%.
+- This creates two competing perception authorities. A guard can be alerted by PopEnemyBrain while PopIntel is still meant to reject a behind-the-back or wall-occluded contact. The new perception contract is therefore not authoritative, and pack-alert / aggression behaviour can bypass the intended stealth and cover rules.
+- `tests/test_pop_enemy_brain.gd` exercises guard blocks/cooldowns and boss exclusion, but does not assert behind-facing, wall-occluded, cross-lane, noisy-player, reaction-delay or search-memory behaviour across both systems. The chamber test removes all enemies before traversing, so it cannot cover this interaction.
+
+**Acceptance criteria**
+1. Use one authoritative engagement result. Have PopEnemyBrain consume the same PopIntel perception state/result, or remove its duplicate detection and let the enemy AI call sites own engagement. Do not maintain an independent raw-distance alert path.
+2. Preserve pack shout and tactical guard/riposte/feint behaviour, but only after an authoritative engagement/alert event.
+3. Add regression tests for: player behind an unaware guard; solid same-lane wall occlusion; cross-lane visibility policy; sprint/dodge/slash hearing; first-contact reaction delay; last-known-area memory expiry; alert propagation to a nearby ally; and no false alert while occluded.
+4. Test at least one melee, one ranged, and one mummy archetype in actual reboot-level scenes. Keep bosses excluded and preserve all D01–D10 canon locks.
+5. Run the focused PopIntel/PopEnemyBrain tests plus the full D08-safe campaign suite; report exact pass/fail/exit codes and runtime evidence.
+
+**Review status:** Actionable P1 AI behaviour defect. No game source, scene, asset or level data changed by this review. D08 remains protected.
