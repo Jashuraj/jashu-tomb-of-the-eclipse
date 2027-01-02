@@ -1145,3 +1145,28 @@ The queue/KNOWN_BUGS describe this as intentional/provisional reuse, but the T-0
 5. Run the focused PopIntel/PopEnemyBrain tests plus the full D08-safe campaign suite; report exact pass/fail/exit codes and runtime evidence.
 
 **Review status:** Actionable P1 AI behaviour defect. No game source, scene, asset or level data changed by this review. D08 remains protected.
+
+
+## Independent review — 2027-01-02 (branch head 8d4590362217)
+
+### P1 — PopEnemyBrain bypasses the new PopIntel perception authority
+
+**Verified source evidence (current pushed source):**
+- `systems/pop_intel.gd:164-214` implements `PopIntel.has_engaged()` with facing/peripheral senses, noise, same-lane LOS, reaction delay, search memory and propagated alerts.
+- `scenes/enemies/smuggler_melee.gd:453`, `scenes/enemies/knife_flanker.gd:462`, and `scenes/enemies/mummy_enemy.gd:604` use `PopIntel.has_engaged()` as their chase/pursuit gate.
+- But `systems/pop_enemy_brain.gd:76-92` independently computes `sees` from only `player.active_lane == 0`, raw horizontal aggro range and vertical delta. When true it starts its own alert timer, calls `_shout()`, extends `aggro_range` and accelerates attack cooldown. This path does not consult PopIntel and can therefore alert guards through a wall or from behind while PopIntel rejects contact.
+- `tests/test_pop_enemy_brain.gd` currently tests guard/cooldown and boss exclusion only; it does not test the combined perception contract. The latest report's 15/15 passing affected suites do not cover the described bypass.
+
+**Required correction (source owner: Antigravity):**
+1. Remove the duplicate raw-distance detection from PopEnemyBrain. It must consume a shared authoritative engagement/alert state from PopIntel, or receive an explicit engagement event from the enemy AI call sites.
+2. Preserve pack shout, guard/riposte, feint and backstep behaviour only after authoritative engagement; ensure alert propagation cannot bypass LOS/facing/reaction rules.
+3. Add regression coverage for behind-facing unaware guards, same-lane wall occlusion, cross-lane policy, sprint/dodge/slash hearing, reaction delay, search-memory expiry, nearby ally alert propagation and no alert while occluded.
+4. Exercise melee, ranged and mummy archetypes in actual reboot scenes, keep bosses excluded, then run focused PopIntel/PopEnemyBrain tests and the full D08-safe suite. Record exact command, exit code and runtime evidence against the tested commit.
+
+**Review status:** Actionable P1 source defect. No game source, scene, asset or level data was changed by this review. D08 remains untouched.
+
+### T-014 / T-016 / audio status rechecked
+
+- T-014 remains open: current reboot JSONs L03–L16 have distinct backdrop references and substantial per-level geometry/prop counts, but `meta.provisional_story=true` remains on all 14. Existing capture index contains many historical captures; the latest test report (2026-01-01) only identifies fresh captures for L01, L02, L04, L05, L14 and L16, not a current four-capture set for each L03–L16. No verified full PC + Android campaign playthrough is present. Do not declare playable-first.
+- T-015 generated ambience/SFX pack is intentionally decommissioned by T-034. `AI_BRIDGE/AUDIO_INTEGRATION_BRIEF.md` explicitly confirms the generator, 14 ambience beds and 50 generated SFX must not be restored. Keep this distinction; do not treat the missing generator as a defect.
+- T-016 remains open. `AI_BRIDGE/SCORE_DECISION_TABLE.md` documents repeated motifs, but explicitly says PC/Android listening audition is pending. Distinguish original score from ambience and preserve L01/L02 audio and L16-only Oath Stone three-knock routing.
